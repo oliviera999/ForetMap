@@ -18,7 +18,8 @@ chaque rôle a le droit de faire, comment les élèves sont organisés en groupe
 - **Double authentification des comptes admin et n3boss** : après le mot de passe (ou Google,
   ou l'arrivée depuis un cours Moodle), ces comptes donnent un code à 6 chiffres affiché par
   une application sur leur téléphone. Les élèves, personnels et profs de classe ne sont pas
-  concernés. Activation, codes de secours, téléphone perdu et réglage :
+  concernés. Elle protège ForetMap, **pas l'entrée dans Gnomes & Licornes**, qui reste au mot de
+  passe seul. Activation, codes de secours, téléphone perdu et réglage :
   [double-authentification.md](double-authentification.md).
 - **Bas de l'écran de connexion** : sous le lien « Vos données » s'affichent l'auteur et
   le ou les contributeurs du projet, puis un message libre facultatif. Un administrateur
@@ -35,7 +36,11 @@ chaque rôle a le droit de faire, comment les élèves sont organisés en groupe
   « Afficher "Google élève" » (cochée par défaut) retire le bouton Google des élèves de
   l'écran de connexion, et le serveur refuse alors aussi leur connexion Google. Ils se
   connectent par identifiant et mot de passe ; la connexion Google enseignant a son propre
-  réglage.
+  réglage. Ces deux cases ne concernent pas Gnomes & Licornes.
+- **Couper Google partout** : dans **Réglages → Sécurité**, « Autoriser OAuth Google côté
+  serveur » (activé par défaut) coupe la connexion Google de toutes les applications, plan des
+  personnels et Gnomes & Licornes compris. Les personnes qui n'ont que Google pour entrer
+  doivent d'abord se créer un mot de passe (« Mot de passe oublié »).
 - **Enseignants (prof de classe, n3boss, admin)** : Google ne crée **jamais** un compte
   enseignant. Le compte doit être créé avant (Profils → Comptes ou import), avec
   **exactement** l'adresse Google du lycée. Si la connexion Google enseignant échoue,

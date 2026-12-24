@@ -7,10 +7,10 @@ import {
   buildApiHttpErrorMessage,
   gatewayUnavailableUserMessage,
 } from '../../shared/apiTransport.js';
+import { sansIdRequete } from '../../shared/apiErrorText.js';
 import { fetchJsonWithRetry } from '../../shared/fetchJsonWithRetry.js';
 import { networkFailureMessageFor } from '../../shared/networkFailureMessages.js';
 import { isGlStaffAuth } from '../utils/glStaffView.js';
-import { sansIdRequete } from '../utils/glErreurTexte.js';
 import { GL_PANNE_RESEAU_EQUIPE } from '../constants/glPanneReseau.js';
 
 const GL_SESSION_KEY = 'gl_session';

@@ -9,11 +9,16 @@ Un compte **administrateur** ou **n3boss** peut tout voir et beaucoup modifier :
 élèves, réglages, contenus. Un mot de passe deviné, recopié ou volé suffisait jusqu'ici à
 prendre ces droits. La **double authentification** ajoute une seconde preuve à la connexion :
 un **code à 6 chiffres** affiché par une application sur votre téléphone, renouvelé toutes les
-30 secondes. Sans le téléphone, le mot de passe seul n'ouvre plus le compte.
+30 secondes. Une fois activée, le mot de passe seul n'ouvre plus votre compte **dans ForetMap**.
+
+**Elle ne protège pas l'entrée dans Gnomes & Licornes.** Un n3boss ou un administrateur qui a
+activé sa double authentification entre toujours dans le jeu comme maître du jeu **sans code** :
+par son mot de passe seul, par Google ou depuis un cours Moodle. C'est le fonctionnement voulu ;
+ce que cela implique est dit dans les points d'attention, en bas de page.
 
 **Qui est concerné** : les comptes dont le profil est **Admin** ou **n3boss** (ou un profil de
 même niveau créé par l'établissement). **Jamais les élèves**, ni les **personnels**, ni les
-**profs de classe**, ni les comptes du jeu Gnomes & Licornes.
+**profs de classe**, ni la connexion au jeu Gnomes & Licornes, quel que soit le compte.
 
 ## Activer la double authentification
 
@@ -36,8 +41,8 @@ administrateur et changez votre mot de passe.
 
 ## Se connecter ensuite
 
-Après le mot de passe (ou après Google, ou en arrivant depuis un cours Moodle), l'application
-demande le **code à 6 chiffres** du moment. Un code ne sert **qu'une fois** : s'il vient d'être
+Dans ForetMap, après le mot de passe (ou après Google, ou en arrivant depuis un cours Moodle),
+l'application demande le **code à 6 chiffres** du moment. Un code ne sert **qu'une fois** : s'il vient d'être
 utilisé, attendez le suivant. Après **5 codes faux**, le compte est bloqué quelques instants
 (30 secondes, puis de plus en plus longtemps, 15 minutes au plus).
 
@@ -96,7 +101,12 @@ réinitialisation (jamais les codes eux-mêmes).
   propre téléphone. Le titulaire est alors prévenu par e-mail, et un administrateur peut
   réinitialiser le compte. En cas de doute sur votre mot de passe, **changez-le avant
   d'activer**.
-- **Gnomes & Licornes n'est pas concerné** : la connexion d'un maître du jeu dans le jeu se fait
-  toujours avec le seul mot de passe. Elle n'ouvre que le jeu, pas ForetMap.
+- **Gnomes & Licornes n'est pas concerné** : le jeu ne demande jamais le code, même en réglage
+  **Obligatoire**. Cette connexion n'ouvre que le jeu, pas ForetMap. Mais quelqu'un qui aurait
+  votre mot de passe pourrait y agir en maître du jeu : voir toutes les classes et tous les
+  joueurs, prendre la main sur un joueur, modifier les contenus — et les réglages du jeu si vous
+  en êtes Admin. Gardez donc un mot de passe long, propre à ce compte, et changez-le au moindre
+  doute. Chaque connexion de maître du jeu, réussie ou refusée, est inscrite au journal de
+  sécurité.
 - **L'heure du téléphone compte** : un téléphone dont l'heure est fausse produit des codes
   refusés. Laissez-le régler l'heure automatiquement.

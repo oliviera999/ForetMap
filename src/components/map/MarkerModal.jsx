@@ -45,6 +45,7 @@ import {
   useLocationTaskAssignment,
 } from './useLocationModalState.js';
 import { IconMarker, IconSave } from '../../shared/icons.jsx';
+import { PlaceGoToAction } from '../../shared/map-guide/PlaceGoToAction.jsx';
 import { buildCurrentDeepLinkUrl } from '../../utils/deepLinkTarget.js';
 
 function MarkerModal({
@@ -75,6 +76,7 @@ function MarkerModal({
   onRequestAdjustMarkerPosition = null,
   onOpenPlantCatalogPreview = null,
   focusComments = false,
+  goTo = null,
 }) {
   const canEnroll = canEnrollOnTasks !== undefined ? canEnrollOnTasks : canSelfAssignTasks;
   const { confirm } = useAppDialogs();
@@ -321,6 +323,8 @@ function MarkerModal({
       </div>
 
       <LocationModalTabBar tabs={TABS_EXISTING} activeTab={tab} onSelect={setTab} />
+
+      {goTo ? <PlaceGoToAction {...goTo} testId="map-place-go" /> : null}
 
       <LocationTasksShortcut
         kind="marker"

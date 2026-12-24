@@ -21,7 +21,8 @@ function upsertLink(id, attrs) {
 }
 
 /**
- * Thème de marque d'un produit (lot 7) — généralisation de `useGLBrandTheme`.
+ * Thème de marque d'un produit (lot 7). Tous les produits s'en servent ; G&L y ajoute ses
+ * emplacements d'image et son thème de chapitre par `normalize` (`useGLBrandTheme`).
  *
  * Applique un thème normalisé : variables CSS à rendre sur un conteneur (`style`), polices
  * Google chargées à la demande, favicon remplacé quand le produit en fournit un. Les
@@ -32,6 +33,8 @@ function upsertLink(id, attrs) {
  * @param {object} [options]
  * @param {string} [options.prefix='fm'] préfixe des variables CSS et des balises injectées.
  * @param {object} [options.defaults] valeurs par défaut du produit.
+ * @param {(rawBrand: object|null, defaults: object) => object} [options.normalize]
+ *   normalisation du réglage brut ; fonction stable d'un rendu à l'autre (`useCallback`).
  * @param {string} [options.fontFallback='serif']
  * @param {boolean} [options.applyFavicon=true]
  * @returns {{ brand: object, style: Record<string, string> }}
@@ -41,12 +44,13 @@ export function useBrandTheme(
   {
     prefix = 'fm',
     defaults = NEUTRAL_BRAND_DEFAULTS,
+    normalize = normalizeBrandCore,
     fontFallback = 'serif',
     applyFavicon = true,
     externalAssetsMode = 'local',
   } = {},
 ) {
-  const brand = useMemo(() => normalizeBrandCore(rawBrand, defaults), [rawBrand, defaults]);
+  const brand = useMemo(() => normalize(rawBrand, defaults), [rawBrand, defaults, normalize]);
 
   useEffect(() => {
     const href = googleFontsHref(

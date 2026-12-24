@@ -19,8 +19,8 @@ export function GLLearningLocksPanel() {
         resource_ref: lock.resource_ref,
         question_code: lock.locked_question_code || '',
       })}
+      adminSectionId="gl-lecteurs-bloques"
       classNames={{
-        section: 'gl-admin-section fade-in',
         hint: 'gl-hint',
         error: 'gl-error',
         tableWrap: 'fm-table-wrap gl-admin-table-wrap',

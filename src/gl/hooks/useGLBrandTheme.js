@@ -1,13 +1,11 @@
-import { useEffect, useMemo } from 'react';
+import { useCallback } from 'react';
 import { normalizeGlImageFrame } from '../../shared/image-frame/glImageFrame.js';
-import { mergeBrandWithChapterTheme } from '../utils/glBrandTheme.js';
+import { DEFAULT_GL_BRAND_COLORS, mergeBrandWithChapterTheme } from '../utils/glBrandTheme.js';
 import {
-  brandCssVariables,
-  googleFontsHref,
   normalizeBrandAssetUrl as normalizeAssetUrl,
   normalizeBrandCore,
 } from '../../shared/brand/brandThemeCore.js';
-import { remoteBrandFontFamilies } from '../../shared/privacy/externalAssets.js';
+import { useBrandTheme } from '../../shared/brand/useBrandTheme.js';
 
 export const GL_CONTENT_PAGE_SLOT_BY_SLUG = {
   world: 'card_world',
@@ -16,16 +14,7 @@ export const GL_CONTENT_PAGE_SLOT_BY_SLUG = {
 };
 
 export const DEFAULT_GL_BRAND = {
-  colors: {
-    primary: '#013a40',
-    secondary: '#f2e8d5',
-    tertiary: '#bdbfb4',
-    text: '#262626',
-    link: '#778c88',
-    linkHover: '#2c5959',
-    topbar: '#013a40',
-    background: '#f4fff5',
-  },
+  colors: DEFAULT_GL_BRAND_COLORS,
   fonts: {
     body: 'Caudex',
     heading: 'Cinzel',
@@ -101,54 +90,14 @@ export function normalizeBrand(rawBrand) {
   };
 }
 
-function upsertBrandFaviconLink(href) {
-  if (typeof document === 'undefined') return;
-  const url = String(href || '').trim();
-  if (!url) return;
-  let node = document.getElementById('gl-brand-favicon');
-  if (!node) {
-    node = document.createElement('link');
-    node.id = 'gl-brand-favicon';
-    node.rel = 'icon';
-    document.head.appendChild(node);
-  }
-  const lower = url.toLowerCase();
-  node.type = lower.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
-  node.href = url;
-}
-
-function upsertFontLink(families) {
-  if (typeof document === 'undefined') return;
-  const href = googleFontsHref(families);
-  let node = document.getElementById('gl-brand-fonts');
-  if (!href) {
-    node?.remove();
-    return;
-  }
-  if (!node) {
-    node = document.createElement('link');
-    node.id = 'gl-brand-fonts';
-    node.rel = 'stylesheet';
-    document.head.appendChild(node);
-  }
-  node.href = href;
-}
-
+/**
+ * Thème de G&L : la charte du jeu, recouverte par les couleurs du chapitre. Variables
+ * (`--gl-color-*`, `--gl-font-*`), polices et favicon viennent de `useBrandTheme`.
+ */
 export function useGLBrandTheme(rawBrand, chapterTheme, externalAssetsMode = 'local') {
-  const brand = useMemo(
-    () => mergeBrandWithChapterTheme(normalizeBrand(rawBrand), chapterTheme),
-    [rawBrand, chapterTheme],
+  const normalize = useCallback(
+    (raw) => mergeBrandWithChapterTheme(normalizeBrand(raw), chapterTheme),
+    [chapterTheme],
   );
-  useEffect(() => {
-    upsertFontLink(remoteBrandFontFamilies(brand.fonts.googleFamilies, externalAssetsMode));
-  }, [brand, externalAssetsMode]);
-
-  useEffect(() => {
-    if (brand.faviconUrl) upsertBrandFaviconLink(brand.faviconUrl);
-  }, [brand.faviconUrl]);
-
-  // Mêmes variables qu'avant (`--gl-color-*`, `--gl-font-*`) : le préfixe est celui du produit.
-  const style = useMemo(() => brandCssVariables(brand, { prefix: 'gl' }), [brand]);
-
-  return { brand, style };
+  return useBrandTheme(rawBrand, { prefix: 'gl', normalize, externalAssetsMode });
 }

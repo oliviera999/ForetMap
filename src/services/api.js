@@ -2,6 +2,7 @@ import {
   safeLocalStorageGetItem,
   safeLocalStorageRemoveItem,
 } from '../shared/platform/browserStorage.js';
+import { erreurHttpLisible } from '../shared/apiErrorText.js';
 import { buildApiHttpErrorMessage } from '../shared/apiTransport.js';
 import { resetCelebratedRewards } from '../shared/rewards/celebratedRewards.js';
 import { decodeBase64UrlJson } from '../shared/platform/base64UrlJson.js';
@@ -618,10 +619,7 @@ export async function api(path, method = 'GET', body, requestOptions = {}) {
           authToken: token,
           sawGatewayResponse,
         });
-        const ex = new Error(errMsg);
-        ex.status = res.status;
-        ex.body = errBody;
-        if (reqId) ex.requestId = reqId;
+        const ex = erreurHttpLisible({ errMsg, reqId, status: res.status, body: errBody });
         if (res.status === 429) ex.rateLimited = true;
         if (res.status === 403 && errBody.code === PASSWORD_CHANGE_REQUIRED_CODE) {
           // Mot de passe provisoire ou compromis à changer : la session n'est pas close (elle

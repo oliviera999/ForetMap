@@ -28,6 +28,7 @@ const {
 } = require('../../lib/shared/contextCommentsCore');
 const { isReportsEnabled } = require('../../lib/settings');
 const { getActor } = require('../../lib/shared/participationGuards');
+const { logAudit } = require('../../lib/auditLog');
 
 const router = express.Router();
 
@@ -265,6 +266,23 @@ router.delete(
       return res.status(403).json({ error: 'Permission insuffisante' });
     }
     await softDeleteContextComment(existing.id);
+    // Seule la modération est journalisée ; retirer son propre commentaire n'en est pas une.
+    if (!owns) {
+      await logAudit(
+        'gl_context_comment_delete',
+        'gl_context_comment',
+        existing.id,
+        'Suppression commentaire contextuel G&L',
+        {
+          req,
+          payload: {
+            context_type: existing.context_type,
+            context_id: existing.context_id,
+            moderator_action: true,
+          },
+        },
+      );
+    }
     return res.json({ ok: true });
   }),
 );

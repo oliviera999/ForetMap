@@ -4,6 +4,7 @@ import { AccessCodeGate } from '../../shared/components/AccessCodeGate.jsx';
 import { getBrandOrgName } from '../../shared/brand/brandNames.js';
 import { brandText } from '../../shared/brand/brandText.js';
 import { withAppBase } from '../../shared/appBase.js';
+import { importerAvecReprise } from '../../shared/importerAvecReprise.js';
 import { parsePctPolygonPoints } from '../../shared/pct-map/pctPolygon.js';
 import { fetchPlanContent, reportPlanUsage, submitPlanAccessCode } from '../../plan/planApi.js';
 import { planPlacesFromContent } from '../../plan/utils/planPlaces.js';
@@ -67,7 +68,7 @@ function usePlanQrSvg(url, enabled) {
     let cancelled = false;
     // `qrcode` (MIT, https://github.com/soldair/node-qrcode) : déjà utilisé côté serveur pour
     // les affiches de parcours.
-    import('qrcode')
+    importerAvecReprise(() => import('qrcode'))
       .then((mod) => (mod.default || mod).toString(url, { type: 'svg', margin: 0, width: 96 }))
       .then((markup) => {
         if (!cancelled) setSvg(String(markup || ''));

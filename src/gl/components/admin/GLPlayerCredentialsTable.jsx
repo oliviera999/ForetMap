@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
+import { copyTextToClipboard } from '../../../shared/platform/clipboardText.js';
 import { downloadTextFile } from '../../../shared/utils/downloadTextFile.js';
 import {
   buildCredentialsCsv,
@@ -15,7 +16,8 @@ import {
  * @param {string} [props.filename] nom du CSV téléchargé
  */
 export function GLPlayerCredentialsTable({ credentials, filename = 'identifiants-joueurs.csv' }) {
-  const [copied, setCopied] = useState(false);
+  // '' | 'ok' | 'echec' : un échec reste affiché, sinon le prof croit les mots de passe copiés.
+  const [copyState, setCopyState] = useState('');
   const rows = Array.isArray(credentials) ? credentials : [];
   if (rows.length === 0) return null;
   const distributable = countDistributablePasswords(rows);
@@ -25,12 +27,11 @@ export function GLPlayerCredentialsTable({ credentials, filename = 'identifiants
       .filter((c) => c.password)
       .map((c) => `${c.pseudo}\t${c.password}`)
       .join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch (_) {
-      setCopied(false);
+    if (await copyTextToClipboard(text)) {
+      setCopyState('ok');
+      setTimeout(() => setCopyState((prev) => (prev === 'ok' ? '' : prev)), 2500);
+    } else {
+      setCopyState('echec');
     }
   }
 
@@ -57,12 +58,17 @@ export function GLPlayerCredentialsTable({ credentials, filename = 'identifiants
           onClick={copyAll}
           disabled={distributable === 0}
         >
-          {copied ? 'Copié !' : 'Copier pseudo + mot de passe'}
+          {copyState === 'ok' ? 'Copié !' : 'Copier pseudo + mot de passe'}
         </GLButton>
         <span className="gl-hint">
           {distributable} mot{distributable > 1 ? 's' : ''} de passe à distribuer
         </span>
       </div>
+      {copyState === 'echec' ? (
+        <p className="gl-error" role="alert">
+          Copie impossible : téléchargez le CSV, ou sélectionnez les mots de passe dans le tableau.
+        </p>
+      ) : null}
       <div className="fm-table-wrap gl-table-scroll">
         <table className="fm-table fm-table--dense fm-table--wrap gl-admin-credentials__table">
           <thead>

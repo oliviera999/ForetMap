@@ -18,6 +18,7 @@ const { queryAll, queryOne, execute } = require('../../database');
 const { requireGlAuth, requireGlPermission } = require('../../middleware/requireGlAuth');
 const asyncHandler = require('../../lib/asyncHandler');
 const { getGlGatingSettings, setGlGatingSetting, GATING_KEYS } = require('../../lib/glSettings');
+const { logGlSettingUpdate } = require('../../lib/gl/settingsAudit');
 const core = require('../../lib/shared/resourceQuestionGatingCore');
 const gatingAdmin = require('../../lib/learningGatingAdmin');
 const linksBulk = require('../../lib/learningLinksBulk');
@@ -35,12 +36,22 @@ function actor(req) {
   return { userType: a.userType || 'gl_admin', userId: a.userId == null ? null : String(a.userId) };
 }
 
-async function glQuestionExists(dataset, code) {
+/** `statut` d'une question du jeu, ou `null` si elle n'existe pas. */
+async function glQuestionStatut(dataset, code) {
   const table = dataset === 'qcm_lore' ? 'gl_qcm_lore_questions' : 'gl_qcm_questions';
-  const row = await queryOne(`SELECT question_code FROM ${table} WHERE question_code = ? LIMIT 1`, [
-    code,
-  ]);
-  return !!row;
+  const row = await queryOne(`SELECT statut FROM ${table} WHERE question_code = ? LIMIT 1`, [code]);
+  return row ? String(row.statut || '') : null;
+}
+
+/**
+ * Un lien bloquant vers une question désactivée est enregistré, mais ne verrouille rien : on le
+ * dit au MJ, comme `routes/learning-links.js` le dit au professeur.
+ */
+function inactiveQuestionWarning(link, statut) {
+  if (!Number(link?.is_gating) || statut === 'actif') return {};
+  return {
+    warning: 'Question inactive : ce lien ne conditionnera rien tant qu’elle n’est pas réactivée.',
+  };
 }
 
 /** GET /api/gl/learning-links — liste filtree (questionDataset, resourceType, resourceRef, questionCode, status). */
@@ -88,7 +99,8 @@ router.post(
     if (!parsed.ok) return res.status(400).json({ error: parsed.error });
     const v = parsed.value;
     const provided = parsed.provided || {};
-    if (!(await glQuestionExists(v.question_dataset, v.question_code))) {
+    const statut = await glQuestionStatut(v.question_dataset, v.question_code);
+    if (statut == null) {
       return res.status(404).json({ error: 'Question introuvable' });
     }
     // Meme garde-fou que cote ForetMap : un lien bloquant sur un type que le produit ne
@@ -133,7 +145,7 @@ router.post(
       [v.question_dataset, v.resource_type, v.resource_ref, v.question_code],
     );
     invalidateStrictCodesCache();
-    return res.status(201).json({ link: row });
+    return res.status(201).json({ link: row, ...inactiveQuestionWarning(row, statut) });
   }),
 );
 
@@ -192,7 +204,15 @@ router.patch(
       id,
     ]);
     invalidateStrictCodesCache();
-    return res.json({ link: row });
+    // Seul le geste « rendre bloquant » appelle l'avertissement, pas une note ou un statut.
+    const warning =
+      body.is_gating && row
+        ? inactiveQuestionWarning(
+            row,
+            await glQuestionStatut(row.question_dataset, row.question_code),
+          )
+        : {};
+    return res.json({ link: row, ...warning });
   }),
 );
 
@@ -438,6 +458,7 @@ router.put(
     const key = String(body.key || '').trim();
     const result = await setGlGatingSetting(key, body.value, actor(req).userId);
     if (!result.ok) return res.status(400).json({ error: result.error });
+    await logGlSettingUpdate(req, result.key, result.value);
     return res.json({
       success: true,
       key: result.key,
@@ -466,6 +487,7 @@ router.put(
       id,
     ]);
     if (!result.affectedRows) return res.status(404).json({ error: 'Chapitre introuvable' });
+    await logGlSettingUpdate(req, `gl_chapters.${id}.gating_granularity`, granularity);
     return res.json({ success: true, chapterId: id, granularity });
   }),
 );
@@ -488,6 +510,7 @@ router.put(
       [granularity, slug],
     );
     if (!result.affectedRows) return res.status(404).json({ error: 'Scope introuvable' });
+    await logGlSettingUpdate(req, `gl_qcm_lore_scopes.${slug}.gating_granularity`, granularity);
     return res.json({ success: true, scopeSlug: slug, granularity });
   }),
 );

@@ -25,6 +25,7 @@ export async function copyTextToClipboard(text) {
   }
 
   if (typeof document === 'undefined') return false;
+  const focused = document.activeElement;
   try {
     const ta = document.createElement('textarea');
     ta.value = value;
@@ -37,6 +38,8 @@ export async function copyTextToClipboard(text) {
     ta.setSelectionRange(0, value.length);
     const ok = document.execCommand('copy');
     document.body.removeChild(ta);
+    // La sélection a pris le focus : le rendre au bouton, sinon le clavier repart du haut de page.
+    focused?.focus?.({ preventScroll: true });
     return !!ok;
   } catch {
     return false;

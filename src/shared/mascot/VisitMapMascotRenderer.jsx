@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { importerAvecReprise } from '../importerAvecReprise.js';
 import { VISIT_MASCOT_STATE } from './visitMascotState.js';
 import { resolveVisitMascotEntry, getDefaultVisitMascotId } from './visitMascotCatalog.js';
 import VisitMascotFallbackSvg from './VisitMascotFallbackSvg.jsx';
@@ -6,9 +7,17 @@ import VisitMascotFallbackSvg from './VisitMascotFallbackSvg.jsx';
 // Renderers lourds chargés à la demande : seul le renderer effectivement sélectionné est
 // téléchargé (rive ~166 KB, sprite_cut ~102 KB). Le fallback SVG (eager) sert de placeholder
 // Suspense pendant le chargement du chunk — comportement visuel identique à l'ancien fallback.
-const VisitMapMascotRive = lazy(() => import('./VisitMapMascotRive.jsx'));
-const VisitMapMascotSpritesheet = lazy(() => import('./VisitMapMascotSpritesheet.jsx'));
-const VisitMapMascotSpriteCut = lazy(() => import('./VisitMapMascotSpriteCut.jsx'));
+// `importerAvecReprise` et non `lazyScreen` : l'outil de découpe importe aussi ce module, et le
+// second sortirait alors du morceau commun aux deux écrans de connexion (budget de poids).
+const VisitMapMascotRive = lazy(() =>
+  importerAvecReprise(() => import('./VisitMapMascotRive.jsx')),
+);
+const VisitMapMascotSpritesheet = lazy(() =>
+  importerAvecReprise(() => import('./VisitMapMascotSpritesheet.jsx')),
+);
+const VisitMapMascotSpriteCut = lazy(() =>
+  importerAvecReprise(() => import('./VisitMapMascotSpriteCut.jsx')),
+);
 
 function VisitMapMascotRenderer({
   mascotState = VISIT_MASCOT_STATE.IDLE,

@@ -1,0 +1,53 @@
+/* Sections repliables (`<details>`), communes à ForetMap et G&L.
+   - `.plant-more` : accordéon des fiches biodiversité et des panneaux d'import ;
+   - `.admin-section` : section d'écran admin qui se souvient de son état (AdminSection.jsx).
+   Chargée par src/index.css, et dans G&L par gl-admin.css : l'écran de connexion du jeu ne la
+   reçoit pas. */
+.plant-more {
+  margin-top: 8px;
+  border: 1px solid rgba(183, 228, 199, 0.7);
+  border-radius: 10px;
+  background: #fbfefc;
+  overflow: hidden;
+}
+
+.plant-more > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 10px;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: var(--leaf);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.plant-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.plant-more > summary::after {
+  content: '▾';
+  color: #7c9a88;
+  font-size: var(--text-sm);
+}
+
+.plant-more[open] > summary::after {
+  content: '▴';
+}
+
+details.admin-section {
+  margin-top: 12px;
+}
+
+details.admin-section > summary {
+  font-weight: var(--fw-semibold);
+  font-size: var(--text-md);
+}
+
+/* Corps de section : même respiration que `.plant-meta-grid` dans les fiches biodiversité. */
+.admin-section__body {
+  border-top: 1px solid rgba(183, 228, 199, 0.6);
+  padding: 10px;
+}

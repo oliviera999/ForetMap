@@ -119,6 +119,28 @@ describe('VisitMascotPackManager — montage', () => {
     expect(screen.getByRole('button', { name: 'Nouveau brouillon' })).toBeInTheDocument();
   });
 
+  test('onglet JSON : une copie impossible se dit, au lieu d’annoncer « copié » (O7)', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error('refus')) },
+    });
+    document.execCommand = vi.fn(() => false);
+    try {
+      render(<VisitMascotPackManager variant="page" />);
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Ouvrir le pack Renard du verger' }),
+      );
+      fireEvent.click(await screen.findByRole('tab', { name: 'JSON' }));
+      const onglet = await screen.findByRole('tabpanel', { name: 'JSON' });
+      fireEvent.click(within(onglet).getByRole('button', { name: 'Copier' }));
+      expect(await screen.findByText(/Copie impossible/)).toHaveAttribute('role', 'status');
+      expect(screen.queryByText('JSON copié dans le presse-papiers.')).toBeNull();
+    } finally {
+      delete navigator.clipboard;
+      delete document.execCommand;
+    }
+  });
+
   test('sélectionner une mascotte ouvre l’éditeur et charge ses images', async () => {
     render(<VisitMascotPackManager variant="page" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Ouvrir le pack Renard du verger' }));

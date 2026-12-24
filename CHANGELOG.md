@@ -19,6 +19,100 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   des modules passe d'environ 610 à 460 ms ; à garder seulement si la prod le confirme. `startup.log` donne la durée de
   chargement et l'état du cache.
 - **Diagnostic** : le conseil du verdict `host_idle_stops` ne parle plus d'inactivité ni de ticket à ouvrir.
+### Documentation — la double authentification ne protège pas l'entrée dans Gnomes & Licornes
+
+- Un n3boss ou un administrateur qui l'a activée entre toujours dans le jeu avec son mot de passe seul. Les guides le disent
+  maintenant dès les premières lignes, avec ce que cela implique. Aucun comportement ne change.
+
+### Ajouté — G&L : les actions du personnel sont inscrites au journal d'audit de ForêtMap
+
+- **Réseau trophique, réglages, modération** : chaque création, modification ou suppression d'un lien, chaque réglage du
+  jeu, signalement traité, sujet verrouillé ou épinglé, message ou commentaire d'élève retiré est journalisé, sans recopier
+  de texte saisi.
+- **Connexions des MJ et administrateurs du jeu** : réussies et refusées, avec leur motif, par mot de passe et par Google.
+  L'identifiant tapé n'est pas conservé. Les connexions des joueurs ne sont pas ajoutées.
+- **Auteur** : les actions du jeu déjà journalisées (imports, suppressions de joueurs ou de médias, sorts…) l'étaient sans
+  auteur. Elles portent maintenant le compte ForêtMap du MJ. Les anciennes lignes restent sans auteur.
+- Mêmes droits de lecture qu'avant ; une panne du journal ne bloque jamais l'action.
+
+### Modifié — G&L : couper la connexion Google dans ForêtMap la coupe aussi dans le jeu
+
+- **Réglages → Sécurité, « Autoriser OAuth Google côté serveur »** vaut maintenant pour Gnomes & Licornes : bouton absent,
+  départ refusé, et retour de Google sans session si le réglage change entre-temps. Tant qu'il reste activé (valeur par
+  défaut), rien ne change.
+- **Domaines acceptés** : la liste par défaut du jeu est celle de ForêtMap, au lieu d'une copie écrite dans son code. Les
+  adresses acceptées sont les mêmes qu'avant.
+
+### Corrigé — G&L : l'envoi direct d'un fichier de mascotte est contrôlé comme l'import d'archive
+
+- **`POST /api/gl/mascots/packs/:id/assets` et `POST /api/gl/mascots/sprite-library`** acceptaient n'importe quel fichier,
+  page HTML comprise, et le servaient publiquement. Ils n'admettent plus que PNG, JPEG, WebP, GIF (extension et signature)
+  et Rive ; le type est déduit du contenu. Refus en `400`, ou en `413` au-delà de 8 Mo au lieu d'une erreur `500`.
+  Aucun écran n'utilise ces deux routes.
+
+### Ajouté — G&L, administration : sections repliables, import des joueurs, avertissements
+
+Suite de l'audit du 20/12/2026 (O5, O7, O9, O10, O13).
+
+- **Sections repliables** : dans « Gestion utilisateurs », et dans « Contenus » (Chapitres, Conditionnement QCM, import des
+  QCM), chaque bloc se replie et l'appareil s'en souvient.
+- **Import des joueurs** : même panneau que les imports de ForêtMap. La simulation est une case, cochée d'office. Les mots
+  de passe créés restent affichés quand on choisit un autre fichier.
+- **Copier les mots de passe des joueurs** : quand le navigateur refuse la copie, l'écran le dit ; il restait muet.
+- **Glossaire** : la recherche ignore les accents, comme dans ForêtMap (« ecosysteme » trouve « écosystème »).
+- **Conditionnement QCM** : lier une ressource à une question inactive en mode bloquant affiche un avertissement ; un tel
+  lien ne bloque personne.
+- **Interne** : `useGLBrandTheme` repose sur `useBrandTheme`. Les règles `.plant-more` et `.admin-section` passent dans
+  `src/shared/styles/disclosure.css`, absente de l'écran de connexion de G&L ; l'aspect de ForêtMap ne change pas.
+
+### Corrigé — Gnomes & Licornes : l'import des questions du lore garde les liens bloquants
+
+- Réimporter le fichier des questions du lore, même sans rien y changer, supprimait plus de la moitié des liens bloquants entre
+  questions et lexique : ceux relus en septembre, établis d'après le texte des questions et non leurs étiquettes. Un import ne
+  retire plus un lien bloquant ; il se retire dans l'écran des liens, comme pour le quiz ForêtMap.
+
+### Corrigé — Quiz ForêtMap : photo d'une question
+
+Mêmes règles que le QCM de Gnomes & Licornes ; les deux éditeurs partagent désormais le même champ.
+
+- **Crédit et licence** : remplacer la photo d'une question vide ceux de l'ancienne photo, qui restaient attribués à la
+  nouvelle. Un avis demande de les renseigner. Même correction pour une modification faite par le connecteur.
+- **Adresse** : seules `https://…` et `/uploads/…` sont acceptées, au formulaire, par l'API et à l'import. Une question ancienne
+  dont l'adresse est hors règle reste lisible et modifiable.
+
+### Modifié — Plan : la photo d'un lieu s'ouvre en grand, le lien se copie
+
+Pour les trois plans (public, personnels, e-nov).
+
+- **Photo d'un lieu** : elle s'ouvre en grand, comme dans ForêtMap. Dans la fiche, elle est montrée entière : une photo en
+  hauteur était rognée. La visionneuse ne se charge qu'à l'affichage d'une photo.
+- **« Copier le lien »** remplace l'adresse écrite en toutes lettres dans la fiche. Si le navigateur refuse la copie,
+  l'adresse s'écrit à côté du bouton, ici et partout où il existe dans ForêtMap ; il restait muet.
+
+### Corrigé — Plan : l'adresse garde le lieu choisi
+
+- **Les trois plans** (public, personnels, e-nov) : après le choix d'un lieu dessiné dans la liste des résultats, l'adresse de
+  la page perdait `?lieu=…`, ou nommait le lieu ouvert juste avant. Recharger la page ou copier son adresse ne menait donc
+  plus au bon lieu. L'adresse nomme maintenant le lieu dès qu'il est choisi, pendant le zoom qui précède la fiche.
+
+### Ajouté — ForêtMap : ce qui existait déjà dans Gnomes & Licornes et le Plan
+
+- **Un écran qui ne se charge pas réessaie tout seul**, deux fois, avant d'afficher « Impossible de charger cet écran » et
+  « Réessayer ». Hors ligne, le message vient tout de suite et l'écran s'ouvre au retour du réseau. La feuille imprimée du
+  plan e-nov fait de même pour son QR code, et l'entrée de G&L après la connexion aussi. Une seule implémentation
+  (`src/shared/importerAvecReprise.js`), que G&L utilise.
+- **Les messages d'erreur de ForêtMap et des plans ne montrent plus « [requête …] »**. L'identifiant reste sur l'erreur, et
+  dans la console du navigateur quand la panne vient du serveur (5xx). Rien ne change dans G&L.
+- **Les boutons « Copier » de ForêtMap disent quand la copie échoue** : codes de secours, lien d'une séance, adresse d'un
+  média, rapport de tâche ou envoi refusé, studio des mascottes. Ils échouaient en silence, ou annonçaient « copié » à tort.
+- **Carte de travail : trouver un lieu et s'y rendre.** La recherche met le meilleur résultat en premier et comprend les
+  alias et les mots courants (« WC »), sans rien perdre de ce qu'elle trouvait. Des puces de catégorie filtrent en un
+  toucher. Sur une carte calée, « Y aller » donne la direction et la distance à vol d'oiseau. Modules du Plan et de la
+  Visite (`MapCategoryChips`, `MapGuideBar`, `placeSearch`). L'inventaire « Zones & repères » profite de la même recherche.
+- **L'aide « ? » de ForêtMap utilise la même fenêtre que G&L et le Plan** (`HelpDock`). « Ne plus afficher », la visite
+  guidée et les métriques sont gardés. Le bouton gagne une infobulle. Les textes réglés par l'admin (préfixe du titre,
+  « Fermer », « Ne plus afficher ») valent maintenant sur tous les écrans : carnet, fresque, biodiversité, statistiques,
+  profils et groupes affichaient encore les textes par défaut.
 
 ### Corrigé — glossaires et bulles d'aide
 

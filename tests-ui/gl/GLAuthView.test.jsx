@@ -53,6 +53,19 @@ describe('GLAuthView', () => {
     expect(container.querySelector(`img[src="${heroUrl}"]`)).toBeNull();
   });
 
+  // D6 (audit du 20/12/2026) : `integration.google.enabled` coupé → les deux drapeaux sont faux.
+  test('le bouton Google suit les drapeaux du serveur', async () => {
+    const config = { title: 'G&L', subtitle: '', guestModeEnabled: true };
+    apiGlMock.mockResolvedValue({ ...config, allowGoogleStaff: true, allowGooglePlayer: true });
+    const { unmount } = render(<GLAuthView onLogin={() => {}} />);
+    await screen.findByText('Continuer avec Google');
+    unmount();
+    apiGlMock.mockResolvedValue({ ...config, allowGoogleStaff: false, allowGooglePlayer: false });
+    render(<GLAuthView onLogin={() => {}} />);
+    await screen.findByText('Découvrir sans compte');
+    expect(screen.queryByText('Continuer avec Google')).toBeNull();
+  });
+
   // DEC-173 : le formulaire d'abord, à l'œil, au clavier et au lecteur d'écran.
   test('ordre de la page : bandeau, formulaire, quatrième de couverture, vignettes', async () => {
     const image = (nom) => `/uploads/gl_brand/${nom}.png`;

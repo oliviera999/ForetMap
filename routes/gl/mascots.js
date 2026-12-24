@@ -17,7 +17,7 @@ const {
 } = require('../../lib/glUnifiedMascotCatalog');
 const { validateGlMascotPack } = require('../../lib/gl-pack/mascotPack');
 const {
-  saveBase64ToDisk,
+  assertUploadSize,
   writeBufferToDisk,
   deleteFile,
   deleteDirectory,
@@ -29,6 +29,7 @@ const {
   buildMascotPackZipBuffer,
   buildGlExportArchive,
   analyzeGlArchive,
+  glArchiveAssetMimeType,
   sortGlArchiveAssets,
   rewriteGlPayloadForServerImport,
   slugifyArchiveFilename,
@@ -67,6 +68,36 @@ const glMascotsChapterQuerySchema = z.object({
     z.number().finite().nullable().catch(null),
   ),
 });
+
+/** Un fichier trop lourd répond 413 avec la limite, au lieu d'une erreur 500. */
+function exposeUploadTooLarge(err) {
+  if (err?.code === 'UPLOAD_TOO_LARGE') {
+    err.status = 413;
+    err.expose = true;
+  }
+  return err;
+}
+
+/**
+ * Fichier de mascotte envoyé en base64 : même contrôle que l'import d'archive (extension et
+ * signature d'image, ou animation Rive). Le type est déduit du contenu ; celui qu'annonce le
+ * client n'est pas repris, car le fichier est servi publiquement sous `/uploads`.
+ * @returns {{ buffer: Buffer, mimeType: string } | { error: string }}
+ */
+function decodeGlMascotAsset(filename, dataBase64) {
+  const raw = dataBase64.includes(',') ? dataBase64.split(',')[1] : dataBase64;
+  const buffer = Buffer.from(raw, 'base64');
+  try {
+    assertUploadSize(buffer.length);
+  } catch (err) {
+    throw exposeUploadTooLarge(err);
+  }
+  const mimeType = glArchiveAssetMimeType(filename, buffer);
+  if (!mimeType) {
+    return { error: 'Fichier refusé (PNG, JPEG, WebP, GIF ou Rive attendu)' };
+  }
+  return { buffer, mimeType };
+}
 
 function toAssetUrl(relativePath) {
   return `/uploads/${String(relativePath).replace(/\\/g, '/')}`;
@@ -117,11 +148,7 @@ async function replaceGlPackAssetsFromArchive(packId, assetsMap) {
       );
     }
   } catch (err) {
-    if (err?.code === 'UPLOAD_TOO_LARGE') {
-      err.status = 413;
-      err.expose = true;
-    }
-    throw err;
+    throw exposeUploadTooLarge(err);
   } finally {
     deleteDirectory(stagingFolder);
   }
@@ -653,7 +680,6 @@ router.post(
   asyncHandler(async (req, res) => {
     const id = Number(req.params.id);
     const filename = sanitizeFilename(req.body?.filename);
-    const mimeType = normalizeOptionalString(req.body?.mimeType) || 'application/octet-stream';
     const dataBase64 = normalizeOptionalString(req.body?.dataBase64);
     // P14 (audit 30/11) : identifiant entier strictement positif (`1.5` ne se rattache plus au
     // pack 2 par conversion SQL) ; pack inexistant → 404 avant toute écriture sur disque.
@@ -665,6 +691,8 @@ router.post(
     }
     const pack = await queryOne('SELECT id FROM gl_mascot_packs WHERE id = ? LIMIT 1', [id]);
     if (!pack) return res.status(404).json({ error: 'Pack introuvable' });
+    const upload = decodeGlMascotAsset(filename, dataBase64);
+    if (upload.error) return res.status(400).json({ error: upload.error });
     const previous = await queryOne(
       'SELECT id FROM gl_mascot_pack_assets WHERE pack_id = ? AND filename = ? LIMIT 1',
       [id, filename],
@@ -673,13 +701,13 @@ router.post(
     const hashedPrefix = crypto.createHash('sha1').update(filename).digest('hex').slice(0, 12);
     const diskFilename = `${hashedPrefix}-${filename}`;
     const relativePath = `${folder}/${diskFilename}`;
-    await saveBase64ToDisk(relativePath, dataBase64);
+    await writeBufferToDisk(relativePath, upload.buffer);
     try {
       await execute(
         `INSERT INTO gl_mascot_pack_assets (pack_id, filename, mime_type, asset_path, created_at)
        VALUES (?, ?, ?, ?, NOW())
        ON DUPLICATE KEY UPDATE mime_type = VALUES(mime_type), asset_path = VALUES(asset_path), created_at = NOW()`,
-        [id, filename, mimeType, relativePath],
+        [id, filename, upload.mimeType, relativePath],
       );
     } catch (err) {
       // Pas de fichier orphelin : il n'est retiré que s'il ne remplaçait pas un asset existant
@@ -764,7 +792,6 @@ router.post(
   asyncHandler(async (req, res) => {
     const chapterId = req.body?.chapterId == null ? null : Number(req.body.chapterId);
     const filename = sanitizeFilename(req.body?.filename);
-    const mimeType = normalizeOptionalString(req.body?.mimeType) || 'application/octet-stream';
     const dataBase64 = normalizeOptionalString(req.body?.dataBase64);
     if (!filename || !dataBase64) {
       return res.status(400).json({ error: 'filename et dataBase64 requis' });
@@ -772,6 +799,8 @@ router.post(
     if (chapterId != null && !Number.isFinite(chapterId)) {
       return res.status(400).json({ error: 'chapterId invalide' });
     }
+    const upload = decodeGlMascotAsset(filename, dataBase64);
+    if (upload.error) return res.status(400).json({ error: upload.error });
     const folder =
       chapterId == null
         ? 'gl-mascot-sprite-library/global'
@@ -779,12 +808,12 @@ router.post(
     const hashedPrefix = crypto.createHash('sha1').update(filename).digest('hex').slice(0, 12);
     const diskFilename = `${hashedPrefix}-${filename}`;
     const relativePath = `${folder}/${diskFilename}`;
-    await saveBase64ToDisk(relativePath, dataBase64);
+    await writeBufferToDisk(relativePath, upload.buffer);
     await execute(
       `INSERT INTO gl_mascot_sprite_library (chapter_id, filename, mime_type, asset_path, created_by, created_at)
      VALUES (?, ?, ?, ?, ?, NOW())
      ON DUPLICATE KEY UPDATE mime_type = VALUES(mime_type), asset_path = VALUES(asset_path), created_by = VALUES(created_by), created_at = NOW()`,
-      [chapterId, filename, mimeType, relativePath, req.glAuth.userId],
+      [chapterId, filename, upload.mimeType, relativePath, req.glAuth.userId],
     );
     const row = await queryOne(
       `SELECT id, chapter_id, filename, mime_type, asset_path, created_at

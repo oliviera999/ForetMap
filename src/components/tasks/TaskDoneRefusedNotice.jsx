@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { IconDelete } from '../../shared/icons.jsx';
+import { copyTextToClipboard } from '../../shared/platform/clipboardText.js';
 
 /**
  * « Tâche faite » écrite sans réseau puis refusée à l'arrivée (tâche archivée ou supprimée,
@@ -16,10 +17,9 @@ export function TaskDoneRefusedNotice({ items = [], onDismiss, onToast = null })
   if (!items.length) return null;
 
   const copy = async (item) => {
-    try {
-      await navigator.clipboard.writeText(item.comment || '');
+    if (await copyTextToClipboard(item.comment)) {
       setCopiedId(item.client_uuid);
-    } catch {
+    } else {
       onToast?.('Copie impossible : sélectionne le texte pour le copier à la main.');
     }
   };
@@ -41,9 +41,15 @@ export function TaskDoneRefusedNotice({ items = [], onDismiss, onToast = null })
             {item.error ? <span className="task-done-refused__error">{item.error}</span> : null}
             <p className="task-done-refused__comment">{item.comment}</p>
             <div className="task-done-refused__actions">
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => copy(item)}>
-                {copiedId === item.client_uuid ? 'Copié ✓' : 'Copier le commentaire'}
-              </button>
+              {item.comment ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => copy(item)}
+                >
+                  {copiedId === item.client_uuid ? 'Copié ✓' : 'Copier le commentaire'}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"

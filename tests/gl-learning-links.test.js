@@ -124,6 +124,47 @@ test('POST /gating — rendre bloquants les liens approuvés d’une ressource ;
   assert.equal(list.body.links.find((l) => l.resource_ref === resourceRef).is_gating, 0);
 });
 
+test('question inactive : un lien bloquant est enregistré avec un avertissement (O13)', async () => {
+  const poser = (is_gating) =>
+    request(app)
+      .post('/api/gl/learning-links')
+      .set(glAuth())
+      .send({
+        question_dataset: 'qcm_lore',
+        resource_type: 'lore_glossary',
+        resource_ref: resourceRef,
+        question_code: lqcode,
+        is_gating,
+      })
+      .expect(201);
+  const basculer = (id, corps) =>
+    request(app).patch(`/api/gl/learning-links/${id}`).set(glAuth()).send(corps).expect(200);
+
+  assert.equal((await poser(true)).body.warning, undefined, 'question active : rien à signaler');
+  await execute("UPDATE gl_qcm_lore_questions SET statut = 'inactif' WHERE question_code = ?", [
+    lqcode,
+  ]);
+  try {
+    const bloquant = await poser(true);
+    assert.equal(bloquant.body.link.is_gating, 1, 'le lien est bien enregistré');
+    assert.match(String(bloquant.body.warning || ''), /Question inactive/);
+    const libre = await poser(false);
+    assert.equal(libre.body.warning, undefined, 'un lien non bloquant ne verrouille jamais');
+
+    const { id } = libre.body.link;
+    assert.match(
+      String((await basculer(id, { is_gating: true })).body.warning || ''),
+      /Question inactive/,
+    );
+    assert.equal((await basculer(id, { note: 'relu' })).body.warning, undefined);
+    assert.equal((await basculer(id, { is_gating: false })).body.warning, undefined);
+  } finally {
+    await execute("UPDATE gl_qcm_lore_questions SET statut = 'actif' WHERE question_code = ?", [
+      lqcode,
+    ]);
+  }
+});
+
 test('POST sans dataset -> 400', async () => {
   await request(app)
     .post('/api/gl/learning-links')

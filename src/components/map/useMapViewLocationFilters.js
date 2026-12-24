@@ -12,7 +12,7 @@ import {
   applyMapLocationFilters,
   collectMapSpeciesOptions,
 } from '../../utils/mapLocationFilters.js';
-import { collectMapCategoryOptions } from '../../utils/locationCategories.js';
+import { collectMapCategoryOptions, locationCategoryIds } from '../../utils/locationCategories.js';
 import { mapCategoryIdList, mapDefaultCategoryIds } from '../../utils/mapCategoryIds.js';
 
 /** Identifiants des éléments absents de `matchingIds` (`null` si aucun filtre n'est actif). */
@@ -101,6 +101,18 @@ export function useMapViewLocationFilters({
       (cat) => !hidden.has(cat.id),
     );
   }, [zones, markersOnMap, categoryCatalog, hiddenIdsKey]);
+
+  /** Nombre de lieux de la carte par catégorie (puces de filtre rapide). */
+  const mapCategoryCounts = useMemo(() => {
+    const counts = new Map();
+    for (const place of [...zones, ...markersOnMap]) {
+      if (String(place.map_id) !== String(activeMapId)) continue;
+      for (const id of new Set(locationCategoryIds(place))) {
+        counts.set(id, (counts.get(id) || 0) + 1);
+      }
+    }
+    return counts;
+  }, [zones, markersOnMap, activeMapId]);
 
   const {
     zoneTaskVisualById,
@@ -211,6 +223,7 @@ export function useMapViewLocationFilters({
     mapLocationSearchRef,
     mapSpeciesOptions,
     mapCategoryOptions,
+    mapCategoryCounts,
     matchingZoneIds,
     matchingMarkerIds,
     mapFilterResultItems,

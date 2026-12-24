@@ -1,6 +1,5 @@
 import React, {
   Suspense,
-  lazy,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -97,6 +96,7 @@ import {
   safeLocalStorageGetItem,
   safeLocalStorageSetItem,
 } from '../shared/platform/browserStorage.js';
+import { lazyScreen } from '../shared/lazyScreen.jsx';
 import { useAppDialogs } from '../shared/components/AppDialogsProvider.jsx';
 import { IconVisit } from '../shared/icons.jsx';
 
@@ -108,10 +108,10 @@ import { IconVisit } from '../shared/icons.jsx';
  * `onOpenPlantCatalogPreview`). En visite **invitée**, cette racine n'existe pas : la vue
  * les monte elle-même, sans alourdir le chunk visite de ceux qui n'ouvrent aucune fiche.
  */
-const GlossaryPopoverLazy = lazy(() =>
+const GlossaryPopoverLazy = lazyScreen(() =>
   import('./pedago/GlossaryPopover.jsx').then((m) => ({ default: m.GlossaryPopover })),
 );
-const PlantCatalogPreviewModalLazy = lazy(() =>
+const PlantCatalogPreviewModalLazy = lazyScreen(() =>
   import('./biodiv/PlantCatalogPreview.jsx').then((m) => ({
     default: m.PlantCatalogPreviewModal,
   })),

@@ -1,10 +1,11 @@
 import { BottomSheet } from '../../shared/ui/BottomSheet.jsx';
 import { Button } from '../../shared/ui/Button.jsx';
-import { resolveExternalImageUrl } from '../../shared/privacy/externalAssets.js';
+import { CopyDeepLinkButton } from '../../shared/components/CopyDeepLinkButton.jsx';
 import { isSecondaryHighlight, placeDisplayParts } from '../utils/planPlaces.js';
 import { PlanLinkedText } from '../utils/planLinkedText.jsx';
 import { enovSpaceTypeLabel } from '../../shared/enov/enovSpaceTypes.js';
 import { PlaceSuggestionForm } from './PlaceSuggestionForm.jsx';
+import { PlanPlacePhoto } from './PlanPlacePhoto.jsx';
 import { placeStatusClass, placeStatusLabel } from '../../shared/place-messages/placeStatus.js';
 import { brandText } from '../../shared/brand/brandText.js';
 
@@ -200,12 +201,7 @@ export function PlanPlaceSheet({
         </ul>
       ) : null}
       {photo?.image_url ? (
-        <img
-          className="plan-place__photo"
-          src={resolveExternalImageUrl(photo.thumb_url || photo.image_url)}
-          alt={photo.caption || `Photo de ${name}`}
-          loading="lazy"
-        />
+        <PlanPlacePhoto key={photo.image_url} photo={photo} placeName={name} />
       ) : null}
       {shortDescription ? (
         <PlanLinkedText className="plan-place__lead" text={shortDescription} />
@@ -257,7 +253,7 @@ export function PlanPlaceSheet({
           <PlanLinkedText className="plan-place__restricted-text" text={note.body} />
         </section>
       ))}
-      {shareUrl ? <p className="plan-place__share">Lien direct : {shareUrl}</p> : null}
+      <CopyDeepLinkButton className="plan-place__share" url={shareUrl} showLabel />
       {myReports.length ? (
         <section className="plan-place__reports">
           <h3 className="plan-place__reports-title">Mes signalements sur ce lieu</h3>

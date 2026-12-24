@@ -5,6 +5,7 @@
  * les crochets de session de ForetMap ni de G&L.
  */
 import { withAppBase } from '../shared/appBase.js';
+import { erreurHttpLisible } from '../shared/apiErrorText.js';
 import { buildApiHttpErrorMessage } from '../shared/apiTransport.js';
 import { fetchJsonWithRetry } from '../shared/fetchJsonWithRetry.js';
 import { reportUsage } from '../shared/usage/reportUsage.js';
@@ -26,16 +27,13 @@ export async function planApi(path, method = 'GET', body, getToken = null, optio
       resolveUrl: withAppBase,
       ...(getToken ? { getToken } : {}),
       buildHttpError: ({ res, errBody, sawGatewayResponse }) => {
-        const { errMsg } = buildApiHttpErrorMessage({
+        const { errMsg, reqId } = buildApiHttpErrorMessage({
           res,
           errBody,
           authToken: getToken ? getToken() : null,
           sawGatewayResponse,
         });
-        const ex = new Error(errMsg);
-        ex.status = res.status;
-        ex.body = errBody;
-        return ex;
+        return erreurHttpLisible({ errMsg, reqId, status: res.status, body: errBody });
       },
     },
   );

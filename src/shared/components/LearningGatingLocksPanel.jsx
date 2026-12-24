@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AdminSection } from './AdminSection.jsx';
 import { cooldownRemainingLabel } from '../utils/cooldownDuration.js';
 
 // Écran « lecteurs bloqués » — partagé ForetMap / Gnomes & Licornes.
@@ -33,6 +34,8 @@ export function LearningGatingLocksPanel({
   /** Corps de la requête de levée, construit depuis la ligne (l'identité diffère par produit). */
   buildReleaseBody,
   classNames = {},
+  /** Identifiant d'une section repliable à état mémorisé (G&L) ; absent : bloc toujours ouvert. */
+  adminSectionId = null,
 }) {
   const {
     section = 'card pedago-links fade-in',
@@ -82,9 +85,8 @@ export function LearningGatingLocksPanel({
     }
   }
 
-  return (
-    <section className={section}>
-      <h3 className="section-title">{title}</h3>
+  const content = (
+    <>
       <p className={hint}>
         Après trop d&apos;erreurs au contrôle, la validation d&apos;une fiche (ou la seule question
         ratée, selon la portée réglée) est bloquée pendant le délai configuré — 1 heure par défaut.
@@ -170,6 +172,20 @@ export function LearningGatingLocksPanel({
           </div>
         </>
       )}
+    </>
+  );
+
+  if (adminSectionId) {
+    return (
+      <AdminSection id={adminSectionId} title={<h3>{title}</h3>} defaultOpen>
+        {content}
+      </AdminSection>
+    );
+  }
+  return (
+    <section className={section}>
+      <h3 className="section-title">{title}</h3>
+      {content}
     </section>
   );
 }

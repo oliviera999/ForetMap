@@ -42,6 +42,7 @@ export function MapViewLocationModals({
   onOpenPlantCatalogPreview,
   onOpenTutorialPreview,
   onCloseDetail,
+  goToFor,
   onEditZonePoints,
   onRequestAdjustMarkerPosition,
   setToast,
@@ -105,6 +106,7 @@ export function MapViewLocationModals({
           canParticipateContextComments={canParticipateContextComments}
           focusComments={commentsFocusKey === `zone:${selectedZone.id}`}
           georef={activeMapGeoref}
+          goTo={goToFor?.('zone', selectedZone)}
           onClose={() => {
             onCloseDetail();
             setSelectedZone(null);
@@ -154,6 +156,7 @@ export function MapViewLocationModals({
           contextCommentsEnabled={contextCommentsEnabled}
           canParticipateContextComments={canParticipateContextComments}
           focusComments={commentsFocusKey === `marker:${selectedMarker.id}`}
+          goTo={goToFor?.('marker', selectedMarker)}
           onClose={() => {
             onCloseDetail();
             setSelectedMarker(null);

@@ -86,6 +86,8 @@ const PAIRS = Object.freeze([
   ['src/shared/idKeyLeadCore.js', 'idKeyLeadCore.js'],
   // Auto-liens de glossaire (ForetMap, G&L SVT et lore, tutoriels) : noyau unique (U7).
   ['src/shared/glossary/termAutolinkCore.js', 'termAutolinkCore.js'],
+  // Recherche de glossaire sans accents (ForetMap + G&L) ; `lib/glossarySearch.js` réexporte.
+  ['src/shared/glossary/glossarySearchCore.js', 'glossarySearchCore.js'],
   // Table de visibilité pédagogique (profil collège / lycée / université, règles de palier).
   ['src/shared/pedagoVisibilityCore.js', 'pedagoVisibilityCore.js'],
   // Copies front ↔ serveur auparavant tenues à la main (audit du 20/12/2026, § 3.3).
@@ -113,6 +115,8 @@ const PAIRS = Object.freeze([
   ['src/shared/place-messages/placeStatus.js', 'placeStatus.js'],
   // Thème de marque ; `lib/glBrand.js` ajoute les emplacements d'image et le thème de chapitre.
   ['src/shared/brand/brandThemeCore.js', 'brandThemeCore.js'],
+  // Photo d'une question (QCM G&L, quiz ForêtMap) : adresse admise, crédit d'une photo changée.
+  ['src/shared/qcm/questionPhotoCore.js', 'questionPhotoCore.js'],
 ]);
 
 function banner(relSrc) {

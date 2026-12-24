@@ -130,6 +130,18 @@ describe('glGlossaryEditorForm - filterGlossaryItems', () => {
     expect(filterGlossaryItems(items, { filterQ: 'ENSEMBLE' })[0].terme).toBe('Symbiose');
   });
 
+  test('recherche sans tenir compte des accents, variantes comprises (O13)', () => {
+    const accentues = [
+      { glossary_code: 'GL0010', terme: 'Écosystème', categorie: 'ecologie' },
+      { glossary_code: 'GL0011', terme: 'Sève', variantes: 'sève élaborée', categorie: 'biologie' },
+    ];
+    const codes = (filterQ) =>
+      filterGlossaryItems(accentues, { filterQ }).map((r) => r.glossary_code);
+    expect(codes('ecosysteme')).toEqual(['GL0010']);
+    expect(codes('elaboree')).toEqual(['GL0011']);
+    expect(codes('gl0011')).toEqual(['GL0011']);
+  });
+
   test('combine catégorie et recherche', () => {
     const out = filterGlossaryItems(items, { filterCategorie: 'ecologie', filterQ: 'humus' });
     expect(out.map((r) => r.glossary_code)).toEqual(['GL0003']);

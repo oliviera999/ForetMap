@@ -498,6 +498,12 @@ Au-delà de la pastille, l'application protège ce qui est déjà affiché :
   réseau ». Un compte de professeur ou d'administrateur lit une version au vouvoiement
   qui donne les pistes : vérifier la connexion de l'établissement, maintenance possible
   du site.
+- **Une copie qui échoue se dit.** Les boutons « Copier » (codes de secours, lien d'une séance,
+  adresse d'un média, rapport refusé, studio des mascottes) préviennent quand le navigateur
+  refuse la copie, et invitent à copier le texte à la main.
+- **Un message d'erreur sans code technique.** Le numéro de requête (« [requête 4f2a-…] »)
+  n'apparaît plus à la fin des messages, dans l'application comme dans les plans. Pour un
+  signalement, il reste lisible dans la console du navigateur quand la panne vient du serveur.
 
 ### Sans réseau du tout (mode avion, Wi-Fi coupé)
 
@@ -595,6 +601,9 @@ attendent ; ou bouton du bandeau) rassemble :
 > - Un écran que l'appareil n'a pas encore pu garder (première ouverture de l'application
 >   interrompue, par exemple) affiche « Cet écran n'est pas encore disponible hors ligne » et
 >   s'ouvre tout seul au retour du réseau.
+> - En ligne, un écran qui n'arrive pas (Wi-Fi saturé, coupure d'une seconde) est redemandé
+>   deux fois tout seul. S'il n'arrive toujours pas : « Impossible de charger cet écran pour
+>   l'instant. » et le bouton « Réessayer ».
 > - Le « réseau trop faible » n'est reconnu qu'après trois requêtes sans réponse : les
 >   toutes premières secondes peuvent encore ressembler à une attente.
 

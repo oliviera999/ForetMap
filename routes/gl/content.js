@@ -9,7 +9,12 @@ const {
   getHelpNarratorFromDb,
   loadDefaultNarratorConfig,
 } = require('../../lib/helpNarrator');
-const { getGlTourRegistryFromDb, saveGlTourRegistryToDb } = require('../../lib/glTourContent');
+const {
+  GL_TOUR_REGISTRY_KEY,
+  getGlTourRegistryFromDb,
+  saveGlTourRegistryToDb,
+} = require('../../lib/glTourContent');
+const { logAudit } = require('../../lib/auditLog');
 const { tourRegistrySchema } = require('../../lib/shared/tourOverridesCore');
 const asyncHandler = require('../../lib/asyncHandler');
 
@@ -107,6 +112,13 @@ router.put(
       return res.status(400).json({ error: 'Registre de visites guidées invalide' });
     }
     const registry = await saveGlTourRegistryToDb(parsed.data, req.glAuth?.userId ?? null);
+    await logAudit(
+      'gl_settings_tour_update',
+      'gl_setting',
+      GL_TOUR_REGISTRY_KEY,
+      'Textes des visites guidées du jeu mis à jour',
+      { req },
+    );
     return res.json({ registry });
   }),
 );
