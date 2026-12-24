@@ -16,6 +16,7 @@ const { execute, queryOne, queryAll } = require('../../database');
 const { createTenirGame, ensureFeuillet, attachTenirSpells, BIOMES } = require('./glTenirFixtures');
 const { createGlPlayer, assignPlayerToGameTeam, signTokens } = require('./glFixtures');
 const ZONES = require('../../data/gl/tenir/chasse-zones.json');
+const QUESTIONS_LECTURE = require('../../data/gl/tenir/questions-lecture.json');
 
 const SLUG = 'contenu-reel-plateau-1';
 const PREFIXE_ZONE = 'reel-';
@@ -176,6 +177,24 @@ async function ensureChapitreReel() {
         centre.y,
         `TEX-P1-0${1 + (i % 2)}`,
         z.ordre,
+      ],
+    );
+    // La vraie question de lecture de la page : elle se lit et se tient au tableau.
+    const q = QUESTIONS_LECTURE.questions.find((x) => x.zone_key === z.zone_key);
+    await execute(
+      `INSERT INTO gl_tenir_questions_lecture
+         (zone_key, feuillet_code, question, choix_json, reponse, feedback_correct, feedback_incorrect, actif, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW())
+       ON DUPLICATE KEY UPDATE feuillet_code = VALUES(feuillet_code), question = VALUES(question),
+         choix_json = VALUES(choix_json), reponse = VALUES(reponse), actif = 1, updated_at = NOW()`,
+      [
+        `${PREFIXE_ZONE}${z.zone_key}`,
+        code,
+        q.question,
+        JSON.stringify(q.choix),
+        q.reponse,
+        q.feedback_correct,
+        q.feedback_incorrect,
       ],
     );
   }
