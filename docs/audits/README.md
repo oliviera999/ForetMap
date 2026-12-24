@@ -121,6 +121,9 @@ décision passée.
 | [`AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md`](../AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md) |
 | [`AUDIT_APP_ET_JEU_2026-08.md`](../AUDIT_APP_ET_JEU_2026-08.md)                         |
 
+`AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md` : **Traité** (PR #885 à #899, #910, #911, #912 ; v1.289.7), sauf les points
+hors plan listés à son § 8.
+
 ### ForetMap — domaines
 
 | Document                                                                                        |

@@ -26,6 +26,9 @@
 > et du 01 au 03/12 (G&L). Il ne les réécrit pas : il dit ce qui a bougé depuis et ce qu'ils ne
 > couvraient pas.
 
+> **Suivi (24/12/2026) : traité**, sauf les points listés au § 8. Les constats ci-dessous restent tels qu'ils ont été
+> écrits le 20/12.
+
 ---
 
 ## 1. En une page
@@ -396,3 +399,27 @@ réécrite). Enfin les extractions et les adoptions, qui demandent une décision
 Chaque lot de déplacement se vérifie par : `npm run lint` (baseline des frontières en baisse
 seulement), `npm run test:ui`, `npm test`, `npm run build`, et les tests `*-lazy` (listes de
 chemins).
+
+---
+
+## 8. Suivi du chantier (24 décembre 2026)
+
+| Étape          | Constats                                                                                                                | Statut                                      |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Première salve | B1 à B14, B17, B18, O1 ; temps réel, auto-liens G&L et premières paires générées                                        | Traité — PR #885, #887 à #896, #898 et #899 |
+| Vague A        | B19 à B21, E9, F1 à F7, § 3.3 (paires), marque en dur ; échéances comparées à `NOW()`, trouvées en chemin               | Traité — PR #910, v1.289.5                  |
+| Vague B        | B15, B16, E1 à E4, E8, R1, R2, R5 à R13, O12                                                                            | Traité — PR #911, v1.289.6                  |
+| Vague C        | O2, O3, O5 à O11, O13 ; Google dans G&L, journal d'audit G&L, photos des questions de quiz, liens effacés par un import | Traité — PR #912, v1.289.7                  |
+
+**Arbitrages d'Oliv (23/12)** : l'entrée des MJ dans G&L reste sans second facteur, et la documentation le dit ; Google dans
+G&L suit le réglage de ForêtMap.
+
+**Laissés hors plan** :
+
+- E5 (feuilles CSS des trois plans), E6 (éditeur d'article de carnet), E7 (formulaires d'éditeur de quiz) ;
+- O4 (« dans quelle zone suis-je ? ») et O14 (normalisation serveur du thème ForêtMap) ;
+- un `pluralFr` et un module de dates uniques (§ 4.1) : changements de comportement fins, à faire à part ;
+- la réunion des deux échanges OAuth Google et du CRUD des liens d'apprentissage (§ 4.2), qui demandent une décision.
+
+Les défauts trouvés pendant le chantier et non corrigés sont dans
+[`docs/prompts/audit-shared-suite/ETAT.md`](prompts/audit-shared-suite/ETAT.md).
