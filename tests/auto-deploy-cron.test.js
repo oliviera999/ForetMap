@@ -9,6 +9,9 @@
  *  - keepalive : un appel à `/api/health` à 10 h, aucun à 23 h, aucun avec
  *    `AUTO_DEPLOY_KEEPALIVE=0`. L'heure est celle d'APP_TIMEZONE : le test choisit un fuseau
  *    `Etc/GMT±N` dans lequel il est 10 h (ou 23 h) au moment du passage ;
+ *  - appels répétés jusqu'au passage suivant (`AUTO_DEPLOY_KEEPALIVE_INTERVAL`, 15 s par défaut) :
+ *    après la recherche de mise à jour, verrou rendu, sans jamais toucher au verrou d'un autre
+ *    passage. Les tests raccourcissent l'intervalle et la durée (`FAST_LOOP`) ;
  *  - journal (AUTO_DEPLOY_LOG) : au-delà de 5 Mo, ramené à ses 2 000 dernières lignes **dans le
  *    même fichier** (même inode : la crontab l'a ouvert en ajout) ;
  *  - « Aucune mise à jour » : une fois par heure au plus quand le journal existe ;
@@ -51,15 +54,27 @@ async function awayFromHourBoundary() {
   }
 }
 
-/** Faux `curl` : note ses arguments dans `curl.log` et réussit. */
-function fakeCurl(sandbox) {
+/**
+ * Faux `curl` : note ses arguments dans `curl.log` et réussit. `onSecondCall` : commandes shell
+ * exécutées au deuxième appel, le premier de la boucle.
+ */
+function fakeCurl(sandbox, { onSecondCall = ':' } = {}) {
   const bin = path.join(sandbox.root, 'fake-bin');
   const logFile = path.join(sandbox.root, 'curl.log');
   fs.mkdirSync(bin, { recursive: true });
-  fs.writeFileSync(path.join(bin, 'curl'), `#!/bin/sh\necho "$*" >> "${logFile}"\nexit 0\n`, {
-    mode: 0o755,
-  });
+  fs.writeFileSync(
+    path.join(bin, 'curl'),
+    `#!/bin/sh
+if [ -d "${sandbox.root}/lock" ]; then echo pris; else echo libre; fi >> "${sandbox.root}/lock.log"
+echo "$*" >> "${logFile}"
+if [ "$(wc -l < "${logFile}")" -eq 2 ]; then ${onSecondCall}; fi
+exit 0
+`,
+    { mode: 0o755 },
+  );
   return {
+    /** Verrou pris ou libre au moment de chaque appel. */
+    locks: () => fs.readFileSync(path.join(sandbox.root, 'lock.log'), 'utf8').trim().split('\n'),
     PATH: `${bin}${path.delimiter}${process.env.PATH}`,
     calls: () =>
       fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8').split('\n').filter(Boolean) : [],
@@ -81,7 +96,7 @@ async function withSandbox(fn) {
 }
 
 test(
-  'keepalive : un appel à /api/health à 10 h, avant la recherche de mise à jour',
+  'keepalive : intervalle 0, un seul appel à /api/health à 10 h, avant la recherche de mise à jour',
   { skip },
   async () => {
     await withSandbox(async (sandbox, server) => {
@@ -90,6 +105,7 @@ test(
       const run = await runCron(sandbox, server.baseUrl, {
         PATH: curl.PATH,
         AUTO_DEPLOY_KEEPALIVE: '1',
+        AUTO_DEPLOY_KEEPALIVE_INTERVAL: '0',
         APP_TIMEZONE: zoneWhereItIs(10),
       });
       assert.equal(run.code, 0, run.out);
@@ -102,13 +118,151 @@ test(
   },
 );
 
+/** Boucle raccourcie : un appel par seconde, 6 s de passage au plus. */
+const FAST_LOOP = {
+  AUTO_DEPLOY_KEEPALIVE: '1',
+  AUTO_DEPLOY_KEEPALIVE_INTERVAL: '1',
+  AUTO_DEPLOY_KEEPALIVE_MIN_INTERVAL: '1',
+  AUTO_DEPLOY_KEEPALIVE_MAX_SECONDS: '6',
+};
+
+test(
+  'keepalive répété : plusieurs appels à 10 h, verrou rendu, rien de plus au journal',
+  { skip },
+  async () => {
+    await withSandbox(async (sandbox, server) => {
+      const curl = fakeCurl(sandbox);
+      await awayFromHourBoundary();
+      const startedAt = Date.now();
+      const run = await runCron(sandbox, server.baseUrl, {
+        ...FAST_LOOP,
+        PATH: curl.PATH,
+        APP_TIMEZONE: zoneWhereItIs(10),
+      });
+      const elapsedMs = Date.now() - startedAt;
+      assert.equal(run.code, 0, run.out);
+      const calls = curl.calls();
+      assert.ok(calls.length >= 3 && calls.length <= 6, calls.join('\n'));
+      for (const call of calls) assert.ok(call.endsWith(`${server.baseUrl}/api/health`), call);
+      // Le délai de `curl` tient dans ce qu'il reste du passage.
+      for (const call of calls.slice(1)) {
+        const maxTime = Number(/--max-time (\d+) /.exec(call)[1]);
+        assert.ok(maxTime >= 1 && maxTime <= 5, call);
+      }
+      assert.ok(elapsedMs < 10000, `durée du passage : ${elapsedMs} ms`);
+      // Premier appel sous verrou, avant la recherche de mise à jour ; les suivants sans.
+      assert.deepEqual(curl.locks(), ['pris', ...calls.slice(1).map(() => 'libre')]);
+      assert.ok(!fs.existsSync(path.join(sandbox.root, 'lock')));
+      assert.match(run.out.trim().split('\n').at(-1), /Aucune mise à jour/);
+    });
+  },
+);
+
+test(
+  'keepalive répété : le verrou pris par un autre passage arrête la boucle et reste en place',
+  { skip },
+  async () => {
+    await withSandbox(async (sandbox, server) => {
+      const lock = path.join(sandbox.root, 'lock');
+      const curl = fakeCurl(sandbox, { onSecondCall: `mkdir "${lock}"` });
+      await awayFromHourBoundary();
+      const run = await runCron(sandbox, server.baseUrl, {
+        ...FAST_LOOP,
+        PATH: curl.PATH,
+        APP_TIMEZONE: zoneWhereItIs(10),
+      });
+      assert.equal(run.code, 0, run.out);
+      assert.equal(curl.calls().length, 2, curl.calls().join('\n'));
+      assert.ok(fs.existsSync(lock), "verrou de l'autre passage supprimé");
+    });
+  },
+);
+
+test(
+  "keepalive répété : interrompu par un signal, il laisse le verrou d'un autre passage",
+  { skip },
+  async () => {
+    await withSandbox(async (sandbox, server) => {
+      const lock = path.join(sandbox.root, 'lock');
+      const curl = fakeCurl(sandbox, { onSecondCall: `mkdir "${lock}"; kill -TERM "$PPID"` });
+      await awayFromHourBoundary();
+      const run = await runCron(sandbox, server.baseUrl, {
+        ...FAST_LOOP,
+        PATH: curl.PATH,
+        APP_TIMEZONE: zoneWhereItIs(10),
+      });
+      assert.notEqual(run.code, 0, 'le passage doit avoir été interrompu');
+      assert.equal(curl.calls().length, 2, curl.calls().join('\n'));
+      assert.ok(fs.existsSync(lock), "verrou de l'autre passage supprimé");
+    });
+  },
+);
+
+test(
+  'keepalive répété : 15 s par défaut ou si la valeur est invalide, jamais moins de 5 s',
+  { skip },
+  async () => {
+    await withSandbox(async (sandbox, server) => {
+      const curl = fakeCurl(sandbox);
+      // Faux `sleep` : note l'attente demandée et échoue aussitôt. La boucle doit alors s'arrêter,
+      // pas tourner à vide.
+      const sleepLog = path.join(sandbox.root, 'sleep.log');
+      fs.writeFileSync(
+        path.join(sandbox.root, 'fake-bin', 'sleep'),
+        `#!/bin/sh\necho "$1" >> "${sleepLog}"\nexit 1\n`,
+        { mode: 0o755 },
+      );
+      await awayFromHourBoundary();
+      const cases = [
+        [undefined, '15'],
+        ['', '15'],
+        ['abc', '15'],
+        ['-3', '15'],
+        ['1.5', '15'],
+        ['99999999999999999999', '15'],
+        ['3', '5'],
+        ['08', '8'],
+        ['30', '30'],
+      ];
+      for (const [value, expected] of cases) {
+        fs.rmSync(sleepLog, { force: true });
+        const run = await runCron(sandbox, server.baseUrl, {
+          PATH: curl.PATH,
+          AUTO_DEPLOY_KEEPALIVE: '1',
+          ...(value === undefined ? {} : { AUTO_DEPLOY_KEEPALIVE_INTERVAL: value }),
+          APP_TIMEZONE: zoneWhereItIs(10),
+        });
+        assert.equal(run.code, 0, run.out);
+        assert.equal(fs.readFileSync(sleepLog, 'utf8'), `${expected}\n`, `valeur : ${value}`);
+      }
+    });
+  },
+);
+
+test('keepalive répété : pas de boucle quand un commit attend', { skip }, async () => {
+  await withSandbox(async (sandbox, server) => {
+    const curl = fakeCurl(sandbox);
+    pushRemoteCommit(sandbox, { 'server.js': '// v2\n' });
+    await awayFromHourBoundary();
+    const run = await runCron(sandbox, server.baseUrl, {
+      ...FAST_LOOP,
+      PATH: curl.PATH,
+      DEPLOY_QUIET_SECONDS: '180',
+      APP_TIMEZONE: zoneWhereItIs(10),
+    });
+    assert.equal(run.code, 0, run.out);
+    assert.match(run.out, /Accalmie non atteinte/);
+    assert.equal(curl.calls().length, 1, curl.calls().join('\n'));
+  });
+});
+
 test('keepalive : aucun appel à 23 h', { skip }, async () => {
   await withSandbox(async (sandbox, server) => {
     const curl = fakeCurl(sandbox);
     await awayFromHourBoundary();
     const run = await runCron(sandbox, server.baseUrl, {
+      ...FAST_LOOP,
       PATH: curl.PATH,
-      AUTO_DEPLOY_KEEPALIVE: '1',
       APP_TIMEZONE: zoneWhereItIs(23),
     });
     assert.equal(run.code, 0, run.out);
@@ -121,6 +275,7 @@ test('keepalive : coupé par AUTO_DEPLOY_KEEPALIVE=0, même à 10 h', { skip }, 
     const curl = fakeCurl(sandbox);
     await awayFromHourBoundary();
     const run = await runCron(sandbox, server.baseUrl, {
+      ...FAST_LOOP,
       PATH: curl.PATH,
       AUTO_DEPLOY_KEEPALIVE: '0',
       APP_TIMEZONE: zoneWhereItIs(10),

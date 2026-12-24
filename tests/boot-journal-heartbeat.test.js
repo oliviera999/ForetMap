@@ -494,7 +494,10 @@ test('arrêts `passenger-stdin` : comptés côté hébergeur, conseil sans mémo
   assert.strictEqual(s.verdict, 'host_idle_stops');
   assert.match(s.advice, /entrée standard/);
   assert.match(s.advice, /mémoire n'est pas en cause/);
-  assert.ok(s.advice.length <= 600);
+  assert.match(s.advice, /AUTO_DEPLOY_KEEPALIVE_INTERVAL/);
+  // Réponse d'o2switch : ni ticket à ouvrir, ni réglage à demander, et ce n'est pas l'inactivité.
+  assert.doesNotMatch(s.advice, /ticket|inactivité|PassengerPoolIdleTime|PassengerMaxRequests/i);
+  assert.ok(s.advice.length <= 600, `${s.advice.length} caractères`);
 });
 
 /* ------------------------------------------------------------------ sorties */

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Durée de CE passage (bash reprendrait sinon une valeur `SECONDS` héritée de l'environnement).
+SECONDS=0
 
 # Déploiement automatique ForetMap via cron.
 # Usage recommandé (toujours par `bash` : le droit d'exécution du fichier peut sauter quand un
@@ -54,6 +56,12 @@ set -euo pipefail
 # - AUTO_DEPLOY_KEEPALIVE : 0 pour couper le keepalive (`GET $DEPLOY_BASE_URL/api/health` à chaque
 #   passage entre 7 h et 22 h, heure d'APP_TIMEZONE sinon heure système ; défaut 1). Il remplace
 #   la ligne 4 de docs/CRONTAB.md, devenue facultative.
+# - AUTO_DEPLOY_KEEPALIVE_INTERVAL : secondes entre deux appels du même keepalive, répétés à la fin
+#   d'un passage sans nouveau commit, pour relancer vite l'application que Passenger vient
+#   d'arrêter (défaut 15, valeur invalide = 15, minimum 5 ; 0 = un seul appel par passage). La
+#   boucle s'arrête 100 s après le début du passage : elle ne déborde pas sur le suivant.
+#   Tests seulement : AUTO_DEPLOY_KEEPALIVE_MIN_INTERVAL (défaut 5) et
+#   AUTO_DEPLOY_KEEPALIVE_MAX_SECONDS (défaut et plafond 100).
 # - AUTO_DEPLOY_LOG : journal de ce cron (défaut $APP_DIR/logs/foretmap-auto-deploy.log). Au-delà
 #   de 5 Mo, ramené à ses 2 000 dernières lignes ; « Aucune mise à jour » y est écrit une fois par
 #   heure au plus (repère : .foretmap-auto-deploy.no-update.stamp, à côté). Absent : rien.
@@ -332,26 +340,73 @@ ensure_frontend_served() {
   fi
 }
 
-# Keepalive : Passenger arrête l'application après 300 s sans requête (arrêts `passenger-stdin`,
-# chacun suivi d'un démarrage à froid). La ligne de crontab dédiée (ligne 4 de docs/CRONTAB.md)
-# manquait sur le serveur (diagnostic du 08/12/2026 : 22 arrêts en 24 h) : le cron de déploiement,
-# qui passe toutes les deux minutes, appelle donc lui-même `/api/health` aux heures d'usage
-# (7 h – 22 h, heure d'APP_TIMEZONE si elle est définie, sinon heure système). Best-effort : ne
-# fait jamais échouer le script. `AUTO_DEPLOY_KEEPALIVE=0` le coupe.
-keep_app_awake() {
-  [[ "$AUTO_DEPLOY_KEEPALIVE" == "0" ]] && return 0
-  [[ -z "${DEPLOY_BASE_URL:-}" ]] && return 0
+# Keepalive : Passenger arrête l'application une vingtaine de fois par jour (`passenger-stdin`), et
+# elle ne repart qu'à la requête suivante. L'hébergeur dit que ces arrêts ne se règlent pas en
+# mutualisé (docs/EXPLOITATION.md) : on raccourcit donc l'attente en appelant `/api/health` aux
+# heures d'usage (7 h – 22 h, heure d'APP_TIMEZONE si elle est définie, sinon heure système).
+# Best-effort : ne fait jamais échouer le script. `AUTO_DEPLOY_KEEPALIVE=0` coupe tout.
+keepalive_allowed() {
+  [[ "$AUTO_DEPLOY_KEEPALIVE" != "0" ]] || return 1
+  [[ -n "${DEPLOY_BASE_URL:-}" ]] || return 1
   local hour
   if [[ -n "${APP_TIMEZONE:-}" ]]; then
     hour="$(TZ="$APP_TIMEZONE" date '+%H' 2>/dev/null || true)"
   else
     hour="$(date '+%H' 2>/dev/null || true)"
   fi
-  [[ "$hour" =~ ^[0-9]{2}$ ]] || return 0
+  [[ "$hour" =~ ^[0-9]{2}$ ]] || return 1
   hour=$((10#$hour))
-  if ((hour >= 7 && hour <= 22)); then
-    curl -fsS --max-time 20 "$DEPLOY_BASE_URL/api/health" >/dev/null 2>&1 || true
+  ((hour >= 7 && hour <= 22))
+}
+
+# Un appel, au début de chaque passage. $1 : délai maximal de `curl` en secondes (défaut 20).
+keep_app_awake() {
+  if keepalive_allowed; then
+    curl -fsS --max-time "${1:-20}" "$DEPLOY_BASE_URL/api/health" >/dev/null 2>&1 || true
   fi
+  return 0
+}
+
+# Entier positif ou nul lu dans $1, sinon $2 (neuf chiffres au plus : pas de débordement).
+int_or_default() {
+  if [[ "$1" =~ ^[0-9]{1,9}$ ]]; then
+    printf '%s' "$((10#$1))"
+  else
+    printf '%s' "$2"
+  fi
+}
+
+# Appels répétés jusqu'à l'approche du passage suivant, à la fin d'un passage sans nouveau commit
+# (jamais avant la recherche de mise à jour : ils retarderaient les déploiements).
+#  - Le verrou est rendu AVANT la boucle : un passage qui déborderait ferait sinon sauter le
+#    suivant. Le `trap … EXIT` est retiré juste après : il supprimerait, à la fin de la boucle ou
+#    sur un signal, le verrou qu'un autre passage aurait pris entre-temps. Dans cet ordre, une
+#    interruption entre les deux ne laisse jamais de verrou orphelin (il bloquerait tout).
+#  - Un autre passage a pris le verrou : on lui laisse la main (il fait ses propres appels, et
+#    réveiller l'application pendant qu'il pose des fichiers la ferait démarrer à moitié à jour).
+#  - Le délai de `curl` est borné par le temps restant ; un `sleep` en échec arrête la boucle.
+#  - Rien n'est écrit dans le journal.
+keep_app_awake_until_next_pass() {
+  local interval min_interval max_seconds remaining
+  interval="$(int_or_default "$AUTO_DEPLOY_KEEPALIVE_INTERVAL" 15)"
+  min_interval="$(int_or_default "${AUTO_DEPLOY_KEEPALIVE_MIN_INTERVAL:-}" 5)"
+  max_seconds="$(int_or_default "${AUTO_DEPLOY_KEEPALIVE_MAX_SECONDS:-}" 100)"
+  if ((interval == 0)); then return 0; fi
+  if ((min_interval < 1)); then min_interval=1; fi
+  if ((interval < min_interval)); then interval="$min_interval"; fi
+  if ((max_seconds > 100)); then max_seconds=100; fi
+
+  rmdir "$DEPLOY_LOCK_DIR" 2>/dev/null || true
+  trap - EXIT
+
+  while keepalive_allowed && ((max_seconds - SECONDS > interval)); do
+    sleep "$interval" || return 0
+    if [[ -d "$DEPLOY_LOCK_DIR" ]]; then return 0; fi
+    remaining=$((max_seconds - SECONDS))
+    if ((remaining < 1)); then return 0; fi
+    if ((remaining > 20)); then remaining=20; fi
+    keep_app_awake "$remaining"
+  done
   return 0
 }
 
@@ -420,8 +475,9 @@ else
     "$DEPLOY_ENV_FILE n'existe pas : le cron tourne sans DEPLOY_SECRET ni DEPLOY_AUTO_MIGRATE. Corriger DEPLOY_ENV_FILE dans la crontab (défaut : \$APP_DIR/.env)."
 fi
 
-# Après le `.env` : APP_TIMEZONE, AUTO_DEPLOY_KEEPALIVE et AUTO_DEPLOY_LOG peuvent y être posés.
+# Après le `.env` : APP_TIMEZONE, AUTO_DEPLOY_KEEPALIVE… et AUTO_DEPLOY_LOG peuvent y être posés.
 AUTO_DEPLOY_KEEPALIVE="${AUTO_DEPLOY_KEEPALIVE:-1}"
+AUTO_DEPLOY_KEEPALIVE_INTERVAL="${AUTO_DEPLOY_KEEPALIVE_INTERVAL:-15}"
 AUTO_DEPLOY_LOG="${AUTO_DEPLOY_LOG:-$APP_DIR/logs/foretmap-auto-deploy.log}"
 keep_app_awake
 rotate_deploy_log
@@ -497,6 +553,9 @@ if [[ "$LOCAL_SHA" == "$REMOTE_SHA" ]]; then
     fi
   fi
   log_no_update "Aucune mise à jour (HEAD=$LOCAL_SHA)."
+  # Boucle et sortie sont dans ce bloc `if`, que bash a déjà lu en entier : le script peut être
+  # remplacé sur le disque pendant la boucle sans effet sur ce passage.
+  keep_app_awake_until_next_pass
   exit 0
 fi
 

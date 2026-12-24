@@ -946,7 +946,11 @@ function scheduleRecurringTaskSpawn() {
   );
 }
 
-function boot() {
+/**
+ * @param {{ onReady?: () => void }} [options] `onReady` : appelé une fois la base initialisée,
+ *   en tâche détachée (un échec est journalisé, il n'arrête rien).
+ */
+function boot({ onReady = null } = {}) {
   if (booted) return;
   booted = true;
 
@@ -1035,6 +1039,9 @@ function boot() {
         { scope: 'gl_medias_table_seed' },
       );
       scheduleRecurringTaskSpawn();
+      if (onReady) {
+        runDetached(() => onReady(), 'Suite du démarrage en échec', { scope: 'boot_on_ready' });
+      }
       checkCriticalAdminAccount()
         .then((state) => {
           // Identifiant seulement : l'e-mail de l'administrateur n'a rien à faire dans un

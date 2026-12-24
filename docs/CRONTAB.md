@@ -89,7 +89,7 @@ OPS_ALERT_TO=admin@…
 # 3) Sonde de disponibilité /api/ready (alerte email au changement d'état) — toutes les 5 min
 */5 * * * * APP_DIR=/home/USER/foretmap DEPLOY_BASE_URL=https://<domaine-foretmap> bash /home/USER/foretmap/scripts/uptime-check.sh >> /home/USER/foretmap/logs/uptime.log 2>&1
 
-# 4) Keepalive (FACULTATIF depuis décembre 2026 : la ligne 1 le fait) : empêche l'arrêt d'inactivité Passenger aux heures d'usage — toutes les 3 min, 7h-22h
+# 4) Keepalive (FACULTATIF depuis décembre 2026 : la ligne 1 le fait, toutes les 15 s) : relance l'application après un arrêt Passenger — toutes les 3 min, 7h-22h
 */3 7-22 * * * curl -fsS --max-time 20 https://<domaine-foretmap>/api/health >/dev/null 2>&1
 ```
 
@@ -97,17 +97,27 @@ OPS_ALERT_TO=admin@…
 déploiement (ligne 1) : à chaque passage (toutes les 2 minutes), entre 7 h et 22 h (heure
 d'`APP_TIMEZONE` si elle est dans le `.env`, sinon heure système), `auto-deploy-cron.sh` appelle
 `GET $DEPLOY_BASE_URL/api/health` avant la recherche de mise à jour, sans jamais échouer.
-`AUTO_DEPLOY_KEEPALIVE=0` (dans la ligne 1 ou le `.env`) le coupe ; garder alors la ligne 4. La
-ligne 4 elle-même ne gêne pas : `scripts/ops-crontab-check.sh` la donne « facultative ». Le même
+`AUTO_DEPLOY_KEEPALIVE=0` (dans la ligne 1 ou le `.env`) le coupe ; garder alors la ligne 4.
+
+**Appels répétés toutes les 15 s.** À la fin d'un passage sans nouveau commit, le script répète
+l'appel jusqu'à 100 s après son début, aux mêmes heures : une application que Passenger vient
+d'arrêter repart en quelques secondes au lieu d'attendre le passage suivant. Réglage
+`AUTO_DEPLOY_KEEPALIVE_INTERVAL` (ligne 1 ou `.env`) : secondes entre deux appels, défaut `15`,
+minimum `5`, valeur invalide = `15` ; `0` revient à un seul appel par passage. **Rien à changer
+dans la crontab.** Le script tourne donc jusqu'à 100 s sur 120 en journée : c'est normal, et le
+verrou de déploiement est déjà rendu.
+
+La ligne 4 ne gêne pas : `scripts/ops-crontab-check.sh` la donne « facultative ». Le même
 script tient aussi son journal : au-delà de 5 Mo, `foretmap-auto-deploy.log` est ramené à ses
 2 000 dernières lignes, et « Aucune mise à jour » n'y est écrit qu'une fois par heure.
 
 **Pourquoi un keepalive alors que la ligne 3 interroge déjà le site ?** Elles ne font pas le
-même travail. La ligne 3 **constate** (et alerte par email au changement d'état) ; la ligne 4
-**empêche** l'arrêt. Et sa cadence compte : le seuil d'inactivité par défaut de Passenger est
-de **300 s**, donc une sonde toutes les 5 minutes tombe pile dessus et laisse passer un arrêt
-sur deux. `/api/health` ne touche pas la base et est exclu des logs et métriques : ~300
-requêtes par jour, coût négligeable face aux démarrages à froid qu'il supprime.
+même travail. La ligne 3 **constate** (et alerte par email au changement d'état) ; le keepalive
+**relance**. Il n'empêche pas les arrêts : Passenger en fait une vingtaine par jour, même quand
+l'application est appelée sans cesse, et l'hébergeur dit que ce n'est pas réglable en mutualisé
+(`docs/EXPLOITATION.md`, « Arrêts `passenger-stdin` »). Il raccourcit l'attente qui suit, d'où
+l'intervalle de 15 s. `/api/health` ne touche pas la base et est exclu des logs et métriques :
+environ 3 400 requêtes par jour, coût négligeable.
 
 Si le site est aussi utilisé le soir ou le week-end, élargir la plage : garder la ligne 4 en
 `*/3 * * * *` (24 h/24).
