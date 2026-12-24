@@ -103,6 +103,7 @@ test('ouverture du lien : classe, partie, équipes, phase — aucun nom d’él�
     assert.equal(res.body.teams.length, 4);
     assert.deepEqual(Object.keys(res.body.teams[0]).sort(), [
       'color',
+      'mascotCadre',
       'mascotId',
       'mascotImage',
       'name',

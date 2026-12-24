@@ -744,6 +744,7 @@ self.addEventListener('sync', (event) => {
 const ICON_CANDIDATES = Object.freeze([
   { file: 'pwa-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
   { file: 'pwa-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+  { file: 'pwa-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
   { file: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   { file: 'apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
   { file: 'favicon-32.png', sizes: '32x32', type: 'image/png', purpose: 'any' },
@@ -758,13 +759,14 @@ function iconUrlPrefix(product) {
 
 /**
  * Icônes du manifest d'un produit, limitées à celles présentes sur disque.
- * @param {{ assetsDir?: string }} product
+ * @param {{ assetsDir?: string, iconVersion?: string }} product
  * @param {{ exists: (relativePath: string) => boolean }} options `exists` reçoit le chemin relatif au dossier statique (ex. `gl/favicon-32.png`).
  */
 function listProductIcons(product, { exists }) {
   const prefix = iconUrlPrefix(product);
+  const version = product?.iconVersion ? `?v=${product.iconVersion}` : '';
   return ICON_CANDIDATES.filter((icon) => exists(`${prefix}${icon.file}`.slice(1))).map((icon) => ({
-    src: `${prefix}${icon.file}`,
+    src: `${prefix}${icon.file}${version}`,
     sizes: icon.sizes,
     type: icon.type,
     purpose: icon.purpose,
@@ -775,7 +777,7 @@ function listProductIcons(product, { exists }) {
  * Manifest PWA (objet JSON) d'un produit du registre `lib/products.js`.
  * @param {{ id: string, assetsDir?: string, pwa: { name: string, shortName: string, description: string, themeColor: string, backgroundColor: string, startUrl: string } }} product
  * @param {{ icons?: Array<{ src: string, sizes: string, type: string, purpose?: string }>, extra?: object }} [options]
- *   `icons` : liste explicite (sinon les six candidates du dossier d'assets, sans vérification) ;
+ *   `icons` : liste explicite (sinon toutes les candidates du dossier d'assets, sans vérification) ;
  *   `extra` : champs supplémentaires (raccourcis, captures…) ajoutés sans écraser ceux calculés.
  */
 function renderWebManifest(product, { icons, extra } = {}) {

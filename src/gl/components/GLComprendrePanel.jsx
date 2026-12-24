@@ -5,6 +5,7 @@ import { GLButton } from './ui/GLButton.jsx';
 import { GLOluMedaillonPeint } from './GLOluMedaillonPeint.jsx';
 import { GLWorldView } from './GLWorldView.jsx';
 import { GLRulesView } from './GLRulesView.jsx';
+import { isGlTeamSession } from '../utils/glTeamSession.js';
 import { GLLoreGlossaryView } from './GLLoreGlossaryView.jsx';
 import { GLSousOnglets, panneauDeSousOnglet } from './GLSousOnglets.jsx';
 
@@ -160,6 +161,7 @@ export function GLComprendrePages({
             activeTermCode={loreGlossaryPopoverCode}
             onOpenPopover={onOpenLoreGlossaryPopover}
             onFocusHandled={onLoreGlossaryFocusHandled}
+            enEquipe={isGlTeamSession(auth)}
           />
         ) : null}
       </div>

@@ -193,13 +193,18 @@ test.describe('GL — la table de jeu (lot ecrans-7)', () => {
     await expect(compte.page.getByTestId('gl-topbar-compte')).toContainText(eleve.pseudo);
     await expect(compte.page.getByText(/^v\d+\.\d+\.\d+$/)).toHaveCount(0);
     const uneLigne = await barre.evaluate((el) => {
-      const enfants = [...el.children].filter((c) => c.getBoundingClientRect().height > 0);
+      // Le bandeau de l'équipe a sa propre ligne, sous la barre ; il arrive avec le tour.
+      const enfants = [...el.children].filter(
+        (c) => c.getBoundingClientRect().height > 0 && !c.matches('.gl-topbar__bandeau'),
+      );
       const hauts = enfants.map((c) => Math.round(c.getBoundingClientRect().top));
       return {
         hauteur: el.getBoundingClientRect().height,
         ecart: Math.max(...hauts) - Math.min(...hauts),
       };
     });
+    const nom = compte.page.getByTestId('gl-topbar-compte').locator('.gl-user-name');
+    expect((await nom.boundingBox()).width, 'le prénom reste lisible').toBeGreaterThan(60);
     expect(uneLigne.ecart, 'les blocs de la barre sont sur une ligne').toBeLessThan(24);
     // « Mon profil » et « Déconnexion » restent atteignables, au clavier.
     await compte.page.getByTestId('gl-topbar-compte-bouton').focus();

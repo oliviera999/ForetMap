@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import { lazyScreen } from '../shared/lazyScreen.jsx';
 import { consumeOauthHash } from '../shared/platform/oauthHash.js';
 import { useGLSession } from './hooks/useGLSession.js';
+import { apiGL } from './services/apiGL.js';
 import { defaultTabForGlAuth, readGlOauthReturn } from './utils/glAppShellHelpers.js';
 import { buildProjectionSession, readProjectionTokenFromUrl } from './utils/glGuestMode.js';
 import { readClassLinkTokenFromUrl, removeClassLinkTokenFromUrl } from './utils/glTeamSession.js';
@@ -81,6 +82,19 @@ export function AppGL() {
   useEffect(() => {
     if (classLink.token) removeClassLinkTokenFromUrl();
   }, [classLink.token]);
+  // Le logo envoyé depuis la charte prime aussi à l'arrivée par le lien de classe, avant toute
+  // session. Sans réponse, le logotype du jeu reste.
+  const [classLinkLogoUrl, setClassLinkLogoUrl] = useState('');
+  useEffect(() => {
+    if (!classLink.open) return undefined;
+    let actif = true;
+    apiGL('/api/gl/auth/config')
+      .then((data) => actif && setClassLinkLogoUrl(String(data?.brand?.logoUrl || '')))
+      .catch(() => {});
+    return () => {
+      actif = false;
+    };
+  }, [classLink.open]);
   const openClassLink = useCallback((notice = '') => {
     setClassLink({ open: true, token: null, notice: notice || '' });
   }, []);
@@ -140,6 +154,7 @@ export function AppGL() {
               <GLClassLinkEntry
                 initialToken={classLink.token}
                 notice={classLink.notice}
+                logoUrl={classLinkLogoUrl}
                 onSession={(next) => {
                   updateSession(next);
                   setClassLink(CLASS_LINK_CLOSED);
@@ -160,8 +175,8 @@ export function AppGL() {
           config={NO_CONFIG}
           oauthNotice={oauthNotice}
           onClassCode={() => openClassLink('')}
-          onLogin={(data) => {
-            setInitialTab(defaultTabForGlAuth(data?.auth));
+          onLogin={(data, tab) => {
+            setInitialTab(tab || defaultTabForGlAuth(data?.auth));
             setOauthNotice(null);
             updateSession({ token: data.authToken, auth: data.auth });
           }}

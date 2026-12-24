@@ -1,52 +1,77 @@
 #!/usr/bin/env node
 /**
- * Régénère les icônes GL (favicon, apple-touch) à partir de public/gl/logo.png.
- * Logo gnome + licorne sur fond #013a40 (charte GL primary).
+ * Recopie dans `public/gl/` les fichiers du logo G&L (`DEC-194`) tels qu'ils ont été dessinés :
+ * favicons, icônes de l'application installée, logos SVG. Rien n'est redimensionné : le favicon
+ * de 16 px est un dessin à part (bonnet et corne), il ne se tire pas du grand.
+ *
+ *   npm run icons:gl -- <dossier logo_gl>
+ *
+ * `<dossier logo_gl>` : le dossier livré avec le logo (`svg/`, `png/`), hors du dépôt. Après un
+ * changement de dessin, monter la version des adresses : `iconVersion` (`lib/products.js`),
+ * `GL_LOGO_VERSION` (`src/gl/components/GLLogo.jsx`) et les balises de `gl.html`.
  */
+'use strict';
+
 const fs = require('fs');
 const path = require('path');
-const sharp = require('sharp');
 
-const root = path.resolve(__dirname, '..');
-const outDir = path.join(root, 'public', 'gl');
-const SRC = path.join(outDir, 'logo.png');
+/** Fichier livré → fichier servi (relatif à `public/gl/`). */
+const GL_ICON_FILES = Object.freeze({
+  'svg/gl-favicon.svg': 'favicon.svg',
+  'png/gl-favicon-32.png': 'favicon-32.png',
+  'png/gl-favicon-16.png': 'favicon-16.png',
+  'png/gl-favicon.ico': 'favicon.ico',
+  'png/gl-apple-touch-icon.png': 'apple-touch-icon.png',
+  'png/gl-pwa-192.png': 'pwa-icon-192.png',
+  'png/gl-pwa-512.png': 'pwa-icon-512.png',
+  'png/gl-pwa-maskable-192.png': 'pwa-maskable-192.png',
+  'png/gl-pwa-maskable-512.png': 'pwa-maskable-512.png',
+  'svg/gl-logo-clair.svg': 'logo/gl-logo-clair.svg',
+  'svg/gl-logo-fonce.svg': 'logo/gl-logo-fonce.svg',
+  'svg/gl-logo-tresse-clair.svg': 'logo/gl-logo-tresse-clair.svg',
+  'svg/gl-logo-tresse-fonce.svg': 'logo/gl-logo-tresse-fonce.svg',
+  'svg/gl-logotype-clair.svg': 'logo/gl-logotype-clair.svg',
+  'svg/gl-logotype-fonce.svg': 'logo/gl-logotype-fonce.svg',
+  'svg/gl-logotype-tresse-clair.svg': 'logo/gl-logotype-tresse-clair.svg',
+  'svg/gl-logotype-tresse-fonce.svg': 'logo/gl-logotype-tresse-fonce.svg',
+  'svg/gl-medaillon.svg': 'logo/gl-medaillon.svg',
+  'svg/gl-medaillon-tresse.svg': 'logo/gl-medaillon-tresse.svg',
+});
 
-async function writePng(size, filename) {
-  const buf = await sharp(SRC)
-    .resize(size, size, { fit: 'cover', kernel: sharp.kernel.lanczos3 })
-    .png()
-    .toBuffer();
-  await fs.promises.writeFile(path.join(outDir, filename), buf);
-  return buf;
+/**
+ * @param {string} sourceDir dossier `logo_gl` livré
+ * @param {string} outDir `public/gl`
+ * @returns {string[]} fichiers écrits
+ */
+function copyGlIcons(sourceDir, outDir) {
+  const entries = Object.entries(GL_ICON_FILES);
+  const manquants = entries.filter(([from]) => !fs.existsSync(path.join(sourceDir, from)));
+  if (manquants.length) {
+    throw new Error(`fichiers absents de ${sourceDir} : ${manquants.map(([f]) => f).join(', ')}`);
+  }
+  for (const [from, to] of entries) {
+    const cible = path.join(outDir, to);
+    fs.mkdirSync(path.dirname(cible), { recursive: true });
+    fs.copyFileSync(path.join(sourceDir, from), cible);
+  }
+  return entries.map(([, to]) => to);
 }
 
-async function writeSvgFromPng(pngBuf) {
-  const b64 = pngBuf.toString('base64');
-  const svg = [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">',
-    `<image href="data:image/png;base64,${b64}" width="32" height="32"/>`,
-    '</svg>',
-  ].join('');
-  await fs.promises.writeFile(path.join(outDir, 'favicon.svg'), svg, 'utf8');
-}
-
-async function main() {
-  if (!fs.existsSync(SRC)) {
-    console.error('[icons:gl] Fichier source introuvable:', SRC);
+function main() {
+  const source = process.argv[2];
+  if (!source) {
+    console.error('[icons:gl] Usage : npm run icons:gl -- <dossier logo_gl>');
     process.exit(1);
   }
-
-  await writePng(16, 'favicon-16.png');
-  const fav32 = await writePng(32, 'favicon-32.png');
-  await writePng(180, 'apple-touch-icon.png');
-  await writeSvgFromPng(fav32);
-  // Compat navigateurs qui requêtent /favicon.ico sur gl.*
-  await fs.promises.writeFile(path.join(outDir, 'favicon.ico'), fav32);
-
-  console.log('[icons:gl] Écrit favicon.svg, favicon-16/32.png, favicon.ico, apple-touch-icon.png');
+  try {
+    const out = path.resolve(__dirname, '..', 'public', 'gl');
+    console.log(`[icons:gl] Écrit ${copyGlIcons(path.resolve(source), out).join(', ')}`);
+  } catch (err) {
+    console.error('[icons:gl]', err.message);
+    process.exit(1);
+  }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) main();
+
+module.exports = { GL_ICON_FILES, copyGlIcons };

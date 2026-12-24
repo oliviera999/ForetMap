@@ -54,7 +54,7 @@ réservés à l'admin ; ceux d'une partie se règlent depuis la console.
    équipes n'ont pas toutes le même effectif : un avertissement l'indique, déplacez à la main si besoin.
    Recomposer déconnecte les tablettes. **Le peuple
    d'une équipe se fixe au démarrage** : une fois la partie lancée, le menu « Type » de l'équipe est grisé (son nom,
-   sa mascotte et sa couleur restent modifiables) ; les défis ouverts et les pages de la chasse en dépendent. Le
+   sa mascotte et sa couleur restent modifiables ; deux équipes n'ont jamais la même couleur) ; les défis ouverts et les pages de la chasse en dépendent. Le
    jeu classique suit la même règle. **Le chapitre aussi** : hors brouillon, le menu « Chapitre » d'une partie
    « Tenir à deux » est grisé ; pour changer de plateau, créez une nouvelle partie. En jeu classique, le chapitre
    reste modifiable en pause, et les équipes repartent alors de la case départ du nouveau plateau (en déplacement
@@ -144,7 +144,7 @@ une ligne d'Olu, « Pages à faire tenir » après le jet, ou « La bêtise du j
 ou « un seul dé »), la Lumière, et
 les pages de la caravane en jetons (pointillé : elle dort ; vert : trouvée ; bleu : tenue ; gris : pâlie ; le liseré
 dit l'équipe qui l'a trouvée ; un trait blanc marque une page tenue, un pointillé doré une page révélée par une piste ; la
-légende est sur « À la prochaine séance » et au camp). « Activer le son », l'interrupteur et le bouton de la page du jour sont en petit, tout
+légende est sur « À la prochaine séance » et au camp). « Activer le son » (puis « Couper le son »), l'interrupteur et le bouton de la page du jour sont en petit, tout
 en bas. Plus de titre du monde au bandeau, plus de faits marquants pendant le tour : au camp, la carte du camp montre
 le monde, la page du jour et « Ce qui change ». **Jamais une bourse.** Au voile, « La page du jour » ouvre la page de
 route du Passeur ; tour clos, « À la prochaine séance » montre, sur un parchemin, la page du jour (sans page : « La
@@ -377,7 +377,7 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
 | Mot de passe oublié                                     | —                                                         | « Mot de passe oublié » en face de l'élève, ou gestion des comptes                |
 | Vérifier ce que voit un élève                           | —                                                         | Prendre la main sur son compte (bandeau affiché, action tracée)                   |
 | La projection dit « Cette projection est fermée. »      | Chapitre clos, ou lien échu (douze heures)                | Nouveau « Lien de projection »                                                    |
-| Pas de musique en projection                            | Le son n'a pas été activé sur ce poste                    | « Activer le son »                                                                |
+| Pas de musique en projection                            | Le son n'a pas été activé sur ce poste                    | « Activer le son », ou « Remettre le son »                                        |
 | L'habillage gêne en classe                              | —                                                         | Couper l'interrupteur « Table de jeu » (admin)                                    |
 | Olu n'apparaît pas                                      | Le narrateur a été éteint côté ForetMap (réglage commun)  | ForetMap, Paramètres, Narrateur OLU                                               |
 

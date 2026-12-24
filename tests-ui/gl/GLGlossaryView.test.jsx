@@ -45,7 +45,7 @@ describe('GLGlossaryView', () => {
     await waitFor(() => {
       expect(screen.getByText('Biome')).toBeInTheDocument();
     });
-    expect(screen.getByText(/Biomes du chapitre/i)).toBeInTheDocument();
+    expect(screen.getByText(/Les biomes de ce monde/i)).toBeInTheDocument();
   });
 
   test('ouvre le popover glossaire au clic sur un terme', async () => {
@@ -81,6 +81,26 @@ describe('GLGlossaryView', () => {
     await user.click(screen.getByRole('button', { name: /Désert/i }));
 
     expect(onOpenPopover).toHaveBeenCalledWith('GL0002');
+  });
+
+  test('définition courte sur la vignette ; « tu » au compte, « vous » à l’équipe', async () => {
+    vi.mocked(apiGL).mockResolvedValue({
+      items: [
+        {
+          glossary_code: 'GL0002',
+          terme: 'Désert',
+          categorie: 'biome',
+          definition_courte: 'Aride',
+        },
+      ],
+    });
+    const { unmount } = render(<GLGlossaryView gameState={null} />);
+    expect(screen.getByRole('heading', { name: 'Les mots de la nature' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Désert/ })).toHaveTextContent('Aride');
+    expect(screen.getByText(/Touche un mot pour lire sa définition/)).toBeInTheDocument();
+    unmount();
+    render(<GLGlossaryView gameState={null} enEquipe />);
+    expect(screen.getByText(/Touchez un mot pour lire sa définition/)).toBeInTheDocument();
   });
 
   test('focusCode déclenche le popover', async () => {

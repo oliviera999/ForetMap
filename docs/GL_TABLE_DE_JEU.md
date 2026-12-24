@@ -393,11 +393,15 @@ Le symbole du Souffle dit son effet (une feuille qui s'efface), jamais une chose
 
 Sous le sprite, un **socle** de bois (`GL_socle`, sinon une ellipse
 `radial-gradient(#7a5535, #3f2a17)` à 70 % de la largeur du sprite, ombre douce) ; derrière, un
-**fanion** sur une hampe fine : tissu à la couleur de l'équipe, nom de l'équipe en Caudex gras
-11 px, 12 caractères au plus (coupé avec « … »), encre noire ou blanche, la plus contrastée (l'une
-des deux passe toujours l'AA). Le fanion remplace la pilule du titre ; il reste lisible quand la
+**fanion** sur une hampe fine (`GLFanion`, `DEC-195`) : pointe pour les Gnomes, queue fendue pour
+les Licornes, tissu à la couleur de l'équipe, liseré d'1 px crème, ou brun si le tissu est clair.
+**Un seul porte un nom** (l'équipe touchée pendant 4 s, sinon celle de l'écran, sinon celle dont
+c'est le tour) : Caudex gras 13 px, 12 caractères au plus (coupé avec « … »), encre noire ou
+blanche, la plus contrastée (l'une des deux passe toujours l'AA). Les autres : 20 × 12 px, sans
+mot. Tailles d'un plateau de 930 px, à l'échelle au-delà (`--gl-fanion-k`). Palette et couleur
+libre : `src/shared/glFanionsCore.js`. Le fanion remplace la pilule du titre ; il reste lisible quand la
 mascotte se retourne. Sous le voile, **le fanion pâlit** (`grayscale(.85) brightness(1.1)`) :
-aucun mot à l'écran. L'équipe dont c'est le tour : un liseré d'or sur son tissu. La figurine fait
+aucun mot à l'écran. La figurine fait
 au moins 7 % de la largeur du plateau (tablette et projection), et marche case par case avec son
 socle (même élément). Le nom n'est plus écrit sur l'épingle : elle garde la sélection,
 `data-team-id` et, pour un lecteur d'écran, le nom, le titre de l'équipe et « sous le voile » ou
@@ -766,7 +770,7 @@ motif au début, une octave au-dessus, et y reste.
   ce son que pour un évènement de sa propre équipe. Quatre sons au plus par lecture, espacés de
   450 ms. La première lecture ne sonne jamais.
 - **Au tableau**, rien ne sonne avant « Activer le son » sur ce poste (le geste crée aussi le
-  contexte audio). Sur la tablette, le premier toucher débloque le contexte audio.
+  contexte audio), ni après « Couper le son », jusqu'à « Remettre le son ». Sur la tablette, le premier toucher débloque le contexte audio.
 - **La musique pâlit** (`useGLPlateauMusic`, prop `palir` de `MusicPlayer`) : passe-bas de 8 000 à
   600 Hz en 0,4 s et volume × 0,5, tenus 3 s, puis retour en 2 s. Les deux lecteurs sont branchés
   une fois sur un `BiquadFilter` (`MediaElementSource`), seulement si le contexte audio tourne et

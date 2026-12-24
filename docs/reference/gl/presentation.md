@@ -138,7 +138,9 @@ et des mascottes, les réglages de la plateforme.
   escalier, sort Relance… Chaque partie peut aussi être réglée à part, depuis la console.
 - **Contenus** : chapitres, plateaux, zones et cases, espèces, glossaire, questions, pages du carnet, Histoire des
   chapitres, intro, aide, doc de référence — avec import et export en tableur pour travailler en masse.
-- **Identité** : marque, logo, couleurs, cadres d'image, mascottes (publiées au studio de ForetMap).
+- **Identité** : marque, logo, couleurs, cadres d'image, mascottes (publiées au studio de ForetMap). Sans logo
+  envoyé, c'est celui du jeu qui se montre : la licorne et le gnome, à la barbe ou à la tresse selon l'écran, clair ou
+  foncé selon le fond. Un logo envoyé le remplace partout ; le choisir sur fond transparent.
 - **Comptes** : élèves (création, import, mot de passe), équipes, liaison avec ForetMap, mode invité.
 
 Le MJ mène les parties et édite les contenus ; **seul l'admin touche aux réglages de la plateforme**.

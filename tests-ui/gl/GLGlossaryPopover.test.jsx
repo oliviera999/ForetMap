@@ -138,9 +138,7 @@ describe('GLGlossaryPopover', () => {
       expect(screen.getByRole('dialog', { name: /Biome/i })).toBeInTheDocument();
     });
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Voir le glossaire scientifique complet/i }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: /Voir tous les mots de la nature/i }));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onOpenFullGlossary).toHaveBeenCalledWith('GL0001');
   });
@@ -162,7 +160,7 @@ describe('GLGlossaryPopover', () => {
       expect(screen.getByRole('dialog', { name: /Biome/i })).toBeInTheDocument();
     });
     expect(
-      screen.queryByRole('button', { name: /Voir le glossaire scientifique complet/i }),
+      screen.queryByRole('button', { name: /Voir tous les mots de la nature/i }),
     ).not.toBeInTheDocument();
   });
 
@@ -192,7 +190,7 @@ describe('GLGlossaryPopover', () => {
     expect(boutons[0].textContent).toBe('Revenir au jeu');
     expect(boutons[0].getAttribute('data-testid')).toBe('gl-piste-revenir');
     expect(screen.queryByText('Termes liés')).toBeNull();
-    expect(screen.queryByText('Voir le glossaire scientifique complet')).toBeNull();
+    expect(screen.queryByText('Voir tous les mots de la nature')).toBeNull();
     expect(screen.queryByText('Marquer comme appris')).toBeNull();
     expect(screen.queryByText("J'ai lu")).toBeNull();
     expect(dialog.querySelectorAll('a')).toHaveLength(0);

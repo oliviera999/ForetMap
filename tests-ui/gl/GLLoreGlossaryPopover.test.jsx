@@ -34,6 +34,7 @@ describe('GLLoreGlossaryPopover', () => {
     });
     const dialog = screen.getByRole('dialog', { name: /Sylvebrume/i });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveTextContent('Les lieux');
   });
 
   test('Échap ferme le popover (onClose appelé)', async () => {

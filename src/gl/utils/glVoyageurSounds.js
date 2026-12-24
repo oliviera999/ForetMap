@@ -29,7 +29,8 @@ const MASTER_GAIN = 0.16;
 export const GL_TOUR_SONS_VOLUME = Object.freeze({ projection: 0.22, tablette: 0.1 });
 
 /**
- * Clé `localStorage` du poste de projection : « le son a été activé ici » (lot ecrans-5). Rien
+ * Clé `localStorage` du poste de projection : `1`, le son a été activé ici (lot ecrans-5) ; `0`,
+ * il a été coupé. Rien
  * ne sonne au tableau avant ce geste. Réexportée par `MusicPlayer.jsx`.
  */
 export const GL_PROJECTION_SON_KEY = 'gl_projection_son_active';
@@ -39,6 +40,23 @@ export function readProjectionSonActive() {
     return localStorage.getItem(GL_PROJECTION_SON_KEY) === '1';
   } catch (_) {
     return false;
+  }
+}
+
+/** « Couper le son » a été touché sur ce poste ; « Remettre le son » le rend. */
+export function readProjectionSonCoupe() {
+  try {
+    return localStorage.getItem(GL_PROJECTION_SON_KEY) === '0';
+  } catch (_) {
+    return false;
+  }
+}
+
+export function writeProjectionSon(actif) {
+  try {
+    localStorage.setItem(GL_PROJECTION_SON_KEY, actif ? '1' : '0');
+  } catch (_) {
+    // Stockage refusé (navigation privée…) : le choix vaut pour cette page.
   }
 }
 

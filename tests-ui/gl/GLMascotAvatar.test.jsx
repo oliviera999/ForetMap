@@ -90,4 +90,46 @@ describe('GLMascotAvatar', () => {
     render(<GLMascotAvatar mascotId={PACK.id} imageSrc="/autre.png" />);
     expect(screen.getByAltText('Licorne marine')).toHaveAttribute('src', '/uploads/p/idle_0.png');
   });
+
+  // Corrections visuelles, étape 11 : le serveur sert les deux fenêtres du dessin.
+  describe('cadrage', () => {
+    const cadre = {
+      largeur: 256,
+      hauteur: 256,
+      entier: { x: 16, y: 32, cote: 200 },
+      buste: { x: 48, y: 32, cote: 128 },
+    };
+
+    test('« entier » par défaut, « buste » à la demande : la fenêtre remplit la boîte', () => {
+      catalog.mascots = [{ ...PACK, cadre }];
+      const { container, rerender } = render(<GLMascotAvatar mascotId={PACK.id} size={40} />);
+      const node = container.querySelector('.gl-mascot-avatar');
+      expect(node).toHaveClass('gl-mascot-avatar--entier');
+      expect(node.style.getPropertyValue('--gl-mascot-size')).toBe('40px');
+      expect(node.style.getPropertyValue('--gl-cadre-l')).toBe('128%');
+      expect(node.style.getPropertyValue('--gl-cadre-x')).toBe('-8%');
+      expect(node.style.getPropertyValue('--gl-cadre-y')).toBe('-16%');
+      rerender(<GLMascotAvatar mascotId={PACK.id} size={40} cadrage="buste" />);
+      expect(node).toHaveClass('gl-mascot-avatar--buste');
+      expect(node.style.getPropertyValue('--gl-cadre-l')).toBe('200%');
+      expect(node.style.getPropertyValue('--gl-cadre-x')).toBe('-37.5%');
+    });
+
+    test('sans cadre, ou image en erreur : le rendu d’avant', () => {
+      const { container } = render(<GLMascotAvatar mascotId={PACK.id} cadrage="buste" />);
+      const node = container.querySelector('.gl-mascot-avatar');
+      expect(node.className).toBe('gl-mascot-avatar');
+      expect(screen.getByAltText('Licorne marine')).toHaveStyle({ objectFit: 'contain' });
+    });
+
+    test('hors catalogue, `imageCadre` suit `imageSrc`', () => {
+      catalog.mascots = [];
+      const { container } = render(
+        <GLMascotAvatar mascotId="srv-gnome" imageSrc="/i.png" imageCadre={cadre} />,
+      );
+      expect(container.querySelector('.gl-mascot-avatar--entier')).not.toBeNull();
+      fireEvent.error(container.querySelector('img'));
+      expect(container.querySelector('.gl-mascot-avatar--entier')).toBeNull();
+    });
+  });
 });

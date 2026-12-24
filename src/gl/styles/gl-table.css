@@ -71,7 +71,8 @@
 
 /* Le plateau peint est posé sur la table : le bois remplace le fond sombre de `.gl-board`
    (lot ecrans-6), qui reste le repli quand la table est éteinte. */
-.gl-table .gl-tenir-ecran__plateau .gl-board {
+/* Le bois passe sous le plateau : on le voit dans la bande transparente des plateaux peints. */
+.gl-table :is(.gl-tenir-ecran__plateau, .gl-projection__board) .gl-board {
   border-color: var(--gl-ombre-forte);
   background: var(--gl-table-bois);
 }
@@ -303,10 +304,6 @@
 .gl-table .gl-topbar--table .gl-brand {
   flex: none;
 }
-.gl-table .gl-topbar--table .gl-brand-logo {
-  width: 40px;
-  height: 40px;
-}
 .gl-table .gl-topbar--table .gl-brand-title {
   white-space: nowrap;
 }
@@ -500,8 +497,14 @@
 .gl-table .gl-topbar--table {
   container: gl-barre-eleve / inline-size;
 }
-@container gl-barre-eleve (max-width: 1180px) {
+@container gl-barre-eleve (max-width: 1280px) {
   .gl-table .gl-topbar--table .gl-brand-title {
+    display: none;
+  }
+}
+/* Tablette en 1024 px : le logo cède sa place à son tour, le prénom reste lisible. */
+@container gl-barre-eleve (max-width: 1090px) {
+  .gl-table .gl-topbar--table .gl-brand-logo {
     display: none;
   }
 }
@@ -526,7 +529,7 @@
     --gl-cadre-largeur: 6px;
     background: var(--gl-table-bois-uni);
   }
-  .gl-table .gl-tenir-ecran__plateau .gl-board {
+  .gl-table :is(.gl-tenir-ecran__plateau, .gl-projection__board) .gl-board {
     background: var(--gl-table-bois-uni);
   }
 }
@@ -619,13 +622,12 @@
   outline-offset: -0.14em;
 }
 .gl-projection.gl-table .gl-projection__fanion {
+  position: relative;
   display: grid;
   flex: none;
   align-self: stretch;
   place-items: center;
   padding: 0.12em 0.9em 0.12em 0.3em;
-  background: var(--gl-team-color, var(--gl-laiton-bord));
-  clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%);
 }
 .gl-projection.gl-table .gl-projection__medaillon {
   display: grid;
@@ -636,6 +638,11 @@
   border-radius: 50%;
   background: var(--gl-parchemin);
   box-shadow: 0 0 0 2px var(--gl-laiton-bord);
+}
+/* Le buste remplit son médaillon, quelle que soit la taille du texte projeté. */
+.gl-projection.gl-table .gl-projection__medaillon > .gl-mascot-avatar--buste {
+  width: 100%;
+  height: 100%;
 }
 .gl-projection.gl-table .gl-projection__team-texte {
   padding: 0.1em 0.5em 0.1em 0;

@@ -487,7 +487,9 @@ test('listProductIcons ne garde que les icônes présentes sur disque', () => {
   const icons = listProductIcons(PRODUCTS.gl, { exists: (rel) => present.has(rel) });
   assert.deepStrictEqual(
     icons.map((icon) => icon.src),
-    ['/gl/apple-touch-icon.png', '/gl/favicon-32.png'],
+    ['/gl/apple-touch-icon.png', '/gl/favicon-32.png'].map(
+      (src) => `${src}?v=${PRODUCTS.gl.iconVersion}`,
+    ),
   );
   assert.deepStrictEqual(listProductIcons(PRODUCTS.foret, { exists: () => false }), []);
 });

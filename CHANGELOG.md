@@ -9,6 +9,62 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : fanions des équipes et son de la projection
+
+- Six couleurs franches, données dans l'ordre (`DEC-195`) : bleu, jaune, rouge, crème, rose, noir. Pointe pour les
+  Gnomes, queue fendue pour les Licornes. **Un seul nom à la fois sur le plateau** : l'équipe active en projection, sa
+  propre équipe sur la tablette ; les autres fanions sont petits, leur nom se lit au toucher. Le même fanion est dans la
+  colonne de la projection. Les équipes déjà créées gardent leur couleur.
+- Projection : une fois le son activé, « Couper le son » / « Remettre le son » reste dans la colonne ; il coupe la musique
+  et les sons du tour, et le choix est gardé sur le poste.
+
+### Corrigé — G&L : deux équipes d'une partie n'ont plus la même couleur
+
+- Une équipe ajoutée à la console prenait toujours le même vert (Gnomes) ou le même violet (Licornes). Elle reçoit la
+  première couleur libre ; à la main, une couleur déjà portée est refusée.
+
+### Modifié — G&L : le lexique du voyage et « Les mots de la nature »
+
+- Une seule liste pour les deux écrans : le mot et sa définition courte dans une vignette de parchemin, rangée par
+  famille ; recherche et filtres au style des autres champs ; une colonne sur un téléphone.
+- « Lexique du lore » devient « Le lexique du voyage », « Glossaire scientifique » devient « Les mots de la nature ». Les
+  familles du lexique se disent simplement (« Menace » → « Ce qui s'efface »), à l'affichage seulement.
+
+### Modifié — G&L : les mascottes au milieu de leurs médaillons
+
+- Le serveur mesure le dessin de chaque mascotte (première image d'idle) et sert deux fenêtres avec le catalogue
+  (`cadre`, additif) : le dessin entier, centré, et son buste. Sans elles, l'image entière, comme avant.
+- Le buste remplit les médaillons ronds : barre du haut (image fixe), colonne de la projection, rôles du jour. Ailleurs,
+  le dessin entier est centré dans sa boîte. Le pion du plateau ne change pas.
+- Barre d'un compte d'élève : le titre écrit cède sa place un peu plus tôt, le logo portant déjà le nom du jeu.
+
+### Modifié — G&L : les cartes de l'accueil ouvrent la vitrine
+
+- Vitrine ouverte, les trois vignettes sous la connexion sont des boutons : « Le monde », « Les règles du jeu » et
+  « Essaie un tour » entrent sans compte sur le bon écran. Vitrine fermée, elles restent des images légendées.
+- Dans « Comprendre le jeu › Le monde », l'image perd sa légende « Un monde ».
+- Les vignettes se chargent après le formulaire : écran de connexion à 361 Ko (plafond 363 inchangé).
+
+### Corrigé — G&L : images cassées dans « Les biomes »
+
+- Les images écrites en `<img …>` (chapitres 1 et 2) sont lues comme les autres : une image ancienne prend sa nouvelle adresse,
+  une image déjà montrée en tête disparaît **avec sa légende**, une image introuvable ne laisse ni icône cassée ni légende.
+
+### Corrigé — G&L : la bande blanche de 113 images de la médiathèque
+
+- Au démarrage, `lib/glMediasBandesTrim.js` ôte la bande blanche du bord droit et du bas des images de juin 2026, reconnues par
+  leur empreinte (`data/gl/medias-bandes/`) : 108 sont rognées ; sur les 5 plateaux, dont les dimensions ne bougent pas, la bande
+  devient transparente. Une image changée à la main n'est jamais touchée. Originaux copiés dans `backups/gl-medias-bandes/`.
+
+### Modifié — G&L : le logo du jeu (`DEC-194`)
+
+- **Un logo par fond** : clair sur le bois, foncé sur le parchemin, sans cadre ni pavé. Les deux couples alternent :
+  gnome à la barbe dans la barre du haut et à l'arrivée par le lien de classe, gnome à la tresse sur la connexion.
+- **Connexion** : le logotype remplace l'image, le titre et « Le livre de Sélène » ; le bandeau peint n'a plus de titre.
+- **Application installée** : icônes 192 et 512, `maskable` 192 et 512, 180 px, fond pétrole `#013a40` ; favicons neufs, le
+  16 px dessiné à part. Adresses versionnées. `npm run icons:gl -- <dossier logo_gl>` recopie les fichiers livrés.
+- Un logo envoyé depuis la charte prime toujours. Migration `421` : l'ancien logo opaque est retiré de la charte, et lui seul.
+
 ### Ajouté — G&L : le coup de main (`DEC-192`)
 
 - **Au tableau, après un « pas encore » à une question de case**, une équipe de l'autre peuple peut répondre une fois :

@@ -18,6 +18,19 @@ export function firstMascotPackFrame(entry) {
   return null;
 }
 
+/** La fenêtre `{ x, y, cote }` d'une image, en pourcentages de la boîte carrée qui la montre. */
+export function styleDuCadrage(cadre, cadrage, size) {
+  const fenetre = cadre?.[cadrage];
+  if (!(fenetre?.cote > 0) || !(cadre.largeur > 0)) return null;
+  const pct = (n) => `${Math.round((n / fenetre.cote) * 10000) / 100}%`;
+  return {
+    '--gl-mascot-size': `${size}px`,
+    '--gl-cadre-l': pct(cadre.largeur),
+    '--gl-cadre-x': pct(-fenetre.x),
+    '--gl-cadre-y': pct(-fenetre.y),
+  };
+}
+
 /**
  * Avatar mascotte G&L réutilisable.
  *
@@ -33,6 +46,10 @@ export function firstMascotPackFrame(entry) {
  * classe ou de « Mon sac »), pour un écran qui n'a pas le catalogue. Elle sert quand le catalogue
  * ne connaît pas le pack ; la silhouette ne reste qu'en repli d'une image absente ou en erreur.
  *
+ * `cadrage` (corrections visuelles, étape 11) : `"entier"` centre le dessin dans la boîte ;
+ * `"buste"` n'en montre que le haut, pour un médaillon rond. Les deux fenêtres viennent du serveur
+ * (`cadre` du catalogue, ou `imageCadre` avec `imageSrc`) ; sans elles, l'image entière.
+ *
  * Les `data-*` stables (`data-gl-mascot-id`, `data-gl-mascot-type`, `data-gl-mascot-render`)
  * servent aux tests.
  */
@@ -44,16 +61,21 @@ export function GLMascotAvatar({
   fallbackSecondaryColor,
   fallbackLabel,
   imageSrc = null,
+  imageCadre = null,
+  cadrage = 'entier',
 }) {
   const { mascots, loaded = true } = useGLMascotCatalog();
   const id = String(mascotId || '').trim();
   const pack = id && Array.isArray(mascots) ? mascots.find((m) => m?.id === id) || null : null;
-  const frame = firstMascotPackFrame(pack) || String(imageSrc || '').trim() || null;
+  const packFrame = firstMascotPackFrame(pack);
+  const frame = packFrame || String(imageSrc || '').trim() || null;
+  const cadre = packFrame ? pack.cadre : imageCadre;
   const [brokenFrame, setBrokenFrame] = useState(null);
   const palette = getGlMascotById(mascotId);
   const type = pack?.type || palette?.type || fallbackType || 'gnome';
   const label = pack?.label || palette?.label || fallbackLabel || mascotId || 'mascotte';
   const showFrame = Boolean(frame) && brokenFrame !== frame;
+  const styleCadre = showFrame ? styleDuCadrage(cadre, cadrage, size) : null;
   if (!pack && !frame && !loaded) {
     return (
       <span
@@ -67,7 +89,8 @@ export function GLMascotAvatar({
   }
   return (
     <span
-      className="gl-mascot-avatar"
+      className={`gl-mascot-avatar${styleCadre ? ` gl-mascot-avatar--${cadrage}` : ''}`}
+      style={styleCadre || undefined}
       data-gl-mascot-id={mascotId || ''}
       data-gl-mascot-type={type}
       data-gl-mascot-render={showFrame ? 'pack' : 'fallback'}
@@ -82,9 +105,7 @@ export function GLMascotAvatar({
           loading="lazy"
           onError={() => setBrokenFrame(frame)}
           style={{
-            width: size,
-            height: size,
-            objectFit: 'contain',
+            ...(styleCadre ? null : { width: size, height: size, objectFit: 'contain' }),
             imageRendering: pack?.spriteCut?.pixelated === false ? 'auto' : 'pixelated',
           }}
         />

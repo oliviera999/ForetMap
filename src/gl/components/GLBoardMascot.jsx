@@ -3,75 +3,21 @@ import { resolveVisitMascotState } from '../../shared/mascot/visitMascotState.js
 import { GLMascotRenderer } from './GLMascotRenderer.jsx';
 import { usePctAnchorTransform } from '../../shared/hooks/usePctAnchorTransform.js';
 import { useIconePeinte } from './GLIconePeinte.jsx';
+import { GLFanion } from './GLFanion.jsx';
+import { nomDuFanion } from '../utils/glFanion.js';
 
-/** Longueur du nom d'équipe sur un fanion (« … » compris). */
-export const FANION_NOM_MAX = 12;
-/** Couleur d'équipe par défaut (celle des épingles). */
-const COULEUR_PAR_DEFAUT = '#22c55e';
-/** Encres du fanion : la plus contrastée des deux garantit l'AA (4,5:1) sur toute couleur. */
-export const FANION_ENCRES = Object.freeze({ foncee: '#000000', claire: '#ffffff' });
-/** Liseré d'or du tissu, pour l'équipe dont c'est le tour. */
-export const FANION_LISERE = '#c9a227';
-
-/** « Équipe » ou « Equipe » en tête d'un nom : le fanion ne le répète pas (DEC-128). */
-const PREFIXE_EQUIPE = /^[ÉéEe]quipe\s+/u;
-
-/**
- * Le nom de l'équipe sur son fanion : sans « Équipe » ni « Equipe » en tête (« Gnomes 189 »),
- * 12 caractères au plus, coupé à la fin avec « … » seulement s'il dépasse (DEC-128 : deux
- * équipes du même peuple ne portent plus le même fanion). Le nom entier reste au survol et pour
- * un lecteur d'écran (`GLGameBoard`, épingle de l'équipe).
- */
-export function nomDuFanion(nom) {
-  const brut = String(nom || '').trim();
-  const t = brut.replace(PREFIXE_EQUIPE, '').trim() || brut;
-  if (t.length <= FANION_NOM_MAX) return t;
-  return `${t.slice(0, FANION_NOM_MAX - 1).trimEnd()}…`;
-}
-
-function canal(v) {
-  const c = v / 255;
-  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-}
-
-/** Luminance relative WCAG d'une couleur `#rgb` ou `#rrggbb` ; `null` si illisible. */
-export function luminance(couleur) {
-  let hex = String(couleur || '')
-    .trim()
-    .replace(/^#/, '');
-  if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex.replace(/./g, (c) => c + c);
-  if (!/^[0-9a-f]{6}$/i.test(hex)) return null;
-  const [r, g, b] = [0, 2, 4].map((i) => canal(parseInt(hex.slice(i, i + 2), 16)));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** Rapport de contraste WCAG entre deux couleurs. */
-export function contraste(a, b) {
-  const la = luminance(a) ?? 0;
-  const lb = luminance(b) ?? 0;
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-}
-
-/** Tissu et encre d'un fanion : la couleur de l'équipe, et l'encre la plus contrastée. */
-export function couleursDuFanion(couleur) {
-  const fond = luminance(couleur) == null ? COULEUR_PAR_DEFAUT : String(couleur).trim();
-  const encre =
-    contraste(fond, FANION_ENCRES.foncee) >= contraste(fond, FANION_ENCRES.claire)
-      ? FANION_ENCRES.foncee
-      : FANION_ENCRES.claire;
-  return { fond, encre };
-}
+/** 7 % d'un plateau de 930 px : à cette taille, un fanion sans nom fait 20 × 12 px. */
+const FIGURINE_MIN_REFERENCE_PX = 65.1;
 
 /**
  * La figurine (table de jeu en « Tenir », lot ecrans-9) : un socle de bois sous le sprite, et
- * derrière, un fanion sur sa hampe, au nom et à la couleur de l'équipe. Sous le voile, le
- * fanion pâlit — pas un mot à l'écran. Tout est décoratif : le nom et « sous le voile » se lisent
- * sur l'épingle de l'équipe (`GLGameBoard`) ou dans le nom du bouton de sélection.
+ * derrière, le fanion de l'équipe sur sa hampe (`DEC-195`). Un seul porte un nom (`nomme`) ; les
+ * autres sont petits, sans mot. Sous le voile, le fanion pâlit — pas un mot à l'écran. Tout est
+ * décoratif : le nom et « sous le voile » se lisent sur l'épingle de l'équipe (`GLGameBoard`) ou
+ * dans le nom du bouton de sélection.
  */
-function Figurine({ team, sousVoile, tourEnCours, mien, faceRight }) {
+function Figurine({ team, sousVoile, nomme, faceRight }) {
   const socleUrl = useIconePeinte('GL_socle');
-  const { fond, encre } = couleursDuFanion(team.color);
-  const nom = nomDuFanion(team.name);
   return (
     <>
       <span
@@ -82,32 +28,21 @@ function Figurine({ team, sousVoile, tourEnCours, mien, faceRight }) {
         {socleUrl ? <img src={socleUrl} alt="" decoding="async" draggable={false} /> : null}
       </span>
       <span
-        className={`gl-board-mascot__fanion${sousVoile ? ' gl-board-mascot__fanion--voile' : ''}${
-          tourEnCours ? ' gl-board-mascot__fanion--tour' : ''
-        }${mien ? ' gl-board-mascot__fanion--mien' : ''}`}
+        className={`gl-board-mascot__fanion${sousVoile ? ' gl-board-mascot__fanion--voile' : ''}`}
         data-testid="gl-board-mascot-fanion"
         data-sous-voile={sousVoile ? 'true' : undefined}
-        data-mien={mien ? 'true' : undefined}
         aria-hidden="true"
         // La mascotte se retourne en marchant : le fanion, lui, reste lisible.
-        style={{
-          '--gl-fanion-fond': fond,
-          '--gl-fanion-encre': encre,
-          '--gl-fanion-sens': faceRight ? 1 : -1,
-        }}
+        style={{ '--gl-fanion-sens': faceRight ? 1 : -1 }}
       >
         <span className="gl-board-mascot__hampe" />
-        <span className="gl-board-mascot__tissu">
-          <svg
-            className="gl-board-mascot__etoffe"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            focusable="false"
-          >
-            <path d="M0 0H100L90 50L100 100H0Z" stroke={tourEnCours ? FANION_LISERE : undefined} />
-          </svg>
-          <span className="gl-board-mascot__nom">{nom}</span>
-        </span>
+        <GLFanion
+          type={team.type}
+          couleur={team.color}
+          className={`gl-board-mascot__tissu${nomme ? ' gl-board-mascot__tissu--nom' : ''}`}
+        >
+          {nomme ? nomDuFanion(team.name) : null}
+        </GLFanion>
       </span>
     </>
   );
@@ -136,13 +71,8 @@ export function GLBoardMascot({
   figurine = false,
   /** Figurine : l'équipe est recouverte par le voile (son fanion pâlit). */
   sousVoile = false,
-  /** Figurine : c'est le tour de l'équipe (le tissu prend un liseré d'or). */
-  tourEnCours = false,
-  /**
-   * Figurine : l'équipe de l'écran (sa tablette, DEC-128) — son fanion prend le bord doré de la
-   * table de jeu. Jamais en projection.
-   */
-  mien = false,
+  /** Figurine : ce fanion porte le nom de l'équipe ; un seul à la fois (`DEC-195`). */
+  nomme = false,
   /** Figurine : taille minimale, en px (7 % de la largeur du plateau). */
   tailleMinPx = 0,
   /** Plusieurs pions sur la case : l'écart de celui-ci (`eventailDesPions`), ou `null`. */
@@ -189,13 +119,16 @@ export function GLBoardMascot({
       ...anchor.style,
       zIndex,
       ...(figurine && tailleMinPx > 0
-        ? { '--gl-figurine-min': `${Math.round(tailleMinPx)}px` }
+        ? {
+            '--gl-figurine-min': `${Math.round(tailleMinPx)}px`,
+            '--gl-fanion-k': Math.max(1, tailleMinPx / FIGURINE_MIN_REFERENCE_PX).toFixed(2),
+          }
         : {}),
       ...(eventail ? { '--gl-eventail-x': eventail.x, '--gl-eventail-y': eventail.y } : {}),
     },
     'data-team-id': team.id,
     'data-gl-board-mascot': '',
-    // Figurine : le fanion peut couper le nom ; il se lit en entier au survol.
+    // Figurine : le nom entier se lit au survol.
     ...(figurine ? { title: team.name } : {}),
   };
 
@@ -215,13 +148,7 @@ export function GLBoardMascot({
         boardMode
       />
       {figurine ? (
-        <Figurine
-          team={team}
-          sousVoile={sousVoile}
-          tourEnCours={tourEnCours}
-          mien={mien}
-          faceRight={faceRight}
-        />
+        <Figurine team={team} sousVoile={sousVoile} nomme={nomme} faceRight={faceRight} />
       ) : null}
       {!figurine && team.titre ? (
         <span className="gl-board-mascot__titre" data-testid="gl-board-mascot-titre">

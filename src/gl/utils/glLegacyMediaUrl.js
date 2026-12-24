@@ -38,7 +38,6 @@ export const LEGACY_BASENAME_ALIASES = {
   'coupe-toundra-neige-sol': 'biocenose_toundra-hiver_legendee',
 };
 
-const MD_IMAGE_RE = /!\[([^\]]*)\]\(([^)]+)\)/g;
 const STORY_HERO_LEGACY_RE =
   /!\[([^\]]*)\]\(\s*\/uploads\/media-library\/image\/gl-scene-ch\d+[^)]*\)/i;
 
@@ -128,16 +127,57 @@ export function resolveLegacyGlMediaUrl(url, resolveUrlFn) {
   return resolved && resolved !== raw ? resolved : raw;
 }
 
-/** Réécrit les images markdown dont l'URL est legacy. */
-export function applyGlLegacyMediaRefs(markdown, resolveUrlFn) {
+/** Une image d'un texte : `![légende](adresse)` ou `<img …>`, quel que soit l'ordre des attributs. */
+const IMAGE_RE = /!\[([^\]]*)\]\(([^)]+)\)|<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+const IMG_SRC_RE = /(\ssrc\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
+/** Légende d'une image : la ligne non vide qui la suit, tout entière en italique. */
+const LEGENDE_RE = /^[ \t]*(?:\r?\n[ \t]*)+(\*{3}[^*\n]+\*{3}|\*[^*\n]+\*)[ \t]*(?=\r?\n|$)/;
+
+/**
+ * Passe chaque image d'un texte à `decider(adresse)` : `undefined` la garde, une chaîne remplace
+ * son adresse (les autres attributs d'un `<img>` restent), `null` la retire avec sa légende.
+ * @param {string} markdown
+ * @param {(href: string) => (string|null|undefined)} decider
+ */
+export function mapMarkdownImages(markdown, decider) {
   const raw = String(markdown ?? '');
-  if (!raw) return raw;
-  return raw.replace(MD_IMAGE_RE, (match, alt, href) => {
-    const trimmed = String(href || '').trim();
-    if (trimmed.startsWith('scene:')) return match;
-    const resolved = resolveLegacyGlMediaUrl(trimmed, resolveUrlFn);
-    if (resolved === trimmed) return match;
-    return `![${alt}](${resolved})`;
+  let sortie = '';
+  let reprise = 0;
+  let retiree = false;
+  for (const match of raw.matchAll(IMAGE_RE)) {
+    const [image, alt, hrefMarkdown] = match;
+    const src = hrefMarkdown === undefined ? IMG_SRC_RE.exec(image) : null;
+    const href = String(hrefMarkdown ?? src?.[2] ?? src?.[3] ?? src?.[4] ?? '').trim();
+    const choix = href ? decider(href) : undefined;
+    if (choix === undefined) continue;
+    sortie += raw.slice(reprise, match.index);
+    reprise = match.index + image.length;
+    if (choix === null) {
+      reprise += LEGENDE_RE.exec(raw.slice(reprise))?.[0].length || 0;
+      retiree = true;
+    } else if (src) {
+      sortie += image.replace(IMG_SRC_RE, (_, debut) => `${debut}"${choix}"`);
+    } else {
+      sortie += `![${alt}](${choix})`;
+    }
+  }
+  sortie += raw.slice(reprise);
+  return retiree ? sortie.replace(/(?:[ \t]*\r?\n){3,}/g, '\n\n').trim() : sortie;
+}
+
+/**
+ * Réécrit les images dont l'adresse est ancienne (`…/image/gl-*`). Une image ancienne qui ne se
+ * résout pas est retirée avec sa légende : ni icône cassée, ni phrase sans image.
+ * @param {string} markdown
+ * @param {(stableKey: string) => (string|null)} resolveUrlFn
+ * @param {{ garderNonResolues?: boolean }} [options] pour écrire en base : ne rien retirer.
+ */
+export function applyGlLegacyMediaRefs(markdown, resolveUrlFn, { garderNonResolues = false } = {}) {
+  return mapMarkdownImages(markdown, (href) => {
+    if (href.startsWith('scene:') || !isLegacyGlMediaUrl(href)) return undefined;
+    const resolved = resolveLegacyGlMediaUrl(href, resolveUrlFn);
+    if (resolved && !isLegacyGlMediaUrl(resolved)) return resolved;
+    return garderNonResolues ? undefined : null;
   });
 }
 

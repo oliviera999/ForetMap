@@ -118,7 +118,14 @@ const PWA_PROFILES = Object.freeze({
     outboxSync: true,
   }),
   gl: Object.freeze({
-    staticPrecache: Object.freeze(['/gl/favicon.svg', '/gl/logo.png']),
+    // Adresses versionnées, comme les pages les demandent (`gl.html`, `GLLogo`).
+    staticPrecache: Object.freeze(
+      [
+        '/gl/favicon.svg',
+        '/gl/logo/gl-logo-clair.svg',
+        '/gl/logo/gl-logotype-tresse-fonce.svg',
+      ].map((url) => `${url}?v=${PRODUCTS.gl.iconVersion}`),
+    ),
     /**
      * HTML en **réseau d'abord** (pas en coquille d'application) : le jeu ne vit qu'avec le
      * serveur, et ses écrans sont chargés à la demande (≈ 3 Mo de chunks dynamiques, non
@@ -298,7 +305,10 @@ function buildProductPwa(product, { viteManifest, exists, foretManifestExtra }) 
   });
   const staticPrecache = profile.staticPrecache.filter(
     (url) =>
-      url === '/' || url === '/manifest.json' || url.endsWith('.html') || exists(url.slice(1)),
+      url === '/' ||
+      url === '/manifest.json' ||
+      url.endsWith('.html') ||
+      exists(url.slice(1).split('?')[0]),
   );
   const precache = [
     ...new Set([...htmlEntries, OFFLINE_PATH, '/manifest.json', ...staticPrecache, ...bundles]),

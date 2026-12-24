@@ -1,4 +1,4 @@
-import { GLBrandPageBanner } from './GLBrandHub.jsx';
+import { GLBrandPageBanner } from './GLBrandPageBanner.jsx';
 import { GLSpellCatalog } from './GLSpellCatalog.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';

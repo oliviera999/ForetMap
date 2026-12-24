@@ -249,13 +249,12 @@ body.gl-body {
   gap: 10px;
 }
 
+/* Le logo dit lui-même son fond (`GLLogo`) : ni cadre, ni marge, largeur libre. */
 .gl-brand-logo {
-  width: 48px;
-  height: 48px;
+  flex: none;
+  width: auto;
+  height: 40px;
   object-fit: contain;
-  border-radius: var(--gl-radius-sm);
-  background: rgba(255, 255, 255, 0.1);
-  padding: 3px;
 }
 
 .gl-brand-subtitle {
@@ -696,7 +695,7 @@ body.gl-body {
   --scroll-progress-end: var(--gl-color-topbar, #013a40);
 }
 
-/* Connexion (`DEC-173`) : un bandeau bas, l'image à gauche, le titre à côté. Le cadre deux fois
+/* Connexion (`DEC-173`) : un bandeau bas, l'image au milieu, fondue sur ses côtés. Le cadre deux fois
    plus large que haut garde les deux visages entiers (image carrée : la moitié du milieu). */
 .gl-auth-bandeau {
   --bandeau: 140px;
@@ -713,20 +712,17 @@ body.gl-body {
 .gl-auth-bandeau__image {
   height: 100%;
   aspect-ratio: 2;
+  margin: 0 auto;
   background-size: cover;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
 .gl-auth-bandeau__texte {
   position: absolute;
-  inset: 0 0 0 calc(var(--bandeau) * 1.15);
-  display: grid;
-  align-content: center;
-  padding: 0 12px 0 calc(var(--bandeau) * 0.4);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--gl-color-topbar, #013a40) calc(var(--bandeau) * 0.5)
-  );
+  inset: auto 0 0;
+  margin: 0;
+  padding: 4px 12px;
+  background: color-mix(in srgb, var(--gl-color-topbar, #013a40) 85%, transparent);
   color: var(--surface-plain);
   text-align: center;
 }
@@ -739,17 +735,26 @@ body.gl-body {
 
 .gl-auth-tete {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 6px 18px;
   margin-bottom: 10px;
 }
 
+/* Le logotype : trois fois plus large que haut ; un logo carré de la charte garde la hauteur. */
 .gl-auth-logo {
-  flex: none;
-  width: 64px;
-  height: 64px;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 84px;
   object-fit: contain;
+}
+
+@media (max-height: 599px) {
+  .gl-auth-logo {
+    height: 64px;
+  }
 }
 
 .gl-auth-card {
@@ -758,6 +763,7 @@ body.gl-body {
 }
 
 .gl-auth-cover {
+  text-align: center;
   display: grid;
   gap: 2px;
   min-width: 0;
@@ -768,11 +774,10 @@ body.gl-body {
 }
 
 .gl-auth-title {
+  flex: none;
+  max-width: 100%;
   margin: 0;
-  font-family: var(--gl-font-heading, serif);
-  font-size: clamp(1.2rem, 4vw, 1.8rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 1;
   color: var(--gl-color-primary);
 }
 
@@ -937,7 +942,13 @@ body.gl-body {
 }
 
 button.gl-brand-hub__card {
+  font: inherit;
   cursor: pointer;
+}
+
+button.gl-brand-hub__card:focus-visible {
+  outline: 3px solid var(--gl-color-on-dark);
+  outline-offset: 3px;
 }
 
 .gl-brand-hub__card-title {
@@ -3284,6 +3295,29 @@ img.gl-picto {
   justify-content: center;
 }
 
+/* Le dessin cadré (`GLMascotAvatar`, `cadrage`) : une boîte carrée, l'image posée dessous. */
+.gl-mascot-avatar--entier,
+.gl-mascot-avatar--buste {
+  position: relative;
+  flex: none;
+  width: var(--gl-mascot-size);
+  height: var(--gl-mascot-size);
+}
+
+.gl-mascot-avatar--buste {
+  overflow: hidden;
+}
+
+.gl-mascot-avatar--entier > img,
+.gl-mascot-avatar--buste > img {
+  position: absolute;
+  left: var(--gl-cadre-x);
+  top: var(--gl-cadre-y);
+  width: var(--gl-cadre-l);
+  max-width: none;
+  height: auto;
+}
+
 .gl-admin-section {
   border: 1px solid var(--gl-border);
   border-radius: var(--gl-radius-md);
@@ -3893,28 +3927,6 @@ img.gl-picto {
   margin: 0 0 10px;
 }
 
-.gl-player-journal__quotas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-  margin: 10px 0 12px;
-  padding: 10px 12px;
-  border-radius: var(--gl-radius-control);
-  background: color-mix(in srgb, var(--surface-plain) 88%, var(--gl-color-secondary) 12%);
-  border: 1px solid var(--gl-select-surface);
-}
-
-.gl-player-journal__quota {
-  font-size: var(--text-base);
-  font-weight: var(--fw-semibold);
-  color: var(--gl-color-primary);
-}
-
-.gl-player-journal__quota.is-over {
-  color: var(--ink-danger);
-}
-
 .gl-player-journal__saved {
   color: var(--accent-success-deep);
 }
@@ -4026,80 +4038,11 @@ img.gl-picto {
   margin: 0 0 4px;
 }
 
-/* Éléments importés dans le carnet */
-.gl-player-journal__import {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  border: 1px solid var(--gl-select-surface);
-  border-left: 4px solid var(--gl-color-primary);
-}
-
-.gl-player-journal__import-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.gl-player-journal__import-icon {
-  font-size: var(--text-xl);
-  line-height: 1;
-}
-
-.gl-player-journal__import-kind {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: var(--fw-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--gl-color-primary);
-}
-
-.gl-player-journal__import-title {
-  margin: 2px 0;
-  font-size: var(--text-md);
-}
-
-.gl-player-journal__import-actions {
-  flex: 0 0 auto;
-}
-
 .gl-journal-import {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.gl-journal-import__hint {
-  font-style: italic;
-}
-
-.gl-journal-import__done {
-  background: color-mix(in srgb, var(--surface-plain) 70%, var(--accent-success-solid) 30%);
-  color: #14532d;
-}
-
-.gl-journal-import__error {
-  display: block;
-  margin-top: 4px;
-}
-
-.gl-player-journal-read-imports {
-  margin-top: 8px;
-  border-top: 1px solid var(--gl-border);
-  padding-top: 10px;
-}
-
-.gl-player-journal-read-imports ul {
-  list-style: none;
-  padding: 0;
-  margin: 6px 0 0;
-  display: grid;
-  gap: 4px;
 }
 
 .gl-journal-embed {
@@ -4126,8 +4069,7 @@ img.gl-picto {
 }
 
 /* Entrée épinglée du carnet : léger surlignage pour la repérer en tête de fil. */
-.gl-player-journal__article.is-pinned,
-.gl-player-journal__import.is-pinned {
+.gl-player-journal__article.is-pinned {
   border-left: 4px solid var(--gl-color-primary);
   background: color-mix(in srgb, var(--surface-plain) 92%, var(--gl-color-primary) 8%);
 }
@@ -5417,71 +5359,75 @@ img.gl-picto {
   margin-bottom: 1rem;
 }
 
-.gl-glossary__list {
-  display: block;
-}
-
 .gl-glossary__group {
-  margin-bottom: 0.85rem;
+  margin-block: var(--gl-space-4) 0;
 }
 
 .gl-glossary__group > h3 {
-  margin: 0 0 0.4rem;
-  font-size: var(--text-base);
-  color: var(--gl-color-text);
+  margin: 0 0 var(--gl-space-2);
+  font-size: var(--text-lg);
 }
 
 .gl-glossary__terms {
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--gl-space-2);
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 0.3rem;
+  list-style: none;
 }
 
-@media (min-width: 640px) {
-  .gl-glossary__terms {
-    grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
-    gap: 0.35rem;
-  }
-}
-
-@media (min-width: 1100px) {
-  .gl-glossary__terms {
-    grid-template-columns: repeat(auto-fill, minmax(7.75rem, 1fr));
-  }
-}
-
-.gl-glossary__terms button {
-  width: 100%;
-  min-height: 2.75rem;
-  text-align: left;
+/* La vignette d'un mot (`GLListeDeMots`) : une carte de parchemin, toute sa surface se touche. */
+.gl-mot {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0.1rem;
-  align-items: flex-start;
-  border: 1px solid var(--gl-border);
-  background: var(--surface-plain);
-  border-radius: 6px;
-  padding: 0.35rem 0.5rem;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: var(--gl-space-2) var(--gl-space-3);
+  border: 1px solid var(--gl-filet, var(--gl-border));
+  border-radius: var(--gl-radius-control);
+  background: var(--gl-parchemin-grain, none), var(--gl-parchemin, var(--gl-surface));
+  box-shadow: var(--gl-shadow-sm);
+  color: var(--gl-encre, var(--gl-color-text));
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  line-height: var(--lh-tight);
 }
 
-.gl-glossary__terms button:hover {
-  border-color: color-mix(in srgb, var(--gl-color-accent) 40%, var(--gl-border));
-  background: var(--gl-color-accent-soft);
+.gl-mot:is(:hover, .is-active) {
+  border-color: var(--gl-laiton-bord, var(--gl-color-accent));
 }
 
-.gl-glossary__terms button.is-active {
-  border-color: var(--gl-color-accent);
-  background: var(--gl-color-accent-soft);
+.gl-mot:focus-visible {
+  outline: 3px solid var(--gl-select-ink);
+  outline-offset: 2px;
 }
 
-.gl-glossary__terms button.is-learned {
-  border-color: color-mix(in srgb, var(--gl-color-accent) 40%, var(--gl-border));
+.gl-mot__definition {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--gl-color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.gl-mot.is-learned .gl-mot__terme {
+  padding-inline-end: 2.6rem;
+}
+
+.gl-mot__lu {
+  position: absolute;
+  top: var(--gl-space-2);
+  right: var(--gl-space-2);
+  color: var(--gl-color-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
 }
 
 .gl-learning-badge {
@@ -5521,21 +5467,6 @@ body.gl-body .fm-quiz-popover {
 
 .gl-tutorial-active__head h3 {
   margin: 0;
-}
-
-.gl-glossary__term-label {
-  font-weight: var(--fw-semibold);
-  font-size: var(--text-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
-}
-
-.gl-glossary__term-meta {
-  font-size: var(--text-xs);
-  color: var(--gl-color-text-muted);
-  text-transform: capitalize;
 }
 
 .gl-glossary__related {

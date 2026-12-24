@@ -163,7 +163,8 @@ Trois façons d'entrer :
 Quand le **mode découverte est activé** (interrupteur « Découvrir sans compte » des
 **Réglages plateforme**, rubrique « Accès sans compte », à la main de l'Admin — il est activé
 par défaut), l'écran de connexion propose, sous « Plus », le lien
-« Découvrir sans compte ». L'invité navigue alors en lecture seule : un tour d'essai de
+« Découvrir sans compte », et ses trois vignettes y mènent aussi : « Le monde », « Les règles du jeu » et
+« Essaie un tour ». L'invité navigue alors en lecture seule : un tour d'essai de
 « Tenir à deux » (lancer les dés, fouiller, lire les quatre premières pages — voir
 [presentation.md](presentation.md)), puis un message qui rappelle que le compte vient du prof,
 avec « Retour à la connexion » et « J'ai le code de la classe » ; contenus « nature », extraits
@@ -551,7 +552,8 @@ Quand le MJ retire un élève d'une équipe puis l'y remet, l'écran de l'élèv
 lui-même dans la minute, sans rechargement.
 
 La musique du monde se joue **sur la projection seule** (jamais sur une tablette) : au premier
-lancement sur un poste, touchez « Activer le son ». Les sons du tour (dés, page trouvée, oiseau)
+lancement sur un poste, touchez « Activer le son » ; ensuite, « Couper le son » et « Remettre le
+son » restent au même endroit, et le poste garde votre choix. Les sons du tour (dés, page trouvée, oiseau)
 sonnent aussi en projection, et, plus bas, sur la tablette de l'équipe concernée.
 
 L'écran projeté **suit le tour tout seul** : ouverture, phase, jets, carnet — rien à recharger.

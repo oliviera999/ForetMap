@@ -15,7 +15,7 @@ const db = require('../database');
 const { createTenirGame } = require('./helpers/glTenirFixtures');
 const { createVisitMascotPack } = require('./helpers/glFixtures');
 const { upsertGlSetting } = require('../lib/glSettings');
-const { getGlMascotIdleImages, firstMascotIdleFrame } = require('../lib/glUnifiedMascotCatalog');
+const { getGlMascotPortraits, firstMascotIdleFrame } = require('../lib/glUnifiedMascotCatalog');
 const { buildVoyageurView } = require('../lib/glVoyageur');
 
 let ctx;
@@ -75,6 +75,7 @@ test('lien de classe : image d’idle du pack publié, rien pour un brouillon, l
   for (const t of res.body.teams) {
     assert.deepEqual(Object.keys(t).sort(), [
       'color',
+      'mascotCadre',
       'mascotId',
       'mascotImage',
       'name',
@@ -86,15 +87,15 @@ test('lien de classe : image d’idle du pack publié, rien pour un brouillon, l
   assert.ok(!/pseudo|healthPoints|powerPoints|gemmes|coeurs/.test(brut), 'ni élève ni bourse');
 });
 
-test('getGlMascotIdleImages : seuls les identifiants demandés et publiés répondent', async () => {
-  const images = await getGlMascotIdleImages([
+test('getGlMascotPortraits : seuls les identifiants demandés et publiés répondent', async () => {
+  const images = await getGlMascotPortraits([
     packs.publie.catalogId,
     packs.brouillon.catalogId,
     'srv-inconnu',
     '',
   ]);
   assert.deepEqual([...images.keys()], [packs.publie.catalogId]);
-  assert.equal((await getGlMascotIdleImages([])).size, 0);
+  assert.equal((await getGlMascotPortraits([])).size, 0);
 });
 
 test('« Mon sac » : l’expédition porte l’image de la mascotte de l’équipe en cours', async () => {

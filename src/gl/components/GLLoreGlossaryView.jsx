@@ -1,44 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { brandText } from '../../shared/brand/brandText.js';
 import { apiGL } from '../services/apiGL.js';
+import { useLatestRequest } from '../../shared/hooks/useLatestRequest.js';
+import { LEXIQUE_CATEGORIES, libelleCategorieLexique } from '../constants/lexiqueVoyage.js';
+import { GLListeDeMots, grouperLesMots } from './GLListeDeMots.jsx';
 
-const CATEGORY_OPTIONS = [
-  { value: '', label: 'Toutes catégories' },
-  { value: 'cosmologie', label: 'Cosmologie' },
-  { value: 'menace', label: 'Menace' },
-  { value: 'peuple', label: 'Peuple' },
-  { value: 'personnage', label: 'Personnage' },
-  { value: 'creature', label: 'Créature' },
-  { value: 'objet', label: 'Objet' },
-  { value: 'lieu', label: 'Lieu' },
-  { value: 'rituel', label: 'Rituel' },
-  { value: 'concept', label: 'Concept' },
-  { value: 'epoque', label: 'Époque' },
-];
-
-function groupByCategory(items) {
-  const groups = {};
-  for (const item of items) {
-    const key = item.categorie_label || item.categorie || 'Autres';
-    if (!groups[key]) groups[key] = [];
-    groups[key].push(item);
-  }
-  return groups;
-}
+const CATEGORY_OPTIONS = [{ value: '', label: 'Toutes les familles' }, ...LEXIQUE_CATEGORIES];
+const RANG = new Map(LEXIQUE_CATEGORIES.map(({ label }, rang) => [label, rang]));
 
 export function GLLoreGlossaryView({
   focusCode,
   activeTermCode = null,
   onOpenPopover,
   onFocusHandled,
+  /** Session d'équipe : on lui dit « vous ». */
+  enEquipe = false,
 }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [categorie, setCategorie] = useState('');
   const [search, setSearch] = useState('');
+  const latest = useLatestRequest();
 
   const loadList = useCallback(async () => {
+    const isCurrent = latest();
     setLoading(true);
     setError('');
     try {
@@ -46,14 +31,16 @@ export function GLLoreGlossaryView({
       if (categorie) params.set('categorie', categorie);
       if (search.trim()) params.set('q', search.trim());
       const data = await apiGL(`/api/gl/lore/glossary?${params.toString()}`);
+      if (!isCurrent()) return;
       setItems(Array.isArray(data?.items) ? data.items : []);
     } catch (err) {
+      if (!isCurrent()) return;
       setError(err.message || 'Chargement lexique impossible');
       setItems([]);
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
-  }, [categorie, search]);
+  }, [latest, categorie, search]);
 
   useEffect(() => {
     loadList();
@@ -65,57 +52,31 @@ export function GLLoreGlossaryView({
     onFocusHandled?.();
   }, [focusCode, onFocusHandled, onOpenPopover]);
 
-  const grouped = useMemo(() => groupByCategory(items), [items]);
+  const groupes = useMemo(
+    () =>
+      grouperLesMots(items, libelleCategorieLexique).sort(
+        (a, b) => (RANG.get(a.label) ?? RANG.size) - (RANG.get(b.label) ?? RANG.size),
+      ),
+    [items],
+  );
 
   return (
-    <article className="gl-panel gl-lore-glossary fade-in">
-      <h2>Lexique du lore</h2>
-      <p className="gl-hint">
-        {brandText('Vocabulaire narratif de {gl}', 'Vocabulaire narratif du jeu')} (distinct du
-        glossaire SVT).
-      </p>
-      <div className="gl-glossary-filters" data-gl-tour="lore-glossary-filters">
-        <label>
-          Catégorie
-          <select value={categorie} onChange={(e) => setCategorie(e.target.value)}>
-            {CATEGORY_OPTIONS.map((opt) => (
-              <option key={opt.value || 'all'} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Recherche
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Terme…"
-          />
-        </label>
-      </div>
-      {error ? <p className="gl-error">{error}</p> : null}
-      {loading ? <p className="gl-hint">Chargement…</p> : null}
-      {Object.entries(grouped).map(([cat, rows]) => (
-        <section key={cat} className="gl-glossary-group">
-          <h3>{cat}</h3>
-          <ul className="gl-glossary-term-list">
-            {rows.map((item) => (
-              <li key={item.lore_code}>
-                <button
-                  type="button"
-                  className={activeTermCode === item.lore_code ? 'is-active' : ''}
-                  onClick={() => onOpenPopover?.(item.lore_code)}
-                >
-                  <strong>{item.terme}</strong>
-                  {item.definition_courte ? <span>{item.definition_courte}</span> : null}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </article>
+    <GLListeDeMots
+      className="gl-lore-glossary"
+      titre="Le lexique du voyage"
+      intro={`Les mots de l’histoire : les lieux, les objets, les personnages. ${enEquipe ? 'Touchez' : 'Touche'} un mot pour lire ce qu’il veut dire.`}
+      data-gl-tour="lore-glossary-filters"
+      recherche={search}
+      onRecherche={setSearch}
+      filtres={[
+        { label: 'Famille', value: categorie, onChange: setCategorie, options: CATEGORY_OPTIONS },
+      ]}
+      groupes={groupes}
+      codeDe={(item) => item.lore_code}
+      activeCode={activeTermCode}
+      onOuvrir={onOpenPopover}
+      loading={loading}
+      error={error}
+    />
   );
 }

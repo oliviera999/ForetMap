@@ -5,8 +5,9 @@ import { GL_MOBILE_PRIMARY_TAB_IDS } from '../constants/app-runtime.js';
 import { MEDIA } from '../../shared/breakpoints.js';
 import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
 import { GLAppVersionBadge } from './GLAppVersionBadge.jsx';
+import { GLLogo } from './GLLogo.jsx';
 import { GLBottomNav, GLMobileNavDrawer, GLNavTabButton } from './GLMobileNav.jsx';
-import { GLMascotRenderer } from './GLMascotRenderer.jsx';
+import { GLMascotAvatar } from './GLMascotAvatar.jsx';
 import { GLVitalityBadge } from './GLVitalityDisplay.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 
@@ -167,7 +168,7 @@ export function GLTopBar({
               aria-hidden="true"
               data-testid="gl-topbar-medaillon"
             >
-              <GLMascotRenderer mascotId={playerMascotId} size={36} />
+              <GLMascotAvatar mascotId={playerMascotId} size={40} cadrage="buste" />
             </span>
           ) : null}
           <span className="gl-user-name" title={nomAffiche}>
@@ -210,7 +211,7 @@ export function GLTopBar({
       {showVersion ? <GLAppVersionBadge appVersion={appVersion} /> : null}
       {playerMascotId ? (
         <span className="gl-topbar-mascot" aria-hidden="true">
-          <GLMascotRenderer mascotId={playerMascotId} size={32} />
+          <GLMascotAvatar mascotId={playerMascotId} size={32} cadrage="buste" />
         </span>
       ) : null}
       {bourse}
@@ -290,11 +291,12 @@ export function GLTopBar({
       >
         <div className="gl-brand">
           <div className="gl-brand-header">
-            {brandLogoUrl ? (
-              <img src={brandLogoUrl} alt={`Logo ${brand.glShortName}`} className="gl-brand-logo" />
-            ) : null}
+            {/* Le logo porte le nom ; le titre écrit, que les barres étroites masquent, se tait. */}
+            <GLLogo logoUrl={brandLogoUrl} alt={title} className="gl-brand-logo" />
             <div>
-              <div className="gl-brand-title">{title}</div>
+              <div className="gl-brand-title" aria-hidden="true">
+                {title}
+              </div>
               {!compactNav && !(table && !isGuestMode) ? (
                 <div className="gl-brand-subtitle">{subtitle}</div>
               ) : null}

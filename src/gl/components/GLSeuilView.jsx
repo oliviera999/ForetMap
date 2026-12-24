@@ -699,6 +699,7 @@ export function GLSeuilView({
                 fallbackType={exp.teamType === 'unicorn' ? 'unicorn' : 'gnome'}
                 fallbackLabel={exp.teamName}
                 imageSrc={exp.mascotImage}
+                imageCadre={exp.mascotCadre}
               />
             </div>
             <div>

@@ -115,12 +115,31 @@ describe('MusicPlayer (projection)', () => {
     expect(lecteur.volume).toBeCloseTo(0.7, 5);
   });
 
-  test('son déjà activé sur ce poste : pas de bouton, la piste repart d’elle-même', async () => {
+  test('son déjà activé sur ce poste : plus rien à activer, la piste repart d’elle-même', async () => {
     localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
     render(<MusicPlayer plateauNumber={4} biomeSlug="taiga" />);
     expect(screen.queryByRole('button', { name: 'Activer le son' })).toBeNull();
     await waitFor(() => expect(lecteurActif()).toBeTruthy());
     expect(screen.getByTestId('gl-plateau-music')).toHaveAttribute('data-son', 'actif');
+  });
+
+  test('« Couper le son », puis « Remettre le son » : la musique se tait, le choix reste sur le poste', async () => {
+    localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
+    const { unmount } = render(<MusicPlayer plateauNumber={1} biomeSlug="jungle_afc" />);
+    await waitFor(() => expect(lecteurActif()).toBeTruthy());
+    const lecteur = lecteurActif();
+    act(() => finirLesFondus());
+    fireEvent.click(screen.getByRole('button', { name: 'Couper le son' }));
+    act(() => finirLesFondus());
+    expect(lecteur.volume).toBe(0);
+    // Les sons du tour lisent le même choix (`useGlTourSons`) : coupés eux aussi.
+    expect(readProjectionSonActive()).toBe(false);
+    unmount();
+    render(<MusicPlayer plateauNumber={1} biomeSlug="jungle_afc" />);
+    expect(screen.getByTestId('gl-plateau-music')).toHaveAttribute('data-son', 'coupe');
+    fireEvent.click(screen.getByRole('button', { name: 'Remettre le son' }));
+    expect(readProjectionSonActive()).toBe(true);
+    expect(screen.getByRole('button', { name: 'Couper le son' })).toBeInTheDocument();
   });
 
   test('le navigateur refuse quand même la lecture : le bouton revient', async () => {
@@ -195,7 +214,8 @@ describe('MusicPlayer (projection)', () => {
     await act(async () => {});
     expect(introAudioMock).toHaveBeenCalled();
     expect(lecteurs).toHaveLength(0);
-    expect(screen.queryByRole('button')).toBeNull();
+    // Le bouton reste : il commande aussi les sons du tour.
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Couper le son']);
   });
 
   test('désactivé (partie pas encore lue) : rien ne se monte', () => {

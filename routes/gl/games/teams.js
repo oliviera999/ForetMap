@@ -14,6 +14,7 @@ const {
   getClassMixingRate,
 } = require('../../../lib/glTeamComposition');
 const { revalidateGlGameRoom } = require('../../../lib/realtime');
+const { couleursLibres, couleurPrise } = require('../../../lib/shared/glFanionsCore');
 
 const router = express.Router();
 
@@ -192,27 +193,44 @@ router.post(
     const name = normalizeOptionalString(req.body?.name);
     const type = String(req.body?.type || '').toLowerCase();
     const mascotId = normalizeOptionalString(req.body?.mascotId);
-    const color = normalizeOptionalString(req.body?.color) || '#22c55e';
+    const color = normalizeOptionalString(req.body?.color);
     if (!name) return res.status(400).json({ error: 'Nom d’équipe requis' });
     if (!['gnome', 'unicorn'].includes(type))
       return res.status(400).json({ error: 'Type équipe invalide' });
     const fieldsError = teamFieldsError({ name, mascotId, color });
     if (fieldsError) return res.status(400).json({ error: fieldsError });
-    const gameRow = await queryOne('SELECT id FROM gl_games WHERE id = ? LIMIT 1', [gameId]);
-    if (!gameRow) return res.status(404).json({ error: 'Partie introuvable' });
-    let insertResult;
+    let insertResult = null;
     try {
-      insertResult = await execute(
-        `INSERT INTO gl_teams (game_id, name, type, mascot_id, position_marker_id, color, created_at, updated_at)
-       VALUES (?, ?, ?, ?, NULL, ?, NOW(), NOW())`,
-        [gameId, name, type, mascotId, color],
-      );
+      // Sous le verrou de la partie : deux créations simultanées ne prennent pas la même couleur.
+      await db.withTransaction(async (tx) => {
+        const gameRow = await tx.queryOne(
+          'SELECT id FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
+          [gameId],
+        );
+        if (!gameRow) return;
+        const prises = (
+          await tx.queryAll('SELECT color FROM gl_teams WHERE game_id = ?', [gameId])
+        ).map((t) => t.color);
+        insertResult = await tx.execute(
+          `INSERT INTO gl_teams (game_id, name, type, mascot_id, position_marker_id, color, created_at, updated_at)
+         VALUES (?, ?, ?, ?, NULL, ?, NOW(), NOW())`,
+          [
+            gameId,
+            name,
+            type,
+            mascotId,
+            // `DEC-195` : la couleur demandée si elle est libre, sinon la première libre.
+            color && !couleurPrise(color, prises) ? color : couleursLibres(1, prises)[0],
+          ],
+        );
+      });
     } catch (err) {
       if (err && err.code === 'ER_NO_REFERENCED_ROW_2') {
         return res.status(409).json({ error: 'Partie supprimée entre-temps' });
       }
       throw err;
     }
+    if (!insertResult) return res.status(404).json({ error: 'Partie introuvable' });
     const team = await queryOne('SELECT * FROM gl_teams WHERE id = ? LIMIT 1', [
       insertResult?.insertId,
     ]);
@@ -281,6 +299,26 @@ router.put(
         const colorError = teamFieldsError({ color });
         if (colorError) {
           outcome = { status: 400, body: { error: colorError } };
+          return;
+        }
+        // `DEC-195` : deux équipes d'une partie n'ont jamais la même couleur.
+        const autres = await tx.queryAll(
+          'SELECT color FROM gl_teams WHERE game_id = ? AND id <> ?',
+          [gameId, teamId],
+        );
+        if (
+          couleurPrise(
+            color,
+            autres.map((t) => t.color),
+          )
+        ) {
+          outcome = {
+            status: 409,
+            body: {
+              error: 'Une autre équipe porte déjà cette couleur : choisissez-en une autre',
+              code: 'COULEUR_PRISE',
+            },
+          };
           return;
         }
       }

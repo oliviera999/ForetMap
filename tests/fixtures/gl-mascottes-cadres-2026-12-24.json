@@ -1,0 +1,124 @@
+{
+  "_lire": "Boîtes du dessin des 17 packs publiés (alpha > 20, première image d'idle), relevées en prod le 24/12/2026. dessin : [gauche, haut, droite, bas] ; haut : [gauche, droite] de la part montrée par un buste, et sa dernière ligne.",
+  "packs": [
+    {
+      "pack": "Gnome néon (femme)",
+      "type": "gnome",
+      "image": [256, 256],
+      "dessin": [67, 40, 179, 244],
+      "haut": [67, 178, 191]
+    },
+    {
+      "pack": "Gnome du bestiaire",
+      "type": "gnome",
+      "image": [256, 256],
+      "dessin": [62, 40, 172, 244],
+      "haut": [62, 169, 191]
+    },
+    {
+      "pack": "Gnome néon",
+      "type": "gnome",
+      "image": [256, 256],
+      "dessin": [66, 38, 180, 244],
+      "haut": [66, 180, 190]
+    },
+    {
+      "pack": "Licorne du bestiaire (femelle)",
+      "type": "unicorn",
+      "image": [256, 256],
+      "dessin": [58, 51, 191, 244],
+      "haut": [69, 191, 190]
+    },
+    {
+      "pack": "Licorne néon (femelle)",
+      "type": "unicorn",
+      "image": [256, 256],
+      "dessin": [55, 52, 198, 244],
+      "haut": [55, 198, 190]
+    },
+    {
+      "pack": "Licorne aérienne (femelle)",
+      "type": "unicorn",
+      "image": [256, 256],
+      "dessin": [53, 53, 186, 244],
+      "haut": [55, 186, 191]
+    },
+    {
+      "pack": "Licorne marine (femelle)",
+      "type": "unicorn",
+      "image": [256, 256],
+      "dessin": [50, 54, 187, 244],
+      "haut": [52, 187, 191]
+    },
+    {
+      "pack": "Gnome des montagnes (femme)",
+      "type": "gnome",
+      "image": [256, 256],
+      "dessin": [74, 40, 179, 244],
+      "haut": [74, 176, 191]
+    },
+    {
+      "pack": "Gnome des forêts (femme)",
+      "type": "gnome",
+      "image": [256, 256],
+      "dessin": [75, 39, 181, 244],
+      "haut": [76, 180, 191]
+    },
+    {
+      "pack": "Licorne néon",
+      "type": "unicorn",
+      "image": [256, 256],
+      "dessin": [58, 54, 188, 244],
+      "haut": [58, 188, 191]
+    },
+    {
+      "pack": "Licorne du bestiaire",
+      "type": "unicorn",
+      "image": [256, 256],
+      "dessin": [60, 54, 183, 244],
+      "haut": [71, 183, 191]
+    },
+    {
+      "pack": "Licorne aérienne",
+      "type": "unicorn",
+      "image": [256, 256],
+      "dessin": [53, 53, 187, 244],
+      "haut": [55, 187, 191]
+    },
+    {
+      "pack": "Licorne marine",
+      "type": "unicorn",
+      "image": [256, 256],
+      "dessin": [46, 51, 189, 244],
+      "haut": [48, 189, 190]
+    },
+    {
+      "pack": "Gnome des montagnes",
+      "type": "gnome",
+      "image": [256, 256],
+      "dessin": [64, 51, 185, 244],
+      "haut": [64, 184, 194]
+    },
+    {
+      "pack": "Gnome des forêts",
+      "type": "gnome",
+      "image": [256, 256],
+      "dessin": [66, 39, 180, 244],
+      "haut": [67, 178, 191]
+    },
+    {
+      "pack": "Olu — pack unifié",
+      "type": null,
+      "image": [256, 256],
+      "dessin": [51, 40, 174, 245],
+      "haut": [75, 174, 192]
+    },
+    {
+      "pack": "Zeph — Licorne Dark-Punk",
+      "type": "unicorn",
+      "image": [177, 230],
+      "dessin": [32, 45, 144, 222],
+      "haut": [32, 140, 172]
+    }
+  ]
+}

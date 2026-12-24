@@ -80,7 +80,7 @@ test('GET /favicon.ico sert l’icône GL sur host gl.*', async () => {
     .set('Host', 'gl.olution.info')
     .set('X-Foretmap-Product', 'gl');
   assert.strictEqual(res.status, 200);
-  assert.match(String(res.headers['content-type'] || ''), /image\/png/i);
+  assert.match(String(res.headers['content-type'] || ''), /image\/(vnd\.microsoft\.icon|x-icon)/i);
   assert.ok(res.body && res.body.length > 0);
 });
 

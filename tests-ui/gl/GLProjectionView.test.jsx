@@ -335,7 +335,7 @@ describe('GLProjectionView', () => {
         return Promise.resolve(null);
       });
 
-    test('« Activer le son » dans les outils du bas de la colonne ; après le clic, il disparaît et le choix est mémorisé', async () => {
+    test('« Activer le son » dans les outils du bas de la colonne ; après le clic, « Couper le son », et le choix est mémorisé', async () => {
       partie();
       render(<GLProjectionView gameId={9} token="t" />);
       const lecteur = await screen.findByTestId('gl-plateau-music');
@@ -346,14 +346,14 @@ describe('GLProjectionView', () => {
       // Aucune lecture avant le geste : la piste n'est même pas cherchée.
       expect(plateauAudioMock).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole('button', { name: 'Activer le son' }));
-      expect(screen.queryByRole('button', { name: 'Activer le son' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Couper le son' })).toBeInTheDocument();
       expect(localStorage.getItem(GL_PROJECTION_SON_KEY)).toBe('1');
       // Plateau du chapitre, biome du chapitre (premier biome rattaché) : même règle qu'avant.
       expect(plateauAudioMock).toHaveBeenCalledWith(1, 'savane', null);
       expect(findForbiddenString(document.body.textContent)).toBeNull();
     });
 
-    test('son déjà activé sur ce poste : aucun bouton', async () => {
+    test('son déjà activé sur ce poste : rien à activer', async () => {
       localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
       partie();
       render(<GLProjectionView gameId={9} token="t" />);

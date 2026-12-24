@@ -12,6 +12,7 @@ import { resolveBoardMovementConfig } from '../../utils/glBoardPath.js';
 import { porteeParLeVent, TEXTE_VENT_DE_LA_CARAVANE } from '../../utils/glTenirMoment.js';
 import { PHASE_AUCUN_TOUR, PHASE_TITRE_CLOS, phaseEleve } from '../../constants/tenirPhases.js';
 import { MusicPlayer } from '../MusicPlayer.jsx';
+import { GLFanion } from '../GLFanion.jsx';
 import { resolvePlateauMusicBiomeSlug } from '../../utils/glPlateauMusicProgress.js';
 import {
   GL_ICONE_VOILE,
@@ -1308,6 +1309,7 @@ function ProjectionEquipe({
     <GLMascotAvatar
       mascotId={fiche?.mascot_id}
       size={56}
+      cadrage={fanion ? 'buste' : 'entier'}
       fallbackType={team.type}
       fallbackPrimaryColor={fiche?.color || undefined}
       fallbackLabel={team.name}
@@ -1323,9 +1325,14 @@ function ProjectionEquipe({
       data-team-id={team.id}
     >
       {fanion ? (
-        <span className="gl-projection__fanion" data-testid="gl-projection-fanion">
+        <GLFanion
+          type={team.type}
+          couleur={fiche?.color}
+          className="gl-projection__fanion"
+          data-testid="gl-projection-fanion"
+        >
           <span className="gl-projection__medaillon">{mascotte}</span>
-        </span>
+        </GLFanion>
       ) : (
         mascotte
       )}

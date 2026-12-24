@@ -171,7 +171,8 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   champignons »), sans les classes ; le nom commun s'affiche en entier, le nom latin seulement dans la fiche.
 - **« Mon journal »** : un article qui fait monter le compte du journal montre un « +1 ».
 - **Le lexique du voyage** ne montre à un élève que les fiches de son monde et des mondes déjà traversés ; les notes
-  d'auteur d'une fiche (rôle dans le récit, source) sont réservées au prof.
+  d'auteur d'une fiche (rôle dans le récit, source) sont réservées au prof. Comme « Les mots de la nature », il se
+  présente en vignettes : le mot, sa définition courte ; la fiche s'ouvre au toucher.
 - **Limites de la semaine** : quatre pages gagnées par élève et par semaine (pages tenues à la maison et défis de la
   Trame confondus) et une piste. Le carnet et les défis disent combien il en reste ; au-delà, lire reste permis.
 
