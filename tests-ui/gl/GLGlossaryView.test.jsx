@@ -83,6 +83,26 @@ describe('GLGlossaryView', () => {
     expect(onOpenPopover).toHaveBeenCalledWith('GL0002');
   });
 
+  test('définition courte sur la vignette ; « tu » au compte, « vous » à l’équipe', async () => {
+    vi.mocked(apiGL).mockResolvedValue({
+      items: [
+        {
+          glossary_code: 'GL0002',
+          terme: 'Désert',
+          categorie: 'biome',
+          definition_courte: 'Aride',
+        },
+      ],
+    });
+    const { unmount } = render(<GLGlossaryView gameState={null} />);
+    expect(screen.getByRole('heading', { name: 'Les mots de la nature' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Désert/ })).toHaveTextContent('Aride');
+    expect(screen.getByText(/Touche un mot pour lire sa définition/)).toBeInTheDocument();
+    unmount();
+    render(<GLGlossaryView gameState={null} enEquipe />);
+    expect(screen.getByText(/Touchez un mot pour lire sa définition/)).toBeInTheDocument();
+  });
+
   test('focusCode déclenche le popover', async () => {
     const onOpenPopover = vi.fn();
     const onFocusHandled = vi.fn();

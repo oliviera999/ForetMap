@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : le lexique du voyage et « Les mots de la nature »
+
+- Une seule liste pour les deux écrans : le mot et sa définition courte dans une vignette de parchemin, rangée par
+  famille ; recherche et filtres au style des autres champs ; une colonne sur un téléphone.
+- « Lexique du lore » devient « Le lexique du voyage », « Glossaire scientifique » devient « Les mots de la nature ». Les
+  familles du lexique se disent simplement (« Menace » → « Ce qui s'efface »), à l'affichage seulement.
+
 ### Modifié — G&L : les mascottes au milieu de leurs médaillons
 
 - Le serveur mesure le dessin de chaque mascotte (première image d'idle) et sert deux fenêtres avec le catalogue

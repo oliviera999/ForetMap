@@ -303,9 +303,18 @@ describe('GLLoreGlossaryView', () => {
     });
   });
 
-  test('affiche le lexique du lore', async () => {
-    render(<GLLoreGlossaryView onOpenPopover={() => {}} />);
-    expect(await screen.findByRole('heading', { name: 'Lexique du lore' })).toBeTruthy();
-    expect(await screen.findByText('la Trame')).toBeTruthy();
+  test('le lexique du voyage : familles dites à un élève, fiche au toucher', async () => {
+    const onOpenPopover = vi.fn();
+    render(<GLLoreGlossaryView onOpenPopover={onOpenPopover} />);
+    expect(screen.getByRole('heading', { name: 'Le lexique du voyage' })).toBeTruthy();
+    expect(screen.getByText(/Touche un mot pour lire ce qu’il veut dire/)).toBeTruthy();
+    const mot = await screen.findByRole('button', { name: /la Trame/ });
+    expect(mot).toHaveTextContent('Définition');
+    // « Cosmologie » en base, « Le monde » à l'écran : dans la liste comme dans le filtre.
+    expect(screen.getByRole('heading', { level: 3, name: 'Le monde' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Ce qui s’efface' })).toHaveValue('menace');
+    expect(screen.queryByText('Cosmologie')).toBeNull();
+    await userEvent.click(mot);
+    expect(onOpenPopover).toHaveBeenCalledWith('LR0001');
   });
 });

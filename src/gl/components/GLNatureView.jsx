@@ -27,6 +27,7 @@ export function GLNatureView({
   canManageContent = false,
   /** Compte d'un élève, table de jeu allumée : sous-onglets sans emoji (lot ecrans-8). */
   sansEmoji = false,
+  enEquipe = false,
 }) {
   return (
     <div className="gl-nature-view fade-in">
@@ -70,6 +71,7 @@ export function GLNatureView({
             onOpenPopover={onOpenGlossaryTerm}
             onFocusHandled={onGlossaryFocusHandled}
             learningProgress={learningProgress}
+            enEquipe={enEquipe}
           />
         ) : null}
       </div>

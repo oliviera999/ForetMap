@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBodyScrollLock } from '../../shared/platform/bodyScrollLock.js';
 import { useDialogA11y } from '../../shared/platform/useDialogA11y.js';
+import { libelleCategorieLexique } from '../constants/lexiqueVoyage.js';
 import { apiGL } from '../services/apiGL.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLLearnAndImport } from './GLLearnAndImport.jsx';
@@ -92,15 +93,13 @@ export function GLLoreGlossaryPopover({
         role="dialog"
         aria-modal="true"
         aria-labelledby={term?.terme ? titleId : undefined}
-        aria-label={term?.terme ? undefined : 'Lexique du lore'}
+        aria-label={term?.terme ? undefined : 'Le lexique du voyage'}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         style={{ '--gl-lore-accent': accent }}
       >
         <header>
-          <p className="gl-lore-glossary-popover__cat">
-            {term?.categorie_label || term?.categorie}
-          </p>
+          <p className="gl-lore-glossary-popover__cat">{libelleCategorieLexique(term)}</p>
           <h3 id={titleId}>{term?.terme || '…'}</h3>
         </header>
         {loading ? <p className="gl-hint">Chargement…</p> : null}

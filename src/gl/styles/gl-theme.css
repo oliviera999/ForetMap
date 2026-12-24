@@ -5377,71 +5377,75 @@ img.gl-picto {
   margin-bottom: 1rem;
 }
 
-.gl-glossary__list {
-  display: block;
-}
-
 .gl-glossary__group {
-  margin-bottom: 0.85rem;
+  margin-block: var(--gl-space-4) 0;
 }
 
 .gl-glossary__group > h3 {
-  margin: 0 0 0.4rem;
-  font-size: var(--text-base);
-  color: var(--gl-color-text);
+  margin: 0 0 var(--gl-space-2);
+  font-size: var(--text-lg);
 }
 
 .gl-glossary__terms {
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--gl-space-2);
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 0.3rem;
+  list-style: none;
 }
 
-@media (min-width: 640px) {
-  .gl-glossary__terms {
-    grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
-    gap: 0.35rem;
-  }
-}
-
-@media (min-width: 1100px) {
-  .gl-glossary__terms {
-    grid-template-columns: repeat(auto-fill, minmax(7.75rem, 1fr));
-  }
-}
-
-.gl-glossary__terms button {
-  width: 100%;
-  min-height: 2.75rem;
-  text-align: left;
+/* La vignette d'un mot (`GLListeDeMots`) : une carte de parchemin, toute sa surface se touche. */
+.gl-mot {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0.1rem;
-  align-items: flex-start;
-  border: 1px solid var(--gl-border);
-  background: var(--surface-plain);
-  border-radius: 6px;
-  padding: 0.35rem 0.5rem;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: var(--gl-space-2) var(--gl-space-3);
+  border: 1px solid var(--gl-filet, var(--gl-border));
+  border-radius: var(--gl-radius-control);
+  background: var(--gl-parchemin-grain, none), var(--gl-parchemin, var(--gl-surface));
+  box-shadow: var(--gl-shadow-sm);
+  color: var(--gl-encre, var(--gl-color-text));
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  line-height: var(--lh-tight);
 }
 
-.gl-glossary__terms button:hover {
-  border-color: color-mix(in srgb, var(--gl-color-accent) 40%, var(--gl-border));
-  background: var(--gl-color-accent-soft);
+.gl-mot:is(:hover, .is-active) {
+  border-color: var(--gl-laiton-bord, var(--gl-color-accent));
 }
 
-.gl-glossary__terms button.is-active {
-  border-color: var(--gl-color-accent);
-  background: var(--gl-color-accent-soft);
+.gl-mot:focus-visible {
+  outline: 3px solid var(--gl-select-ink);
+  outline-offset: 2px;
 }
 
-.gl-glossary__terms button.is-learned {
-  border-color: color-mix(in srgb, var(--gl-color-accent) 40%, var(--gl-border));
+.gl-mot__definition {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--gl-color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.gl-mot.is-learned .gl-mot__terme {
+  padding-inline-end: 2.6rem;
+}
+
+.gl-mot__lu {
+  position: absolute;
+  top: var(--gl-space-2);
+  right: var(--gl-space-2);
+  color: var(--gl-color-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
 }
 
 .gl-learning-badge {
@@ -5481,21 +5485,6 @@ body.gl-body .fm-quiz-popover {
 
 .gl-tutorial-active__head h3 {
   margin: 0;
-}
-
-.gl-glossary__term-label {
-  font-weight: var(--fw-semibold);
-  font-size: var(--text-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
-}
-
-.gl-glossary__term-meta {
-  font-size: var(--text-xs);
-  color: var(--gl-color-text-muted);
-  text-transform: capitalize;
 }
 
 .gl-glossary__related {

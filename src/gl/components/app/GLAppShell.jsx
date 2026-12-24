@@ -1420,6 +1420,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                       onEcosystemFocusHandled={clearEcosystemFocus}
                       speciesFocusCode={speciesFocusCode}
                       onSpeciesFocusHandled={clearSpeciesFocus}
+                      enEquipe={isTeamSession}
                       learningProgress={isGuest ? null : learningProgress}
                       loreCarnetEnabled={
                         auth?.userType === 'gl_player' &&
