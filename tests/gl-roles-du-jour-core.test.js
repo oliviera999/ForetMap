@@ -152,10 +152,34 @@ test('prénoms, regroupement par élève et phrase de « Mon sac »', () => {
     { playerId: 2, prenom: 'Malo', roles: ['eclaireur'] },
     { playerId: 3, prenom: 'Lou', roles: ['secretaire'] },
   ]);
-  assert.equal(core.phraseDuSac(['secretaire']), 'Aujourd’hui, tu es Secrétaire.');
+  const suite = (roles, effectif) => core.phraseDuSac(roles, effectif).split('\u00a0: ')[1];
   assert.equal(
-    core.phraseDuSac(['gestionnaire', 'assistant']),
-    'Aujourd’hui, tu es Gestionnaire et Assistante ou Assistant.',
+    core.phraseDuSac(['secretaire']),
+    'Aujourd’hui, tu es Secrétaire\u00a0: tu lis les pages et tu les fais tenir.',
+  );
+  assert.equal(suite(['eclaireur']), 'tu montres où chercher.');
+  assert.equal(suite(['gestionnaire']), 'tu lances les dés.');
+  assert.equal(suite(['operateur']), 'tu réponds à la question et tu sondes.');
+  assert.equal(suite(['assistant'], 5), 'tu proposes les sorts.');
+  // À quatre, l'Assistante ou l'Assistant répond et sonde aussi : les deux gestes.
+  assert.equal(
+    suite(['assistant'], 4),
+    'tu réponds à la question, tu sondes et tu proposes les sorts.',
+  );
+  assert.equal(
+    core.phraseDuSac(['gestionnaire', 'assistant'], 6),
+    'Aujourd’hui, tu es Gestionnaire et Assistante ou Assistant\u00a0: tu lances les dés et tu proposes les sorts.',
+  );
+  // Premier monde : un geste que l'escalier n'a pas ouvert ne s'annonce pas (`DEC-108`).
+  const debut = (roles, effectif, fermes) => core.phraseDuSac(roles, effectif, fermes);
+  assert.equal(
+    debut(['secretaire'], 5, ['tenir', 'sorts']),
+    'Aujourd’hui, tu es Secrétaire\u00a0: tu lis les pages.',
+  );
+  assert.equal(debut(['assistant'], 5, ['sorts']), 'Aujourd’hui, tu es Assistante ou Assistant.');
+  assert.equal(
+    debut(['assistant'], 4, ['sorts']).split('\u00a0: ')[1],
+    'tu réponds à la question et tu sondes.',
   );
   assert.equal(core.phraseDuSac([]), null);
   // Formes doubles, jamais de point médian.

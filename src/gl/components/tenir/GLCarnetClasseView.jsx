@@ -151,7 +151,7 @@ export function GLCarnetClasseView({
         {/* M8 : la semaine de veillée de l'élève (servie à lui seul, jamais au prof ni projetée). */}
         {carnet.veillee?.pages ? (
           <p className="gl-hint" data-testid="gl-carnet-veillee-pages">
-            En veillée : {encorePagesDeVeillee(carnet.veillee.pages)}
+            En veillée : {encorePagesDeVeillee(carnet.veillee.pages, { suite: true })}
           </p>
         ) : null}
       </header>

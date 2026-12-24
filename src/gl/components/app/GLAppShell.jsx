@@ -12,6 +12,8 @@ import {
   GL_CARNET_TAB,
   GL_NATURE_TAB,
   GL_CARAVANE_TAB,
+  GL_ADMIN_EXTRA_TABS,
+  GL_ADMIN_TAB,
   GL_MONDE_TAB,
   GL_COMPRENDRE_LABEL,
 } from '../../constants/app-runtime.js';
@@ -104,6 +106,7 @@ const GLTutorialsView = lazy(() =>
 const GLSeuilView = lazy(() =>
   import('../GLSeuilView.jsx').then((m) => ({ default: m.GLSeuilView })),
 );
+import { GLSousOnglets, panneauDeSousOnglet } from '../GLSousOnglets.jsx';
 import { FloatingDock } from '../../../shared/components/FloatingDock.jsx';
 import { GLNotificationsCenter } from '../GLNotificationsCenter.jsx';
 import { GLVoyageurGainToast } from '../GLVoyageurGainToast.jsx';
@@ -867,7 +870,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     };
   }, [isGuest, gameState, guestChapter]);
 
-  // Callbacks stables vers la console MJ (audit §3.2 : des arrows inline
+  // Callbacks stables vers la console du prof (audit §3.2 : des arrows inline
   // cassaient toute mémoïsation aval du composant lazy).
   const onConsoleGameStateChange = useCallback(
     (state) => {
@@ -1450,13 +1453,41 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                       onNavigateFromJournal={handleNavigateFromImport}
                     />
                   ) : null}
-                  {tab === 'users' && showStaffAdminUi && (
-                    <GLUsersAdminView
-                      auth={auth}
-                      onImpersonationApplied={applyGlImpersonation}
-                      onClassesChange={reloadClasses}
-                    />
-                  )}
+                  {/* « Administrer » : ce qui se règle hors séance, sous une seule entrée. */}
+                  {navActiveTab === GL_ADMIN_TAB.id && showStaffAdminUi ? (
+                    <>
+                      <GLSousOnglets
+                        groupe={GL_ADMIN_TAB.id}
+                        label={GL_ADMIN_TAB.label}
+                        subTabs={GL_ADMIN_EXTRA_TABS}
+                        activeSubTab={tab}
+                        onSubTabChange={navigateTab}
+                      />
+                      <div {...panneauDeSousOnglet(GL_ADMIN_TAB.id, tab)}>
+                        {tab === 'contents' && (
+                          <GLContentsAdminView
+                            auth={auth}
+                            onNavigateTab={navigateTab}
+                            glossaryLinkItems={glossaryLinkItems}
+                            loreGlossaryLinkItems={loreGlossaryLinkItems}
+                            onOpenGlossaryTerm={openGlossaryPopover}
+                            onOpenLoreTerm={openLoreGlossaryPopover}
+                          />
+                        )}
+                        {tab === 'users' && (
+                          <GLUsersAdminView
+                            auth={auth}
+                            onImpersonationApplied={applyGlImpersonation}
+                            onClassesChange={reloadClasses}
+                          />
+                        )}
+                        {tab === 'mascots' && (
+                          <GLMascotsAdminView gameState={gameState} onReloadGame={reloadGame} />
+                        )}
+                        {tab === 'settings' && <GLSettingsView />}
+                      </div>
+                    </>
+                  ) : null}
                   {/* Vues que le prof garde en onglet (retirées de la barre d'un élève). */}
                   {tab === 'stats' && showStaffAdminUi && (
                     <GLStatsView
@@ -1490,20 +1521,6 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                       glossaryLinkItems={glossaryLinkItems}
                       onOpenGlossaryTerm={openGlossaryPopover}
                     />
-                  )}
-                  {tab === 'contents' && showStaffAdminUi && (
-                    <GLContentsAdminView
-                      auth={auth}
-                      onNavigateTab={navigateTab}
-                      glossaryLinkItems={glossaryLinkItems}
-                      loreGlossaryLinkItems={loreGlossaryLinkItems}
-                      onOpenGlossaryTerm={openGlossaryPopover}
-                      onOpenLoreTerm={openLoreGlossaryPopover}
-                    />
-                  )}
-                  {tab === 'settings' && showStaffAdminUi && <GLSettingsView />}
-                  {tab === 'mascots' && showStaffAdminUi && (
-                    <GLMascotsAdminView gameState={gameState} onReloadGame={reloadGame} />
                   )}
                   {tab === 'mj' && showStaffAdminUi && (
                     <GLGameMasterConsole

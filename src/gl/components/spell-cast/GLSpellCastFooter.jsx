@@ -41,7 +41,7 @@ export function GLSpellCastFooter({
             disabled={!canLaunch || busy || fundLoading}
             onClick={onLaunch}
           >
-            Lancer le sortilège
+            Lancer le sort
           </GLButton>
         </>
       ) : (

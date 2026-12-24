@@ -303,7 +303,7 @@ export function useGlGameRuntime({
       } else if (type === 'spell_cast') {
         showSpellCastResult({ event: evt });
       } else if (type === 'spell_cast_rejected') {
-        const spellName = String(evt?.payload?.spellName || evt?.payload?.spellCode || 'sortilège');
+        const spellName = String(evt?.payload?.spellName || evt?.payload?.spellCode || 'sort');
         setSpellRejectedToast({ spellName, ts: Date.now() });
       } else if (type === 'move' && evt?.payload?.skipDestinationEffects) {
         const targetMarkerId = evt?.payload?.markerId != null ? Number(evt.payload.markerId) : null;

@@ -9,6 +9,7 @@ import {
   GL_PLAYER_TABS,
   GL_MJ_TAB,
   GL_STAFF_VIEW_TABS,
+  GL_ADMIN_TAB,
   GL_ADMIN_EXTRA_TABS,
   GL_VALID_TABS,
   GL_DISCOVERY_TAB,
@@ -50,6 +51,7 @@ const GL_HUBS = Object.freeze([
   Object.freeze({ tab: GL_NATURE_TAB, subTabs: GL_NATURE_SUB_TABS }),
   Object.freeze({ tab: GL_CARAVANE_TAB, subTabs: GL_CARAVANE_SUB_TABS }),
   Object.freeze({ tab: GL_MONDE_TAB, subTabs: GL_COMPRENDRE_SUB_TABS }),
+  Object.freeze({ tab: GL_ADMIN_TAB, subTabs: GL_ADMIN_EXTRA_TABS }),
 ]);
 
 /**
@@ -146,7 +148,6 @@ export function glTabLabel(tab) {
     ...GL_PLAYER_TABS,
     GL_MJ_TAB,
     ...GL_STAFF_VIEW_TABS,
-    ...GL_ADMIN_EXTRA_TABS,
     GL_DISCOVERY_TAB,
     GL_PARENTS_TAB,
   ];
@@ -209,7 +210,7 @@ export function isGlAdminRole(auth) {
 }
 
 /**
- * Onglet d'atterrissage : console MJ pour le staff, découverte pour invité, « Mon sac » pour
+ * Onglet d'atterrissage : console du prof pour le staff, découverte pour invité, « Mon sac » pour
  * les élèves (le chemin si le module est éteint). `modules` absent (connexion, avant le premier
  * chargement de la config) = défauts : la garde de visibilité d'AppGL corrige ensuite.
  */
@@ -266,9 +267,9 @@ export function readGlOauthReturn(retour) {
  * Barre de la session.
  * - **Élève** : les cinq onglets, dans l'ordre du parcours (un regroupement sans sous-onglet
  *   visible est absent ; « Mon sac » suit son module).
- * - **Prof** (`showStaffAdminUi`) : Console MJ d'abord, les cinq onglets dans le même ordre, puis
- *   les vues qu'il garde seul (journal, statistiques, tutoriels, sortilèges), puis
- *   l'administration.
+ * - **Prof** (`showStaffAdminUi`) : Console du prof d'abord, les cinq onglets dans le même ordre,
+ *   puis les vues qu'il garde seul (journal, statistiques, tutoriels, sortilèges), puis
+ *   « Administrer ».
  * - **Session invitée** : sa barre d'avant (Mode Découverte, vitrine des parents).
  */
 export function filterGlTabs({
@@ -302,5 +303,5 @@ export function filterGlTabs({
   const staffViews = GL_STAFF_VIEW_TABS.filter(
     (tab) => !tab.module || isModuleEnabled(modules, tab.module),
   );
-  return [GL_MJ_TAB, ...playerTabs, ...staffViews, ...GL_ADMIN_EXTRA_TABS];
+  return [GL_MJ_TAB, ...playerTabs, ...staffViews, GL_ADMIN_TAB];
 }

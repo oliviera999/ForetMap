@@ -187,7 +187,7 @@ test.describe('GL users admin flow', () => {
 
     await page.getByRole('button', { name: 'Revenir à mon compte admin' }).click();
     await expect(page.getByText('Prise de contrôle (admin GL)')).toHaveCount(0);
-    await expect(page.getByRole('tab', { name: 'Console MJ' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Console du prof' })).toBeVisible();
   });
 
   test('MJ GL peut voir comme un joueur puis revenir à son compte MJ', async ({ page }) => {
@@ -248,7 +248,7 @@ test.describe('GL users admin flow', () => {
     await expect(page.getByText('Prise de contrôle (MJ GL)')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'Revenir à mon compte MJ' }).click();
     await expect(page.getByText('Prise de contrôle (MJ GL)')).toHaveCount(0);
-    await expect(page.getByRole('tab', { name: 'Console MJ' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Console du prof' })).toBeVisible();
   });
 
   test('staff GL peut passer en vue joueur aperçu puis revenir', async ({ page }) => {
@@ -269,10 +269,10 @@ test.describe('GL users admin flow', () => {
 
     await page.getByRole('button', { name: 'Passer en vue joueur' }).click();
     await expect(page.getByText('Vue joueur (aperçu)')).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Console MJ' })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Console du prof' })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Revenir au rôle normal' }).click();
     await expect(page.getByText('Vue joueur (aperçu)')).toHaveCount(0);
-    await expect(page.getByRole('tab', { name: 'Console MJ' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Console du prof' })).toBeVisible();
   });
 });

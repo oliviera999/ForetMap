@@ -165,11 +165,16 @@ export function GLTenirMoment({
    * Un conseil : n'importe quel membre peut toucher. `null` : la plaque seule.
    */
   rolesDuJour = null,
+  /**
+   * Compte d'un élève, hors du tour : ni plaque ni rôle. Chacun lit pour soi ; « Secrétaire, à
+   * toi : Louise » au-dessus du bouton d'un autre élève n'aurait pas de sens.
+   */
+  sansRole = false,
 }) {
   const iconeVoile = useIconePeinte(table ? GL_ICONE_VOILE : null);
   // L'effectif des rôles du jour (à quatre, l'Assistante ou l'Assistant répond), sinon l'équipe.
   const effectif = effectifDuJour(rolesDuJour) || membres?.length || 5;
-  const aUnRole = !!moment && !!(moment.rolePlaque ?? moment.role);
+  const aUnRole = !sansRole && !!moment && !!(moment.rolePlaque ?? moment.role);
   // La carte Job du rôle appelé (`DEC-156`) : son dessin, ou rien tant qu'il n'est pas dans la
   // médiathèque (la plaque garde son texte). Sans rôle (« Toute l'équipe »), pas de vignette.
   const vignette = aUnRole ? vignetteDeRole(moment.gestePlaque, effectif, peuple) : null;
@@ -213,7 +218,7 @@ export function GLTenirMoment({
           variant="secondary"
           size="sm"
           disabled={occupe}
-          title={p.role || undefined}
+          title={(!sansRole && p.role) || undefined}
           data-geste={p.geste}
           onClick={() => toucher(p.geste)}
         >
@@ -270,23 +275,22 @@ export function GLTenirMoment({
       {prenomDuRole ? `\u00a0: ${prenomDuRole}` : null}
     </p>
   );
-  const plaque =
-    vignette && imageDuRole ? (
-      <div className="gl-tenir-moment__role-ligne" data-testid="gl-tenir-role-ligne">
-        <img
-          src={imageDuRole}
-          alt={vignette.nom}
-          className="gl-carte-papier gl-tenir-moment__carte-role"
-          decoding="async"
-          draggable={false}
-          data-testid="gl-tenir-carte-role"
-          data-carte={vignette.cle}
-        />
-        {textePlaque}
-      </div>
-    ) : (
-      textePlaque
-    );
+  const plaque = sansRole ? null : vignette && imageDuRole ? (
+    <div className="gl-tenir-moment__role-ligne" data-testid="gl-tenir-role-ligne">
+      <img
+        src={imageDuRole}
+        alt={vignette.nom}
+        className="gl-carte-papier gl-tenir-moment__carte-role"
+        decoding="async"
+        draggable={false}
+        data-testid="gl-tenir-carte-role"
+        data-carte={vignette.cle}
+      />
+      {textePlaque}
+    </div>
+  ) : (
+    textePlaque
+  );
   // Table allumée, l'état « Le voile avance. » porte le pictogramme peint du voile (un repère
   // fixe, à côté du texte), jamais l'émoji ; sans image, le texte seul.
   let pictogramme = PICTOS[etat] ? <GLPicto {...PICTOS[etat]} taille="1em" /> : null;

@@ -81,10 +81,10 @@ export function GLBoardChrome({
             <GLBoardActionButton
               tone="primary"
               icon={<GLPicto {...GL_PICTOS.sort} />}
-              label="Lancer un sortilège"
-              labelShort="Sortilège"
+              label="Lancer un sort"
+              labelShort="Sort"
               testId="gl-board-hud-spell"
-              ariaLabel="Lancer un sortilège"
+              ariaLabel="Lancer un sort"
               onClick={() => onLaunchSpell?.()}
             />
           ) : null}

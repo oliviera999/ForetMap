@@ -73,7 +73,7 @@ function writeSeenLevel(level) {
 
 /**
  * Suggestions « Ce soir, tu peux… » : on pousse vers le regard le moins exercé, puis vers
- * l'autre, puis vers un sortilège prêt (ou le plateau si la séance est en cours).
+ * l'autre, puis vers un sort prêt (ou le plateau si la séance est en cours).
  * Les onglets dont le module est éteint ne sont jamais proposés.
  */
 export function buildSeuilSuggestions(data, modules) {
@@ -135,7 +135,7 @@ export function buildSeuilSuggestions(data, modules) {
       id: 'spell',
       icon: readySpell.emoji,
       picto: { cle: cleIconeSort(readySpell.code), repli: readySpell.emoji || '' },
-      label: `Ton sortilège ${readySpell.name} est prêt`,
+      label: `Ton sort ${readySpell.name} est prêt`,
       anchor: 'gl-seuil-grimoire',
     });
   } else if (data.expedition?.gameStatus === 'live') {
@@ -154,7 +154,7 @@ export function buildSeuilSuggestions(data, modules) {
 const points = (n) => `${n} point${Number(n) > 1 ? 's' : ''}`;
 
 /**
- * « La prochaine chose qui s'ouvre », une seule (`DEC-108`) : le sortilège du voyageur ou le
+ * « La prochaine chose qui s'ouvre », une seule (`DEC-108`) : le sort du voyageur ou le
  * geste de mascotte au niveau requis le plus proche au-dessus de celui de l'élève. Un sort hors
  * périmètre (Messager) n'est jamais annoncé ; un geste ne l'est que si l'élève a une équipe (la
  * mascotte est la sienne). Fonction pure.
@@ -166,7 +166,7 @@ export function prochaineOuverture(data) {
   const niveau = Number(data.level) || 1;
   const sorts = (data.grimoire || [])
     .filter((s) => !s.unlocked && s.perimetre !== 'hors_perimetre')
-    .map((s) => ({ niveau: Number(s.levelRequired), chose: `le sortilège ${s.emoji} ${s.name}` }));
+    .map((s) => ({ niveau: Number(s.levelRequired), chose: `le sort ${s.emoji} ${s.name}` }));
   const gestes = data.expedition
     ? (data.gestures || [])
         .filter((g) => !g.unlocked)
@@ -268,7 +268,7 @@ function SpellCard({ spell, onCast, loadTargets }) {
       playVoyageurSound('spell');
       setMessage(`${spell.emoji} ${spell.name} lancé sur « ${target.label} ».`);
     } catch (err) {
-      setMessage(err?.message || 'Le sortilège a échoué.');
+      setMessage(err?.message || 'Le sort a échoué.');
     } finally {
       setBusy(false);
     }
@@ -365,8 +365,9 @@ function seLanceDuSac(spell) {
  * décision du 24/11 à 14 h 16).
  *
  * - **Fermé, pendant le tour** (`tour.ouvert`, pour la partie de l'élève) : posé sur la table de
- *   bois, dans la matière de son peuple. Seulement ce qui sert tout de suite : le sort du grimoire
- *   du voyageur qui se lance d'ici, sa bourse, « Rejoindre le chemin ». **Pendant une question**
+ *   bois, dans la matière de son peuple. Seulement ce qui sert tout de suite, dans cet ordre : son
+ *   rôle du jour et son geste, sa bourse et « Rejoindre le chemin », puis un sort du voyageur, s'il
+ *   se lance d'ici et a une cible à cet instant. **Pendant une question**
  *   (`tour.question`), il se réduit à la Loupe : rien d'autre n'est consultable. Un geste fermé
  *   est absent, jamais grisé.
  * - **Ouvert, à la veillée** (aucun tour : entre deux séances, au camp, sans partie) : étalé
@@ -384,8 +385,8 @@ export function GLSeuilView({
   onNavigateTab,
   modules,
   /**
-   * Hors « Tenir à deux » seulement : les sortilèges du chapitre (catalogue et « Lancer un
-   * sortilège »), montés par `AppGL`. En « Tenir », le grimoire du chapitre est sur la tablette
+   * Hors « Tenir à deux » seulement : les sorts du chapitre (catalogue et « Lancer un
+   * sort »), montés par `AppGL`. En « Tenir », le grimoire du chapitre est sur la tablette
    * de l'équipe, au bon moment : « Mon sac » n'en garde que les sorts qui se jouent d'ici.
    */
   sortsDuChapitre = null,
@@ -534,7 +535,7 @@ export function GLSeuilView({
     // Pendant une question : la Loupe seule (elle se lance sur la question, au-dessus des choix).
     const aMontrer = enQuestion
       ? (data.grimoire || []).filter((s) => s.code === 'loupe' && estPret(s))
-      : (data.grimoire || []).filter(seLanceDuSac);
+      : (data.grimoire || []).filter((s) => seLanceDuSac(s) && s.aUneCible !== false);
     return (
       <div {...racine}>
         <header className="gl-seuil__header">
@@ -547,7 +548,6 @@ export function GLSeuilView({
             cle={peuple === 'licorne' ? 'GL_sac_licorne_ferme' : 'GL_sac_gnome_ferme'}
             className="gl-seuil-sac__image"
           />
-          {aMontrer.length ? sorts(aMontrer) : null}
           <GLRoleDuJourSac gameId={exp.gameId} cache={enQuestion} />
           {enQuestion ? null : (
             <div className="gl-seuil-sac__gestes">
@@ -565,6 +565,7 @@ export function GLSeuilView({
               </GLButton>
             </div>
           )}
+          {aMontrer.length ? sorts(aMontrer) : null}
         </section>
       </div>
     );

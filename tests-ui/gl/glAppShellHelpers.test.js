@@ -60,7 +60,7 @@ describe('readStoredGlTab', () => {
 });
 
 describe('isGlAdminRole / defaultTabForGlAuth', () => {
-  test('gl_admin atterrit sur la console MJ, joueur sur le Seuil', () => {
+  test('gl_admin atterrit sur la console du prof, joueur sur le Seuil', () => {
     expect(isGlAdminRole({ userType: 'gl_admin' })).toBe(true);
     expect(isGlAdminRole({ userType: 'gl_player' })).toBe(false);
     expect(isGlAdminRole(null)).toBe(false);
@@ -191,7 +191,7 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
     ]);
   });
 
-  test('prof : Console MJ d’abord, les cinq onglets, ses vues, puis l’administration', () => {
+  test('prof : Console du prof d’abord, les cinq onglets, ses vues, puis l’administration', () => {
     const ids = filterGlTabs({
       modules: allModules,
       vitalityEnabled: true,
@@ -209,11 +209,26 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
       'stats',
       'tutorials',
       'spells',
+      'administrer',
+    ]);
+  });
+
+  test('« Administrer » : quatre sous-onglets, leurs identifiants d’avant', () => {
+    const tabs = filterGlTabs({ modules: allModules, showStaffAdminUi: true });
+    expect(filterGlSubTabs('administrer', allModules).map((t) => t.id)).toEqual([
       'contents',
       'users',
       'mascots',
       'settings',
     ]);
+    for (const id of ['contents', 'users', 'mascots', 'settings']) {
+      expect(resolveGlNavActiveTab(id)).toBe('administrer');
+      expect(resolveGlTabDestination(id, { tabs, modules: allModules, staff: true })).toBe(id);
+    }
+    expect(resolveGlMainTabChange('administrer', allModules)).toBe('contents');
+    // La barre d'un élève ne l'a pas : aucun de ces identifiants n'y mène.
+    const eleve = filterGlTabs({ modules: allModules, showStaffAdminUi: false });
+    expect(resolveGlTabDestination('users', { tabs: eleve, modules: allModules })).toBeNull();
   });
 
   test('modules coupés → onglets et regroupements vides absents', () => {

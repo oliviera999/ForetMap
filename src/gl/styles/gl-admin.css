@@ -323,7 +323,7 @@
   border-top: 1px dashed var(--gl-border);
 }
 
-/* Console MJ */
+/* Console du prof */
 .gl-mj-console {
   display: grid;
   gap: 14px;
@@ -1793,7 +1793,7 @@ details.admin-section > summary::after {
   font-weight: var(--fw-semibold);
 }
 
-/* Console MJ — bloc « Partie de démonstration » (Parties). */
+/* Console du prof — bloc « Partie de démonstration » (Parties). */
 .gl-mj-demo-block {
   margin: 12px 0;
   padding: 12px 14px;

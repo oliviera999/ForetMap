@@ -100,7 +100,7 @@ export function GLContentsAdminView({
           onClick={() => setSection('spells')}
           data-subtab="spells"
         >
-          Sortilèges
+          Sorts
         </button>
         <button
           type="button"

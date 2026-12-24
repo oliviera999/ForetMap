@@ -308,7 +308,7 @@ test.describe('GL — projection-4 : le plateau d’abord', () => {
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(consolePage.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(consolePage.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     const page = await poste.newPage();
     await preparer(page);
     await page.goto(jeton.url || `/?projection=${encodeURIComponent(jeton.token)}`);

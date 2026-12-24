@@ -8,8 +8,8 @@ const { mountGlSession } = require('./fixtures/gl.fixture');
 //   J3 : le lien de projection ne remplace plus la session du prof.
 //   J1 : la projection suit le tour sans F5.
 //   J2 : « Jouer le tour » suit une phase et un jet venus d'ailleurs, sans « Actualiser ».
-// Écrans de séance, lot 5 (console) : sur « Jouer le tour », la barre du haut tient en une
-// ligne (mode séance), les demandes passent avant les équipes, l'avance libre attend derrière
+// Écrans de séance, lot 5 (console) : sur « Jouer le tour », le bandeau du tour tient en une
+// ligne (mode séance), les demandes n'occupent rien tant qu'il n'y en a pas, l'avance libre attend derrière
 // « Corriger la position… » et les tablettes se résument en une ligne.
 
 const GL = { 'X-Foretmap-Product': 'gl' };
@@ -51,7 +51,7 @@ test.describe('GL — écrans relus sans rechargement', () => {
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(pageProf.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(pageProf.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     await pageProf
       .locator('tr', { hasText: ctx.game.name })
       .getByRole('button', { name: 'Ouvrir' })
@@ -62,18 +62,17 @@ test.describe('GL — écrans relus sans rechargement', () => {
       'aucun tour ouvert',
     );
 
-    // Mode séance : une ligne — la partie, le tour, « Menu » ; ni onglets ni compte.
-    const barre = pageProf.getByTestId('gl-topbar-seance');
+    // Mode séance : une ligne — le tour, son geste, la projection, « Menu » ; aucun onglet.
+    const barre = pageProf.getByTestId('gl-tour-bandeau');
     await expect(barre).toBeVisible();
-    await expect(barre).toContainText(ctx.game.name);
-    await expect(barre).toContainText('Aucun tour ouvert');
-    await expect(pageProf.getByRole('tablist', { name: 'Navigation du jeu' })).toHaveCount(0);
+    await expect(pageProf.getByRole('tablist')).toHaveCount(0);
     expect((await barre.boundingBox()).height).toBeLessThanOrEqual(64);
-    // « Menu » rend les onglets ; « Réduire le menu » revient à une ligne.
+    // « Menu » rend la barre, le titre et la carte de la partie ; « Réduire le menu » les range.
     await barre.getByRole('button', { name: 'Menu' }).click();
     await expect(pageProf.getByRole('tablist', { name: 'Navigation du jeu' })).toBeVisible();
+    await expect(pageProf.getByRole('heading', { name: ctx.game.name })).toBeVisible();
     await pageProf.getByRole('button', { name: 'Réduire le menu' }).click();
-    await expect(barre).toBeVisible();
+    await expect(pageProf.getByRole('tablist')).toHaveCount(0);
 
     // --- Onglet 2, même navigateur : le lien de projection ----------------------------------
     const jeton = await poster('/projection-token');
@@ -118,12 +117,11 @@ test.describe('GL — écrans relus sans rechargement', () => {
     await expect(carte).toContainText('case 1');
     await expect(carte).not.toContainText('dés lancés');
 
-    // Lot 5 — la barre suit le tour ; les demandes viennent avant les équipes ; la carte
+    // Lot 5 — le bandeau suit le tour ; aucune demande, aucun bloc « Demandes » ; la carte
     // d'équipe ne montre que le jet, l'avance libre est derrière « Corriger la position… ».
     await expect(barre).toContainText('Tour 1 · À vous de jouer');
-    const yDemandes = (await pageProf.getByTestId('gl-demandes').boundingBox()).y;
+    await expect(pageProf.getByTestId('gl-demandes')).toHaveCount(0);
     const yEquipes = (await carte.boundingBox()).y;
-    expect(yDemandes).toBeLessThan(yEquipes);
     await expect(carte.getByLabel('Motif de l’avance libre')).toHaveCount(0);
     await expect(carte.getByRole('button', { name: 'Corriger la position…' })).toBeVisible();
     // Tablettes : une ligne, dépliée au toucher (aucune tablette connectée dans ce scénario).

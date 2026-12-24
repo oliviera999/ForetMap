@@ -68,12 +68,12 @@ export const TENIR_SONDE_TEXTES = Object.freeze({
  * (regard, badge), même la semaine pleine.
  * @param {{ utilisees?: number, plafond?: number, restantes?: number }} pages
  */
-export function encorePagesDeVeillee(pages) {
+export function encorePagesDeVeillee(pages, { suite = false } = {}) {
   const n =
     pages?.restantes != null
       ? Math.max(0, Number(pages.restantes) || 0)
       : Math.max(0, (Number(pages?.plafond) || 0) - (Number(pages?.utilisees) || 0));
   if (n === 0)
-    return 'Tu as gagné toutes tes pages de la semaine. Tes réussites comptent toujours.';
-  return `Encore ${n} page${n > 1 ? 's' : ''} à gagner cette semaine.`;
+    return `${suite ? 'tu' : 'Tu'} as gagné toutes tes pages de la semaine. Tes réussites comptent toujours.`;
+  return `${suite ? 'encore' : 'Encore'} ${n} page${n > 1 ? 's' : ''} à gagner cette semaine.`;
 }

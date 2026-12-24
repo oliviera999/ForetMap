@@ -456,7 +456,7 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(pageProf.getByRole('heading', { name: 'Console MJ' })).toBeVisible({
+    await expect(pageProf.getByRole('heading', { name: 'Console du prof' })).toBeVisible({
       timeout: 20_000,
     });
     await pageProf

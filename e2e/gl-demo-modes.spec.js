@@ -3,7 +3,7 @@ const { seedGlScenario, mountGlSession } = require('./fixtures/gl.fixture');
 
 /**
  * Modes de démonstration G&L : vitrine parents (`?demo=parents`), borne (`?kiosque=1`) et
- * partie de démonstration depuis la console MJ.
+ * partie de démonstration depuis la console du prof.
  */
 test.describe('Gnomes & Licornes — modes de démonstration', () => {
   test('?demo=parents : session invitée automatique et onglet « Pour les parents »', async ({
@@ -22,7 +22,7 @@ test.describe('Gnomes & Licornes — modes de démonstration', () => {
     await expect(page.getByTestId('gl-parents-demo')).toBeVisible();
     await expect(page.getByRole('heading', { name: /en cinq minutes/ })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Découverte' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Console MJ' })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Console du prof' })).toHaveCount(0);
     // Le quiz d'essai tire une vraie question du plateau.
     await expect(page.getByTestId('gl-parents-quiz').getByRole('radio').first()).toBeVisible({
       timeout: 30_000,
@@ -54,7 +54,7 @@ test.describe('Gnomes & Licornes — modes de démonstration', () => {
     await expect(page.getByRole('button', { name: 'Se connecter' })).toHaveCount(0);
   });
 
-  test('console MJ : préparer la partie de démonstration', async ({ page }) => {
+  test('console du prof : préparer la partie de démonstration', async ({ page }) => {
     const seeded = await seedGlScenario('demo-game');
     await mountGlSession(page, {
       token: seeded.adminToken,

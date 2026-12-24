@@ -10,9 +10,9 @@ export function GLGameBoardHud({ chapterTitle, canSpellCast, onLaunchSpell, onOp
           <GLBoardActionButton
             tone="primary"
             icon={<GLPicto {...GL_PICTOS.sort} />}
-            label="Lancer un sortilège"
+            label="Lancer un sort"
             testId="gl-board-header-spell"
-            ariaLabel="Lancer un sortilège"
+            ariaLabel="Lancer un sort"
             onClick={() => onLaunchSpell?.()}
           />
         ) : null}

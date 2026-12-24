@@ -96,7 +96,9 @@ export function GLMascotsAdminView({ gameState, onReloadGame }) {
 
   async function assign(mascot) {
     if (!gameId) {
-      setError('Aucune partie active : créez ou sélectionnez une partie depuis la console MJ.');
+      setError(
+        'Aucune partie active : créez ou sélectionnez une partie depuis la console du prof.',
+      );
       return;
     }
     if (!selectedTeamId) {

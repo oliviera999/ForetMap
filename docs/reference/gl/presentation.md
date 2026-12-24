@@ -82,13 +82,13 @@ le [guide du maître du jeu](guide-du-mj.md).
 
 Cinq onglets, dans l'ordre du voyage, et un bouton « Comprendre le jeu » :
 
-| Onglet          | Ce qu'on y trouve                                                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Mon sac**     | L'espace personnel. Fermé pendant le tour (la bourse, le sort utilisable, « Rejoindre le chemin ») ; ouvert à la veillée, avec « Ce soir, tu peux… » en tête |
-| **Le chemin**   | Le plateau ; pendant le tour, l'écran de son équipe                                                                                                          |
-| **Le carnet**   | « Pages de la caravane » (le carnet de la chasse), « Mes pages », « Le récit »                                                                               |
-| **La nature**   | « Les biomes », « Les espèces », « Les mots »                                                                                                                |
-| **La caravane** | « Le Marché », « Mon journal », et le forum s'il a des messages                                                                                              |
+| Onglet          | Ce qu'on y trouve                                                                                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mon sac**     | L'espace personnel. Fermé pendant le tour (le rôle du jour, la bourse, « Rejoindre le chemin », un sort s'il sert) ; ouvert à la veillée, avec « Ce soir, tu peux… » en tête |
+| **Le chemin**   | Le plateau ; pendant le tour, l'écran de son équipe                                                                                                                          |
+| **Le carnet**   | « Pages de la caravane » (le carnet de la chasse), « Mes pages », « Le récit »                                                                                               |
+| **La nature**   | « Les biomes », « Les espèces », « Les mots »                                                                                                                                |
+| **La caravane** | « Le Marché », « Mon journal », et le forum s'il a des messages                                                                                                              |
 
 « Comprendre le jeu » ouvre l'aide de l'écran, « Le monde », « Les règles », « Le lexique du voyage », « Revoir
 l'intro » et « Refaire la visite d'Olu » ; il est en haut à droite de l'écran, à côté de la cloche. Sur téléphone, les
@@ -125,9 +125,9 @@ la découverte.
 
 ### Pour le prof
 
-La **console du MJ** (onglets « Parties », « Équipes & effectifs », « Jeu en direct », « Jouer le tour », « Défis »),
-les cinq onglets des élèves, puis le journal, les statistiques, les sortilèges, les contenus, la gestion des comptes
-et des mascottes, les réglages de la plateforme.
+La **console du prof** (onglets « Parties », « Équipes & effectifs », « Jeu en direct », « Jouer le tour », « Défis »),
+les cinq onglets des élèves, puis le journal, les statistiques, les tutoriels, les sorts, et « Administrer » : les
+contenus, la gestion des comptes et des mascottes, les réglages de la plateforme.
 
 ## Ce que règle l'admin
 

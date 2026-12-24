@@ -137,12 +137,13 @@ d'Olu ? », toucher le nom de l'équipe qui l'a trouvée (la correction s'affich
 
 ## À la maison, sans vous (la veillée)
 
-Depuis son compte, l'élève ouvre **« Mon sac »**. Pendant un tour, le sac est fermé : la bourse, le sort du grimoire
-du voyageur qui se lance d'ici, « Rejoindre le chemin ». Hors du tour, il est ouvert, en trois cartes :
+Depuis son compte, l'élève ouvre **« Mon sac »**. Pendant un tour, le sac est fermé. On y lit, dans l'ordre : le
+rôle du jour et ce qu'il fait (« Aujourd'hui, tu es Secrétaire : tu lis les pages et tu les fais tenir. »), les gemmes et
+« Rejoindre le chemin », puis un sort, seulement s'il sert à cet instant. Hors du tour, il est ouvert, en trois cartes :
 
 - **« Ce soir, tu peux… »**, en tête : deux ou trois choses à faire tout de suite.
 - **« Mon expédition »** : son équipe et son peuple, « Rejoindre le chemin », son niveau et ses deux regards, et une
-  seule ligne pour la prochaine chose qui s'ouvre (« Au niveau 3 : le sortilège Mémoire. »).
+  seule ligne pour la prochaine chose qui s'ouvre (« Au niveau 3 : le sort Mémoire. »).
 - **« Mes sorts »** : seulement ceux qui se jouent d'ici — les sorts du voyageur prêts, les sorts du chapitre qui se
   lancent au camp ou en veillée (à partir du chapitre 3, « Ma Lettre » et « Mon Mentorat »), et le but de l'année, en
   jauge vers ses 8 gemmes. Le grimoire du chapitre, lui, est sur la tablette de l'équipe.

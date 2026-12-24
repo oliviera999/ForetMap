@@ -82,10 +82,10 @@ describe('GLGameMasterConsole', () => {
     });
   });
 
-  test('affiche la console MJ avec sous-onglets', async () => {
+  test('affiche la console du prof avec sous-onglets', async () => {
     render(<GLGameMasterConsole {...baseProps} gameState={null} />);
 
-    expect(screen.getByRole('heading', { name: 'Console MJ' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Console du prof' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Parties' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Équipes & effectifs' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Jeu en direct' })).toBeTruthy();

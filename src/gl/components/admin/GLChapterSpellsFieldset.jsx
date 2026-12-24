@@ -25,7 +25,7 @@ export function GLChapterSpellsFieldset({
     <fieldset className="gl-fieldset">
       <legend>Sorts du chapitre (grimoire)</legend>
       <p className="gl-hint">
-        Cochez les sorts disponibles pour ce chapitre en partie (onglet Sortilèges).
+        Cochez les sorts disponibles pour ce chapitre en partie (onglet « Sorts »).
       </p>
       <div className="gl-inline-actions gl-inline-actions--wrap">
         <GLButton
@@ -53,7 +53,7 @@ export function GLChapterSpellsFieldset({
         <p className="gl-hint">Aucun sort sélectionné.</p>
       )}
       {spellsByCategory.length === 0 ? (
-        <p className="gl-hint">Catalogue vide — importez des sorts dans Contenus → Sortilèges.</p>
+        <p className="gl-hint">Catalogue vide — importez des sorts dans Contenus → Sorts.</p>
       ) : (
         spellsByCategory.map((group) => {
           const groupCodes = group.spells.map((s) => s.spell_code);

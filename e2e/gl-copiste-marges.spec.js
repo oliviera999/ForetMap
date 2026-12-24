@@ -142,13 +142,13 @@ test.describe('GL — les marges du copiste', () => {
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(page.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     const rangee = page.locator('tr', { hasText: ctx.game.name });
     await rangee.getByRole('button', { name: 'Ouvrir' }).click();
     await expect(page.getByTestId('gl-tour-screen')).toBeVisible();
     const clore = page.getByRole('button', { name: 'Clore le chapitre' });
     const aide = page.getByText(
-      "Au camp : « Marges du copiste », puis ouvrez l'enveloppe du monde.",
+      "Au camp : « Menu », « Parties », « Marges du copiste », puis ouvrez l'enveloppe du monde.",
     );
     await expect(aide).toBeVisible();
     await clore.scrollIntoViewIfNeeded();
@@ -173,7 +173,7 @@ test.describe('GL — les marges du copiste', () => {
 
     // --- « Marges du copiste » : le grand texte, puis l'enveloppe ---------------------------
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     await page.getByRole('tab', { name: 'Parties' }).click();
     await page
       .locator('tr', { hasText: ctx.game.name })

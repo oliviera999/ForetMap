@@ -3,6 +3,7 @@ import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { useStickyHeaderScrolled } from '../../shared/hooks/useStickyHeaderScrolled.js';
 import { GL_MOBILE_PRIMARY_TAB_IDS } from '../constants/app-runtime.js';
 import { MEDIA } from '../../shared/breakpoints.js';
+import { basculerMenuSeance, useFocusDuMenuSeance } from '../utils/glModeSeance.js';
 import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
 import { GLAppVersionBadge } from './GLAppVersionBadge.jsx';
 import { GLLogo } from './GLLogo.jsx';
@@ -47,8 +48,8 @@ export function GLTopBar({
   onGlViewModePlayer = null,
   isGuestMode = false,
   /**
-   * Mode séance (console du prof, écran « Jouer le tour ») : `{ partie, tour }`. La barre se
-   * réduit à une ligne ; « Menu » redéplie les onglets et le compte.
+   * Mode séance (console du prof, écran « Jouer le tour ») : `{ partie, tour, menu }`. La barre
+   * laisse la place au bandeau du tour ; « Menu », dans ce bandeau, la rend.
    */
   seance = null,
   /**
@@ -92,24 +93,8 @@ export function GLTopBar({
   const compactNav = useMediaQuery(MEDIA.phone);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const enSeance = !!seance;
-  const [menuDeplie, setMenuDeplie] = useState(false);
-  // Le menu déplié ne survit pas à l'écran du tour : la séance suivante repart d'une ligne.
-  useEffect(() => {
-    if (!enSeance) setMenuDeplie(false);
-  }, [enSeance]);
-  // « Menu » et « Réduire le menu » sont deux boutons de deux rendus : le bouton touché
-  // disparaît. Le focus passe à celui qui le remplace, sinon le clavier retombe en haut de page.
   const boutonMenuRef = useRef(null);
-  const basculeRef = useRef(false);
-  useEffect(() => {
-    if (!basculeRef.current) return;
-    basculeRef.current = false;
-    boutonMenuRef.current?.focus?.();
-  }, [menuDeplie]);
-  function basculerMenu(deplie) {
-    basculeRef.current = true;
-    setMenuDeplie(deplie);
-  }
+  useFocusDuMenuSeance(boutonMenuRef, !!seance?.menu);
   const brand = getBuildBrand();
   const title = String(platformTitle || brand.glName);
   const subtitle = String(platformSubtitle || 'Le jeu de Sciences et Technologie');
@@ -254,32 +239,8 @@ export function GLTopBar({
     </div>
   );
 
-  if (enSeance && !menuDeplie) {
-    // Une ligne : rien ne doit prendre la place du tour. La navigation du bas (écran étroit)
-    // disparaît avec les onglets ; « Menu » rend tout.
-    return (
-      <div
-        className={`gl-topbar gl-topbar--seance${isScrolled ? ' is-scrolled' : ''}`}
-        role="banner"
-        data-testid="gl-topbar-seance"
-      >
-        <div className="gl-topbar-seance__titre">
-          <strong className="gl-topbar-seance__partie">{seance.partie || title}</strong>
-          {seance.tour ? <span className="gl-topbar-seance__tour">{seance.tour}</span> : null}
-        </div>
-        <button
-          type="button"
-          className="gl-logout"
-          ref={boutonMenuRef}
-          aria-expanded="false"
-          data-testid="gl-topbar-menu"
-          onClick={() => basculerMenu(true)}
-        >
-          Menu
-        </button>
-      </div>
-    );
-  }
+  // La séance tient dans le bandeau du tour (`GLTourScreen`), qui porte « Menu ».
+  if (enSeance && !seance.menu) return null;
 
   return (
     <>
@@ -332,7 +293,7 @@ export function GLTopBar({
             ref={boutonMenuRef}
             aria-expanded="true"
             data-testid="gl-topbar-menu"
-            onClick={() => basculerMenu(false)}
+            onClick={() => basculerMenuSeance(false)}
           >
             Réduire le menu
           </button>

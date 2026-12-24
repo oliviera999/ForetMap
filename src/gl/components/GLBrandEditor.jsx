@@ -15,7 +15,7 @@ const SLOT_DEFS = [
   { id: 'hero', label: 'Hero', context: 'brand-hero', hasSubtitle: true },
   { id: 'card_world', label: 'Carte Monde', context: 'brand-card', hasSubtitle: false },
   { id: 'card_rules', label: 'Carte Regles', context: 'brand-card', hasSubtitle: false },
-  { id: 'card_spells', label: 'Carte Sortileges', context: 'brand-card', hasSubtitle: false },
+  { id: 'card_spells', label: 'Carte Sorts', context: 'brand-card', hasSubtitle: false },
 ];
 
 export function GLBrandEditor({ value, onChange, onStatus, disabled = false }) {
@@ -47,7 +47,7 @@ export function GLBrandEditor({ value, onChange, onStatus, disabled = false }) {
         },
         card_spells: {
           imageUrl: String(srcSlots?.card_spells?.imageUrl || '').trim(),
-          title: String(srcSlots?.card_spells?.title || 'Les sortilèges').trim(),
+          title: String(srcSlots?.card_spells?.title || 'Les sorts').trim(),
           tab: 'spells',
           frame: normalizeGlImageFrame(srcSlots?.card_spells?.frame, 'brand-card'),
         },

@@ -19,7 +19,7 @@ vi.mock('../../src/gl/components/ui/GLButton.jsx', () => ({
 }));
 
 describe('GLSpellsView', () => {
-  test('applique le scope grimoire sur le panneau Sortilèges', () => {
+  test('applique le scope grimoire sur le panneau Sorts', () => {
     const { container } = render(
       <GLSpellsView
         gameState={{ game: { chapter_spells: [], sortileges_markdown: '' } }}
@@ -29,8 +29,6 @@ describe('GLSpellsView', () => {
     const panel = container.querySelector('article');
     expect(panel).toHaveClass('gl-spells-panel');
     expect(panel).toHaveClass('gl-grimoire');
-    expect(screen.getByRole('heading', { name: 'Sortilèges' })).toHaveClass(
-      'gl-spells-panel__title',
-    );
+    expect(screen.getByRole('heading', { name: 'Sorts' })).toHaveClass('gl-spells-panel__title');
   });
 });

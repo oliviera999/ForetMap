@@ -294,7 +294,7 @@ lignes de crontab attendues (`docs/EXPLOITATION.md`).
 ## Captures
 
 Captures « après » du 7 novembre 2026 : `docs/captures/tenir-v2/apres-1-ecran-du-tour-1440x900.png`
-(console MJ, écran du tour visible sans défilement), `apres-3-projection-1920x1080.png` (plateau
+(console du prof, écran du tour visible sans défilement), `apres-3-projection-1920x1080.png` (plateau
 en lecture seule), `apres-2-ecran-equipe-tablette-1024x768.png`, `apres-5-ecran-equipe-telephone-390x844.png`.
 
 `docs/captures/tenir-v2/` : écran du tour projeté avec voile, écran d'équipe (tablette),

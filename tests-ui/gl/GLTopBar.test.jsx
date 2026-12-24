@@ -260,7 +260,7 @@ describe('GLTopBar', () => {
       expect(screen.getByText('🗺️')).toHaveClass('gl-tab-icon');
     });
 
-    test('prof : Console MJ d’abord, ses emoji, et toutes ses vues', () => {
+    test('prof : Console du prof d’abord, ses emoji, et toutes ses vues', () => {
       render(
         barre({
           tabs: filterGlTabs({ ...options, showStaffAdminUi: true }),
@@ -271,7 +271,7 @@ describe('GLTopBar', () => {
       );
       const onglets = screen.getAllByRole('tab');
       expect(onglets.map((o) => o.querySelector('.gl-tab-label').textContent)).toEqual([
-        'Console MJ',
+        'Console du prof',
         'Mon sac',
         'Le chemin',
         'Le carnet',
@@ -280,11 +280,8 @@ describe('GLTopBar', () => {
         'Journal',
         'Statistiques',
         'Tutoriels',
-        'Sortilèges',
-        'Contenus',
-        'Gestion utilisateurs',
-        'Gestion mascottes',
-        'Réglages plateforme',
+        'Sorts',
+        'Administrer',
       ]);
       expect(screen.getByText('🎲')).toHaveClass('gl-tab-icon');
       expect(screen.getByText('🗺️')).toHaveClass('gl-tab-icon');

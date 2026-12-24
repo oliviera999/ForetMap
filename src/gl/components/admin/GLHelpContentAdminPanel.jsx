@@ -24,7 +24,7 @@ const TAB_LABELS = {
   'tab:selene-carnet': 'Carnet Sélène',
   'tab:history': 'Histoire',
   'tab:world': 'Introduction',
-  'tab:spells': 'Sortilèges',
+  'tab:spells': 'Sorts',
   'tab:rules': 'Règles du jeu',
   'tab:tutorials': 'Tutoriels',
   'tab:forum': 'Forum',
@@ -36,7 +36,7 @@ const TAB_LABELS = {
   'tab:contents': 'Contenus',
   'tab:settings': 'Réglages plateforme',
   'tab:mascots': 'Gestion mascottes',
-  'tab:mj': 'Console MJ',
+  'tab:mj': 'Console du prof',
 };
 
 export function GLHelpContentAdminPanel() {

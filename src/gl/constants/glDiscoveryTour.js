@@ -154,7 +154,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       },
       {
         key: 'grimoire',
-        title: 'Tes sortilèges',
+        title: 'Tes sorts',
         body: 'Ils s’ouvrent avec ton niveau et se rechargent quand tu apprends de nouvelles choses. Pas besoin d’attendre la séance pour t’en servir.',
         bodyTeacher:
           'Des sortilèges personnels, gratuits, aux effets bornés : ils aident à apprendre et ne touchent pas le plateau.',
@@ -316,7 +316,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
 
-  // — Le carnet (et, pour le prof, les sortilèges) ————————————————————————————————————————————————————————
+  // — Le carnet (et, pour le prof, les sorts) ————————————————————————————————————————————————————————
 
   history: {
     title: 'Le récit',
@@ -350,7 +350,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   spells: {
-    title: 'Les sortilèges',
+    title: 'Les sorts',
     steps: [
       {
         key: 'grimoire',
@@ -526,7 +526,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   mj: {
-    title: 'Console du MJ',
+    title: 'Console du prof',
     steps: [
       {
         key: 'intro',

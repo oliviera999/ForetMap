@@ -42,7 +42,7 @@
     },
     "tab:adventure": {
       "title": "L’aventure",
-      "body": "Le fil du chapitre : l’histoire, le Carnet de Sélène et les sortilèges disponibles. C’est l’endroit où reprendre quand tu ne sais plus où tu en étais.",
+      "body": "Le fil du chapitre : l’histoire, le Carnet de Sélène et les sorts disponibles. C’est l’endroit où reprendre quand tu ne sais plus où tu en étais.",
       "bodyMj": "Le fil du chapitre tel que les joueurs le découvrent. Utile pour situer une équipe qui a décroché, sans ouvrir la console."
     },
     "tab:history": {
@@ -58,7 +58,7 @@
       "body": "La présentation du jeu : de quoi il retourne, qui est qui, ce qu’on y fait. Deux minutes de lecture qui évitent une séance de tâtonnement."
     },
     "tab:spells": {
-      "title": "Sortilèges",
+      "title": "Sorts",
       "body": "La liste des sorts, ce qu’ils coûtent et ce qu’ils font. Certains sont réservés à un peuple, et selon les réglages c’est le prof qui valide le lancement.",
       "bodyMj": "Le catalogue des sorts. Selon le profil de séance, c'est vous qui validez les lancements — le réglage se trouve dans Réglages → Gameplay."
     },
@@ -115,8 +115,8 @@
       "body": "Packs de mascottes, animations et cadres d’image. Réservé aux administrateurs."
     },
     "tab:mj": {
-      "title": "Console du MJ",
-      "body": "Pilotage de la partie en direct : tours, déplacements, QCM, validations et vitalité. Réservé au maître du jeu ; les actions prennent effet immédiatement pour tous les joueurs."
+      "title": "Console du prof",
+      "body": "Pilotage de la partie en direct : tours, déplacements, QCM, validations et vitalité. Réservé au prof ; les actions prennent effet immédiatement pour tous les joueurs."
     }
   }
 }

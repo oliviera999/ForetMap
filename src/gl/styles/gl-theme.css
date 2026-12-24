@@ -309,39 +309,6 @@ body.gl-body {
   box-shadow: 0 8px 16px rgba(15, 23, 42, 0.16);
 }
 
-/* Mode séance (console du prof, écran « Jouer le tour ») : la barre tient sur une ligne —
-   la partie, le tour, « Menu ». Dépliée, elle retrouve ses onglets et « Réduire le menu ». */
-.gl-topbar--seance {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 16px;
-}
-
-.gl-topbar-seance__titre {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  min-width: 0;
-}
-
-.gl-topbar-seance__partie {
-  font-size: var(--text-md);
-  font-weight: var(--fw-bold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
-}
-
-.gl-topbar-seance__tour {
-  font-size: var(--text-base);
-  opacity: 0.9;
-}
-
 .gl-topbar-seance__replier {
   justify-self: start;
 }
@@ -2134,11 +2101,6 @@ a.gl-glossary-inline-link:hover,
   margin-top: 10px;
 }
 
-.gl-mascot-list {
-  display: grid;
-  gap: 6px;
-}
-
 /* --- Lot 2A : gameplay paramétrable --- */
 
 .gl-hint {
@@ -3241,11 +3203,6 @@ img.gl-picto {
   margin: 0;
 }
 
-.gl-chapter-map-editor {
-  display: grid;
-  gap: 10px;
-}
-
 .gl-map-editor-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -3943,12 +3900,6 @@ img.gl-picto {
   resize: vertical;
 }
 
-.gl-player-journal__editor-label {
-  display: block;
-  font-weight: var(--fw-semibold);
-  margin-top: 8px;
-}
-
 .gl-player-journal__preview {
   margin-top: 16px;
   padding: 12px;
@@ -4092,13 +4043,6 @@ img.gl-picto {
   border-radius: var(--gl-radius-md);
   overflow: hidden;
   background: var(--surface-plain);
-}
-
-.gl-zone-edit-pt {
-  fill: var(--gl-select-ink);
-  stroke: var(--surface-plain);
-  stroke-width: 0.3;
-  cursor: grab;
 }
 
 .gl-zone-content-popover-overlay {
@@ -4519,7 +4463,6 @@ img.gl-picto {
   color: var(--gl-color-primary);
 }
 
-.gl-biocenose-intro,
 .gl-ecosystem-section__block--biocenose,
 .gl-grimoire .gl-spells-intro {
   margin-bottom: 0;
@@ -4552,37 +4495,14 @@ img.gl-picto {
   font-size: var(--text-md);
 }
 
-.gl-ecosystem-section__layout {
-  display: grid;
-  gap: 1.25rem;
-}
-
 @media (min-width: 768px) {
   .gl-ecosystem-section__layout--split {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: 1.5rem;
   }
-}
-
-.gl-ecosystem-section__block > h4 {
-  margin: 0 0 0.55rem;
-  font-size: var(--text-sm);
-  font-weight: var(--fw-bold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--gl-color-link, #778c88);
-}
-
-.gl-ecosystem-section__block--biotope > h4 {
+}.gl-ecosystem-section__block--biotope > h4 {
   margin-top: 0;
-}
-
-.gl-ecosystem-section__biocenose-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  min-width: 0;
 }
 
 .gl-ecosystem-section__figure {

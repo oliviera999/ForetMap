@@ -7,16 +7,16 @@ import { GLPictoSort } from '../GLPicto.jsx';
 const PEUPLE_LABELS = { gnome: 'Gnomes', unicorn: 'Licornes', pacte: 'Pacte', classe: 'Caravane' };
 
 /**
- * Corps de l'étape « spell » : grille de sortilèges du chapitre.
+ * Corps de l'étape « spell » : grille de sorts du chapitre.
  * Composant feuille prop-driven : la sélection remonte via `onPick(code)`.
  *
- * @param {Array} chapterSpells sortilèges du chapitre
+ * @param {Array} chapterSpells sorts du chapitre
  * @param {(code:string)=>void} onPick
  */
 export function GLSpellCastSpellPicker({ chapterSpells = [], onPick, playerTeamType = null }) {
   return (
     <div className="gl-spell-cast-panel__body">
-      <p className="gl-hint">Choisissez un sortilège du chapitre :</p>
+      <p className="gl-hint">Choisissez un sort du chapitre :</p>
       <div className="gl-spell-cast-spell-pick">
         {chapterSpells.map((s) => {
           const casterBadge = glSpellCasterKindBadge(s.caster_kind);
@@ -82,7 +82,7 @@ export function GLSpellCastSpellPicker({ chapterSpells = [], onPick, playerTeamT
 }
 
 /**
- * Corps de l'étape « team » : choix de l'équipe qui lance le sortilège.
+ * Corps de l'étape « team » : choix de l'équipe qui lance le sort.
  * Composant feuille prop-driven : la sélection remonte via `onSelectTeam(id)`.
  *
  * @param {Array} teams équipes sélectionnables (déjà filtrées par peuple si le sort est restreint)
@@ -101,7 +101,7 @@ export function GLSpellCastTeamPicker({
   const casterBadge = glSpellCasterKindBadge(casterKind);
   return (
     <div className="gl-spell-cast-panel__body">
-      <p className="gl-hint">Quelle équipe lance ce sortilège ?</p>
+      <p className="gl-hint">Quelle équipe lance ce sort ?</p>
       {casterBadge ? (
         <p className="gl-hint">
           <span className="gl-badge">{casterBadge}</span>

@@ -31,7 +31,7 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
     await expect(page.getByRole('tab', { name: 'La nature' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Glossaire' })).toHaveCount(0);
     await expect(page.getByRole('tab', { name: 'Forum' })).toHaveCount(0);
-    await expect(page.getByRole('tab', { name: 'Console MJ' })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Console du prof' })).toHaveCount(0);
 
     await expect(page.getByRole('heading', { name: 'Découverte' })).toBeVisible();
     // La vitrine est un écran d'équipe « Tenir à deux » : bandeau, carte du moment, plateau.

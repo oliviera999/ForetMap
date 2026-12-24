@@ -19,14 +19,19 @@ import { GLDemandesPanel } from './GLDemandesPanel.jsx';
 import { GLProjectionLink } from './GLProjectionLink.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
 import { phaseConsole, titreDuTour } from '../../constants/tenirPhases.js';
-import { useDeclarerModeSeance } from '../../utils/glModeSeance.js';
+import {
+  basculerMenuSeance,
+  useDeclarerModeSeance,
+  useFocusDuMenuSeance,
+  useGlModeSeance,
+} from '../../utils/glModeSeance.js';
+import { actionDeLEquipeActive } from '../../utils/glProjectionColonne.js';
+import { questionsPoseesEnProjection } from '../../utils/glProjectionMoments.js';
+import { GLTourAbsences } from './GLTourAbsences.jsx';
 import { GLErreurTexte } from '../ui/GLErreurTexte.jsx';
 import { useGlQuestionDeCase } from '../../hooks/useGlQuestionDeCase.js';
 import { GLTenirQuestionCard } from '../tenir/GLTenirQuestionCard.jsx';
 import { MESSAGE_REFUS_MS } from './glMessageRefus.js';
-
-/** Durée d'affichage d'un mot de passe provisoire avant qu'il ne s'efface seul. */
-const MOT_DE_PASSE_VISIBLE_MS = 60_000;
 
 /** Textes de la question de case restée sur une tablette (recette du 15/12, `DEC-128`). */
 export const TEXTES_QUESTION_EN_ATTENTE = Object.freeze({
@@ -273,7 +278,8 @@ export function jourDuTour(jour) {
  * active » (`GLTourEquipeActive`) : l'écran de cette équipe, d'où le prof joue ses gestes pour
  * elle. Il lui faut l'état de la partie (`gameState`, pour le plateau) ; sans lui, la carte reste.
  *
- * Tant qu'il est monté, la barre du haut de l'application est en « mode séance » (une ligne).
+ * Tant qu'il est monté, la barre du haut de l'application est en « mode séance » : elle disparaît,
+ * et « Menu », dans le bandeau, la rend.
  */
 export function GLTourScreen({
   game,
@@ -289,20 +295,17 @@ export function GLTourScreen({
   gameState = null,
 }) {
   const { confirm, prompt } = useAppDialogs();
+  const menuDeplie = !!useGlModeSeance()?.menu;
+  const menuRef = useRef(null);
+  const blocRef = useRef(null);
+  useFocusDuMenuSeance(menuRef, menuDeplie);
   const olu = useGlTenirOlu({ gameId: game?.id, events, teams, enabled: !!game?.id });
   const gameId = game?.id;
   const tourApi = useGlTenirTour({ gameId, enabled: !!gameId, onChanged: onReloadGame });
   const [refreshKey, setRefreshKey] = useState(0);
-  const [absences, setAbsences] = useState(() => new Set());
-  // M14 : mot de passe provisoire d'un élève, montré une fois ici — jamais gardé ni journalisé.
-  const [motDePasse, setMotDePasse] = useState(null);
-  // L'écran du prof est souvent recopié au tableau : le mot de passe s'efface seul.
-  useEffect(() => {
-    if (!motDePasse) return undefined;
-    const minuteur = setTimeout(() => setMotDePasse(null), MOT_DE_PASSE_VISIBLE_MS);
-    return () => clearTimeout(minuteur);
-  }, [motDePasse]);
   const [projectionUrl, setProjectionUrl] = useState('');
+  // Pages que l'équipe active peut lire, dites par son bloc (il tient le carnet).
+  const [pagesALire, setPagesALire] = useState(0);
   const view = tourApi.tour;
   const round = view?.round || null;
   // Mêmes mots que sur l'écran des élèves ; le terme du moteur reste en infobulle.
@@ -327,13 +330,6 @@ export function GLTourScreen({
     relireTour();
     setRefreshKey((k) => k + 1);
   }, [clePartie, relireTour]);
-  // Les équipes disent elles-mêmes qui manque (lot 2) : la liste du prof suit le serveur, pour
-  // qu'« Enregistrer les absences » corrige sans effacer ce que les équipes ont confirmé.
-  const absencesServeur = Array.isArray(round?.absences) ? round.absences.join(',') : null;
-  useEffect(() => {
-    if (absencesServeur == null) return;
-    setAbsences(new Set(absencesServeur ? absencesServeur.split(',').map(Number) : []));
-  }, [absencesServeur]);
   const surface = view?.surface || tenir?.surface || 'tableau';
   const settings = tenir?.settings || {};
   // Escalier du chapitre 1 (M8) : avant la séance 3, le voile n'est pas encore ouvert.
@@ -539,146 +535,70 @@ export function GLTourScreen({
     return <p className="gl-hint">Cette partie ne joue pas « Tenir à deux ».</p>;
   }
 
+  // Le geste du moment, dans le bandeau : au tableau, ce que l'équipe active doit faire, avec les
+  // mots de la projection ; le toucher mène à son bloc.
+  const gesteDeLEquipe = blocEquipeActive
+    ? actionDeLEquipeActive({
+        round,
+        team: { ...equipeActive, sondeDue: Number(equipeActive.sondesRestantes) > 0 },
+        events,
+        questionPosee: questionsPoseesEnProjection({ round, events }).some(
+          (q) => Number(q.teamId) === Number(equipeActiveId),
+        ),
+        pagesALire,
+      })
+    : null;
+  const allerA = (ref) => {
+    ref.current?.scrollIntoView?.({ block: 'center' });
+    ref.current?.querySelector?.('[data-geste], button, select')?.focus?.({ preventScroll: true });
+  };
+
+  // L'appel et les rôles : sous la main pendant l'ouverture, plus bas et repliés ensuite.
+  const appel = round ? (
+    <GLTourAbsences
+      roster={roster}
+      equipes={orderedTeams}
+      absences={Array.isArray(round.absences) ? round.absences : []}
+      retraits={tenir?.retraits || []}
+      ouverture={round.phase === 'ouverture'}
+      tourApi={tourApi}
+      act={act}
+      onRefus={signalerRefus}
+    />
+  ) : null;
+  const roles = (
+    <GLRolesDuJourConsole
+      gameId={gameId}
+      equipes={orderedTeams}
+      busy={tourApi.busy}
+      onRefus={signalerRefus}
+      onChanged={async () => {
+        await tourApi.refresh();
+        setRefreshKey((k) => k + 1);
+      }}
+    />
+  );
+  const tablettesIci =
+    surface !== 'tableau' ? (
+      <GLClassLinkPanel
+        game={game}
+        teams={teams}
+        refreshKey={`${refreshKey}:${tenir?.appareilsEnAttente || 0}`}
+      />
+    ) : null;
+
   return (
     <div className="gl-tour-screen" data-testid="gl-tour-screen">
-      <header className="gl-tour-screen__banner">
+      {/* Une ligne, collante : le tour et sa phase, le sablier, le geste du moment, le lien de
+          projection. Le reste (titre de la console, carte de la partie, onglets, gestes rares)
+          attend dans « Menu » (corrections visuelles, étape 14). */}
+      <header
+        className={`gl-tour-screen__banner${menuDeplie ? '' : ' is-collant'}`}
+        data-testid="gl-tour-bandeau"
+      >
         <h2 title={phaseDuTour?.technique} data-testid="gl-tour-titre">
-          Tour {view?.roundNumber || '—'} · {phaseDuTour ? phaseDuTour.label : 'aucun tour ouvert'}{' '}
-          · {surface}
+          Tour {view?.roundNumber || '—'} · {phaseDuTour ? phaseDuTour.label : 'aucun tour ouvert'}
         </h2>
-        <div className="gl-inline-actions">
-          {!round || round.phase === 'clos' ? (
-            <GLButton
-              type="button"
-              disabled={tourApi.busy}
-              onClick={() => act(() => tourApi.ouvrir())}
-            >
-              Ouvrir le tour
-            </GLButton>
-          ) : null}
-          {round?.phase === 'ouverture' ? (
-            <GLButton
-              type="button"
-              disabled={tourApi.busy}
-              onClick={() => act(() => tourApi.phase('jeu'))}
-            >
-              Passer en jeu
-            </GLButton>
-          ) : null}
-          {round?.phase === 'souffle' ? (
-            <GLButton
-              type="button"
-              disabled={tourApi.busy}
-              onClick={() => act(() => tourApi.phase('clos'))}
-            >
-              Clore le tour
-            </GLButton>
-          ) : null}
-          <GLButton type="button" variant="secondary" disabled={tourApi.busy} onClick={actualiser}>
-            Actualiser
-          </GLButton>
-          {surface !== 'tableau' ? (
-            <GLButton
-              type="button"
-              variant="secondary"
-              disabled={tourApi.busy}
-              onClick={() => act(() => tourApi.toutAuTableau(true))}
-              data-testid="gl-tour-tout-au-tableau"
-            >
-              Tout au tableau
-            </GLButton>
-          ) : view?.surfaceAvantTableau ? (
-            <GLButton
-              type="button"
-              variant="secondary"
-              disabled={tourApi.busy}
-              onClick={() => act(() => tourApi.toutAuTableau(false))}
-              data-testid="gl-tour-rendre-la-main"
-            >
-              Rendre la main aux équipes
-            </GLButton>
-          ) : null}
-          {view?.demandesEnAttente ? (
-            <a
-              href="#gl-demandes"
-              className="gl-demandes__pastille"
-              data-testid="gl-demandes-pastille"
-            >
-              Demandes : {view.demandesEnAttente}
-            </a>
-          ) : null}
-          <GLButton
-            type="button"
-            variant="secondary"
-            disabled={tourApi.busy}
-            onClick={async () => {
-              const res = await tourApi.projectionToken();
-              if (res?.url) setProjectionUrl(res.url);
-            }}
-          >
-            Lien de projection
-          </GLButton>
-          {typeof onClose === 'function' ? (
-            <GLButton type="button" variant="ghost" onClick={onClose}>
-              Quitter l’écran du tour
-            </GLButton>
-          ) : null}
-        </div>
-        {projectionUrl ? <GLProjectionLink url={projectionUrl} /> : null}
-        {round?.phase === 'ouverture' ? (
-          <p className="gl-hint" data-testid="gl-tour-ouverture-aide">
-            Les dés se lancent pendant le jeu : « Passer en jeu » les ouvre.
-          </p>
-        ) : null}
-        {sansEquipeActive ? (
-          <p className="gl-hint gl-tour-sans-main" role="status" data-testid="gl-tour-sans-main">
-            Au tableau, aucune équipe n’a la main : aucun dé ne s’ouvre.{' '}
-            <GLButton
-              type="button"
-              variant="secondary"
-              disabled={tourApi.busy}
-              onClick={() => act(() => tourApi.equipeSuivante(equipeAttendue))}
-              data-testid="gl-tour-donner-la-main"
-            >
-              Donner la main à {orderedTeams[0].name}
-            </GLButton>
-          </p>
-        ) : null}
-        {round?.phase === 'clos' && round.durees?.libelle ? (
-          <p className="gl-hint gl-tour-durees" data-testid="gl-tour-durees">
-            Ce tour : {round.durees.libelle}
-          </p>
-        ) : null}
-        {refus ? (
-          <p className="gl-error-banner" role="alert" data-testid="gl-tour-refus">
-            <GLErreurTexte message={refus.texte} />
-          </p>
-        ) : !view && tourApi.error ? (
-          // Le tour n'a pas pu être lu du tout : ce n'est pas un refus de geste, il reste.
-          <p className="gl-error-banner" role="alert">
-            <GLErreurTexte message={tourApi.error} />
-          </p>
-        ) : null}
-        {round?.resteOuvert && round.phase !== 'clos' ? (
-          <p
-            className="gl-hint gl-tour-reste-ouvert"
-            role="status"
-            data-testid="gl-tour-reste-ouvert"
-          >
-            Le tour du {jourDuTour(round.ouvertLe)} est resté ouvert. Le clore ?{' '}
-            <GLButton
-              type="button"
-              variant="secondary"
-              disabled={tourApi.busy}
-              onClick={cloreTourResteOuvert}
-              data-testid="gl-tour-reste-ouvert-clore"
-            >
-              Clore le tour
-            </GLButton>
-          </p>
-        ) : null}
-        {/* Sablier et tablettes sur une même ligne : le bandeau reste court, les demandes
-            et les équipes montent d'autant. */}
         <div className="gl-tour-screen__outils">
           {surface === 'tableau' && round?.phase === 'jeu' ? (
             sablierActif ? (
@@ -723,50 +643,190 @@ export function GLTourScreen({
               />
             )
           ) : null}
-          {surface !== 'tableau' ? (
-            <GLClassLinkPanel
-              game={game}
-              teams={teams}
-              refreshKey={`${refreshKey}:${tenir?.appareilsEnAttente || 0}`}
-            />
-          ) : null}
         </div>
-        {sablierSonne && round?.phase === 'jeu' && surface !== 'tableau' ? (
-          <p className="gl-tour-sablier-alerte" role="status" data-testid="gl-sablier-alerte">
-            Le sablier a sonné : c’est le moment de passer au souffle.{' '}
+        <div className="gl-tour-screen__geste" data-testid="gl-tour-geste">
+          {!round || round.phase === 'clos' ? (
             <GLButton
               type="button"
-              size="sm"
-              onClick={() => {
-                souffleRef.current?.scrollIntoView?.({ block: 'center' });
-                souffleRef.current?.querySelector?.('button, select')?.focus?.();
-              }}
+              disabled={tourApi.busy}
+              onClick={() => act(() => tourApi.ouvrir())}
+            >
+              Ouvrir le tour
+            </GLButton>
+          ) : null}
+          {round?.phase === 'ouverture' ? (
+            <GLButton
+              type="button"
+              disabled={tourApi.busy}
+              onClick={() => act(() => tourApi.phase('jeu'))}
+            >
+              Passer en jeu
+            </GLButton>
+          ) : null}
+          {round?.phase === 'souffle' ? (
+            <GLButton
+              type="button"
+              disabled={tourApi.busy}
+              onClick={() => act(() => tourApi.phase('clos'))}
+            >
+              Clore le tour
+            </GLButton>
+          ) : null}
+          {gesteDeLEquipe ? (
+            <GLButton
+              type="button"
+              variant="ghost"
+              onClick={() => allerA(blocRef)}
+              data-testid="gl-tour-geste-equipe"
+            >
+              {gesteDeLEquipe.texte}
+            </GLButton>
+          ) : null}
+          {round?.phase === 'jeu' && surface !== 'tableau' ? (
+            <GLButton
+              type="button"
+              variant={sablierSonne ? 'primary' : 'secondary'}
+              onClick={() => allerA(souffleRef)}
             >
               Passer au souffle
             </GLButton>
-          </p>
+          ) : null}
+        </div>
+        {view?.demandesEnAttente ? (
+          <a
+            href="#gl-demandes"
+            className="gl-demandes__pastille"
+            data-testid="gl-demandes-pastille"
+          >
+            Demandes : {view.demandesEnAttente}
+          </a>
         ) : null}
-      </header>
-      {/* Les rôles du jour (lot roles-1, DEC-159) : une ligne repliable par équipe, « Échanger »
-          en deux touchers. Des conseils : aucun geste n'est réservé à un rôle. */}
-      {round && round.phase !== 'clos' ? (
-        <GLRolesDuJourConsole
-          gameId={gameId}
-          equipes={orderedTeams}
-          busy={tourApi.busy}
-          onRefus={signalerRefus}
-          onChanged={async () => {
-            await tourApi.refresh();
-            setRefreshKey((k) => k + 1);
+        <GLButton
+          type="button"
+          variant="secondary"
+          disabled={tourApi.busy}
+          aria-expanded={!!projectionUrl}
+          onClick={async () => {
+            if (projectionUrl) {
+              setProjectionUrl('');
+              return;
+            }
+            const res = await tourApi.projectionToken();
+            if (res?.url) setProjectionUrl(res.url);
           }}
-        />
+        >
+          Lien de projection
+        </GLButton>
+        {menuDeplie ? null : (
+          <GLButton
+            ref={menuRef}
+            type="button"
+            variant="secondary"
+            aria-expanded="false"
+            onClick={() => basculerMenuSeance(true)}
+            data-testid="gl-topbar-menu"
+          >
+            Menu
+          </GLButton>
+        )}
+      </header>
+      {menuDeplie ? (
+        <div className="gl-inline-actions gl-tour-menu" data-testid="gl-tour-menu">
+          <span className="gl-hint">
+            {{
+              tableau: 'Le tour se joue au tableau.',
+              tablette: 'Le tour se joue sur les tablettes.',
+            }[surface] || 'Le tour se joue au tableau et sur les tablettes.'}
+          </span>
+          <GLButton type="button" variant="secondary" disabled={tourApi.busy} onClick={actualiser}>
+            Actualiser
+          </GLButton>
+          {surface !== 'tableau' ? (
+            <GLButton
+              type="button"
+              variant="secondary"
+              disabled={tourApi.busy}
+              onClick={() => act(() => tourApi.toutAuTableau(true))}
+              data-testid="gl-tour-tout-au-tableau"
+            >
+              Tout au tableau
+            </GLButton>
+          ) : view?.surfaceAvantTableau ? (
+            <GLButton
+              type="button"
+              variant="secondary"
+              disabled={tourApi.busy}
+              onClick={() => act(() => tourApi.toutAuTableau(false))}
+              data-testid="gl-tour-rendre-la-main"
+            >
+              Rendre la main aux équipes
+            </GLButton>
+          ) : null}
+          {typeof onClose === 'function' ? (
+            <GLButton type="button" variant="ghost" onClick={onClose}>
+              Quitter l’écran du tour
+            </GLButton>
+          ) : null}
+        </div>
       ) : null}
-      {/* Le récit (lot recit-1, DEC-170) : la projection rejoue un moment ouvert. */}
-      <GLRecitConsole
-        recit={tourApi.tour?.recit || null}
-        busy={tourApi.busy}
-        onMontrer={(moment) => act(() => tourApi.montrerRecit(moment))}
-      />
+      {projectionUrl ? <GLProjectionLink url={projectionUrl} /> : null}
+      {round?.phase === 'ouverture' ? (
+        <p className="gl-hint" data-testid="gl-tour-ouverture-aide">
+          Les dés se lancent pendant le jeu : « Passer en jeu » les ouvre.
+        </p>
+      ) : null}
+      {sansEquipeActive ? (
+        <p className="gl-hint gl-tour-sans-main" role="status" data-testid="gl-tour-sans-main">
+          Au tableau, aucune équipe n’a la main : aucun dé ne s’ouvre.{' '}
+          <GLButton
+            type="button"
+            variant="secondary"
+            disabled={tourApi.busy}
+            onClick={() => act(() => tourApi.equipeSuivante(equipeAttendue))}
+            data-testid="gl-tour-donner-la-main"
+          >
+            Donner la main à {orderedTeams[0].name}
+          </GLButton>
+        </p>
+      ) : null}
+      {round?.phase === 'clos' && round.durees?.libelle ? (
+        <p className="gl-hint gl-tour-durees" data-testid="gl-tour-durees">
+          Ce tour : {round.durees.libelle}
+        </p>
+      ) : null}
+      {refus ? (
+        <p className="gl-error-banner" role="alert" data-testid="gl-tour-refus">
+          <GLErreurTexte message={refus.texte} />
+        </p>
+      ) : !view && tourApi.error ? (
+        // Le tour n'a pas pu être lu du tout : ce n'est pas un refus de geste, il reste.
+        <p className="gl-error-banner" role="alert">
+          <GLErreurTexte message={tourApi.error} />
+        </p>
+      ) : null}
+      {round?.resteOuvert && round.phase !== 'clos' ? (
+        <p
+          className="gl-hint gl-tour-reste-ouvert"
+          role="status"
+          data-testid="gl-tour-reste-ouvert"
+        >
+          Le tour du {jourDuTour(round.ouvertLe)} est resté ouvert. Le clore ?{' '}
+          <GLButton
+            type="button"
+            variant="secondary"
+            disabled={tourApi.busy}
+            onClick={cloreTourResteOuvert}
+            data-testid="gl-tour-reste-ouvert-clore"
+          >
+            Clore le tour
+          </GLButton>
+        </p>
+      ) : null}
+      {sablierSonne && round?.phase === 'jeu' && surface !== 'tableau' ? (
+        <p className="gl-tour-sablier-alerte" role="status" data-testid="gl-sablier-alerte">
+          Le sablier a sonné : c’est le moment de passer au souffle.
+        </p>
+      ) : null}
 
       <div className="gl-tour-screen__layout">
         <main className="gl-tour-screen__main">
@@ -777,6 +837,7 @@ export function GLTourScreen({
               tourApi={tourApi}
               refreshKey={refreshKey}
               total={view?.demandesEnAttente ?? null}
+              absentSiVide
               roundNumber={view?.roundNumber || 0}
               onChanged={async () => {
                 await tourApi.refresh();
@@ -786,44 +847,54 @@ export function GLTourScreen({
               showFailure={signalerRefus}
             />
           </div>
-          {blocEquipeActive ? (
-            <GLTourEquipeActive
-              key={equipeActiveId}
-              gameState={gameState}
-              tenir={tenir}
-              teamId={equipeActiveId}
-              vue={equipeActive}
-              token={token}
-              onReloadGame={onReloadGame}
-              relecture={relecture}
-              finDuTour={{
-                derniere: derniereEquipe,
-                fin: finDeLOrdre,
-                // J13 : l'aller-retour d'un geste de la console grise aussi le bloc.
-                occupe: tourApi.busy,
-                onSuivante: () => act(() => tourApi.equipeSuivante(equipeAttendue)),
-                onVoile: () =>
-                  act(() =>
-                    tourApi.phase(
-                      'souffle',
-                      finDeLOrdre === 'voile' ? { faces: null, dort: false } : { dort: true },
-                    ),
-                  ),
-                onPasser: passerLaMain,
-              }}
-              pied={
-                // La correction de position reste au prof, sous l'écran de l'équipe.
-                <GLTourDesSaisie
-                  sansJet
-                  allowLibre
-                  disabled={tourApi.busy}
-                  onLancer={(body) =>
-                    act(() => tourApi.lancer({ ...body, teamId: equipeActiveId }))
-                  }
-                />
-              }
-            />
+          {tablettesIci}
+          {round?.phase === 'ouverture' ? (
+            <>
+              {appel}
+              {roles}
+            </>
           ) : null}
+          <div ref={blocRef}>
+            {blocEquipeActive ? (
+              <GLTourEquipeActive
+                key={equipeActiveId}
+                gameState={gameState}
+                tenir={tenir}
+                teamId={equipeActiveId}
+                vue={equipeActive}
+                token={token}
+                onReloadGame={onReloadGame}
+                relecture={relecture}
+                onPagesALire={setPagesALire}
+                finDuTour={{
+                  derniere: derniereEquipe,
+                  fin: finDeLOrdre,
+                  // J13 : l'aller-retour d'un geste de la console grise aussi le bloc.
+                  occupe: tourApi.busy,
+                  onSuivante: () => act(() => tourApi.equipeSuivante(equipeAttendue)),
+                  onVoile: () =>
+                    act(() =>
+                      tourApi.phase(
+                        'souffle',
+                        finDeLOrdre === 'voile' ? { faces: null, dort: false } : { dort: true },
+                      ),
+                    ),
+                  onPasser: passerLaMain,
+                }}
+                pied={
+                  // La correction de position reste au prof, sous l'écran de l'équipe.
+                  <GLTourDesSaisie
+                    sansJet
+                    allowLibre
+                    disabled={tourApi.busy}
+                    onLancer={(body) =>
+                      act(() => tourApi.lancer({ ...body, teamId: equipeActiveId }))
+                    }
+                  />
+                }
+              />
+            ) : null}
+          </div>
           <div className="gl-tour-teams">
             {(blocEquipeActive
               ? orderedTeams.filter((t) => Number(t.id) !== equipeActiveId)
@@ -996,104 +1067,17 @@ export function GLTourScreen({
             </section>
           ) : null}
 
-          {round ? (
-            <section className="gl-gameplay-block" data-testid="gl-tour-absences">
-              <h3>Absences, retrait, mot de passe</h3>
-              <p className="gl-hint">
-                Tout le monde est présent d’office. Un retrait se lève tout seul à la fin du tour.
-              </p>
-              <ul className="gl-tour-roster">
-                {roster.map((p) => (
-                  <li key={p.playerId} className="gl-inline-actions">
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={absences.has(Number(p.playerId))}
-                        onChange={(e) => {
-                          const next = new Set(absences);
-                          if (e.target.checked) next.add(Number(p.playerId));
-                          else next.delete(Number(p.playerId));
-                          setAbsences(next);
-                        }}
-                      />
-                      <span>
-                        {p.pseudo || `${p.firstName} ${p.lastName}`.trim()}{' '}
-                        <small className="gl-hint">· {p.teamName}</small>
-                      </span>
-                    </label>
-                    <GLButton
-                      type="button"
-                      variant="ghost"
-                      disabled={tourApi.busy}
-                      onClick={async () => {
-                        const enRetrait = (tenir?.retraits || []).some(
-                          (r) => Number(r.playerId) === Number(p.playerId),
-                        );
-                        if (enRetrait) {
-                          await act(() => tourApi.retrait(p.playerId, false));
-                          return;
-                        }
-                        const motif = await prompt({
-                          message: 'Motif du retrait (vu du prof seul)',
-                          required: false,
-                        });
-                        if (motif == null) return;
-                        await act(() => tourApi.retrait(p.playerId, true, motif));
-                      }}
-                    >
-                      {(tenir?.retraits || []).some(
-                        (r) => Number(r.playerId) === Number(p.playerId),
-                      )
-                        ? 'Lever le retrait'
-                        : 'Retrait'}
-                    </GLButton>
-                    <GLButton
-                      type="button"
-                      variant="ghost"
-                      disabled={tourApi.busy}
-                      data-testid={`gl-tour-mdp-${p.playerId}`}
-                      onClick={async () => {
-                        setMotDePasse(null);
-                        try {
-                          const res = await tourApi.motDePasse(p.playerId);
-                          if (res?.motDePasse) {
-                            setMotDePasse({ playerId: p.playerId, valeur: res.motDePasse });
-                          }
-                        } catch (err) {
-                          signalerRefus(err.message || 'Mot de passe non réinitialisé');
-                        }
-                      }}
-                    >
-                      Mot de passe oublié
-                    </GLButton>
-                    {motDePasse && Number(motDePasse.playerId) === Number(p.playerId) ? (
-                      <span className="gl-tour-mdp" role="status" data-testid="gl-tour-mdp">
-                        Mot de passe provisoire : <strong>{motDePasse.valeur}</strong> (à changer à
-                        la connexion){' '}
-                        <GLButton
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setMotDePasse(null)}
-                        >
-                          Masquer
-                        </GLButton>
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-              <GLButton
-                type="button"
-                variant="secondary"
-                disabled={tourApi.busy}
-                onClick={() => act(() => tourApi.absences([...absences]))}
-              >
-                Enregistrer les absences ({absences.size})
-              </GLButton>
-            </section>
+          {round && round.phase !== 'ouverture' ? (
+            <>
+              {appel}
+              {round.phase !== 'clos' ? roles : null}
+            </>
           ) : null}
-
+          <GLRecitConsole
+            recit={tourApi.tour?.recit || null}
+            busy={tourApi.busy}
+            onMontrer={(moment) => act(() => tourApi.montrerRecit(moment))}
+          />
           {round && (round.phase === 'souffle' || round.phase === 'clos') ? (
             <GLTeamSpiritPanel
               gameId={gameId}
@@ -1115,7 +1099,8 @@ export function GLTourScreen({
               Clore le chapitre
             </GLButton>
             <p className="gl-hint">
-              Au camp : « Marges du copiste », puis ouvrez l'enveloppe du monde.
+              Au camp : « Menu », « Parties », « Marges du copiste », puis ouvrez l'enveloppe du
+              monde.
             </p>
           </section>
         </main>

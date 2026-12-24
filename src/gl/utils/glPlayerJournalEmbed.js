@@ -5,9 +5,9 @@
 export const JOURNAL_EMBED_TYPES = [
   {
     value: 'spell',
-    label: 'Sortilège',
+    label: 'Sort',
     input: 'search',
-    fieldLabel: 'Rechercher un sortilège',
+    fieldLabel: 'Rechercher un sort',
     placeholder: 'ex. Clairière',
     suggestions: (context) => (Array.isArray(context?.chapterSpells) ? context.chapterSpells : []),
   },

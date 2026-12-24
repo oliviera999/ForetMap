@@ -59,6 +59,8 @@ const MOTS_REFUSES = [
   // « Mon sac » (Oliv, 24/11, 14 h 16) : le nom d'écran « le Seuil » ne se lit plus. Le récit
   // garde le nom commun, en minuscule (« j'ai traversé le seuil »).
   { re: /\bSeuil\b/u, conseil: '« Mon sac » (nom d’écran) ou « ton sac » dans une phrase' },
+  // Corrections visuelles, étape 15 : un seul mot, « sort ».
+  { re: /sortilège/iu, conseil: '« sort »' },
 ];
 
 /**
@@ -235,7 +237,6 @@ const LISTE_BLANCHE = [
     'le Carnet de Sélène (DEC-183)',
   ]),
   // — Prof : écrans ou branches que seul le prof voit ————————————————————————
-  ['src/gl/constants/app-runtime.js', 'Console MJ', 'onglet du prof (GL_MJ_TAB)'],
   [
     'src/gl/constants/app-runtime.js',
     'Statistiques',
@@ -246,7 +247,6 @@ const LISTE_BLANCHE = [
     'Le marché d',
     'message du prof hors aperçu (« réservé aux joueurs »), repris de l’ancienne vue',
   ],
-  ['src/gl/constants/glDiscoveryTour.js', 'Console du MJ', 'parcours `mj`, réservé au prof'],
   [
     'src/gl/constants/glDiscoveryTour.js',
     'Le pilotage de la partie',
@@ -637,6 +637,7 @@ const HORS_ECRAN_ELEVE = new Map([
   ['src/gl/components/GLPlateauMapEditor.jsx', 'éditeur de plateau (prof)'],
   ['src/gl/components/GLSettingsView.jsx', 'réglages (prof)'],
   ['src/gl/hooks/useGlFeuilletBulkEdit.js', 'édition en masse des pages (prof)'],
+  ['src/gl/hooks/useGlSpellsBulkEdit.js', 'édition en masse des sorts (prof)'],
   ['src/gl/utils/glContentLibraryDisplay.js', 'bibliothèque de contenus (prof)'],
   ['src/gl/utils/glSettingsForm.js', 'formulaire des réglages (prof)'],
   [
@@ -669,6 +670,15 @@ const MOTS_DEC_113 = [
     re: /\b(?:votre|ton|vos|tes)\s+carnets?\b/iu,
     conseil: '« les pages de la caravane », « tes pages » ou « ton journal » (DEC-113)',
   },
+  { re: /sortilège/iu, conseil: '« sort »' },
+];
+/** Les réponses du serveur qu'un élève lit autour d'un sort : refus, journal, encart. */
+const SERVEUR_DES_SORTS = [
+  'lib/glJournalPresent.js',
+  'lib/glPlayerJournal.js',
+  'lib/glSpellCast.js',
+  'lib/glVoyageur.js',
+  'routes/gl/games/spell-casts.js',
 ];
 /** Un sélecteur CSS ou une adresse d'API ne s'affiche pas. */
 const estCode = (texte) => /(^|\s|,)\.gl-|^\/api\//.test(texte.trim());
@@ -715,6 +725,17 @@ test('DEC-113 : ni « feuillet », ni « maître du jeu », ni « Carnet de la c
     ([f, debut]) => `${f} — « ${debut} »`,
   );
   assert.deepEqual(orphelines, [], `Exception qui ne sert plus :\n${orphelines.join('\n')}`);
+});
+
+test('« sort », jamais « sortilège », dans ce que le serveur répond à un élève', () => {
+  const fautes = [];
+  for (const rel of SERVEUR_DES_SORTS) {
+    for (const chaine of extraireChaines(fs.readFileSync(path.join(ROOT, rel), 'utf8'))) {
+      if (estAffichee(chaine) && /sortilège/iu.test(chaine.texte))
+        fautes.push(`${rel}:${chaine.ligne} — ${reduire(chaine.texte).slice(0, 110)}`);
+    }
+  }
+  assert.deepEqual(fautes, [], fautes.join('\n'));
 });
 
 test('aide par onglet (data/gl/help.default.json) : titre et texte d’élève dans les mots du voyage', () => {

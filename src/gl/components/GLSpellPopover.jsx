@@ -145,7 +145,7 @@ export function GLSpellPopover({
               <span className="gl-spell-popover__emoji" aria-hidden="true">
                 <GLPictoSort sort={spell} />
               </span>
-              {spell?.nom || 'Sortilège'}
+              {spell?.nom || 'Sort'}
             </h3>
           )}
         </header>
@@ -209,7 +209,7 @@ export function GLSpellPopover({
         <footer className="gl-spell-popover__footer">
           {canLaunch && spell ? (
             <GLButton type="button" variant="primary" onClick={() => onLaunchSpell?.()}>
-              Lancer ce sortilège
+              Lancer ce sort
             </GLButton>
           ) : null}
           <GLButton type="button" variant="ghost" onClick={requestClose}>

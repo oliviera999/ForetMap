@@ -99,13 +99,13 @@ export function GLSpellCastResultPopover({ open = false, result = null, onClose 
             <span className="gl-spell-popover__emoji" aria-hidden="true">
               <GLPictoSort sort={{ code: result.spellCode, emoji: result.spellEmoji }} />
             </span>
-            {result.spellName || 'Sortilège'}
+            {result.spellName || 'Sort'}
           </h3>
         </header>
 
         <div className="gl-spell-popover__content fade-in">
           <div className="gl-spell-popover__badges stagger">
-            <span className="gl-badge gl-badge--success">Sortilège lancé</span>
+            <span className="gl-badge gl-badge--success">Sort lancé</span>
             {result.costLabel ? <span className="gl-badge">Coût : {result.costLabel}</span> : null}
           </div>
 
@@ -147,7 +147,7 @@ export function GLSpellCastResultPopover({ open = false, result = null, onClose 
                 <p className="gl-spell-popover__text">{spell.effet_detaille}</p>
               ) : null}
               {!spell.effet_court && !spell.effet_detaille ? (
-                <p className="gl-hint">Aucune description enregistrée pour ce sortilège.</p>
+                <p className="gl-hint">Aucune description enregistrée pour ce sort.</p>
               ) : null}
             </div>
           ) : null}

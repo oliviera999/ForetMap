@@ -59,7 +59,7 @@ describe('GLSpellCastResultPopover', () => {
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('Bouclier magique')).toBeInTheDocument();
-    expect(screen.getByText(/Sortilège lancé/i)).toBeInTheDocument();
+    expect(screen.getByText(/Sort lancé/i)).toBeInTheDocument();
     expect(screen.getByText(/Coût : 2 💎/)).toBeInTheDocument();
     expect(screen.getByText('Alice')).toBeInTheDocument();
     expect(screen.getByText('Bob')).toBeInTheDocument();

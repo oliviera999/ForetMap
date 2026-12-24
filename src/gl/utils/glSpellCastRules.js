@@ -1,5 +1,5 @@
 /**
- * Règles pures pour le lancement collaboratif de sortilèges (UI).
+ * Règles pures pour le lancement collaboratif de sorts (UI).
  */
 
 export function sumContributionTotals(contributions = []) {
@@ -61,11 +61,11 @@ export function needsOtherPlayerConfirm({ contributionMode, actorPlayerId, targe
 }
 
 /**
- * Équipes qu'un acteur peut viser pour un sortilège.
+ * Équipes qu'un acteur peut viser pour un sort.
  *
  * G13-a — le filtre « seule l'équipe active » a été retiré : il appliquait la rotation
  * séquentielle d'avant le mode classique (migration 139), alors que ce mode fait jouer
- * toutes les équipes dans un même tour et ne borne pas les sortilèges — c'est l'approbation
+ * toutes les équipes dans un même tour et ne borne pas les sorts — c'est l'approbation
  * du MJ qui les régule. L'écran promettait donc une règle que le serveur n'a jamais eue.
  */
 export function filterSelectableTeams({
@@ -225,7 +225,7 @@ export function buildSpellCastResultViewModel({ event, draft } = {}) {
     String(payload.spellCode || draft?.spellCode || '')
       .trim()
       .toUpperCase() || null;
-  const spellName = String(payload.spellName || draft?.spell?.nom || spellCode || 'Sortilège');
+  const spellName = String(payload.spellName || draft?.spell?.nom || spellCode || 'Sort');
   const spellEmoji =
     payload.spellEmoji != null
       ? String(payload.spellEmoji)
