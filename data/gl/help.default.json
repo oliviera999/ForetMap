@@ -115,8 +115,8 @@
       "body": "Packs de mascottes, animations et cadres d’image. Réservé aux administrateurs."
     },
     "tab:mj": {
-      "title": "Console du MJ",
-      "body": "Pilotage de la partie en direct : tours, déplacements, QCM, validations et vitalité. Réservé au maître du jeu ; les actions prennent effet immédiatement pour tous les joueurs."
+      "title": "Console du prof",
+      "body": "Pilotage de la partie en direct : tours, déplacements, QCM, validations et vitalité. Réservé au prof ; les actions prennent effet immédiatement pour tous les joueurs."
     }
   }
 }

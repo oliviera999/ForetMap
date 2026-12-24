@@ -365,7 +365,7 @@
   line-height: 1.4;
 }
 
-/* Console MJ : honneurs, missions, relectures ; Bestiaire */
+/* Console du prof : honneurs, missions, relectures ; Bestiaire */
 .gl-tenir-honneurs__form,
 .gl-bestiaire__form,
 .gl-seuil-plume {
@@ -432,13 +432,14 @@
   opacity: 0.55;
 }
 
-/* Écran du tour (console MJ) : à 1440×900, bandeau, équipes et boutons d'action tiennent sans
+/* Écran du tour (console du prof) : à 1440×900, bandeau, équipes et boutons d'action tiennent sans
    défilement ; le journal passe en colonne latérale à partir de 1024px (seuil canonique). */
 .gl-tour-screen {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
 }
-/* Enfant de grille : sans `min-width: 0`, un contenu d'un seul tenant (l'adresse de projection)
+/* Enfant de l'écran : sans `min-width: 0`, un contenu d'un seul tenant (l'adresse de projection)
    élargit la colonne et fait déborder l'écran du tour sur la droite. */
 .gl-tour-screen > *,
 .gl-tour-screen__banner {
@@ -472,30 +473,122 @@
   contain: inline-size;
   color: var(--gl-color-text-muted);
 }
-.gl-tour-screen__banner h2 {
-  margin: 0 0 0.25rem;
-  font-size: var(--text-lg);
-}
-.gl-tour-screen__banner .gl-inline-actions {
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-/* Sablier et tablettes côte à côte ; le détail des tablettes, déplié, prend toute la largeur. */
-.gl-tour-screen__outils {
+/* Le bandeau du tour : une ligne (étape 14). Il reste en haut de l'écran tant que le menu est
+   replié ; déplié, la barre de l'application reprend cette place. */
+.gl-tour-screen__banner {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0.35rem 0.5rem;
-  margin-top: 0.35rem;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  padding: 0.3rem 0;
+  background: var(--gl-surface);
+}
+/* Sur un téléphone, il prend trois lignes : il défile avec la page. `clip` : la page et sa racine
+   masquent en largeur ce qui dépasse, ce qui en ferait des zones de défilement à part. */
+@media (min-width: 640px) {
+  body:has(.is-collant),
+  #root:has(.is-collant) {
+    overflow: clip visible;
+  }
+  .gl-tour-screen__banner.is-collant {
+    position: sticky;
+    top: 0;
+    z-index: var(--fm-z-sticky);
+  }
+}
+.gl-tour-screen__banner h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.gl-tour-screen__geste {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }
 .gl-tour-screen__outils:empty {
   display: none;
 }
-.gl-tour-screen__outils > .gl-class-link-panel {
+.gl-tour-screen .gl-class-link-panel {
   margin: 0;
 }
-.gl-tour-screen__outils > .gl-class-link-panel.is-deplie {
-  flex: 1 1 100%;
+/* Rien n'attend le prof, aucune équipe active : pas de place vide. */
+.gl-tour-screen__main > div:empty {
+  display: none;
+}
+/* Volets de l'écran du tour (absences, rôles du jour) : la flèche du navigateur reste visible. */
+.gl-tour-volet > summary {
+  line-height: 44px;
+  cursor: pointer;
+}
+/* Absences : une grille de prénoms par équipe ; toucher un prénom suffit. */
+.gl-tour-absences__dernier {
+  min-height: 44px;
+  margin: 0;
+}
+.gl-tour-absences__equipes,
+.gl-tour-roles__equipes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.5rem 1rem;
+}
+.gl-tour-absences h4,
+.gl-tour-roles h4 {
+  margin: 0 0 0.25rem;
+}
+.gl-tour-absences ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl-tour-absences li {
+  position: relative;
+  display: flex;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-surface);
+}
+.gl-tour-absences li > button {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 0.6rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gl-tour-absences__prenom {
+  flex: 1;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.gl-tour-absences__prenom small {
+  display: block;
+}
+.gl-tour-absences__prenom[aria-pressed='true'] > span {
+  text-decoration: line-through;
+}
+.gl-tour-absences li:has([aria-pressed='true']) {
+  background: var(--accent-warning);
+  color: var(--ink-warning);
+}
+.gl-tour-absences li > .gl-tour-absences__plus {
+  flex: 0 0 44px;
+}
+.gl-tour-absences__menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: var(--fm-z-sticky);
+  display: grid;
+  min-width: 12rem;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-surface);
 }
 .gl-tour-screen__layout {
   display: grid;
@@ -566,7 +659,7 @@
   }
 }
 
-/* Console MJ : bandeau de partie — le formulaire ne déborde plus à droite (chaque cellule de la
+/* Console du prof : bandeau de partie — le formulaire ne déborde plus à droite (chaque cellule de la
    grille peut rétrécir, les champs restent dans leur colonne). */
 .gl-active-game-banner .gl-form,
 .gl-active-game-banner .gl-admin-grid-2 {
@@ -918,8 +1011,6 @@
   text-decoration: none;
 }
 .gl-demandes__pastille {
-  position: sticky;
-  top: var(--gl-space-2);
   min-height: 44px;
   line-height: 44px;
 }
@@ -4976,23 +5067,7 @@
   z-index: 12;
 }
 
-/* Les rôles du jour à la console du prof (lot roles-1) : une ligne repliable par équipe. */
-.gl-tour-roles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.75rem;
-  margin: 0.5rem 0;
-}
-.gl-tour-roles__equipe {
-  min-width: min(100%, 18rem);
-}
-.gl-tour-roles__equipe > summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  font-weight: var(--fw-bold);
-}
+/* Les rôles du jour à la console du prof (lot roles-1) : un seul volet, les équipes en colonnes. */
 .gl-tour-roles__liste {
   display: grid;
   gap: 0.25rem;

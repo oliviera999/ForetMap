@@ -249,7 +249,7 @@ test.describe('GL — lot ecrans-4 : au tableau, un seul écran d’équipe', ()
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(page.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     await page
       .locator('tr', { hasText: ctx.game.name })
       .getByRole('button', { name: 'Ouvrir' })

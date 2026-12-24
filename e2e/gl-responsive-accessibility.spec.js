@@ -96,12 +96,12 @@ test.describe('GL responsive & accessibilité', () => {
     await expect(page.locator('#gl-tabpanel-nature')).toBeVisible();
   });
 
-  test('console MJ : sous-onglets accessibles au clavier', async ({ page }) => {
+  test('console du prof : sous-onglets accessibles au clavier', async ({ page }) => {
     const seeded = await seedGlScenario('responsive-mj-a11y');
     await page.setViewportSize({ width: 1024, height: 768 });
     await loginGlAdmin(page, seeded, 'mj');
 
-    await expect(page.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     const partiesTab = page.getByRole('tab', { name: 'Parties' });
     await expect(partiesTab).toHaveAttribute('aria-selected', 'true');
 

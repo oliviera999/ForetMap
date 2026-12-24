@@ -89,7 +89,9 @@ test.describe('GL MJ console flow', () => {
     ]);
     const primaryGameName = String(gameMeta?.name || '');
 
-    await expect(page.getByRole('heading', { name: 'Console MJ' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('heading', { name: 'Console du prof' })).toBeVisible({
+      timeout: 15000,
+    });
     await expect(page.getByRole('tab', { name: 'Parties' })).toBeVisible();
     await page
       .waitForResponse(

@@ -2,7 +2,7 @@
 
 /**
  * Chapitres d'essai « test » et « foret-magique » : ils restent en base mais hors plateau
- * (`plateau_number IS NULL`), donc hors de tout sélecteur (console MJ : `glChapterOptions.js`),
+ * (`plateau_number IS NULL`), donc hors de tout sélecteur (console du prof : `glChapterOptions.js`),
  * compteur et contrôle de contenu de plateau (`WHERE ch.plateau_number BETWEEN 1 AND 4`).
  * Test de CONTENU : un chapitre d'essai qui recevrait un numéro de plateau réapparaîtrait
  * partout. Sur une base sans ces chapitres (CI, base neuve), le contrôle le dit et passe.

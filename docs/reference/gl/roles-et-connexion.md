@@ -44,7 +44,7 @@ Comment on obtient le rôle MJ ou Admin :
   ni le nom, ni le rôle — un administrateur ForetMap n'en devient pas Admin du jeu) : le
   message invite à faire réactiver l'ancien compte, ou à faire détacher le lien.
 - **Détacher un compte staff de son enseignant** (administrateur du jeu seulement) : dans
-  **Gestion utilisateurs**, la section **« Comptes maître du jeu »** liste les comptes MJ et
+  **Administrer → Gestion utilisateurs**, la section **« Comptes maître du jeu »** liste les comptes MJ et
   Admin du jeu, avec l'enseignant ForetMap auquel chacun est relié (et s'il est désactivé ou
   supprimé). Le bouton **« Détacher du compte ForetMap »** retire ce lien, après
   confirmation : le prochain enseignant qui se connecte avec l'adresse du compte le reprend,
@@ -161,7 +161,7 @@ Trois façons d'entrer :
 ### Le mode invité (« Découvrir sans compte »)
 
 Quand le **mode découverte est activé** (interrupteur « Découvrir sans compte » des
-**Réglages plateforme**, rubrique « Accès sans compte », à la main de l'Admin — il est activé
+**Administrer → Réglages plateforme**, rubrique « Accès sans compte », à la main de l'Admin — il est activé
 par défaut), l'écran de connexion propose, sous « Plus », le lien
 « Découvrir sans compte », et ses trois vignettes y mènent aussi : « Le monde », « Les règles du jeu » et
 « Essaie un tour ». L'invité navigue alors en lecture seule : un tour d'essai de
@@ -363,7 +363,7 @@ Les mots de passe créés ne s'affichent qu'une fois : ils restent à l'écran s
 autre fichier, et disparaissent au lancement suivant ou en quittant la page. « Copier pseudo +
 mot de passe » le dit si la copie a échoué : télécharger alors le CSV.
 
-Les blocs de « Gestion utilisateurs » (Classes, Joueurs, Import, Export, Comptes maître du
+Dans « Administrer », les blocs de « Gestion utilisateurs » (Classes, Joueurs, Import, Export, Comptes maître du
 jeu) se replient d'un clic sur leur titre ; l'appareil se souvient de ce choix.
 
 - **Quelle classe reçoit les élèves ?** Le nom écrit dans la colonne « Classe » (sans tenir

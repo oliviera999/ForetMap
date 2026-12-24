@@ -36,7 +36,7 @@ const TAB_LABELS = {
   'tab:contents': 'Contenus',
   'tab:settings': 'Réglages plateforme',
   'tab:mascots': 'Gestion mascottes',
-  'tab:mj': 'Console MJ',
+  'tab:mj': 'Console du prof',
 };
 
 export function GLHelpContentAdminPanel() {

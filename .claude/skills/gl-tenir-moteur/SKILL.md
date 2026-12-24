@@ -165,7 +165,9 @@ Trois écrans, aucune règle : ils rangent ce que le serveur sert. Rien n'y ouvr
   sans aucun bouton) ; les faits marquants viennent de `GLTourJournal` (prop `marquants`,
   liste `FAITS_MARQUANTS`). Jamais une bourse ni la réserve.
 - **Console** — `GLTourScreen` déclare le **mode séance** (`useDeclarerModeSeance`,
-  `src/gl/utils/glModeSeance.js`), que `GLTopBar` lit pour se réduire. Les morceaux paresseux de
+  `src/gl/utils/glModeSeance.js`) : `GLTopBar`, le titre, la carte de la partie et les onglets de la console
+  s'effacent, le bandeau du tour (une ligne, collante) porte le geste du moment et « Menu », qui les rend.
+  L'appel est `GLTourAbsences` (une grille de prénoms, chaque toucher part tout de suite). Les morceaux paresseux de
   la console passent par `lazyAvecReprise` ; une panne réseau rend une phrase française selon
   la session (`glNetworkFailureMessage`, `messagePourEquipe` pour un écran d'équipe).
 - **Table de jeu** (`modules.table_de_jeu_enabled`, défaut vrai ; `docs/GL_TABLE_DE_JEU.md`) :

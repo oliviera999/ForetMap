@@ -3,7 +3,7 @@ import { render, screen, waitFor, act } from '@testing-library/react';
 import { GLGameMasterConsole } from '../../src/gl/components/GLGameMasterConsole.jsx';
 
 /**
- * Console MJ après la simulation du 7 novembre 2026 :
+ * Console du prof après la simulation du 7 novembre 2026 :
  * - « Ouvrir » une partie ne provoque aucune écriture (PUT) parasite ;
  * - une partie « Tenir à deux » en cours ouvre « Jouer le tour » par défaut ;
  * - les réglages hérités passent dans un repli « Réglages hors Tenir », fermé ;

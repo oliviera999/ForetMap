@@ -17,12 +17,14 @@ const EQUIPES = [
 ];
 
 describe('GLRolesDuJourConsole — les rôles du jour à la console (lot roles-1)', () => {
-  test('une ligne repliable par équipe qui a ses rôles ; un élève, ses rôles ensemble', () => {
+  test('un seul volet, une colonne par équipe qui a ses rôles ; un élève, ses rôles ensemble', () => {
     render(<GLRolesDuJourConsole gameId={7} equipes={EQUIPES} />);
     const lignes = screen.getAllByTestId('gl-tour-roles-equipe');
     expect(lignes).toHaveLength(1);
-    expect(lignes[0]).toHaveTextContent('Rôles du jour · Licornes A');
+    expect(lignes[0]).toHaveTextContent('Licornes A');
     const section = screen.getByTestId('gl-tour-roles-du-jour');
+    expect(section.querySelectorAll('summary')).toHaveLength(1);
+    expect(section.querySelector('summary')).toHaveTextContent('Rôles du jour');
     expect(section).toHaveTextContent('Gestionnaire et Assistante ou Assistant');
     expect(within(section).getAllByTestId('gl-tour-roles-echanger')).toHaveLength(3);
   });

@@ -1,5 +1,5 @@
 /**
- * Options du sélecteur de chapitres de la console MJ (« Tenir à deux », simulation du 7/11) :
+ * Options du sélecteur de chapitres de la console du prof (« Tenir à deux », simulation du 7/11) :
  * seuls les chapitres de plateau (`plateau_number`) sont proposés, préfixés « Plateau N — » ;
  * la case « Afficher les chapitres hors plateau » révèle la démo « La forêt magique » et « test ».
  * Pur : testé sans React (tests-ui/gl/glChapterOptions.test.js).

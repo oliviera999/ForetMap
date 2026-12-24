@@ -21,6 +21,7 @@ import {
   formatGameTimestamp,
   gameToEditForm,
 } from '../utils/glGameEditForm.js';
+import { useGlModeSeance } from '../utils/glModeSeance.js';
 import { mergeAutoSaveForm } from '../utils/mergeAutoSaveForm.js';
 
 // Sections chargées à la demande, avec reprise : pendant un déploiement, un morceau qui ne se
@@ -77,7 +78,7 @@ const DEFAULT_TEAM_FORM = {
 };
 
 /**
- * Console MJ : orchestration des parties, équipes et jeu en direct. Le rendu
+ * Console du prof : orchestration des parties, équipes et jeu en direct. Le rendu
  * des sections est délégué aux sous-composants lazy `mj/GLGameMasterConsole*` ;
  * ce composant conserve l'état partagé et les actions API.
  *
@@ -102,6 +103,7 @@ export function GLGameMasterConsole({
   const { confirm, prompt } = useAppDialogs();
   // « Marges du copiste » : la partie dont le prof lit les notes en grand texte (lot contenu-6).
   const [copisteGameId, setCopisteGameId] = useState(null);
+  const seance = useGlModeSeance();
   const [mjSection, setMjSection] = useState('parties');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [createName, setCreateName] = useState('Partie découverte');
@@ -1012,20 +1014,23 @@ export function GLGameMasterConsole({
     };
   });
 
+  // « Jouer le tour » : le titre, la carte de la partie et les onglets attendent dans « Menu ».
+  const seanceRepliee = mjSection === 'tour' && !!seance && !seance.menu;
+
   return (
     <section className="gl-panel gl-mj-console fade-in">
-      <h2>Console MJ</h2>
+      {seanceRepliee ? null : <h2>Console du prof</h2>}
 
       {actionError ? (
         <p className="gl-error-banner gl-mj-feedback">
           <GLErreurTexte message={actionError} />
         </p>
       ) : null}
-      {feedback?.type === 'success' ? (
+      {feedback?.type === 'success' && !seanceRepliee ? (
         <p className="gl-success-banner gl-mj-feedback">{feedback.message}</p>
       ) : null}
 
-      {game?.id ? (
+      {game?.id && !seanceRepliee ? (
         <Suspense fallback={<MjSectionFallback />}>
           <GLGameMasterConsoleActiveGameBanner
             game={game}
@@ -1048,57 +1053,59 @@ export function GLGameMasterConsole({
         </Suspense>
       ) : null}
 
-      <nav className="gl-subtabs" role="tablist" aria-label="Sections console MJ">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mjSection === 'parties'}
-          className={mjSection === 'parties' ? 'is-active' : ''}
-          onClick={() => setMjSection('parties')}
-        >
-          Parties
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mjSection === 'teams'}
-          className={mjSection === 'teams' ? 'is-active' : ''}
-          onClick={() => setMjSection('teams')}
-        >
-          Équipes &amp; effectifs
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mjSection === 'live'}
-          className={mjSection === 'live' ? 'is-active' : ''}
-          onClick={() => setMjSection('live')}
-        >
-          Jeu en direct
-        </button>
-        {gameState?.tenir?.enabled ? (
+      {seanceRepliee ? null : (
+        <nav className="gl-subtabs" role="tablist" aria-label="Sections de la console du prof">
           <button
             type="button"
             role="tab"
-            aria-selected={mjSection === 'tour'}
-            className={mjSection === 'tour' ? 'is-active' : ''}
-            onClick={() => setMjSection('tour')}
+            aria-selected={mjSection === 'parties'}
+            className={mjSection === 'parties' ? 'is-active' : ''}
+            onClick={() => setMjSection('parties')}
           >
-            Jouer le tour
+            Parties
           </button>
-        ) : null}
-        {gameState?.tenir?.enabled ? (
           <button
             type="button"
             role="tab"
-            aria-selected={mjSection === 'defis'}
-            className={mjSection === 'defis' ? 'is-active' : ''}
-            onClick={() => setMjSection('defis')}
+            aria-selected={mjSection === 'teams'}
+            className={mjSection === 'teams' ? 'is-active' : ''}
+            onClick={() => setMjSection('teams')}
           >
-            Défis
+            Équipes &amp; effectifs
           </button>
-        ) : null}
-      </nav>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mjSection === 'live'}
+            className={mjSection === 'live' ? 'is-active' : ''}
+            onClick={() => setMjSection('live')}
+          >
+            Jeu en direct
+          </button>
+          {gameState?.tenir?.enabled ? (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mjSection === 'tour'}
+              className={mjSection === 'tour' ? 'is-active' : ''}
+              onClick={() => setMjSection('tour')}
+            >
+              Jouer le tour
+            </button>
+          ) : null}
+          {gameState?.tenir?.enabled ? (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mjSection === 'defis'}
+              className={mjSection === 'defis' ? 'is-active' : ''}
+              onClick={() => setMjSection('defis')}
+            >
+              Défis
+            </button>
+          ) : null}
+        </nav>
+      )}
 
       <Suspense fallback={<MjSectionFallback />}>
         {mjSection === 'parties' && (

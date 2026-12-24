@@ -25,7 +25,7 @@ Les profils ne modifient **pas** les modules (`modules.*`) ni `gameplay.marker_q
 
 ## Toggle `gameplay.zone_content_retrigger`
 
-Contrôle l’affichage du popover texte/images quand une équipe entre ou traverse une zone royaume ayant du contenu (`popoverMarkdown` / `popoverImages`). Valeurs : `every_arrival`, `once_per_team`, `once_per_game` (défaut global). Une partie peut surcharger via `gl_games.zone_content_retrigger` (console MJ → édition de partie).
+Contrôle l’affichage du popover texte/images quand une équipe entre ou traverse une zone royaume ayant du contenu (`popoverMarkdown` / `popoverImages`). Valeurs : `every_arrival`, `once_per_team`, `once_per_game` (défaut global). Une partie peut surcharger via `gl_games.zone_content_retrigger` (console du prof → édition de partie).
 
 | Profil                    | Tours | Narration | Actions joueurs | Score | QCM MJ only | Sorts MJ only |
 | ------------------------- | :---: | :-------: | :-------------: | :---: | :---------: | :-----------: |
@@ -51,7 +51,7 @@ Quand `true` :
 - `POST .../present-question` et `POST .../qcm/answer` renvoient **403** pour un acteur joueur.
 - Le **MJ** présente et valide depuis la carte (équipe sélectionnée + `teamId` dans le corps des requêtes).
 
-## Console MJ (tours)
+## Console du prof (tours)
 
 Avec `gameplay.turns_enabled=true` :
 
@@ -70,7 +70,7 @@ Avec `gameplay.turns_enabled=true` :
 La mouture « Tenir à deux » (réglage `gameplay.tenir_enabled`, clés `gameplay.tenir_*`,
 `docs/GL_TENIR_A_DEUX.md`) se règle **par partie** : `gl_games.tenir_profil` = `complet` (défauts)
 ou `court` (le Marché et la lecture des pages se font en veillée ; il n'y a pas de profil
-`prologue`, l'escalier du chapitre 1 en tient lieu) — un clic dans la console MJ, plus des
+`prologue`, l'escalier du chapitre 1 en tient lieu) — un clic dans la console du prof, plus des
 surcharges facultatives (`surface`, mode de dés, vent, voile, Marché, chapardeur, péripéties, zones
 par plateau, Lumière, sabliers, défis, escalier). Une partie sans profil (ancienne partie) joue encore le jeu
 classique ; on ne peut plus y revenir (`PUT …/tenir/profil` refuse `profil: null`, et le réglage

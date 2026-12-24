@@ -122,7 +122,7 @@ describe('GLTourScreen', () => {
     });
     render(ecran);
     const ligne = await screen.findByTestId('gl-recit-console');
-    expect(ligne.textContent).toBe('Le récitOuverture Montrer');
+    expect(ligne.textContent).toBe('Le récit Ouverture Montrer');
     fireEvent.click(within(ligne).getByRole('button', { name: 'Montrer : Ouverture' }));
     await waitFor(() =>
       expect(apiGlMock).toHaveBeenCalledWith(
@@ -144,9 +144,7 @@ describe('GLTourScreen', () => {
         onReloadGame={vi.fn()}
       />,
     );
-    await waitFor(() =>
-      expect(screen.getByText(/Tour 1 · À vous de jouer · tableau/)).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText(/Tour 1 · À vous de jouer$/)).toBeInTheDocument());
     const cards = screen.getAllByTestId(/gl-tour-team-/);
     expect(cards[0]).toHaveAttribute('data-testid', 'gl-tour-team-2');
     expect(cards[0]).toHaveAttribute('aria-current', 'true');
@@ -206,11 +204,14 @@ describe('GLTourScreen', () => {
     expect(avant(bandeau, demandes)).toBe(true);
     expect(avant(demandes, equipes)).toBe(true);
     expect(avant(equipes, olu)).toBe(true);
-    // Le bandeau ne porte plus Olu ; il garde la projection, la sortie et les tablettes en une ligne.
+    // Le bandeau tient sur une ligne : la projection et « Menu ». Les tablettes sont dessous ; la
+    // sortie de l'écran, dans « Menu ».
     expect(bandeau.contains(olu)).toBe(false);
     expect(bandeau).toHaveTextContent('Lien de projection');
-    expect(bandeau).toHaveTextContent('Quitter l’écran du tour');
-    expect(bandeau.contains(screen.getByTestId('gl-class-link-resume'))).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Quitter l’écran du tour' })).toBeNull();
+    const tablettes = screen.getByTestId('gl-class-link-resume');
+    expect(avant(bandeau, tablettes)).toBe(true);
+    expect(avant(tablettes, equipes)).toBe(true);
     expect(screen.queryByRole('button', { name: 'Déconnecter' })).toBeNull();
   });
 
@@ -779,6 +780,7 @@ describe('GLTourScreen', () => {
       await waitFor(() => expect(appel('/tenir/tour').length).toBeGreaterThanOrEqual(2));
       const lecturesAvant = appel('/tenir/tour').length;
       onReloadGame.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
       fireEvent.click(screen.getByRole('button', { name: 'Actualiser' }));
       // La console relit son tour, le bloc le sien.
       await waitFor(() =>
@@ -894,9 +896,7 @@ describe('GLTourScreen', () => {
         onReloadGame={vi.fn()}
       />,
     );
-    await waitFor(() =>
-      expect(screen.getByText(/Tour 1 · À vous de jouer · tableau/)).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText(/Tour 1 · À vous de jouer$/)).toBeInTheDocument());
     expect(screen.queryByTestId('gl-tour-durees')).toBeNull();
   });
   test('sablier éteint : aucun sablier affiché, le bouton « Sablier » permet de le rallumer', async () => {
@@ -922,9 +922,7 @@ describe('GLTourScreen', () => {
         onReloadGame={vi.fn()}
       />,
     );
-    await waitFor(() =>
-      expect(screen.getByText(/Tour 1 · À vous de jouer · tableau/)).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText(/Tour 1 · À vous de jouer$/)).toBeInTheDocument());
     expect(screen.queryByTestId('gl-tour-sablier')).toBeNull();
     expect(screen.queryByRole('timer')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Sablier/ }));
@@ -1040,6 +1038,35 @@ describe('GLTourScreen', () => {
     expect(appels).toHaveLength(1);
   });
 
+  test('le bandeau d’une ligne : le geste de chaque phase, puis « Menu » pour le reste', async () => {
+    let phase = 'ouverture';
+    apiGlMock.mockImplementation(async (path) => {
+      if (path.endsWith('/tenir/tour')) return tourView({ round: { ...tourView().round, phase } });
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      return { ok: true };
+    });
+    const props = { teams, roster: [], tenir, token: 'tok', onReloadGame: vi.fn() };
+    const { rerender } = render(<GLTourScreen key="a" game={{ id: 7 }} {...props} />);
+    const geste = () => screen.getByTestId('gl-tour-geste');
+    expect(await screen.findByRole('button', { name: 'Passer en jeu' })).toBeInTheDocument();
+    expect(geste()).toHaveTextContent('Passer en jeu');
+    phase = 'souffle';
+    rerender(<GLTourScreen key="b" game={{ id: 7 }} {...props} />);
+    await waitFor(() => expect(geste()).toHaveTextContent('Clore le tour'));
+    phase = 'clos';
+    rerender(<GLTourScreen key="c" game={{ id: 7 }} {...props} onClose={vi.fn()} />);
+    await waitFor(() => expect(geste()).toHaveTextContent('Ouvrir le tour'));
+    expect(screen.queryByTestId('gl-tour-menu')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    const menu = screen.getByTestId('gl-tour-menu');
+    for (const nom of ['Actualiser', 'Quitter l’écran du tour']) {
+      expect(within(menu).getByRole('button', { name: nom })).toBeInTheDocument();
+    }
+    // Aucune demande : ni pastille, ni bloc vide.
+    expect(screen.queryByTestId('gl-demandes-pastille')).toBeNull();
+    expect(screen.queryByText('Rien n’attend votre geste.')).toBeNull();
+  });
+
   test('« Mot de passe oublié » : le mot de passe provisoire s’affiche une fois, puis s’efface seul', async () => {
     apiGlMock.mockImplementation(async (path) => {
       if (path.endsWith('/tenir/tour')) return tourView();
@@ -1059,7 +1086,8 @@ describe('GLTourScreen', () => {
         onReloadGame={vi.fn()}
       />,
     );
-    fireEvent.click(await screen.findByTestId('gl-tour-mdp-41'));
+    fireEvent.click(await screen.findByTestId('gl-tour-eleve-menu-41'));
+    fireEvent.click(screen.getByTestId('gl-tour-mdp-41'));
     await waitFor(() =>
       expect(screen.getByTestId('gl-tour-mdp')).toHaveTextContent('provisoire-de-test'),
     );
@@ -1073,6 +1101,7 @@ describe('GLTourScreen', () => {
     expect(screen.queryByTestId('gl-tour-mdp')).toBeNull();
     vi.useFakeTimers();
     try {
+      fireEvent.click(screen.getByTestId('gl-tour-eleve-menu-41'));
       await act(async () => {
         fireEvent.click(screen.getByTestId('gl-tour-mdp-41'));
         await vi.advanceTimersByTimeAsync(10);

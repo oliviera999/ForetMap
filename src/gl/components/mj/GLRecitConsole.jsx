@@ -16,7 +16,7 @@ export function GLRecitConsole({ recit = null, busy = false, onMontrer }) {
   if (!ouverts.length) return null;
   return (
     <section className="gl-recit-console" aria-label="Le récit" data-testid="gl-recit-console">
-      <strong>Le récit</strong>
+      <strong>Le récit</strong>{' '}
       {ouverts.map(({ moment }) => (
         <span key={moment} className="gl-recit-console__moment">
           {RECIT_MOMENTS_NOMS[moment]}{' '}

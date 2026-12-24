@@ -70,13 +70,18 @@ réservés à l'admin ; ceux d'une partie se règlent depuis la console.
 
 ### L'écran « Jouer le tour »
 
-C'est votre poste pendant le tour, en **mode séance** : la barre du haut se réduit à une ligne (partie, tour,
-« Menu »). De haut en bas :
+C'est votre poste pendant le tour, en **mode séance** : la barre du haut laisse la place au bandeau du tour. De haut
+en bas :
 
-- **Le bandeau du tour** : la phase en clair et le bouton de l'étape suivante — « Ouvrir le tour », « Passer en jeu »,
-  puis le voile, puis « Clore le tour ». À côté : « Lien de projection », « Tout au tableau » (ou « Rendre la main aux
-  équipes »). Un tour oublié la séance d'avant s'annonce : « Le tour du … est resté ouvert. Le clore ? ».
-- **Les demandes** : une ligne par chose qui attend votre geste, la plus ancienne en haut — dés à valider (dés
+- **Le bandeau du tour** : une ligne, qui reste en haut quand la page défile (sur un téléphone, elle défile avec
+  elle). La phase en clair, le sablier, le geste du moment — « Ouvrir le tour », « Passer en jeu », ce que l'équipe
+  active doit faire (« Gnomes A : lancez les dés », le toucher mène à son bloc), puis « Clore le tour » —, « Lien de
+  projection » et « Menu ». Un tour oublié la séance d'avant s'annonce dessous : « Le tour du … est resté ouvert. Le
+  clore ? ».
+- **« Menu »** rend tout le reste : la barre et ses onglets, la carte de la partie (« Démarrer », « Pause »,
+  « Terminer »), les onglets de la console (« Parties », « Équipes & effectifs »…), « Actualiser », « Tout au
+  tableau » (ou « Rendre la main aux équipes ») et « Quitter l'écran du tour ». « Réduire le menu » les range.
+- **Les demandes**, seulement s'il y en a : une ligne par chose qui attend votre geste, la plus ancienne en haut — dés à valider (dés
   physiques), sorts du Travail à honorer (« Honorer », ou « Refuser et rembourser »), défis de case à juger
   (« Relevé » recule le voile de deux cases, « Pas encore » ne fait rien), Lettres à relire, Mentorats à écouter,
   chimères à relire. Rien n'y reste sans sortie : ce que vous n'avez pas traité se règle seul à la clôture du tour,
@@ -97,7 +102,9 @@ C'est votre poste pendant le tour, en **mode séance** : la barre du haut se ré
   jamais pendant qu'une question, une fouille, une sonde ou une lecture est ouverte pour l'équipe : Olu se tait alors. Sous « Qui a trouvé l'erreur d'Olu ? »,
   un bouton par équipe : la première qui la corrige gagne un point de Lumière pour la classe, et la correction
   s'affiche partout.
-- **Absences, retrait, mot de passe** : tout le monde est présent d'office ; un élève qui perturbe passe en
+- **Absences, retrait, mot de passe** : une grille de prénoms par équipe, ouverte pendant l'ouverture du tour, repliée
+  ensuite. Tout le monde est présent d'office : touchez un prénom, l'absence est notée tout de suite, « Annuler » la
+  retire ; il n'y a rien à enregistrer. Le petit menu « ⋯ » de chaque prénom porte le reste. Un élève qui perturbe passe en
   « Retrait » (il reste avec son équipe, ne verse pas au pot, regarde sans jouer depuis son compte ; il reçoit
   quand même la gemme d'une page que son équipe fait tenir) ; le retrait se lève seul à la fin du tour. « Mot de passe
   oublié » tire un mot de passe provisoire, affiché une fois, sur votre écran.
@@ -217,11 +224,11 @@ n'importe quel membre peut toucher. Ils tournent à chaque cours.
 **Les rôles du jour.** Vous n'avez plus à les distribuer à la main : à « Ouvrir le tour », l'application donne un rôle
 à chaque élève présent, en tournant d'une séance à l'autre (la première séance d'un chapitre, équipes rebrassées,
 repart du début). À quatre présents, l'Assistante ou l'Assistant fait aussi l'Opératrice ou l'Opérateur ; à moins de
-quatre, un élève peut porter deux rôles. Si vous enregistrez une absence pendant l'ouverture (ou si l'équipe dit
+quatre, un élève peut porter deux rôles. Si vous notez une absence pendant l'ouverture (ou si l'équipe dit
 « Il manque quelqu'un ? »), la distribution se refait entre les présents. À la projection, « Les rôles du jour »
 s'affichent quand le tour s'ouvre (une colonne par équipe : la carte Job, le rôle et le prénom), jusqu'à « Passer
-en jeu » ; en projection pilotée, un toucher les ferme. Sur votre console, sous le bandeau du tour, une ligne
-repliable « Rôles du jour » par équipe : touchez « Échanger » sur un élève, puis sur un autre de la même équipe, et
+en jeu » ; en projection pilotée, un toucher les ferme. Sur votre console, un volet « Rôles du
+jour » montre les quatre équipes : touchez « Échanger » sur un élève, puis sur un autre de la même équipe, et
 les deux échangent leurs rôles pour ce tour (la séance suivante repart du calcul). Sur la tablette, la plaque dit qui
 porte le rôle du geste (« Gestionnaire, à toi : Inès »), le tiroir « L'équipe » liste les rôles du jour, et « Mon
 sac » d'un élève lui dit « Aujourd'hui, tu es Secrétaire. ». Le prénom, jamais le nom de famille ; rien au journal.
@@ -277,7 +284,7 @@ poste, touchez ses gestes un à un : « Lancer les dés », « Répondre à la q
   ou « Le voile dort »).
 - Si « Équipe suivante » ou « Passer » est touché deux fois de suite, ou depuis deux postes à la fois, seul le premier
   appui compte : le second reçoit « L'équipe active a déjà changé. » et la main ne saute pas une équipe.
-- **« Actualiser »** (parmi les boutons de l'écran « Jouer le tour ») relit aussi le bloc « Équipe active », sans
+- **« Actualiser »** (dans « Menu ») relit aussi le bloc « Équipe active », sans
   perdre une saisie en cours : utile si le bloc semble en retard sur le jeu, par exemple après ce refus.
 - Les tablettes et les comptes des élèves disent « Le tour se joue au tableau. ». Le tour clos, chacun reprend la main
   depuis son compte : lire, faire tenir une page, offrir.

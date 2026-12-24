@@ -3,7 +3,7 @@ import { apiGL, getGlToken } from '../../services/apiGL.js';
 import { GLButton } from '../ui/GLButton.jsx';
 
 /**
- * Console MJ « Tenir à deux » (spec § 11–13) : exports CSV de la classe (Team Spirit, badges),
+ * Console du prof « Tenir à deux » (spec § 11–13) : exports CSV de la classe (Team Spirit, badges),
  * mission réussie (sceau + titre), Lettres et chimères à relire. Les badges individuels
  * (vitrine, badge décerné avec un mot) vivent dans `GLTenirRewardsPanel`. Aucun classement,
  * aucune bourse. Tant qu'aucun honneur n'est attribué, l'aperçu servi au seul prof dit, pour

@@ -173,7 +173,7 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(consolePage.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(consolePage.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
 
     const page = await poste.newPage();
     await preparer(page);
@@ -188,7 +188,7 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
     await expect(interrupteur).toHaveAttribute('aria-checked', 'true');
     await expect(interrupteur).toContainText('Les élèves jouent au tableau');
     // La console du prof n'a pas été déconnectée par la projection.
-    await expect(consolePage.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(consolePage.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
 
     // 1. Lancer : dés physiques, saisis sur la projection (2 + 3 → « Question 2 »).
     await expect(commande).toHaveAttribute('data-geste', 'lancer', { timeout: 30_000 });
@@ -382,7 +382,7 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(consolePage.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(consolePage.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     const page = await poste.newPage();
     await preparer(page);
     await page.goto(lienProjection);

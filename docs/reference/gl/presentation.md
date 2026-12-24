@@ -125,9 +125,9 @@ la découverte.
 
 ### Pour le prof
 
-La **console du MJ** (onglets « Parties », « Équipes & effectifs », « Jeu en direct », « Jouer le tour », « Défis »),
-les cinq onglets des élèves, puis le journal, les statistiques, les sortilèges, les contenus, la gestion des comptes
-et des mascottes, les réglages de la plateforme.
+La **console du prof** (onglets « Parties », « Équipes & effectifs », « Jeu en direct », « Jouer le tour », « Défis »),
+les cinq onglets des élèves, puis le journal, les statistiques, les tutoriels, les sortilèges, et « Administrer » : les
+contenus, la gestion des comptes et des mascottes, les réglages de la plateforme.
 
 ## Ce que règle l'admin
 

@@ -142,7 +142,7 @@ export const GL_PLAYER_TABS = [
 ];
 
 /** Console du prof : la première entrée de sa barre. */
-export const GL_MJ_TAB = { id: 'mj', label: 'Console MJ', icon: '🎲' };
+export const GL_MJ_TAB = { id: 'mj', label: 'Console du prof', icon: '🎲' };
 
 /**
  * Vues que la barre d'un élève n'a plus, et que le prof garde, après les cinq onglets : le
@@ -156,7 +156,10 @@ export const GL_STAFF_VIEW_TABS = [
   { id: 'spells', label: 'Sortilèges', icon: '✨' },
 ];
 
-/** Administration, à la fin de la barre du prof. */
+/** « Administrer » : à la fin de la barre du prof, une seule entrée pour ce qui se règle hors séance. */
+export const GL_ADMIN_TAB = { id: 'administrer', label: 'Administrer', icon: '⚙️' };
+
+/** Sous-onglets d'« Administrer » ; leurs identifiants ne changent pas. */
 export const GL_ADMIN_EXTRA_TABS = [
   { id: 'contents', label: 'Contenus', icon: '🧩' },
   { id: 'users', label: 'Gestion utilisateurs', icon: '👥' },
@@ -165,6 +168,7 @@ export const GL_ADMIN_EXTRA_TABS = [
 ];
 
 export const GL_VALID_TABS = new Set([
+  GL_ADMIN_TAB.id,
   ...GL_PLAYER_TABS.map((tab) => tab.id),
   GL_MJ_TAB.id,
   ...GL_STAFF_VIEW_TABS.map((tab) => tab.id),

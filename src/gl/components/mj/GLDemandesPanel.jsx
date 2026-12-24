@@ -23,6 +23,8 @@ export function GLDemandesPanel({
   showFailure = null,
   /** Tour courant : un défi reçu à un tour précédent est mis en avant (à juger d'abord). */
   roundNumber = 0,
+  /** Écran du tour : rien à l'écran tant que rien n'attend le prof. */
+  absentSiVide = false,
 }) {
   const gameId = game?.id;
   const [demandes, setDemandes] = useState([]);
@@ -114,6 +116,7 @@ export function GLDemandesPanel({
 
   const aRelire = demandes.some((d) => d.kind === 'plume' || d.kind === 'chimere');
   const nombre = demandes.length;
+  if (absentSiVide && nombre === 0) return null;
   return (
     <section className="gl-gameplay-block gl-demandes" data-testid="gl-demandes">
       <h3>

@@ -22,7 +22,7 @@ const MODULES_ESCALIER = Object.freeze({
 const MODULE_DU_REGLAGE = Object.freeze({ voile: 'voile', marche: 'marche' });
 
 /**
- * Bouton « Profil » de la console MJ (spec § 15) : profil `complet` / `court` d'un clic,
+ * Bouton « Profil » de la console du prof (spec § 15) : profil `complet` / `court` d'un clic,
  * surface de la partie, surcharges par partie (vent, voile, Marché, chapardeur, péripéties), et
  * l'escalier du chapitre 1 (ensemble unifié, M8) : où la classe en est, « Ouvrir la suite », ou
  * le couper. Tout passe par `PUT /api/gl/games/:id/tenir/profil` et

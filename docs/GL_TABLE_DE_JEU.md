@@ -186,9 +186,10 @@ l'identifiant d'un sous-onglet ; un regroupement se replie sur son premier sous-
   les emoji.
 - **Téléphone** (640 px et moins) : Mon sac, Le chemin, Le carnet en bas ; « Plus » pour La nature
   et La caravane.
-- **Prof** : Console MJ, les cinq onglets, puis les vues qu'il garde seul — Journal,
-  Statistiques, Tutoriels, Sortilèges —, puis Contenus, Gestion utilisateurs, Gestion mascottes,
-  Réglages plateforme. Il ne perd aucune vue.
+- **Prof** : Console du prof, les cinq onglets, puis les vues qu'il garde seul — Journal,
+  Statistiques, Tutoriels, Sortilèges —, puis « Administrer » (`GL_ADMIN_TAB`), dont Contenus,
+  Gestion utilisateurs, Gestion mascottes et Réglages plateforme sont les sous-onglets, sous leurs
+  identifiants d'avant. Il ne perd aucune vue.
 - **Sessions invitées** (Mode Découverte, vitrine des parents) : leur barre ne change pas ;
   l'entrée « Le monde G&L » (`monde-gl`) montre les pages de « Comprendre le jeu ».
 - **Vues** : `GLCarnetView`, `GLCaravaneView`, `GLComprendrePanel` (panneau et pages) ont

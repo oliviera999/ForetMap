@@ -9,6 +9,20 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : la console du prof
+
+- « Console MJ » devient **« Console du prof »**.
+- **« Jouer le tour »** tient dans un bandeau d'une ligne, qui reste en haut : le tour et sa phase, le sablier, le geste du
+  moment, « Lien de projection », « Menu ». « Menu » rend la barre, la carte de la partie, les onglets de la console,
+  « Actualiser », « Tout au tableau » et « Quitter l'écran du tour ». En 1 366 × 768, « Lancer les dés » se voit sans
+  défiler.
+- **Absences** : une grille de prénoms par équipe ; toucher un prénom suffit, « Annuler » le remet présent, plus de bouton
+  « Enregistrer ». « Retrait » et « Mot de passe oublié » sont dans le petit menu de chaque prénom. Le bloc est ouvert
+  pendant l'ouverture du tour, replié ensuite.
+- **Rôles du jour** : un seul volet pour les quatre équipes. Les demandes ne prennent de place que s'il y en a.
+- Hors séance, « Contenus », « Gestion utilisateurs », « Gestion mascottes » et « Réglages plateforme » sont sous
+  **« Administrer »** ; les anciens liens y mènent toujours.
+
 ### Modifié — G&L : fanions des équipes et son de la projection
 
 - Six couleurs franches, données dans l'ordre (`DEC-195`) : bleu, jaune, rouge, crème, rose, noir. Pointe pour les

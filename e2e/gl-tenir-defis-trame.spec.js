@@ -385,6 +385,8 @@ test.describe('GL — défis de la Trame', () => {
       .locator('tr', { hasText: ctx.game.name })
       .getByRole('button', { name: 'Ouvrir' })
       .click();
+    // Les onglets de la console sont dans « Menu » pendant « Jouer le tour ».
+    await pageProf.getByTestId('gl-topbar-menu').click();
     await pageProf.getByRole('tab', { name: 'Défis' }).click();
     const suivi = pageProf.getByTestId('gl-defis-suivi');
     await expect(suivi).toBeVisible();

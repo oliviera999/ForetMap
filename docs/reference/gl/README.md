@@ -24,6 +24,6 @@ Puis, pour le détail :
 | [economie-marche-sorts.md](economie-marche-sorts.md)       | profs         | Une monnaie, les gemmes ; le Marché, les dons, les parures ; le grimoire                     |
 | [qcm-et-pedagogie.md](qcm-et-pedagogie.md)                 | profs         | Question de case et sonde, question de zone et sa piste, lecture, défis, l'erreur qui révèle |
 
-Ces documents se lisent et se corrigent aussi depuis le jeu : onglet « Contenus », « Doc de référence ». Les règles
+Ces documents se lisent et se corrigent aussi depuis le jeu : « Administrer », onglet « Contenus », « Doc de référence ». Les règles
 complètes, écrites pour le concepteur, sont un document technique à part : cette doc-ci reste sans nom de fichier,
 sans route ni table.

@@ -9,7 +9,7 @@ import { GLTextarea } from '../ui/GLTextarea.jsx';
 const NOTE_MAX = 280;
 
 /**
- * Vitrine des badges d'une partie « Tenir à deux » (console MJ, `gl.game.manage`) : membres ×
+ * Vitrine des badges d'une partie « Tenir à deux » (console du prof, `gl.game.manage`) : membres ×
  * familles (nombre de paliers), « à un pas du palier suivant », et le formulaire « décerner
  * un badge » (mot obligatoire). Données de `GET /api/gl/rewards/games/:id` ; **aucun
  * classement** : ordre alphabétique tel que servi, aucun total comparé. Aucune ressource.

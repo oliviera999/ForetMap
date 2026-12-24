@@ -526,7 +526,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
   mj: {
-    title: 'Console du MJ',
+    title: 'Console du prof',
     steps: [
       {
         key: 'intro',

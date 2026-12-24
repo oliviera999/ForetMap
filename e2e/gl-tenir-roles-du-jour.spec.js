@@ -190,7 +190,7 @@ test.describe('GL — roles-1 : les rôles du jour, distribués par l’app', ()
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(console_.page.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(console_.page.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     await console_.page
       .locator('tr', { hasText: ctx.game.name })
       .getByRole('button', { name: 'Ouvrir' })
@@ -198,8 +198,9 @@ test.describe('GL — roles-1 : les rôles du jour, distribués par l’app', ()
     const roles = console_.page.getByTestId('gl-tour-roles-du-jour');
     await expect(roles).toBeVisible({ timeout: 30_000 });
     const equipe = ctx.teams[0];
-    const ligne = roles.locator(`details[data-team-id="${equipe.id}"]`);
-    await ligne.locator('summary').click();
+    // Un seul volet pour les quatre équipes.
+    await roles.locator('summary').click();
+    const ligne = roles.locator(`section[data-team-id="${equipe.id}"]`);
     const avant = (await lireLeTour()).teams.find((t) => t.id === Number(equipe.id)).rolesDuJour;
     const [a, b] = [avant[0].playerId, avant[1].playerId];
     const echanger = (id) =>
@@ -317,7 +318,7 @@ test.describe('GL — roles-1 : les rôles du jour, distribués par l’app', ()
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(poste.page.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(poste.page.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     const page = await poste.context.newPage();
     page.setDefaultTimeout(20_000);
     await page.setExtraHTTPHeaders(GL);

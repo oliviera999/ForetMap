@@ -160,7 +160,7 @@ export function GLContentPage({
           {savedMessage}
           {typeof onNavigateTab === 'function' ? (
             <GLButton type="button" variant="secondary" onClick={() => onNavigateTab('mj')}>
-              Ouvrir la console MJ
+              Ouvrir la console du prof
             </GLButton>
           ) : null}
         </div>

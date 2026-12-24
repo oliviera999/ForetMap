@@ -235,7 +235,6 @@ const LISTE_BLANCHE = [
     'le Carnet de Sélène (DEC-183)',
   ]),
   // — Prof : écrans ou branches que seul le prof voit ————————————————————————
-  ['src/gl/constants/app-runtime.js', 'Console MJ', 'onglet du prof (GL_MJ_TAB)'],
   [
     'src/gl/constants/app-runtime.js',
     'Statistiques',
@@ -246,7 +245,6 @@ const LISTE_BLANCHE = [
     'Le marché d',
     'message du prof hors aperçu (« réservé aux joueurs »), repris de l’ancienne vue',
   ],
-  ['src/gl/constants/glDiscoveryTour.js', 'Console du MJ', 'parcours `mj`, réservé au prof'],
   [
     'src/gl/constants/glDiscoveryTour.js',
     'Le pilotage de la partie',

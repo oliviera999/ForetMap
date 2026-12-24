@@ -63,7 +63,7 @@
   outline-offset: 2px;
 }
 
-/* Vitrine du prof (console MJ) : `.fm-table` de gl-admin.css, « à un pas du palier suivant ». */
+/* Vitrine du prof (console du prof) : `.fm-table` de gl-admin.css, « à un pas du palier suivant ». */
 .gl-tenir-rewards__near ul {
   margin: 4px 0 0;
   padding-left: 1.1rem;

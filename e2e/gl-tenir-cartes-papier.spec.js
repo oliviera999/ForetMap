@@ -142,7 +142,7 @@ test.describe('GL — cartes-1 : les cartes en papier dans l’app', () => {
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(console_.page.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(console_.page.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     await console_.page
       .locator('tr', { hasText: ctx.game.name })
       .getByRole('button', { name: 'Ouvrir' })
@@ -252,7 +252,7 @@ test.describe('GL — cartes-1 : les cartes en papier dans l’app', () => {
       auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
       tab: 'mj',
     });
-    await expect(poste.page.getByRole('heading', { name: 'Console MJ' })).toBeVisible();
+    await expect(poste.page.getByRole('heading', { name: 'Console du prof' })).toBeVisible();
     const page = await poste.context.newPage();
     page.setDefaultTimeout(20_000);
     await page.setExtraHTTPHeaders(GL);
