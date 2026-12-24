@@ -4,8 +4,9 @@
 // gl_resource_question_links lors d'un upsert de question QCM est restreint à
 // origin='import' (matcher-owned). Les liens épinglés manuellement (origin='manual',
 // ex-'point4' requalifié par la migration 149) DOIVENT survivre à la resync, même
-// lorsqu'ils ne correspondent à aucun mot-clé ; seuls les liens 'import' périmés
-// sont effacés et régénérés selon les mots-clés courants.
+// lorsqu'ils ne correspondent à aucun mot-clé ; seuls les liens 'import' périmés et
+// **non bloquants** sont effacés. Un lien 'import' bloquant a été relu (par le MJ ou par la
+// curation de la migration 228) : enregistrer la question ne le retire ni ne le rétrograde.
 
 require('./helpers/setup');
 const { test, before, after } = require('node:test');
@@ -27,6 +28,9 @@ const termStaleCode = `GOS2${String(stamp).slice(-4)}`.slice(0, 16);
 const termStaleTerme = `oscopestale${stamp}`;
 const termManualCode = `GOS3${String(stamp).slice(-4)}`.slice(0, 16);
 const termManualTerme = `oscopemanual${stamp}`;
+// Bloquant et relu, sous origin='import', sans mot-clé correspondant.
+const termGatingCode = `GOS4${String(stamp).slice(-4)}`.slice(0, 16);
+const termGatingTerme = `oscopegating${stamp}`;
 
 before(async () => {
   await initSchema();
@@ -44,6 +48,7 @@ before(async () => {
     [termMatchCode, termMatchTerme],
     [termStaleCode, termStaleTerme],
     [termManualCode, termManualTerme],
+    [termGatingCode, termGatingTerme],
   ]) {
     await execute(
       `INSERT IGNORE INTO gl_glossary_terms (glossary_code, terme, categorie, statut)
@@ -70,14 +75,20 @@ before(async () => {
     [qcode, termManualCode],
   );
 
-  // Lien import périmé (origin='import', approuvé) sur un terme qui n'est plus dans les
-  // mots_cles → doit être supprimé par la resync.
-  await execute(
-    `INSERT IGNORE INTO gl_resource_question_links
-      (question_dataset, question_code, resource_type, resource_ref, status, origin, is_gating)
-     VALUES ('qcm', ?, 'glossary', ?, 'approved', 'import', 1)`,
-    [qcode, termStaleCode],
-  );
+  // Liens import : le périmé non bloquant doit être supprimé par la resync ; les deux bloquants
+  // (l'un correspond aux mots_cles, l'autre non) doivent rester bloquants.
+  for (const [code, isGating] of [
+    [termStaleCode, 0],
+    [termMatchCode, 1],
+    [termGatingCode, 1],
+  ]) {
+    await execute(
+      `INSERT IGNORE INTO gl_resource_question_links
+        (question_dataset, question_code, resource_type, resource_ref, status, origin, is_gating)
+       VALUES ('qcm', ?, 'glossary', ?, 'approved', 'import', ?)`,
+      [qcode, code, isGating],
+    );
+  }
 });
 
 after(async () => {
@@ -85,16 +96,17 @@ after(async () => {
     () => {},
   );
   await execute('DELETE FROM gl_qcm_questions WHERE question_code = ?', [qcode]).catch(() => {});
-  await execute('DELETE FROM gl_glossary_terms WHERE glossary_code IN (?, ?, ?)', [
+  await execute('DELETE FROM gl_glossary_terms WHERE glossary_code IN (?, ?, ?, ?)', [
     termMatchCode,
     termStaleCode,
     termManualCode,
+    termGatingCode,
   ]).catch(() => {});
   await execute('DELETE FROM gl_qcm_categories WHERE slug = ?', [catSlug]).catch(() => {});
   await execute('DELETE FROM gl_biomes WHERE slug = ?', [biomeSlug]).catch(() => {});
 });
 
-test('resync glossaire QCM : préserve origin=manual, régénère uniquement origin=import', async () => {
+test('resync glossaire QCM : préserve les liens manuels et bloquants, retire le lien import périmé', async () => {
   // Ré-upsert de la question avec mots_cles ciblant uniquement le terme "match".
   await upsertGlQcmQuestion(
     deps,
@@ -115,7 +127,7 @@ test('resync glossaire QCM : préserve origin=manual, régénère uniquement ori
   );
 
   const links = await queryAll(
-    `SELECT resource_ref, origin, status FROM gl_resource_question_links
+    `SELECT resource_ref, origin, status, is_gating FROM gl_resource_question_links
       WHERE question_dataset = 'qcm' AND resource_type = 'glossary' AND question_code = ?`,
     [qcode],
   );
@@ -132,8 +144,13 @@ test('resync glossaire QCM : préserve origin=manual, régénère uniquement ori
     'le lien import périmé (terme hors mots_cles) doit être supprimé',
   );
 
-  // 3. Le lien import correspondant aux mots_cles courants est régénéré.
-  assert.ok(byRef.has(termMatchCode), 'le lien import matché doit être (re)créé');
+  // 3. Le lien import correspondant aux mots_cles courants reste, toujours bloquant.
+  assert.ok(byRef.has(termMatchCode), 'le lien import matché doit rester');
+  assert.equal(Number(byRef.get(termMatchCode).is_gating), 1, 'il reste bloquant');
   assert.equal(byRef.get(termMatchCode).origin, 'import');
   assert.equal(byRef.get(termMatchCode).status, 'approved');
+
+  // 4. Le lien import bloquant sans mot-clé correspondant survit, toujours bloquant.
+  assert.ok(byRef.has(termGatingCode), 'un lien bloquant relu doit survivre à la resync');
+  assert.equal(Number(byRef.get(termGatingCode).is_gating), 1);
 });
