@@ -79,7 +79,8 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
           api,
         );
         // Le retour du serveur est affiché tel quel (« Pas encore… » : rien n'est retiré).
-        setFeedback(data?.feedback || '');
+        // Coup de main proposé (`DEC-192`) : le retour attend, la carte propose l'aide.
+        setFeedback(data?.coupDeMain ? '' : data?.feedback || '');
         setQuestion(null);
         await onChanged?.();
         return data;
@@ -165,6 +166,8 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
     // Le tour ou la phase a changé : la question n'a plus cours (le serveur a fermé « répondre »
     // et repris la main). On l'oublie ici, sans rien lui demander.
     oublier: () => setQuestion(null),
+    // Le retour complet d'une question, servi à la fin du coup de main (`DEC-192`).
+    direRetour: setFeedback,
     fermer,
   };
 }

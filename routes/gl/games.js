@@ -1349,6 +1349,8 @@ router.use(require('./games/spell-casts'));
 // « Tenir à deux » v2 : GET /games/:id/tenir, PUT /tenir/profil, GET /tenir/olu, retrait…
 router.use(require('./games/tenir'));
 router.use(require('./games/tenir-tour'));
+// Le coup de main au tableau (`DEC-192`).
+router.use(require('./games/coup-de-main'));
 router.use(require('./games/chasse'));
 router.use(require('./games/tenir-honneurs'));
 // Défi de case (lot 2, § 7) : défis reçus par les équipes, jugement du prof.

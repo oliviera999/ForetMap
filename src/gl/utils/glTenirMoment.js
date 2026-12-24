@@ -34,6 +34,7 @@ export const ETATS_DU_MOMENT = Object.freeze([
   'main_ailleurs',
   'appareil',
   'question',
+  'coup_de_main',
   'jet_suspens',
   'saisie_des',
   'jet_attente',
@@ -189,6 +190,7 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {boolean} [p.questionCase] une question de case est présentée (montrée en phase de
  *   jeu seulement : hors d'elle, le serveur ferme « répondre »)
  * @param {boolean} [p.questionChasse] une question de page (fouille) est présentée (idem)
+ * @param {boolean} [p.coupDeMain] poste : un coup de main est proposé à l'équipe (`DEC-192`)
  * @param {object|null} [p.jetEnSuspens] jet dont la case ne s'est pas encore appliquée
  * @param {boolean} [p.saisieDes] l'équipe a touché « Lancer » : la saisie des dés est ouverte
  * @param {boolean} [p.jetEnAttente] jet saisi, que le prof n'a pas encore validé
@@ -239,6 +241,7 @@ export function momentDeLEquipe({
   appareils = 0,
   questionCase = false,
   questionChasse = false,
+  coupDeMain = false,
   jetEnSuspens = null,
   saisieDes = false,
   jetEnAttente = false,
@@ -305,6 +308,7 @@ export function momentDeLEquipe({
   // Au poste du prof, une question de case posée peut aussi se passer (sans effet).
   if (questionCase && enJeu) return dire('question', { origine: 'case', passerQuestion: poste });
   if (questionChasse && enJeu) return dire('question', { origine: 'chasse' });
+  if (coupDeMain && poste && enJeu) return dire('coup_de_main');
   if (jetEnSuspens) return dire('jet_suspens');
   // La saisie ne reste ouverte que tant que le jet est encore permis : un autre appareil de
   // l'équipe a pu lancer entre-temps.

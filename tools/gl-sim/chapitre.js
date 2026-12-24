@@ -19,6 +19,8 @@ function compteursVides() {
     jetsRefuses: 0,
     questionsCase: 0,
     questionsCaseJustes: 0,
+    coupsDeMain: 0,
+    coupsDeMainJustes: 0,
     peripeties: 0,
     fouilles: 0,
     verdicts: {},

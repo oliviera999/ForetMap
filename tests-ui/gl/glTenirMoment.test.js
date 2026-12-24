@@ -63,6 +63,8 @@ function toutVrai() {
     appareils: [{ id: 4, resteSecondes: 90 }],
     questionCase: true,
     questionChasse: true,
+    coupDeMain: true,
+    poste: true,
     jetEnSuspens: { total: 7, index: 11 },
     saisieDes: true,
     jetEnAttente: true,
@@ -82,6 +84,7 @@ describe('momentDeLEquipe — un seul état, le premier vrai', () => {
       ['main_ailleurs', (e) => ({ ...e, mainAilleurs: null })],
       ['appareil', (e) => ({ ...e, appareils: [] })],
       ['question', (e) => ({ ...e, questionCase: false, questionChasse: false })],
+      ['coup_de_main', (e) => ({ ...e, coupDeMain: false, poste: false })],
       ['jet_suspens', (e) => ({ ...e, jetEnSuspens: null })],
       ['saisie_des', (e) => ({ ...e, saisieDes: false })],
       ['jet_attente', (e) => ({ ...e, jetEnAttente: false })],
@@ -106,6 +109,13 @@ describe('momentDeLEquipe — un seul état, le premier vrai', () => {
       courant = suite(courant);
     }
     expect(vus).toEqual([...ETATS_DU_MOMENT]);
+  });
+
+  test('le coup de main (DEC-192) : au poste du prof, pendant le jeu seulement', () => {
+    const entree = { coupDeMain: true, poste: true, phase: 'jeu', maintenant: gestesOuverts() };
+    expect(momentDeLEquipe(entree).etat).toBe('coup_de_main');
+    expect(momentDeLEquipe({ ...entree, poste: false }).etat).not.toBe('coup_de_main');
+    expect(momentDeLEquipe({ ...entree, phase: 'souffle', maintenant: [] }).etat).toBe('souffle');
   });
 
   test('sans rien : « Le prof ouvre bientôt le tour. », et rien à toucher', () => {

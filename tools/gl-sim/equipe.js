@@ -373,6 +373,38 @@ async function lancerDes(ctx, equipe, operateur) {
   return res.body;
 }
 
+/**
+ * Le coup de main au tableau (`DEC-192`) : une équipe de l'autre peuple, tirée au sort, répond une
+ * fois avec sa justesse à elle. Le prof porte le geste. Renvoie le bonus d'une case, ou null.
+ */
+async function donnerUnCoupDeMain(ctx, equipe, equipes) {
+  const aide = ctx.equipeParId(equipes[Math.floor(ctx.rng.next() * equipes.length)]?.id);
+  if (!aide) return null;
+  const envoyer = (body) =>
+    ctx.client.appel({
+      token: ctx.mjToken,
+      method: 'post',
+      path: api(ctx, '/tenir/coup-de-main'),
+      body,
+      geste: 'coup-de-main',
+    });
+  const pose = await envoyer({ teamId: aide.id });
+  if (pose.status !== 200) return null;
+  const { presentation } = pose.body;
+  const { choiceId } = await ctx.oracle.choisir(presentation, justesseDe(ctx, aide, null), ctx.rng);
+  const rep = await envoyer({
+    teamId: aide.id,
+    choiceId,
+    presentationToken: presentation.presentationToken,
+  });
+  await ctx.verifierInvariants('coup de main', equipe);
+  if (rep.status !== 200) return null;
+  ctx.compteurs.coupsDeMain += 1;
+  if (!rep.body.correct) return null;
+  ctx.compteurs.coupsDeMainJustes += 1;
+  return { arrival: rep.body.arrival, sondesRestantes: 0 };
+}
+
 /** Question de case : présentation puis réponse ; renvoie le bloc `tenir` (bonus) ou null. */
 async function repondreCase(ctx, equipe, operateur, markerId) {
   const pres = await appel(ctx, equipe, 'repondre', operateur, {
@@ -400,6 +432,7 @@ async function repondreCase(ctx, equipe, operateur, markerId) {
   if (rep.status !== 200) return null;
   ctx.compteurs.questionsCase += 1;
   if (rep.body.correct) ctx.compteurs.questionsCaseJustes += 1;
+  if (rep.body.coupDeMain) return donnerUnCoupDeMain(ctx, equipe, rep.body.coupDeMain.equipes);
   return rep.body.correct ? rep.body.tenir || null : null;
 }
 

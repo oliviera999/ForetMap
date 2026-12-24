@@ -136,7 +136,11 @@ export function dernierDeGris(events, { depuisId = 0 } = {}) {
  * @param {object|null} p.round tour servi (`GET /tenir/tour`)
  * @param {Array<object>} [p.events]
  * @param {number} [p.maintenant] horloge de l'écran (ms)
- * @returns {null|{ id: number, teamId: number|null, correct: boolean, retour: string|null }}
+ * Le coup de main (`DEC-192`) rend aussi son verdict : `coup_de_main` au nom de l'équipe qui aide
+ * (`aide: true`), `coup_de_main_refuse` pour le retour qui attendait.
+ *
+ * @returns {null|{ id: number, teamId: number|null, correct: boolean, retour: string|null,
+ *   aide?: true }}
  */
 export function verdictEnProjection({ round = null, events = [], maintenant = Date.now() } = {}) {
   if (!round) return null;
@@ -147,8 +151,13 @@ export function verdictEnProjection({ round = null, events = [], maintenant = Da
       debut = Math.max(debut, Number(e.id) || 0);
     }
   }
-  const e = dernierDuType(liste, 'qcm_answer', debut);
+  const e = ['qcm_answer', 'coup_de_main', 'coup_de_main_refuse']
+    .map((type) => dernierDuType(liste, type, debut))
+    .filter(Boolean)
+    .reduce((a, b) => (!a || Number(b.id) > Number(a.id) ? b : a), null);
   if (!e) return null;
+  const aide = e.eventType === 'coup_de_main';
+  const equipe = aide ? e.payload?.aideId : e.teamId;
   const date = new Date(e.createdAt || 0).getTime();
   if (!e.createdAt || !Number.isFinite(date)) return null;
   const age = maintenant - date;
@@ -156,9 +165,10 @@ export function verdictEnProjection({ round = null, events = [], maintenant = Da
   const retour = typeof e.payload?.retour === 'string' ? e.payload.retour.trim() : '';
   return {
     id: Number(e.id),
-    teamId: e.teamId == null ? null : Number(e.teamId),
+    teamId: equipe == null ? null : Number(equipe),
     correct: e.payload?.correct === true,
     retour: retour || null,
+    ...(aide ? { aide: true } : {}),
   };
 }
 
@@ -231,8 +241,9 @@ export function texteDuDeGris(avance) {
  * Le titre du verdict : « {équipe} : bonne réponse ! » ou « {équipe} : pas encore » (jamais
  * « faux »). Sans nom d'équipe : « Bonne réponse ! », « Pas encore ».
  */
-export function titreDuVerdict({ correct, equipe = '' }) {
+export function titreDuVerdict({ correct, equipe = '', aide = false }) {
   const nom = String(equipe || '').trim();
+  if (aide && correct && nom) return `${nom} donne un coup de main !`;
   if (!nom) return correct ? 'Bonne réponse !' : 'Pas encore';
   return correct ? `${nom} : bonne réponse !` : `${nom} : pas encore`;
 }

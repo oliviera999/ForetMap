@@ -56,6 +56,7 @@ describe('GLTourJournal', () => {
       'peripetie',
       'dice_roll',
       'qcm_answer',
+      'coup_de_main',
       'spell_effect',
       'page_revelee',
     ]);

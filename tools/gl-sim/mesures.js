@@ -437,6 +437,9 @@ async function mesurerChapitre(ctx, deroule) {
     // trois cases.
     relancesCase: evts.filter((e) => e.type === 'relance_bonus' && e.payload.relance === true)
       .length,
+    // Coups de main au tableau (`DEC-192`) : joués, et justes (une case chacun).
+    coupsDeMain: ctx.compteurs.coupsDeMain,
+    coupsDeMainJustes: ctx.compteurs.coupsDeMainJustes,
     bonnesReponsesCase: evts.filter((e) => e.type === 'relance_bonus').length,
     bonusSousVoile: evts.filter((e) => e.type === 'relance_bonus' && Number(e.payload.cases) === 3)
       .length,

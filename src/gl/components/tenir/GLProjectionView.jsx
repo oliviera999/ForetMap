@@ -665,8 +665,12 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
         carnet,
         teams: tour?.teams || [],
       });
+  // Le coup de main (`DEC-192`) : la question reposée à une équipe de l'autre peuple se lit aussi
+  // avec la classe, sans la réponse déjà essayée.
+  const coupDeMain = round?.phase === 'jeu' ? round.coupDeMain || null : null;
+  const questionAide = coupDeMain?.question || null;
   const questionOuverte =
-    questionsPosees.length > 0 || questionPilotee || questionsHorsCase.length > 0;
+    questionsPosees.length > 0 || questionPilotee || questionsHorsCase.length > 0 || !!questionAide;
   // La question tient sa place dans la file des surcouches (lot ecrans-10) : la page arrachée
   // ne vole jamais par-dessus.
   useGlOverlay('question', questionOuverte);
@@ -674,7 +678,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     questionOuverte && tour?.surface === 'tableau' && !questionPilotee
       ? questionsPosees.find(
           (q) => q.texte && q.choix.length && Number(q.teamId) === Number(round?.equipeActiveId),
-        ) || null
+        ) || (questionAide ? { ...questionAide, teamId: coupDeMain.aideId } : null)
       : null;
   // La musique de plateau joue ici seulement (lot ecrans-5) : piste du biome de la case la
   // plus avancée jamais atteinte (taïga → été polaire → nuit polaire), biome du chapitre sinon.
@@ -945,7 +949,13 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 enabled={Boolean(state && tour)}
                 // Olu se tait pendant une question et pendant les dés (`DEC-130`), jusqu'au pion
                 // arrivé : deux états qui finissent seuls.
-                masquee={questionOuverte || jetEnCours || indicesAuTableau || !!retourMontre}
+                masquee={
+                  questionOuverte ||
+                  jetEnCours ||
+                  indicesAuTableau ||
+                  !!retourMontre ||
+                  !!coupDeMain
+                }
                 reflexion={plateauArme || !!lecture || !!chasse.page}
                 designer={designerOlu}
                 pages={pagesDeLaBande}

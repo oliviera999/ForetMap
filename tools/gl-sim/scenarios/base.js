@@ -63,6 +63,13 @@ const SCENARIOS = [
     surface: 'tableau',
   }),
   scenario({
+    id: 'tableau-sans-coup-de-main',
+    description:
+      'Comme « tableau-pur », le coup de main coupé (`DEC-192`) : la comparaison à graine fixe.',
+    surface: 'tableau',
+    reglages: { 'gameplay.tenir_coup_de_main': false },
+  }),
+  scenario({
     id: 'classe-en-difficulte',
     description: 'Classe en difficulté : justesse ~ N(0,45 ; 0,12).',
     classe: 'difficulte',

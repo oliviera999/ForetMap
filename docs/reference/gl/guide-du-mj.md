@@ -234,6 +234,13 @@ question par le vent, un sort ou par vous n'y répond pas, et votre plateau n'ou
 due. Vous pouvez toujours la présenter à la main. Le réglage « Question de case » coupé, la case question devient une
 case ordinaire : aucune question, et la main passe. Le détail des questions : [Questions et pédagogie](qcm-et-pedagogie.md).
 
+**Un coup de main** (au tableau). L'équipe qui joue répond « pas encore » à sa question de case : la projection jouable
+et votre bloc « Équipe active » proposent « Un coup de main ? ». Touchez une équipe de l'autre peuple : elle retrouve la
+question, sans la réponse déjà essayée, et répond une fois. Juste, l'équipe qui joue avance d'une case, sans sonde ; sinon,
+rien ne change. Personne n'y gagne de gemme. L'explication de l'erreur attend la fin, parce qu'elle donne souvent la réponse :
+ne la dites pas avant. « Non merci » ferme la proposition ; passer la main ou lancer le voile aussi. Pour ne plus la
+proposer : réglage « Le coup de main ».
+
 **Les plumes de l'oiseau.** À chaque fouille ou sonde, l'oiseau vole jusqu'au point touché, s'y pose et laisse une
 plume, qui reste tout le chapitre : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici. Quand
 une page tient, l'oiseau reprend les plumes autour de sa zone. La légende est dans le tiroir « L'équipe ».

@@ -477,6 +477,21 @@ prof seulement (403 `TENIR_PERMISSION` sinon) : la question de case due de l'éq
 `{ passee: true, markerIds }`, évènement `question_case_passee` (`markerId`, `roundNumber`) ;
 409 `PAS_DE_QUESTION` si aucune question n'attend l'équipe. Une bonne réponse donnée ensuite à
 cette question ne rapporte plus (`tenir.bonusCase: false`).
+**Le coup de main (`DEC-192`, réglage `gameplay.tenir_coup_de_main`, défaut `true`).** Au tableau, en phase
+`jeu`, sur le premier « pas encore » de l'équipe active à une question de case due, `POST …/qcm/answer` répond
+`feedback: "Pas encore."` et `coupDeMain: { equipes: [{ id, name, type }] }` (équipes de l'autre peuple avec un
+membre présent). Le retour attend : il n'est ni dans la réponse, ni dans l'évènement `qcm_answer`.
+`POST /api/gl/games/:id/tenir/coup-de-main` (`gl.game.manage`) le joue :
+`{ teamId }` → `{ equipe, questionCode, presentation }`, la question sans la réponse déjà essayée, jeton signé pour
+cette équipe ; `{ teamId, choiceId, presentationToken }` → `{ correct, feedback, teamId, bonus, target, arrival }`
+(`teamId` : l'équipe qui joue ; `bonus.cases` vaut 1, même sous le voile) ; `{ refuser: true }` →
+`{ refuse: true, feedback }`. Refus 409 : `COUP_DE_MAIN_CLOS` (déjà joué, refusé, ou autre équipe active),
+`COUP_DE_MAIN_EQUIPE` (équipe non proposée), `COUP_DE_MAIN_JETON`. Un tel jeton envoyé à `…/qcm/answer` → 403
+`GL_QCM_TOKEN_COUP_DE_MAIN`. Changer d'équipe ou de phase, passer, reposer ou retenter la question vaut « Non
+merci ». `GET …/tenir/tour` sert `round.coupDeMain` : `{ teamId, markerId, equipes, aideId, question: { texte,
+choix } | null }`, ou `null`. Évènements : `coup_de_main_pose`, `coup_de_main` (`aideId`, `aideNom`, `correct`,
+`cases`, `retour`), `coup_de_main_refuse` (`retour`).
+
 L'évènement `marker_question_presented` porte, en plus, `question` (l'énoncé) et `choices`
 (les textes des choix, **dans l'ordre montré à l'équipe**, jamais la bonne réponse) : la
 projection les lit dans `GET /games/:id` pour montrer la question posée.

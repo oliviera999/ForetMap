@@ -74,6 +74,8 @@ const ERROR_MESSAGES = {
   PRESENCE_PAS_ABSENT: 'Cette personne est déjà comptée présente',
   RECIT_MOMENT_INCONNU: 'Moment du récit inconnu',
   RECIT_MOMENT_FERME: 'Ce moment du récit n’est pas encore ouvert',
+  GAME_NOT_FOUND: 'Partie introuvable',
+  ...require('../../../lib/glCoupDeMain').REFUS,
   ROLES_ECHANGE_INVALIDE: 'Touchez deux membres de l’équipe qui ont un rôle aujourd’hui',
 };
 
@@ -852,6 +854,17 @@ router.post(
       events.push(...confirmees.events);
       // Au tableau, une équipe a la main pendant un tour ouvert : sans elle, la console grisait
       // les dés de toutes les équipes sans rien proposer (retour d'un prof, 12/2026).
+      if (!versTableau) {
+        // Le coup de main ne vit qu'au tableau (`DEC-192`).
+        events.push(
+          ...(await require('../../../lib/glCoupDeMain').refuserEnAttenteTx(tx, {
+            gameId,
+            roundNumber: Number(ctx.game.current_round_number) || 0,
+            actorType: 'mj',
+            actorId: String(req.glAuth.userId),
+          })),
+        );
+      }
       if (versTableau)
         equipeActiveId = (await tour.assurerEquipeActiveTx(tx, { gameId })).equipeActiveId;
       events.push(

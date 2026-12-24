@@ -432,6 +432,18 @@ router.post(
         });
       }
     }
+    // Reposer la question à l'équipe qui joue vaut « Non merci » pour le coup de main proposé
+    // (`DEC-192`). Une transaction, et ses verrous, seulement s'il y en a un.
+    if (tenir) {
+      const events = await require('../../../lib/glCoupDeMain').refuserSiProposer(db, {
+        gameId,
+        roundNumber: Number(game.current_round_number) || 0,
+        teamId,
+        actorType: acteur.actorType,
+        actorId: acteur.actorId,
+      });
+      for (const evt of events) emitGlGameEvent(gameId, evt);
+    }
     // « Reprendre la question » : la question déjà posée et restée ouverte, la même (étape 2).
     const codeRepris =
       tenir && req.body?.reprendre === true

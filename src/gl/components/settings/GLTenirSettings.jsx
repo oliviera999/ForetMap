@@ -13,6 +13,10 @@ import { readGameplayFlag, readSelectSetting } from '../../utils/glSettingsForm.
 // parties en cours dans le jeu classique.
 const TENIR_FLAGS = [
   ['gameplay.tenir_questions_de_case', 'Question de case : juste → une case de plus et une sonde'],
+  [
+    'gameplay.tenir_coup_de_main',
+    'Coup de main au tableau : après un « pas encore », l’autre peuple répond une fois',
+  ],
   ['gameplay.tenir_vent', 'Vent de la caravane (dernière équipe +3 à l’ouverture)'],
   ['gameplay.tenir_voile', 'Le voile'],
   ['gameplay.tenir_marche', 'Marché (place, dons, parures)'],

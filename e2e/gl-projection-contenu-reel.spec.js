@@ -344,6 +344,65 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     await expect(choix.first()).toBeVisible();
   });
 
+  await test.step('un coup de main : l’autre peuple répond, l’équipe avance d’une case', async () => {
+    const choix = commande.getByTestId('gl-tenir-choix');
+    const rangDuPion = async (equipe) =>
+      Number(
+        (
+          await queryAll(
+            `SELECT m.order_index AS rang FROM gl_teams t
+               INNER JOIN gl_chapter_markers m ON m.id = t.position_marker_id WHERE t.id = ?`,
+            [equipe],
+          )
+        )[0].rang,
+      );
+    // La question posée, relue en base : la lettre juste et les textes des choix.
+    const [evt] = await queryAll(
+      "SELECT payload_json FROM gl_game_events WHERE game_id = ? AND event_type = 'marker_question_presented' ORDER BY id DESC LIMIT 1",
+      [id],
+    );
+    const payload =
+      typeof evt.payload_json === 'string' ? JSON.parse(evt.payload_json) : evt.payload_json;
+    const [q] = await queryAll('SELECT * FROM gl_qcm_questions WHERE question_code = ?', [
+      payload.questionCode,
+    ]);
+    const juste = String(q[`choix_${q.reponse_correcte.toLowerCase()}`]).trim();
+    const textes = (await choix.allInnerTexts()).map((t) => t.trim());
+    const essai = textes.find((t) => !t.includes(juste));
+    const active = (await lireTour()).round.equipeActiveId;
+    // Les rangs d'une case ne se suivent pas toujours : la case suivante est lue en base.
+    const [suivante] = await queryAll(
+      `SELECT MIN(m.order_index) AS rang FROM gl_chapter_markers m
+         INNER JOIN gl_games g ON g.chapter_id = m.chapter_id
+        WHERE g.id = ? AND m.order_index > ?`,
+      [id, await rangDuPion(active)],
+    );
+    await choix.filter({ hasText: essai }).click();
+    const valider = commande.getByRole('button', { name: 'Valider' });
+    await expect(valider).toBeEnabled({ timeout: 15_000 });
+    await valider.click();
+    await expect(commande.getByRole('heading', { name: 'Un coup de main ?' })).toBeVisible();
+    await expect(page.getByTestId('gl-projection-action')).toContainText('un coup de main');
+    await mesurer('10-coup-de-main', [
+      '.gl-coup-de-main__equipe',
+      '.gl-coup-de-main__phrase',
+      '.gl-coup-de-main__non',
+    ]);
+    // Une projection rechargée le propose toujours.
+    await page.reload();
+    await commande.locator('.gl-coup-de-main__equipe').first().click();
+    await expect(choix).toHaveCount(textes.length - 1);
+    await expect(choix.filter({ hasText: essai })).toHaveCount(0);
+    await expect(page.getByTestId('gl-projection-action')).toContainText('répondez à la question');
+    await mesurer('11-coup-de-main-question', ['[data-testid="gl-tenir-choix"]']);
+    await choix.filter({ hasText: juste }).click();
+    await expect(valider).toBeEnabled({ timeout: 15_000 });
+    await valider.click();
+    await expect(choix).toHaveCount(0);
+    await expect.poll(() => rangDuPion(active)).toBe(Number(suivante.rang));
+    await expect(commande.locator('button[data-geste="fouiller"]')).toBeVisible();
+  });
+
   expect(bilan, bilan.join('\n')).toEqual([]);
   await poste.close();
 });

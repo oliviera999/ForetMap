@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { apiGL } from '../../../services/apiGL.js';
 import { useGlTenirTour } from '../../../hooks/useGlTenirTour.js';
 import { useGlQuestionDeCase } from '../../../hooks/useGlQuestionDeCase.js';
+import { useGlCoupDeMain } from '../../../hooks/useGlCoupDeMain.js';
 import { useGlTenirRetour } from '../../../hooks/useGlTenirRetour.js';
 import { maintenantVousPouvez } from '../../../../shared/glSortMomentsCore.js';
 import { TEXTES_DU_MOMENT } from '../../../utils/glTenirMoment.js';
@@ -12,6 +13,7 @@ import {
 } from '../../../utils/glProjectionColonne.js';
 import { dernierJet, plusGrandId } from '../../../utils/glProjectionMoments.js';
 import { GLButton } from '../../ui/GLButton.jsx';
+import { GLCoupDeMain } from '../GLCoupDeMain.jsx';
 import { GLTenirQuestionCard } from '../GLTenirQuestionCard.jsx';
 import { GLTourDesSaisie } from '../../mj/GLTourDesSaisie.jsx';
 import { GLPageTexte } from '../../GLPageTexte.jsx';
@@ -126,6 +128,9 @@ export function gesteDeLaCommande({
     vue?.fouilles?.restantes != null ? Math.max(0, Number(vue.fouilles.restantes) || 0) : null;
   const rien = { geste: null, questionDue, fouillesRestantes, des, fini: false };
   if (!round || round.phase !== 'jeu' || !vue) return rien;
+  // Le coup de main (`DEC-192`) passe avant tout : une équipe aide, ou « Non merci ».
+  if (Number(round.coupDeMain?.teamId) === Number(teamId))
+    return { ...rien, geste: 'coup_de_main' };
   if (questionPosee) return questionDue ? { ...rien, geste: 'reprendre' } : rien;
   const tentee = questionDejaTentee({ round, events, question: questionDue });
   const ouverts = maintenantVousPouvez({
@@ -197,6 +202,9 @@ function RoleDuGeste({ geste, vue, effectif, testId, carteTestId }) {
  *   grandes lignes touchables (`GLTenirQuestionCard`). Une question posée que la commande ne tient
  *   pas (projection rechargée, question de la console) : « Reprendre la question », qui la
  *   présente de nouveau.
+ * - « Un coup de main ? » (`DEC-192`) : après un premier « pas encore » à une question de case, une
+ *   équipe de l'autre peuple peut répondre, une fois ; tant que ce n'est pas joué ou refusé, rien
+ *   d'autre n'est proposé.
  * - La sonde : le plateau de la projection s'arme seul (« Sondez le paysage : touchez un
  *   dessin. »), comme sur l'écran d'équipe. « Fouiller » arme le plateau ; « Arrêter de
  *   fouiller » le désarme. La fouille d'une page qui dort ouvre sa question ici.
@@ -286,10 +294,21 @@ export function GLProjectionCommande({
   });
   const round = tour?.round || null;
   const events = gameState?.events || [];
+  // Le coup de main (`DEC-192`). Son retour se lit au verdict, comme celui de la question.
+  const rafraichirTour = tourApi.refresh;
+  const relireTout = useCallback(async () => {
+    await rafraichirTour();
+    await relire();
+  }, [rafraichirTour, relire]);
+  const coupDeMain = useGlCoupDeMain({
+    gameId,
+    coup: ouverte && Number(round?.coupDeMain?.teamId) === Number(teamId) ? round.coupDeMain : null,
+    api: appel,
+    onChanged: relireTout,
+  });
 
   // La projection se relit à chaque évènement : le tour vu par le compte du prof (sondes,
   // fouilles, jet) et le carnet suivent.
-  const rafraichirTour = tourApi.refresh;
   const rafraichirCarnet = chasse?.refresh || null;
   const cleLecture = `${round?.number ?? 0}:${round?.phase ?? ''}:${round?.equipeActiveId ?? ''}:${events.length}`;
   const cleLue = useRef(cleLecture);
@@ -346,7 +365,8 @@ export function GLProjectionCommande({
 
   // Une question de la commande est à l'écran : la projection floute son plateau — avant la
   // peinture (effet de mise en page), pour que le dessin ne se lise jamais, même une image.
-  const questionOuverte = !!questionCase || !!questionPage || !!questionLecture;
+  const questionAide = coupDeMain.question;
+  const questionOuverte = !!questionCase || !!questionPage || !!questionLecture || !!questionAide;
   useLayoutEffect(() => {
     onQuestion?.(questionOuverte);
   }, [questionOuverte, onQuestion]);
@@ -415,7 +435,9 @@ export function GLProjectionCommande({
   }, [versLaBande, retourLong, acquitterChasse]);
 
   // Un refus : son message reste lisible, puis s'efface ; la projection se relit aussitôt.
-  const erreur = ouverte ? tourApi.error || caseQuestion.error || chasse?.error || '' : '';
+  const erreur = ouverte
+    ? tourApi.error || caseQuestion.error || coupDeMain.error || chasse?.error || ''
+    : '';
   const [message, setMessage] = useState('');
   const erreurVue = useRef('');
   useEffect(() => {
@@ -480,7 +502,7 @@ export function GLProjectionCommande({
 
   if (!ouverte) return null;
   // Grisé le temps d'un appel (point d'attention 1 : deux écrans peuvent agir).
-  const occupe = enCours || tourApi.busy || caseQuestion.busy || !!chasse?.busy;
+  const occupe = enCours || tourApi.busy || caseQuestion.busy || coupDeMain.busy || !!chasse?.busy;
 
   let corps = null;
   // Tant que le compte du prof n'a pas lu le tour, aucun geste ne s'affiche (jamais un bouton
@@ -510,6 +532,15 @@ export function GLProjectionCommande({
           }}
         />
       </div>
+    );
+  } else if (geste === 'coup_de_main' && !questionCase) {
+    corps = (
+      <GLCoupDeMain
+        coupDeMain={coupDeMain}
+        delaiSecondes={Number(gameState?.tenir?.settings?.delai_debat_secondes) || 0}
+        disabled={occupe}
+        agir={agir}
+      />
     );
   } else if (questionCase) {
     corps = (
@@ -709,7 +740,12 @@ export function GLProjectionCommande({
     gameState?.tenir?.enabled !== false && (!escalier || escalier.sorts?.length > 0);
   const roleDesSorts = vignetteDeRole('jeter', effectifDuJour, vue?.type)?.nom || null;
   const sorts =
-    sortsOuverts && roleDesSorts && !derniereFinie && !questionOuverte && !fouilleArmee ? (
+    sortsOuverts &&
+    roleDesSorts &&
+    !derniereFinie &&
+    !questionOuverte &&
+    !fouilleArmee &&
+    geste !== 'coup_de_main' ? (
       <p className="gl-projection-commande__sorts" data-testid="gl-projection-commande-sorts">
         {texteDesSorts(roleDesSorts)}
       </p>

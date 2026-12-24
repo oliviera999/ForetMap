@@ -65,6 +65,14 @@ export function actionDeLEquipeActive({
   if (!memeId(team.id, round.equipeActiveId)) return null;
   const nom = nomDe(team);
   if (!nom) return null;
+  // Le coup de main (`DEC-192`) : proposé, ou une équipe de l'autre peuple a la question.
+  const coup = memeId(round.coupDeMain?.teamId, team.id) ? round.coupDeMain : null;
+  if (coup) {
+    const aide = coup.question ? (coup.equipes || []).find((t) => memeId(t.id, coup.aideId)) : null;
+    return {
+      texte: aide ? `${nomDe(aide)} : répondez à la question` : `${nom} : un coup de main\u00a0?`,
+    };
+  }
   const due = questionDueDe(round, team.id);
   const tentee = questionDejaTentee({ round, events, question: due });
   const repondre = { texte: `${nom} : répondez à la question` };

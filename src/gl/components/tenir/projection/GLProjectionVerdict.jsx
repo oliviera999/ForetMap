@@ -36,7 +36,7 @@ export function GLProjectionVerdict({
       aria-live="polite"
     >
       <h2 className="gl-projection-verdict__titre">
-        {titreDuVerdict({ correct: verdict.correct, equipe })}
+        {titreDuVerdict({ correct: verdict.correct, equipe, aide: verdict.aide })}
       </h2>
       {retour ? (
         <p className="gl-projection-verdict__retour" data-testid="gl-projection-verdict-retour">

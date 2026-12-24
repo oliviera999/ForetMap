@@ -192,6 +192,7 @@ export function GLTenirEcranEquipe({
     gameId,
     tourApi,
     caseQuestion,
+    coupDeMain,
     olu,
     perms,
     events,
@@ -328,6 +329,7 @@ export function GLTenirEcranEquipe({
     appareils: spectateur || demandesEchues === cleDemandes ? 0 : demandes,
     questionCase: !!caseQuestion.question,
     questionChasse: !!chasse?.question,
+    coupDeMain: !!coupDeMain.coup,
     jetEnSuspens: jetAGarder,
     saisieDes: pending === 'lancer',
     jetEnAttente,
@@ -538,6 +540,7 @@ export function GLTenirEcranEquipe({
             settings={settings}
             equipe={tenir.equipe || null}
             caseQuestion={caseQuestion}
+            coupDeMain={coupDeMain}
             chasse={chasse}
             jetEnSuspens={jetAGarder}
             des={des}
@@ -551,7 +554,7 @@ export function GLTenirEcranEquipe({
             olu={oluDuMoment}
             cleDeRelecture={cleDeRelecture}
             occupe={occupe}
-            erreurs={[tourApi.error, caseQuestion.error, chasse?.error]}
+            erreurs={[tourApi.error, caseQuestion.error, coupDeMain.error, chasse?.error]}
             onGeste={onGeste}
             onArreterFouille={() => chasse?.setFouilleMode(false)}
             onContinuer={acquitter}

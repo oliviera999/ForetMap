@@ -40,6 +40,8 @@ const {
   gesteDEquipeTx,
 } = require('../../../lib/glTour');
 
+const coupDeMain = require('../../../lib/glCoupDeMain');
+
 const router = express.Router();
 
 async function getPlayerGameMembership(gameId, playerId) {
@@ -205,6 +207,16 @@ async function passerQuestionDeCase(req, res, { gameId, answerCtx, settings }) {
       );
     }
     passees = dues.map((q) => q.markerId);
+    // Passer la question ferme aussi le coup de main proposé pour elle (`DEC-192`).
+    events.push(
+      ...(await coupDeMain.refuserEnAttenteTx(tx, {
+        gameId,
+        roundNumber,
+        teamId,
+        actorType: answerCtx.actorType,
+        actorId: answerCtx.actorId,
+      })),
+    );
   });
   if (!passees.length) {
     return res
@@ -253,7 +265,8 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
   // GL2 : on ne marque de points que dans une partie EN COURS (plus en brouillon, en pause
   // ni terminée).
   const game = await queryOne(
-    'SELECT id, status, tenir_profil, current_round_number FROM gl_games WHERE id = ? LIMIT 1',
+    `SELECT id, status, tenir_profil, tenir_surface, tenir_overrides_json, current_round_number
+       FROM gl_games WHERE id = ? LIMIT 1`,
     [gameId],
   );
   if (!game) return res.status(404).json({ error: 'Partie introuvable' });
@@ -313,6 +326,14 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
     });
   }
 
+  // Un jeton de coup de main (`DEC-192`) se joue sur sa route : `POST /tenir/coup-de-main`.
+  if (tokenGame.coupDeMain) {
+    return res.status(403).json({
+      error: 'Coup de main : répondre depuis la projection ou la console',
+      code: 'GL_QCM_TOKEN_COUP_DE_MAIN',
+    });
+  }
+
   let scoreDelta = 0;
   let scoreSkippedReason = null;
   // Repère lu dans le jeton (GL2) ; `req.body.markerId` n'est plus honoré.
@@ -347,6 +368,8 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
 
   let lastEvent = null;
   let tenirBonus = null;
+  let propose = null;
+  const autresEvents = [];
   try {
     await withTransaction(async (tx) => {
       if (tenirMode) await verrouillerTourTx(tx, gameId);
@@ -380,6 +403,30 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
         if (!eligibility.eligible) scoreSkippedReason = eligibility.reason;
       }
 
+      if (tenirMode && markerId != null) {
+        // Coup de main (`DEC-192`). L'équipe répond de nouveau : cela vaut « Non merci » pour
+        // celui qui était proposé. Puis, sur un premier « pas encore » au tableau, on propose.
+        autresEvents.push(
+          ...(await coupDeMain.refuserEnAttenteTx(tx, {
+            gameId,
+            roundNumber: Number(game.current_round_number) || 0,
+            teamId: teamIdForGame,
+            actorType: answerCtx.actorType,
+            actorId: answerCtx.actorId,
+          })),
+        );
+        if (!verification.correct) {
+          propose = await coupDeMain.proposerTx(tx, {
+            game,
+            settings,
+            teamId: teamIdForGame,
+            markerId,
+            questionRow,
+            lettre: verification.selectedLetter,
+          });
+        }
+      }
+
       lastEvent = await insertGameEvent(tx, {
         gameId,
         teamId: teamIdForGame,
@@ -393,7 +440,9 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
           markerId: Number.isFinite(markerId) ? markerId : null,
           ...(!tenirMode && arrivalId ? { arrivalId } : {}),
           ...(scoreSkippedReason ? { scoreSkipped: scoreSkippedReason } : {}),
-          ...(tenirMode ? { retour: feedback || null } : {}),
+          // Tant que le coup de main est proposé, le retour attend : il donne souvent la réponse,
+          // et cet évènement part à tous les écrans.
+          ...(tenirMode && !propose ? { retour: feedback || null } : {}),
         },
       });
       if (!verification.correct && tenirMode && markerId != null) {
@@ -522,13 +571,16 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
         )
     : [];
 
+  for (const evt of autresEvents) emitGlGameEvent(gameId, evt);
   if (lastEvent) emitGlGameEvent(gameId, lastEvent);
 
   return res.json({
     correct: verification.correct,
     // « Pas encore » en partie « Tenir » : l'erreur ne punit pas (règles § 1-4) ; l'amorce
     // « Non » des retours d'auteur est retirée partout (`lib/glRetourQcm.js`).
-    feedback,
+    // Coup de main proposé (`DEC-192`) : « Pas encore. » seulement, le retour vient à la fin.
+    feedback: propose ? coupDeMain.RETOUR_EN_ATTENTE : feedback,
+    ...(propose ? { coupDeMain: { equipes: propose.equipes } } : {}),
     tenir: tenirBonus
       ? {
           bonusCase: tenirBonus.applied,
