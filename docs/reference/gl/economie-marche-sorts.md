@@ -43,7 +43,7 @@ réussi, une arrivée ne rapportent aucune gemme, et une erreur n'en coûte aucu
   ne sont ni visités ni servis ; un élève en retrait compte. Si tous les présents sont au plafond, ou si personne de
   l'équipe n'est là, la gemme va à la réserve de la caravane de l'équipe. Avec la réserve coupée, elle attend dans le
   nid la page suivante. À la clôture du chapitre, un nid qui n'a pas été rendu revient à l'élève visité (sans dépasser
-  le plafond) ; la plume disparaît et le journal dit « Fin du chapitre : le nid rend son butin. », sans nommer
+  le plafond) ; la plume disparaît et le journal dit « Au camp, le nid rend son butin. », sans nommer
   personne.
 - **Le geste du prof** sur une bourse : trois gemmes au plus, dans un sens ou dans l'autre, motif obligatoire,
   journalisé.
