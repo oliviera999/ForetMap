@@ -640,7 +640,7 @@ router.post(
       if (membership?.team_id) {
         if (Number(membership.team_id) === Number(teamId)) return res.json({ ok: true });
         return res.status(409).json({
-          error: 'Partie en cours : changement d’équipe réservé au maître du jeu',
+          error: 'La traversée est commencée : le prof seul peut te changer d’équipe',
           code: 'GL_TEAM_LOCKED',
         });
       }
@@ -1008,7 +1008,9 @@ router.post(
     const roundNumber = Number(game.current_round_number) || 0;
     if (settings.turnsEnabled) {
       if (roundNumber === 0) {
-        return res.status(409).json({ error: 'Aucun tour en cours : attendez le lancement du MJ' });
+        return res
+          .status(409)
+          .json({ error: 'Aucun tour en cours : attendez que le prof l’ouvre' });
       }
       // Contrôle rapide : la réservation atomique du tour a lieu dans la transaction.
       if (Number(team.last_dice_round_number || 0) >= roundNumber) {
@@ -1078,7 +1080,7 @@ router.post(
 
     const settings = await getGameplaySettings();
     if (settings.mascotMoveActor !== 'players') {
-      return res.status(403).json({ error: 'Déplacement de la mascotte réservé au maître du jeu' });
+      return res.status(403).json({ error: 'Déplacement de la mascotte réservé au prof' });
     }
 
     const game = await queryOne(
@@ -1108,7 +1110,9 @@ router.post(
     const roundNumber = Number(game.current_round_number) || 0;
     if (settings.turnsEnabled) {
       if (roundNumber === 0) {
-        return res.status(409).json({ error: 'Aucun tour en cours : attendez le lancement du MJ' });
+        return res
+          .status(409)
+          .json({ error: 'Aucun tour en cours : attendez que le prof l’ouvre' });
       }
       // Contrôle rapide : la réservation atomique du tour a lieu dans la transaction.
       if (Number(team.last_move_round_number || 0) >= roundNumber) {

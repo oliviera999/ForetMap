@@ -301,7 +301,7 @@ router.post(
 
     const settings = await getGameplaySettings();
     if (settings.qcmMjOnly && req.glAuth.actor?.kind !== 'mj') {
-      return res.status(403).json({ error: 'QCM réservé au maître du jeu' });
+      return res.status(403).json({ error: 'Question réservée au prof' });
     }
 
     // Acteur unique : prof (`teamId`), élève connecté, ou tablette d'équipe pendant un tour.
@@ -622,7 +622,7 @@ router.post(
 
     const settings = await getGameplaySettings();
     if (settings.qcmMjOnly && req.glAuth.actor?.kind !== 'mj') {
-      return res.status(403).json({ error: 'Présentation réservée au maître du jeu' });
+      return res.status(403).json({ error: 'Présentation réservée au prof' });
     }
 
     // Acteur unique : prof (`teamId`), élève connecté, ou tablette d'équipe pendant un tour.

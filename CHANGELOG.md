@@ -9,6 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : dernières photos, fiches en double, mots du voyage
+
+- Une **photo créditée** pour les 21 espèces qui n'en avaient pas (merle, carabe, lombric, libellule…), migration `424`.
+- Les fiches en double de la jacinthe des bois et du muguet (`SP0275`, `SP0276`) sont désactivées là où la fiche complète
+  (`SP0092`, `SP0094`) existe.
+- L'image « Les deux voleurs » montrait le visage de Sélène : elle est recadrée (les cinq
+  autres avaient été refaites, `DEC-171`).
+- Le journal de partie, montré à la projection et dans la console du prof, dit « le prof », « une page », « le voyage »,
+  « la caravane », « pas encore » ; plus de code de page ou de zone, ni d'état en anglais. Des refus du serveur et quelques
+  phrases des sorts suivent.
+- La copie des photos (`gl-rapatrier-photos.js`) se lance aussi depuis le connecteur Claude (`foretmap_ops`), avec une
+  page publique de contact, jamais une adresse personnelle.
+
 ### Modifié — G&L : le réseau trophique se lit
 
 - Chaque espèce montre sa photo en pastille ronde (la copie gardée sur le site), sinon l'**emoji de son groupe**
