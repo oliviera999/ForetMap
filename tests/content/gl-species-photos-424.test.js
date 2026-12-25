@@ -2,7 +2,8 @@
 
 /**
  * Migration 424 : une photo créditée pour les espèces G&L SP0255 à SP0277, et les deux fiches en
- * double (SP0275, SP0276) archivées seulement là où leur jumelle active existe.
+ * double (SP0275, SP0276) archivées seulement là où leur jumelle active existe. Migration 425 : la
+ * chrysope (SP0267), dont l'adresse Wikimedia ne répondait plus.
  */
 
 require('../helpers/setup');
@@ -99,4 +100,34 @@ test('rejouée : photo posée à la main gardée, doublon archivé seulement ave
   );
   const row = await queryOne("SELECT photo_url FROM gl_species WHERE species_code = 'SP0255'");
   assert.match(row.photo_url, /wikimedia/, 'la transaction a tout rendu');
+});
+
+test('425 : la chrysope change d’adresse, sauf si une photo a été posée à la main', async () => {
+  const sql = fs
+    .readFileSync(
+      path.join(__dirname, '..', '..', 'migrations', '425_gl_species_photo_chrysope.sql'),
+      'utf8',
+    )
+    .replace(/^--.*$/gm, '')
+    .trim()
+    .replace(/;$/, '');
+  const lire = "SELECT photo_url, photo_credit FROM gl_species WHERE species_code = 'SP0267'";
+  const posee = await queryOne(lire);
+  assert.match(posee.photo_url, /photos\/416294006\//);
+  assert.match(posee.photo_credit, /Margit Kildevang/);
+  const annuler = new Error('annuler');
+  await assert.rejects(
+    withTransaction(async (tx) => {
+      await tx.execute("UPDATE gl_species SET photo_url = ? WHERE species_code = 'SP0267'", [
+        'https://exemple.org/chrysope.jpg',
+      ]);
+      await tx.execute(sql, []);
+      assert.strictEqual(
+        (await tx.queryOne(lire, [])).photo_url,
+        'https://exemple.org/chrysope.jpg',
+      );
+      throw annuler;
+    }),
+    (err) => err === annuler,
+  );
 });
