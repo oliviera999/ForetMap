@@ -35,7 +35,7 @@ export function GLProfileEditor({ auth, profile, config, onSessionUpdated, onRel
   const roleLabel = useMemo(() => {
     const role = String(auth?.roleSlug || '');
     if (role === 'gl_admin') return 'Administrateur GL';
-    if (role === 'gl_mj') return 'Maitre du jeu';
+    if (role === 'gl_mj') return 'Maître du jeu';
     return 'Joueur';
   }, [auth]);
 
@@ -60,7 +60,7 @@ export function GLProfileEditor({ auth, profile, config, onSessionUpdated, onRel
       setCurrentPassword('');
       setAvatarData(null);
       setRemoveAvatar(false);
-      setOk('Profil mis a jour.');
+      setOk('Profil mis à jour.');
       onSessionUpdated?.(data);
       await onReloadProfile?.();
       return {
@@ -114,7 +114,7 @@ export function GLProfileEditor({ auth, profile, config, onSessionUpdated, onRel
       <section className="gl-panel">
         <h2>Mon profil</h2>
         <p className="gl-hint">
-          Role actuel : <strong>{roleLabel}</strong>
+          Rôle actuel : <strong>{roleLabel}</strong>
         </p>
         {error ? <p className="gl-error">{error}</p> : null}
         {saveError ? <p className="gl-error">{saveError}</p> : null}
@@ -135,7 +135,7 @@ export function GLProfileEditor({ auth, profile, config, onSessionUpdated, onRel
             busy={busy}
           />
           {isAdmin ? (
-            <GLField label="Nom affiche">
+            <GLField label="Nom affiché">
               <GLInput
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
@@ -158,7 +158,7 @@ export function GLProfileEditor({ auth, profile, config, onSessionUpdated, onRel
                 />
               </GLField>
               <p className="gl-hint">
-                Classe: {profile?.class_name || '-'} | Equipe: {profile?.team_name || '-'}
+                Classe : {profile?.class_name || '-'} | Équipe : {profile?.team_name || '-'}
               </p>
             </>
           )}

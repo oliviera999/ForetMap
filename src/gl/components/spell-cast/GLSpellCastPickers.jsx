@@ -16,7 +16,7 @@ const PEUPLE_LABELS = { gnome: 'Gnomes', unicorn: 'Licornes', pacte: 'Pacte', cl
 export function GLSpellCastSpellPicker({ chapterSpells = [], onPick, playerTeamType = null }) {
   return (
     <div className="gl-spell-cast-panel__body">
-      <p className="gl-hint">Choisissez un sort du chapitre :</p>
+      <p className="gl-hint">Choisissez un sort de ce monde :</p>
       <div className="gl-spell-cast-spell-pick">
         {chapterSpells.map((s) => {
           const casterBadge = glSpellCasterKindBadge(s.caster_kind);

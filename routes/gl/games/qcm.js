@@ -259,7 +259,7 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
   const settings = await getGameplaySettings();
 
   if (settings.qcmMjOnly && (req.glAuth.userType === 'gl_player' || answerCtx.tablette)) {
-    return res.status(403).json({ error: 'QCM réservé au maître du jeu' });
+    return res.status(403).json({ error: 'Question réservée au prof' });
   }
 
   // GL2 : on ne marque de points que dans une partie EN COURS (plus en brouillon, en pause

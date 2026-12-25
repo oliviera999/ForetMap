@@ -51,7 +51,7 @@ function requireVoyageurModule(req, res, next) {
   getGlModulesSettings()
     .then((modules) => {
       if (!modules.voyageurEnabled) {
-        return res.status(503).json({ error: 'Le Seuil est désactivé' });
+        return res.status(503).json({ error: '« Mon sac » est fermé' });
       }
       return next();
     })
@@ -147,9 +147,10 @@ router.post(
       const playerId = Number(req.glAuth.userId);
       const membership = await resolveGlPlayerActiveMembership(playerId, { queryOne });
       if (!membership?.gameId) {
-        return res
-          .status(409)
-          .json({ error: 'Aucune partie en cours.', code: 'SPELL_HORS_EXPEDITION' });
+        return res.status(409).json({
+          error: 'Le Mentorat se reprend pendant une traversée.',
+          code: 'SPELL_HORS_EXPEDITION',
+        });
       }
       const mentorat = await withTransaction((tx) =>
         retenterMentoratTx(tx, {

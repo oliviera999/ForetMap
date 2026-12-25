@@ -351,7 +351,7 @@ router.post(
  */
 router.get('/games/:id/spell-casts/pending', requireGlAuth, async (req, res) => {
   if (!hasGlPermission(req.glAuth, 'gl.game.manage')) {
-    return res.status(403).json({ error: 'Réservé au maître du jeu' });
+    return res.status(403).json({ error: 'Réservé au prof' });
   }
   return handleSpellCastRoute(req, res, async ({ gameId }) => {
     const drafts = await listPendingApprovalDrafts(gameId);
@@ -365,7 +365,7 @@ router.get('/games/:id/spell-casts/pending', requireGlAuth, async (req, res) => 
  */
 router.post('/games/:id/spell-casts/drafts/:draftId/resolve', requireGlAuth, async (req, res) => {
   if (!hasGlPermission(req.glAuth, 'gl.game.manage')) {
-    return res.status(403).json({ error: 'Réservé au maître du jeu' });
+    return res.status(403).json({ error: 'Réservé au prof' });
   }
   return handleSpellCastRoute(req, res, async ({ gameId }) => {
     const draftId = parseId(req.params.draftId);
@@ -406,7 +406,7 @@ router.post('/games/:id/spell-casts/drafts/:draftId/resolve', requireGlAuth, asy
  */
 router.get('/games/:id/spell-casts/awaiting-effect', requireGlAuth, async (req, res) => {
   if (!hasGlPermission(req.glAuth, 'gl.game.manage')) {
-    return res.status(403).json({ error: 'Réservé au maître du jeu' });
+    return res.status(403).json({ error: 'Réservé au prof' });
   }
   return handleSpellCastRoute(req, res, async ({ gameId }) => {
     const drafts = await listCastsAwaitingEffect(gameId);
@@ -420,7 +420,7 @@ router.post(
   requireGlAuth,
   async (req, res) => {
     if (!hasGlPermission(req.glAuth, 'gl.game.manage')) {
-      return res.status(403).json({ error: 'Réservé au maître du jeu' });
+      return res.status(403).json({ error: 'Réservé au prof' });
     }
     return handleSpellCastRoute(req, res, async ({ gameId }) => {
       const draftId = parseId(req.params.draftId);
@@ -457,7 +457,7 @@ router.post(
  */
 router.post('/games/:id/spell-casts/drafts/:draftId/refuser', requireGlAuth, async (req, res) => {
   if (!hasGlPermission(req.glAuth, 'gl.game.manage')) {
-    return res.status(403).json({ error: 'Réservé au maître du jeu' });
+    return res.status(403).json({ error: 'Réservé au prof' });
   }
   return handleSpellCastRoute(req, res, async ({ gameId }) => {
     const draftId = parseId(req.params.draftId);

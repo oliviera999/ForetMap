@@ -65,8 +65,8 @@ test('presentJournalEvent mode joueur sans codes techniques', () => {
     },
     { teamsById: { 2: { id: 2, name: 'Les Gnomes' } }, forPlayer: true },
   );
-  assert.strictEqual(pres.title, 'Demande des joueurs');
-  assert.ok(pres.body.includes('explorer le plateau'));
+  assert.strictEqual(pres.title, 'Demande d’une équipe');
+  assert.ok(pres.body.includes('explorer le chemin'));
   assert.ok(pres.technical == null);
   assert.ok(pres.body.includes('Les Gnomes'));
 });
@@ -296,6 +296,64 @@ test('presentJournalEvent : sortilège financé par toute la partie', () => {
     { teamsById, forPlayer: true },
   );
   assert.strictEqual(wholeGame.kind, 'spell_cast');
-  assert.ok(wholeGame.body.includes('Toute la partie'));
+  assert.ok(wholeGame.body.includes('Toute la caravane'));
   assert.ok(!wholeGame.body.includes('Les Gnomes'));
+});
+
+// Règles « Tenir à deux » § 1 (mots du voyage) : ce que lit un élève ne nomme ni « maître du jeu »,
+// ni « feuillet », ni « joueur », ni un code de page, et une erreur se dit « pas encore ».
+test('presentJournalEvent côté élève : le prof, la page, le voyage ; côté prof, rien ne change', () => {
+  const teamsById = { 2: { id: 2, name: 'Les Gnomes' } };
+  const lignes = [
+    ['narration', {}],
+    ['game_status', { status: 'paused' }],
+    ['game_status', { status: 'inconnu' }],
+    ['teams_composed', { teamCount: 3 }],
+    ['action_request', { actionType: 'explore' }],
+    ['action_resolved', { accepted: true }],
+    ['action_resolved', { accepted: false }],
+    ['action_resolved', {}],
+    ['qcm_answer', { correct: true }],
+    ['qcm_answer', { correct: false }],
+    ['spell_cast', { spellName: 'Progression', rosterScope: 'game' }],
+    ['spell_effect_applied', { spellName: 'Progression' }],
+    ['feuillet_discovered', { feuilletCode: 'ep-I-06' }],
+    ['feuillet_read', { feuilletCode: 'ep-I-06' }],
+    ['feuillet_held', { feuilletCode: 'ep-I-06', tenir: 'un mot' }],
+    ['feuillet_effaced', { feuilletCode: 'ep-I-06' }],
+    ['type_jamais_vu', {}],
+    ['page_revelee', { zoneKey: 'cz-p2-08', via: 'fouille' }],
+    ['page_trouvee', { zoneKey: 'cz-p2-08', feuilletCode: 'ep-I-06' }],
+    ['page_lue', { feuilletCode: 'ep-I-06' }],
+    ['page_tenue', { feuilletCode: 'ep-I-06' }],
+    ['chasse_sonde', { verdict: 'chaud' }],
+    ['retrait', { tous: true }],
+  ];
+  for (const [eventType, payload] of lignes) {
+    for (const actorType of ['mj', 'team', 'system']) {
+      for (const teamId of [2, null]) {
+        const evt = { eventType, payload, actorType, actorId: '1', teamId };
+        for (const tenir of [false, true]) {
+          const pres = presentJournalEvent(evt, { teamsById, forPlayer: true, tenir });
+          const texte = [pres.title, pres.body, pres.actorLabel].filter(Boolean).join(' | ');
+          assert.doesNotMatch(
+            texte,
+            /maître du jeu|\bMJ\b|feuillet|joueur|\bparties?\b|mauvaise|ep-I-|cz-p|paused|undefined/i,
+            `${eventType}${tenir ? ' (tenir)' : ''} : ${texte}`,
+          );
+        }
+      }
+    }
+  }
+  const rate = presentJournalEvent(
+    { eventType: 'qcm_answer', payload: { correct: false }, teamId: 2 },
+    { teamsById, forPlayer: true },
+  );
+  assert.match(rate.body, /pas encore/);
+  const prof = presentJournalEvent(
+    { eventType: 'game_status', payload: { status: 'ended' }, actorType: 'mj', teamId: null },
+    { teamsById },
+  );
+  assert.strictEqual(prof.body, 'La partie passe en « terminée ».');
+  assert.strictEqual(prof.actorLabel, 'Maître du jeu');
 });

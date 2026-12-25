@@ -335,7 +335,7 @@ test('sonde à côté : le verdict d’une fouille au même point, une empreinte
     },
   );
   assert.equal(libelle.title, 'Sonde');
-  assert.match(libelle.body, /sonde le plateau : tiède\.$/);
+  assert.match(libelle.body, /sonde le paysage : tiède\.$/);
 
   // La sonde est jouée : il n'en reste pas.
   assert.equal(sondesServies(await lireLeTour(joueur.token), team), 0);

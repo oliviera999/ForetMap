@@ -268,7 +268,7 @@ function SpellCard({ spell, onCast, loadTargets }) {
       playVoyageurSound('spell');
       setMessage(`${spell.emoji} ${spell.name} lancé sur « ${target.label} ».`);
     } catch (err) {
-      setMessage(err?.message || 'Le sort a échoué.');
+      setMessage(err?.message || 'Le sort n’est pas parti. Réessaie.');
     } finally {
       setBusy(false);
     }
@@ -279,10 +279,10 @@ function SpellCard({ spell, onCast, loadTargets }) {
   let status;
   if (spell.charged && spell.targetKind === 'qcm') status = 'Prêt — se lance pendant une question';
   else if (spell.charged && spell.targetKind === 'fouille')
-    status = 'Prêt — se lance depuis le plateau, en veillée (bouton Fouiller)';
+    status = 'Prêt — se lance depuis le paysage, en veillée (bouton Fouiller)';
   else if (spell.charged) status = 'Prêt';
   else if (spell.usedThisChapter)
-    status = 'Déjà servi ce chapitre : revient à la prochaine traversée';
+    status = 'Déjà servi dans ce monde : revient à la prochaine traversée';
   else status = 'Se recharge à la prochaine traversée';
 
   return (

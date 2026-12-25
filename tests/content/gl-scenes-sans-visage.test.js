@@ -68,7 +68,7 @@ test('chaque empreinte à remplacer a sa scène, et aucune scène livrée n’y 
   const livrees = new Set(RELUES.map((scene) => scene.sha256));
   const cles = new Set(RELUES.map((scene) => deriveMediaStableKey(scene.fichier)));
   const empreintes = loadReplacedFingerprints(SCENES_DIR);
-  assert.strictEqual(empreintes.size, 5);
+  assert.strictEqual(empreintes.size, 6);
   for (const [key, hashes] of empreintes) {
     assert.ok(cles.has(key), key);
     assert.ok(hashes.size > 0, key);

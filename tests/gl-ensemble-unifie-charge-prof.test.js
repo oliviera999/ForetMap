@@ -164,7 +164,7 @@ test('Retrait : levé d’office à la clôture du tour, sans toucher aux bourse
     { eventType: 'retrait', payload },
     { teamsById: {}, forPlayer: true, tenir: true },
   );
-  assert.equal(libelle.body, 'Fin du tour : chacun revient dans la partie.');
+  assert.equal(libelle.body, 'Fin du tour : chacun revient dans le voyage.');
   assert.equal(findForbiddenString(`${libelle.title} ${libelle.body}`), null);
 
   // Tour suivant : il joue, et rien ne se lève une seconde fois.

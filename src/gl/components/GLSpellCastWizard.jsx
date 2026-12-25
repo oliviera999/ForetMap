@@ -453,7 +453,7 @@ export function GLSpellCastWizard({
           <p className="gl-spell-cast-panel__pending" role="status">
             {/* Une seule monnaie (M1) : un sort qui ne coûte aucun cœur n'en nomme pas. */}
             {required.hearts > 0
-              ? '⏳ Sort envoyé : il part quand le prof l’a vu. Tes gemmes ne bougent pas avant.'
+              ? '⏳ Sort envoyé : il part quand le prof l’a vu. Vos gemmes ne bougent pas avant.'
               : '⏳ Sort envoyé au prof. Les gemmes ne seront débitées qu’après son accord.'}
           </p>
         ) : null}

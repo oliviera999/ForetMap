@@ -443,7 +443,7 @@ test('M26 (a) : réserve coupée, chapardé à 7 → 8 au Seuil, nid vidé, plum
     for (const payload of [evt.payload, vu.payload]) {
       assert.deepEqual(presentTenirJournalEvent('nid_rendu', payload, {}), {
         title: 'Nid rendu',
-        body: 'Fin du chapitre : le nid rend son butin.',
+        body: 'Au camp, le nid rend son butin.',
       });
     }
 

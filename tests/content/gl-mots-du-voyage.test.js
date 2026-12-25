@@ -652,7 +652,7 @@ const HORS_ECRAN_ELEVE = new Map([
 const LISTE_BLANCHE_DEC_113 = [
   [
     'src/gl/components/GLProfileEditor.jsx',
-    'Maitre du jeu',
+    'Maître du jeu',
     'libellé du rôle `gl_mj` : le prof seul le lit dans son propre profil',
   ],
 ];
