@@ -1238,6 +1238,8 @@ catalogue, avec ses tests (`tests/mcp-ops-scripts.test.js`).
 Catalogue initial : `rewards_backfill`, `gl_rewards_backfill`, `task_taxonomy_backfill`
 (simulation), `db_migration_status`, `audit_pedago`, `report_marker_density`,
 `reconcile_orphan_uploads`, `backfill_gbif_keys`, `gl_photo_credits_backfill`,
+`gl_rapatrier_photos` (copie sur le site des photos des espèces G&L : options `limite`, `sauf`, et
+`contact`, une page publique en https ; lots de 100 au plus, le délai maximal est de dix minutes),
 `suggest_learning_links`, `student_referents_sync` (élèves référents automatiques : plan en
 simulation, surcharges de simulation `group`, `min`, `max-series`, `max-students`,
 `inactivity-days` ; `adopt-existing` convertit en `auto` les liens élève posés à la main qui

@@ -81,6 +81,27 @@ test('buildArgs : options inconnues, valeurs hors motif et injections refusées'
   );
 });
 
+test('gl_rapatrier_photos : page de contact publique seulement, codes d’espèces, lots', () => {
+  const args = (options, apply = true) => s.buildArgs('gl_rapatrier_photos', options, { apply });
+  assert.deepEqual(args({}, false), []);
+  assert.deepEqual(args({ limite: 10, contact: 'https://jeu.exemple.org/' }), [
+    '--limite=10',
+    '--contact=https://jeu.exemple.org/',
+    '--apply',
+  ]);
+  assert.deepEqual(args({ sauf: 'SP0012,SP0040' }), ['--sauf=SP0012,SP0040', '--apply']);
+  for (const contact of [
+    ['prof', 'ecole.local'].join('@'),
+    'http://jeu.exemple.org/',
+    'https://jeu.exemple.org/?jeton=1',
+    'https://jeu.exemple.org/ --delai=0',
+  ]) {
+    assert.throws(() => args({ contact }), /valeur refusée/, contact);
+  }
+  assert.throws(() => args({ sauf: 'SP0012;ls' }), /valeur refusée/);
+  assert.throws(() => args({ delai: 1 }), /Option inconnue/);
+});
+
 test('runScript : Node de l’application, sans shell, racine du dépôt, sortie nettoyée', async () => {
   const seen = [];
   const out = await s.runScript('rewards_backfill', {
