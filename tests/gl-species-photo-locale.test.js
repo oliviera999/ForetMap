@@ -17,6 +17,7 @@ const sharp = require('sharp');
 const { app } = require('../server');
 const db = require('../database');
 const { signAuthToken } = require('../middleware/requireTeacher');
+const { createGlAdmin } = require('./helpers/glFixtures');
 const photo = require('../lib/glSpeciesPhoto');
 const script = require('../scripts/gl-rapatrier-photos');
 
@@ -64,10 +65,12 @@ before(async () => {
   await semer(`PA${stamp}`, 'Fennec de test', SOURCE);
   await semer(`PB${stamp}`, 'Même photo', SOURCE);
   await semer(`PC${stamp}`, 'Sans photo', null);
+  // Son propre compte : la suite passe aussi seule, sur une base neuve.
+  const admin = await createGlAdmin();
   jeton = await signAuthToken({
     product: 'gl',
     userType: 'gl_admin',
-    userId: '1',
+    userId: String(admin.id),
     roleSlug: 'gl_admin',
     permissions: ['gl.read', 'gl.content.manage'],
   });

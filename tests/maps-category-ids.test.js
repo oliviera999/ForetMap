@@ -25,7 +25,10 @@ function asAdmin(req) {
 }
 
 function newMapId(prefix) {
-  const id = `${prefix}_${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`.slice(0, 31);
+  // Le rang distingue deux cartes créées dans la même milliseconde avec le même tirage.
+  const rang = createdMapIds.length;
+  const hasard = Math.floor(Math.random() * 1000);
+  const id = `${prefix}_${rang}_${Date.now().toString(36)}${hasard}`.slice(0, 31);
   createdMapIds.push(id);
   return id;
 }

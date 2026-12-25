@@ -2,7 +2,8 @@
 
 /**
  * Migration 424 : une photo créditée pour les espèces G&L SP0255 à SP0277, et les deux fiches en
- * double (SP0275, SP0276) archivées seulement là où leur jumelle active existe.
+ * double (SP0275, SP0276) archivées seulement là où leur jumelle active existe. Migration 425 : une
+ * autre photo pour la chrysope (SP0267, adresse morte) et la daphnie (SP0268, photo peu lisible).
  */
 
 require('../helpers/setup');
@@ -99,4 +100,39 @@ test('rejouée : photo posée à la main gardée, doublon archivé seulement ave
   );
   const row = await queryOne("SELECT photo_url FROM gl_species WHERE species_code = 'SP0255'");
   assert.match(row.photo_url, /wikimedia/, 'la transaction a tout rendu');
+});
+
+test('425 : chrysope et daphnie changent de photo, sauf si une autre a été posée à la main', async () => {
+  const instructions425 = fs
+    .readFileSync(
+      path.join(__dirname, '..', '..', 'migrations', '425_gl_species_photos_chrysope_daphnie.sql'),
+      'utf8',
+    )
+    .replace(/^--.*$/gm, '')
+    .split(/;\s*$/m)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  assert.strictEqual(instructions425.length, 2);
+  const lire = `SELECT photo_url, photo_credit, photo_licence FROM gl_species
+                 WHERE species_code IN ('SP0267', 'SP0268') ORDER BY species_code`;
+  const [chrysope, daphnie] = await queryAll(lire);
+  assert.match(chrysope.photo_url, /photos\/416294006\//);
+  assert.match(chrysope.photo_credit, /Margit Kildevang/);
+  assert.match(daphnie.photo_url, /photos\/82030856\//);
+  assert.match(daphnie.photo_credit, /Ivan Sinkov/);
+  assert.strictEqual(daphnie.photo_licence, 'CC BY 4.0');
+  const annuler = new Error('annuler');
+  await assert.rejects(
+    withTransaction(async (tx) => {
+      const aLaMain = 'https://exemple.org/photo.jpg';
+      await tx.execute(
+        "UPDATE gl_species SET photo_url = ? WHERE species_code IN ('SP0267', 'SP0268')",
+        [aLaMain],
+      );
+      for (const sql of instructions425) await tx.execute(sql, []);
+      for (const row of await tx.queryAll(lire, [])) assert.strictEqual(row.photo_url, aLaMain);
+      throw annuler;
+    }),
+    (err) => err === annuler,
+  );
 });
