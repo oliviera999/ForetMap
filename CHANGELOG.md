@@ -14,6 +14,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Une **photo créditée** pour les 21 espèces qui n'en avaient pas (merle, carabe, lombric, libellule…), migration `424`.
 - La photo de la **chrysope verte** (`SP0267`) avait une adresse morte : une autre, du domaine public, la remplace.
   La **daphnie** (`SP0268`) reçoit une photo plus lisible (migration `425`).
+- La fiche « Violette des bois » (`SP0266`, *Viola odorata*) s'appelle **« Violette odorante »**, et la question qui la cite
+  aussi (migration `426`).
 - Les fiches en double de la jacinthe des bois et du muguet (`SP0275`, `SP0276`) sont désactivées là où la fiche complète
   (`SP0092`, `SP0094`) existe.
 - L'image « Les deux voleurs » montrait le visage de Sélène : elle est recadrée (les cinq

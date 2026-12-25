@@ -27,10 +27,13 @@ before(async () => {
 });
 
 test('SP0255 à SP0277, hors doublons : photo https, auteur et licence', async () => {
+  // Quatre chiffres seulement : une fiche laissée par la suite de code (« SP027450 », tirée de
+  // l'horloge) se range, comme texte, entre SP0255 et SP0277.
   const rows = await queryAll(
     `SELECT species_code, photo_url, photo_credit, photo_licence, photo_licence_url
        FROM gl_species
       WHERE species_code BETWEEN 'SP0255' AND 'SP0277'
+        AND species_code REGEXP '^SP[0-9]{4}$'
         AND species_code NOT IN ('SP0275', 'SP0276')
       ORDER BY species_code`,
   );
