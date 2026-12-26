@@ -9,6 +9,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — buildiot : une horloge en avance n'écrase plus l'avancement
+
+- `PUT /api/buildiot/avancement/:profil/:carte` : un `maj` en avance de plus de 2 minutes est refusé (400) au lieu d'être ramené à l'heure du serveur. Le site garde cette heure et renverrait sinon l'ancien état à chaque ouverture, effaçant les poses enregistrées entre-temps par un autre appareil.
+
 ### Documentation — Audit des commentaires, de la doc, du code mort et de la duplication
 
 - Nouveau relevé daté `docs/AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`, indexé dans `docs/audits/README.md` :
@@ -1423,9 +1427,6 @@ Audit « Découvrir sans compte » du 14/12/2026, volet serveur, accès et régl
 
 - Constat des 08 et 09/12/2026 : chaque déploiement redémarrait trois fois l'application et la ramenait un instant sur la version précédente. Cause (journal du cron, 09/12 à 12 h 06, heure serveur) : le démarrage à froid qui suit `POST /api/admin/restart` a duré 11 s ; la première sonde de `post-deploy-check` (`/api/health`, délai 10 s) a échoué, les suivantes ont réussi, mais une seule erreur suffisait : rollback vers la version précédente (redémarrage n° 2), puis redéploiement au passage suivant du cron (n° 3).
 - `scripts/auto-deploy-cron.sh` attend désormais, après chaque redémarrage (déploiement et rollback), que `GET /api/ready` réponde 200 (`DEPLOY_READY_TIMEOUT_SECONDS`, 120 s au plus ; sonde toutes les `DEPLOY_READY_POLL_SECONDS`, 3 s), puis rejoue **une** fois un `post-deploy-check` en échec après `DEPLOY_RECHECK_DELAY_SECONDS` (20 s) avant de conclure. Deux échecs de suite : rollback, comme avant. Test : `tests/deploy-cron-post-check.test.js` ; docs `CRONTAB.md`, `EXPLOITATION.md`, `DEPLOY_DIST_ARTIFACT.md`.
-### Corrigé — buildiot : une horloge en avance n'écrase plus l'avancement
-
-- `PUT /api/buildiot/avancement/:profil/:carte` : un `maj` en avance de plus de 2 minutes est refusé (400) au lieu d'être ramené à l'heure du serveur. Le site garde cette heure et renverrait sinon l'ancien état à chaque ouverture, effaçant les poses enregistrées entre-temps par un autre appareil.
 
 ### Modifié — G&L : règles v4.1, mots et gemmes partout, docs du prof (lot fin-1)
 
