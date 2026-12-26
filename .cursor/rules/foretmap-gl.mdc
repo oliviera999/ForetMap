@@ -62,12 +62,12 @@ alwaysApply: false
 ## Mascottes & packs GL
 - Préfixe id `gl-*` ; renderer multi-mode `GLMascotRenderer` + state machine
   `src/gl/hooks/useGLMascotStateMachine.js`. UI/preview partagée : `src/shared/mascot-pack/`.
-- Validation Zod `src/utils/glMascotPack.js` avec **miroir CJS** `lib/gl-pack/mascotPack.js`
+- Validation Zod `src/gl/utils/glMascotPack.js` avec **miroir CJS** `lib/gl-pack/mascotPack.js`
   maintenu par **`npm run sync:gl-pack-lib`** (enchaîné au build) — indispensable pour la prod
   « runtime » sans `src/`.
 
 ## Cadres d'image GL
-- Tout cadrage image (charte, markdown, chapitres, avatar) passe par `src/utils/glImageFrame.js`
+- Tout cadrage image (charte, markdown, chapitres, avatar) passe par `src/shared/image-frame/glImageFrame.js`
   (front) et `lib/glImageFrame.js` (back), avec validation/normalisation stricte + tests.
   Référence : `docs/GL_IMAGE_FRAMES.md`.
 

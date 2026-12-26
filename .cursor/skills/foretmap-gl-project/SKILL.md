@@ -76,7 +76,7 @@ Lu par le front au login via `GET /api/gl/auth/config`.
 - Packs persistés GL (masqués de l'UI, hors catalogue) : tables `gl_mascot_packs`, `gl_mascot_pack_assets`,
   `gl_mascot_sprite_library` ; routes `/api/gl/mascots/packs*` et
   `/api/gl/mascots/sprite-library*` (permission `gl.content.manage`).
-- Validation Zod : `src/utils/glMascotPack.js` + miroir CJS
+- Validation Zod : `src/gl/utils/glMascotPack.js` + miroir CJS
   `lib/gl-pack/mascotPack.js` (**`npm run sync:gl-pack-lib`**, enchaîné par le build).
 - UI / preview partagée : `src/shared/mascot-pack/` (le studio de packs GL et la conversion
   `glMascotPackToVisit` ont été retirés en décembre 2026 : le catalogue vient des packs ForêtMap).
@@ -85,12 +85,12 @@ Lu par le front au login via `GET /api/gl/auth/config`.
 
 ## Cadres d'image GL
 
-- Modèle partagé : `src/utils/glImageFrame.js` (frontend) et `lib/glImageFrame.js` (backend).
+- Modèle partagé : `src/shared/image-frame/glImageFrame.js` (frontend) et `lib/glImageFrame.js` (backend).
 - Éditeur visuel : `src/gl/components/GLImageFrameEditor.jsx`.
 - Charte : `platform.brand.slots.*.frame` (`GLBrandEditor`, `GLSettingsView`, validation `routes/gl/admin.js`).
 - Images de la charte : à l'envoi (`POST /api/gl/admin/media-library`, `usage: 'brand'`), une variante WebP allégée est rangée sous `uploads/gl_brand/optim/` et retenue par l'emplacement (`lib/glBrandImages.js`) ; rattrapage de l'existant : `scripts/gl-brand-optimiser.js` (à blanc par défaut).
 - Chapitres : `mapImageFrame` (`routes/gl/chapters.js`, migration `091_gl_chapters_map_image_frame.sql`).
-- Markdown : attribut `data-gl-frame` nettoyé/normalisé dans `src/utils/markdown.js`.
+- Markdown : attribut `data-gl-frame` nettoyé/normalisé dans `src/shared/platform/markdown.js`.
 - Référence fonctionnelle : `docs/GL_IMAGE_FRAMES.md`.
 
 ## Voir aussi

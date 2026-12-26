@@ -101,7 +101,7 @@ Tous les fichiers `tests/*.test.js` sont exécutés par **`npm test`**. Extraits
 2. **Statuts de tâches** : recalcul après assign / unassign / suppression élève.
 3. **Suppression élève** : cascade assignments/logs, statuts des tâches mis à jour.
 4. **Routes CRUD** : zones, plantes, tâches (créer, modifier, supprimer).
-5. **Middleware** : `requireTeacher` (token valide, absent, expiré).
+5. **Middleware** : `requirePermission` (token valide, absent, expiré).
 
 ## Priorités de tests UI e2e (voir docs/EVOLUTION.md § 2.1)
 
@@ -114,4 +114,4 @@ Tous les fichiers `tests/*.test.js` sont exécutés par **`npm test`**. Extraits
 
 - Règle backend : `.cursor/rules/foretmap-backend.mdc`
 - Skill e2e : `.cursor/skills/foretmap-e2e/SKILL.md`
-- Feuille de route : [docs/EVOLUTION.md](docs/EVOLUTION.md) § 2.1 (tests UI) et § 3-4 (séquence)
+- Feuille de route : [docs/EVOLUTION.md](../../../docs/EVOLUTION.md) § 2.1 (tests UI) et § 3-4 (séquence)

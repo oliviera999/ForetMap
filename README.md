@@ -41,7 +41,7 @@ L’app est servie sur **http://localhost:3000** (ou le port défini par `proces
 
 - **Niveau de log :** variable optionnelle `LOG_LEVEL` (ex. `debug`, `info`, `warn`). Sans `LOG_LEVEL`, Pino utilise `debug` hors production et `info` en production — voir `lib/logger.js`.
 - **Erreurs API :** les réponses HTTP 500 sont journalisées côté serveur (`lib/routeLog.js`) avec chemin et méthode ; les migrations SQL loguent les échecs inattendus (`database.js`).
-- **Inspect Node :** `npm run debug` (ou `npm run debug:dev` avec rechargement nodemon), puis dans VS Code / Cursor : exécuter la configuration **ForetMap : attacher au process Node** (port d’inspect par défaut **9229**), ou **ForetMap : lancer server.js (inspect)** depuis [`.vscode/launch.json`](.vscode/launch.json).
+- **Inspect Node :** `npm run debug` (ou `npm run debug:dev` avec rechargement nodemon), puis dans VS Code / Cursor : exécuter la configuration **ForetMap : attacher au process Node** (port d’inspect par défaut **9229**), ou **ForetMap : lancer server.js (inspect)** depuis votre `.vscode/launch.json` (fichier local, non versionné).
 - **Frontend :** éviter les blocs `catch` vides sur les appels réseau ; les erreurs secondaires sont au minimum tracées dans la console du navigateur (`[ForetMap] …`).
 - **Frontend :** plus de Babel dans le navigateur ; le bundle est produit par **Vite** (`npm run build`). Voir [docs/LOCAL_DEV.md](docs/LOCAL_DEV.md) pour le mode dev (Express + Vite).
 

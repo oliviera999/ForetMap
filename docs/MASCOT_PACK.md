@@ -42,8 +42,8 @@ Runtime : le **moteur de comportement partagé** (`src/shared/mascot/mascotBehav
 (**`useGLBoardAmbientBehavior`**, par équipe). Il lance les déclencheurs `periodic`
 (respecte `prefers-reduced-motion`) ; `resolveVisitMascotState({ extraStates })` accepte les états
 personnalisés du pack actif. Côté **GL**, le pack JSON accepte `states[].label` et un tableau
-`triggers` (mêmes types) ; la conversion `glMascotPackToVisit` **préserve** les clés d'état non
-canoniques (déclarées en `customStates`) et **porte** les `triggers` vers `customTriggers`.
+`triggers` (mêmes types) ; les packs publiés du studio ForêtMap transmettent leurs `customStates` et
+`customTriggers` au plateau (`src/shared/mascot-pack/spriteCutCatalogEntry.js`).
 
 ## Champs racine (v1 et v2)
 
@@ -203,7 +203,7 @@ Le catalogue **visite** (`src/shared/mascot/visitMascotCatalog.js`, mascottes fo
 
 ### Packs GL (`sprite_cut`) et mutualisation
 
-- Schéma JSON GL distinct : [`src/utils/glMascotPack.js`](../src/utils/glMascotPack.js) (liste `assets` / `states`), miroir serveur **`lib/gl-pack/mascotPack.js`** (**`npm run sync:gl-pack-lib`**, enchaîné par **`npm run build`** comme pour la visite).
+- Schéma JSON GL distinct : [`src/gl/utils/glMascotPack.js`](../src/gl/utils/glMascotPack.js) (liste `assets` / `states`), miroir serveur **`lib/gl-pack/mascotPack.js`** (**`npm run sync:gl-pack-lib`**, enchaîné par **`npm run build`** comme pour la visite).
 - Studio admin GL : supprimé (code mort, audit G&L du 30/11, lot 12). Ses restes ont été retirés à l'audit du 01/12 (lot I, E30) : conversion `glMascotPackToVisit.js` (et son test), aperçu `MascotPackSpriteCutPreview.jsx`, liste `MascotPackValidationList.jsx`, utilitaire `glPackValidationUi.js` — plus aucun écran ne les importait. Le schéma GL (`src/gl/utils/glMascotPack.js`) reste.
 - UI partagée : [`src/shared/mascot-pack/`](../src/shared/mascot-pack/) (dialogue d'import d'archive, `validationUi.js`, entrée de catalogue `sprite_cut`).
 - Le studio de packs GL n’est plus affiché dans l’écran Mascottes (doublon du studio ForêtMap) ; ses routes restent en place. Le choix de mascotte en jeu ne lit que les packs publiés du studio ForêtMap (`docs/GL_ARCHITECTURE.md`).

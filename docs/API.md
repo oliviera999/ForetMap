@@ -27,7 +27,7 @@ retombent toujours sur la SPA (`/apiculture` reste une route d’application, pa
 
 Rapport de santé complet du connecteur Claude (`lib/mcp/health/`), pour une sonde externe
 (workflow `.github/workflows/health-check.yml`, script cron `scripts/health-report.js`). Détail
-des sections et des règles de statut : [MCP.md § Rapport de santé](MCP.md#11-rapport-de-santé).
+des sections et des règles de statut : [MCP.md § Rapport de santé](MCP.md#112-rapport-de-santé).
 
 | Cas                                       | Réponse                                                         |
 | ----------------------------------------- | --------------------------------------------------------------- |
@@ -1993,6 +1993,12 @@ Outils MCP exposés (`scripts/mcp-foretmap-diagnostics.mjs`, registre partagé `
   - **`FORETMAP_BOOT_JOURNAL_HEARTBEAT_MS`** : rythme du **battement** (défaut **60000**, `0` coupe) : dernière minute de vie connue du process, une seule valeur réécrite dans `logs/boot-journal.heartbeat.json`, lue au démarrage suivant pour dater la mort d'un process disparu sans trace.
   - **`FORETMAP_BOOT_JOURNAL_LOW_RSS_MB`** : poids (Mo, défaut **250**) sous lequel le conseil du diagnostic écarte la mémoire de l'application comme cause d'un arrêt sans trace.
   - **`FORETMAP_BOOT_JOURNAL_MAX_ENTRIES`** : nombre d'entrées conservées (50–20000, défaut **800**) ; compactage au démarrage.
+  - **`FORETMAP_BOOT_JOURNAL_RSS_STEP_MB`** : hausse de mémoire (Mo, défaut **8**) à partir de laquelle un nouveau relevé est écrit au journal ; rythme des relevés : `FORETMAP_BOOT_JOURNAL_RSS_TICK_MS` (défaut **60000**, `0` coupe).
+  - **`DB_CONNECT_TIMEOUT_MS`** : délai de connexion à MySQL en ms (au moins 1000, défaut **10000**).
+  - **`FORETMAP_TX_MAX_MS`** : durée maximale d'une transaction en ms (défaut **0**, désactivé). Au-delà, elle est annulée et sa connexion détruite.
+  - **`FORETMAP_STATS_STUDENT_AGG_CONCURRENCY`** : nombre d'élèves agrégés en parallèle dans les statistiques (1–24, défaut **8**).
+  - **`FORETMAP_SPECIES_READ_JUNCTION`** : `0` ou `false` pour ne plus lire les espèces des zones et repères dans la table de liaison (défaut **`1`**).
+  - **`ALWAYSDATA_HTTPD_PORT`** et **`NODE_APP_INSTANCE`** : posées par l'hébergeur ou le gestionnaire de processus, jamais à la main (port d'écoute si `PORT` est absent ; numéro d'instance affiché au diagnostic).
 
 ---
 
@@ -2238,7 +2244,7 @@ Sans `LOAD_TEST_SECRET` (ou avec un secret trop court), le comportement reste in
 
 ### Client HTTP (SPA)
 
-Les requêtes **`GET`** sans corps émises par **`api()`** / **`apiGL()`** (`src/services/api.js`, `src/services/apiTransport.js`) réessayent automatiquement jusqu’à **8** tentatives (backoff progressif avec jitter, fenêtre cumulée d’environ **25 s** — de quoi couvrir un redémarrage applicatif complet, Passenger + init BDD) en cas de réponse **passerelle** **502**, **503**, **504** ou d’échec réseau typique (`TypeError`, ex. _Failed to fetch_). Les 503 **JSON métier** sur `GET` gardent la fenêtre courte historique (4 tentatives).
+Les requêtes **`GET`** sans corps émises par **`api()`** / **`apiGL()`** (`src/services/api.js`, `src/shared/apiTransport.js`) réessayent automatiquement jusqu’à **8** tentatives (backoff progressif avec jitter, fenêtre cumulée d’environ **25 s** — de quoi couvrir un redémarrage applicatif complet, Passenger + init BDD) en cas de réponse **passerelle** **502**, **503**, **504** ou d’échec réseau typique (`TypeError`, ex. _Failed to fetch_). Les 503 **JSON métier** sur `GET` gardent la fenêtre courte historique (4 tentatives).
 
 Les **mutations** (**`POST`**, **`PUT`**, **`PATCH`**, **`DELETE`**) réessayent jusqu’à **8** tentatives uniquement lorsque la réponse ressemble à une **panne passerelle** (corps HTML, `Content-Type` non JSON, ou JSON transitoire avec `code: SERVICE_RESTARTING` / `SERVICE_NOT_READY` / `SERVICE_UNAVAILABLE`) : dans tous ces cas la requête n’a **pas** été traitée par la route, la rejouer est sans danger. Les **503 JSON métier** (ex. forum désactivé, module indisponible) ne sont **pas** réessayées. En-tête **`Accept: application/json`** sur toutes les requêtes. Si la réponse transitoire porte un en-tête **`Retry-After`** (secondes), il sert de **plancher** au délai avant réessai (plafonné à 10 s).
 
@@ -4018,7 +4024,7 @@ Plusieurs champs texte longs acceptent du **Markdown léger** côté client (sai
 
 **Rétrocompatibilité** : les textes déjà enregistrés sans syntaxe Markdown s’affichent comme avant (retours à la ligne conservés).
 
-**Sécurité** : la validation serveur reste limitée aux **longueurs** et règles métier existantes ; la neutralisation XSS est assurée au **rendu** interface (`src/utils/markdown.js`).
+**Sécurité** : la validation serveur reste limitée aux **longueurs** et règles métier existantes ; la neutralisation XSS est assurée au **rendu** interface (`src/shared/platform/markdown.js`).
 
 ---
 
@@ -4429,7 +4435,7 @@ style « Adventurer Neutral » de Lisa Wischofsky
 - **Où trouver l'URL** : champ calculé **`default_avatar_url`** (chemin relatif à la racine de
   l'application, à préfixer de la base de déploiement) dans toute projection publique d'un
   compte (`toPublicUserRow` : connexion, inscription, `POST /api/students/register`,
-  `PATCH /api/auth/me`, `/api/students/*`…), dans `GET /api/stats/me/:id` et
+  `PATCH /api/auth/me/profile`, `/api/students/*`…), dans `GET /api/stats/me/:id` et
   `GET /api/stats/all` (`students[]`), et dans `profile` de `GET /api/auth/me` (compte
   enseignant). Absent si la ligne ne porte pas `id`, `pseudo`, `first_name`, `last_name`.
 - **Graine** : pseudo, sinon « prénom-nom », sinon identifiant — règle de l'ancien client,

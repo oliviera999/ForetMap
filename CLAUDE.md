@@ -70,7 +70,9 @@ npm run bump:patch|minor|major  # incrémente package.json (sans tag)
 - **Logger Pino** (`lib/logger.js`, `redact`) plutôt que `console.log/error`.
 - **Réponses API** : JSON ; erreurs `res.status(4xx|5xx).json({ error })`. 401 + `deleted:true`
   pour compte supprimé (front : déconnexion + toast).
-- **Auth prof** : middleware JWT `requireTeacher` sur toute route prof. PIN jamais en dur côté client.
+- **Auth prof** : `requirePermission('<droit>')` (`middleware/requireTeacher.js`, JWT) sur toute route
+  prof, avec le droit le plus précis (`plants.manage`, `tasks.manage`…), `teacher.access` à défaut ;
+  côté GL, `requireGlPermission('<droit>')`. PIN jamais en dur côté client.
 - **Front** : composants fonctionnels + hooks ; locale fr-FR ; thème forêt (`--forest`, `--leaf`…)
   dans `src/index.css` ; cibles tactiles ≥ 44px. Runtime JSX **automatic** : pas d'`import React`
   pour écrire du JSX (ne l'importer que pour `React.memo`, `React.Fragment`…).
@@ -135,10 +137,11 @@ npm run bump:patch|minor|major  # incrémente package.json (sans tag)
 - Commits GL exclusifs : préfixe `feat(gl)` / `fix(gl)` / `chore(gl)`.
 - CI (`.github/workflows/ci.yml`) : `lint` → `format:check` → `test:ui` → `test` → `test:content` → build → smokes e2e.
   **Dépôt privé = minutes Actions comptées** (2 000/mois en Free, épuisées en 48 h le 30/09) :
-  4 workflows — `ci.yml` (PR seulement, rien sur une PR **brouillon** : elle part au passage
+  6 workflows — `ci.yml` (PR seulement, rien sur une PR **brouillon** : elle part au passage
   « Ready for review » ; `quality` seul sur une PR de doc), `release.yml` (un job par fusion :
   migrations, bump, tag, artefact ; + passage quotidien), `e2e-full.yml` et
-  `auto-resolve-conflicts.yml` (à la demande). **Aucun test sur `main`** : la CI de la PR doit
+  `auto-resolve-conflicts.yml` (à la demande), `e2e-gl-nightly.yml` et `health-check.yml` (chaque
+  jour, informatifs). **Aucun test sur `main`** : la CI de la PR doit
   être verte avant de fusionner. Miroirs CJS périmés = PR rouge → `npm run build` et recommiter.
   Détail : `docs/EXPLOITATION.md` § 11.2.
   Faire passer `npm run lint` et `npm run format:check` avant de pousser.
@@ -169,4 +172,6 @@ tour : phases, surfaces, droits, grand livre, journal) · `gl-banc` (banc de sim
 trophiques). Sous-agents de relecture en lecture seule, à lancer avant d'ouvrir une PR G&L :
 `gl-relecteur-garde-fous` et `gl-relecteur-science` (`.claude/agents/`). Commande `/gl-verif`
 (`.claude/commands/`) : toutes les vérifications d'un lot G&L d'un coup.
-Pour le détail métier au-delà : `.cursor/skills/**` et `.cursor/rules/**`.
+Pour le détail métier au-delà : `.cursor/skills/**` et `.cursor/rules/**`. Les skills `foretmap-*` de
+`.claude/` en sont la version courte : **en cas d'écart, `.cursor/` prime**, et un chemin ou une règle
+qui change se corrige dans les deux. Les skills `gl-*` n'existent que dans `.claude/`.

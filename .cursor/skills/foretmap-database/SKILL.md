@@ -80,5 +80,5 @@ description: Centralise les conventions BDD ForetMap (schéma MySQL, migrations,
 ## Voir aussi
 
 - Règle backend : `.cursor/rules/foretmap-backend.mdc`
-- Feuille de route : [docs/EVOLUTION.md](docs/EVOLUTION.md) § 3.1, § 3.2
+- Feuille de route : [docs/EVOLUTION.md](../../../docs/EVOLUTION.md) § 3.1, § 3.2
 - Tests : `.cursor/skills/foretmap-tests/SKILL.md`

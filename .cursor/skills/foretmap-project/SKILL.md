@@ -28,7 +28,7 @@ description: Donne le contexte du projet ForetMap (forêt comestible, Lycée Lya
 - **Backend :** Node.js, Express, MySQL (mysql2, pool). Fichiers : `server.js` (montage des routeurs), `database.js` (pool, schéma, seed), `routes/` (dont `task-projects`, `tutorials`, `settings`, `rbac`, `forum`), `middleware/requireTeacher.js` (JWT). Auth élèves : bcrypt, session en localStorage. Auth prof : connexion e-mail/mot de passe côté serveur, JWT (droits du rôle directs, sans élévation).
 - **Biodiversité assistée :** endpoint `GET /api/plants/autofill` (sources externes Wikipedia/Wikidata/GBIF), agrégation dans `lib/speciesAutofill.js`, panneau de revue dans `PlantEditForm` (`src/components/foretmap-views.jsx`).
 - **Frontend :** React 19 + Vite. Entrée dans `index.vite.html`, bootstrap dans `src/main.jsx`, application modulaire dans `src/` (composants/hooks/services), build servi depuis `dist/` en production.
-- **Visite / mascotte :** moteur extensible multi-renderer (`rive` + `spritesheet`) via `src/shared/mascot/visitMascotCatalog.js`, `src/shared/mascot/VisitMapMascotRenderer.jsx`, `src/shared/mascot/VisitMapMascotRive.jsx`, `src/shared/mascot/VisitMapMascotSpritesheet.jsx`, hook d’état `src/hooks/useVisitMascotStateMachine.js`, fallback SVG `src/components/VisitMascotFallbackSvg.jsx`.
+- **Visite / mascotte :** moteur extensible multi-renderer (`rive` + `spritesheet`) via `src/shared/mascot/visitMascotCatalog.js`, `src/shared/mascot/VisitMapMascotRenderer.jsx`, `src/shared/mascot/VisitMapMascotRive.jsx`, `src/shared/mascot/VisitMapMascotSpritesheet.jsx`, hook d’état `src/hooks/useVisitMascotStateMachine.js`, fallback SVG `src/shared/mascot/VisitMascotFallbackSvg.jsx`.
 - **Utilitaires :** `lib/logger.js` (Pino, `redact`), `lib/env.js`, `lib/uploads.js`, `lib/routeLog.js` (`logRouteError`, `requestId`), `lib/requestId.js`, `lib/httpRequestLog.js` (`FORETMAP_HTTP_LOG`), `lib/logMetrics.js` (métriques diagnostics).
 - **Tests :** `npm test` sur **`tests/*.test.js`** (API supertest + utilitaires **`src/utils`** en ESM, ex. visite / mascotte) ; e2e Playwright dans **`e2e/`** via **`npm run test:e2e`** (serveur **`npm run start:e2e`**, bypass rate limit). Skills **foretmap-tests**, **foretmap-e2e** ; récap **`docs/LOCAL_DEV.md`** (§ 5).
 
@@ -37,7 +37,7 @@ description: Donne le contexte du projet ForetMap (forêt comestible, Lycée Lya
 - Requêtes SQL toujours paramétrées (`?`). Mots de passe hashés bcrypt. Réponses API en JSON avec `error` en cas d'erreur.
 - Comptes supprimés : l'API renvoie 401 avec `{ error: '...', deleted: true }` ; le front doit déconnecter et afficher un toast.
 - Utiliser le logger Pino (`lib/logger.js`) plutôt que `console.log/error`.
-- Évolutions (sécurité, architecture, tests) : voir [docs/EVOLUTION.md](docs/EVOLUTION.md) à la racine du projet.
+- Évolutions (sécurité, architecture, tests) : voir [docs/EVOLUTION.md](../../../docs/EVOLUTION.md) à la racine du projet.
 
 ## Fichiers clés
 
@@ -46,7 +46,7 @@ description: Donne le contexte du projet ForetMap (forêt comestible, Lycée Lya
 | `server.js`                                      | Montage des routeurs `/api/*`, CORS, static, fallback SPA, routes de santé           |
 | `database.js`                                    | Pool MySQL, `initDatabase()`, schéma, seed                                           |
 | `routes/*.js`                                    | Routeurs (zones, plants, tasks, auth, stats, students, map, observations, audit)     |
-| `middleware/requireTeacher.js`                   | Middleware JWT pour les routes professeur                                            |
+| `middleware/requireTeacher.js`                   | Gardes JWT (`requirePermission`, `requireAuth`)                                      |
 | `lib/logger.js`                                  | Logger Pino (`redact` sensibles)                                                     |
 | `lib/tasks/taskQueries.js`                       | Requêtes tâches partagées (`getTaskWithAssignments`)                                 |
 | `lib/routeLog.js`                                | `logRouteError` (erreurs 500 + `requestId`)                                          |
@@ -68,4 +68,4 @@ description: Donne le contexte du projet ForetMap (forêt comestible, Lycée Lya
 
 - Règles Cursor : `.cursor/rules/foretmap-conventions.mdc`, `foretmap-backend.mdc`, `foretmap-frontend.mdc`
 - Observabilité / MCP : skill **foretmap-observability**, `docs/MCP_FORETMAP_CURSOR.md`
-- Feuille de route : [docs/EVOLUTION.md](docs/EVOLUTION.md)
+- Feuille de route : [docs/EVOLUTION.md](../../../docs/EVOLUTION.md)

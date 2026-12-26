@@ -85,8 +85,8 @@ Les deux enchaînent **`node scripts/e2e-kill-listen-port.js`** (hors CI) pour l
 
 ## Voir aussi
 
-- Développement local : [docs/LOCAL_DEV.md](docs/LOCAL_DEV.md) (§ tests Playwright)
-- Rate limit / charge : [docs/API.md](docs/API.md) (en-tête load test + mode e2e)
-- Feuille de route : [docs/EVOLUTION.md](docs/EVOLUTION.md) (backlog § 2.1, séquence §§ 3-4)
+- Développement local : [docs/LOCAL_DEV.md](../../../docs/LOCAL_DEV.md) (§ tests Playwright)
+- Rate limit / charge : [docs/API.md](../../../docs/API.md) (en-tête load test + mode e2e)
+- Feuille de route : [docs/EVOLUTION.md](../../../docs/EVOLUTION.md) (backlog § 2.1, séquence §§ 3-4)
 - Skill backend tests : `.cursor/skills/foretmap-tests/SKILL.md`
 - Règle frontend : `.cursor/rules/foretmap-frontend.mdc`

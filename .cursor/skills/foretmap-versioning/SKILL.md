@@ -18,7 +18,7 @@ description: Guide le versionnage SemVer, la mise à jour du CHANGELOG et les re
 
 ## Référence complète
 
-Voir [docs/VERSIONING.md](docs/VERSIONING.md) pour le flux détaillé.
+Voir [docs/VERSIONING.md](../../../docs/VERSIONING.md) pour le flux détaillé.
 
 ## Convention
 
@@ -109,4 +109,4 @@ Si le shell est PowerShell, éviter `<<'EOF'` (syntaxe Bash) pour `git commit`.
 ## Voir aussi
 
 - Règle conventions : `.cursor/rules/foretmap-conventions.mdc`
-- Documentation : [docs/VERSIONING.md](docs/VERSIONING.md)
+- Documentation : [docs/VERSIONING.md](../../../docs/VERSIONING.md)

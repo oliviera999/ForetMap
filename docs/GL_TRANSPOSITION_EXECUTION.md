@@ -61,9 +61,9 @@ Doc:
 Fichiers cibles:
 
 - `src/gl/components/*` (nouveaux composants mascotte GL)
-- `src/components/VisitMapMascotRenderer.jsx` (extract si mutualisation)
+- `src/shared/mascot/VisitMapMascotRenderer.jsx` (extract si mutualisation)
 - `src/hooks/useVisitMascotStateMachine.js` (mutualisable)
-- `src/utils/visitMascotState.js`
+- `src/shared/mascot/visitMascotState.js`
 
 Travaux:
 

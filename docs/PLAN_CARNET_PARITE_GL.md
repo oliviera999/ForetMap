@@ -128,7 +128,7 @@ Réutiliser `observations.read.all|group` et `observations.manage.all|group` :
 
 ### 4.1 Module métier
 
-Nouveau : [`lib/fmUserJournal.js`](lib/fmUserJournal.js) — calqué sur [`lib/glPlayerJournal.js`](lib/glPlayerJournal.js) :
+Nouveau : [`lib/fmUserJournal.js`](../lib/fmUserJournal.js) — calqué sur [`lib/glPlayerJournal.js`](../lib/glPlayerJournal.js) :
 
 - CRUD articles, pin, assets (compression via helpers existants)
 - Imports : existence ressource + **accusé requis** (`learning_acknowledgements` / `lib/shared/learningAckCore.js`)
@@ -136,7 +136,7 @@ Nouveau : [`lib/fmUserJournal.js`](lib/fmUserJournal.js) — calqué sur [`lib/g
 - Strip des images hors préfixe owner à la sauvegarde
 - Résolution titre import à l’affichage (repli = titre figé)
 
-Nouveau routeur : [`routes/user-journal.js`](routes/user-journal.js) (ou évolution lourde de [`routes/observations.js`](routes/observations.js) — **choix retenu : nouveau routeur `/api/user-journal`**, déprécier progressivement `/api/observations` avec alias de compat si besoin court).
+Nouveau routeur : [`routes/user-journal.js`](../routes/user-journal.js) (ou évolution lourde de [`routes/observations.js`](../routes/observations.js) — **choix retenu : nouveau routeur `/api/user-journal`**, déprécier progressivement `/api/observations` avec alias de compat si besoin court).
 
 ### 4.2 Contrat API (miroir GL)
 
@@ -170,7 +170,7 @@ Types validés serveur :
 | `tutorial`    | id tuto                                                          | tutoriels     |
 | `module_stub` | clés FM (`plants`, `glossary`, `tutorials`, `foodweb`, `visit`…) | allowlist     |
 
-Généraliser légèrement [`src/shared/platform/markdown.js`](src/shared/platform/markdown.js) : aujourd’hui figé sur `gl-journal-embed` / types GL. Introduire une couche neutre **`journal-embed`** (classe + `data-embed-type` / `data-ref`) **tout en acceptant encore** les balises `gl-journal-embed` pour ne pas casser GL. FM écrit le format neutre ; GL peut rester sur son format actuel dans un premier temps (double acceptation sanitize).
+Généraliser légèrement [`src/shared/platform/markdown.js`](../src/shared/platform/markdown.js) : aujourd’hui figé sur `gl-journal-embed` / types GL. Introduire une couche neutre **`journal-embed`** (classe + `data-embed-type` / `data-ref`) **tout en acceptant encore** les balises `gl-journal-embed` pour ne pas casser GL. FM écrit le format neutre ; GL peut rester sur son format actuel dans un premier temps (double acceptation sanitize).
 
 ### 4.4 Compat `/api/observations`
 
@@ -183,19 +183,19 @@ Généraliser légèrement [`src/shared/platform/markdown.js`](src/shared/platfo
 
 ### 5.1 Accès shell
 
-- [`src/App.jsx`](src/App.jsx) : retirer `&& !isClassTeacher` sur `observationsEnabled`.
+- [`src/App.jsx`](../src/App.jsx) : retirer `&& !isClassTeacher` sur `observationsEnabled`.
 - S’assurer que `studentForUi` / session fournit un `id` pour visiteur et `prof_classe` (enseignant : utiliser `sessionUser.id` comme owner du carnet).
-- Gardes [`useTabNavigationGuards.js`](src/hooks/useTabNavigationGuards.js) : onglet `notebook` autorisé pour `isVisitor` et `prof_classe` si module on.
+- Gardes [`useTabNavigationGuards.js`](../src/hooks/useTabNavigationGuards.js) : onglet `notebook` autorisé pour `isVisitor` et `prof_classe` si module on.
 
 ### 5.2 Vue carnet
 
 Remplacer le cœur de `ObservationNotebook` par une UI calquée sur :
 
-- [`GLPlayerJournalView.jsx`](src/gl/components/GLPlayerJournalView.jsx)
-- [`GLPlayerJournalArticleCard.jsx`](src/gl/components/GLPlayerJournalArticleCard.jsx)
-- [`GLPlayerJournalImportCard.jsx`](src/gl/components/GLPlayerJournalImportCard.jsx)
-- [`GLPlayerJournalEmbedPicker.jsx`](src/gl/components/GLPlayerJournalEmbedPicker.jsx)
-- [`GLPlayerJournalReadModal.jsx`](src/gl/components/GLPlayerJournalReadModal.jsx)
+- [`GLPlayerJournalView.jsx`](../src/gl/components/GLPlayerJournalView.jsx)
+- [`GLPlayerJournalArticleCard.jsx`](../src/gl/components/GLPlayerJournalArticleCard.jsx)
+- [`GLPlayerJournalImportCard.jsx`](../src/gl/components/GLPlayerJournalImportCard.jsx)
+- [`GLPlayerJournalEmbedPicker.jsx`](../src/gl/components/GLPlayerJournalEmbedPicker.jsx)
+- [`GLPlayerJournalReadModal.jsx`](../src/gl/components/GLPlayerJournalReadModal.jsx)
 
 Implémentation : composants FM dédiés sous `src/components/journal/` (chrome forêt), **pas** d’import des composants `GL*` (isolement). Extraire éventuellement des helpers purs partagés (tri/filtre fil, labels d’import) vers `src/shared/journal/` si duplication bit-à-bit.
 
@@ -203,19 +203,19 @@ Champ **zone** : sélecteur optionnel sur la carte article (spécificité FM).
 
 ### 5.3 Learn + Import
 
-Extraire un composant partagé du pattern [`GLLearnAndImport.jsx`](src/gl/components/GLLearnAndImport.jsx) :
+Extraire un composant partagé du pattern [`GLLearnAndImport.jsx`](../src/gl/components/GLLearnAndImport.jsx) :
 
 - `src/shared/components/LearnAndImport.jsx` (API injectée : `api` vs `apiGL`, chemins mark / imports)
 - Brancher sur :
-  - biodiversité / fiche espèce ([`PlantSpeciesDiscoveryAcknowledge`](src/components/PlantSpeciesDiscoveryAcknowledge.jsx))
-  - glossaire ([`GlossaryTermLearnedAcknowledge`](src/components/pedago/GlossaryTermLearnedAcknowledge.jsx))
-  - tutoriels ([`TutorialReadAcknowledge`](src/components/TutorialReadAcknowledge.jsx))
+  - biodiversité / fiche espèce ([`PlantSpeciesDiscoveryAcknowledge`](../src/components/PlantSpeciesDiscoveryAcknowledge.jsx))
+  - glossaire ([`GlossaryTermLearnedAcknowledge`](../src/components/pedago/GlossaryTermLearnedAcknowledge.jsx))
+  - tutoriels ([`TutorialReadAcknowledge`](../src/components/TutorialReadAcknowledge.jsx))
 
 Flux : consulté → Marquer appris (gating QCM éventuel déjà en place) → **Ajouter au carnet** → entrée dans le fil.
 
 ### 5.4 Lecture prof
 
-Enrichir [`TeacherObservationsPanel.jsx`](src/components/stats/TeacherObservationsPanel.jsx) :
+Enrichir [`TeacherObservationsPanel.jsx`](../src/components/stats/TeacherObservationsPanel.jsx) :
 
 - Markdown rendu sécurisé, galerie photos, imports titrés + deep-link
 - Modal lecture + **export `.md`** (comme MJ GL)
@@ -227,11 +227,11 @@ Enrichir [`TeacherObservationsPanel.jsx`](src/components/stats/TeacherObservatio
 
 Même lot :
 
-- [`docs/reference/foretmap/pedagogie-quiz-glossaire-reseau.md`](docs/reference/foretmap/pedagogie-quiz-glossaire-reseau.md) — section Carnet au présent (parité, rôles, imports)
-- [`docs/reference/foretmap/presentation.md`](docs/reference/foretmap/presentation.md), [`comptes-roles-et-groupes.md`](docs/reference/foretmap/comptes-roles-et-groupes.md), [`stats-forum-et-suivi.md`](docs/reference/foretmap/stats-forum-et-suivi.md)
-- [`docs/API.md`](docs/API.md) — contrat `/api/user-journal`
+- [`docs/reference/foretmap/pedagogie-quiz-glossaire-reseau.md`](reference/foretmap/pedagogie-quiz-glossaire-reseau.md) — section Carnet au présent (parité, rôles, imports)
+- [`docs/reference/foretmap/presentation.md`](reference/foretmap/presentation.md), [`comptes-roles-et-groupes.md`](reference/foretmap/comptes-roles-et-groupes.md), [`stats-forum-et-suivi.md`](reference/foretmap/stats-forum-et-suivi.md)
+- [`docs/API.md`](API.md) — contrat `/api/user-journal`
 - Doc technique courte `docs/FORETMAP_CARNET.md` (miroir allégé de `GL_CARNET_JOUEUR.md`)
-- [`CHANGELOG.md`](CHANGELOG.md) sous `[Non publié]`
+- [`CHANGELOG.md`](../CHANGELOG.md) sous `[Non publié]`
 - Ce fichier : passer le statut à **Livré** en fin d’implémentation
 
 ---

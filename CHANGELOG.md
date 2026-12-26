@@ -15,6 +15,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   sept lots proposés, trois traités (1, 2 et 6).
 - 704 captures d'écran qu'aucun document ne cite par leur nom sont retirées de `docs/captures` (143 Mo). Elles restent dans
   la version `v1.294.3` ; `docs/captures/README.md` dit comment les retrouver.
+- Guides corrigés (`CLAUDE.md`, règles et skills, docs vivantes) : garde réelle des routes prof (`requirePermission`), six
+  workflows CI, chemins de modules déplacés, liens cassés, variables d'environnement manquantes dans `docs/API.md`.
 
 ### Corrigé — Import d'archives G&L et fresques sur tablette partagée
 

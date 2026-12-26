@@ -25,7 +25,7 @@ description: Guide l’ajout et l’évolution des mascottes visite (catalogue m
 | `src/shared/mascot/VisitMapMascotRive.jsx`        | Rendu Rive + fallback                                                                                                            |
 | `src/shared/mascot/VisitMapMascotSpritesheet.jsx` | Rendu spritesheet + fallback                                                                                                     |
 | `src/shared/mascot/VisitMapMascotSpriteCut.jsx`   | Rendu `sprite_cut` (PNG par frame, manifeste + catalogue)                                                                        |
-| `src/components/VisitMascotFallbackSvg.jsx`       | Silhouettes de secours                                                                                                           |
+| `src/shared/mascot/VisitMascotFallbackSvg.jsx`    | Silhouettes de secours                                                                                                           |
 | `src/components/visit-views.jsx`                  | Déclencheurs UI et preview prof/admin                                                                                            |
 | `src/components/VisitMascotPackManager.jsx`       | Gestion des packs persistés (prof / modale Visite)                                                                               |
 | `src/components/MascotPackWysiwygEditor.jsx`      | Éditeur WYSIWYG pack (métadonnées, états, vignettes, médiathèque)                                                                |

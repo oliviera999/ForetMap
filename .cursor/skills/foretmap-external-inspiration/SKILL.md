@@ -29,7 +29,7 @@ l'ergonomie. La contrepartie est **toujours** de créditer et de rester propre.
 2. **Vérifier la licence** : ne jamais copier-coller du code sous licence incompatible. Adapter /
    réécrire, mentionner licence + origine. **En cas de doute, demander avant d'intégrer.**
 3. **Adapter, ne pas plaquer** : rester cohérent avec les conventions ForetMap — SQL paramétré via
-   `database.js`, logger Pino, réponses JSON `{ error }`, `requireTeacher`, thème forêt, cibles
+   `database.js`, logger Pino, réponses JSON `{ error }`, `requirePermission`, thème forêt, cibles
    tactiles ≥ 44px, isolement GL — plutôt que dupliquer un pattern externe tel quel.
 4. **Ne pas dégrader la sécurité/les données** : bcrypt, requêtes préparées, pas de PII versionnée,
    pas de secret en dur. Une pratique externe ne dispense jamais de ces règles.
