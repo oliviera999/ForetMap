@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { PlanPlaceSheet } from '../../src/plan/components/PlanPlaceSheet.jsx';
 
@@ -54,6 +54,11 @@ describe('PlanPlaceSheet — photo du lieu', () => {
     render(<PlanPlaceSheet place={place} onClose={() => (closed += 1)} categories={[]} />);
     fireEvent.click(screen.getByRole('button', { name: 'Agrandir la photo de CDI' }));
     await screen.findByRole('dialog', { name: /Aperçu/ });
+    // La visionneuse est dans la page un instant avant d'écouter le clavier ; elle prend le focus
+    // dans le même effet que cette écoute.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: "Fermer l'aperçu" })),
+    );
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: /Aperçu/ })).toBeNull();
     expect(closed).toBe(0);
