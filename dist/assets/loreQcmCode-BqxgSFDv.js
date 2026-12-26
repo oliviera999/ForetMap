@@ -1,0 +1,1 @@
+var e=Object.freeze([]);function t(t,n){let r=t||{};if(n)return r;let i={};for(let[t,n]of Object.entries(r))i[t]=Array.isArray(n)?e:typeof n==`function`?null:n;return i}function n(e){return!!e}function r(e){return/^LQCM\d+$/i.test(String(e||``).trim())}export{t as n,n as r,r as t};

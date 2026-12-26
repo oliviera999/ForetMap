@@ -1,0 +1,1 @@
+import{S as e}from"./dragReleaseClickGuard-eJGLljJn.js";function t(n,r=``){let i=e(),a=!1,o=n.replace(/\{((?:app|org|gl)(?:Short)?)\}/g,(e,t)=>{let n=i[`${t}Name`];return n||(a=!0),n});return a&&r?t(r):o}export{t};

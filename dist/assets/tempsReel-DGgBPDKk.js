@@ -1,0 +1,1 @@
+var e=`Cet écran ne reçoit plus le voyage pour l’instant. Il réessaie tout seul.`;function t(e){return e===`Cet écran ne reçoit plus le voyage pour l’instant. Il réessaie tout seul.`?``:e}export{t as n,e as t};

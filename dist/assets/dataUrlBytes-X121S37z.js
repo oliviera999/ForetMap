@@ -1,0 +1,1 @@
+function e(e){let t=String(e||``).split(`,`)[1]||``;if(!t)return 0;let n=t.endsWith(`==`)?2:+!!t.endsWith(`=`);return Math.floor(t.length*3/4)-n}export{e as t};

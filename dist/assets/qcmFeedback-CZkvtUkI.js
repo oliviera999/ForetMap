@@ -1,0 +1,1 @@
+import{r as e}from"./breakpoints-fGY_JjLo.js";function t(t,n={}){return!t||typeof t.error==`string`?``:String(t.feedback??``).trim()||(typeof t.correct==`boolean`?e(t.correct,n?.seed??``):``)}function n(e,n={}){return t(e,n).length>0}function r(e){return!e||typeof e.error==`string`?!1:typeof e.correct==`boolean`||n(e)}export{n,r,t};

@@ -1,0 +1,1 @@
+import{M as e,f as t}from"./glMorceauxADemande-BPqa6sEn.js";import{t as n}from"./react-vendor-CdhInqOz.js";var r=n();function i({open:n=!1,...i}){return(0,r.jsx)(e,{ouvert:n,children:(0,r.jsx)(t,{open:n,...i})})}export{i as t};

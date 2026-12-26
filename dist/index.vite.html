@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- PWA core -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#1a4731" />
+
+    <!-- iOS PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ForêtMap" />
+
+    <!-- Android / Chrome -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="ForêtMap" />
+
+    <!-- SEO / description -->
+    <meta name="description" content="Gestion et cartographie de la forêt comestible du Lycée Lyautey" />
+
+    <title>ForêtMap – Lycée Lyautey</title>
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/pwa-icon-192.png" />
+
+    <!-- Polices auto-hébergées (src/shared/fonts/) : aucun appel à Google Fonts (RGPD). -->
+    <!-- PAS de preload de la police emoji auto-hébergée : un preload de police est
+         inconditionnel et prioritaire (il part avant même l'analyse du CSS), ce qui annulait
+         l'`unicode-range` du @font-face et imposait 5,7 Mo à tous les appareils — dont ceux
+         qui, depuis que 'Apple Color Emoji' est en tête de pile, ne la demandent jamais.
+         Le FOUT que ce preload évitait ne concerne plus que le parc non-Apple, où
+         `font-display: swap` fait le travail. docs/AUDIT_EMOJIS_APPLE_2026-09-17.md § 4. -->
+    <script type="module" crossorigin src="/assets/main-CrcL3onW.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-BLXQ4ufn.js">
+    <link rel="modulepreload" crossorigin href="/assets/preload-helper-C2dCbmgZ.js">
+    <link rel="modulepreload" crossorigin href="/assets/icons-ZP6zdEA1.js">
+    <link rel="modulepreload" crossorigin href="/assets/react-vendor-CdhInqOz.js">
+    <link rel="modulepreload" crossorigin href="/assets/startGoogleAuth-C_2qZwcN.js">
+    <link rel="modulepreload" crossorigin href="/assets/dragReleaseClickGuard-eJGLljJn.js">
+    <link rel="modulepreload" crossorigin href="/assets/importerAvecReprise-BHc0sC1O.js">
+    <link rel="modulepreload" crossorigin href="/assets/AppStatusSticky-z4Ne07rX.js">
+    <link rel="modulepreload" crossorigin href="/assets/networkFailureMessages-BaNZDX2Q.js">
+    <link rel="modulepreload" crossorigin href="/assets/api-BdzNUrvc.js">
+    <link rel="modulepreload" crossorigin href="/assets/useDialogA11y-BB7X9faw.js">
+    <link rel="modulepreload" crossorigin href="/assets/bodyScrollLock-Bx6IerFA.js">
+    <link rel="modulepreload" crossorigin href="/assets/ImageLightbox-BGw5MQ9q.js">
+    <link rel="modulepreload" crossorigin href="/assets/ImageLightboxProvider-CoDdbSM7.js">
+    <link rel="modulepreload" crossorigin href="/assets/biodivEnums-mx56h3Yw.js">
+    <link rel="modulepreload" crossorigin href="/assets/clipboardText-MA1yupdV.js">
+    <link rel="modulepreload" crossorigin href="/assets/TotpChallenge-7MVRCI-e.js">
+    <link rel="modulepreload" crossorigin href="/assets/learningGatingEvents-hVkK2OOY.js">
+    <link rel="stylesheet" crossorigin href="/assets/startGoogleAuth-BpdSH9YF.css">
+    <link rel="stylesheet" crossorigin href="/assets/dragReleaseClickGuard-DKelHO6a.css">
+    <link rel="stylesheet" crossorigin href="/assets/AppStatusSticky-DK8W7_8X.css">
+    <link rel="stylesheet" crossorigin href="/assets/main-BbRfE2ej.css">
+    <link rel="stylesheet" crossorigin href="/assets/foretmap-styles-B2J_lDtj.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

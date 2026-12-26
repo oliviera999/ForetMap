@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{$t as t}from"./icons-ZP6zdEA1.js";import{t as n}from"./classNames-Dalu7inl.js";import{t as r}from"./react-vendor-CdhInqOz.js";var i=e(t()),a=r(),o=i.forwardRef(function({className:e=``,...t},r){return(0,a.jsx)(`textarea`,{ref:r,className:n(`gl-textarea`,e),...t})});export{o as t};
