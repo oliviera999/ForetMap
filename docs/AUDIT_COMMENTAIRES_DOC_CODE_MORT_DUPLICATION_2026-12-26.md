@@ -10,6 +10,11 @@
 > Niveaux de preuve : **rejoué** (reproduit par un script jetable), **lu** (confirmé à la lecture du
 > code), **à confirmer** (sorti d'un outil, non vérifié un par un).
 
+> **Suivi (26/12/2026) : D1 et D2 traités** (lots 1 et 2). D1 : contrôle commun `lib/zipGuard.js` ; la
+> même archive ne prend plus que 20 Mo. D2 : `src/shared/fresque/fresqueMirror.js`, copie locale
+> propre à chaque compte, retirée dès l'enregistrement et à la déconnexion. Les constats restent
+> tels qu'ils ont été écrits.
+
 ## 1. En bref
 
 Le code est sain sur ces quatre sujets : 0 `TODO`/`FIXME`, aucun bloc de code laissé en commentaire,

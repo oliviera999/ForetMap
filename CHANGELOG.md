@@ -12,7 +12,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 ### Documentation — Audit des commentaires, de la doc, du code mort et de la duplication
 
 - Nouveau relevé daté `docs/AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`, indexé dans `docs/audits/README.md` :
-  lecture seule, aucun code modifié, sept lots proposés.
+  sept lots proposés, les deux premiers traités ci-dessous.
+
+### Corrigé — Import d'archives G&L et fresques sur tablette partagée
+
+- **Bibliothèque de contenus G&L** : une archive ZIP piégée est refusée avant d'être décompressée. Un fichier de 612 ko
+  prenait 1,2 Go de mémoire avant son refus. Le contrôle (`lib/zipGuard.js`) est désormais commun aux packs mascotte, à la
+  bibliothèque et aux classeurs.
+- **Fresques** : la copie gardée sur l'appareil (textes des post-it compris) est effacée à la déconnexion, comme les autres
+  données en attente, après un avertissement si un geste n'est pas parti. Elle disparaît aussi dès que tout est enregistré,
+  et un camarade d'équipe ne reprend plus le travail non enregistré du précédent.
 
 ### Corrigé — G&L : dernières photos, fiches en double, mots du voyage
 

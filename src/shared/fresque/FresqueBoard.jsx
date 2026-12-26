@@ -248,6 +248,7 @@ function FresqueDiscover({
  * @param {object} props.board plateau sérialisé par l'API (avec `state`)
  * @param {(path, method?, body?) => Promise<object>} props.api
  * @param {() => string|null} [props.getAuthToken]
+ * @param {string} [props.ownerId] compte connecté, propriétaire de la copie locale
  * @param {boolean} [props.readOnly]
  * @param {(boardId: string, onChanged: (payload) => void) => (() => void)} [props.subscribeBoard]
  * @param {(rewards: object[]) => void} [props.onRewards]
@@ -264,6 +265,7 @@ export function FresqueBoard({
   board,
   api,
   getAuthToken = null,
+  ownerId = '',
   readOnly = false,
   subscribeBoard = null,
   onRewards = null,
@@ -290,6 +292,7 @@ export function FresqueBoard({
     useFresqueBoardState({
       api,
       getAuthToken,
+      ownerId,
       board,
       readOnly,
       onRewards,

@@ -3,10 +3,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDebouncedAutoSave } from '../hooks/useDebouncedAutoSave.js';
 import { withAppBase } from '../appBase.js';
 import { migrateState } from './fresqueCore.js';
+import { clearMirror, readMirror, settleMirror, writeMirror } from './fresqueMirror.js';
 
 /** Enregistrement différé : 500 ms après la dernière modification (cahier des charges § 4.8). */
 export const FRESQUE_SAVE_DEBOUNCE_MS = 500;
-export const FRESQUE_MIRROR_PREFIX = 'fm:fresque:';
 
 let clientSeqCounter = 0;
 /** Identifiant de cet écran : le signal temps réel qui fait écho à son propre enregistrement est ignoré. */
@@ -19,58 +19,13 @@ export function newClientId() {
   return `c${clientSeqCounter}-${rand}`;
 }
 
-export function mirrorKey(boardId) {
-  return `${FRESQUE_MIRROR_PREFIX}${boardId}`;
-}
-
-export function readMirror(boardId, storage = globalThis.localStorage) {
-  try {
-    const raw = storage?.getItem(mirrorKey(boardId));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || !parsed.state) return null;
-    return {
-      clientSeq: Number(parsed.clientSeq) || 0,
-      baseRevision: Number(parsed.baseRevision) || 0,
-      state: parsed.state,
-      at: parsed.at || null,
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function writeMirror(boardId, state, baseRevision, storage = globalThis.localStorage) {
-  try {
-    storage?.setItem(
-      mirrorKey(boardId),
-      JSON.stringify({
-        clientSeq: Number(state?.clientSeq) || 0,
-        baseRevision: Number(baseRevision) || 0,
-        state,
-        at: new Date().toISOString(),
-      }),
-    );
-  } catch {
-    /* quota, mode privé : le serveur reste la référence */
-  }
-}
-
-export function clearMirror(boardId, storage = globalThis.localStorage) {
-  try {
-    storage?.removeItem(mirrorKey(boardId));
-  } catch {
-    /* ignore */
-  }
-}
-
 /**
  * État initial : l'état serveur, sauf si le miroir local est plus récent (même révision de
  * base, `clientSeq` supérieur) — cas d'un onglet fermé avant la fin de l'enregistrement.
  */
-export function pickInitialState(board, storage) {
+export function pickInitialState(board, ownerId = '') {
   const server = migrateState(board?.state) || null;
-  const mirror = readMirror(board?.id, storage);
+  const mirror = readMirror(board?.id, ownerId);
   if (
     server &&
     mirror &&
@@ -112,6 +67,7 @@ function isOfflineError(err) {
  * @param {object} options
  * @param {(path: string, method?: string, body?: object) => Promise<object>} options.api
  * @param {() => string|null} [options.getAuthToken]
+ * @param {string} [options.ownerId] compte connecté : la copie locale lui appartient
  * @param {object} options.board plateau sérialisé par l'API (`id`, `revision`, `state`, `readOnly`)
  * @param {boolean} [options.readOnly]
  * @param {(rewards: object[]) => void} [options.onRewards]
@@ -122,6 +78,7 @@ function isOfflineError(err) {
 export function useFresqueBoardState({
   api,
   getAuthToken = null,
+  ownerId = '',
   board,
   readOnly = false,
   onRewards = null,
@@ -130,7 +87,7 @@ export function useFresqueBoardState({
   onBoardArchived = null,
 }) {
   const boardId = board?.id || null;
-  const initial = useMemo(() => pickInitialState(board), [board]);
+  const initial = useMemo(() => pickInitialState(board, ownerId), [board, ownerId]);
   const [state, setState] = useState(initial.state);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -171,11 +128,11 @@ export function useFresqueBoardState({
         const next = typeof mutator === 'function' ? mutator(prev) : mutator;
         if (!next || next === prev) return prev;
         const stamped = { ...next, clientSeq: (Number(prev?.clientSeq) || 0) + 1 };
-        writeMirror(boardId, stamped, revisionRef.current);
+        writeMirror(boardId, ownerId, stamped, revisionRef.current);
         return stamped;
       });
     },
-    [boardId, readOnly],
+    [boardId, ownerId, readOnly],
   );
 
   const doSave = useCallback(async () => {
@@ -199,10 +156,7 @@ export function useFresqueBoardState({
       }
       // Le geste parti est `snapshot`. Un geste plus récent a pu être posé pendant l'envoi :
       // le miroir doit le garder (même révision de base), sinon un rechargement le jette.
-      const live = stateRef.current;
-      const liveSeq = Number(live?.clientSeq) || 0;
-      const savedSeq = Number(snapshot?.clientSeq) || 0;
-      writeMirror(boardId, live && liveSeq >= savedSeq ? live : snapshot, revisionRef.current);
+      settleMirror(boardId, ownerId, Number(snapshot.clientSeq) || 0, revisionRef.current);
       setOffline(false);
       setLastSavedAt(new Date().toISOString());
       if (Array.isArray(res?.rewards) && res.rewards.length) rewards?.(res.rewards);
@@ -232,7 +186,7 @@ export function useFresqueBoardState({
     } finally {
       savingRef.current = false;
     }
-  }, [boardId]);
+  }, [boardId, ownerId]);
 
   const autosave = useDebouncedAutoSave({
     value: state,
@@ -252,6 +206,12 @@ export function useFresqueBoardState({
     if (initial.fromMirror && initial.server) {
       resetBaseline(initial.server);
       void flush();
+    } else if (!readOnly && boardId && initial.server) {
+      // Copie que le serveur a déjà (page fermée juste après le dernier envoi) : rien à garder.
+      const mirror = readMirror(boardId, ownerId);
+      if (mirror && mirror.clientSeq <= (Number(initial.server.clientSeq) || 0)) {
+        clearMirror(boardId, ownerId);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boardId]);
@@ -328,10 +288,10 @@ export function useFresqueBoardState({
     setRevision(revisionRef.current);
     setState(fresh);
     resetBaseline(fresh);
-    writeMirror(boardId, fresh, revisionRef.current);
+    if (!readOnly) clearMirror(boardId, ownerId);
     setConflict(null);
     return fresh;
-  }, [boardId, resetBaseline]);
+  }, [boardId, ownerId, readOnly, resetBaseline]);
 
   /**
    * Dialogue de conflit : `reload` reprend la version enregistrée ; `keep` garde celle-ci

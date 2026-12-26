@@ -149,8 +149,9 @@ src/shared/fresque/
   fresqueCore.js           cœur pur (§ 3)
   fresqueGeometry.js       flèches bord à bord, décalage des paires, repères (SVG 160 × 100)
   fresqueExport.js         scène d'export pure + rendu canvas (bande de crédit)
-  useFresqueBoardState.js  miroir local `fm:fresque:<boardId>` (clientSeq, baseRevision),
-                           autosave 500 ms (`useDebouncedAutoSave`), keepalive sur
+  fresqueMirror.js         miroir local `fm:fresque:<boardId>:<compte>` (clientSeq, baseRevision) :
+                           gardé tant que le serveur n'a pas le geste, effacé à la déconnexion
+  useFresqueBoardState.js  autosave 500 ms (`useDebouncedAutoSave`), keepalive sur
                            visibilitychange/pagehide, reprise du miroir plus récent, 409 →
                            conflit (reprendre / garder), signal temps réel → reload ou conflit
   FresqueBoard.jsx         orchestration (étapes, niveau, table, main, Comprendre, dialogues)

@@ -135,6 +135,10 @@ Un indicateur discret dit « Enregistré », « Enregistrement… » ou « Hors 
 appareil ». Si le même compte est ouvert sur deux appareils, l'application le signale et demande
 quelle version garder : rien ne s'écrase en silence.
 
+Cette copie gardée sur l'appareil n'appartient qu'à l'élève qui l'a faite, et disparaît dès que
+tout est enregistré. Sur une **tablette partagée**, la déconnexion l'efface ; si un geste n'est pas
+encore parti, l'application prévient d'abord.
+
 ### En équipe
 
 Si l'élève appartient à une **équipe** (groupe de type « équipe »), un bouton « Fresque de

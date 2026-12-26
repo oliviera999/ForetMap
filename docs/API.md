@@ -2110,8 +2110,8 @@ d'images tiers (audit RGPD du 28/09/2026, § 7 ; généralisation du 24/10/2026)
 - Réglage **`privacy.clear_local_data_on_logout`** (portée `public`, booléen, défaut **`true`**,
   servi dans `GET /api/settings/public` → `privacy`) : à la déconnexion volontaire, le front efface
   les files hors ligne du compte (tâches faites, observations d'espèces et de plantes, brouillons
-  de carnet — entrées d'un autre compte conservées), la file de progression de visite, la séance
-  pédagogique de l'onglet et les photos `/uploads/` gardées par le service worker. S'il reste des
+  de carnet — entrées d'un autre compte conservées), ses copies locales de fresques non encore
+  enregistrées, la file de progression de visite, la séance pédagogique de l'onglet et les photos `/uploads/` gardées par le service worker. S'il reste des
   actions non envoyées, une confirmation est demandée avant de les effacer. `false` : comportement
   antérieur (les files attendent que leur auteur se reconnecte).
 

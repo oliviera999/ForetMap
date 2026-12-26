@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { api, getAuthToken } from '../../services/api.js';
+import { api, getAuthToken, getAuthUserId } from '../../services/api.js';
 import { usePublicSettings } from '../../contexts/PublicSettingsContext.jsx';
 import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
 import { HelpPanel } from '../HelpPanel.jsx';
@@ -346,6 +346,7 @@ export function FresqueView({
                 board={board}
                 api={api}
                 getAuthToken={getAuthToken}
+                ownerId={getAuthUserId()}
                 readOnly={board.readOnly === true}
                 subscribeBoard={subscribeBoard}
                 onRewards={onRewards}

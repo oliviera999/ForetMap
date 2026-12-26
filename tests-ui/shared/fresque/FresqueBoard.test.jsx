@@ -11,7 +11,7 @@ import {
   setStep,
   setTutorialDone,
 } from '../../../src/shared/fresque/fresqueCore.js';
-import { mirrorKey } from '../../../src/shared/fresque/useFresqueBoardState.js';
+import { mirrorKey } from '../../../src/shared/fresque/fresqueMirror.js';
 
 /**
  * Plateau d'une fresque (lot 4) : montage, pose depuis la main (clavier), retournement, relier
@@ -395,11 +395,11 @@ describe('FresqueBoard', () => {
     const api = vi.fn(async (_p, method = 'GET', body) => {
       if (method === 'PUT') {
         puts += 1;
-        if (puts === 1)
-          await new Promise((resolve) => {
-            release = resolve;
-          });
-        return { revision: puts, completed: false, rewards: [], clientSeq: body.clientSeq };
+        const revision = puts;
+        await new Promise((resolve) => {
+          release = resolve;
+        });
+        return { revision, completed: false, rewards: [], clientSeq: body.clientSeq };
       }
       return {};
     });
@@ -420,6 +420,7 @@ describe('FresqueBoard', () => {
     });
     await waitFor(() => {
       const mirror = JSON.parse(localStorage.getItem(mirrorKey('b1')));
+      expect(mirror.baseRevision).toBe(1);
       expect(mirror.state.cards.c07).toBeTruthy();
       expect(mirror.state.cards.c04).toBeTruthy();
     });
@@ -430,6 +431,11 @@ describe('FresqueBoard', () => {
       },
       { timeout: 2000 },
     );
+    // Tout est chez le serveur : plus rien à garder sur l'appareil.
+    await act(async () => {
+      release();
+    });
+    await waitFor(() => expect(localStorage.getItem(mirrorKey('b1'))).toBeNull());
   });
 
   test('lecture seule : pas de main active, pas de bouton relier, indicateur dédié', () => {
