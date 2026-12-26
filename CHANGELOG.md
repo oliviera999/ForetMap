@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — Audit des commentaires, de la doc, du code mort et de la duplication
+
+- Nouveau relevé daté `docs/AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`, indexé dans `docs/audits/README.md` :
+  lecture seule, aucun code modifié, sept lots proposés.
+
 ### Corrigé — G&L : dernières photos, fiches en double, mots du voyage
 
 - Une **photo créditée** pour les 21 espèces qui n'en avaient pas (merle, carabe, lombric, libellule…), migration `424`.
