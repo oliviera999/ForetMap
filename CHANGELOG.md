@@ -13,6 +13,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Nouveau relevé daté `docs/AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`, indexé dans `docs/audits/README.md` :
   sept lots proposés, les deux premiers traités ci-dessous.
+- 103 captures d'écran que rien ne cite, ni par leur nom ni par leur dossier, sont retirées de `docs/captures` (14 Mo).
 
 ### Corrigé — Import d'archives G&L et fresques sur tablette partagée
 
