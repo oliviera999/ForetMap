@@ -9,6 +9,33 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — Audit des commentaires, de la doc, du code mort et de la duplication
+
+- Nouveau relevé daté `docs/AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`, indexé dans `docs/audits/README.md` :
+  sept lots proposés, cinq traités (1, 2, 3, 4 et 6).
+- 704 captures d'écran qu'aucun document ne cite par leur nom sont retirées de `docs/captures` (143 Mo). Elles restent dans
+  la version `v1.294.3` ; `docs/captures/README.md` dit comment les retrouver.
+- Guides corrigés (`CLAUDE.md`, règles et skills, docs vivantes) : garde réelle des routes prof (`requirePermission`), six
+  workflows CI, chemins de modules déplacés, liens cassés, variables d'environnement manquantes dans `docs/API.md`.
+- Code mort retiré : 14 modules sans écran avec leurs tests (ancienne fenêtre de question G&L, ancien suivi GPS de la
+  mascotte, ancienne arrivée du visiteur sur un feuillet…) et 69 fonctions ou constantes sans appelant.
+  Aucun changement visible.
+
+### Corrigé — G&L : les badges à la clôture d'une partie
+
+- Une ancienne partie (jeu classique) évalue elle aussi les badges de ses élèves à la clôture. Ils attendaient la passe de
+  nuit ou l'ouverture de « Mes badges ».
+- En « Tenir à deux », l'échec du calcul pour un élève ne prive plus les suivants de leurs badges.
+
+### Corrigé — Import d'archives G&L et fresques sur tablette partagée
+
+- **Bibliothèque de contenus G&L** : une archive ZIP piégée est refusée avant d'être décompressée. Un fichier de 612 ko
+  prenait 1,2 Go de mémoire avant son refus. Le contrôle (`lib/zipGuard.js`) est désormais commun aux packs mascotte, à la
+  bibliothèque et aux classeurs.
+- **Fresques** : la copie gardée sur l'appareil (textes des post-it compris) est effacée à la déconnexion, comme les autres
+  données en attente, après un avertissement si un geste n'est pas parti. Elle disparaît aussi dès que tout est enregistré,
+  et un camarade d'équipe ne reprend plus le travail non enregistré du précédent.
+
 ### Corrigé — G&L : dernières photos, fiches en double, mots du voyage
 
 - Une **photo créditée** pour les 21 espèces qui n'en avaient pas (merle, carabe, lombric, libellule…), migration `424`.

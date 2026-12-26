@@ -53,7 +53,7 @@ public/fresques/<deckId>/
 | `classifyLink(model, from, to, state?)`                                                                        | `boucle` → `doublon` → `trouvee` → piège (`hints.traps`) → `inversee` → `raccourci` → `a_discuter`                                            |
 | `evaluateBoard`, `outgoingStats`, `missingOutgoingByCard`                                                      | catégories, manquantes, `{ found, expected, placed, total }`, puces Éclaireur                                                                 |
 | `placeCard`, `moveCard`, `flipCard`, `placeAllHand`, `findFreeSpot`, `bandRect`                                | gestes ; « Tout poser » dans la bande en Éclaireur                                                                                            |
-| `addLink`, `removeLink`, `setLinkColor`                                                                        | flèches (refus boucle / doublon / hors table / plafond)                                                                                       |
+| `addLink`, `removeLink`                                                                                        | flèches (refus boucle / doublon / hors table / plafond)                                                                                       |
 | `addNote`, `updateNote`, `removeNote`, `nudgeNoteAwayFromCards`                                                | post-it (un indice n'est que fermé, jamais supprimé)                                                                                          |
 | `nextHint`, `chooseHintTarget`, `nextRungFor`, `acceptRevealedLink`                                            | échelle Lire → Structure → Piste → Révélation, cible déterministe                                                                             |
 | `markCorrectionViewed`, `revealNextMissing`, `revealAllMissing`                                                | étape Comprendre                                                                                                                              |
@@ -149,8 +149,9 @@ src/shared/fresque/
   fresqueCore.js           cœur pur (§ 3)
   fresqueGeometry.js       flèches bord à bord, décalage des paires, repères (SVG 160 × 100)
   fresqueExport.js         scène d'export pure + rendu canvas (bande de crédit)
-  useFresqueBoardState.js  miroir local `fm:fresque:<boardId>` (clientSeq, baseRevision),
-                           autosave 500 ms (`useDebouncedAutoSave`), keepalive sur
+  fresqueMirror.js         miroir local `fm:fresque:<boardId>:<compte>` (clientSeq, baseRevision) :
+                           gardé tant que le serveur n'a pas le geste, effacé à la déconnexion
+  useFresqueBoardState.js  autosave 500 ms (`useDebouncedAutoSave`), keepalive sur
                            visibilitychange/pagehide, reprise du miroir plus récent, 409 →
                            conflit (reprendre / garder), signal temps réel → reload ou conflit
   FresqueBoard.jsx         orchestration (étapes, niveau, table, main, Comprendre, dialogues)

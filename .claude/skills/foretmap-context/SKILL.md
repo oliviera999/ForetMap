@@ -16,7 +16,7 @@ description: Contexte et architecture du projet ForetMap (forêt comestible, Lyc
 
 - **Backend** : Node + Express + MySQL (`mysql2` pool). `server.js` (montage routeurs, CORS,
   static, SPA fallback, routes santé), `database.js` (pool, `initDatabase()`, schéma, seed),
-  `routes/*.js`, `middleware/requireTeacher.js` (JWT prof).
+  `routes/*.js`, `middleware/requireTeacher.js` (gardes `requirePermission`, `requireAuth`).
 - **Frontend** : React 19 + Vite. `index.vite.html` → `src/main.jsx` ; modules dans
   `src/components/`, `src/hooks/`, `src/services/`. Build servi depuis `dist/` en prod.
   Runtime JSX **automatic** : pas d'`import React` pour écrire du JSX.

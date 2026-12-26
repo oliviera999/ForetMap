@@ -1,5 +1,8 @@
 # Rapport du lot `css-1` — Alléger le CSS de l'écran de connexion G&L
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 ## État : `bloquée`
 
 Tout est fait et poussé, mais **l'étape 3 tombe** : le déplacement des feuilles change, à l'écran,

@@ -25,6 +25,7 @@ import {
   VISIT_SEEN_QUEUE_STORAGE_KEY,
   visitSeenItemBelongsToUserId,
 } from './visitSeenQueueOwner.js';
+import { clearMirrorsOfOwner, countMirrorsOfOwner } from '../shared/fresque/fresqueMirror.js';
 import { PEDAGO_SESSION_STORAGE_KEY } from './pedagoSessionScope.js';
 
 /** Files dont chaque entrée porte `user_id` : on ne retire que celles du compte qui sort. */
@@ -86,6 +87,7 @@ export function countPendingLocalActions(userId) {
       count += readQueue(key).filter((item) => belongsTo(item, uid)).length;
     }
     count += visitSeenEntriesOf(uid).length;
+    count += countMirrorsOfOwner(uid);
   }
   for (const key of SHARED_QUEUE_KEYS) count += readQueue(key).length;
   return count;
@@ -115,6 +117,8 @@ export function clearLocalDataForAccount(userId) {
       safeLocalStorageWriteJson(VISIT_SEEN_QUEUE_STORAGE_KEY, keptVisit);
     }
   }
+  // Fresques dont le dernier geste n'est pas parti : textes des post-it compris.
+  clearMirrorsOfOwner(uid);
   try {
     if (typeof sessionStorage !== 'undefined')
       sessionStorage.removeItem(PEDAGO_SESSION_STORAGE_KEY);

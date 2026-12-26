@@ -1,8 +1,6 @@
 import { describe, test, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { LocationModalTabBar } from '../../../src/components/map/LocationModalTabBar.jsx';
-import { MarkerModalTabBar } from '../../../src/components/map/MarkerModalTabBar.jsx';
-import { ZoneInfoModalTabBar } from '../../../src/components/map/ZoneInfoModalTabBar.jsx';
 
 const TABS = [
   { id: 'tasks', label: '✅ Tâches' },
@@ -10,9 +8,21 @@ const TABS = [
 ];
 
 describe('LocationModalTabBar', () => {
-  test('les anciens noms MarkerModalTabBar / ZoneInfoModalTabBar ré-exportent le même composant', () => {
-    expect(MarkerModalTabBar).toBe(LocationModalTabBar);
-    expect(ZoneInfoModalTabBar).toBe(LocationModalTabBar);
+  test("l'onglet actif est mis en avant (gras + fond forêt)", () => {
+    render(<LocationModalTabBar tabs={TABS} activeTab="tasks" onSelect={() => {}} />);
+    const active = screen.getByRole('button', { name: '✅ Tâches' });
+    const inactive = screen.getByRole('button', { name: 'ℹ️ Info' });
+    expect(active.style.fontWeight).toBe('700');
+    expect(active.style.background).toBe('var(--forest)');
+    expect(active.style.color).toBe('white');
+    expect(inactive.style.fontWeight).toBe('400');
+    // Longhand : jsdom 31 resérialise le raccourci `background: transparent` en `none`.
+    expect(inactive.style.backgroundColor).toBe('transparent');
+  });
+
+  test('liste vide : aucun bouton rendu', () => {
+    render(<LocationModalTabBar tabs={[]} activeTab="info" onSelect={() => {}} />);
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   test('boutons type="button" (pas de submit implicite dans un formulaire)', () => {

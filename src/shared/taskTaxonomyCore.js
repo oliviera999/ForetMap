@@ -155,19 +155,6 @@ function findEntry(kind, raw) {
   );
 }
 
-export function isValidCategory(value) {
-  return TASK_CATEGORY_KEYS.includes(value);
-}
-export function isValidFormat(value) {
-  return TASK_FORMAT_KEYS.includes(value);
-}
-export function isValidPhase(value) {
-  return PROJECT_PHASE_KEYS.includes(value);
-}
-export function isValidProjectType(value) {
-  return PROJECT_TYPE_KEYS.includes(value);
-}
-
 /** Clé reconnue (clé ou libellé, sans casse ni accents), ou null. */
 export function normalizeCategory(raw) {
   return findEntry('category', raw)?.key ?? null;
@@ -178,10 +165,6 @@ export function normalizeFormat(raw) {
 export function normalizePhase(raw) {
   return findEntry('project_phase', raw)?.key ?? null;
 }
-export function normalizeProjectType(raw) {
-  return findEntry('project_type', raw)?.key ?? null;
-}
-
 /**
  * Lecture d'un champ de taxonomie reçu par l'API ou l'import.
  *  - absent (`undefined`) → `{ value: undefined }` (champ non modifié) ;
@@ -216,13 +199,6 @@ export function phaseInfo(key) {
 }
 export function projectTypeInfo(key) {
   return entryOf('project_type', key);
-}
-
-/** Étiquette lisible sans couleur : « 🪴 Jardinage », ou '' si inconnue. */
-export function taxonomyTagText(kind, key) {
-  const entry = entryOf(kind, key);
-  if (!entry) return '';
-  return entry.emoji ? `${entry.emoji} ${entry.label}` : entry.label;
 }
 
 /**

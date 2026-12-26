@@ -1,5 +1,8 @@
 # Rapport — lot `regles-1` : les règles v4.2, le parcours complet testé, le code mort retiré
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 ## État
 
 `faite` — les six étapes de la fiche, et l'ajout `DEC-189`. Intégration fusionnée en dernier : `b3ff90749`.

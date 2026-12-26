@@ -132,7 +132,7 @@ Principales zones :
 
 - **Session / shell** : `useGLSession.test.jsx`, `GLAuthView.test.jsx`, `GLTopBar.test.jsx`, `glAppShellHelpers.test.js`, `GLAppBanners.test.jsx`, `useGLOverlays.test.jsx`
 - **Plateau / carte** : `GLGameBoard.test.jsx`, `GLBoardMascot.test.jsx`, `GLBoardMarkers.test.jsx`, `useGLBoardMascotMotion.test.js`, `useGlBoardImageFit.test.js`, `useGLMarkerArrival.test.js`, `useGLKingdomZones.test.js`
-- **Glossaire / QCM** : `GLGlossaryView.test.jsx`, `GLGlossaryTermList.test.jsx`, `GLGlossaryTermForm.test.jsx`, `glGlossaryEditorForm.test.js`, `GLQcmModal.test.jsx`, `glQcmCatalogPanel.test.js`, `glQcmDisplay.test.js`
+- **Glossaire / QCM** : `GLGlossaryView.test.jsx`, `GLGlossaryTermList.test.jsx`, `GLGlossaryTermForm.test.jsx`, `glGlossaryEditorForm.test.js`, `glQcmCatalogPanel.test.js`, `glQcmDisplay.test.js`
 - **Espèces / sorts** : `GLSpeciesCatalog.test.jsx`, `GLSpeciesDetailModal.test.jsx`, `glSpeciesEditorForm.test.js`, `GLSpellCastWizard.test.jsx`, `glSpellsEditorForm.test.js`
 - **Admin contenus** : `GLContentLibraryView.test.jsx`, `GLContentLibraryAuditPanel.test.jsx`, `GLChapterMapStudio.test.jsx`, `glChapterRecitConvention.test.js`, `glStorySceneRefs.test.js`, `glChapterIllustration.test.js`
 - **MJ / feuillets** : `GLGameMasterConsole.test.jsx`, `GLFeuilletDiscoveryPopover.test.jsx`, `GLSeleneCarnetView.test.jsx`, `GLVirtualDicePopover.test.jsx`

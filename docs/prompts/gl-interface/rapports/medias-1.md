@@ -1,5 +1,8 @@
 # Rapport du lot `medias-1` — Les matières de la table de jeu semées au démarrage
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 **État** : `faite`
 
 Décision : `DEC-119`. Branche : `claude/gl-interface-medias-1`, partie de `origin/claude/gl-interface-integration`

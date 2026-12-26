@@ -1,5 +1,8 @@
 # Rapport — lot `carnets-1` : « Mes pages », « Les pages de la caravane », la page du soir
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 ## État
 
 `faite` — les huit étapes de la fiche. Rien n'est écrit en prod. L'intégration (`1ebc5f8db`, avec `recit-1`) est fusionnée dans la

@@ -9,8 +9,8 @@ import { joinClassNames } from '../utils/classNames.js';
 
 /**
  * Dock d'aide partagé (lot 7 du plan de convergence,
- * `docs/AUDIT_CONVERGENCE_APPS_2026-09.md` §6) — généralisation de `GLHelpDialog` +
- * `GLHelpDock`, la forme d'aide la plus aboutie des trois produits : un bouton « ? »
+ * `docs/AUDIT_CONVERGENCE_APPS_2026-09.md` §6) — généralisation du dock
+ * G&L, la forme d'aide la plus aboutie des trois produits : un bouton « ? »
  * discret, une modale, un bouton pulse tant que l'aide n'a jamais été ouverte, et le
  * rappel de la visite guidée là où elle existe.
  *

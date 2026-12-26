@@ -11,7 +11,7 @@ import { hasQcmAnswerFeedback } from '../../utils/glQcmDisplay.js';
  * (GL8, cf. `docs/API.md`). Le parent répond à une vraie question du jeu, voit le retour
  * pédagogique, et peut en tirer une autre — sans trace.
  *
- * Volontairement plus simple que `GLQcmModal` : pas de loupe, pas de glossaire interactif,
+ * Volontairement plus simple que la question du jeu : pas de loupe, pas de glossaire interactif,
  * pas de modale. La vitrine montre la matière, pas les mécaniques d'aide.
  */
 export function GLParentsDemoQuiz({ biomeSlugs = [] }) {

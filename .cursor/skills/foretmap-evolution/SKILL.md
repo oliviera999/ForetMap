@@ -7,7 +7,7 @@ description: S'appuie sur les recommandations d'évolution du projet ForetMap (a
 
 ## Quand utiliser ce skill
 
-- Planification ou implémentation d'une évolution listée dans [docs/EVOLUTION.md](docs/EVOLUTION.md).
+- Planification ou implémentation d'une évolution listée dans [docs/EVOLUTION.md](../../../docs/EVOLUTION.md).
 - Refactoring, amélioration de sécurité, changement d'architecture, migration de schéma.
 - Ajout ou amélioration de tests.
 
@@ -40,7 +40,7 @@ Toutes les recommandations détaillées sont dans **docs/EVOLUTION.md** (à la r
 
 | Évolution                                                            | Statut                          |
 | -------------------------------------------------------------------- | ------------------------------- |
-| Auth serveur JWT + middleware `requireTeacher`                       | Fait                            |
+| Auth serveur JWT + garde `requirePermission`                         | Fait                            |
 | CORS restreint en production                                         | Fait                            |
 | Découpage backend en `routes/`                                       | Fait                            |
 | Script `dev` avec nodemon                                            | Fait                            |

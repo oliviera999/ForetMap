@@ -298,7 +298,8 @@ Captures « après » du 7 novembre 2026 : `docs/captures/tenir-v2/apres-1-ecran
 en lecture seule), `apres-2-ecran-equipe-tablette-1024x768.png`, `apres-5-ecran-equipe-telephone-390x844.png`.
 
 `docs/captures/tenir-v2/` : écran du tour projeté avec voile, écran d'équipe (tablette),
-projection, Marché (partie d'exemple anonyme, profil `complet`).
+projection, Marché (partie d'exemple anonyme, profil `complet`). Ces quatre images sont
+retirées depuis le 26/12/2026, à retrouver par [`docs/captures/README.md`](captures/README.md).
 
 Lot « Vérité et mesure » (14 novembre 2026, base du banc, élèves fictifs) :
 `lot1-retour-pas-encore-tablette-1024x768.png` (retour « Pas encore. … » après une fouille),

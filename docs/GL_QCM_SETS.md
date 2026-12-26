@@ -105,8 +105,8 @@ L'aiguillage se fait dans `drawQuestionFromMarker` (`lib/glMarkerQuestionPool.js
 
 **B. Tirage catalogue / dé virtuel** (hors marqueur)
 
-- `GLQcmModal` appelle `GET /api/gl/qcm/draw` (écologie, pool biome + catégorie) **ou**
-  `GET /api/gl/lore/qcm/draw?chapitreSlugs=…` (lore), puis `/…/questions/:code/present`.
+- La vitrine des parents (`GLParentsDemoQuiz`) appelle `GET /api/gl/qcm/draw` (écologie, pool biome + catégorie), puis `/…/questions/:code/present`.
+- `GET /api/gl/lore/qcm/draw?chapitreSlugs=…` (lore) existe aussi, sans écran qui l'appelle.
 
 **C. Hors partie**
 
@@ -167,5 +167,5 @@ La migration 145 reprend automatiquement les liens glossaire existants des deux 
   `lib/shared/resourceQuestionMatch.js`.
 - Routes : `routes/gl/qcm.js`, `routes/gl/games/qcm.js`, `routes/gl/games/markers.js`,
   `routes/gl/learning.js`, `routes/gl/learning-links.js`.
-- Front : `src/gl/components/GLQcmModal.jsx`, `GLQcmPopover.jsx`,
+- Front : `src/gl/components/parents/GLParentsDemoQuiz.jsx`, `GLQcmPopover.jsx`,
   `src/gl/hooks/useGLMarkerArrival.js`.

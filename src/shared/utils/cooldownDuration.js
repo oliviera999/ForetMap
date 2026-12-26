@@ -36,11 +36,6 @@ export function clampCooldownHours(value, fallback = DEFAULT_RETRY_COOLDOWN_HOUR
   return Math.max(0, Math.min(MAX_COOLDOWN_HOURS, Math.floor(n)));
 }
 
-/** Heures → millisecondes. */
-export function hoursToMs(hours) {
-  return clampCooldownHours(hours, 0) * MS_PER_HOUR;
-}
-
 /** Heures restantes, arrondies au supérieur (0 si rien ne reste). */
 export function remainingHours(remainingMs) {
   const ms = Number(remainingMs) || 0;

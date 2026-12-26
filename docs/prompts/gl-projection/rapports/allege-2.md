@@ -1,5 +1,8 @@
 # Rapport du lot `allege-2` — Alléger ce que la tablette charge après le lien de classe
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 **État** : `faite`.
 
 Décision : `DEC-155`. Branche : `claude/gl-projection-allege-2`, partie de

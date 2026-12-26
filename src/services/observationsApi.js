@@ -37,10 +37,6 @@ export function uploadSpeciesObservationPhoto(id, imageData) {
   return api(`${BASE}/${encodeURIComponent(id)}/photos`, 'POST', { imageData });
 }
 
-export function deleteSpeciesObservationPhoto(id, photoId) {
-  return api(`${BASE}/${encodeURIComponent(id)}/photos/${encodeURIComponent(photoId)}`, 'DELETE');
-}
-
 /**
  * File d'examen de l'enseignant.
  * @param {{ mapId?: string|null, status?: 'soumise'|'validee'|'refusee'|'all', limit?: number }} [filters]
@@ -76,11 +72,4 @@ export function attachObservationEvidence(id, interactionId) {
   return api(`${BASE}/${encodeURIComponent(id)}/interaction-evidence`, 'POST', {
     interaction_id: Number(interactionId),
   });
-}
-
-export function detachObservationEvidence(id, interactionId) {
-  return api(
-    `${BASE}/${encodeURIComponent(id)}/interaction-evidence/${encodeURIComponent(interactionId)}`,
-    'DELETE',
-  );
 }

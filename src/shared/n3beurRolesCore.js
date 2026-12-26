@@ -108,11 +108,6 @@ export function isEncadrementRoleSlug(slug) {
   return ENCADREMENT_ROLE_SLUGS.includes(normalizeRoleSlug(slug));
 }
 
-/** Profil dont `teacher.access` est verrouillé côté console (`admin`, `prof`). */
-export function isTeacherAccessLockedRoleSlug(slug) {
-  return TEACHER_ACCESS_LOCKED_ROLE_SLUGS.includes(normalizeRoleSlug(slug));
-}
-
 /** Profil dont l'attribution demande une confirmation (`admin`, `prof`). */
 export function isPrivilegedSystemRoleSlug(slug) {
   return PRIVILEGED_SYSTEM_ROLE_SLUGS.includes(normalizeRoleSlug(slug));

@@ -1,5 +1,8 @@
 # Rapport — lot `feuille-1` : une seule façon de lire une page
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 ## État
 
 `faite` — les huit étapes de la fiche. Rien n'est écrit en prod.

@@ -71,14 +71,6 @@ export function resolveMapOverlayLabelLayout(mapSettings, options = {}) {
 }
 
 /**
- * @param {string} text
- * @param {number} [threshold]
- */
-export function shouldCompressOverlayLabel(text, threshold = MAP_OVERLAY_LABEL_COMPRESS_CHARS) {
-  return String(text || '').length > threshold;
-}
-
-/**
  * Chasse moyenne estimée d'un caractère de libellé (em) — sans mesure DOM. Même valeur que le
  * moteur de collisions, sinon un nom jugé « tenant » par l'un était tronqué par l'autre.
  */
@@ -86,21 +78,6 @@ export const MAP_OVERLAY_LABEL_AVG_CHAR_EM = AVG_CHAR_WIDTH_RATIO;
 
 /** Réduction maximale de la taille d'un nom trop long avant troncature (× la taille nominale). */
 export const MAP_OVERLAY_LABEL_MIN_SHRINK = 0.8;
-
-/**
- * Largeur estimée d'un libellé (mêmes unités que `fontSize`).
- * @param {string} text
- * @param {number} fontSize
- * @param {number} [avgCharEm]
- */
-export function estimateOverlayLabelWidth(
-  text,
-  fontSize,
-  avgCharEm = MAP_OVERLAY_LABEL_AVG_CHAR_EM,
-) {
-  const size = Number(fontSize) > 0 ? Number(fontSize) : 0;
-  return Array.from(String(text || '')).length * size * avgCharEm;
-}
 
 /**
  * Ajuste un nom de zone à une largeur maximale **sans déformer les glyphes** :

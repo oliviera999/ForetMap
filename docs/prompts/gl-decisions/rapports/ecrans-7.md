@@ -1,5 +1,8 @@
 # Rapport du lot ecrans-7 — La table de jeu I : matières, tablette d'équipe, gemmes, typographie, barre
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 ## État
 
 `faite`.

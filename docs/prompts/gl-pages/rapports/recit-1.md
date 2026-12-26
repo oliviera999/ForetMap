@@ -1,5 +1,8 @@
 # Rapport — lot `recit-1` : le récit en planches, la légende des jetons, la phrase gardée
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 ## État
 
 `faite` — les sept étapes de la fiche. L'intégration (`203d133d0`, lot `feuille-1`) est fusionnée dans la branche ; un seul conflit, dans

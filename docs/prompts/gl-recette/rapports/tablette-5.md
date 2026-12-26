@@ -1,5 +1,8 @@
 # Rapport du lot `tablette-5` — Tablette : bourses, fouille répétée, fanions, fiche d'espèce, textes
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 **État** : `faite`
 
 Décision : `DEC-128`. Branche `claude/gl-recette-tablette-5`, partie de `424a61ff1` (intégration après

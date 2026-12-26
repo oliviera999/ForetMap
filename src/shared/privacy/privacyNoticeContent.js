@@ -476,7 +476,7 @@ export function buildPrivacyNotice({
       '« foretmap_session » : ta session de connexion, effacée quand tu te déconnectes ;',
       oauthCookies,
       'tes préférences : dernier onglet ouvert, carte choisie, aides déjà vues, taille du texte ;',
-      `les actions faites sans connexion (tâche faite, observation, brouillon de carnet) en attente d’envoi, et les photos gardées pour un usage hors ligne : ${offline} ;`,
+      `les actions faites sans connexion (tâche faite, observation, brouillon de carnet, fresque) en attente d’envoi, et les photos gardées pour un usage hors ligne : ${offline} ;`,
       `pendant une visite sans compte, le cookie « anon_visit_token » retient ta progression ${R.guestVisitHours} heures.`,
     ],
     gl: [

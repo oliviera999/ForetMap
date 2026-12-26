@@ -107,22 +107,25 @@ décision passée.
 
 ### Transversaux / code / BDD
 
-| Document                                                                                |
-| --------------------------------------------------------------------------------------- |
-| [`AUDIT_GENERAL_2026-06.md`](../AUDIT_GENERAL_2026-06.md)                               |
-| [`AUDIT_GENERAL_2026-08.md`](../AUDIT_GENERAL_2026-08.md)                               |
-| [`AUDIT_GENERAL_2026-08-26.md`](../AUDIT_GENERAL_2026-08-26.md)                         |
-| [`AUDIT_CODE_2026-07.md`](../AUDIT_CODE_2026-07.md)                                     |
-| [`AUDIT_OPTIMISATION.md`](../AUDIT_OPTIMISATION.md)                                     |
-| [`AUDIT_BDD_2026-08.md`](../AUDIT_BDD_2026-08.md)                                       |
-| [`AUDIT_BUGS_2026-07.md`](../AUDIT_BUGS_2026-07.md)                                     |
-| [`AUDIT_BUGS_INCOHERENCES.md`](../AUDIT_BUGS_INCOHERENCES.md)                           |
-| [`AUDIT_REFACTORING_APP_2026-08.md`](../AUDIT_REFACTORING_APP_2026-08.md)               |
-| [`AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md`](../AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md) |
-| [`AUDIT_APP_ET_JEU_2026-08.md`](../AUDIT_APP_ET_JEU_2026-08.md)                         |
+| Document                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| [`AUDIT_GENERAL_2026-06.md`](../AUDIT_GENERAL_2026-06.md)                                                                     |
+| [`AUDIT_GENERAL_2026-08.md`](../AUDIT_GENERAL_2026-08.md)                                                                     |
+| [`AUDIT_GENERAL_2026-08-26.md`](../AUDIT_GENERAL_2026-08-26.md)                                                               |
+| [`AUDIT_CODE_2026-07.md`](../AUDIT_CODE_2026-07.md)                                                                           |
+| [`AUDIT_OPTIMISATION.md`](../AUDIT_OPTIMISATION.md)                                                                           |
+| [`AUDIT_BDD_2026-08.md`](../AUDIT_BDD_2026-08.md)                                                                             |
+| [`AUDIT_BUGS_2026-07.md`](../AUDIT_BUGS_2026-07.md)                                                                           |
+| [`AUDIT_BUGS_INCOHERENCES.md`](../AUDIT_BUGS_INCOHERENCES.md)                                                                 |
+| [`AUDIT_REFACTORING_APP_2026-08.md`](../AUDIT_REFACTORING_APP_2026-08.md)                                                     |
+| [`AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md`](../AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md)                                       |
+| [`AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`](../AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md) |
+| [`AUDIT_APP_ET_JEU_2026-08.md`](../AUDIT_APP_ET_JEU_2026-08.md)                                                               |
 
 `AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md` : **Traité** (PR #885 à #899, #910, #911, #912 ; v1.289.7), sauf les points
 hors plan listés à son § 8.
+
+`AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md` : **Ouvert**, sept lots proposés à son § 6 ; lots 1, 2, 3, 4 et 6 traités.
 
 ### ForetMap — domaines
 
