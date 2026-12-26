@@ -21,6 +21,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   mascotte, ancienne arrivée du visiteur sur un feuillet…) et 69 fonctions ou constantes sans appelant.
   Aucun changement visible.
 
+### Corrigé — G&L : les badges à la clôture d'une partie
+
+- Une ancienne partie (jeu classique) évalue elle aussi les badges de ses élèves à la clôture. Ils attendaient la passe de
+  nuit ou l'ouverture de « Mes badges ».
+- En « Tenir à deux », l'échec du calcul pour un élève ne prive plus les suivants de leurs badges.
+
 ### Corrigé — Import d'archives G&L et fresques sur tablette partagée
 
 - **Bibliothèque de contenus G&L** : une archive ZIP piégée est refusée avant d'être décompressée. Un fichier de 612 ko

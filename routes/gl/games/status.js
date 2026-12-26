@@ -15,6 +15,7 @@ const {
 const logger = require('../../../lib/logger');
 const { getGameplaySettings } = require('../../../lib/glSettings');
 const { isTenirGame, loadOrCreateTenirState } = require('../../../lib/glTenir');
+const { queueGlRewardsForGame } = require('../../../lib/glRewardsHooks');
 const { emitGlGameEvent: emitTenirEvent } = require('../../../lib/realtime');
 
 const router = express.Router();
@@ -173,24 +174,8 @@ async function updateGameStatus(req, res, nextStatus) {
       // revérification périodique). Pas d'`await` : ne retarde pas la réponse, ne rejette jamais.
       revalidateGlGameRoom(gameId);
       for (const evt of seuil?.events || []) emitTenirEvent(gameId, evt);
-      // Badges individuels (moteur commun, jamais de ressource) : chaque membre est réévalué à
-      // la clôture (Passeur de seuil, Deux peuples…). `gl_player_badges` reste en lecture seule.
-      try {
-        const { glRewards } = require('../../../lib/glRewards');
-        const members = await db.queryAll(
-          'SELECT DISTINCT player_id FROM gl_team_members WHERE game_id = ?',
-          [gameId],
-        );
-        for (const m of members) {
-          await glRewards.evaluate(String(m.player_id), {
-            source: { type: 'game_ended', ref: String(gameId) },
-          });
-        }
-      } catch (err) {
-        logger.warn({ err, gameId }, 'Badges non évalués à la clôture');
-      }
     } catch (err) {
-      // Le Seuil est déjà engagé : jeton et badges sont des compléments, pas une raison d'échec.
+      // Le Seuil est déjà engagé : ce sont des compléments, pas une raison d'échec.
       logger.warn({ err, gameId }, 'Compléments de clôture « Tenir à deux » en échec');
     }
   }
@@ -203,6 +188,16 @@ async function updateGameStatus(req, res, nextStatus) {
     } catch (err) {
       logger.warn({ err, gameId }, 'Liasse de fin non remise');
     }
+  }
+
+  // Badges individuels (moteur commun, jamais de ressource) : chaque membre est évalué à la
+  // clôture, « Tenir » ou classique. Attendu, pour que l'écran rechargé sur `game_status` les
+  // montre ; ne rejette jamais, et l'échec d'un élève ne prive pas les autres.
+  if (nextStatus === 'ended') {
+    await queueGlRewardsForGame(gameId, {
+      source: { type: 'game_ended', ref: String(gameId) },
+      reason: 'game_ended',
+    });
   }
 
   const normalized = await insertGameEvent(db, {
