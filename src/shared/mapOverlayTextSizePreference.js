@@ -1,8 +1,4 @@
-import {
-  MAP_TEXT_SIZE_LEVEL_ORDER,
-  MAP_TEXT_SIZE_LEVELS,
-  MAP_TEXT_SIZE_STORAGE_KEY,
-} from './typographyTokens.js';
+import { MAP_TEXT_SIZE_LEVEL_ORDER, MAP_TEXT_SIZE_STORAGE_KEY } from './typographyTokens.js';
 import { safeLocalStorageGetItem, safeLocalStorageSetItem } from './platform/browserStorage.js';
 
 /**
@@ -20,11 +16,6 @@ export function readMapOverlayTextSizeLevel() {
 export function writeMapOverlayTextSizeLevel(level) {
   if (!MAP_TEXT_SIZE_LEVEL_ORDER.includes(level)) return;
   safeLocalStorageSetItem(MAP_TEXT_SIZE_STORAGE_KEY, level);
-}
-
-/** @returns {number} pourcentage 100 | 125 | 150 */
-export function readMapOverlayTextSizePercent() {
-  return MAP_TEXT_SIZE_LEVELS[readMapOverlayTextSizeLevel()] ?? 100;
 }
 
 /**

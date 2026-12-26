@@ -65,8 +65,7 @@ const POSITION_PUBLISH_DEAD_BAND_PCT = 0.02;
  * Position de la personne sur une carte « % image » — noyau carte partagé (lot 6 du plan de
  * convergence, `docs/AUDIT_PLAN_LYAUTEY_2026-09.md` §4.2).
  *
- * Généralise `useMascotGpsFollow` (ForetMap), qui ne savait que déplacer une mascotte : ici la
- * position est une donnée, et le produit décide de ce qu'il en fait — point bleu sur le plan,
+ * La position est une donnée, et le produit décide de ce qu'il en fait — point bleu sur le plan,
  * mascotte qui suit, ou rien. La position reste **100 % côté client** : elle n'est jamais
  * envoyée au serveur.
  *

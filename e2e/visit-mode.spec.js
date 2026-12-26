@@ -97,7 +97,7 @@ test('visite connectée : scène carte, image chargée et contrôles zoom', asyn
   await expect(mapImg).toHaveAttribute('src', /./);
 
   // Depuis l'unification sur `SharedMapStage` (14 sept. 2026), la visite n'a plus ses propres
-  // contrôles (`VisitMapZoomControls`, devenu code mort) : elle emprunte ceux de la pile
+  // contrôles : elle emprunte ceux de la pile
   // partagée, dans `.fm-pct-map-controls` et repérés par `data-testid` préfixés `visit-`.
   const controls = stage.locator('.fm-pct-map-controls');
   await expect(controls.getByTestId('visit-zoom-in')).toBeVisible();

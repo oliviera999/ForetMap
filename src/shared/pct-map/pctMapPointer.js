@@ -7,46 +7,6 @@ function clampPct(value, decimals = null) {
   return Number(bounded.toFixed(decimals));
 }
 
-export function readRenderedImageRect(imageEl) {
-  if (!imageEl) return null;
-  const rect = imageEl.getBoundingClientRect();
-  const width = rect.width;
-  const height = rect.height;
-  if (!(width > 0) || !(height > 0)) return null;
-
-  const naturalW = Number(imageEl.naturalWidth || 0);
-  const naturalH = Number(imageEl.naturalHeight || 0);
-  if (!(naturalW > 0) || !(naturalH > 0)) {
-    return { left: rect.left, top: rect.top, width, height };
-  }
-
-  const imageRatio = naturalW / naturalH;
-  const boxRatio = width / height;
-  let renderedW = width;
-  let renderedH = height;
-  if (imageRatio > boxRatio) renderedH = width / imageRatio;
-  else renderedW = height * imageRatio;
-
-  return {
-    left: rect.left + (width - renderedW) / 2,
-    top: rect.top + (height - renderedH) / 2,
-    width: renderedW,
-    height: renderedH,
-  };
-}
-
-export function pointToRenderedImagePct(clientX, clientY, imageEl, options = {}) {
-  const rect = readRenderedImageRect(imageEl);
-  if (!rect) return null;
-  const x = ((clientX - rect.left) / rect.width) * 100;
-  const y = ((clientY - rect.top) / rect.height) * 100;
-  const decimals = options.decimals ?? null;
-  return {
-    x: clampPct(x, decimals),
-    y: clampPct(y, decimals),
-  };
-}
-
 export function pointToElementPct(clientX, clientY, elementOrRect, options = {}) {
   const rect =
     typeof elementOrRect?.getBoundingClientRect === 'function'

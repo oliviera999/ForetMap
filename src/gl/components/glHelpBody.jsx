@@ -1,7 +1,7 @@
 /**
  * Rend un corps d'aide GL : une ligne unique devient un paragraphe, plusieurs lignes
- * une liste à puces. Partagé par l'encadré inline (`GLHelpPanel`) et la modale
- * (`GLHelpDialog`), qui doivent présenter un même texte de la même façon.
+ * une liste à puces. Partagé par l'encadré inline (`GLHelpPanel`) et le dock
+ * d'aide, qui doivent présenter un même texte de la même façon.
  */
 export function renderGlHelpBody(body) {
   const text = String(body || '').trim();

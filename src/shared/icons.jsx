@@ -82,7 +82,6 @@ import {
   PenLine,
   Pin,
   Plus,
-  Presentation,
   Puzzle,
   RefreshCw,
   Repeat,
@@ -209,8 +208,6 @@ export const IconChevronDown = ui(ChevronDown);
 export const IconChevronUp = ui(ChevronUp);
 export const IconChevronRight = ui(ChevronRight);
 export const IconBell = ui(Bell);
-export const IconStudentView = ui(GraduationCap);
-export const IconTeacherView = ui(Presentation);
 export const IconKey = ui(KeyRound);
 export const IconLogout = ui(LogOut);
 export const IconWarning = ui(TriangleAlert);

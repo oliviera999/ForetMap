@@ -17,8 +17,6 @@ const SRC = path.join(__dirname, '..', 'src');
 const ALLOWLIST = new Set([
   // Repli hors provider (tests montés sans shell) — seule implémentation légitime.
   'shared/components/AppDialogsProvider.jsx',
-  // Repli injectable historique ; les appelants injectent le prompt du provider.
-  'utils/profilesRolePrompts.js',
 ]);
 
 function walk(dir, acc = []) {

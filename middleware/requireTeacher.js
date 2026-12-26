@@ -2,8 +2,6 @@ const {
   parseBearerToken: parseBearerTokenFromPipeline,
   signJwtToken,
   verifyJwtToken,
-  verifyJwtForProduct,
-  checkClaimsProduct,
   asOptionalSession,
 } = require('../lib/auth/jwtPipeline');
 const { ensureRbacBootstrap, buildAuthzPayload } = require('../lib/rbac');
@@ -205,14 +203,14 @@ async function hydrateOptionalAuthFromTokenClaims(claims) {
 }
 
 /**
- * Pipeline commun des middlewares stricts (requireAuth / requirePermission / requireProduct) :
- * JWT configuré → bootstrap RBAC → token Bearer requis (401) → vérification JWT
- * (contrainte produit si `product` fourni) → hydratation (403 « Aucun profil attribué ») →
- * mot de passe à changer (403 `PASSWORD_CHANGE_REQUIRED`, hors liste blanche).
+ * Pipeline commun des middlewares stricts (requireAuth / requirePermission) :
+ * JWT configuré → bootstrap RBAC → token Bearer requis (401) → vérification JWT →
+ * hydratation (403 « Aucun profil attribué ») → mot de passe à changer
+ * (403 `PASSWORD_CHANGE_REQUIRED`, hors liste blanche).
  * Répond soi-même en cas d'échec (mêmes statuts/messages qu'avant factorisation) et
  * retourne `null` ; sinon renseigne `req.auth` et le retourne.
  */
-async function resolveAuthOrRespond(req, res, { product } = {}) {
+async function resolveAuthOrRespond(req, res) {
   if (!requireJwtConfigured(res)) return null;
   await ensureRbacBootstrap();
   const token = parseBearerToken(req);
@@ -221,27 +219,16 @@ async function resolveAuthOrRespond(req, res, { product } = {}) {
     return null;
   }
   // Réutilise les claims déjà vérifiés par la garde produit de `server.js` (même
-  // token, même secret) pour éviter un second `jwt.verify` par requête. Le contrôle
-  // de produit reste appliqué sur ces claims. Fallback = vérification complète (cas
-  // où la garde n'a pas tourné, ex. montage direct du middleware en test).
+  // token, même secret) pour éviter un second `jwt.verify` par requête.
+  // C'est cette garde qui refuse un jeton d'un autre produit. Fallback = vérification du
+  // jeton (cas où la garde n'a pas tourné, ex. montage direct du middleware en test).
   const cachedClaims =
     req.verifiedForetJwt && req.verifiedForetJwt.token === token
       ? req.verifiedForetJwt.claims
       : null;
   let claims;
   try {
-    if (product != null) {
-      const verified = cachedClaims
-        ? checkClaimsProduct(cachedClaims, product)
-        : verifyJwtForProduct(token, JWT_SECRET, product);
-      if (verified.error) {
-        res.status(verified.status).json({ error: verified.error });
-        return null;
-      }
-      claims = verified.claims;
-    } else {
-      claims = cachedClaims || verifyJwtToken(token, JWT_SECRET);
-    }
+    claims = cachedClaims || verifyJwtToken(token, JWT_SECRET);
   } catch (_) {
     res.status(401).json({ error: 'Token invalide ou expiré' });
     return null;
@@ -329,17 +316,6 @@ function requirePermission(permissionKey, _options = {}) {
   };
 }
 
-function requireProduct(expectedProduct) {
-  const expected = String(expectedProduct || '')
-    .trim()
-    .toLowerCase();
-  return async (req, res, next) => {
-    const auth = await resolveAuthOrRespond(req, res, { product: expected });
-    if (!auth) return;
-    return next();
-  };
-}
-
 const requireTeacher = requirePermission('teacher.access');
 
 module.exports = {
@@ -357,7 +333,6 @@ module.exports = {
   requireAuth,
   requirePermission,
   hasPermission,
-  requireProduct,
   requireTeacher,
   signAuthToken,
 };

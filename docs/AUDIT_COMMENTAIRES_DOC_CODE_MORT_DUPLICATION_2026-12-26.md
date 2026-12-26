@@ -24,6 +24,18 @@
 > **Feuillet du visiteur G&L** (§ 3.1) : la fonction n'est pas abandonnée (décision du propriétaire,
 > 26/12), et elle marche. La vitrine actuelle (`GLGuestDemoBoard`) fait trouver les pages par
 > « Fouiller », plus en arrivant sur une zone ; `useGLGuestFeuilletArrival` est l'ancien mécanisme.
+>
+> **Lot 3 traité** : gardes, workflows, chemins, liens et variables corrigés ; `.cursor/` prime en cas
+> d'écart avec `.claude/`. Les deux jeux de skills restent. L'entrée `POST /api/gl/tutorials/:id/read`
+> citée au § 4.2 n'a pas été retrouvée dans `API.md`.
+>
+> **Lot 4 traité** : les 14 fichiers du § 3.1 avec leurs tests (`useGLGuestFeuilletArrival` compris), 69 fonctions
+> et constantes sans appelant, le cache Python versionné. **Gardés, après relecture** : `listParuresForGame`
+> (les règles disent qu'une parure achetée est portée par la mascotte ; aucun appelant trouvé, donc
+> peut-être un oubli de branchement, à trancher) ; `queueGlRewardsForGame` (aucun appel à la clôture
+> d'une partie : les badges de fin de chapitre attendent la passe de nuit) ; `isChampReserveProf` et
+> `GARDE_FOUS_EXCEPTIONS` (cités par le skill des garde-fous) ; `staffPlanCacheKey` (garde
+> documentée) ; les deux miroirs du § 3.1 et ce qui ne sert qu'à des tests. Le § 3.4 n'est pas traité.
 
 ## 1. En bref
 

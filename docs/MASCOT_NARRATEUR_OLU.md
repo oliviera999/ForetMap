@@ -506,7 +506,7 @@ génération, critères de recette) : **[`MASCOT_OLU_BRIEF_VISUEL.md`](./MASCOT_
 | `DiscoveryTour.jsx` (devenu [`GuidedTourOverlay.jsx`](../src/shared/components/GuidedTourOverlay.jsx))              | Insérer portrait + bulle dans `discovery-tour__card`. ⚠️ `CARD_WIDTH = 320` en dur (l. 9) → prévoir le mode compact mobile. Ne pas toucher `role="dialog" aria-modal`. | 1-2                |
 | [`src/constants/discoveryTour.js`](../src/constants/discoveryTour.js)                                               | Champ `expression` optionnel par étape (à côté de `placement`, `role`). Réécriture du corpus.                                                                          | 3-4                |
 | [`src/components/HelpPanel.jsx`](../src/components/HelpPanel.jsx)                                                   | Portrait `face` en en-tête, à côté du `💡`. Ne pas insérer dans le nom accessible (`ariaLabel` de `DialogShell`).                                                      | 5                  |
-| [`lib/helpContent.js`](../lib/helpContent.js)                                                                       | Schéma Zod `content.help.narrator` + exposition dans `buildPublicHelpPayload`.                                                                                         | 2                  |
+| [`lib/helpContent.js`](../lib/helpContent.js)                                                                       | Schéma Zod `content.help.narrator` + exposition dans `normalizeHelpConfig`.                                                                                            | 2                  |
 | [`routes/settings.js`](../routes/settings.js)                                                                       | Étendre `/admin/help-content` (l. 116-158) — audit `settings_help_content_update` déjà en place.                                                                       | 2                  |
 | [`src/components/help/ForetMapHelpContentAdminPanel.jsx`](../src/components/help/ForetMapHelpContentAdminPanel.jsx) | Section « Narrateur » : nom, portraits par expression, interrupteur. Autosave déjà câblé.                                                                              | 5                  |
 | [`data/help.default.json`](../data/help.default.json)                                                               | Réécriture du corpus `panels` (7 sections). `tooltips` inchangés (§7.3).                                                                                               | 4                  |
@@ -808,7 +808,7 @@ autres portraits), la sortie est ouverte sans rien casser : ajouter une surcharg
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`GLFeuilletPopover.jsx`](../src/gl/components/GLFeuilletPopover.jsx) | ✅ _livré (lot 6a)_ — cible **n°1**, mise en scène « visual novel léger » : portrait `bust` (`face` sous 480 px) + `SpeechBubble` signée                               |
 | [`GLHelpPanel.jsx`](../src/gl/components/GLHelpPanel.jsx)             | ✅ _livré (lot 6a)_ — portrait `face` en en-tête. C'est bien ici, et non dans `GLTabHelpPanel`, que se fait le rendu : le panneau par onglet n'est qu'un adaptateur    |
-| [`GLTabHelpPanel.jsx`](../src/gl/components/GLTabHelpPanel.jsx)       | Inchangé — il délègue à `GLHelpPanel`, qui porte le portrait                                                                                                           |
+| `GLTabHelpPanel.jsx` (retiré depuis)                                  | Inchangé — il délègue à `GLHelpPanel`, qui porte le portrait                                                                                                           |
 | [`useGlHelpContent.js`](../src/gl/hooks/useGlHelpContent.js)          | Corpus d'aide GL par onglet (~19 onglets listés dans `GLHelpContentAdminPanel`)                                                                                        |
 | [`GLIntroOverlay.jsx`](../src/gl/components/GLIntroOverlay.jsx)       | ⚠️ **iframe statique** (`/gl/intro/index.html`) — hors React. Modifier l'intro suppose de toucher l'asset statique, pas le composant. **Sortir du périmètre initial.** |
 | [`GLGlossaryPopover.jsx`](../src/gl/components/GLGlossaryPopover.jsx) | Candidat secondaire                                                                                                                                                    |
@@ -1249,7 +1249,7 @@ les tests existants passent sans retouche.
 
 ### 16.3 L'aide GL, appelée plutôt qu'affichée
 
-`GLHelpDialog` + `GLHelpDock` : un bouton « ? », qui **pulse tant que l'aide de l'onglet
+`GLHelpDock` (à l'origine avec `GLHelpDialog`, retiré depuis) : un bouton « ? », qui **pulse tant que l'aide de l'onglet
 n'a jamais été ouverte**, puis se calme. La mémoire par clé (`gl_help_seen:`) est celle de
 l'ancien encadré — un onglet déjà consulté ne réclame pas l'attention deux fois.
 

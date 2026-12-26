@@ -101,11 +101,6 @@ export function isEnumValue(def, value) {
   return def.values.includes(value);
 }
 
-/** Libellé d'une valeur, ou `fallback` si elle est inconnue. */
-export function enumLabel(def, value, fallback = '') {
-  return isEnumValue(def, value) ? def.labels[value] : fallback;
-}
-
 /**
  * Options `{ value, label }` d'un menu. `order` choisit un ordre d'affichage (sous-ensemble
  * ou permutation) : chaque valeur y est contrôlée, une valeur inconnue lève une erreur.

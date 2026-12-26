@@ -1,7 +1,4 @@
-import { VISIT_MASCOT_DIALOG_LEGACY } from './visitMascotDialogEventsCore.js';
 import { pickMascotDialogFromDefaults } from './visitMascotDialogApply.js';
-
-const VISIT_MASCOT_DIALOG = VISIT_MASCOT_DIALOG_LEGACY;
 
 const VISIT_MASCOT_STATE = {
   IDLE: 'idle',
@@ -97,10 +94,4 @@ function previewMotionClass(state) {
   return 'visit-mascot-preview-body--motion-idle';
 }
 
-export {
-  VISIT_MASCOT_STATE,
-  VISIT_MASCOT_DIALOG,
-  pickMascotDialog,
-  previewMotionClass,
-  resolveVisitMascotState,
-};
+export { VISIT_MASCOT_STATE, pickMascotDialog, previewMotionClass, resolveVisitMascotState };

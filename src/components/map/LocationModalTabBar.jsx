@@ -3,8 +3,7 @@
  * ZoneInfoModal) : rend la liste des onglets (Tâches / Tutoriels / Info / Photos /
  * Modifier) avec la mise en forme de l'onglet actif. Composant sans état : la liste
  * des onglets et la sélection restent gérées par le modal parent via
- * `activeTab` / `onSelect`. Fusion des jumelles MarkerModalTabBar / ZoneInfoModalTabBar
- * (audit §5.3) — la variante avec `type="button"` est conservée.
+ * `activeTab` / `onSelect`.
  */
 function LocationModalTabBar({ tabs, activeTab, onSelect }) {
   return (

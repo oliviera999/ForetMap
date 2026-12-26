@@ -142,30 +142,8 @@ export const GL_MASCOT_CATALOG = Object.freeze([
   }),
 ]);
 
-export function getGlMascotCatalog() {
-  return GL_MASCOT_CATALOG;
-}
-
 export function getGlMascotById(id) {
   const normalized = String(id || '').trim();
   if (!normalized) return null;
   return GL_MASCOT_CATALOG.find((entry) => entry.id === normalized) || null;
-}
-
-export function getGlMascotsByType(type) {
-  const normalized = String(type || '')
-    .trim()
-    .toLowerCase();
-  if (!normalized) return GL_MASCOT_CATALOG.slice();
-  return GL_MASCOT_CATALOG.filter((entry) => entry.type === normalized);
-}
-
-export function countGlMascots() {
-  let gnomes = 0;
-  let unicorns = 0;
-  for (const entry of GL_MASCOT_CATALOG) {
-    if (entry.type === 'gnome') gnomes += 1;
-    if (entry.type === 'unicorn') unicorns += 1;
-  }
-  return { gnomes, unicorns, total: GL_MASCOT_CATALOG.length };
 }

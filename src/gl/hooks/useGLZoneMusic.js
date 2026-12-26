@@ -3,24 +3,6 @@ import { zoneMusicUrls, zoneMusicVolume } from '../utils/glZoneAtPct.js';
 import { clampAudioVolume } from '../utils/clampAudioVolume.js';
 
 export const GL_ZONE_MUSIC_FADE_MS = 1200;
-export const GL_ZONE_MUSIC_MUTED_KEY = 'gl_zone_music_muted';
-
-function readStoredMuted() {
-  try {
-    return localStorage.getItem(GL_ZONE_MUSIC_MUTED_KEY) === '1';
-  } catch (_) {
-    return false;
-  }
-}
-
-function writeStoredMuted(muted) {
-  try {
-    localStorage.setItem(GL_ZONE_MUSIC_MUTED_KEY, muted ? '1' : '0');
-  } catch (_) {
-    // noop
-  }
-}
-
 function cancelFade(rafRef) {
   if (rafRef.current != null) {
     cancelAnimationFrame(rafRef.current);
@@ -318,5 +300,3 @@ export function useGLZoneMusic({
     stopAll,
   };
 }
-
-export { readStoredMuted, writeStoredMuted };

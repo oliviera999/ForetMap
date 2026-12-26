@@ -6,7 +6,7 @@ import { mergeLoreGlossaryLinkItems } from '../../utils/glLoreGlossaryAutolink.j
 /**
  * Adaptateur glossaire G&L pour la modale d'aperçu QCM partagée (`QcmPreviewModal`) :
  * autoliens glossaire biome / lexique lore et fusion dédoublonnée des termes liés.
- * Injecté par `GLQcmPreviewModal` et `GLQcmCatalogPanel` — le module partagé n'importe
+ * Injecté par `GLQcmCatalogPanel` — le module partagé n'importe
  * ainsi aucun code G&L.
  * @type {import('../../../shared/qcm/QcmPreviewModal.jsx').QcmPreviewGlossaryUi}
  */

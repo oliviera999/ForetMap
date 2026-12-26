@@ -38,7 +38,6 @@ const stubs = vi.hoisted(() => {
       resetMotion: noop,
       clearDetailAfterMove: noop,
     },
-    gps: { active: false },
     extras: [],
     // Registre inconnu (`offeredIds: null`) : le montage ne dépend pas du registre.
     mascotRegistry: { extras: [], offeredIds: null },
@@ -47,7 +46,6 @@ const stubs = vi.hoisted(() => {
   };
 });
 vi.mock('../../src/hooks/useMapViewMascot.js', () => ({ default: () => stubs.mascot }));
-vi.mock('../../src/hooks/useMascotGpsFollow.js', () => ({ default: () => stubs.gps }));
 vi.mock('../../src/hooks/useVisitMascotCatalogExtras.js', () => ({
   default: () => stubs.extras,
   useVisitMascotRegistry: () => stubs.mascotRegistry,

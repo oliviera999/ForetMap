@@ -27,16 +27,6 @@ export const FRESQUE_DEFAULT_LEVEL = 'explorateur';
 export const FRESQUE_STEP_DISCOVER = 'decouvrir';
 export const FRESQUE_STEP_UNDERSTAND = 'comprendre';
 
-/** Catégories d'une flèche tracée (ordre de priorité de `classifyLink`). */
-export const LINK_CATEGORIES = Object.freeze([
-  'boucle',
-  'doublon',
-  'trouvee',
-  'piege',
-  'inversee',
-  'raccourci',
-  'a_discuter',
-]);
 /** Catégories qui refusent la création de la flèche. */
 export const LINK_REFUSED_CATEGORIES = Object.freeze(['boucle', 'doublon']);
 
@@ -93,11 +83,6 @@ export const NOTE_H_PCT = 9;
 
 export function linkKey(from, to) {
   return `${from}>${to}`;
-}
-
-export function parseLinkKey(key) {
-  const [from, to] = String(key || '').split('>');
-  return { from, to };
 }
 
 /** Remplace `{clé}` par `vars[clé]` (clé absente : laissée telle quelle). */
@@ -808,17 +793,6 @@ export function addLink(model, state, from, to, options = {}) {
 export function removeLink(state, linkId, { now } = {}) {
   if (!(state.links || []).some((l) => l.id === linkId)) return state;
   return touch({ ...state, links: state.links.filter((l) => l.id !== linkId) }, now);
-}
-
-export function setLinkColor(state, linkId, color, { now } = {}) {
-  if (color != null && !ARROW_COLORS.some((c) => c.id === color)) return state;
-  return touch(
-    {
-      ...state,
-      links: state.links.map((l) => (l.id === linkId ? { ...l, color: color || null } : l)),
-    },
-    now,
-  );
 }
 
 /** Décale un post-it s'il recouvre une carte (les post-it ne touchent jamais une carte). */

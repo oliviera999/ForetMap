@@ -42,7 +42,6 @@ const stubs = vi.hoisted(() => {
       resetMotion: noop,
       clearDetailAfterMove: noop,
     },
-    gps: { active: false },
     extras: [],
     mascotRegistry: { extras: [], offeredIds: null },
     edgeSnap: { snapPoint: () => null, ready: false, status: 'idle' },
@@ -50,7 +49,6 @@ const stubs = vi.hoisted(() => {
   };
 });
 vi.mock('../../../src/hooks/useMapViewMascot.js', () => ({ default: () => stubs.mascot }));
-vi.mock('../../../src/hooks/useMascotGpsFollow.js', () => ({ default: () => stubs.gps }));
 vi.mock('../../../src/hooks/useVisitMascotCatalogExtras.js', () => ({
   default: () => stubs.extras,
   useVisitMascotRegistry: () => stubs.mascotRegistry,

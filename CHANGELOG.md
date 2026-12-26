@@ -12,11 +12,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 ### Documentation — Audit des commentaires, de la doc, du code mort et de la duplication
 
 - Nouveau relevé daté `docs/AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`, indexé dans `docs/audits/README.md` :
-  sept lots proposés, trois traités (1, 2 et 6).
+  sept lots proposés, cinq traités (1, 2, 3, 4 et 6).
 - 704 captures d'écran qu'aucun document ne cite par leur nom sont retirées de `docs/captures` (143 Mo). Elles restent dans
   la version `v1.294.3` ; `docs/captures/README.md` dit comment les retrouver.
 - Guides corrigés (`CLAUDE.md`, règles et skills, docs vivantes) : garde réelle des routes prof (`requirePermission`), six
   workflows CI, chemins de modules déplacés, liens cassés, variables d'environnement manquantes dans `docs/API.md`.
+- Code mort retiré : 14 modules sans écran avec leurs tests (ancienne fenêtre de question G&L, ancien suivi GPS de la
+  mascotte, ancienne arrivée du visiteur sur un feuillet…) et 69 fonctions ou constantes sans appelant.
+  Aucun changement visible.
 
 ### Corrigé — Import d'archives G&L et fresques sur tablette partagée
 
