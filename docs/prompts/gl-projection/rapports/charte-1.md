@@ -1,5 +1,8 @@
 # Rapport du lot `charte-1` — Un seul habillage pour tous les écrans élève : la table de jeu
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 ## État
 
 `faite` (reprise du 18/12) — l'habillage commun est posé et appliqué à tous les écrans d'élève relevés (compte,

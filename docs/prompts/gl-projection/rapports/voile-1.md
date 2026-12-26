@@ -1,5 +1,8 @@
 # Rapport du lot `voile-1` — Le voile qui efface (rendu A)
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 **État** : `faite`.
 
 Branche `claude/gl-projection-voile-1`, créée depuis `origin/claude/gl-projection-integration` (`0ec9268`), puis

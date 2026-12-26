@@ -12,8 +12,9 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 ### Documentation — Audit des commentaires, de la doc, du code mort et de la duplication
 
 - Nouveau relevé daté `docs/AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`, indexé dans `docs/audits/README.md` :
-  sept lots proposés, les deux premiers traités ci-dessous.
-- 103 captures d'écran que rien ne cite, ni par leur nom ni par leur dossier, sont retirées de `docs/captures` (14 Mo).
+  sept lots proposés, trois traités (1, 2 et 6).
+- 704 captures d'écran qu'aucun document ne cite par leur nom sont retirées de `docs/captures` (143 Mo). Elles restent dans
+  la version `v1.294.3` ; `docs/captures/README.md` dit comment les retrouver.
 
 ### Corrigé — Import d'archives G&L et fresques sur tablette partagée
 

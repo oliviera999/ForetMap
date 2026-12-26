@@ -1,5 +1,8 @@
 # Rapport — lot `voies-1` : une page, une voie ; le prologue ; la veillée au tableau
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 ## État
 
 `faite` — les dix étapes de la fiche, et l'ajout `DEC-188`. Intégration fusionnée en dernier : `550e25dec` (avec `fonds-1`).

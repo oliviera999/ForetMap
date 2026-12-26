@@ -1,5 +1,8 @@
 # Rapport du lot fin-1 — Décisions consignées et règles v4
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 ## État
 
 **faite. Banc complet vert. Une réserve hors lot : cinq e2e de `e2e/visit-mascot.spec.js` (ForêtMap) échouent à la connexion admin sur une base neuve (section « Vérifications »).**

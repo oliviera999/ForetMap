@@ -1,5 +1,8 @@
 # Rapport du lot `cartes-1` — Les cartes en papier visibles dans l'app (rôle, bilan, Lumière)
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 **État** : `faite`.
 
 Branche `claude/gl-projection-cartes-1`, créée depuis `origin/claude/gl-projection-integration` (`5e93738`, `case-1`

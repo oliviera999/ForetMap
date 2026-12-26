@@ -125,7 +125,7 @@ décision passée.
 `AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md` : **Traité** (PR #885 à #899, #910, #911, #912 ; v1.289.7), sauf les points
 hors plan listés à son § 8.
 
-`AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md` : **Ouvert**, sept lots proposés à son § 6 ; lots 1 et 2 traités.
+`AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md` : **Ouvert**, sept lots proposés à son § 6 ; lots 1, 2 et 6 traités.
 
 ### ForetMap — domaines
 

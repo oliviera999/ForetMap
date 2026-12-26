@@ -1,5 +1,8 @@
 # Rapport du lot `tablette-4` — Olu avant la relecture, la barre du haut, « camarade »
 
+> **Captures** : une partie ou la totalité des captures de ce lot ont été retirées du dépôt le 26/12/2026. Elles restent
+> dans la version `v1.294.3` : voir [`docs/captures/README.md`](../../../captures/README.md).
+
 ## État
 
 `faite`.

@@ -15,10 +15,11 @@
 > propre à chaque compte, retirée dès l'enregistrement et à la déconnexion. Les constats restent
 > tels qu'ils ont été écrits.
 >
-> **Lot 6, première partie traitée** : 103 images supprimées (14 Mo : `gl-corrections-visuelles`,
+> **Lot 6 traité** : 103 images supprimées d'abord (14 Mo : `gl-corrections-visuelles`,
 > `gl-mascottes-affichage`, `ui-ux-lot6`), citées nulle part. **Le § 4.3 était trop large** : sur les
 > images qu'aucun document ne cite par leur nom, 601 (environ 129 Mo) sont dans un dossier auquel un
-> rapport de lot renvoie. Elles restent en attente d'une décision.
+> rapport de lot renvoie. Supprimées ensuite sur décision du propriétaire, avec une note dans chaque
+> rapport et le chemin pour les retrouver (`docs/captures/README.md`).
 >
 > **Feuillet du visiteur G&L** (§ 3.1) : la fonction n'est pas abandonnée (décision du propriétaire,
 > 26/12), et elle marche. La vitrine actuelle (`GLGuestDemoBoard`) fait trouver les pages par
