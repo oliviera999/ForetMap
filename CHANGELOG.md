@@ -9,6 +9,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — buildiot : une horloge en avance n'écrase plus l'avancement
+
+- `PUT /api/buildiot/avancement/:profil/:carte` : un `maj` en avance de plus de 2 minutes est refusé (400) au lieu d'être ramené à l'heure du serveur. Le site garde cette heure et renverrait sinon l'ancien état à chaque ouverture, effaçant les poses enregistrées entre-temps par un autre appareil.
+
 ### Documentation — Audit des commentaires, de la doc, du code mort et de la duplication
 
 - Nouveau relevé daté `docs/AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`, indexé dans `docs/audits/README.md` :

@@ -313,6 +313,28 @@ test('dernier écrit gagne : un état plus ancien est refusé (409) avec l’ét
   assert.equal(row.maj_par, prof.id);
 });
 
+test('horloge trop en avance : 400, l’état déjà gardé ne change pas', async () => {
+  const carte = carteNeuve();
+  const auth = { Authorization: `Bearer ${jeton(eleve)}` };
+  await request(app)
+    .put(`/api/buildiot/avancement/${PROFIL}/${carte}`)
+    .set(auth)
+    .send({ etat: etat(carte, { posees: ['R1', 'R2', 'R3'] }) })
+    .expect(200);
+  const futur = new Date(Date.now() + 3 * 60 * 1000).toISOString();
+  const refus = await request(app)
+    .put(`/api/buildiot/avancement/${PROFIL}/${carte}`)
+    .set(auth)
+    .send({ etat: etat(carte, { posees: ['R1'], maj: futur }) })
+    .expect(400);
+  assert.match(refus.body.error, /horloge/);
+  const get = await request(app)
+    .get(`/api/buildiot/avancement/${PROFIL}/${carte}`)
+    .set(auth)
+    .expect(200);
+  assert.deepEqual(get.body.etat.posees, ['R1', 'R2', 'R3']);
+});
+
 test('validation : état invalide 400, carte de l’état différente de l’adresse 400', async () => {
   const carte = carteNeuve();
   const auth = { Authorization: `Bearer ${jeton(eleve)}` };
