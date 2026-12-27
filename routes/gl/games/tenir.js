@@ -143,10 +143,11 @@ router.put(
     const evenements = [];
     await withTransaction(async (tx) => {
       const row = await tx.queryOne(
-        'SELECT tenir_overrides_json FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
+        'SELECT tenir_overrides_json, tenir_surface FROM gl_games WHERE id = ? LIMIT 1 FOR UPDATE',
         [gameId],
       );
       const enBase = row ? row.tenir_overrides_json : game.tenir_overrides_json;
+      const surfaceEnBase = row ? row.tenir_surface : game.tenir_surface;
       const overrides =
         req.body?.overrides === undefined
           ? null
@@ -160,6 +161,12 @@ router.put(
         tenir_overrides_json: overrides === null ? enBase : JSON.stringify(overrides),
       };
       resolved = resolveTenirSettings(settings, nextGame);
+      // La surface ne bouge que si le prof l'a choisie ici, ou vient d'en retirer le choix : celle
+      // d'une partie née sur tablette vit dans sa colonne, pas dans les surcharges, et un simple
+      // changement de profil la remettait au réglage général.
+      const surchargeAvant = parseOverrides(enBase).surface;
+      const surchargeApres = parseOverrides(nextGame.tenir_overrides_json).surface;
+      if (surfaceEnBase && !surchargeApres && !surchargeAvant) resolved.surface = surfaceEnBase;
       await tx.execute(
         `UPDATE gl_games SET tenir_profil = ?, tenir_overrides_json = ?, tenir_surface = ?, updated_at = NOW() WHERE id = ?`,
         [profil, nextGame.tenir_overrides_json, resolved.surface, gameId],

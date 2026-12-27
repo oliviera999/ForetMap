@@ -95,6 +95,9 @@ const {
 } = require('../lib/recurringTasks');
 const { getSettingValue } = require('../lib/settings');
 const { signUploadRelativePath } = require('../lib/uploadsSignedUrls');
+const { withoutReservedPlaces } = require('../lib/placeVisibility');
+const { taskMapScopeCondition, isTaskInMapScope } = require('../lib/tasks/taskMapScope');
+const { MAP_OUT_OF_SCOPE } = require('../lib/mapAccess');
 const { withoutClosedTutorials } = require('../lib/pedagoModuleGate');
 const {
   createViewerContext,
@@ -279,6 +282,12 @@ router.get(
       where.push('t.group_id = ?');
       params.push(groupId);
     }
+    // Périmètre de cartes du groupe (élèves) : même borne que les zones, sauf ses propres tâches.
+    const mapScope = await taskMapScopeCondition(auth);
+    if (mapScope) {
+      where.push(mapScope.sql);
+      params.push(...mapScope.params);
+    }
     // Filtres de taxonomie (migration 329) : valeurs multiples séparées par des virgules ;
     // une valeur inconnue répond 400 plutôt que d'être ignorée.
     const taxonomyFilters = parseTaskTaxonomyListFilters(req.query);
@@ -393,7 +402,7 @@ router.get(
     // Enveloppe paginée (audit 26/11 P1) — plus de tableau nu non borné.
     const hasMore = pageOffset + items.length < total;
     res.json({
-      items: await withoutClosedTutorials(auth, items),
+      items: await withoutReservedPlaces(auth, await withoutClosedTutorials(auth, items)),
       limit,
       offset: pageOffset,
       total,
@@ -748,6 +757,7 @@ router.get(
     if (task.archived_at != null && !canManageTasks(authOne)) {
       return res.status(404).json({ error: 'Tâche introuvable' });
     }
+    if (!(await isTaskInMapScope(authOne, task))) return res.status(403).json(MAP_OUT_OF_SCOPE);
     const [vue] = await withoutClosedTutorials(authOne, [
       await sanitizeTaskForViewer(authOne, task),
     ]);

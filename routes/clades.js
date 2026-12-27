@@ -12,6 +12,8 @@ const express = require('express');
 const { queryAll, queryOne, execute } = require('../database');
 const { requirePermission } = require('../middleware/requireTeacher');
 const asyncHandler = require('../lib/asyncHandler');
+const { canAccessMapId, MAP_OUT_OF_SCOPE } = require('../lib/mapAccess');
+const { resolveOptionalAuth } = require('../lib/pedagoModuleGate');
 const { normalizeOptionalString } = require('../lib/shared/httpHelpers');
 const { mapPresenceSubquery } = require('../lib/biodiv/presenceService');
 const {
@@ -145,6 +147,9 @@ router.post(
         : [];
 
     if (plantIds.length === 0 && mapId) {
+      if (!(await canAccessMapId(await resolveOptionalAuth(req), mapId))) {
+        return res.status(403).json(MAP_OUT_OF_SCOPE);
+      }
       const countRaw = Number(req.body?.count ?? 6);
       const count = Math.min(20, Math.max(2, Number.isFinite(countRaw) ? Math.trunc(countRaw) : 6));
       // Vivier : espèces présentes sur la carte selon la définition commune (registre,

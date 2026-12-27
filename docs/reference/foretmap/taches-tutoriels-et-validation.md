@@ -371,6 +371,10 @@ toujours affichés, et un élève référent est signalé par la pastille « él
   zone ou le repère dans la fiche de la tâche.) Si le professeur choisit lui-même une zone
   au moment de la remise au travail, c'est son choix qui s'applique. Les comptes rendus
   (commentaires, photos) restent consultables dans le journal de la tâche.
+- **Dupliquer** : la copie d'une tâche garde ses lieux, ses tutoriels, ses espèces, ses référents,
+  son groupe et sa séance ; il en va de même pour chaque tâche d'un projet dupliqué (les lieux,
+  seulement si le projet reste sur la même carte). Elle démarre aujourd'hui. Une échéance déjà
+  passée n'est pas reprise : la copie ne naît plus en retard.
 - **Mettre en attente** : une tâche « En attente » gèle les inscriptions sans la supprimer.
 - **Archiver** : le bouton 📦 range une tâche « de côté ». Elle disparaît des listes
   actives (côté élève comme professeur) sans être supprimée : son statut, ses comptes
@@ -380,6 +384,8 @@ toujours affichés, et un élève référent est signalé par la pastille « él
   l'écran. On retrouve les archives via le filtre de statut « 📦 Archivés » (réservé aux
   professeurs) — la liste se charge alors à la demande — d'où l'on peut **désarchiver** (♻️) pour les remettre en circulation.
   Un élève ne peut plus l'ouvrir, et la fiche d'un tutoriel ne la compte plus.
+  Dans les statistiques d'un élève, une tâche archivée **validée** compte toujours ; une tâche
+  archivée avant d'être finie ne passe plus pour « en cours ».
   Tant qu'elle est archivée, la tâche est **hors jeu** : ni inscription, ni marquage
   « terminée » ne sont acceptés, même depuis un écran resté ouvert avant l'archivage.
 - **Deux professeurs sur la même fiche** : si un collègue a enregistré la fiche d'une tâche

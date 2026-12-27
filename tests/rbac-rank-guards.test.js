@@ -197,6 +197,26 @@ test('attribution unitaire et en lot : un délégué n’attribue pas un profil 
   const lowerRole = await createRole({ slug: `garde-bas-${stamp}`, rank: 150 });
   const delegate = await createAccount({ roleId: delegateRole.id });
   const target = await createAccount({ userType: 'student', roleSlug: 'visiteur' });
+  // Le périmètre passe avant le rang : sans groupe commun, même un profil plus bas est refusé.
+  const horsPerimetre = await request(app)
+    .put(`/api/rbac/users/student/${target.id}/role`)
+    .set('Authorization', `Bearer ${delegate.token}`)
+    .send({ role_id: lowerRole.id });
+  assert.equal(horsPerimetre.status, 403, JSON.stringify(horsPerimetre.body));
+  assert.match(horsPerimetre.body.error, /périmètre/);
+  const lotHorsPerimetre = await request(app)
+    .post('/api/rbac/users/bulk-role')
+    .set('Authorization', `Bearer ${delegate.token}`)
+    .send({ role_id: lowerRole.id, users: [{ user_type: 'student', id: target.id }] });
+  assert.equal(lotHorsPerimetre.body.updated, 0, JSON.stringify(lotHorsPerimetre.body));
+  const exportHorsPerimetre = await request(app)
+    .get(`/api/rbac/users/student/${target.id}/export`)
+    .set('Authorization', `Bearer ${delegate.token}`);
+  assert.equal(exportHorsPerimetre.status, 403);
+
+  const groupId = await createGroup();
+  await addMember(groupId, delegate.id, 'teacher');
+  await addMember(groupId, target.id, 'student');
 
   for (const roleId of [delegateRole.id, peerRole.id]) {
     const res = await request(app)
@@ -221,6 +241,33 @@ test('attribution unitaire et en lot : un délégué n’attribue pas un profil 
     .set('Authorization', `Bearer ${delegate.token}`)
     .send({ role_id: lowerRole.id });
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
+});
+
+test('profil attribué plus haut que le profil effectif : le plus haut des deux protège le compte', async () => {
+  const delegateRole = await createRole({
+    slug: `garde-attribue-${stamp}`,
+    rank: 380,
+    permissions: ['teacher.access', 'admin.users.assign_roles', 'admin.impersonate'],
+  });
+  const delegate = await createAccount({ roleId: delegateRole.id });
+  const target = await createAccount({ roleSlug: 'prof_classe' });
+  const groupId = await createGroup();
+  await addMember(groupId, delegate.id, 'teacher');
+  await addMember(groupId, target.id, 'teacher');
+  // Profil effectif « Prof de classe », profil attribué « admin » pas encore recalculé.
+  const admin = await roleBySlug('admin');
+  await execute('UPDATE users SET assigned_role_id = ? WHERE id = ?', [admin.id, target.id]);
+
+  const lien = await request(app)
+    .post(`/api/rbac/users/teacher/${target.id}/reset-password-link`)
+    .set('Authorization', `Bearer ${delegate.token}`)
+    .send({});
+  assert.equal(lien.status, 403, JSON.stringify(lien.body));
+  const prise = await request(app)
+    .post('/api/auth/admin/impersonate')
+    .set('Authorization', `Bearer ${delegate.token}`)
+    .send({ userType: 'teacher', userId: target.id });
+  assert.equal(prise.status, 403, JSON.stringify(prise.body));
 });
 
 test('duplication : la copie d’un compte de même rang que l’acteur est refusée', async () => {

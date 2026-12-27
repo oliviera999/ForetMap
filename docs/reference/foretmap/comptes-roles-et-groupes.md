@@ -452,8 +452,12 @@ Les groupes structurent la vie pédagogique :
 - **Périmètre** : un groupe peut être limité à certaines cartes et certains projets. Le
   périmètre **cartes** est une vraie restriction d'accès : les membres du groupe (et de ses
   sous-groupes) ne voient plus que ces cartes — ni dans le sélecteur de carte, ni par un lien
-  direct vers une zone, un repère ou un parcours d'une autre carte. Trois précisions qui
-  comptent au moment de composer les groupes :
+  direct vers une zone, un repère ou un parcours d'une autre carte. Les **tâches** et les
+  **projets** des autres cartes disparaissent aussi de leurs listes, comme leur réseau
+  trophique et leur jeu de classification. Quatre précisions qui comptent au moment de
+  composer les groupes :
+  - **Un engagement pris reste.** Un élève garde la tâche où il est déjà inscrit et celle
+    qu'il a proposée, même sur une autre carte. Une tâche sans carte reste visible de tous.
   - **Vide = aucune restriction.** Tant qu'aucun périmètre n'est posé, rien ne change.
   - **Les appartenances s'additionnent.** Un élève d'une classe bornée à la forêt qui est
     aussi membre d'un club **sans** périmètre retrouve toutes les cartes : le groupe le plus

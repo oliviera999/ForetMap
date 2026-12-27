@@ -195,13 +195,13 @@ describe('parseReactionEmojiList', () => {
 });
 
 describe('canModerate', () => {
-  test('admin et prof modèrent', () => {
+  test('même droit que le serveur : admin, ou forum.group.moderate', () => {
     expect(canModerate({ roleSlug: 'admin' })).toBe(true);
-    expect(canModerate({ roleSlug: 'PROF' })).toBe(true);
+    expect(canModerate({ roleSlug: 'prof', permissions: ['forum.group.moderate'] })).toBe(true);
   });
 
-  test('permission teacher.access modère', () => {
-    expect(canModerate({ permissions: ['teacher.access'] })).toBe(true);
+  test('l’accès prof seul ne suffit pas : le serveur refuserait la suppression', () => {
+    expect(canModerate({ roleSlug: 'prof', permissions: ['teacher.access'] })).toBe(false);
   });
 
   test('sinon non', () => {

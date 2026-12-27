@@ -57,6 +57,8 @@ const { localizeTutorialExternalAssets } = require('../lib/tutorialViewExternalA
 const { getSettingValue } = require('../lib/settings');
 const { queueNatureRewards } = require('../lib/rewards/hooks');
 const { isModuleEnabled } = require('../lib/shared/moduleGate');
+const { withoutReservedPlaces } = require('../lib/placeVisibility');
+const { taskMapScopeCondition } = require('../lib/tasks/taskMapScope');
 
 /** Incrémenter quand le pipeline d’enrichissement `/view` change (ex. CSS reveal). */
 const TUTORIAL_VIEW_PIPELINE_VERSION = 'reveal-css-1';
@@ -410,10 +412,13 @@ router.get(
     const zMap = await fetchZonesForTutorials(tids);
     const mMap = await fetchMarkersForTutorials(tids);
     res.json(
-      rows.map((r) => {
-        const id = Number(r.id);
-        return toPublicTutorialRow(r, zMap.get(id) || [], mMap.get(id) || []);
-      }),
+      await withoutReservedPlaces(
+        req.auth,
+        rows.map((r) => {
+          const id = Number(r.id);
+          return toPublicTutorialRow(r, zMap.get(id) || [], mMap.get(id) || []);
+        }),
+      ),
     );
   }),
 );
@@ -555,13 +560,14 @@ router.get(
     );
     if (!tutorial) return res.status(404).json({ error: 'Tutoriel introuvable' });
 
+    const mapScope = await taskMapScopeCondition(req.auth);
     const taskRows = await queryAll(
       `SELECT t.id, t.title, t.status, t.map_id
        FROM task_tutorials tt
        INNER JOIN tasks t ON t.id = tt.task_id
-      WHERE tt.tutorial_id = ? AND t.archived_at IS NULL
+      WHERE tt.tutorial_id = ? AND t.archived_at IS NULL${mapScope ? ` AND ${mapScope.sql}` : ''}
       ORDER BY t.title ASC`,
-      [tid],
+      [tid, ...(mapScope?.params || [])],
     );
     const taskIds = taskRows.map((r) => r.id);
     const [zm, mm] = await Promise.all([
@@ -569,12 +575,16 @@ router.get(
       fetchMarkersForLinkedTasks(taskIds),
     ]);
 
-    const items = taskRows.map((t) => {
+    const cited = taskRows.map((t) => {
       const zl = zm.get(t.id) || [];
       const ml = mm.get(t.id) || [];
       const map_id = resolveLinkedTaskMapId(t, zl, ml);
-      const zoneFirst = zl[0]?.name || null;
-      const markerFirst = ml[0]?.label || null;
+      return { task: t, map_id, zones_linked: zl, markers_linked: ml };
+    });
+    const items = (await withoutReservedPlaces(req.auth, cited)).map((row) => {
+      const { task: t, map_id } = row;
+      const zoneFirst = row.zones_linked[0]?.name || null;
+      const markerFirst = row.markers_linked[0]?.label || null;
       return {
         id: t.id,
         title: t.title,
@@ -650,7 +660,9 @@ router.get(
     const tid = Number(row.id);
     const zMap = await fetchZonesForTutorials([tid]);
     const mMap = await fetchMarkersForTutorials([tid]);
-    const out = toPublicTutorialRow(row, zMap.get(tid) || [], mMap.get(tid) || []);
+    const [out] = await withoutReservedPlaces(req.auth, [
+      toPublicTutorialRow(row, zMap.get(tid) || [], mMap.get(tid) || []),
+    ]);
     if (includeContent) out.html_content = row.html_content || null;
     out.linked_id_keys = await fetchLinkedIdKeys(req, tid);
     res.json(out);

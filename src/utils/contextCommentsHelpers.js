@@ -1,3 +1,4 @@
+import { isForumModerator } from '../shared/forum/forumHelpers.js';
 import {
   safeLocalStorageGetItem,
   safeLocalStorageSetItem,
@@ -145,9 +146,8 @@ export function countUnreadContextComments(newestId, total, cursor) {
   return Math.min(current, Math.max(1, current - seen));
 }
 
-export function canModerate(authClaims) {
-  const roleSlug = String(authClaims?.roleSlug || '').toLowerCase();
-  if (roleSlug === 'admin' || roleSlug === 'prof') return true;
-  const perms = Array.isArray(authClaims?.permissions) ? authClaims.permissions : [];
-  return perms.includes('teacher.access');
-}
+/**
+ * Peut supprimer le commentaire d'un autre : même droit que le serveur
+ * (`lib/shared/participationGuards.js`) et que le forum, admin ou `forum.group.moderate`.
+ */
+export const canModerate = isForumModerator;

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const request = require('supertest');
 const AdmZip = require('adm-zip');
-const { initDatabase, initSchema, queryOne, execute } = require('../database');
+const { initDatabase, initSchema, queryAll, queryOne, execute } = require('../database');
 const { ensureRbacBootstrap } = require('../lib/rbac');
 const { setAssignedRole } = require('../lib/effectiveRole');
 const { UPLOADS_DIR } = require('../lib/uploads');
@@ -14,6 +14,7 @@ const { ensureAdminTeacherAuthToken } = require('./helpers/adminAuth');
 const {
   FORET_EXPORT_ENTRIES,
   GL_EXPORT_ENTRIES,
+  GL_EXPORT_EXCLUSIONS,
   GLOBAL_SECRET_COLUMNS,
 } = require('../lib/accounts/exportRegistry');
 const {
@@ -118,6 +119,51 @@ test('registre : sections uniques, aucune colonne secrète exportable', () => {
     'pin_hash',
   ]) {
     assert.ok(GLOBAL_SECRET_COLUMNS.includes(col), col);
+  }
+});
+
+test('registre G&L : toute table qui désigne un joueur est exportée, ou écartée avec sa raison', async () => {
+  const rows = await queryAll(
+    `SELECT DISTINCT c.TABLE_NAME AS nom
+       FROM information_schema.COLUMNS c
+       INNER JOIN information_schema.TABLES t
+               ON t.TABLE_SCHEMA = c.TABLE_SCHEMA AND t.TABLE_NAME = c.TABLE_NAME
+              AND t.TABLE_TYPE = 'BASE TABLE'
+      WHERE c.TABLE_SCHEMA = DATABASE() AND c.TABLE_NAME LIKE 'gl\\_%'
+        AND (c.COLUMN_NAME LIKE '%player\\_id' OR c.COLUMN_NAME LIKE 'player\\_%\\_id')
+      ORDER BY nom`,
+  );
+  const exportees = new Set(GL_EXPORT_ENTRIES.map((e) => e.table));
+  const oubliees = rows
+    .map((r) => r.nom)
+    .filter((nom) => !exportees.has(nom) && !GL_EXPORT_EXCLUSIONS[nom]);
+  assert.deepEqual(oubliees, [], 'table à ajouter dans lib/accounts/exportRegistry.js');
+});
+
+test('registre G&L : ni le motif d’un retrait, réservé au prof, ni les cœurs', () => {
+  const gl = GL_EXPORT_ENTRIES;
+  const section = (nom) => gl.find((s) => s.section === nom);
+  assert.ok(section('gl_retraits').exclude.includes('motif'));
+  assert.ok(section('gl_bourse_mouvements').exclude.includes('delta_health'));
+  for (const s of gl) assert.doesNotMatch(s.label, /cœur/i, s.section);
+});
+
+test('registre : chaque section se lit sur la base (table, colonnes, clause)', async () => {
+  const sujets = [
+    [
+      FORET_EXPORT_ENTRIES,
+      { userId: alice.id, userType: 'student', firstName: 'Alice', lastName: alice.lastName },
+    ],
+    [GL_EXPORT_ENTRIES, { playerId: 0 }],
+  ];
+  for (const [entries, sujet] of sujets) {
+    for (const e of entries) {
+      // Une colonne mal nommée serait sinon avalée : l'export la rend « indisponible ».
+      await queryAll(`SELECT * FROM ${e.table} WHERE ${e.where} LIMIT 1`, e.params(sujet));
+      for (const col of e.exclude || []) {
+        await queryAll(`SELECT ${col} FROM ${e.table} LIMIT 1`);
+      }
+    }
   }
 });
 

@@ -161,13 +161,22 @@ test('geste du prof sur une bourse : gemmes seulement, motif obligatoire, delta 
   );
   assert.equal(JSON.parse(evt.payload_json).reason, 'geste exceptionnel de test');
   const livre = await queryOne(
-    'SELECT cause, delta_health, delta_power FROM gl_resource_ledger WHERE game_id = ? AND player_id = ? ORDER BY id DESC LIMIT 1',
+    "SELECT cause, delta_health, delta_power FROM gl_resource_ledger WHERE game_id = ? AND player_id = ? AND kind = 'bourse' ORDER BY id DESC LIMIT 1",
     [ctx.game.id, player.id],
   );
   assert.deepEqual(
     { c: livre.cause, h: Number(livre.delta_health), g: Number(livre.delta_power) },
     { c: 'geste_prof', h: 0, g: 1 },
     'le plafond (8) rogne le gain : + 1 seulement, aucun cœur au livre',
+  );
+  const reserve = await queryOne(
+    "SELECT cause, delta_power FROM gl_resource_ledger WHERE game_id = ? AND kind = 'reserve' ORDER BY id DESC LIMIT 1",
+    [ctx.game.id],
+  );
+  assert.deepEqual(
+    { c: reserve.cause, g: Number(reserve.delta_power) },
+    { c: 'reserve_entree', g: 2 },
+    'le surplus va à la réserve de la caravane, comme tout gain',
   );
 });
 

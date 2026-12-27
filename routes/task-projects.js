@@ -12,11 +12,15 @@ const {
   normalizeArchivedFilter,
   archivedFilterSql,
   currentLocalDateOnly,
+  dueDateForCopy,
 } = require('../lib/taskRouteHelpers');
-const { parseOptionalAuth } = require('../lib/tasks/taskQueries');
+const { copyTaskReferents, parseOptionalAuth } = require('../lib/tasks/taskQueries');
 const { canManageTasks } = require('../lib/taskAuthzHelpers');
 const { syncTaskProjectCompletionForProjects } = require('../lib/syncTaskProjectCompletion');
 const { queueRewardsForProject } = require('../lib/rewards/hooks');
+const { withoutReservedPlaces } = require('../lib/placeVisibility');
+const { projectMapScopeCondition, isProjectInMapScope } = require('../lib/tasks/taskMapScope');
+const { MAP_OUT_OF_SCOPE } = require('../lib/mapAccess');
 const { withoutClosedTutorials } = require('../lib/pedagoModuleGate');
 const {
   parseTaxonomyInput,
@@ -316,6 +320,11 @@ router.get(
       where.push('p.map_id = ?');
       params.push(mapId);
     }
+    const mapScope = await projectMapScopeCondition(auth);
+    if (mapScope) {
+      where.push(mapScope.sql);
+      params.push(...mapScope.params);
+    }
     const archivedSql = archivedFilterSql(archivedScope, 'p.archived_at');
     if (archivedSql) where.push(archivedSql);
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
@@ -328,7 +337,8 @@ router.get(
     ORDER BY p.created_at DESC, p.title ASC
   `;
     const rows = await queryAll(sql, params);
-    res.json(await withoutClosedTutorials(auth, await enrichProjects(rows)));
+    const projects = await withoutReservedPlaces(auth, await enrichProjects(rows));
+    res.json(await withoutClosedTutorials(auth, projects));
   }),
 );
 
@@ -344,6 +354,7 @@ router.get(
     if (row.archived_at != null && !canManageTasks(auth)) {
       return res.status(404).json({ error: 'Projet introuvable' });
     }
+    if (!(await isProjectInMapScope(auth, row.id))) return res.status(403).json(MAP_OUT_OF_SCOPE);
     const counts = await queryAll(
       `SELECT status, COUNT(*) AS n FROM tasks
         WHERE project_id = ? AND archived_at IS NULL
@@ -363,7 +374,7 @@ router.get(
       [req.params.id],
     );
     const phaseProgress = computePhaseProgress(phaseRows);
-    const [vue] = await withoutClosedTutorials(auth, [row]);
+    const [vue] = await withoutClosedTutorials(auth, await withoutReservedPlaces(auth, [row]));
     res.json({
       ...vue,
       progress: {
@@ -706,7 +717,7 @@ async function copyProjectTasksTx(
   const sourceTasks = await tx.queryAll(
     `SELECT id, title, description, zone_id, marker_id, start_date, due_date, required_students,
             completion_mode, danger_level, difficulty_level, importance_level,
-            recurrence, sort_order, category, format, project_phase
+            recurrence, sort_order, category, format, project_phase, group_id, pedago_session_id
        FROM tasks
       WHERE project_id = ?
         -- Une tâche archivée est une tâche retirée du jeu : la dupliquer la ferait
@@ -726,8 +737,9 @@ async function copyProjectTasksTx(
       `INSERT INTO tasks (
         id, title, description, map_id, project_id, zone_id, marker_id,
         start_date, due_date, required_students, completion_mode, danger_level, difficulty_level,
-        importance_level, recurrence, sort_order, status, created_at, category, format, project_phase
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        importance_level, recurrence, sort_order, status, created_at, category, format, project_phase,
+        group_id, pedago_session_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newTaskId,
         task.title,
@@ -737,7 +749,7 @@ async function copyProjectTasksTx(
         copyLocationLinks ? task.zone_id || null : null,
         copyLocationLinks ? task.marker_id || null : null,
         duplicatedStartDate,
-        task.due_date || null,
+        dueDateForCopy(task.due_date),
         task.required_students != null ? Number(task.required_students) : 1,
         task.completion_mode || 'single_done',
         task.danger_level || null,
@@ -750,6 +762,9 @@ async function copyProjectTasksTx(
         task.category || null,
         effectiveTaskFormat(task.recurrence, task.format || null),
         task.project_phase || null,
+        // Même contenu que la copie d'une tâche seule (`routes/tasks/extras.js`).
+        task.group_id || null,
+        task.pedago_session_id || null,
       ],
     );
 
@@ -810,6 +825,8 @@ async function copyProjectTasksTx(
         sr.plant_id,
       ]);
     }
+
+    await copyTaskReferents(task.id, newTaskId, tx);
 
     createdTaskIds.push(newTaskId);
   }

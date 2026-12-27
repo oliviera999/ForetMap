@@ -9,6 +9,43 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Règles recopiées : les derniers écarts de l'audit
+
+**ForêtMap, qui voit quoi**
+
+- Le périmètre de cartes d'un groupe vaut aussi pour les tâches, les projets, le réseau trophique et la classification. Un
+  élève garde les tâches où il est inscrit et celles qu'il a proposées. Aucun groupe n'a de périmètre à ce jour.
+- Un lieu réservé ne livre plus son nom par une tâche, un projet ou un tutoriel ; on ne peut ni le commenter, ni y observer,
+  ni y rattacher un article quand on ne le voit pas.
+- « Tout voir » (statistiques, carnets, fresques) demande un profil à vue globale, pas seulement le droit. Le bouton de
+  modération des commentaires suit la règle du serveur.
+
+**Comptes**
+
+- Changer un profil ou exporter un compte respecte le périmètre de groupes. Lien de réinitialisation et prise de contrôle
+  comparent le plus haut des deux profils, effectif et attribué.
+- Un mot de passe est lu tel qu'il est tapé dans les deux produits ; ceux que G&L avait enregistrés sans leurs espaces de
+  bord marchent toujours. Le changement de mot de passe G&L laisse une trace de sécurité.
+- Supprimer un compte de personnel retire du disque ses photos d'observation et les images de son carnet.
+- L'export des données d'un joueur couvre toutes les tables G&L qui le nomment ; un test le vérifie.
+- Temps réel : une connexion ForêtMap déjà ouverte est revérifiée chaque minute ; G&L refuse un compte qui doit changer son
+  mot de passe.
+
+**Tâches**
+
+- Un projet dupliqué garde groupe, référents et séance de ses tâches ; une tâche récurrente garde sa séance. Une échéance
+  déjà passée n'est plus recopiée.
+- Une tâche archivée sans avoir été validée ne compte plus « en cours » ; le connecteur compte comme les statistiques.
+- Deux validations simultanées par la fiche ne notifient plus deux fois : la seconde répond 409.
+
+**Gnomes & Licornes**
+
+- Un sort n'est proposé que si les **présents** peuvent le payer.
+- Une gemme donnée par le prof à une bourse pleine va à la réserve de l'équipe ; en jeu classique, le plafond vaut aussi.
+- Copier une partie passée « tout au tableau » reprend sa surface d'avant, et changer le profil ne change plus la surface.
+- Les effets d'un repère ne s'appliquent plus hors d'une partie en cours. Carnet ou lexique éteint : lecture, garde, pages
+  d'une zone et mots liés se ferment aussi.
+
 ### Corrigé — G&L : une page trouvée va aux présents, une page lue compte pour qui la lit
 
 - Trouvée pendant un tour, une page entre dans le carnet personnel des **présents** seulement. Un absent la lit avec son

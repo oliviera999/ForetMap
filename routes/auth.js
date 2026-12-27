@@ -1354,8 +1354,13 @@ router.post(
     }
     // On ne prend la main que sur un compte de rang strictement inférieur au sien : la
     // permission `admin.impersonate` ne vaut pas les pouvoirs d'un administrateur (CDG-08).
+    // Rang effectif ou attribué, le plus élevé des deux (même lecture que `routes/rbac.js`).
     const targetRole = await getPrimaryRoleForUser(targetUserType, targetUserId);
-    if (Number(targetRole?.rank || 0) >= Number(req.auth.roleRank || 0)) {
+    const targetAssigned = account.assigned_role_id
+      ? await queryOne('SELECT `rank` FROM roles WHERE id = ? LIMIT 1', [account.assigned_role_id])
+      : null;
+    const targetRank = Math.max(Number(targetRole?.rank) || 0, Number(targetAssigned?.rank) || 0);
+    if (targetRank >= Number(req.auth.roleRank || 0)) {
       return res.status(403).json({
         error:
           'Prise de contrôle refusée : ce compte a un profil de rang égal ou supérieur au vôtre',

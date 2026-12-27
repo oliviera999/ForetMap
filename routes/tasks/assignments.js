@@ -34,6 +34,8 @@ const {
   getTaskWithAssignments,
   parseOptionalAuth,
 } = require('../../lib/tasks/taskQueries');
+const { isTaskInMapScope } = require('../../lib/tasks/taskMapScope');
+const { MAP_OUT_OF_SCOPE } = require('../../lib/mapAccess');
 const { sanitizeTaskForViewer } = require('../../lib/tasks/assignmentVisibility');
 const {
   resolveTaskMapId,
@@ -188,6 +190,12 @@ router.post(
     );
     if (already) return res.status(400).json({ error: 'Déjà assigné à cette tâche' });
 
+    // Inscription par l'élève : la tâche doit être sur une carte de son périmètre. Un prof, lui,
+    // peut l'inscrire où il veut ; la tâche devient alors lisible pour l'élève.
+    if (action.actorUserType === 'student') {
+      const reader = await parseOptionalAuth(req);
+      if (!(await isTaskInMapScope(reader, task))) return res.status(403).json(MAP_OUT_OF_SCOPE);
+    }
     if (action.actorUserType === 'student' && action.studentId) {
       const maxActive = await getEffectiveMaxActiveTaskAssignments(action.studentId);
       if (maxActive > 0) {
