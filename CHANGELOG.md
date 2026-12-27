@@ -9,6 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — Trois choix de l'audit, et ce que des essais étendus ont trouvé
+
+- **Plan public** : un lieu éteint dans la Visite y reste, sans ses textes de visite.
+- **G&L, profil de la partie** : « Revenir aux réglages du profil » remet aussi la surface du réglage général.
+- **Export d'un compte** : case facultative « Joindre le motif des mises en retrait » (Gnomes & Licornes), notée au
+  journal ; sans elle, l'export est le même qu'avant.
+- **Imports d'élèves et de tâches** : un fichier absent, vide, trop gros ou illisible donne un message clair au lieu de
+  « Erreur serveur ».
+- **Catalogue de biodiversité** : le choix « Carte » affiche le nom de la carte, plus son identifiant (« foret »).
+- **Accessibilité** : le bouton à ton nom, en haut de l'écran, dit ce nom aux lecteurs d'écran.
+- **Parcours navigateur** : neuf scénarios périmés remis à jour (déconnexion hors ligne, mascotte de la Visite, réseau
+  trophique, groupes, filtres et carte sur téléphone…). Aucun n'était sauté : ils échouaient sans que la CI les joue.
+
 ### Corrigé — Règles recopiées : les derniers écarts de l'audit
 
 **ForêtMap, qui voit quoi**

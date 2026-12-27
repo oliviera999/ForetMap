@@ -75,19 +75,26 @@ test('parcours élève : réseau trophique — dispositions, isolement, clavier,
   await expect(page.getByRole('button', { name: /^Réseau alimentaire$/ })).toBeVisible();
 
   const graph = page.locator('svg.pedago-foodweb-graph');
-  // Profil collège (chantier collège, flux C3) : pas de réseau complet par défaut — on part
-  // du Lapin et on élargit à la chaîne, qui couvre ici les quatre espèces.
-  const picker = page.getByRole('heading', { name: 'Choisis une espèce de départ' });
+  // Profil collège (22/11/2026) : pas de réseau complet par défaut — on choisit le Lapin et
+  // on élargit à la chaîne, qui couvre ici les quatre espèces.
+  const picker = page.getByRole('heading', { name: 'Choisis les espèces à observer' });
   await expect(graph.or(picker)).toBeVisible({ timeout: 20_000 });
   if (await picker.isVisible()) {
     await page.getByRole('button', { name: /Lapin/ }).click();
     await page
-      .getByRole('group', { name: 'Espèce de départ' })
+      .getByRole('group', { name: 'Étendue du réseau', exact: true })
       .getByRole('button', { name: 'Chaîne' })
       .click();
   }
   await expect(graph).toBeVisible();
   await expect(page.locator('.pedago-foodweb-graph__node-group')).toHaveCount(4);
+  // Au collège, toucher une espèce l'ajoute à la sélection ou l'en retire ; l'isolement, éprouvé
+  // plus bas, vit dans le réseau complet.
+  const plusLoin = page.getByRole('button', { name: 'Pour aller plus loin' });
+  if (await plusLoin.isVisible()) {
+    await plusLoin.click();
+    await expect(page.locator('.pedago-foodweb-graph__node-group')).toHaveCount(4);
+  }
 
   // Disposition par défaut : les niveaux (le cadrage porte un flux de matière).
   const niveaux = page.getByRole('button', { name: /Niveaux/ });
@@ -110,7 +117,7 @@ test('parcours élève : réseau trophique — dispositions, isolement, clavier,
   const fiche = page.getByRole('button', { name: /Fiche/ });
   await fiche.click();
   await expect(fiche).toHaveAttribute('aria-pressed', 'true');
-  // Au collège, « Chaîne » existe aussi pour l'espèce de départ (profondeur, flux C3) : on vise
+  // Au collège, « Chaîne » existe aussi pour la sélection (« Étendue du réseau ») : on vise
   // l'étendue du réseau isolé.
   const chaine = page
     .getByRole('group', { name: 'Étendue du réseau isolé' })

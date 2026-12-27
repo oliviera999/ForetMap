@@ -196,7 +196,7 @@ export function PlantCatalogFilterPanel({
               <option value={BIODIV_MAP_FILTER_ALL}>Toute la biodiversité du site</option>
               {mapList.map((mp) => (
                 <option key={mp.id} value={mp.id}>
-                  {mp.name || mp.id}
+                  {mp.label || mp.id}
                 </option>
               ))}
             </select>

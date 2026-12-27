@@ -166,7 +166,11 @@ router.put(
       // changement de profil la remettait au réglage général.
       const surchargeAvant = parseOverrides(enBase).surface;
       const surchargeApres = parseOverrides(nextGame.tenir_overrides_json).surface;
-      if (surfaceEnBase && !surchargeApres && !surchargeAvant) resolved.surface = surfaceEnBase;
+      // `surfaceParDefaut` : « Revenir aux réglages du profil » remet aussi la surface.
+      const surfaceParDefaut = req.body?.surfaceParDefaut === true;
+      if (surfaceEnBase && !surchargeApres && !surchargeAvant && !surfaceParDefaut) {
+        resolved.surface = surfaceEnBase;
+      }
       await tx.execute(
         `UPDATE gl_games SET tenir_profil = ?, tenir_overrides_json = ?, tenir_surface = ?, updated_at = NOW() WHERE id = ?`,
         [profil, nextGame.tenir_overrides_json, resolved.surface, gameId],

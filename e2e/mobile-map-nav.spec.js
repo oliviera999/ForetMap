@@ -47,7 +47,8 @@ test('mobile : carte, navigation basse et feuille de filtres', async ({ page }) 
 
   // Navigation entre onglets par la barre basse (Biodiversité ↔ retour Carte).
   await bottomNav.getByRole('button', { name: 'Biodiversité' }).click();
-  await expect(page.locator(MAP_STAGE)).toHaveCount(0, { timeout: 30_000 });
+  // La carte reste montée en arrière-plan : elle est cachée, pas retirée.
+  await expect(page.locator(MAP_STAGE).first()).toBeHidden({ timeout: 30_000 });
   if ((await mapBtn.count()) > 0) {
     await mapBtn.click();
     await expect(page.locator(MAP_STAGE).first()).toBeVisible({ timeout: 60_000 });

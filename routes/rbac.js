@@ -931,7 +931,8 @@ router.get(
 
 /**
  * Archive des données personnelles d'un compte, pour une demande d'accès RGPD traitée par
- * l'administrateur. Journalisée à son nom (`admin_personal_data_export`).
+ * l'administrateur. Journalisée à son nom (`admin_personal_data_export`). `?motifs=1` joint le
+ * motif des mises en retrait G&L, réservé au personnel et absent sinon.
  */
 router.get(
   '/users/:userType/:userId/export',
@@ -944,7 +945,10 @@ router.get(
     if (visibleIds && !visibleIds.has(String(resolved.resolvedUserId))) {
       return res.status(403).json({ error: 'Compte hors de votre périmètre' });
     }
-    const archive = await buildForetUserExport(resolved.resolvedUserId);
+    const motifs = String(req.query?.motifs || '') === '1';
+    const archive = await buildForetUserExport(resolved.resolvedUserId, {
+      includeStaffOnly: motifs,
+    });
     if (!archive) return res.status(404).json({ error: 'Compte introuvable' });
     await logAudit(
       'admin_personal_data_export',
@@ -953,7 +957,11 @@ router.get(
       'Export administrateur des données personnelles d’un compte',
       {
         req,
-        payload: { bytes: archive.buffer.length, files: archive.payload.fichiers.joints.length },
+        payload: {
+          bytes: archive.buffer.length,
+          files: archive.payload.fichiers.joints.length,
+          motifs,
+        },
       },
     );
     return sendExportArchive(res, archive);

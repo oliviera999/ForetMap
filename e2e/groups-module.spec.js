@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const {
   loginByIdentifier,
+  dismissDiscoveryTourIfPresent,
   enableTeacherMode,
   openTeacherPole,
 } = require('./fixtures/auth.fixture');
@@ -29,6 +30,8 @@ test('module groupes visible dans l’espace profils prof/admin', async ({ page 
 
   await page.goto('/');
   await loginByIdentifier(page, adminEmail, adminPassword);
+  // Première connexion du compte : la visite guidée recouvre la navigation.
+  await dismissDiscoveryTourIfPresent(page);
   await enableTeacherMode(page);
 
   // La navigation prof est organisée en pôles (`TeacherTopTabs.jsx`, POLES) : l'onglet

@@ -152,6 +152,7 @@ describe('escalier du chapitre 1 — écrans', () => {
     await waitFor(() =>
       expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/7/tenir/profil', 'PUT', {
         overrides: { escalier: true },
+        surfaceParDefaut: true,
       }),
     );
     // Escalier coupé par le prof : le retour au profil ne le remet pas.
@@ -163,6 +164,7 @@ describe('escalier du chapitre 1 — écrans', () => {
     await waitFor(() =>
       expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/7/tenir/profil', 'PUT', {
         overrides: {},
+        surfaceParDefaut: true,
       }),
     );
   });

@@ -1597,8 +1597,12 @@ async function clickTeacherNewTask(page) {
   } else {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       await btn.click({ force: true, timeout: 15_000 }).catch(() => {});
-      if (await dlg.isVisible().catch(() => false)) return;
-      await page.waitForTimeout(120);
+      // Laisser la fiche s'ouvrir : un second clic trop tôt tombe sur son fond et la referme.
+      const ouverte = await dlg
+        .waitFor({ state: 'visible', timeout: 5_000 })
+        .then(() => true)
+        .catch(() => false);
+      if (ouverte) return;
     }
   }
   await dlg.waitFor({ state: 'visible', timeout: 40_000 });

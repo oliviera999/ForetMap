@@ -78,6 +78,7 @@ function UserEditModal({
   const [pendingAction, setPendingAction] = useState(null);
   const [exportLoading, setExportLoading] = useState(false);
   const [exportErr, setExportErr] = useState('');
+  const [exportMotifs, setExportMotifs] = useState(false);
 
   const busy = saving || passwordSaving || activeSaving || deleteSaving;
   const isActive = user ? user.is_active !== false : true;
@@ -103,7 +104,7 @@ function UserEditModal({
       const id = encodeURIComponent(String(user.id));
       const label = [user.first_name, user.last_name].filter(Boolean).join('-') || user.id;
       await downloadApiFile(
-        `/api/rbac/users/${type}/${id}/export`,
+        `/api/rbac/users/${type}/${id}/export${exportMotifs ? '?motifs=1' : ''}`,
         personalDataExportFilename(`donnees-${label}`),
       );
     } catch (e) {
@@ -367,6 +368,17 @@ function UserEditModal({
 
             {authPerms.includes('admin.users.export') && user?.id && (
               <div style={{ marginTop: 12 }}>
+                {!isTeacher && (
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 }}>
+                    <input
+                      type="checkbox"
+                      checked={exportMotifs}
+                      onChange={(e) => setExportMotifs(e.target.checked)}
+                      data-testid="user-export-motifs"
+                    />
+                    Joindre le motif des mises en retrait (Gnomes & Licornes)
+                  </label>
+                )}
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
