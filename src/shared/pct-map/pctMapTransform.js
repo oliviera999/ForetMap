@@ -6,7 +6,7 @@
  * (`transform-origin: 0 0`). Le contenu (image en px naturels pour la carte de travail, scène
  * entière pour la Visite et les plateaux G&L) mesure `content.w × content.h` px à l'échelle 1.
  *
- * Généralise `visitMapTransform.js` (bornes [1, 8], contenu = scène) :
+ * Généralise l'ancien calcul de la Visite (bornes [1, 8], contenu = scène) :
  *   - bornes « contain » : le contenu ne sort jamais du cadre quand il est plus grand que lui,
  *     et reste entièrement dans le cadre quand il est plus petit (dézoom sous le cadre autorisé) ;
  *   - échelle minimale paramétrable (au-dessous de l'échelle d'ajustement) ;

@@ -1,23 +1,14 @@
 /**
  * Statut biogéographique pédagogique des fiches biodiversité (UI).
- * Aligné sur l’ENUM SQL `plants.origin_status` et `lib/plantOriginStatus.js`.
+ * Aligné sur l’ENUM SQL `plants.origin_status` ; valeurs et libellés viennent du
+ * référentiel partagé, comme `lib/plantOriginStatus.js`.
  */
 
-export const ORIGIN_STATUS_VALUES = Object.freeze([
-  'indigene',
-  'introduit',
-  'envahissant',
-  'endemique',
-  'domestique',
-]);
+import { ORIGIN_STATUS_ENUM } from '../shared/enums/biodivEnums.js';
 
-export const ORIGIN_STATUS_LABELS = Object.freeze({
-  indigene: 'Indigène',
-  introduit: 'Introduit',
-  envahissant: 'Envahissant',
-  endemique: 'Endémique',
-  domestique: 'Domestique',
-});
+export const ORIGIN_STATUS_VALUES = ORIGIN_STATUS_ENUM.values;
+
+export const ORIGIN_STATUS_LABELS = ORIGIN_STATUS_ENUM.labels;
 
 const ORIGIN_STATUS_SET = new Set(ORIGIN_STATUS_VALUES);
 

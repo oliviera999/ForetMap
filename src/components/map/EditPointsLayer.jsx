@@ -5,8 +5,7 @@ import { editEdgeMidpoints } from '../../utils/zoneEditGeometry.js';
 const MIDPOINT_HANDLES_MAX_POINTS = 60;
 
 /**
- * Calque SVG d'édition du contour d'une zone (mode `edit-points`) — extrait de
- * `renderEditPts` (MapView). Surface translatable + poignées de sommets (anneau léger,
+ * Calque SVG d'édition du contour d'une zone (mode `edit-points`). Surface translatable + poignées de sommets (anneau léger,
  * croix de visée, disque tactile invisible).
  *
  * Il porte aussi les interactions d'édition avancée :

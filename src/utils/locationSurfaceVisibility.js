@@ -8,7 +8,7 @@
  * (`is_distinction`, label e-nov, migration 315) sont transparentes là où elles n'apparaissent
  * pas : un lieu qui ne porte que des labels s'y comporte comme un lieu sans catégorie.
  *
- * Les deux implémentations doivent rester alignées — `tests-ui/locationSurfaceVisibility.test.js`
+ * Les deux implémentations doivent rester alignées — `tests-ui/plan/locationSurfaceVisibility.test.js`
  * rejoue les mêmes cas que `tests/location-surfaces.test.js`. La règle est dupliquée plutôt que
  * demandée au serveur parce que la console doit pouvoir afficher, pour des centaines de lieux
  * déjà chargés, sur quelles surfaces chacun sort — sans un appel par ligne.

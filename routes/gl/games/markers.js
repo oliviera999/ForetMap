@@ -33,10 +33,8 @@ const {
   buildGlossaryLookupMap,
   matchGlossaryTermsForSpecies,
 } = require('../../../lib/glossaryMatch');
-const {
-  buildLoreGlossaryLookupMap,
-  matchLoreGlossaryTermsForText,
-} = require('../../../lib/glLoreGlossaryMatch');
+const { matchLoreGlossaryTermsForText } = require('../../../lib/glLoreGlossaryMatch');
+const { loadLoreGlossaryLookupForReader } = require('../../../lib/gl/loreAudience');
 const {
   loadAnyPresentableQuestion,
   buildAnyPresentation,
@@ -216,14 +214,6 @@ async function loadGlossaryLookup() {
        FROM gl_glossary_terms WHERE statut = 'actif'`,
   );
   return buildGlossaryLookupMap(rows);
-}
-
-async function loadLoreGlossaryLookup() {
-  const rows = await queryAll(
-    `SELECT lore_code, terme, variantes, categorie, definition_courte, niveau
-       FROM gl_lore_glossary_terms WHERE statut = 'actif'`,
-  );
-  return buildLoreGlossaryLookupMap(rows);
 }
 
 async function enrichQuestionWithGlossary(questionRow, glossaryByKey) {
@@ -528,7 +518,9 @@ router.post(
     }
 
     const isLore = isLoreQuestionCode(draw.questionCode);
-    const glossaryByKey = isLore ? await loadLoreGlossaryLookup() : await loadGlossaryLookup();
+    const glossaryByKey = isLore
+      ? await loadLoreGlossaryLookupForReader(req)
+      : await loadGlossaryLookup();
     const glossaryTerms = await enrichQuestionWithGlossary(questionRow, glossaryByKey);
     // Jeu classique (audit du 01/12, P5) : la présentation est liée à l'arrivée de l'équipe
     // sur ce repère (son jet ou un déplacement du MJ, ni effet de case ni sort). Équipe ailleurs

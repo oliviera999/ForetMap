@@ -86,7 +86,6 @@ const {
   filterLoreGlossaryList,
   filterLoreGlossaryRowsForAudience,
   isLoreTermVisibleToAudience,
-  buildLoreGlossaryLookupMap,
 } = require('../../lib/glLoreGlossaryMatch');
 const {
   resolveImportRows: resolveQcmLoreImportRows,
@@ -134,6 +133,10 @@ const {
   LORE_QUESTION_SELECT,
   enrichLoreQuestionWithGlossary,
 } = require('../../lib/gl/loreRouteHelpers');
+const {
+  resolveLoreAudience,
+  loadLoreGlossaryLookupForReader,
+} = require('../../lib/gl/loreAudience');
 const { handleQuestionDraw } = require('../../lib/gl/questionDrawShared');
 
 const router = express.Router();
@@ -977,63 +980,8 @@ router.get(
   }),
 );
 
-/**
- * Plateau le plus avancé des parties d'un élève (décision I4 du 24/11/2026) : ses équipes
- * (`gl_team_members`), hors partie en brouillon, jusqu'au numéro de plateau du chapitre.
- * `null` sans partie, ou si aucun chapitre de ses parties n'a de numéro.
- */
-async function loadPlayerMaxPlateau(playerId) {
-  const id = Number(playerId);
-  if (!Number.isFinite(id) || id <= 0) return null;
-  const row = await queryOne(
-    `SELECT MAX(c.plateau_number) AS max_plateau
-       FROM gl_team_members m
-       JOIN gl_games g ON g.id = m.game_id
-       JOIN gl_chapters c ON c.id = g.chapter_id
-      WHERE m.player_id = ? AND g.status <> 'draft'`,
-    [id],
-  );
-  const max = Number(row?.max_plateau);
-  return Number.isFinite(max) && max > 0 ? max : null;
-}
-
 /** Colonnes de la fiche réservées au prof (notes d'auteur du lexique). */
 const LORE_AUTHOR_NOTE_FIELDS = Object.freeze(['role_recit', 'correspondance_reelle', 'source']);
-
-/** Plateau du chapitre d'une partie (hors brouillon) ; `null` sinon. */
-async function loadGameMaxPlateau(gameId) {
-  const id = Number(gameId);
-  if (!Number.isFinite(id) || id <= 0) return null;
-  const row = await queryOne(
-    `SELECT c.plateau_number AS max_plateau
-       FROM gl_games g JOIN gl_chapters c ON c.id = g.chapter_id
-      WHERE g.id = ? AND g.status <> 'draft' LIMIT 1`,
-    [id],
-  );
-  const max = Number(row?.max_plateau);
-  return Number.isFinite(max) && max > 0 ? max : null;
-}
-
-/**
- * Audience du lexique du voyage pour cette requête : le prof voit tout ; un élève ne voit ni
- * le tiers `secret`, ni ce qui dépasse le plafond de divulgâchage, ni les mondes qu'il n'a pas
- * encore atteints (`chapitre_scope`). Les routes du lexique refusent les invités
- * (`requireGlAuth`) ; les termes joints aux questions de lore (`gl.read`) peuvent servir une
- * tablette d'équipe : elle lit le plateau de SA partie. Tout autre invité : aucun plateau.
- */
-async function resolveLoreAudience(req, gameplay) {
-  const mj = isMj(req);
-  const audience = { isMj: mj, maxSpoilerLevel: gameplay.loreSpoilerMaxLevel, maxPlateau: null };
-  if (mj) return audience;
-  if (req.glAuth?.userType === 'gl_player') {
-    audience.maxPlateau = await loadPlayerMaxPlateau(req.glAuth.userId);
-  } else if (req.glAuth?.teamSession) {
-    audience.maxPlateau = await loadGameMaxPlateau(
-      req.glAuth.gameId ?? req.glAuth.teamSession.gameId,
-    );
-  }
-  return audience;
-}
 
 /** GET /api/gl/lore/glossary */
 router.get(
@@ -1649,22 +1597,6 @@ router.post(
   }),
 );
 
-/**
- * Index des termes joints aux questions (`loreGlossaryTerms`). Filtré comme la liste du
- * glossaire : hors MJ, ni terme secret, ni terme au-dessus du plafond de divulgâchage, ni
- * terme d'un monde que l'élève n'a pas encore atteint.
- */
-async function loadLoreGlossaryLookupForQcm(req) {
-  const gameplay = await getGameplaySettings();
-  const rows = await queryAll(
-    `SELECT lore_code, terme, variantes, categorie, definition_courte, niveau, chapitre_scope
-       FROM gl_lore_glossary_terms WHERE statut = 'actif'`,
-  );
-  return buildLoreGlossaryLookupMap(
-    filterLoreGlossaryRowsForAudience(rows, await resolveLoreAudience(req, gameplay)),
-  );
-}
-
 async function loadActiveLoreQuestionRow(code) {
   return queryOne(`${LORE_QUESTION_SELECT} WHERE question_code = ? AND statut = 'actif' LIMIT 1`, [
     code,
@@ -1734,7 +1666,7 @@ router.get(
       });
     }
 
-    const glossaryByKey = await loadLoreGlossaryLookupForQcm(req);
+    const glossaryByKey = await loadLoreGlossaryLookupForReader(req);
     // La bonne réponse n'est exposée qu'au staff (gestion de contenu) : sinon un joueur
     // (gl.read) récupère la solution de toutes les questions lore et triche.
     const canSeeAnswers = hasGlPermission(req.glAuth, 'gl.content.manage');
@@ -1865,7 +1797,7 @@ router.get(
         return res.status(open.status).json({ error: open.error, cooldown: open.cooldown });
     }
 
-    const glossaryByKey = await loadLoreGlossaryLookupForQcm(req);
+    const glossaryByKey = await loadLoreGlossaryLookupForReader(req);
     const loreGlossaryTerms = await enrichLoreQuestionWithGlossary(row, glossaryByKey);
 
     try {
@@ -1927,7 +1859,7 @@ router.post(
       if (consumption === 'already_used') {
         return res.status(409).json({ error: 'Présentation déjà utilisée' });
       }
-      const glossaryByKey = await loadLoreGlossaryLookupForQcm(req);
+      const glossaryByKey = await loadLoreGlossaryLookupForReader(req);
       const loreGlossaryTerms = await enrichLoreQuestionWithGlossary(row, glossaryByKey);
       const dbHandle = { queryAll, queryOne, execute };
       const attempt = await recordGlQcmAttemptForReader(dbHandle, {

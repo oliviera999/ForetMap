@@ -5,9 +5,7 @@ import { AccountDeletedError } from '../services/api';
  * Hook mutualisé pour charger une ressource distante.
  *
  * Généralise le trio `data / loading / error` + fetch + garde anti-course
- * réimplémenté dans ~30 vues (cf. audit §5.4). Le pattern de référence est le
- * helper `safeApi` d'`App.jsx` et la garde `loadSeqRef` d'`ObservationNotebook`
- * (`foretmap-views.jsx`) : chaque chargement reçoit un numéro de séquence, et
+ * réimplémenté dans ~30 vues (cf. audit §5.4) : chaque chargement reçoit un numéro de séquence, et
  * seule la réponse du chargement le plus récent est appliquée (les réponses
  * obsolètes — démontage ou changement de `deps` — sont ignorées).
  *
