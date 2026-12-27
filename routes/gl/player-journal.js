@@ -369,8 +369,8 @@ router.post(
     if (!resourceType || !resourceRef || !isLearnableResourceType(resourceType)) {
       return res.status(400).json({ error: 'Ressource invalide' });
     }
-    const db = { queryOne };
-    if (!(await resourceExists(db, resourceType, resourceRef))) {
+    const db = { queryOne, queryAll };
+    if (!(await resourceExists(db, resourceType, resourceRef, { glAuth: req.glAuth }))) {
       return res.status(404).json({ error: 'Ressource introuvable' });
     }
     if (!(await hasLearnedResource(playerId, resourceType, resourceRef))) {

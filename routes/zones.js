@@ -21,6 +21,7 @@ const {
 } = require('../lib/entityPhotoRoutes');
 const {
   ZONES_DETAIL_SQL,
+  withReadableVisitTexts,
   locationKind,
   listLocations,
   checkLocationReadable,
@@ -83,10 +84,11 @@ router.get(
     const detailScope = intersectSurfaceMapScope(req.locationSurface, null, zone.map_id);
     if (detailScope.notFound) return res.status(404).json({ error: 'Zone introuvable' });
     const relations = await loadLocationRelations(ZONE, [zone.id]);
+    const readable = withReadableVisitTexts(zone, viewerAuth);
     const payload = projectLocationAudienceForViewer(
       serializeLocation(
         ZONE,
-        { ...zone, has_visit_body: !!Number(zone.has_visit_body) },
+        { ...readable, has_visit_body: !!Number(readable.has_visit_body) },
         relations,
       ),
       viewerAuth,

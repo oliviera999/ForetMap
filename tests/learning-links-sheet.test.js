@@ -62,7 +62,6 @@ const PLANT_KEYS = [
   'categorie_slug',
   'difficulte',
   'niveau',
-  'photo_legende',
   'photo_url',
   'question',
   'question_code',
@@ -257,7 +256,6 @@ test('fiche espèce : format de réponse et ordre (catégorie, numéro)', async 
     niveau: 'college',
     difficulte: 2,
     photo_url: '/uploads/test-lien.jpg',
-    photo_legende: 'Légende de test',
   });
 });
 

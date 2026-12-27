@@ -124,7 +124,6 @@ test('listQuestionsForResource(sheet) : liens approuvés, questions actives, ord
     'categorie_slug',
     'difficulte',
     'niveau',
-    'photo_legende',
     'photo_url',
     'question',
     'question_code',
