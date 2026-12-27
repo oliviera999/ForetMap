@@ -17,10 +17,8 @@ const {
   buildGlossaryLookupMap,
   matchGlossaryTermsForSpecies,
 } = require('../../../lib/glossaryMatch');
-const {
-  buildLoreGlossaryLookupMap,
-  matchLoreGlossaryTermsForText,
-} = require('../../../lib/glLoreGlossaryMatch');
+const { matchLoreGlossaryTermsForText } = require('../../../lib/glLoreGlossaryMatch');
+const { loadLoreGlossaryLookupForReader } = require('../../../lib/gl/loreAudience');
 const { loadAnyActiveQuestion, isLoreQuestionCode } = require('../../../lib/glQcmResolve');
 const { canAccessGlGame } = require('../../../lib/glGameAccess');
 const { recordGlQcmAttemptForReader } = require('../../../lib/learningGatingRuntime');
@@ -552,24 +550,22 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
     },
   );
 
-  const glossaryRows = await queryAll(
-    isLore
-      ? `SELECT lore_code, terme, variantes, categorie, definition_courte, niveau
-           FROM gl_lore_glossary_terms WHERE statut = 'actif'`
-      : `SELECT glossary_code, terme, variantes, categorie, definition_courte
-           FROM gl_glossary_terms WHERE statut = 'actif'`,
-  );
-  const glossaryTerms = verification.correct
-    ? isLore
-      ? matchLoreGlossaryTermsForText(
-          combineLoreKeywords(questionRow),
-          buildLoreGlossaryLookupMap(glossaryRows),
-        )
-      : matchGlossaryTermsForSpecies(
-          combineKeywords(questionRow),
-          buildGlossaryLookupMap(glossaryRows),
-        )
-    : [];
+  let glossaryTerms = [];
+  if (verification.correct && isLore) {
+    glossaryTerms = matchLoreGlossaryTermsForText(
+      combineLoreKeywords(questionRow),
+      await loadLoreGlossaryLookupForReader(req),
+    );
+  } else if (verification.correct) {
+    const glossaryRows = await queryAll(
+      `SELECT glossary_code, terme, variantes, categorie, definition_courte
+         FROM gl_glossary_terms WHERE statut = 'actif'`,
+    );
+    glossaryTerms = matchGlossaryTermsForSpecies(
+      combineKeywords(questionRow),
+      buildGlossaryLookupMap(glossaryRows),
+    );
+  }
 
   for (const evt of autresEvents) emitGlGameEvent(gameId, evt);
   if (lastEvent) emitGlGameEvent(gameId, lastEvent);
