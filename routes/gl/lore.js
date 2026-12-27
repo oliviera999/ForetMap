@@ -801,6 +801,8 @@ router.post(
       teamId: teamCtx.teamId,
       feuilletCode: code,
       status: 'read',
+      // Sans la page à son carnet (trouvée sans lui), le lecteur la reçoit : il ne la trouve pas.
+      acquiredVia: 'caravane',
       membres: await lecteursDe(req, gameId, teamCtx.teamId),
     });
 
@@ -851,6 +853,8 @@ router.post(
       teamId: teamCtx.teamId,
       feuilletCode: code,
       status: 'held',
+      // Sans la page à son carnet (trouvée sans lui), le lecteur la reçoit : il ne la trouve pas.
+      acquiredVia: 'caravane',
       membres: await lecteursDe(req, gameId, teamCtx.teamId),
     });
 

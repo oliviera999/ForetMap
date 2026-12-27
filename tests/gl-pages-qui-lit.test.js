@@ -120,12 +120,19 @@ test('une page ouverte n’est lue que par qui la lit', async () => {
 
 test('page tenue : lue par le lecteur seul, reçue par tous les autres, absents compris', async () => {
   const [lecteur, camarade, absent] = licornes;
+  // Le camarade l'avait reçue dans une partie d'avant.
+  await db.execute(
+    `INSERT INTO gl_player_feuillet_states
+       (player_id, feuillet_code, status, effacement_pct, acquired_via, acquired_at, updated_at)
+     VALUES (?, ?, 'discovered', 0, 'caravane', NOW(), NOW())`,
+    [camarade.id, page],
+  );
   const ouverte = await request(app)
     .post(`${base()}/chasse/pages/${ZONE}/ouvrir`)
     .set(auth(lecteur.token));
   assert.equal(ouverte.status, 200, JSON.stringify(ouverte.body));
   assert.equal((await perso(lecteur)).status, 'read');
-  assert.ok(!(await perso(camarade)), 'ouvrir ne sert que le lecteur');
+  assert.equal((await perso(camarade)).status, 'discovered', 'ouvrir ne sert que le lecteur');
   const { question } = ouverte.body;
   const tenue = await request(app)
     .post(`${base()}/chasse/pages/${ZONE}/tenir`)
@@ -139,8 +146,8 @@ test('page tenue : lue par le lecteur seul, reçue par tous les autres, absents 
   assert.equal((await perso(lecteur)).status, 'held');
   assert.deepEqual(
     { ...(await perso(camarade)) },
-    { status: 'discovered', acquired_via: 'decouverte' },
-    'tenue avec lui, pas lue par lui',
+    { status: 'discovered', acquired_via: 'caravane' },
+    'tenue avec lui : ni lue par lui, ni trouvée (DEC-178)',
   );
   assert.equal(await lues(camarade), 0);
   for (const p of [absent, gnomes[2]]) {
@@ -167,4 +174,11 @@ test('sur la tablette d’équipe, les présents lisent ensemble', async () => {
   assert.equal((await perso(equipe[0])).status, 'read');
   assert.equal((await perso(equipe[1])).status, 'read');
   assert.ok(!(await perso(equipe[2])));
+  // L'absent la lit plus tard, depuis son compte : il la reçoit, il ne la trouve pas.
+  await request(app)
+    .post(`/api/gl/lore/games/${ctx.game.id}/feuillets/${page}/read`)
+    .set(auth(equipe[2].token))
+    .send({})
+    .expect(200);
+  assert.deepEqual({ ...(await perso(equipe[2])) }, { status: 'read', acquired_via: 'caravane' });
 });

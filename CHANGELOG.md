@@ -15,6 +15,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   équipe et la reçoit quand la caravane la tient, même si c'est sa propre équipe qui l'avait trouvée sans lui.
 - Une page ouverte par un élève passait « lue » pour toute son équipe, badge « Lectrice ou Lecteur » compris. Elle compte
   maintenant pour lui seul ; sur la tablette de l'équipe, pour les présents. Les badges déjà obtenus restent.
+- Lire une page que son équipe a trouvée sans soi, ou la faire tenir, n'en fait pas une page « trouvée ».
 
 ### Corrigé — Modules Visite, Tutoriels et Statistiques : éteints, ils se ferment vraiment
 
