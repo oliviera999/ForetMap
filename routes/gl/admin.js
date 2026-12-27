@@ -9,6 +9,7 @@ const {
   getDataWriteVersion,
 } = require('../../database');
 const { purgeGlPlayerAccount, deleteGlPlayerFiles } = require('../../lib/glPlayerPurge');
+const { applyEmailChangeEffects } = require('../../lib/accounts/emailChange');
 const { ACTIVE_TEAM_ID_SUBQUERY_SQL } = require('../../lib/glPlayerMembership');
 const {
   GlPairingLockError,
@@ -797,6 +798,15 @@ router.put(
       await execute('UPDATE users SET email = NULL, updated_at = NOW() WHERE id = ?', [
         syncResult.user.id,
       ]);
+    }
+    if (emailProvided && !syncResult.emailConflict) {
+      await applyEmailChangeEffects({
+        userId: syncResult.user.id,
+        previousEmail: existing.user_email,
+        nextEmail: email,
+        displayName: pseudo ?? existing.pseudo,
+        changedBy: 'admin',
+      });
     }
     const updated = await queryOne(`${PLAYER_ADMIN_SELECT} WHERE p.id = ? LIMIT 1`, [id]);
     // Un e-mail déjà pris ailleurs n'est pas écrit : le dire, comme `POST /players` (CDG-34).

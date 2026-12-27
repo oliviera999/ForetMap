@@ -144,7 +144,9 @@ de doublon.
 Depuis le rapport d'une exécution réelle : **Annuler cette exécution**. Les comptes qu'elle a
 créés sont désactivés (pas supprimés), les appartenances qu'elle a posées retirées, les
 groupes / classes de jeu / joueurs qu'elle a créés retirés, les reconnaissances défaites, les
-groupes-miroir d'équipes qu'elle a poussés dans Moodle retirés. Un groupe ou une classe de jeu
+groupes-miroir d'équipes qu'elle a poussés dans Moodle retirés. Un joueur retiré est **effacé
+en entier** (messages, commentaires, images, traces de partie), comme depuis la console du jeu ;
+s'il a contribué à un sort, il est seulement désactivé. Un groupe ou une classe de jeu
 qui a encore des membres ajoutés à la main n'est pas supprimé mais **désactivé**, et reste
 reconnu comme le groupe de sa cohorte : la synchronisation suivante le **réactive** au lieu d'en
 créer un second. Un compte marqué **hors synchronisation** entre-temps n'est pas touché (le
