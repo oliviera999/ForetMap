@@ -51,7 +51,15 @@ const {
   stripDistinctionCategoriesOffSurface,
 } = require('../lib/locationSurfaces');
 
+const { requirePedagoModuleOrManager } = require('../lib/pedagoModuleGate');
+
 const router = express.Router();
+
+/**
+ * Module Visite éteint : contenu et progression fermés à qui ne gère pas la Visite. Les mascottes
+ * et les photos restent servies : d'autres écrans (profil, carte) s'en servent.
+ */
+const requireVisitOpen = requirePedagoModuleOrManager('visit', 'Visite désactivée');
 
 /** Contenu public de visite : agrégat coûteux, non authentifié, éditorial (voir le module). */
 const visitContentCache = createVisitContentCache({ writeVersion: getDataWriteVersion });
@@ -319,6 +327,7 @@ async function respondVisitContent(payload, auth) {
 router.get(
   '/content',
   authenticate,
+  requireVisitOpen,
   asyncHandler(async (req, res) => {
     // Liste blanche de la Visite : une carte réservée à une surface gardée n'y est pas
     // servie (`docs/AUDIT_SECURITE_2026-09-22.md`, lot B).
@@ -714,6 +723,7 @@ router.use(require('./visit/markers'));
 router.get(
   '/progress',
   authenticate,
+  requireVisitOpen,
   asyncHandler(async (req, res) => {
     const auth = req.auth;
     const queryStudentId = String(req.query.student_id || '').trim();
@@ -765,6 +775,7 @@ router.get(
 router.post(
   '/seen',
   authenticate,
+  requireVisitOpen,
   asyncHandler(async (req, res) => {
     const targetType = sanitizeTargetType(req.body.target_type);
     const targetId = sanitizeTargetId(req.body.target_id);

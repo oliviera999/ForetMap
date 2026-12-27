@@ -128,6 +128,9 @@ test('inscrits : mode group (défaut) → soi et ses camarades, compteurs intact
   assert.strictEqual(own.student_id, people.a.id);
   const peer = row.assignments.find((r) => r.student_first_name === 'VisB');
   assert.strictEqual(peer.student_id, undefined);
+  // Sans identifiant, l'écran confondait un homonyme avec le lecteur : le serveur tranche.
+  assert.strictEqual(own.is_mine, true);
+  assert.strictEqual(peer.is_mine, false);
 
   const detail = await request(app)
     .get(`/api/tasks/${taskId}`)

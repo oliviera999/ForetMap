@@ -72,6 +72,13 @@ router.get('/games/:id', validate({ query: journalGameQuerySchema }), async (req
   }));
   const teamsById = buildTeamsById(teams);
   const viewer = viewerFromAuth(req.glAuth);
+  if (viewer.kind === 'player' && viewer.playerId != null) {
+    const membre = await queryOne(
+      'SELECT team_id FROM gl_team_members WHERE game_id = ? AND player_id = ? LIMIT 1',
+      [gameId, viewer.playerId],
+    );
+    viewer.teamId = membre ? Number(membre.team_id) : null;
+  }
   // Partie « Tenir à deux » : les libellés tenir priment (jets, sorts, cases, questions).
   let tenir = false;
   try {

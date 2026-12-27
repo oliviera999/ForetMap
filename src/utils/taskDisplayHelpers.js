@@ -18,24 +18,11 @@ export function taskLivingBeingEmoji(plants, name) {
 export function formatAssigneeName(assignee, student, canViewIdentity = true) {
   const firstName = String(assignee?.student_first_name || '').trim();
   const lastName = String(assignee?.student_last_name || '').trim();
+  const isCurrentStudent = assignmentMatchesStudent(assignee, student);
   if (!canViewIdentity) {
-    const isCurrentStudent = assignmentMatchesStudent(assignee, student);
     return { fullName: isCurrentStudent ? 'Toi' : 'Participant', isCurrentStudent };
   }
-  // Identité visible : match par (prénom, nom) uniquement (comportement historique conservé,
-  // pas de repli sur `student_id` ici contrairement à `assignmentMatchesStudent`).
-  const fullName = `${firstName} ${lastName}`.trim() || 'n3beur';
-  const isCurrentStudent =
-    !!student &&
-    firstName.toLowerCase() ===
-      String(student.first_name || '')
-        .trim()
-        .toLowerCase() &&
-    lastName.toLowerCase() ===
-      String(student.last_name || '')
-        .trim()
-        .toLowerCase();
-  return { fullName, isCurrentStudent };
+  return { fullName: `${firstName} ${lastName}`.trim() || 'n3beur', isCurrentStudent };
 }
 
 /** Clé `loading[…]` pour POST /done côté n3boss (tâche collective) — doit coïncider entre la carte et `withLoad`. */

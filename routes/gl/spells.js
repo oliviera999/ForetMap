@@ -1,6 +1,6 @@
 const express = require('express');
 const { queryAll, queryOne, execute, withTransaction } = require('../../database');
-const { requireGlPermission } = require('../../middleware/requireGlAuth');
+const { requireGlPermission, isMj } = require('../../middleware/requireGlAuth');
 const {
   resolveImportRows,
   applySpellsImport,
@@ -11,7 +11,11 @@ const {
   buildSpellsExportWorkbook,
   loadSpellsExportRows,
 } = require('../../lib/glSpellsImport');
-const { normalizeSpellCodeList, parseSpellCodesFromQuery } = require('../../lib/glChapterSpells');
+const {
+  SPELL_LISIBLE_SQL,
+  normalizeSpellCodeList,
+  parseSpellCodesFromQuery,
+} = require('../../lib/glChapterSpells');
 const { buildSpellBulkPatch, buildSpellBulkUpdateSql } = require('../../lib/glSpellBulkPatch');
 const {
   updateTenirSpell,
@@ -124,11 +128,12 @@ async function loadAdminSpellDetail(code) {
 }
 
 /** Fiche sort servie au joueur (popover) : sans les notes de préparation du MJ. */
-async function loadPlayerSpellDetail(code) {
+/** Fiche d'un sort ; hors prof, un sort retiré du jeu est introuvable (`SPELL_LISIBLE_SQL`). */
+async function loadPlayerSpellDetail(code, { mj = false } = {}) {
   const row = await queryOne(
     `SELECT id, ${SPELL_PLAYER_COLUMNS}
-       FROM gl_spells
-      WHERE spell_code = ?
+       FROM gl_spells s
+      WHERE spell_code = ?${mj ? '' : ` AND ${SPELL_LISIBLE_SQL}`}
       LIMIT 1`,
     [code],
   );
@@ -183,8 +188,8 @@ router.get(
     const placeholders = normalized.map(() => '?').join(', ');
     const items = await queryAll(
       `SELECT id, ${SPELL_PLAYER_COLUMNS}
-       FROM gl_spells
-      WHERE spell_code IN (${placeholders})
+       FROM gl_spells s
+      WHERE spell_code IN (${placeholders})${isMj(req) ? '' : ` AND ${SPELL_LISIBLE_SQL}`}
       ORDER BY category_slug ASC, nom ASC`,
       normalized,
     );
@@ -202,7 +207,7 @@ router.get(
       .trim()
       .toUpperCase();
     if (!code) return res.status(400).json({ error: 'Code invalide' });
-    const spell = await loadPlayerSpellDetail(code);
+    const spell = await loadPlayerSpellDetail(code, { mj: isMj(req) });
     if (!spell) return res.status(404).json({ error: 'Sort introuvable' });
     const category = await queryOne(
       'SELECT slug, nom FROM gl_spell_categories WHERE slug = ? LIMIT 1',

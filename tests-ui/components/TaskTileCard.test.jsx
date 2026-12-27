@@ -70,6 +70,21 @@ describe('TaskTileCard', () => {
     expect(screen.getByText('Arroser les tomates')).toBeInTheDocument();
   });
 
+  test.each([
+    ['available', 1],
+    ['proposed', 0],
+    ['done', 0],
+  ])('« Je m’en occupe » suit le statut (%s)', (status, attendu) => {
+    const props = makeProps({
+      isTeacher: false,
+      canEnrollNewTask: true,
+      canSelfAssignTasks: true,
+      student: { id: '7', first_name: 'Léa', last_name: 'Martin' },
+    });
+    render(<TaskTileCard {...props} t={{ ...props.t, status }} />);
+    expect(screen.queryAllByRole('button', { name: /m'en occupe/i })).toHaveLength(attendu);
+  });
+
   test('propose une icône pour copier le lien direct de la tâche', () => {
     render(<TaskTileCard {...makeProps()} />);
     expect(screen.getByTestId('copy-deep-link-footer')).toBeInTheDocument();

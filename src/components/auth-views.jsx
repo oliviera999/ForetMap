@@ -96,7 +96,9 @@ function AuthScreen({
   const userChoseAuthTabRef = useRef(false);
   const allowRegister = uiSettings?.auth?.allow_register !== false;
   const allowGoogleStudent = uiSettings?.auth?.allow_google_student !== false;
-  const allowGuestVisit = uiSettings?.auth?.allow_guest_visit !== false;
+  // Module Visite éteint : le serveur ne sert plus son contenu, la porte n'est donc pas proposée.
+  const allowGuestVisit =
+    uiSettings?.auth?.allow_guest_visit !== false && uiSettings?.modules?.visit_enabled !== false;
   const welcomeMessage = String(uiSettings?.auth?.welcome_message || '').trim();
   // Replis sans marque en dur : le nom affiché vient de la marque du build
   // (`src/shared/brand/brandNames.js`, alimentée par `lib/brand.js`).

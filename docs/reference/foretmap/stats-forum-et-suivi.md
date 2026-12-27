@@ -25,7 +25,8 @@ commentaires) et rester informé (notifications, temps réel).
 - **Côté élève** : chacun voit sa propre progression. Le tableau de bord et le
   classement de tous les élèves demandent un droit de lecture des statistiques, qu'aucun
   profil élève ne possède : un élève ne les voit jamais. Le seul réglage est
-  l'interrupteur du module **Statistiques**, qui l'éteint pour tout le monde.
+  l'interrupteur du module **Statistiques**, qui l'éteint pour tout le monde, professeurs
+  et export tableur compris.
 - **Fiche « Mes statistiques » d'un compte hors groupe n3beur** (visiteur, membre du
   personnel, professeur, administrateur) : ni badge de palier, ni barre de progression,
   ni compteurs de tâches, ni « Activité récente » — ces rubriques n'ont pas de sens pour
@@ -164,7 +165,8 @@ sont effacées automatiquement au bout de **60 jours**.
 
 On ne reçoit jamais de notification pour **sa propre action**. Les rappels d'échéance ne
 sont envoyés **qu'une fois** par tâche et par étape (demain, aujourd'hui, en retard) ; le
-rappel « en retard » cesse une semaine après la date limite.
+rappel « en retard » cesse une semaine après la date limite. Pas de rappel si l'élève a déjà
+fait sa part, ni si le projet de la tâche est en attente ou clos.
 
 Si l'élément a disparu entre-temps (tâche supprimée, lieu retiré), un message « introuvable »
 s'affiche au lieu d'ouvrir une page vide.

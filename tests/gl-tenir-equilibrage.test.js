@@ -592,6 +592,19 @@ test('E5 : Olu signale les bourses pleines (plafond de gemmes, Gnomes comme Lico
     .set(auth(membres(ctx, 1)[0].token))
     .expect(200);
   assert.ok(!/auPlafond/.test(JSON.stringify(journal.body)), 'payload privé expurgé');
+  // Le seul type de l'évènement dit déjà l'état des bourses : il n'existe que pour son équipe.
+  const voit = async (chemin, token) =>
+    (await request(app).get(chemin).set(auth(token)).expect(200)).body.events.filter(
+      (e) => e.eventType === 'olu_bourse_pleine',
+    );
+  const cheminJournal = `/api/gl/journal/games/${ctx.game.id}`;
+  for (const chemin of [cheminJournal, `/api/gl/games/${ctx.game.id}`]) {
+    assert.equal((await voit(chemin, membres(ctx, 1)[0].token)).length, 0, chemin);
+    const [sien, ...reste] = await voit(chemin, gnomes[0].token);
+    assert.equal(Number(sien.teamId), Number(ctx.teams[0].id));
+    assert.equal(reste.length, 0, 'ses camarades de l’autre peuple n’y sont pas');
+    assert.equal((await voit(chemin, ctx.adminToken)).length, 2, 'le prof voit tout');
+  }
   // Séance suivante : Olu peut le redire une fois.
   await request(app)
     .post(api(ctx, '/tenir/tour/phase'))

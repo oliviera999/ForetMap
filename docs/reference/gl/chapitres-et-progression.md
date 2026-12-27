@@ -125,7 +125,11 @@ une seule fois. En marge, les Lettres validées des élèves.
 
 Chaque élève garde aussi son **carnet personnel** (« Mes pages ») : les pages de son équipe, et celles que la classe
 partage (lues par le Passeur, tenues par la caravane, offertes par une autre équipe, arrivées avec le prologue), même
-s'il était absent. Il le suit d'un chapitre à l'autre. Recevoir une page ne donne rien : ni gemme, ni badge. Ses
+s'il était absent. Il le suit d'un chapitre à l'autre. Recevoir une page ne donne rien : ni gemme, ni badge. Une page
+que son équipe trouve pendant un tour est à garder pour les **présents** ; un absent la lit avec son équipe et la reçoit
+pour de bon quand la caravane la tient. Une page compte comme **lue** pour qui la lit : l'élève qui l'ouvre depuis son
+compte, ou les présents quand elle s'ouvre sur la tablette de l'équipe. Le badge « Lectrice ou Lecteur » suit la même
+règle : la lecture d'un camarade ne compte pas pour les autres. Ses
 pages sont rangées par monde, le monde en cours ouvert ; une page arrivée depuis sa dernière visite est dite
 « neuve », une page pas encore lue « à lire », et sa phrase gardée se relit sous le titre. Les pages qu'il n'a pas ne
 sont ni montrées ni comptées. Le prof, lui, garde toutes les pages et choisit l'équipe dont il lit l'avancée.

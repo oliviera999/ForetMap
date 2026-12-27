@@ -297,6 +297,48 @@ describe('Familles aux seuils exacts', () => {
     assert.deepEqual(keys, ['collectif.tuteur.1']);
   });
 
+  test('Lecteur de terrain : la réponse vient après la lecture, même si MySQL n’est pas en UTC', async () => {
+    const s = await createUser();
+    const tutorial = await queryOne('SELECT id FROM tutorials ORDER BY id LIMIT 1');
+    const question = await queryOne(
+      'SELECT question_code FROM quiz_questions ORDER BY question_code DESC LIMIT 1',
+    );
+    assert.ok(tutorial && question, 'tutoriel et question semés');
+    const annule = new Error('retour arrière voulu');
+    const mesures = [];
+    await assert.rejects(
+      db.withTransaction(async (tx) => {
+        // Comme en production : session MySQL en UTC+1, heures de Node en UTC.
+        await tx.execute("SET time_zone = '+01:00'");
+        try {
+          await tx.execute(
+            `INSERT IGNORE INTO resource_question_links
+               (resource_type, resource_ref, question_code, is_gating, weight, origin, status, created_at, updated_at)
+             VALUES ('tutorial', ?, ?, 0, 1, 'manual', 'approved', NOW(), NOW())`,
+            [String(tutorial.id), question.question_code],
+          );
+          await tx.execute(
+            'INSERT INTO user_tutorial_reads (user_id, tutorial_id, acknowledged_at) VALUES (?, ?, ?)',
+            [s, tutorial.id, new Date()],
+          );
+          for (const ecart of ['- INTERVAL 30 MINUTE', '+ INTERVAL 1 MINUTE']) {
+            await tx.execute(
+              `INSERT INTO user_quiz_attempts (user_id, question_code, categorie_slug, is_correct, answered_at)
+               VALUES (?, ?, NULL, 1, NOW() ${ecart})`,
+              [s, question.question_code],
+            );
+            mesures.push(await metrics.createMetricContext(tx, s).value('lecteur'));
+          }
+        } finally {
+          await tx.execute('SET time_zone = @@global.time_zone');
+        }
+        throw annule;
+      }),
+      annule,
+    );
+    assert.deepEqual(mesures, [0, 1]);
+  });
+
   test('savoirs : Herbier vivant, Entomologiste, Lecteur de terrain', async () => {
     const s = await createUser();
     const plants = [];

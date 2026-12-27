@@ -95,13 +95,15 @@ const {
 } = require('../lib/recurringTasks');
 const { getSettingValue } = require('../lib/settings');
 const { signUploadRelativePath } = require('../lib/uploadsSignedUrls');
+const { withoutClosedTutorials } = require('../lib/pedagoModuleGate');
 const {
+  createViewerContext,
+  isOwnRow,
   filterAssignmentsForViewer,
   sanitizeTaskForViewer,
   redactTaskForAnonymous,
   redactProposerForViewer,
   filterReferentsForViewer,
-  createViewerContext,
   getAssigneesVisibilityMode,
 } = require('../lib/tasks/assignmentVisibility');
 
@@ -205,13 +207,18 @@ async function fetchTaskListAssignments(auth, taskIds) {
         ORDER BY assigned_at`,
       taskIds,
     );
-    const visible = await filterAssignmentsForViewer(auth, rows);
+    const ctx = createViewerContext(auth);
+    const visible = await filterAssignmentsForViewer(auth, rows, { ctx });
     // La liste n'a jamais exposé l'identifiant des autres inscrits : seul le sien reste.
-    return visible.map((row) => {
-      if (String(row.student_id || '') === String(auth.userId)) return row;
-      const { student_id: _hidden, ...rest } = row;
-      return rest;
-    });
+    // `is_mine` dit laquelle est la sienne : sans identifiant, l'écran ne distinguait pas un
+    // homonyme du lecteur.
+    return Promise.all(
+      visible.map(async (row) => {
+        if (await isOwnRow(ctx, row)) return { ...row, is_mine: true };
+        const { student_id: _hidden, ...rest } = row;
+        return { ...rest, is_mine: false };
+      }),
+    );
   }
   return [];
 }
@@ -386,7 +393,7 @@ router.get(
     // Enveloppe paginée (audit 26/11 P1) — plus de tableau nu non borné.
     const hasMore = pageOffset + items.length < total;
     res.json({
-      items,
+      items: await withoutClosedTutorials(auth, items),
       limit,
       offset: pageOffset,
       total,
@@ -736,7 +743,15 @@ router.get(
     const task = await getTaskWithAssignments(req.params.id);
     if (!task) return res.status(404).json({ error: 'Tâche introuvable' });
     const authOne = await parseOptionalAuth(req);
-    res.json(await sanitizeTaskForViewer(authOne, task));
+    // Même visibilité que la liste (et que les projets) : une tâche archivée n'est lue que de la
+    // gestion.
+    if (task.archived_at != null && !canManageTasks(authOne)) {
+      return res.status(404).json({ error: 'Tâche introuvable' });
+    }
+    const [vue] = await withoutClosedTutorials(authOne, [
+      await sanitizeTaskForViewer(authOne, task),
+    ]);
+    res.json(vue);
   }),
 );
 

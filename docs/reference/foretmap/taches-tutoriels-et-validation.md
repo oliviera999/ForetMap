@@ -237,7 +237,8 @@ faire défiler la page.
   garde-fou contre la liste qui semble vide alors qu'un filtre oublié la restreint.
 - **Le filtre de statut** propose, en plus des états habituels, **« Terminée (à valider) »**
   (les tâches qui attendent une décision) et **« En retard »** : les tâches encore à faire ou
-  en cours dont la date limite est dépassée.
+  en cours dont la date limite est dépassée. Une tâche dont le projet est en attente ou clos
+  n'est pas en retard ; les avis, les rappels du matin et le connecteur comptent de même.
 - **Arriver depuis une notification ou un lien direct** : la liste retire d'abord les
   filtres qui pourraient cacher la tâche, pose le bon statut (« Terminée (à valider) » pour
   une tâche à valider, « En retard » pour un rappel de retard…), puis **amène la tâche à
@@ -265,7 +266,10 @@ Une tâche passe par des états visibles de tous : **Disponible** → **En cours
    appel direct au serveur, et même si deux inscriptions arrivent en même temps), si son projet est en attente/terminé/validé, si la date de départ
    n'est pas atteinte — ou si l'élève a atteint son **plafond de tâches actives**
    (réglable par profil ; un message clair lui demande de se retirer d'une tâche ou
-   d'attendre une validation).
+   d'attendre une validation). La carte de la tâche et la fenêtre d'un lieu suivent la même
+   règle : le bouton n'y est que si l'inscription est possible, et les **places restantes**
+   comptent tous les inscrits, même ceux dont le nom est masqué. Deux élèves qui portent le
+   même nom ne sont jamais confondus.
 2. **Se retirer** : « ↩️ Me retirer » reste possible tant que la tâche n'est ni terminée
    ni validée — donc même une fois le travail commencé.
 3. **Marquer faite** : « ✅ Marquer terminée », avec un **commentaire et/ou une photo**
@@ -375,6 +379,7 @@ toujours affichés, et un élève référent est signalé par la pastille « él
   suppression 🗑️ pour un travail terminé qu'on veut garder en mémoire sans encombrer
   l'écran. On retrouve les archives via le filtre de statut « 📦 Archivés » (réservé aux
   professeurs) — la liste se charge alors à la demande — d'où l'on peut **désarchiver** (♻️) pour les remettre en circulation.
+  Un élève ne peut plus l'ouvrir, et la fiche d'un tutoriel ne la compte plus.
   Tant qu'elle est archivée, la tâche est **hors jeu** : ni inscription, ni marquage
   « terminée » ne sont acceptés, même depuis un écran resté ouvert avant l'archivage.
 - **Deux professeurs sur la même fiche** : si un collègue a enregistré la fiche d'une tâche
@@ -691,8 +696,9 @@ cookies sans action explicite.
 - **Accusé de lecture** : l'élève confirme « j'ai lu et compris » ; l'application retient
   ses lectures.
 - Le professeur crée, modifie, réordonne et retire les fiches (un retrait les masque sans
-  rien détruire). Le module Tutoriels entier peut être désactivé dans les réglages —
-  l'onglet disparaît alors.
+  rien détruire). Le module Tutoriels entier peut être désactivé dans les réglages :
+  l'onglet disparaît, les fiches se ferment aux élèves, et une tâche se termine alors sans que
+  ses tutoriels aient été lus.
 - **Sécurité des fiches importées** : le contenu d'une fiche est **nettoyé par
   l'application avant affichage** — la mise en page, les styles, les images et les liens
   sont conservés, mais tout code exécutable (scripts, formulaires, pages embarquées)

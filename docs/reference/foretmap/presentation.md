@@ -210,6 +210,14 @@ onglet** pour continuer à préparer ; un bandeau les prévient : « module dés
   continuent de créer, régler, suivre et même lancer des séances pour les essayer ; le choix
   d'une séance liée reste proposé dans le formulaire de tâche, avec un avertissement. Les liens
   entre tâches et séances sont conservés.
+- **Visite** — la Visite se ferme aux élèves et aux visiteurs : plus d'onglet, plus de « Découvrir
+  le lieu » à l'accueil, plus de contenu servi. Les professeurs qui la gèrent continuent de la
+  préparer.
+- **Tutoriels** — les fiches ne s'ouvrent plus pour les élèves, même par un lien direct. Les
+  tâches et les projets ne les montrent plus, et une tâche se termine sans les avoir lues. Les
+  professeurs qui gèrent les tutoriels continuent de les écrire.
+- **Statistiques** — éteintes pour tout le monde, professeurs compris : ni tableau de bord, ni
+  export.
 - **Récompenses** — les élèves ne voient plus aucun badge (« Mes badges », fenêtre de fin de
   séance) et n'en sont pas avertis. Mais les badges mérités **continuent d'être comptés** :
   au rallumage, chaque élève retrouve tous ses badges, y compris ceux gagnés pendant la coupure

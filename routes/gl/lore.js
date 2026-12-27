@@ -30,7 +30,7 @@ const {
   recordFeuilletEvent,
   evenementFeuilletSansSoldesPublics,
 } = require('../../lib/glLoreFeuilletEvents');
-const { isTenirGame } = require('../../lib/glTenir');
+const { isTenirGame, listPresentMembers } = require('../../lib/glTenir');
 const { insertGameEvent } = require('../../lib/glGameEvents');
 const { emitGlGameEvent } = require('../../lib/realtime');
 const {
@@ -607,14 +607,21 @@ router.post(
       }
     }
 
+    const gameplaySettings = await getGameplaySettings();
+    const loreSettings = resolveLoreSettings(game, gameplaySettings);
+    const tenir = isTenirGame(gameplaySettings, game);
+    // « Une page, une voie » (`DEC-175`) : en « Tenir », cette route du jeu classique donnait à
+    // un élève la page de n'importe quelle voie, texte compris, sans rien chercher.
+    if (tenir && !isMj(req)) {
+      return res
+        .status(409)
+        .json({ error: 'Cette page ne s’ouvre pas d’ici.', code: 'TENIR_UNE_VOIE' });
+    }
+
     const teamCtx = await resolveTeamContext(req, gameId, req.body?.teamId);
     if (teamCtx.error)
       return res.status(teamCtx.error.status).json({ error: teamCtx.error.message });
     const { teamId } = teamCtx;
-
-    const gameplaySettings = await getGameplaySettings();
-    const loreSettings = resolveLoreSettings(game, gameplaySettings);
-    const tenir = isTenirGame(gameplaySettings, game);
 
     const kingdomZoneId = parseId(req.body?.kingdomZoneId ?? req.body?.zoneId);
     // Contrôle rapide hors transaction : évite d'ouvrir une tx pour un doublon
@@ -750,6 +757,15 @@ async function teamOwnsFeuillet(gameId, teamId, feuilletCode) {
   return !!state && isFeuilletFound(state.status);
 }
 
+/** Qui lit : l'élève sur son compte ; par le prof, les membres présents de l'équipe. */
+async function lecteursDe(req, gameId, teamId) {
+  if (req.glAuth.userType === 'gl_player') return [Number(req.glAuth.userId)];
+  const game = await queryOne('SELECT current_round_number FROM gl_games WHERE id = ? LIMIT 1', [
+    gameId,
+  ]);
+  return listPresentMembers(db, gameId, teamId, game?.current_round_number);
+}
+
 /** POST /api/gl/lore/games/:id/feuillets/:code/read */
 router.post(
   '/games/:id/feuillets/:code/read',
@@ -785,6 +801,9 @@ router.post(
       teamId: teamCtx.teamId,
       feuilletCode: code,
       status: 'read',
+      // Sans la page à son carnet (trouvée sans lui), le lecteur la reçoit : il ne la trouve pas.
+      acquiredVia: 'caravane',
+      membres: await lecteursDe(req, gameId, teamCtx.teamId),
     });
 
     const actorType = actorTypeOf(req);
@@ -834,6 +853,9 @@ router.post(
       teamId: teamCtx.teamId,
       feuilletCode: code,
       status: 'held',
+      // Sans la page à son carnet (trouvée sans lui), le lecteur la reçoit : il ne la trouve pas.
+      acquiredVia: 'caravane',
+      membres: await lecteursDe(req, gameId, teamCtx.teamId),
     });
 
     const actorType = actorTypeOf(req);

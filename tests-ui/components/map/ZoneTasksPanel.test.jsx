@@ -50,7 +50,7 @@ describe('ZoneTasksTeacherPanel', () => {
 });
 
 describe('ZoneTasksStudentPanel', () => {
-  const TASK = { id: 1, title: 'Tâche élève', status: 'open' };
+  const TASK = { id: 1, title: 'Tâche élève', status: 'available' };
   const baseProps = {
     linkedTasks: [TASK],
     student: { id: 9 },

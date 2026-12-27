@@ -102,7 +102,9 @@ function ProfilesAdminViewImpl({ onImpersonationApplied }) {
     const canLoadProfiles = perms.includes('admin.roles.manage');
     const canLoadUsers =
       perms.includes('admin.users.assign_roles') || perms.includes('groups.manage');
-    const canLoadStudents = perms.includes('stats.read.all');
+    // Module Statistiques éteint : le serveur répond 503, la liste se passe de ses compteurs.
+    const canLoadStudents =
+      perms.includes('stats.read.all') && publicSettings?.modules?.stats_enabled !== false;
     const failures = [];
 
     if (canLoadProfiles) {

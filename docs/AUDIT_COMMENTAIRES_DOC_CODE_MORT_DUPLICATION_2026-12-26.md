@@ -312,6 +312,32 @@ chemins périmés** : n'en garder qu'un jeu, l'autre y renvoyant.
 **Deux décisions reviennent au propriétaire du dépôt** : supprimer ou non les captures non citées
 (lot 6) ; abandonner ou rebrancher l'arrivée sur un feuillet pour un visiteur G&L (lot 4).
 
+### Règles recopiées : ce qui reste (27 décembre 2026)
+
+L'analyse préalable au lot 7 a relevé des règles écrites à plusieurs endroits qui ne disaient plus la
+même chose. Les écarts visibles ou gênants sont corrigés (e-mail et effacement d'un joueur, tâches,
+lectures directes, pages, modules éteints). Restent ceux-ci, lus dans le code, sans gravité connue :
+
+- **Qui voit quoi (ForetMap)** : nom d'un lieu réservé visible par une tâche qui le cite (aucun cas en
+  production) ; périmètre de cartes d'un groupe non appliqué aux tâches ni au réseau trophique ; public
+  d'une catégorie de lieu ; un droit « tout voir » qui ne regarde pas le rang (statistiques, carnet,
+  fresques) ; bouton de modération montré plus largement que le serveur ne l'accepte.
+- **Comptes** : le lien de réinitialisation ne vérifie pas le rang de la même façon que la fiche
+  (`routes/rbac.js`) ; périmètre de groupe sur les routes de rôle et d'export ; espaces en bord de mot de
+  passe ; pas de trace de sécurité au changement de mot de passe G&L ; l'effacement d'un prof laisse ses
+  images de carnet et d'observation (`lib/teacherDeletion.js`).
+- **Temps réel** (`lib/realtime.js`) : la connexion G&L ne refuse pas un compte qui doit changer son mot de
+  passe ; celle de ForetMap n'est pas revérifiée une fois ouverte.
+- **Export RGPD** : des tables G&L récentes n'y figurent pas encore.
+- **G&L** : un sort proposé à un absent qui ne pourra pas le payer (`lib/glSpellCast.js`) ;
+  remboursement vers une réserve éteinte ; geste du prof et plafonds de bourse ; copie d'une partie au
+  tableau et listes de champs copiés ; `apply-effects` accepté sur une partie finie ; modules lexique et
+  carnet fermés en partie seulement ; 24 sorts « proposés » encore rattachés à deux chapitres du jeu
+  classique, laissés lisibles.
+- **Divers** : le plan sert encore les textes de visite d'un lieu coupé dans la Visite (choix à faire) ; tâches
+  archivées comptées dans les statistiques mais pas par le connecteur ; contrôles faits avant l'écriture
+  dans quelques `PUT`.
+
 ## 7. Méthode et limites
 
 - Outils : `knip`, `jscpd`, ESLint, `check:cycles`, `sync-shared-cores --check`, plus des scripts

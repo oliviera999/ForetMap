@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const request = require('supertest');
 const { app } = require('../server');
-const { initSchema, queryAll } = require('../database');
+const { initSchema, queryAll, execute } = require('../database');
 const { setStudentPrimaryRole } = require('./helpers/studentRoles');
 const { ensureAdminTeacherAuthToken, getAdminTeacherUserId } = require('./helpers/adminAuth');
 const { notifyTaskStatusChange, plainExcerpt } = require('../lib/notificationEvents');
@@ -288,10 +288,37 @@ test('rappel d’échéance : une seule notification par tâche et par échéanc
   assert.strictEqual(rows[0].target_id, task.id);
 });
 
+test('rappel d’échéance : aucun pour une tâche dont le projet est en pause', async () => {
+  const student = await registerStudent('EcheancePause');
+  const due = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const task = await createTask({ due_date: due });
+  await request(app)
+    .post(`/api/tasks/${task.id}/assign`)
+    .set(auth(student.token))
+    .send({ studentId: student.id, firstName: student.firstName, lastName: student.lastName })
+    .expect(200);
+  const projectId = `proj-pause-${Date.now()}`;
+  await execute(
+    "INSERT INTO task_projects (id, map_id, title, status, created_at) VALUES (?, 'foret', 'Projet en pause', 'on_hold', NOW())",
+    [projectId],
+  );
+  await execute('UPDATE tasks SET project_id = ? WHERE id = ?', [projectId, task.id]);
+  const rappels = async () => {
+    await runTaskDeadlineRemindersJob();
+    return (
+      await queryAll("SELECT id FROM notifications WHERE user_id = ? AND kind = 'task_overdue'", [
+        student.id,
+      ])
+    ).length;
+  };
+  assert.strictEqual(await rappels(), 0);
+  await execute("UPDATE task_projects SET status = 'active' WHERE id = ?", [projectId]);
+  assert.strictEqual(await rappels(), 1);
+});
+
 // --- Élèves référents automatiques (lot 7) --------------------------------------------------
 
 test('référents automatiques : élève prévenu une fois par série, gestionnaires selon le réglage, rien en double après clonage', async () => {
-  const { execute } = require('../database');
   const {
     computeStudentReferentPlan,
     applyStudentReferentPlan,

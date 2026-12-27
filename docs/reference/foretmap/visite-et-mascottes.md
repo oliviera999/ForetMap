@@ -255,7 +255,8 @@ familles.
   de dessiner des zones, poser des repères, puis remplir chaque fiche
   (textes, blocs éditoriaux, photos — importables depuis les photos de la carte de
   travail, l'ordre est réordonnable). Une case « Visible en visite » masque un lieu au
-  public sans le supprimer. Une bascule « aperçu élève » montre le rendu final.
+  public sans le supprimer : ses textes de visite ne sortent plus nulle part pour un élève, et un
+  parcours de la Visite saute son étape. Une bascule « aperçu élève » montre le rendu final.
   Un enregistrement ne fait plus disparaître la page : le plan et la fiche en cours
   restent affichés, et seule une mention « Actualisation… » signale le rechargement.
 - **La Visite reflète exactement la carte** : ses zones et repères **sont** ceux de la

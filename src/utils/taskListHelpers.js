@@ -8,6 +8,14 @@
 
 import { isArchived } from './taskArchive.js';
 import { TASK_IMPORTANCE_LEVEL_ENUM } from '../shared/enums/taskEnums.js';
+import { taskEffectiveStatus } from './taskStatus.js';
+
+export {
+  normalizeDateOnly,
+  currentLocalDateOnly,
+  isBeforeTaskStartDate,
+  taskEffectiveStatus,
+} from './taskStatus.js';
 
 // ── Tri par importance puis date limite ──────────────────────────────────────
 /** Poids d'une importance : sa position dans le référentiel + 1 (`not_important` = 1 … 5). */
@@ -45,47 +53,6 @@ export function compareTasksByImportanceThenDueDate(a, b) {
   const db = String(b?.due_date || '');
   if (da !== db) return da.localeCompare(db);
   return String(a?.id || '').localeCompare(String(b?.id || ''));
-}
-
-// ── Dates & statut effectif ───────────────────────────────────────────────────
-export function normalizeDateOnly(value) {
-  const raw = String(value || '').trim();
-  if (!raw) return null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return parsed.toISOString().slice(0, 10);
-}
-
-export function currentLocalDateOnly() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-export function isBeforeTaskStartDate(task) {
-  const startDate = normalizeDateOnly(task?.start_date);
-  if (!startDate) return false;
-  return startDate > currentLocalDateOnly();
-}
-
-export function taskEffectiveStatus(task) {
-  const baseStatus = task?.status || 'available';
-  if (baseStatus === 'done' || baseStatus === 'validated' || baseStatus === 'proposed')
-    return baseStatus;
-  if (task?.project_status === 'validated') return 'project_validated';
-  if (task?.project_status === 'completed') return 'project_completed';
-  if (
-    baseStatus === 'on_hold' ||
-    task?.project_status === 'on_hold' ||
-    task?.is_before_start_date ||
-    isBeforeTaskStartDate(task)
-  ) {
-    return 'on_hold';
-  }
-  return baseStatus;
 }
 
 /** Statuts effectifs pour lesquels une tâche ne compte plus sur la carte ni dans les tutoriels hérités. */

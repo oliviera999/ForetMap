@@ -28,6 +28,7 @@ import { TaskTileMeta } from './TaskTileMeta.jsx';
 import { taskStepLabel } from '../../utils/taskProjectSteps.js';
 import { projectColorClass } from '../../utils/projectColors.js';
 import { assignmentMatchesStudent, isStudentAssignedToTask } from '../../utils/task-assignments';
+import { taskAcceptsEnrollment } from '../../utils/taskEnrollment';
 import './task-referents.css';
 import { ContextComments } from '../context-comments';
 import { MarkdownContent } from '../MarkdownContent.jsx';
@@ -145,6 +146,7 @@ function TaskTileCardImpl({
   }, [isCondensed]);
 
   const effectiveStatus = taskEffectiveStatus(t);
+  const acceptsEnrollment = taskAcceptsEnrollment(t);
   const isMine = !!(student && isStudentAssignedToTask(t, student));
   const canEditOwnProposal =
     !isTeacher &&
@@ -500,7 +502,7 @@ function TaskTileCardImpl({
               })}
             </div>
           )}
-          {slots > 0 && effectiveStatus !== 'validated' && (
+          {slots > 0 && (acceptsEnrollment || effectiveStatus === 'on_hold') && (
             <div className="slots">
               {slots} place{slots > 1 ? 's' : ''} restante{slots > 1 ? 's' : ''}
             </div>
@@ -515,28 +517,21 @@ function TaskTileCardImpl({
                 🧭 Lancer la séance
               </button>
             ) : null}
-            {!isTeacher &&
-              canEnrollNewTask &&
-              !isMine &&
-              slots > 0 &&
-              effectiveStatus !== 'validated' &&
-              effectiveStatus !== 'on_hold' &&
-              effectiveStatus !== 'project_completed' &&
-              effectiveStatus !== 'project_validated' && (
-                <button
-                  className="btn btn-primary btn-sm"
-                  disabled={loading[t.id + 'assign']}
-                  onClick={() => assign(t)}
-                >
-                  {loading[t.id + 'assign'] ? (
-                    '…'
-                  ) : (
-                    <>
-                      <IconHand size={15} /> Je m&apos;en occupe
-                    </>
-                  )}
-                </button>
-              )}
+            {!isTeacher && canEnrollNewTask && !isMine && slots > 0 && acceptsEnrollment && (
+              <button
+                className="btn btn-primary btn-sm"
+                disabled={loading[t.id + 'assign']}
+                onClick={() => assign(t)}
+              >
+                {loading[t.id + 'assign'] ? (
+                  '…'
+                ) : (
+                  <>
+                    <IconHand size={15} /> Je m&apos;en occupe
+                  </>
+                )}
+              </button>
+            )}
             {!isTeacher && isMine && isDoneQueued && (
               <span className="task-chip task-chip--queued" role="status">
                 <IconCheck size={14} /> Notée faite — partira au retour du réseau

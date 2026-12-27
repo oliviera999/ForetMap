@@ -262,6 +262,11 @@ démonstration** du [Guide du MJ](guide-du-mj.md#une-partie-de-démonstration-po
 > L'adresse est celle du compte ForetMap du joueur (modifiable par le staff sur sa fiche,
 > ou par l'élève dans son profil).
 
+**Changer l'adresse e-mail d'un joueur** déconnecte ses autres appareils, annule les liens
+« mot de passe oublié » déjà envoyés et prévient l'ancienne adresse, que le changement vienne
+de l'élève ou du staff. Pendant une prise de contrôle, ni le profil ni le mot de passe du
+joueur ne se changent.
+
 Une **prise de contrôle** d'un compte joueur (« se connecter en tant que ») s'arrête
 d'elle-même si le membre du staff qui l'a ouverte est désactivé, supprimé, perd son
 rôle, **ou change son mot de passe** : la session contrôlée est coupée dès l'action

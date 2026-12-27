@@ -94,6 +94,7 @@ const { exportLimiter } = require('../../lib/rateLimit');
 // Mode découverte : lu aussi à chaque requête d'un jeton invité (A11, lib/auth/glGuestValidity.js).
 const { isGlGuestModeEnabled } = require('../../lib/glGuestMode');
 const { getSettingValue } = require('../../lib/settings');
+const { applyEmailChangeEffects } = require('../../lib/accounts/emailChange');
 const { buildGlPlayerExport, sendExportArchive } = require('../../lib/accounts/personalDataExport');
 const { resolveGlPlayerActiveMembership } = require('../../lib/glPlayerMembership');
 
@@ -152,6 +153,8 @@ function staffUnlinkedError() {
 
 const LINK_THROTTLE_SCOPE = 'gl_link_foretmap';
 const LINK_IMPERSONATION_ERROR = 'Liaison indisponible pendant une prise de contrôle';
+const ACCOUNT_IMPERSONATION_ERROR =
+  'Pas de changement de profil ni de mot de passe en prise de contrôle';
 
 // Même réglage et même message que ForêtMap (`integration.google.enabled`, D6 de l'audit du
 // 20/12/2026) : couper Google dans ForêtMap le coupe aussi dans le jeu.
@@ -1354,6 +1357,11 @@ router.patch(
   requireGlAuth,
   asyncHandler(async (req, res) => {
     const body = req.body || {};
+    // Même règle que ForêtMap : le compte ne change pas en prise de contrôle, et le jeton
+    // réémis plus bas perdrait la marque de la prise de contrôle.
+    if (req.glAuth.impersonating) {
+      return res.status(403).json({ error: ACCOUNT_IMPERSONATION_ERROR });
+    }
     const currentPassword = normalizeOptionalString(body.currentPassword);
     if (!currentPassword) {
       return res.status(400).json({ error: 'Mot de passe actuel requis' });
@@ -1450,6 +1458,15 @@ router.patch(
             sync.user.id,
           ]);
         }
+        // Règle commune d'un changement d'adresse : sessions révoquées, liens « mot de passe
+        // oublié » consommés, ancienne adresse avertie. Avant l'émission du jeton neuf.
+        await applyEmailChangeEffects({
+          userId: sync.user.id,
+          previousEmail: account.email,
+          nextEmail: email,
+          displayName: pseudo,
+          changedBy: 'self',
+        });
       } else if (hasPseudo) {
         // Le compte miroir suit le pseudo de jeu.
         await syncForetmapUserForGlPlayer(account.id);
@@ -1849,6 +1866,9 @@ router.post(
   asyncHandler(async (req, res) => {
     if (req.glAuth.userType !== 'gl_player') {
       return res.status(403).json({ error: 'Action réservée aux joueurs GL' });
+    }
+    if (req.glAuth.impersonating) {
+      return res.status(403).json({ error: ACCOUNT_IMPERSONATION_ERROR });
     }
     const currentPassword =
       normalizeOptionalString(req.body?.currentPassword) || normalizeOptionalString(req.body?.pin);

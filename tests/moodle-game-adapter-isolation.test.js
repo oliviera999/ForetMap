@@ -52,6 +52,7 @@ test('seul l’adaptateur GL de lib/moodle importe du code Gnomes & Licornes', (
   }
   assert.deepEqual((codeOf(ADAPTER).match(GL_IMPORT) || []).sort(), [
     "require('../glIdentityReconcile')",
+    "require('../glPlayerPurge')",
     "require('../glSettings')",
     "require('../glVitality')",
   ]);
@@ -67,6 +68,7 @@ test('surface de l’adaptateur : lecture de l’état, application, annulation,
     'createPlayer',
     'deactivateClass',
     'deleteClass',
+    'deletePlayerFiles',
     'findClassByGroupId',
     'findGame',
     'findGameClass',
@@ -86,33 +88,22 @@ test('surface de l’adaptateur : lecture de l’état, application, annulation,
   ]);
 });
 
-test('retrait d’un joueur : suppression, ou désactivation si des contributions le retiennent', async () => {
+test('retrait d’un joueur : effacement complet, ou désactivation si des contributions le retiennent', async () => {
   const { removePlayer } = require('../lib/moodle/gameAdapter');
   const calls = [];
-  const fk = Object.assign(new Error('référencé'), { errno: 1451 });
   const db = {
-    execute: async (sql, params) => {
-      calls.push([sql.split(' ')[0], params]);
-      if (sql.startsWith('DELETE') && params[0] === 2) throw fk;
-    },
+    queryOne: async (sql, params) =>
+      sql.includes('gl_spell_cast_contributions') && params[0] === 2 ? { x: 1 } : null,
+    queryAll: async () => [],
+    execute: async (sql, params) => calls.push([sql.replace(/\s+/g, ' '), params]),
   };
-  await removePlayer(db, 1);
-  await removePlayer(db, 2);
-  assert.deepEqual(calls, [
-    ['DELETE', [1]],
-    ['DELETE', [2]],
-    ['UPDATE', [2]],
-  ]);
-  const other = Object.assign(new Error('autre'), { errno: 1205 });
-  await assert.rejects(
-    removePlayer(
-      {
-        execute: async () => {
-          throw other;
-        },
-      },
-      3,
-    ),
-    other,
-  );
+  const files = await removePlayer(db, 1);
+  assert.deepEqual(files.directories, ['gl-player-journal/1', 'gl_players/1']);
+  assert.ok(calls.some(([sql]) => sql.startsWith('DELETE FROM gl_forum_posts')));
+  assert.deepEqual(calls.at(-1), ['DELETE FROM gl_players WHERE id = ?', [1]]);
+
+  calls.length = 0;
+  assert.equal(await removePlayer(db, 2), null);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0][0], /^UPDATE gl_players SET is_active = 0/);
 });
