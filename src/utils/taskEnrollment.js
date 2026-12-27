@@ -7,16 +7,9 @@
  */
 import { isStudentAssignedToTask } from './task-assignments.js';
 import { getAvailableSlots } from './taskComputations.js';
-import { taskEffectiveStatus } from './taskListHelpers.js';
+import { taskAcceptsEnrollment, taskEffectiveStatus } from './taskStatus.js';
 
-/**
- * La tâche prend-elle des inscriptions ? Même règle que `POST /api/tasks/:id/assign` : ni
- * proposée, ni faite, ni validée, ni en attente, et son projet n'est pas clos.
- */
-export function taskAcceptsEnrollment(task) {
-  const status = taskEffectiveStatus(task);
-  return status === 'available' || status === 'in_progress';
-}
+export { taskAcceptsEnrollment };
 
 /** Un élève peut-il s'inscrire : tâche ouverte, non déjà prise, places restantes. */
 export function canStudentAssignTask(task, student) {
