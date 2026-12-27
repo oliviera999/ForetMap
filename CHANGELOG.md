@@ -9,6 +9,24 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : adresse e-mail d'un joueur et effacement complet
+
+- Changer l'e-mail d'un joueur (son profil ou la fiche côté prof) coupe ses autres sessions, annule les liens « mot de
+  passe oublié » et prévient l'ancienne adresse, comme dans ForêtMap. En prise de contrôle, ni le profil ni le mot de
+  passe ne se changent.
+- Effacer un joueur retire aussi son pseudo des pages trouvées et son identifiant des fouilles, des défis de la Trame et
+  des chimères. Un test compare la base à la liste des colonnes traitées : une table oubliée le fait échouer.
+- Annuler une synchronisation Moodle efface les messages, images et traces des joueurs qu'elle avait créés.
+
+### Corrigé — Tâches : places, inscription, homonymes, retard
+
+- Fenêtre d'un lieu : les places restantes comptent tous les inscrits, même masqués. « Je m'en occupe » n'apparaît plus
+  sur une tâche proposée ou terminée.
+- Deux élèves de même nom ne sont plus confondus : `GET /api/tasks` dit à chacun quelle ligne est la sienne (`is_mine`).
+- « En retard » a une seule définition (`lib/tasks/taskOverdue.js`, `isTaskOverdue` côté écran) : liste, avis, rappels et
+  connecteur. Un projet en attente ou clos n'envoie plus de rappel.
+- Badge « Lecteur de terrain » : une bonne réponse donnée dans l'heure **avant** la lecture ne compte plus.
+
 ### Corrigé — G&L : les mots du lexique joints à une question posée en partie
 
 - Une question du récit posée sur une case envoyait aux élèves tous les mots du lexique qu'elle cite : ceux du niveau

@@ -16,10 +16,27 @@ describe('assignmentMatchesStudent', () => {
     expect(assignmentMatchesStudent(assignment, { id: 42 })).toBe(true);
   });
 
-  test('match par prénom + nom (casse et espaces ignorés)', () => {
+  test('ligne sans identifiant : prénom + nom (casse et espaces ignorés)', () => {
+    const heritee = { student_id: null, student_first_name: 'Léa', student_last_name: 'Martin' };
     expect(
-      assignmentMatchesStudent(assignment, { id: '99', first_name: ' léa ', last_name: 'MARTIN' }),
+      assignmentMatchesStudent(heritee, { id: '99', first_name: ' léa ', last_name: 'MARTIN' }),
     ).toBe(true);
+  });
+
+  test('homonyme : la ligne d’un autre compte n’est pas la sienne', () => {
+    const homonyme = { id: '99', first_name: 'Léa', last_name: 'Martin' };
+    expect(assignmentMatchesStudent(assignment, homonyme)).toBe(false);
+  });
+
+  test('identifiant tu par le serveur : `is_mine` décide', () => {
+    const lea = { id: '99', first_name: 'Léa', last_name: 'Martin' };
+    const { student_id: _tu, ...sansId } = assignment;
+    expect(assignmentMatchesStudent({ ...sansId, is_mine: false }, lea)).toBe(false);
+    expect(assignmentMatchesStudent({ ...sansId, is_mine: true }, lea)).toBe(true);
+  });
+
+  test('ligne et élève sans nom : pas de match', () => {
+    expect(assignmentMatchesStudent({}, { id: '99' })).toBe(false);
   });
 
   test('pas de match si ni id ni nom ne correspondent', () => {
@@ -39,9 +56,9 @@ describe('isStudentAssignedToTask', () => {
     assignments: [{ student_id: '42', student_first_name: 'Léa', student_last_name: 'Martin' }],
   };
 
-  test('délègue au matcher unique (id ou nom)', () => {
+  test('délègue au matcher unique', () => {
     expect(isStudentAssignedToTask(task, { id: '42' })).toBe(true);
-    expect(isStudentAssignedToTask(task, { first_name: 'léa', last_name: 'martin' })).toBe(true);
+    expect(isStudentAssignedToTask(task, { first_name: 'léa', last_name: 'martin' })).toBe(false);
     expect(isStudentAssignedToTask(task, { id: '9', first_name: 'Tom', last_name: 'Roy' })).toBe(
       false,
     );

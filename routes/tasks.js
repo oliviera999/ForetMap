@@ -96,12 +96,13 @@ const {
 const { getSettingValue } = require('../lib/settings');
 const { signUploadRelativePath } = require('../lib/uploadsSignedUrls');
 const {
+  createViewerContext,
+  isOwnRow,
   filterAssignmentsForViewer,
   sanitizeTaskForViewer,
   redactTaskForAnonymous,
   redactProposerForViewer,
   filterReferentsForViewer,
-  createViewerContext,
   getAssigneesVisibilityMode,
 } = require('../lib/tasks/assignmentVisibility');
 
@@ -205,13 +206,18 @@ async function fetchTaskListAssignments(auth, taskIds) {
         ORDER BY assigned_at`,
       taskIds,
     );
-    const visible = await filterAssignmentsForViewer(auth, rows);
+    const ctx = createViewerContext(auth);
+    const visible = await filterAssignmentsForViewer(auth, rows, { ctx });
     // La liste n'a jamais exposé l'identifiant des autres inscrits : seul le sien reste.
-    return visible.map((row) => {
-      if (String(row.student_id || '') === String(auth.userId)) return row;
-      const { student_id: _hidden, ...rest } = row;
-      return rest;
-    });
+    // `is_mine` dit laquelle est la sienne : sans identifiant, l'écran ne distinguait pas un
+    // homonyme du lecteur.
+    return Promise.all(
+      visible.map(async (row) => {
+        if (await isOwnRow(ctx, row)) return { ...row, is_mine: true };
+        const { student_id: _hidden, ...rest } = row;
+        return { ...rest, is_mine: false };
+      }),
+    );
   }
   return [];
 }

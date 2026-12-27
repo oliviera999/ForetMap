@@ -77,10 +77,11 @@ describe('isStudentAlreadyAssignedToTask', () => {
   test('match par student_id', () => {
     expect(isStudentAlreadyAssignedToTask(task, { id: '42' })).toBe(true);
   });
-  test('match par nom (insensible casse/espaces)', () => {
-    expect(isStudentAlreadyAssignedToTask(task, { first_name: ' léa ', last_name: 'MARTIN' })).toBe(
-      true,
-    );
+  test('match par nom (insensible casse/espaces) sur une ligne sans identifiant', () => {
+    const heritee = { assignments: [{ student_first_name: 'Léa', student_last_name: 'Martin' }] };
+    expect(
+      isStudentAlreadyAssignedToTask(heritee, { first_name: ' léa ', last_name: 'MARTIN' }),
+    ).toBe(true);
   });
   test('faux si absent', () => {
     expect(

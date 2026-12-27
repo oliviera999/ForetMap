@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { isStudentAssignedToTask } from '../utils/task-assignments.js';
 
 /**
  * Tâches du plan actif et compteurs des pastilles d'onglets — mémos extraits tels quels
@@ -25,19 +26,12 @@ export function useActiveMapTasks({ tasks, activeMapId, studentForUi }) {
     () => tasksForActiveMap.filter((t) => t.status === 'done').length,
     [tasksForActiveMap],
   );
-  // NB : comparaison stricte (===, sensible casse/espaces, sans match par student_id) —
-  // volontairement NON alignée sur `assignmentMatchesStudent` (task-assignments), dont la
-  // normalisation (trim + minuscules + id) changerait le comptage ; conservée iso-comportement.
   const studentActiveAssignedTasksCount = useMemo(() => {
     if (!studentForUi) return 0;
     return tasksForActiveMap.filter(
       (t) =>
-        t.assignments?.some(
-          (a) =>
-            a.student_first_name === studentForUi.first_name &&
-            a.student_last_name === studentForUi.last_name,
-        ) &&
-        (t.status === 'available' || t.status === 'in_progress'),
+        (t.status === 'available' || t.status === 'in_progress') &&
+        isStudentAssignedToTask(t, studentForUi),
     ).length;
   }, [studentForUi, tasksForActiveMap]);
 

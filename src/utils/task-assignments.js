@@ -1,34 +1,31 @@
+const normalizeName = (value) =>
+  String(value || '')
+    .trim()
+    .toLowerCase();
+
 /**
- * Matcher unique élève ↔ assignation (audit 2026-07, P1) : match par `student_id`
- * OU par (prénom, nom) insensible à la casse et aux espaces. Aligné sur la logique
- * d'affichage des assignés et sur l'API (assign / unassign). Réutilisé par
- * `isStudentAssignedToTask`, `isStudentAlreadyAssignedToTask` (taskComputations),
- * `formatAssigneeName` (taskDisplayHelpers) et `TaskTileCard` (mineAssignment).
+ * Matcher unique élève ↔ inscription, même règle que le serveur
+ * (`lib/tasks/assignmentIdentityMatch.js`) : une ligne qui porte un identifiant n'est reconnue
+ * que par lui ; le nom ne sert qu'aux lignes héritées. Deux homonymes ne se confondent plus.
+ *
+ * Dans la liste d'un élève, le serveur tait l'identifiant des camarades : il dit alors
+ * lui-même si la ligne est la sienne (`is_mine`).
  */
 export function assignmentMatchesStudent(assignment, student) {
   if (!assignment || !student) return false;
-  const sid = String(student.id ?? '');
-  const sf = String(student.first_name || '')
-    .trim()
-    .toLowerCase();
-  const sl = String(student.last_name || '')
-    .trim()
-    .toLowerCase();
+  if (typeof assignment.is_mine === 'boolean') return assignment.is_mine;
+  const rowId = String(assignment.student_id ?? '').trim();
+  if (rowId) return rowId === String(student.id ?? '').trim();
+  const first = normalizeName(student.first_name);
+  const last = normalizeName(student.last_name);
+  if (!first || !last) return false;
   return (
-    String(assignment.student_id || '') === sid ||
-    (String(assignment.student_first_name || '')
-      .trim()
-      .toLowerCase() === sf &&
-      String(assignment.student_last_name || '')
-        .trim()
-        .toLowerCase() === sl)
+    normalizeName(assignment.student_first_name) === first &&
+    normalizeName(assignment.student_last_name) === last
   );
 }
 
-/**
- * Détecte si le compte n3beur courant est assigné à la tâche (id ou prénom+nom, casse / espaces ignorés).
- * Aligné sur la logique d'affichage des assignés et sur l'API (assign / unassign).
- */
+/** L'élève est-il inscrit à la tâche ? */
 export function isStudentAssignedToTask(task, student) {
   if (!task || !student) return false;
   const list = Array.isArray(task.assignments) ? task.assignments : [];

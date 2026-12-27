@@ -164,7 +164,8 @@ sont effacées automatiquement au bout de **60 jours**.
 
 On ne reçoit jamais de notification pour **sa propre action**. Les rappels d'échéance ne
 sont envoyés **qu'une fois** par tâche et par étape (demain, aujourd'hui, en retard) ; le
-rappel « en retard » cesse une semaine après la date limite.
+rappel « en retard » cesse une semaine après la date limite. Pas de rappel si l'élève a déjà
+fait sa part, ni si le projet de la tâche est en attente ou clos.
 
 Si l'élément a disparu entre-temps (tâche supprimée, lieu retiré), un message « introuvable »
 s'affiche au lieu d'ouvrir une page vide.

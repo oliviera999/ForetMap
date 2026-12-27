@@ -180,6 +180,14 @@ describe('useNotificationCenter — échéances n3beur', () => {
     expect(findByKey(result, 'student-deadline-overdue')?.read).toBe(false);
   });
 
+  it('ni sa part déjà faite, ni un projet en pause ne sont « en retard »', () => {
+    const faite = taskDue('t1', -1);
+    faite.assignments = faite.assignments.map((a) => ({ ...a, done_at: '2026-01-01T08:00:00Z' }));
+    const enPause = { ...taskDue('t2', -1), project_status: 'on_hold' };
+    const { result } = mountStudent([faite, enPause]);
+    expect(findByKey(result, 'student-deadline-overdue')).toBeNull();
+  });
+
   it('la notification est CLOSE quand plus aucune échéance ne la justifie', () => {
     const { result, rerender } = mountStudent([taskDue('t1', -1)]);
     expect(result.current.unreadCount).toBe(1);

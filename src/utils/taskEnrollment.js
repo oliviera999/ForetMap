@@ -6,35 +6,30 @@
  * (rendu JSX) reste dans le composant.
  */
 import { isStudentAssignedToTask } from './task-assignments.js';
+import { getAvailableSlots } from './taskComputations.js';
 import { taskEffectiveStatus } from './taskListHelpers.js';
 
-/** Places restantes (élèves requis − inscrits), bornées à 0. */
-export function taskOpenSlots(task) {
-  const required = Number(task?.required_students || 1);
-  const assigned = Array.isArray(task?.assignments) ? task.assignments.length : 0;
-  return Math.max(0, required - assigned);
+/**
+ * La tâche prend-elle des inscriptions ? Même règle que `POST /api/tasks/:id/assign` : ni
+ * proposée, ni faite, ni validée, ni en attente, et son projet n'est pas clos.
+ */
+export function taskAcceptsEnrollment(task) {
+  const status = taskEffectiveStatus(task);
+  return status === 'available' || status === 'in_progress';
 }
 
 /** Un élève peut-il s'inscrire : tâche ouverte, non déjà prise, places restantes. */
 export function canStudentAssignTask(task, student) {
   if (!task || !student) return false;
-  const effectiveStatus = taskEffectiveStatus(task);
-  if (
-    effectiveStatus === 'validated' ||
-    effectiveStatus === 'done' ||
-    effectiveStatus === 'on_hold' ||
-    effectiveStatus === 'project_completed' ||
-    effectiveStatus === 'project_validated'
-  )
-    return false;
+  if (!taskAcceptsEnrollment(task)) return false;
   if (isStudentAssignedToTask(task, student)) return false;
-  return taskOpenSlots(task) > 0;
+  return getAvailableSlots(task) > 0;
 }
 
 /** Métadonnées d'affichage (ton/fond/bordure/label) de l'état d'inscription côté carte. */
 export function taskEnrollmentMeta(task, student) {
   const isMine = isStudentAssignedToTask(task, student);
-  const slots = taskOpenSlots(task);
+  const slots = getAvailableSlots(task);
   const effectiveStatus = taskEffectiveStatus(task);
   const isClosed = effectiveStatus === 'validated' || effectiveStatus === 'done';
   if (isMine) {
@@ -44,6 +39,15 @@ export function taskEnrollmentMeta(task, student) {
       border: '#99f6e4',
       dot: '●',
       label: 'Déjà prise par toi',
+    };
+  }
+  if (effectiveStatus === 'proposed') {
+    return {
+      tone: '#92400e',
+      bg: '#fffbeb',
+      border: '#fde68a',
+      dot: '●',
+      label: 'Idée en discussion',
     };
   }
   if (effectiveStatus === 'on_hold') {

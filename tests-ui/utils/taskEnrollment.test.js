@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import {
-  taskOpenSlots,
+  taskAcceptsEnrollment,
   canStudentAssignTask,
   taskEnrollmentMeta,
   taskVisualStatus,
@@ -11,14 +11,18 @@ import {
 
 const student = { id: '7', first_name: 'Léa', last_name: 'Martin' };
 
-describe('taskOpenSlots', () => {
-  test('requis − inscrits, borné à 0', () => {
-    expect(taskOpenSlots({ required_students: 3, assignments: [{}] })).toBe(2);
-    expect(taskOpenSlots({ required_students: 2, assignments: [{}, {}, {}] })).toBe(0);
+describe('taskAcceptsEnrollment — même règle que POST /api/tasks/:id/assign', () => {
+  test('à faire ou en cours seulement', () => {
+    expect(taskAcceptsEnrollment({ status: 'available' })).toBe(true);
+    expect(taskAcceptsEnrollment({ status: 'in_progress' })).toBe(true);
+    for (const status of ['proposed', 'done', 'validated', 'on_hold']) {
+      expect(taskAcceptsEnrollment({ status })).toBe(false);
+    }
   });
-  test('requis par défaut 1, sans assignments', () => {
-    expect(taskOpenSlots({})).toBe(1);
-    expect(taskOpenSlots(null)).toBe(1);
+  test('projet en attente ou clos : fermé', () => {
+    for (const project_status of ['on_hold', 'completed', 'validated']) {
+      expect(taskAcceptsEnrollment({ status: 'available', project_status })).toBe(false);
+    }
   });
 });
 
@@ -35,6 +39,22 @@ describe('canStudentAssignTask', () => {
     expect(
       canStudentAssignTask({ status: 'available', project_status: 'completed' }, student),
     ).toBe(false);
+  });
+  test('refuse une idée encore en discussion', () => {
+    expect(canStudentAssignTask({ status: 'proposed', required_students: 3 }, student)).toBe(false);
+    expect(taskEnrollmentMeta({ status: 'proposed', required_students: 3 }, student).label).toBe(
+      'Idée en discussion',
+    );
+  });
+  test('inscrits masqués : les places se lisent sur le compteur du serveur', () => {
+    const task = {
+      status: 'in_progress',
+      required_students: 2,
+      assigned_count: 2,
+      assignments: [],
+    };
+    expect(canStudentAssignTask(task, student)).toBe(false);
+    expect(taskEnrollmentMeta(task, student).label).toBe('Complet');
   });
   test('refuse si déjà assigné à l’élève', () => {
     const task = {

@@ -12,6 +12,7 @@ import {
   subscribeSessionAccountChanges,
 } from '../utils/sessionAccountIdentity.js';
 import { assignmentMatchesStudent } from '../utils/task-assignments.js';
+import { taskAcceptsEnrollment } from '../utils/taskEnrollment.js';
 import { daysUntil } from '../utils/badges.jsx';
 import {
   isServerNotificationId,
@@ -490,13 +491,13 @@ export function useNotificationCenter({
   // Règles d'état : n3beur — échéances de ses propres tâches.
   useEffect(() => {
     if (isTeacher || !student) return;
-    // Matcher partagé (task-assignments) : même normalisation prénom+nom (trim + minuscules)
-    // qu'avant, avec en plus le match par `student_id` — aligné sur isStudentAssignedToTask.
+    // Ce qui lui reste à faire : tâche ouverte (projet compris), sa propre part pas encore
+    // faite. Même règle que les rappels du serveur (`lib/taskDeadlineReminders.js`).
     const mine = tasksForActiveMap.filter(
       (task) =>
-        (task.status === 'available' || task.status === 'in_progress') &&
+        taskAcceptsEnrollment(task) &&
         Array.isArray(task.assignments) &&
-        task.assignments.some((a) => assignmentMatchesStudent(a, student)),
+        task.assignments.some((a) => !a.done_at && assignmentMatchesStudent(a, student)),
     );
     const soon = [];
     const overdue = [];
