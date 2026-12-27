@@ -7,13 +7,14 @@ const assert = require('node:assert/strict');
 
 const {
   parseId,
-  resolveLoreSettings,
   normalizeLoreQuestionCode,
   normalizeChapitreSlug,
   parseCsvQuery,
   LORE_QUESTION_SELECT,
   enrichLoreQuestionWithGlossary,
 } = require('../lib/gl/loreRouteHelpers');
+
+const { resolveLoreSettings } = require('../lib/glLoreFeuilletRetrigger');
 
 describe('parseId', () => {
   it('coerce un entier strictement positif', () => {
@@ -34,17 +35,16 @@ describe('parseId', () => {
 });
 
 describe('resolveLoreSettings', () => {
-  it('résout les bascules lore (défaut true, coût en gemmes coupé) et spoiler "recit"', () => {
+  it('résout les bascules lore (défaut true, coût en gemmes coupé)', () => {
     const out = resolveLoreSettings({}, {});
     assert.equal(out.effacementEnabled, true);
     assert.equal(out.gemmeCostsEnabled, false);
     assert.equal(out.heartRewardsEnabled, true);
-    assert.equal(out.spoilerMaxLevel, 'recit');
     assert.ok('retrigger' in out);
   });
-  it('honore le réglage spoiler global', () => {
-    const out = resolveLoreSettings({}, { loreSpoilerMaxLevel: 'secret' });
-    assert.equal(out.spoilerMaxLevel, 'secret');
+  it('suit le réglage général quand la partie n’en a pas', () => {
+    const out = resolveLoreSettings({}, { loreHeartRewardsEnabled: false });
+    assert.equal(out.heartRewardsEnabled, false);
   });
   it('un flag de partie à 0 désactive la bascule correspondante', () => {
     const out = resolveLoreSettings({ lore_effacement_enabled: 0 }, {});

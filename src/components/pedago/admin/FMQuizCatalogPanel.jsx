@@ -3,37 +3,7 @@ import { quizApiPaths } from '../../../services/quizApi.js';
 import { downloadApiFile } from '../../../utils/downloadApiFile.js';
 import { PedagoQcmFeedbackBlock } from '../PedagoQcmFeedbackBlock.jsx';
 import { QcmCatalogPanel } from '../../../shared/qcm/QcmCatalogPanel.jsx';
-
-function FmButton({ type = 'button', variant, onClick, disabled, children }) {
-  const className =
-    variant === 'ghost' ? 'btn-ghost' : variant === 'secondary' ? 'btn-ghost' : 'btn-primary';
-  return (
-    <button type={type} className={className} onClick={onClick} disabled={disabled}>
-      {children}
-    </button>
-  );
-}
-
-function FmField({ label, children }) {
-  return (
-    <label className="pedago-filter-field">
-      <span>{label}</span>
-      {children}
-    </label>
-  );
-}
-
-function FmInput(props) {
-  return <input className="form-input" {...props} />;
-}
-
-function FmSelect({ children, ...props }) {
-  return (
-    <select className="form-select" {...props}>
-      {children}
-    </select>
-  );
-}
+import { FmButton, FmField, FmInput, FmSelect } from './fmQuizFormControls.jsx';
 
 const FM_QCM_CLASS_NAMES = {
   section: 'card pedago-qcm-admin fade-in',

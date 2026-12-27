@@ -19,6 +19,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Les listes UICN et origine, recopiées dans quatre fichiers, viennent du référentiel partagé (`biodivEnums`) côté écran
   comme côté serveur ; un test refuse une nouvelle copie. Commentaires citant des fichiers ou fonctions disparus corrigés.
+- Deux regroupements sans changement visible (lot 7) : les réglages du récit d'une partie, écrits quatre fois, vivent dans
+  `lib/glLoreFeuilletRetrigger.js` ; les boutons et champs des deux panneaux de quiz, dans `fmQuizFormControls.jsx`.
 
 ### Corrigé — buildiot : une horloge en avance n'écrase plus l'avancement
 
