@@ -143,6 +143,25 @@ async function visibleUserIdsForActor(auth) {
   return new Set(rows.map((row) => String(row.user_id)));
 }
 
+/**
+ * Rang d'un compte visé : le plus élevé de son profil effectif et de son profil **attribué** —
+ * un groupe qui impose un profil plus bas ne masque pas un profil attribué élevé. Même lecture
+ * que `assignRole` et la suppression de compte (audit du 19/11/2026, A13).
+ * @param {{ assigned_role_id?: number|null }} user ligne `users` de la cible
+ * @returns {Promise<{ rank: number, holdsAdmin: boolean, effectiveSlug: string|null }>}
+ */
+async function loadTargetRank(user, userType, userId) {
+  const primary = await getPrimaryRoleForUser(userType, userId);
+  const assigned = user.assigned_role_id
+    ? await queryOne('SELECT slug, `rank` FROM roles WHERE id = ? LIMIT 1', [user.assigned_role_id])
+    : null;
+  return {
+    rank: Math.max(Number(primary?.rank || 0) || 0, Number(assigned?.rank || 0) || 0),
+    holdsAdmin: primary?.slug === 'admin' || assigned?.slug === 'admin',
+    effectiveSlug: primary?.slug || null,
+  };
+}
+
 /** Rôle attribué + rôle effectif d'un compte, pour la liste et la fiche. */
 function roleFieldsFor(u) {
   return {
@@ -921,6 +940,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const resolved = await resolveRbacSubjectForMutation(req.params.userType, req.params.userId);
     if (!resolved.ok) return res.status(resolved.status).json({ error: resolved.error });
+    const visibleIds = await visibleUserIdsForActor(req.auth);
+    if (visibleIds && !visibleIds.has(String(resolved.resolvedUserId))) {
+      return res.status(403).json({ error: 'Compte hors de votre périmètre' });
+    }
     const archive = await buildForetUserExport(resolved.resolvedUserId);
     if (!archive) return res.status(404).json({ error: 'Compte introuvable' });
     await logAudit(
@@ -1042,6 +1065,8 @@ router.post(
     ]);
     if (!role) return res.status(404).json({ error: 'Profil introuvable' });
 
+    // Même périmètre que l'attribution unitaire : hors vue globale, ses groupes seulement.
+    const visibleIds = await visibleUserIdsForActor(req.auth);
     const results = [];
     for (const entry of req.body.users) {
       const userType = String(entry?.user_type ?? entry?.userType ?? '').trim();
@@ -1059,6 +1084,15 @@ router.post(
           id: String(userId ?? ''),
           ok: false,
           error: resolved.error,
+        });
+        continue;
+      }
+      if (visibleIds && !visibleIds.has(String(resolved.resolvedUserId))) {
+        results.push({
+          user_type: resolved.resolvedUserType,
+          id: String(resolved.resolvedUserId),
+          ok: false,
+          error: 'Compte hors de votre périmètre',
         });
         continue;
       }
@@ -1103,22 +1137,12 @@ router.patch(
     const actorRoleSlug = String(req.auth?.roleSlug || '')
       .trim()
       .toLowerCase();
-    const targetPrimary = await getPrimaryRoleForUser(resolvedUserType, resolvedUserId);
-    // Profil **attribué** aussi : un groupe qui impose un profil plus bas ne masque pas un
-    // profil attribué élevé — même lecture que `assignRole` (audit du 19/11/2026, A13).
-    const targetAssigned = user.assigned_role_id
-      ? await queryOne('SELECT slug, `rank` FROM roles WHERE id = ? LIMIT 1', [
-          user.assigned_role_id,
-        ])
-      : null;
-    const targetRank = Math.max(
-      Number(targetPrimary?.rank || 0) || 0,
-      Number(targetAssigned?.rank || 0) || 0,
-    );
-    if (
-      (targetPrimary?.slug === 'admin' || targetAssigned?.slug === 'admin') &&
-      actorRoleSlug !== 'admin'
-    ) {
+    const {
+      rank: targetRank,
+      holdsAdmin,
+      effectiveSlug,
+    } = await loadTargetRank(user, resolvedUserType, resolvedUserId);
+    if (holdsAdmin && actorRoleSlug !== 'admin') {
       return res
         .status(403)
         .json({ error: 'Seul un administrateur peut modifier un autre administrateur' });
@@ -1172,7 +1196,7 @@ router.patch(
         });
       }
     }
-    if (activeWillChange && nextIsActive === 0 && targetPrimary?.slug === 'admin') {
+    if (activeWillChange && nextIsActive === 0 && effectiveSlug === 'admin') {
       if ((await countPrimaryAdmins()) <= 1) {
         return res.status(409).json({ error: 'Action refusée: dernier administrateur actif' });
       }
@@ -1407,16 +1431,17 @@ router.post(
     const actorRoleSlug = String(req.auth?.roleSlug || '')
       .trim()
       .toLowerCase();
-    const targetPrimary = await getPrimaryRoleForUser(resolvedUserType, resolvedUserId);
-    if (targetPrimary?.slug === 'admin' && actorRoleSlug !== 'admin') {
+    const { rank: targetRank, holdsAdmin } = await loadTargetRank(
+      user,
+      resolvedUserType,
+      resolvedUserId,
+    );
+    if (holdsAdmin && actorRoleSlug !== 'admin') {
       return res
         .status(403)
         .json({ error: 'Seul un administrateur peut modifier un autre administrateur' });
     }
-    if (
-      actorRoleSlug !== 'admin' &&
-      Number(targetPrimary?.rank || 0) >= Number(req.auth?.roleRank || 0)
-    ) {
+    if (actorRoleSlug !== 'admin' && targetRank >= Number(req.auth?.roleRank || 0)) {
       return res.status(403).json({
         error: 'Réservé à un profil de rang supérieur à celui du compte visé',
       });
@@ -1457,6 +1482,10 @@ router.put(
     const resolved = await resolveRbacSubjectForMutation(req.params.userType, req.params.userId);
     if (!resolved.ok) return res.status(resolved.status).json({ error: resolved.error });
     const { resolvedUserType, resolvedUserId: resolvedLegacyUserId } = resolved;
+    const visibleIds = await visibleUserIdsForActor(req.auth);
+    if (visibleIds && !visibleIds.has(String(resolvedLegacyUserId))) {
+      return res.status(403).json({ error: 'Compte hors de votre périmètre' });
+    }
 
     // Garde anti-escalade partagée avec l'attribution en lot (lib/rbacRoleAssignment.js) :
     // une action groupée ne peut pas contourner ce qu'une action unitaire refuse.

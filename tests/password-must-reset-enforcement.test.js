@@ -33,7 +33,18 @@ const {
 } = require('../middleware/requireTeacher');
 const { parseOptionalForetAuth, verifyJwtToken } = require('../lib/auth/jwtPipeline');
 const { recomputeUserRole, setAssignedRole } = require('../lib/effectiveRole');
-const { initRealtime, shutdownRealtime } = require('../lib/realtime');
+const {
+  initRealtime,
+  shutdownRealtime,
+  revalidateAllForetSockets,
+  revalidateAllGlSockets,
+} = require('../lib/realtime');
+const {
+  createGlAdmin,
+  createGlClass,
+  createGlPlayer,
+  signTokens,
+} = require('./helpers/glFixtures');
 const { setSetting } = require('../lib/settings');
 const { snapshotSetting, restoreSetting } = require('./helpers/settingsSnapshot');
 
@@ -310,4 +321,106 @@ test('Socket.IO : connexion refusée à un compte marqué', async () => {
     await new Promise((resolve) => server.close(() => resolve()));
     await shutdownRealtime();
   }
+});
+
+/** Serveur temps réel d'un essai, et de quoi y ouvrir des sockets ; tout est fermé à la fin. */
+async function avecTempsReel(essai) {
+  const server = http.createServer(express());
+  initRealtime(server);
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const { port } = server.address();
+  const ouvertes = [];
+  const connecter = (token) =>
+    new Promise((resolve) => {
+      const socket = clientIo(`http://127.0.0.1:${port}`, {
+        path: '/socket.io',
+        transports: ['polling'],
+        upgrade: false,
+        timeout: 4000,
+        reconnection: false,
+        auth: { token },
+      });
+      ouvertes.push(socket);
+      socket.once('connect', () => resolve(socket));
+      socket.once('connect_error', (err) => resolve(err));
+    });
+  try {
+    await essai(connecter);
+  } finally {
+    for (const socket of ouvertes) socket.close();
+    await new Promise((resolve) => server.close(() => resolve()));
+    await shutdownRealtime();
+  }
+}
+
+/** La socket est-elle coupée par le serveur dans les deux secondes ? */
+function estCoupee(socket) {
+  return new Promise((resolve) => {
+    const to = setTimeout(() => resolve(false), 2000);
+    socket.once('disconnect', () => {
+      clearTimeout(to);
+      resolve(true);
+    });
+  });
+}
+
+test('Socket.IO : une socket ForêtMap ouverte est coupée quand le compte ne passe plus', async () => {
+  const reste = await createAccount({ userType: 'student', password: 'provisoire1' });
+  const marque = await createAccount({ userType: 'student', password: 'provisoire1' });
+  const ferme = await createAccount({ userType: 'student', password: 'provisoire1' });
+  const sessions = [];
+  for (const compte of [reste, marque, ferme]) {
+    sessions.push((await login(compte.pseudo, 'provisoire1')).authToken);
+  }
+  await avecTempsReel(async (connecter) => {
+    const [sReste, sMarque, sFerme] = await Promise.all(sessions.map(connecter));
+    for (const s of [sReste, sMarque, sFerme]) assert.equal(s.connected, true);
+
+    await execute('UPDATE users SET password_must_reset = 1 WHERE id = ?', [marque.id]);
+    await execute('UPDATE users SET is_active = 0 WHERE id = ?', [ferme.id]);
+    const coupures = Promise.all([estCoupee(sMarque), estCoupee(sFerme)]);
+    await revalidateAllForetSockets();
+    assert.deepEqual(await coupures, [true, true]);
+    assert.equal(sReste.connected, true, 'un compte en règle garde le direct');
+  });
+});
+
+test('Socket.IO G&L : mot de passe à changer → connexion refusée, puis socket ouverte coupée', async () => {
+  const admin = await createGlAdmin({ email: `mj.pmr.${Date.now()}@ecole.local` });
+  const cls = await createGlClass({
+    name: `Classe pmr ${Date.now()}`,
+    school: 'École test',
+    adminId: admin.id,
+  });
+  const joueur = await createGlPlayer({
+    classId: cls.id,
+    pseudo: `joueur-pmr-${Date.now()}`,
+    firstName: 'J',
+    lastName: 'P',
+  });
+  const { playerToken } = await signTokens({ playerId: joueur.id, playerPseudo: joueur.pseudo });
+  const ligne = await queryOne('SELECT linked_foretmap_user_id FROM gl_players WHERE id = ?', [
+    joueur.id,
+  ]);
+  assert.ok(ligne.linked_foretmap_user_id, 'joueur adossé à un compte');
+  const marquer = (v) =>
+    execute('UPDATE users SET password_must_reset = ? WHERE id = ?', [
+      v,
+      ligne.linked_foretmap_user_id,
+    ]);
+
+  await avecTempsReel(async (connecter) => {
+    await marquer(0);
+    const socket = await connecter(playerToken);
+    assert.equal(socket.connected, true, String(socket.message || ''));
+    await marquer(1);
+    const coupure = estCoupee(socket);
+    await revalidateAllGlSockets();
+    assert.equal(await coupure, true);
+    const refus = await connecter(playerToken);
+    assert.match(String(refus.message), /unauthorized/i);
+  });
 });

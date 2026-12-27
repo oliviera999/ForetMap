@@ -192,6 +192,7 @@ function buildGoogleConfig(req) {
 
 const { resolveLoginAccountByIdentifier } = require('../../lib/identity');
 const { comparePasswordConstantTime } = require('../../lib/auth/timingEqualizer');
+const { readPasswordInput, passwordMatches } = require('../../lib/auth/passwordInput');
 
 /**
  * Connexion staff par mot de passe (compte ForetMap). `account` : compte déjà résolu par
@@ -592,8 +593,7 @@ router.post(
     const identifier =
       normalizeOptionalString(req.body?.identifier) || normalizeOptionalString(req.body?.pseudo);
     // Compat legacy: "pin" reste accepté pour les clients existants.
-    const password =
-      normalizeOptionalString(req.body?.password) || normalizeOptionalString(req.body?.pin);
+    const password = readPasswordInput(req.body?.password) || readPasswordInput(req.body?.pin);
     if (!identifier || !password) {
       return res.status(400).json({ error: 'Identifiant et mot de passe requis' });
     }
@@ -847,7 +847,7 @@ router.post(
   '/staff/login',
   asyncHandler(async (req, res) => {
     const identifier = normalizeOptionalString(req.body?.identifier);
-    const password = normalizeOptionalString(req.body?.password);
+    const password = readPasswordInput(req.body?.password);
     if (!identifier || !password) {
       return res.status(400).json({ error: 'Identifiant et mot de passe requis' });
     }
@@ -1362,7 +1362,7 @@ router.patch(
     if (req.glAuth.impersonating) {
       return res.status(403).json({ error: ACCOUNT_IMPERSONATION_ERROR });
     }
-    const currentPassword = normalizeOptionalString(body.currentPassword);
+    const currentPassword = readPasswordInput(body.currentPassword);
     if (!currentPassword) {
       return res.status(400).json({ error: 'Mot de passe actuel requis' });
     }
@@ -1519,7 +1519,7 @@ router.patch(
         ),
       });
     }
-    const passOk = await bcrypt.compare(currentPassword, String(linkedTeacher.password_hash || ''));
+    const passOk = await passwordMatches(currentPassword, linkedTeacher.password_hash);
     if (!passOk) return res.status(401).json({ error: 'Mot de passe actuel incorrect' });
 
     const displayNameRaw = body.displayName ?? body.display_name;
@@ -1584,8 +1584,8 @@ router.post(
     if (!isMj(req)) {
       return res.status(403).json({ error: 'Action réservée aux MJ/Admin GL' });
     }
-    const currentPassword = normalizeOptionalString(req.body?.currentPassword);
-    const nextPassword = normalizeOptionalString(req.body?.newPassword);
+    const currentPassword = readPasswordInput(req.body?.currentPassword);
+    const nextPassword = readPasswordInput(req.body?.newPassword);
     if (!currentPassword || !nextPassword) {
       return res.status(400).json({ error: 'Mot de passe actuel et nouveau requis' });
     }
@@ -1621,15 +1621,23 @@ router.post(
         error: brandText('Aucun compte enseignant {app} lié', 'Aucun compte enseignant lié'),
       });
     }
-    const ok = await bcrypt.compare(currentPassword, String(teacher.password_hash || ''));
+    const ok = await passwordMatches(currentPassword, teacher.password_hash);
     if (!ok) return res.status(401).json({ error: 'Mot de passe actuel incorrect' });
     const passwordHash = await bcrypt.hash(nextPassword, 10);
-    await execute('UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ?', [
-      passwordHash,
-      teacher.id,
-    ]);
+    // `password_must_reset` retombe, comme par les autres voies (`/api/auth/me/password`).
+    await execute(
+      'UPDATE users SET password_hash = ?, password_must_reset = 0, updated_at = NOW() WHERE id = ?',
+      [passwordHash, teacher.id],
+    );
     // Révoque les autres sessions (ForetMap et GL) ; jeton neuf pour la session courante.
     await bumpUserTokenEpoch(teacher.id);
+    await logSecurityEvent('gl.auth.password_change.teacher', {
+      req,
+      actorUserType: 'teacher',
+      actorUserId: String(teacher.id),
+      targetType: 'teacher',
+      targetId: String(teacher.id),
+    });
     const refreshedAdmin = await queryOne('SELECT * FROM gl_admins WHERE id = ? LIMIT 1', [
       admin.id,
     ]);
@@ -1666,7 +1674,7 @@ router.post(
       return res.status(403).json({ error: 'Liaison ForetMap désactivée par la plateforme' });
     }
     const identifier = normalizeOptionalString(req.body?.identifier);
-    const password = normalizeOptionalString(req.body?.password);
+    const password = readPasswordInput(req.body?.password);
     if (!identifier || !password) {
       return res.status(400).json({ error: 'Identifiant et mot de passe requis' });
     }
@@ -1689,7 +1697,7 @@ router.post(
       !!student &&
       !!student.password_hash &&
       !!Number(student.is_active || 0) &&
-      (await bcrypt.compare(password, String(student.password_hash || '')));
+      (await passwordMatches(password, student.password_hash));
     if (!passOk) {
       loginThrottle.recordFailure(LINK_THROTTLE_SCOPE, throttleKey);
       await logSecurityEvent('gl.auth.link_foretmap', {
@@ -1779,7 +1787,7 @@ router.delete(
     if (!(await isForetmapLinkEnabled())) {
       return res.status(403).json({ error: 'Liaison ForetMap désactivée par la plateforme' });
     }
-    const currentPassword = normalizeOptionalString(req.body?.currentPassword);
+    const currentPassword = readPasswordInput(req.body?.currentPassword);
     if (!currentPassword) return res.status(400).json({ error: 'Mot de passe actuel requis' });
     const player = await findGlPlayerById(req.glAuth.userId);
     if (!player) return res.status(404).json({ error: 'Joueur introuvable' });
@@ -1871,9 +1879,9 @@ router.post(
       return res.status(403).json({ error: ACCOUNT_IMPERSONATION_ERROR });
     }
     const currentPassword =
-      normalizeOptionalString(req.body?.currentPassword) || normalizeOptionalString(req.body?.pin);
+      readPasswordInput(req.body?.currentPassword) || readPasswordInput(req.body?.pin);
     const nextPassword =
-      normalizeOptionalString(req.body?.newPassword) || normalizeOptionalString(req.body?.password);
+      readPasswordInput(req.body?.newPassword) || readPasswordInput(req.body?.password);
     if (!currentPassword || !nextPassword) {
       return res.status(400).json({ error: 'Mot de passe actuel et nouveau requis' });
     }
@@ -1894,6 +1902,13 @@ router.post(
     // Source unique `users` + révocation des autres sessions ; la réponse porte un jeton
     // neuf pour que la session courante survive au changement d'époque.
     await setGlPlayerPassword(player.id, { password: nextPassword, mustReset: false });
+    await logSecurityEvent('gl.auth.password_change.player', {
+      req,
+      actorUserType: 'gl_player',
+      actorUserId: String(player.id),
+      targetType: 'gl_player',
+      targetId: String(player.id),
+    });
     const refreshed = await findGlPlayerById(player.id);
     const session = await issueGlPlayerSession(refreshed);
     return res.json({ ok: true, authToken: session.authToken, auth: session.auth });
