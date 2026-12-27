@@ -596,6 +596,12 @@ groupes cochés. Cocher un rôle sans cocher de groupe fonctionne donc comme ava
 La restriction par groupe vaut pour les **trois** réglages : qui voit le lieu, qui lit
 **chaque** complément réservé, et qui voit chaque lien du lieu.
 
+### Un lieu réservé cité ailleurs
+
+Une tâche, un projet ou un tutoriel peut concerner un lieu réservé. Qui n'a pas le droit de voir ce
+lieu lit la tâche **sans lui** : ni son nom, ni son lien vers la carte. Les profs qui gèrent les
+tâches ou les lieux le voient toujours.
+
 ### Audience héritée d'une catégorie
 
 Une **catégorie** de lieux (Infrastructure, Locaux techniques, Parcelles de la 2nde A…) peut

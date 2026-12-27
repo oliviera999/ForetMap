@@ -9,8 +9,9 @@ const { sendFilePrivateImageOptions } = require('../lib/httpImageCache');
 const { decodeUserContentImageBuffer } = require('../lib/userContentImages');
 const { getSettingValue } = require('../lib/settings');
 const asyncHandler = require('../lib/asyncHandler');
-const { canAccessStudentId } = require('../lib/groupScope');
+const { canAccessStudentId, canBypassGroupScope } = require('../lib/groupScope');
 const { emitObservationsChanged } = require('../lib/realtime');
+const { loadPlaceRow, isPlaceVisibleForRequest } = require('../lib/placeVisibility');
 const {
   normalizeResourceType,
   normalizeResourceRef,
@@ -71,7 +72,8 @@ async function assertCanReadUserJournal(auth, targetUserId) {
   if (!canReadAll && !canReadGroup) {
     return { ok: false, status: 403, error: 'Accès refusé à ce carnet' };
   }
-  if (!canReadAll) {
+  // Vue globale selon le rang, comme `/feed` : le droit « .all » seul ne sort pas de ses groupes.
+  if (!canBypassGroupScope(auth)) {
     const allowed = await canAccessStudentId(auth, tid);
     if (!allowed) return { ok: false, status: 403, error: 'Accès refusé à ce carnet' };
   }
@@ -190,8 +192,11 @@ router.post(
     let zoneId = null;
     if (req.body?.zoneId != null && String(req.body.zoneId).trim() !== '') {
       zoneId = String(req.body.zoneId).trim();
-      const zone = await queryOne('SELECT id FROM zones WHERE id = ?', [zoneId]);
-      if (!zone) return res.status(400).json({ error: 'Zone introuvable' });
+      // Une zone réservée ou hors périmètre se dit « introuvable », comme sur la carte.
+      const zone = await loadPlaceRow('zone', zoneId);
+      if (!(await isPlaceVisibleForRequest(req, 'zone', zone))) {
+        return res.status(400).json({ error: 'Zone introuvable' });
+      }
     }
 
     let result;
@@ -250,8 +255,13 @@ router.put(
         zoneId = null;
       } else {
         zoneId = String(req.body.zoneId).trim();
-        const zone = await queryOne('SELECT id FROM zones WHERE id = ?', [zoneId]);
-        if (!zone) return res.status(400).json({ error: 'Zone introuvable' });
+        // Zone inchangée : un article ancien reste modifiable, même si le lieu a été réservé depuis.
+        if (zoneId !== String(owned.zone_id ?? '')) {
+          const zone = await loadPlaceRow('zone', zoneId);
+          if (!(await isPlaceVisibleForRequest(req, 'zone', zone))) {
+            return res.status(400).json({ error: 'Zone introuvable' });
+          }
+        }
       }
     }
 

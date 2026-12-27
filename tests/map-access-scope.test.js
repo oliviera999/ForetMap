@@ -186,3 +186,164 @@ test('Périmètre cartes: les repères hors périmètre sont refusés et masqué
   const list = await request(app).get('/api/map/markers').set(auth).expect(200);
   assert.ok(!list.body.map((m) => m.id).includes(MARKER_OUT));
 });
+
+// --- Tâches, projets, réseau trophique, lieux réservés (27/12/2026) --------------------------
+
+const TASK = { in: `t-in-${stamp}`, out: `t-out-${stamp}`, libre: `t-libre-${stamp}` };
+const PROJECT_OUT = `p-out-${stamp}`;
+
+async function semerTaches() {
+  await execute('DELETE FROM tasks WHERE id IN (?, ?, ?)', Object.values(TASK));
+  await execute('DELETE FROM task_projects WHERE id = ?', [PROJECT_OUT]);
+  await execute(
+    "INSERT INTO task_projects (id, map_id, title, status, created_at) VALUES (?, ?, 'Projet dehors', 'active', NOW())",
+    [PROJECT_OUT, MAP_OUT],
+  );
+  for (const [id, mapId, projet] of [
+    [TASK.in, MAP_IN, null],
+    [TASK.out, MAP_OUT, PROJECT_OUT],
+    [TASK.libre, null, null],
+  ]) {
+    await execute(
+      `INSERT INTO tasks (id, title, map_id, project_id, required_students, status, created_at)
+       VALUES (?, ?, ?, ?, 3, 'available', NOW())`,
+      [id, `Tâche ${id}`, mapId, projet],
+    );
+  }
+  await execute('INSERT INTO task_zones (task_id, zone_id) VALUES (?, ?)', [TASK.out, ZONE_OUT]);
+}
+
+const lire = (chemin, token) => {
+  const r = request(app).get(chemin);
+  return token ? r.set('Authorization', `Bearer ${token}`) : r;
+};
+
+test('tâches et projets : bornés au périmètre du groupe, sauf ceux où l’élève est engagé', async () => {
+  await semerTaches();
+  const eleve = await createStudent({ groupId });
+  const mesTaches = async (token) =>
+    (await lire('/api/tasks?limit=500', token).expect(200)).body.items
+      .map((t) => t.id)
+      .filter((id) => Object.values(TASK).includes(id))
+      .sort();
+  const mesProjets = async (token) =>
+    (await lire('/api/task-projects', token).expect(200)).body.some((p) => p.id === PROJECT_OUT);
+
+  assert.deepEqual(await mesTaches(eleve.token), [TASK.in, TASK.libre].sort());
+  assert.deepEqual(await mesTaches(adminToken), Object.values(TASK).sort());
+  assert.deepEqual(await mesTaches(null), Object.values(TASK).sort());
+  assert.equal(await mesProjets(eleve.token), false);
+  assert.equal(await mesProjets(adminToken), true);
+
+  const refus = await lire(`/api/tasks/${TASK.out}`, eleve.token).expect(403);
+  assert.equal(refus.body.code, 'MAP_OUT_OF_SCOPE');
+  await lire(`/api/task-projects/${PROJECT_OUT}`, eleve.token).expect(403);
+  await lire(`/api/tasks/${TASK.in}`, eleve.token).expect(200);
+  const inscription = await request(app)
+    .post(`/api/tasks/${TASK.out}/assign`)
+    .set('Authorization', `Bearer ${eleve.token}`)
+    .send({ studentId: eleve.id });
+  assert.equal(inscription.status, 403);
+
+  // Inscrit par un prof : la tâche et son projet redeviennent lisibles.
+  await execute(
+    `INSERT INTO task_assignments (task_id, student_id, student_first_name, student_last_name, assigned_at)
+     VALUES (?, ?, 'Scope', ?, NOW())`,
+    [TASK.out, eleve.id, `Eleve${stamp}`],
+  );
+  assert.deepEqual(await mesTaches(eleve.token), Object.values(TASK).sort());
+  assert.equal(await mesProjets(eleve.token), true);
+  await lire(`/api/tasks/${TASK.out}`, eleve.token).expect(200);
+});
+
+test('réseau trophique : carte ou zone hors périmètre refusée, lecture sans compte inchangée', async () => {
+  const eleve = await createStudent({ groupId });
+  await lire(`/api/food-web?mapId=${MAP_OUT}`, eleve.token).expect(403);
+  await lire(`/api/food-web?zoneId=${ZONE_OUT}`, eleve.token).expect(403);
+  await lire(`/api/food-web?mapId=${MAP_IN}`, eleve.token).expect(200);
+  await lire(`/api/food-web?mapId=${MAP_OUT}`, null).expect(200);
+  await request(app)
+    .post('/api/clades/activity/subtree')
+    .set('Authorization', `Bearer ${eleve.token}`)
+    .send({ mapId: MAP_OUT, count: 3 })
+    .expect(403);
+});
+
+test('lieu réservé : son nom ne sort ni par une tâche, ni par un projet, ni par un tutoriel', async () => {
+  await semerTaches();
+  const secret = `zone-secrete-${stamp}`;
+  const nom = `Zone secrète ${stamp}`;
+  await execute(
+    'INSERT INTO zones (id, map_id, name, visible_role_slugs) VALUES (?, ?, ?, \'["admin"]\')',
+    [secret, MAP_IN, nom],
+  );
+  await execute('INSERT INTO task_zones (task_id, zone_id) VALUES (?, ?), (?, ?)', [
+    TASK.in,
+    secret,
+    TASK.in,
+    ZONE_IN,
+  ]);
+  await execute('INSERT INTO project_zones (project_id, zone_id) VALUES (?, ?)', [
+    PROJECT_OUT,
+    secret,
+  ]);
+  const tuto = await execute(
+    "INSERT INTO tutorials (title, slug, type, is_active, created_at, updated_at) VALUES (?, ?, 'html', 1, NOW(), NOW())",
+    [`Tuto ${stamp}`, `tuto-${stamp}`],
+  );
+  await execute('INSERT INTO tutorial_zones (tutorial_id, zone_id) VALUES (?, ?)', [
+    tuto.insertId,
+    secret,
+  ]);
+  await execute('INSERT INTO task_tutorials (task_id, tutorial_id) VALUES (?, ?)', [
+    TASK.in,
+    tuto.insertId,
+  ]);
+  try {
+    const eleve = await createStudent();
+    const chemins = [
+      '/api/tasks?limit=500',
+      `/api/tasks/${TASK.in}`,
+      '/api/task-projects',
+      `/api/task-projects/${PROJECT_OUT}`,
+      '/api/tutorials',
+      `/api/tutorials/${tuto.insertId}`,
+      `/api/tutorials/${tuto.insertId}/linked-tasks`,
+    ];
+    for (const chemin of chemins) {
+      for (const token of [eleve.token, null]) {
+        const res = await lire(chemin, token).expect(200);
+        assert.ok(!JSON.stringify(res.body).includes(nom), chemin);
+        assert.ok(!JSON.stringify(res.body).includes(secret), chemin);
+      }
+      const admin = await lire(chemin, adminToken).expect(200);
+      if (!chemin.endsWith('linked-tasks')) {
+        assert.ok(JSON.stringify(admin.body).includes(nom), `${chemin} (admin)`);
+      }
+    }
+    const detail = await lire(`/api/tasks/${TASK.in}`, eleve.token).expect(200);
+    assert.deepEqual(detail.body.zone_ids, [ZONE_IN]);
+    assert.equal(detail.body.zone_name, `Zone dedans ${stamp}`);
+    await lire(`/api/food-web?zoneId=${secret}`, eleve.token).expect(404);
+
+    // Observer sur un lieu qu'on ne voit pas : refusé comme un lieu inconnu, sans le nommer.
+    const plante = await queryOne('SELECT id FROM plants LIMIT 1');
+    const observation = await request(app)
+      .post('/api/species-observations')
+      .set('Authorization', `Bearer ${eleve.token}`)
+      .send({ map_id: MAP_IN, zone_id: secret, plant_id: plante.id, text: 'Vue ici' });
+    assert.ok([400, 404].includes(observation.status), JSON.stringify(observation.body));
+    assert.ok(!JSON.stringify(observation.body).includes(nom));
+
+    const article = await request(app)
+      .post('/api/user-journal/me/articles')
+      .set('Authorization', `Bearer ${eleve.token}`)
+      .send({ title: 'Essai', bodyMarkdown: 'Texte', zoneId: secret });
+    assert.equal(article.status, 400);
+    assert.equal(article.body.error, 'Zone introuvable');
+  } finally {
+    await execute('DELETE FROM tasks WHERE id IN (?, ?, ?)', Object.values(TASK));
+    await execute('DELETE FROM task_projects WHERE id = ?', [PROJECT_OUT]);
+    await execute('DELETE FROM tutorials WHERE id = ?', [tuto.insertId]);
+  }
+});

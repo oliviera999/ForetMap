@@ -18,8 +18,12 @@ const { emitTasksChanged } = require('../../lib/realtime');
 const { nowDbTimestamp } = require('../../lib/shared/isoTimestamp');
 const { saveBase64ToDisk } = require('../../lib/uploads');
 const { syncTaskProjectCompletionForProjects } = require('../../lib/syncTaskProjectCompletion');
-const { getTaskWithAssignments } = require('../../lib/tasks/taskQueries');
-const { currentLocalDateOnly, resolveTaskMapId } = require('../../lib/taskRouteHelpers');
+const { copyTaskReferents, getTaskWithAssignments } = require('../../lib/tasks/taskQueries');
+const {
+  currentLocalDateOnly,
+  dueDateForCopy,
+  resolveTaskMapId,
+} = require('../../lib/taskRouteHelpers');
 const { spawnRecurringTaskNow } = require('../../lib/recurringTasks');
 
 const router = express.Router();
@@ -63,7 +67,7 @@ router.post(
           src.zone_id || null,
           src.marker_id || null,
           currentLocalDateOnly(),
-          src.due_date || null,
+          dueDateForCopy(src.due_date),
           src.required_students != null ? Number(src.required_students) : 1,
           src.completion_mode || 'single_done',
           src.danger_level || null,
@@ -86,7 +90,6 @@ router.post(
         ['task_markers', 'marker_id'],
         ['task_tutorials', 'tutorial_id'],
         ['task_species', 'plant_id'],
-        ['task_referents', 'user_id'],
       ]) {
         const rows = await tx.queryAll(`SELECT ${col} AS v FROM ${table} WHERE task_id = ?`, [
           src.id,
@@ -95,6 +98,7 @@ router.post(
           await tx.execute(`INSERT INTO ${table} (task_id, ${col}) VALUES (?, ?)`, [newId, r.v]);
         }
       }
+      await copyTaskReferents(src.id, newId, tx);
     });
     logAudit('duplicate_task', 'task', newId, title, {
       req,

@@ -17,17 +17,14 @@
  */
 
 const express = require('express');
-const database = require('../database');
 const { requireAuth, requirePermission, hasPermission } = require('../middleware/requireTeacher');
 const asyncHandler = require('../lib/asyncHandler');
 const { z, validate } = require('../lib/validate');
 const { canAccessMapId, resolveScopedMapFilter, MAP_OUT_OF_SCOPE } = require('../lib/mapAccess');
-const { canViewLocation } = require('../lib/locationAudience');
-const { loadCategoriesMap, attachCategoriesToEntity } = require('../lib/locationCategories');
+const { loadPlaceRow, isPlaceVisibleForRequest } = require('../lib/placeVisibility');
 const { isParticipationExcludedRole } = require('../lib/shared/visitorRoles');
 const { emitObservationsChanged } = require('../lib/realtime');
 const { logAudit } = require('../lib/auditLog');
-const repo = require('../lib/terrain/observationRepository');
 const service = require('../lib/terrain/observationService');
 const { requirePedagoModuleOrManager } = require('../lib/pedagoModuleGate');
 
@@ -143,14 +140,9 @@ function isOwner(req, observation) {
   return !!uid && String(observation?.observer_user_id || '') === uid;
 }
 
-/** Lieu visible par ce compte (audience propre ou héritée de ses catégories). */
-async function isPlaceVisible(auth, kind, id) {
-  const row =
-    kind === 'zone' ? await repo.getZone(database, id) : await repo.getMarker(database, id);
-  if (!row) return false;
-  const categories = await loadCategoriesMap(database, kind, [row.id]);
-  const entity = attachCategoriesToEntity(row, categories.get(String(row.id)) || []);
-  return canViewLocation(entity, auth);
+/** Lieu servi à ce compte : même règle que la carte (`lib/placeVisibility.js`). */
+async function isPlaceVisible(req, kind, id) {
+  return isPlaceVisibleForRequest(req, kind, await loadPlaceRow(kind, id));
 }
 
 /**
@@ -195,10 +187,10 @@ router.post(
     if (!(await canAccessMapId(req.auth, body.map_id))) {
       return res.status(403).json(MAP_OUT_OF_SCOPE);
     }
-    if (body.zone_id && !(await isPlaceVisible(req.auth, 'zone', body.zone_id))) {
+    if (body.zone_id && !(await isPlaceVisible(req, 'zone', body.zone_id))) {
       return res.status(400).json({ error: 'Zone introuvable sur cette carte' });
     }
-    if (body.marker_id && !(await isPlaceVisible(req.auth, 'marker', body.marker_id))) {
+    if (body.marker_id && !(await isPlaceVisible(req, 'marker', body.marker_id))) {
       return res.status(400).json({ error: 'Repère introuvable sur cette carte' });
     }
     const { observation, replayed } = await service.recordObservation({

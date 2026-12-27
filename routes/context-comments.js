@@ -25,11 +25,7 @@ const { persistUserContentImages, validateImagesPayload } = require('../lib/user
 const { normalizeOptionalString, parsePageQuery } = require('../lib/shared/httpHelpers');
 const { listRecentPlaceMessages, setPlaceMessageStatus } = require('../lib/placeMessages');
 const { canAccessMapId } = require('../lib/mapAccess');
-const { canViewLocation, isLocationManager } = require('../lib/locationAudience');
-const { loadCategoriesMap, attachCategoriesToEntity } = require('../lib/locationCategories');
-const { isVisibleOnSurface } = require('../lib/locationSurfaces');
-const { resolveSurfaceForRequest, allowedMapIdsForSurface } = require('../lib/surfaceAccess');
-const { resolveSurfaceFilters } = require('../lib/shared/surfaceCore');
+const { loadPlaceRow, isPlaceVisibleForRequest } = require('../lib/placeVisibility');
 const {
   AUTO_BODY_WITH_PHOTOS: CORE_AUTO_BODY_WITH_PHOTOS,
   loadContextCommentReactions,
@@ -113,30 +109,6 @@ async function requireContextCommentParticipation(req, res) {
 }
 
 /**
- * Lieu (zone / repère) visible par ce lecteur, sur cette surface et dans son périmètre de
- * cartes (audit sécurité 2026-09-30, AP5) — même règle que `GET /api/zones/:id` et que
- * `routes/species-observations.js` : audience (propre ou héritée des catégories), carte du
- * périmètre du compte, carte servie par la surface, lieu non masqué sur la surface.
- */
-async function isPlaceVisibleForRequest(req, kind, row) {
-  if (!row) return false;
-  const categories = await loadCategoriesMap(database, kind, [row.id]);
-  const entity = attachCategoriesToEntity(row, categories.get(String(row.id)) || []);
-  if (!canViewLocation(entity, req.auth)) return false;
-  if (!(await canAccessMapId(req.auth, row.map_id))) return false;
-  const surface = resolveSurfaceForRequest(req);
-  const surfaceMaps = await allowedMapIdsForSurface(surface);
-  if (surfaceMaps != null && row.map_id != null && !surfaceMaps.includes(String(row.map_id))) {
-    return false;
-  }
-  const filters = resolveSurfaceFilters({
-    surface,
-    unfiltered: surface === 'map' && isLocationManager(req.auth),
-  });
-  return filters.every((f) => isVisibleOnSurface(entity, f));
-}
-
-/**
  * Le contexte existe-t-il ET le lecteur peut-il le voir ? Les commentaires se lisent et
  * s'écrivent aux mêmes conditions que le contexte lui-même : jusqu'ici, seule l'existence
  * était vérifiée, et l'on lisait / écrivait sur un repère réservé à la surface `staff` en
@@ -160,20 +132,10 @@ async function contextAccessible(req, contextType, contextId) {
     return !!row;
   }
   if (contextType === 'zone') {
-    const row = await queryOne(
-      `SELECT id, map_id, visible_role_slugs, visible_group_ids, hidden_surfaces
-         FROM zones WHERE id = ? LIMIT 1`,
-      [contextId],
-    );
-    return isPlaceVisibleForRequest(req, 'zone', row);
+    return isPlaceVisibleForRequest(req, 'zone', await loadPlaceRow('zone', contextId));
   }
   if (contextType === 'marker') {
-    const row = await queryOne(
-      `SELECT id, map_id, visible_role_slugs, visible_group_ids, hidden_surfaces
-         FROM map_markers WHERE id = ? LIMIT 1`,
-      [contextId],
-    );
-    return isPlaceVisibleForRequest(req, 'marker', row);
+    return isPlaceVisibleForRequest(req, 'marker', await loadPlaceRow('marker', contextId));
   }
   if (contextType === 'plant') {
     const row = await queryOne('SELECT id FROM plants WHERE id = ? LIMIT 1', [contextId]);

@@ -85,22 +85,23 @@ router.get(
     if (detailScope.notFound) return res.status(404).json({ error: 'Zone introuvable' });
     const relations = await loadLocationRelations(ZONE, [zone.id]);
     const readable = withReadableVisitTexts(zone, viewerAuth);
-    const payload = projectLocationAudienceForViewer(
-      serializeLocation(
-        ZONE,
-        { ...readable, has_visit_body: !!Number(readable.has_visit_body) },
-        relations,
-      ),
-      viewerAuth,
-      { publicSurface },
+    const serialized = serializeLocation(
+      ZONE,
+      { ...readable, has_visit_body: !!Number(readable.has_visit_body) },
+      relations,
     );
     // Masquage par surface : une zone masquée sur la surface servie reste introuvable par
     // son identifiant, sans quoi le filtre de la liste se contournerait un accès à la fois
     // (`docs/AUDIT_SECURITE_2026-09-22.md` S2).
-    if (!payload || !filterRowsForSurface([payload], filters).length) {
-      return res.status(404).json({ error: 'Zone introuvable' });
-    }
-    res.json(projectRowsForSurface([payload], req.locationSurface)[0]);
+    // Puis, comme dans la liste : catégories-labels retirées, audience ensuite.
+    const [surfaced] = projectRowsForSurface(
+      filterRowsForSurface([serialized], filters),
+      req.locationSurface,
+    );
+    const payload =
+      surfaced && projectLocationAudienceForViewer(surfaced, viewerAuth, { publicSurface });
+    if (!payload) return res.status(404).json({ error: 'Zone introuvable' });
+    res.json(payload);
   }),
 );
 

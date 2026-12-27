@@ -14,6 +14,14 @@ const {
 const { mapPresenceSubquery, zonePresenceSubquery } = require('../lib/biodiv/presenceService');
 const { FOODWEB_ALWAYS_IN_SCOPE_ENTITY_KINDS } = require('../lib/shared/biodivEnums');
 const { logAudit } = require('../lib/auditLog');
+const { resolveOptionalAuth } = require('../lib/pedagoModuleGate');
+const { loadReadablePlaceIds } = require('../lib/placeVisibility');
+const {
+  canAccessMapId,
+  filterMapsByAllowedIds,
+  getAllowedMapIdsForAuth,
+  MAP_OUT_OF_SCOPE,
+} = require('../lib/mapAccess');
 
 const router = express.Router();
 
@@ -187,14 +195,15 @@ async function loadSpeciesMaps(plantIds) {
  * elle n'est rattachée à aucune carte ; pour une extrémité dans le périmètre, liste vide.
  * L'interface en tire la mention « vit ailleurs : … » du nœud grisé.
  */
-async function attachElsewhere(items) {
+async function attachElsewhere(items, allowedMapIds = null) {
   const outside = [];
   for (const row of items) {
     if (!readInScope(row.from_in_scope)) outside.push(row.from_id);
     if (row.to_id != null && !readInScope(row.to_in_scope)) outside.push(row.to_id);
   }
   const byPlant = await loadSpeciesMaps(outside);
-  const mapsOf = (id, inScope) => (inScope ? [] : byPlant.get(Number(id)) || []);
+  const mapsOf = (id, inScope) =>
+    inScope ? [] : filterMapsByAllowedIds(byPlant.get(Number(id)) || [], allowedMapIds);
   return items.map((row) => ({
     ...row,
     from_elsewhere: mapsOf(row.from_id, readInScope(row.from_in_scope)),
@@ -208,27 +217,37 @@ router.get(
   asyncHandler(async (req, res) => {
     const zoneId = normalizeZoneId(req.query?.zoneId);
     const mapId = normalizeMapId(req.query?.mapId);
+    // Lecture publique, bornée au périmètre de cartes du groupe quand un élève est connecté.
+    const auth = await resolveOptionalAuth(req);
+    const allowedMapIds = await getAllowedMapIdsForAuth(auth);
 
     if (zoneId) {
-      const zone = await queryOne('SELECT id FROM zones WHERE id = ? LIMIT 1', [zoneId]);
-      if (!zone) return res.status(404).json({ error: 'Zone introuvable' });
+      const zone = await queryOne('SELECT id, map_id FROM zones WHERE id = ? LIMIT 1', [zoneId]);
+      const { zoneIds: readable } = await loadReadablePlaceIds(auth, { zoneIds: [zoneId] });
+      if (!zone || !readable.has(String(zone.id))) {
+        return res.status(404).json({ error: 'Zone introuvable' });
+      }
+      if (!(await canAccessMapId(auth, zone.map_id))) {
+        return res.status(403).json(MAP_OUT_OF_SCOPE);
+      }
 
       // Espèces de la zone : même définition que le service de présence (jonction de zone),
       // identique à la vue historique `v_zone_inventory`.
       const inv = zonePresenceSubquery(zoneId);
       const rows = await queryAll(scopedFoodWebQuery(inv.sql), scopedFoodWebParams(inv));
-      return res.json({ zoneId, items: await attachElsewhere(rows) });
+      return res.json({ zoneId, items: await attachElsewhere(rows, allowedMapIds) });
     }
 
     if (mapId) {
       const map = await queryOne('SELECT id FROM maps WHERE id = ? LIMIT 1', [mapId]);
       if (!map) return res.status(404).json({ error: 'Carte introuvable' });
+      if (!(await canAccessMapId(auth, map.id))) return res.status(403).json(MAP_OUT_OF_SCOPE);
 
       // Espèces présentes sur la carte : définition commune (registre, zones, repères —
       // `lib/biodiv/presenceService.js`), la même que le catalogue et les groupes emboîtés.
       const inv = mapPresenceSubquery(mapId);
       const rows = await queryAll(scopedFoodWebQuery(inv.sql), scopedFoodWebParams(inv));
-      return res.json({ mapId, items: await attachElsewhere(rows) });
+      return res.json({ mapId, items: await attachElsewhere(rows, allowedMapIds) });
     }
 
     const items = await queryAll(
@@ -262,7 +281,11 @@ router.get(
     const plant = await queryOne('SELECT id FROM plants WHERE id = ? LIMIT 1', [plantId]);
     if (!plant) return res.status(404).json({ error: 'Espèce introuvable' });
     const byPlant = await loadSpeciesMaps([plantId]);
-    return res.json({ plantId, maps: byPlant.get(plantId) || [] });
+    const allowedMapIds = await getAllowedMapIdsForAuth(await resolveOptionalAuth(req));
+    return res.json({
+      plantId,
+      maps: filterMapsByAllowedIds(byPlant.get(plantId) || [], allowedMapIds),
+    });
   }),
 );
 

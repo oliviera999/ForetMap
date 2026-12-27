@@ -5,7 +5,11 @@ const { signUploadRelativePath } = require('../lib/uploadsSignedUrls');
 const { defaultAvatarUrlFor } = require('../lib/defaultAvatar');
 const { z, validate } = require('../lib/validate');
 const { getStudentProgressionConfig, syncStudentPrimaryRoleFromProgress } = require('../lib/rbac');
-const { getScopedStudentIds, canAccessStudentId } = require('../lib/groupScope');
+const {
+  getScopedStudentIds,
+  canAccessStudentId,
+  canBypassGroupScope,
+} = require('../lib/groupScope');
 const { getOnlineUserIdSet, runDetached } = require('../lib/realtime');
 const { attachPresenceStatus } = require('../lib/shared/presenceCore');
 const { isModuleEnabled, requireModuleEnabled } = require('../lib/shared/moduleGate');
@@ -154,7 +158,9 @@ router.get(
     if (!canReadAll && !isOwner && !canReadGroup) {
       return res.status(403).json({ error: 'Accès refusé à ces statistiques' });
     }
-    if (!canReadAll && !isOwner && canReadGroup) {
+    // La vue globale tient au **rang**, comme `/all` et `/export`, pas au seul droit
+    // `stats.read.all` : sans elle, seuls les élèves de ses groupes.
+    if (!isOwner && !canBypassGroupScope(auth)) {
       const allowed = await canAccessStudentId(auth, askedStudentId);
       if (!allowed) return res.status(403).json({ error: 'Accès refusé à ces statistiques' });
     }
