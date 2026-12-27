@@ -1,8 +1,7 @@
 import React from 'react';
 
 /**
- * Calque SVG du tracé de zone en cours (mode `draw-zone`) — extrait de `renderDrawing`
- * (MapView). Polyligne pointillée + croix de visée par sommet.
+ * Calque SVG du tracé de zone en cours (mode `draw-zone`). Polyligne pointillée + croix de visée par sommet.
  * DOM/classes/styles strictement inchangés ; mémoïsé (re-rend seulement quand les points,
  * les dimensions du plan ou le zoom changent).
  *

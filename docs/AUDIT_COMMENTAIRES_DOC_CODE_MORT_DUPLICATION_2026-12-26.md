@@ -37,6 +37,17 @@
 > branchée depuis à la clôture de toute partie) ; `isChampReserveProf` et
 > `GARDE_FOUS_EXCEPTIONS` (cités par le skill des garde-fous) ; `staffPlanCacheKey` (garde
 > documentée) ; les deux miroirs du § 3.1 et ce qui ne sert qu'à des tests. Le § 3.4 n'est pas traité.
+>
+> **Lot 5 traité (27/12)** : valeurs et libellés UICN / origine lus dans le référentiel partagé
+> (`biodivEnums`), des deux côtés ; commentaires périmés corrigés (ceux qui racontent un retrait
+> restent).
+>
+> **`spoilerMaxLevel` vérifié (27/12)** : les quatre `resolveLoreSettings` n'y sont pour rien (personne
+> ne lit ce champ). Le vrai trou était dans les questions du récit posées **en partie** : leurs mots du
+> lexique partaient vers l'élève sans aucun filtre. Corrigé (`lib/gl/loreAudience.js`).
+>
+> **§ 2.4, à ne pas suivre tel quel** : `LocationLinksFields` et `LocationNotesFields` ne sont pas à
+> fusionner. Sans case cochée, un lien suit le lieu, une note reste à l'encadrement.
 
 ## 1. En bref
 

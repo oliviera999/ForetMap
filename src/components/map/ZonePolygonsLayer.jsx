@@ -22,8 +22,7 @@ const STATUS_DOT_CLEARANCE_PX = 6.5;
  * Pré-parse les zones pour le calque SVG : `JSON.parse(z.points)` + détection de l'emoji
  * d'étiquette une seule fois par changement de données (à mémoïser côté appelant avec
  * `useMemo` keyé sur `[zones, emojiParsingList, aspect]`) au lieu d'à chaque rendu de la carte.
- * Les zones sans contour exploitable (< 3 points) sont écartées, comme avant
- * (`renderZonePoly` retournait `null`).
+ * Les zones sans contour exploitable (< 3 points) sont écartées.
  *
  * Chaque zone porte aussi sa **spec d'étiquette** (`labelSpec`), au format de
  * `buildZoneLabelSpecs` : le calque d'édition passe par le même moteur de collisions que la
@@ -86,7 +85,7 @@ export function parseZonesForLayer(zones, emojiParsingList, { aspect = 1 } = {})
 }
 
 /**
- * Polygone d'une zone sur la carte (présentation) — extrait de `renderZonePoly` (MapView).
+ * Polygone d'une zone sur la carte (présentation).
  * DOM/classes/styles/textes strictement inchangés ; mémoïsé pour ne re-rendre la zone que
  * si ses props changent (zoom `inv`, typo, visuels tâche/tutoriel, mode…).
  */

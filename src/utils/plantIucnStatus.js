@@ -1,33 +1,18 @@
 /**
  * Statut UICN (Liste rouge) pédagogique des fiches biodiversité (UI).
- * Aligné sur l’ENUM SQL `plants.iucn_status` et `lib/plantIucnStatus.js`.
+ * Aligné sur l’ENUM SQL `plants.iucn_status` ; valeurs et libellés viennent du
+ * référentiel partagé, comme `lib/plantIucnStatus.js`.
  */
 
-export const IUCN_STATUS_VALUES = Object.freeze([
-  'EX',
-  'EW',
-  'CR',
-  'EN',
-  'VU',
-  'NT',
-  'LC',
-  'DD',
-  'NE',
-]);
+import { IUCN_STATUS_ENUM } from '../shared/enums/biodivEnums.js';
 
-export const IUCN_STATUS_LABELS = Object.freeze({
-  EX: 'EX — Éteinte',
-  EW: 'EW — Éteinte à l’état sauvage',
-  CR: 'CR — En danger critique',
-  EN: 'EN — En danger',
-  VU: 'VU — Vulnérable',
-  NT: 'NT — Quasi menacée',
-  LC: 'LC — Préoccupation mineure',
-  DD: 'DD — Données insuffisantes',
-  NE: 'NE — Non évaluée',
-});
+export const IUCN_STATUS_VALUES = IUCN_STATUS_ENUM.values;
+
+export const IUCN_STATUS_LABELS = IUCN_STATUS_ENUM.labels;
 
 const IUCN_STATUS_SET = new Set(IUCN_STATUS_VALUES);
+/** Code en tête d’un libellé (« VU — Vulnérable »). */
+const IUCN_CODE_PREFIX = new RegExp(`^(${IUCN_STATUS_VALUES.join('|')})\\b`);
 
 export function normalizeIucnStatus(value) {
   if (value == null) return '';
@@ -35,7 +20,7 @@ export function normalizeIucnStatus(value) {
   if (!raw) return '';
   const upper = raw.toUpperCase();
   if (IUCN_STATUS_SET.has(upper)) return upper;
-  const codePrefix = upper.match(/^(EX|EW|CR|EN|VU|NT|LC|DD|NE)\b/);
+  const codePrefix = upper.match(IUCN_CODE_PREFIX);
   return codePrefix ? codePrefix[1] : '';
 }
 

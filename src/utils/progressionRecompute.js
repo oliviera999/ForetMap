@@ -2,7 +2,7 @@
  * Recalcul des profils n3beur d'après les tâches validées — corps de requête et mise en forme
  * des résultats renvoyés par `POST /api/rbac/progression/recompute`.
  *
- * Isolé du composant pour être testable sans montage React (cf. `tests-ui/progressionRecompute.test.js`).
+ * Isolé du composant pour être testable sans montage React (cf. `tests-ui/utils/progressionRecompute.test.js`).
  */
 
 /** Motifs renvoyés par le backend quand un compte n'a pas changé de profil. */

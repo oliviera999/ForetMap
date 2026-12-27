@@ -6,7 +6,7 @@
  * de la **source unique** `lib/studentRouteHelpers.js` — celle qui alimente aussi
  * `GET /api/students/import/template`. Les fichiers du dépôt et le modèle téléchargé
  * depuis l'application ne peuvent donc pas diverger (le test
- * `tests/content/users-import-templates.test.js` le vérifie en CI).
+ * `tests/users-import-templates.test.js` le vérifie en CI).
  *
  * Usage : `npm run templates:users` (ou `--check` pour vérifier sans écrire).
  */

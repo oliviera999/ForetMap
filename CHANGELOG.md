@@ -9,6 +9,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : les mots du lexique joints à une question posée en partie
+
+- Une question du récit posée sur une case envoyait aux élèves tous les mots du lexique qu'elle cite : ceux du niveau
+  « secret », ceux au-dessus de `gameplay.lore_spoiler_max_level` et ceux des mondes à venir. Elle suit maintenant la même
+  règle que le lexique et que les questions hors partie (`lib/gl/loreAudience.js`). Le prof voit toujours tout.
+
+### Technique — Statuts des plantes et commentaires périmés (audit du 26/12, lot 5)
+
+- Les listes UICN et origine, recopiées dans quatre fichiers, viennent du référentiel partagé (`biodivEnums`) côté écran
+  comme côté serveur ; un test refuse une nouvelle copie. Commentaires citant des fichiers ou fonctions disparus corrigés.
+
 ### Corrigé — buildiot : une horloge en avance n'écrase plus l'avancement
 
 - `PUT /api/buildiot/avancement/:profil/:carte` : un `maj` en avance de plus de 2 minutes est refusé (400) au lieu d'être ramené à l'heure du serveur. Le site garde cette heure et renverrait sinon l'ancien état à chaque ouverture, effaçant les poses enregistrées entre-temps par un autre appareil.
@@ -16,7 +27,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 ### Documentation — Audit des commentaires, de la doc, du code mort et de la duplication
 
 - Nouveau relevé daté `docs/AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`, indexé dans `docs/audits/README.md` :
-  sept lots proposés, cinq traités (1, 2, 3, 4 et 6).
+  sept lots proposés, six traités (1 à 6).
 - 704 captures d'écran qu'aucun document ne cite par leur nom sont retirées de `docs/captures` (143 Mo). Elles restent dans
   la version `v1.294.3` ; `docs/captures/README.md` dit comment les retrouver.
 - Guides corrigés (`CLAUDE.md`, règles et skills, docs vivantes) : garde réelle des routes prof (`requirePermission`), six
