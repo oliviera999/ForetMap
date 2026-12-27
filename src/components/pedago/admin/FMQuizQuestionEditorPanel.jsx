@@ -3,6 +3,7 @@ import { quizApiPaths } from '../../../services/quizApi.js';
 import { QuestionEditorPanel } from '../../../shared/qcm/QuestionEditorPanel.jsx';
 import { QuestionPhotoUrlField } from '../../../shared/qcm/QuestionPhotoUrlField.jsx';
 import { questionFieldLabel } from '../../../shared/qcm/questionFieldLabels.js';
+import { FmButton, FmField, FmInput, FmSelect } from './fmQuizFormControls.jsx';
 import { FMQuizChoiceBar, FMQuizItemStatsSummary } from './FMQuizChoiceStats.jsx';
 import { findQuestionStat, sortSuspectFirst } from './fmQuizChoiceStatsModel.js';
 import {
@@ -18,37 +19,6 @@ import {
 // Panneau d'édition des questions Quiz ForetMap : adaptateur mince du panneau générique
 // partagé `src/shared/qcm/QuestionEditorPanel.jsx` (client HTTP api injecté, soumission
 // manuelle — pas d'autosauvegarde).
-
-function FmButton({ type = 'button', variant, onClick, disabled, children }) {
-  const className =
-    variant === 'ghost' ? 'btn-ghost' : variant === 'secondary' ? 'btn-ghost' : 'btn-primary';
-  return (
-    <button type={type} className={className} onClick={onClick} disabled={disabled}>
-      {children}
-    </button>
-  );
-}
-
-function FmField({ label, children }) {
-  return (
-    <label className="pedago-filter-field">
-      <span>{label}</span>
-      {children}
-    </label>
-  );
-}
-
-function FmInput(props) {
-  return <input className="form-input" {...props} />;
-}
-
-function FmSelect({ children, ...props }) {
-  return (
-    <select className="form-select" {...props}>
-      {children}
-    </select>
-  );
-}
 
 function FmTextarea(props) {
   return <textarea className="form-input" rows={3} {...props} />;

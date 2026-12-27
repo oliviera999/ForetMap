@@ -53,7 +53,7 @@ const { getZoneFeuilletCodes } = require('../../lib/glFeuilletZonesCatalog');
 const { assembleFeuilletOverview } = require('../../lib/glFeuilletAdminOverview');
 const { buildBulkPatch, buildBulkUpdateSql } = require('../../lib/glFeuilletBulkPatch');
 const { GL_DEMO_FEUILLET_CODES } = require('../../lib/gl/demoFeuillets');
-const { canPresentFeuillet } = require('../../lib/glLoreFeuilletRetrigger');
+const { canPresentFeuillet, resolveLoreSettings } = require('../../lib/glLoreFeuilletRetrigger');
 const {
   applyFeuilletVitalityEffects,
   computeEffacementPct,
@@ -126,7 +126,6 @@ const {
 const { glQcmPoolPreviewQuerySchema } = require('../../lib/glQuerySchemas');
 const {
   parseId,
-  resolveLoreSettings,
   normalizeLoreQuestionCode,
   normalizeChapitreSlug,
   parseCsvQuery,
