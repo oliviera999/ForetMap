@@ -771,6 +771,10 @@ router.post(
   '/games/:id/feuillets/:code/read',
   requireGlAuth,
   asyncHandler(async (req, res) => {
+    const modules = await getGlModulesSettings();
+    if (!modules.loreCarnetEnabled)
+      return res.status(404).json({ error: 'Module carnet désactivé' });
+
     const gameId = parseId(req.params.id);
     const code = String(req.params.code || '').trim();
     if (!gameId || !code) return res.status(400).json({ error: 'Identifiants invalides' });
@@ -826,6 +830,10 @@ router.post(
   '/games/:id/feuillets/:code/hold',
   requireGlAuth,
   asyncHandler(async (req, res) => {
+    const modules = await getGlModulesSettings();
+    if (!modules.loreCarnetEnabled)
+      return res.status(404).json({ error: 'Module carnet désactivé' });
+
     const gameId = parseId(req.params.id);
     const code = String(req.params.code || '').trim();
     if (!gameId || !code) return res.status(400).json({ error: 'Identifiants invalides' });
@@ -925,6 +933,10 @@ router.get(
   '/games/:id/zones/:zoneId/feuillets',
   requireGlAuth,
   asyncHandler(async (req, res) => {
+    const modules = await getGlModulesSettings();
+    if (!modules.loreCarnetEnabled)
+      return res.status(404).json({ error: 'Module carnet désactivé' });
+
     const gameId = parseId(req.params.id);
     const zoneId = parseId(req.params.zoneId);
     if (!gameId || !zoneId) return res.status(400).json({ error: 'Identifiants invalides' });
@@ -1047,6 +1059,10 @@ router.get(
   '/glossary/link-index',
   requireGlAuth,
   asyncHandler(async (req, res) => {
+    // Module éteint : liste vide, sans erreur (les écrans la relisent d'eux-mêmes).
+    const modules = await getGlModulesSettings();
+    if (!modules.loreGlossaryEnabled) return res.json({ items: [] });
+
     const gameplay = await getGameplaySettings();
     const rows = filterLoreGlossaryRowsForAudience(
       await queryAll(

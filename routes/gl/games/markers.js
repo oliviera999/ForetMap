@@ -871,10 +871,11 @@ router.post(
     }
 
     const game = await queryOne(
-      'SELECT id, chapter_id, board_movement_mode, board_path_start_index, tenir_profil, tenir_overrides_json, current_round_number FROM gl_games WHERE id = ? LIMIT 1',
+      'SELECT id, chapter_id, status, board_movement_mode, board_path_start_index, tenir_profil, tenir_overrides_json, current_round_number FROM gl_games WHERE id = ? LIMIT 1',
       [gameId],
     );
     if (!game) return res.status(404).json({ error: 'Partie introuvable' });
+    if (refusHorsPartieEnCours(res, game)) return undefined;
 
     const markerRow = await queryOne(
       `SELECT ${MARKER_SELECT} FROM gl_chapter_markers WHERE id = ? LIMIT 1`,

@@ -10,7 +10,7 @@ const {
   resolveVitalityError,
   resolveVitalityCaps,
 } = require('../../../lib/glVitality');
-const { isTenirGame } = require('../../../lib/glTenir');
+const { isTenirGame, resolveTenirSettings, surplusReserveActif } = require('../../../lib/glTenir');
 const { normalizeOptionalString } = require('../../../lib/shared/httpHelpers');
 
 /**
@@ -18,10 +18,12 @@ const { normalizeOptionalString } = require('../../../lib/shared/httpHelpers');
  * (≥ 3 caractères), reste borné à ±3 et respecte le plafond de jeu. Ensemble unifié (M1) : une
  * seule monnaie — le geste ne porte que sur les gemmes ; un delta de cœurs est refusé.
  * `tenir` : partie « Tenir » — l'évènement du geste est alors privé (S13, garde-fou 6).
- * @returns {{ ok: true, caps: object|null, tenir: boolean } | { ok: false, error: string }}
+ * @returns {{ ok: true, caps: object, tenir: boolean, reserve: boolean } | { ok: false, error: string }}
  */
 async function resolveTenirVitalityRules(settings, gameRow, { healthDelta, powerDelta, reason }) {
-  if (!isTenirGame(settings, gameRow)) return { ok: true, caps: null, tenir: false };
+  // Jeu classique : le plafond de jeu vaut aussi pour le geste du prof (0 = pas de plafond).
+  const caps = resolveVitalityCaps(settings);
+  if (!isTenirGame(settings, gameRow)) return { ok: true, caps, tenir: false, reserve: false };
   const h = parseVitalityDelta(healthDelta);
   const p = parseVitalityDelta(powerDelta);
   if (h !== 0) {
@@ -40,7 +42,12 @@ async function resolveTenirVitalityRules(settings, gameRow, { healthDelta, power
   if (Math.abs(p) > 3) {
     return { ok: false, error: 'Delta borné à ±3 gemmes en mode « Tenir à deux »' };
   }
-  return { ok: true, caps: resolveVitalityCaps(settings), tenir: true };
+  // Au plafond, le surplus va à la réserve de la caravane, comme tout gain du jeu. Pas après le
+  // camp : la réserve y est éteinte, plus aucun sort ne la dépenserait.
+  const reserve =
+    String(gameRow.status) !== 'ended' &&
+    surplusReserveActif(resolveTenirSettings(settings, gameRow));
+  return { ok: true, caps, tenir: true, reserve };
 }
 const asyncHandler = require('../../../lib/asyncHandler');
 // O10 — helpers runtime à I/O (DB) partagés via lib/gl/gamesRuntime.js (déplacement pur).
@@ -49,6 +56,11 @@ const {
   recordVitalityChangeEvent,
 } = require('../../../lib/gl/gamesRuntime');
 const { parseId } = require('../../../lib/shared/httpHelpers');
+const { verrouillerTourTx } = require('../../../lib/glVerrouTour');
+
+/** Colonnes dont dépendent les règles d'une bourse (mode, réglages de la partie). */
+const GAME_RULES_SQL = `SELECT id, status, tenir_profil, tenir_surface, tenir_overrides_json
+   FROM gl_games WHERE id = ? LIMIT 1`;
 
 const router = express.Router();
 
@@ -75,9 +87,7 @@ router.post(
         .status(409)
         .json({ error: 'Points de vie et de pouvoir désactivés dans les réglages' });
     }
-    const game = await queryOne('SELECT id, tenir_profil FROM gl_games WHERE id = ? LIMIT 1', [
-      gameId,
-    ]);
+    const game = await queryOne(GAME_RULES_SQL, [gameId]);
     if (!game) return res.status(404).json({ error: 'Partie introuvable' });
     const rules = await resolveTenirVitalityRules(settings, game, {
       healthDelta,
@@ -90,6 +100,14 @@ router.post(
       let result;
       let vitalityEvent;
       await withTransaction(async (tx) => {
+        // Même ordre de verrous que les gestes du tour, avant toute lecture.
+        if (rules.tenir) await verrouillerTourTx(tx, gameId);
+        const equipe = rules.reserve
+          ? await tx.queryOne(
+              'SELECT team_id FROM gl_team_members WHERE game_id = ? AND player_id = ? LIMIT 1',
+              [gameId, playerId],
+            )
+          : null;
         result = await applyPlayerVitalityDelta(tx, {
           playerId,
           healthDelta,
@@ -97,6 +115,7 @@ router.post(
           caps: rules.caps,
           cause: 'geste_prof',
           gameId,
+          reserveTeamId: equipe ? Number(equipe.team_id) : null,
         });
         vitalityEvent = await recordVitalityChangeEvent(tx, {
           gameId,
@@ -148,9 +167,7 @@ router.post(
       gameId,
     ]);
     if (!team) return res.status(404).json({ error: 'Équipe introuvable' });
-    const gameRow = await queryOne('SELECT id, tenir_profil FROM gl_games WHERE id = ? LIMIT 1', [
-      gameId,
-    ]);
+    const gameRow = await queryOne(GAME_RULES_SQL, [gameId]);
     const rules = await resolveTenirVitalityRules(settings, gameRow, {
       healthDelta,
       powerDelta,
@@ -161,6 +178,8 @@ router.post(
       let results;
       let vitalityEvent;
       await withTransaction(async (tx) => {
+        // Même ordre de verrous que les gestes du tour, avant toute lecture.
+        if (rules.tenir) await verrouillerTourTx(tx, gameId);
         results = await applyTeamVitalityDelta(tx, {
           gameId,
           teamId,
@@ -168,6 +187,7 @@ router.post(
           powerDelta,
           caps: rules.caps,
           cause: 'geste_prof',
+          reserveTeamId: rules.reserve ? teamId : null,
         });
         vitalityEvent = await recordVitalityChangeEvent(tx, {
           gameId,

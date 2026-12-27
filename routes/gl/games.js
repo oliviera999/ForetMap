@@ -242,6 +242,11 @@ async function copierConfiguration(gameId, { tenir = false } = {}) {
     } catch (_) {
       brut = {};
     }
+    // Partie passée au tableau le temps d'une séance : la copie reprend sa surface d'avant.
+    if (brut?.surface_avant_tableau) {
+      out.tenirSurface = brut.surface_avant_tableau;
+      brut.surface = brut.surface_avant_tableau;
+    }
     for (const cle of SURCHARGES_PASSAGERES) delete brut[cle];
     // Une surcharge qu'un registre plus récent ne connaît plus est laissée de côté, sans erreur.
     const propres = {};

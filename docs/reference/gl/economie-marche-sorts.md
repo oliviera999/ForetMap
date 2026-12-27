@@ -32,9 +32,9 @@ réussi, une arrivée ne rapportent aucune gemme, et une erreur n'en coûte aucu
 - **Ce qui en prend** : un sort, un échange, un don, une parure, l'oiseau chapardeur. Rien d'autre : trouver une
   page (étude d'une espèce, terme du glossaire, page présentée par le prof) ne coûte aucune gemme, même si le
   réglage du jeu classique « Coûts en gemmes (feuillets) » est allumé (il est éteint par défaut).
-- **La réserve de la caravane** : un gain qui dépasserait le plafond d'un élève va à la réserve de son équipe. Elle
-  paie en premier les sorts de l'équipe ; elle se lit dans le tiroir « L'équipe » (jamais en projection) et s'éteint
-  au camp.
+- **La réserve de la caravane** : un gain qui dépasserait le plafond d'un élève va à la réserve de son équipe, même
+  quand c'est le prof qui donne. Elle paie en premier les sorts de l'équipe ; elle se lit dans le tiroir « L'équipe »
+  (jamais en projection) et s'éteint au camp.
 - **Bourse pleine** : quand trois membres d'une équipe sont au plafond, Olu le dit une fois par séance, à l'écran de
   l'équipe.
 - **Le chapardeur** : une fois par chapitre, à un tour tiré au hasard entre le 2e et le 4e, au moment du voile, une
