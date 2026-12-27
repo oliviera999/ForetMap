@@ -24,6 +24,8 @@ const { queryAll, queryOne, execute, withTransaction } = require('../database');
 const { getSettingValue } = require('../lib/settings');
 const { authenticate, requirePermission } = require('../middleware/requireTeacher');
 const { canViewLocation, isLocationManager } = require('../lib/locationAudience');
+const { isPedagoModuleOpenFor } = require('../lib/pedagoModuleGate');
+const { visitContentRowIsPublicActive } = require('../lib/visitContentPublicActive');
 const { resolveScopedMapFilter, canAccessMapId, MAP_OUT_OF_SCOPE } = require('../lib/mapAccess');
 const asyncHandler = require('../lib/asyncHandler');
 const { logAudit } = require('../lib/auditLog');
@@ -115,15 +117,19 @@ async function filterPublicRouteSteps(routes, auth, { surface } = {}) {
   const [zones, markers, zoneCategories, markerCategories] = await Promise.all([
     zoneIdList.length
       ? queryAll(
-          `SELECT id, visible_role_slugs, visible_group_ids, hidden_surfaces
-             FROM zones WHERE id IN (${zoneIdList.map(() => '?').join(',')})`,
+          `SELECT z.id, z.visible_role_slugs, z.visible_group_ids, z.hidden_surfaces,
+                  vz.is_active AS visit_is_active
+             FROM zones z LEFT JOIN visit_zones vz ON vz.id = z.id
+            WHERE z.id IN (${zoneIdList.map(() => '?').join(',')})`,
           zoneIdList,
         )
       : [],
     markerIdList.length
       ? queryAll(
-          `SELECT id, visible_role_slugs, visible_group_ids, hidden_surfaces
-             FROM map_markers WHERE id IN (${markerIdList.map(() => '?').join(',')})`,
+          `SELECT m.id, m.visible_role_slugs, m.visible_group_ids, m.hidden_surfaces,
+                  vm.is_active AS visit_is_active
+             FROM map_markers m LEFT JOIN visit_markers vm ON vm.id = m.id
+            WHERE m.id IN (${markerIdList.map(() => '?').join(',')})`,
           markerIdList,
         )
       : [],
@@ -135,6 +141,9 @@ async function filterPublicRouteSteps(routes, auth, { surface } = {}) {
 
   /** Lieu tel que la surface le voit, puis audience effective (lieu, sinon catégories). */
   function consider(row, kind, categories) {
+    // Lieu coupé dans l'éditeur de la Visite : `GET /api/visit/content` ne le sert pas, le
+    // parcours de la Visite n'en donne donc ni l'étape ni le texte.
+    if (surface === 'visit' && !visitContentRowIsPublicActive(row)) return;
     let entity = attachCategoriesToEntity(row, categories.get(String(row.id)) || []);
     if (surface) {
       entity = stripDistinctionCategoriesOffSurface(entity, surface);
@@ -263,6 +272,11 @@ async function guardSurfaceRead(req, res, surface) {
     res.status(401).json({ error: 'Connexion requise', auth_required: true });
     return null;
   }
+  // Même interrupteur que `GET /api/visit/content`.
+  if (surface === 'visit' && !(await isPedagoModuleOpenFor('visit', req.auth))) {
+    res.status(503).json({ error: 'Visite désactivée' });
+    return null;
+  }
   return { auth: req.auth || null };
 }
 
@@ -387,10 +401,11 @@ const DETAIL_SURFACES = Object.freeze(['visit', 'plan']);
  * sur le parcours **et** autorisée à servir sa carte. Le plan d'abord (sa garde est déjà
  * passée par `requirePlanAccess`), puis la Visite. `null` si aucune.
  */
-async function resolveDetailSurface(route) {
+async function resolveDetailSurface(route, auth) {
   const published = new Set(Array.isArray(route?.surfaces) ? route.surfaces : []);
   for (const surface of ['plan', 'visit']) {
     if (!published.has(surface)) continue;
+    if (surface === 'visit' && !(await isPedagoModuleOpenFor('visit', auth))) continue;
     const allowed = await allowedMapIdsForSurface(surface);
     if (allowed == null || allowed.includes(String(route.map_id))) return surface;
   }
@@ -419,7 +434,7 @@ router.get(
     // La carte du parcours doit être servie par l'une des surfaces publiques sur lesquelles
     // il est publié (audit du 19/11/2026, C1) : un parcours « visit » posé sur la carte
     // réservée au plan ne sort pas par la Visite. Sinon 404, comme un parcours inexistant.
-    const surfaceServed = await resolveDetailSurface(route);
+    const surfaceServed = await resolveDetailSurface(route, req.auth);
     if (!surfaceServed) return res.status(404).json({ error: 'Parcours introuvable' });
     // Lien profond par slug : la carte du parcours est relue en base, pas déduite de l'URL.
     if (!(await canAccessMapId(req.auth || null, route.map_id))) {

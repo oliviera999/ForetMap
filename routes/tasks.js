@@ -95,6 +95,7 @@ const {
 } = require('../lib/recurringTasks');
 const { getSettingValue } = require('../lib/settings');
 const { signUploadRelativePath } = require('../lib/uploadsSignedUrls');
+const { withoutClosedTutorials } = require('../lib/pedagoModuleGate');
 const {
   createViewerContext,
   isOwnRow,
@@ -392,7 +393,7 @@ router.get(
     // Enveloppe paginée (audit 26/11 P1) — plus de tableau nu non borné.
     const hasMore = pageOffset + items.length < total;
     res.json({
-      items,
+      items: await withoutClosedTutorials(auth, items),
       limit,
       offset: pageOffset,
       total,
@@ -742,7 +743,15 @@ router.get(
     const task = await getTaskWithAssignments(req.params.id);
     if (!task) return res.status(404).json({ error: 'Tâche introuvable' });
     const authOne = await parseOptionalAuth(req);
-    res.json(await sanitizeTaskForViewer(authOne, task));
+    // Même visibilité que la liste (et que les projets) : une tâche archivée n'est lue que de la
+    // gestion.
+    if (task.archived_at != null && !canManageTasks(authOne)) {
+      return res.status(404).json({ error: 'Tâche introuvable' });
+    }
+    const [vue] = await withoutClosedTutorials(authOne, [
+      await sanitizeTaskForViewer(authOne, task),
+    ]);
+    res.json(vue);
   }),
 );
 

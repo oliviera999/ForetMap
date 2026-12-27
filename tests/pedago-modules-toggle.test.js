@@ -119,6 +119,9 @@ test('registre : quatre interrupteurs publics, allumés par défaut, lus par mod
     // Fresques (migration 321) : gardées par `plants.manage`, testées dans
     // `tests/fresques-api.test.js`.
     fresque: 'plants.manage',
+    // Tutoriels et Visite (27/12/2026) : testés dans `tests/modules-eteints-serveur.test.js`.
+    tutorials: 'tutorials.manage',
+    visit: 'visit.manage',
   });
 
   const res = await request(app).get('/api/settings/public').expect(200);

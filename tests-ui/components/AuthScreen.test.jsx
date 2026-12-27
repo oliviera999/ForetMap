@@ -49,6 +49,17 @@ describe('AuthScreen', () => {
     expect(onVisitGuest).toHaveBeenCalledTimes(1);
   });
 
+  test('module Visite éteint : la porte « Découvrir le lieu » disparaît', () => {
+    render(
+      <AuthScreen
+        onLogin={() => {}}
+        onVisitGuest={() => {}}
+        uiSettings={{ auth: { allow_guest_visit: true }, modules: { visit_enabled: false } }}
+      />,
+    );
+    expect(screen.queryByTestId('auth-door-visit')).toBeNull();
+  });
+
   test('le sous-titre ne répète pas le nom du logiciel (U3)', () => {
     render(
       <AuthScreen

@@ -25,7 +25,8 @@ commentaires) et rester informé (notifications, temps réel).
 - **Côté élève** : chacun voit sa propre progression. Le tableau de bord et le
   classement de tous les élèves demandent un droit de lecture des statistiques, qu'aucun
   profil élève ne possède : un élève ne les voit jamais. Le seul réglage est
-  l'interrupteur du module **Statistiques**, qui l'éteint pour tout le monde.
+  l'interrupteur du module **Statistiques**, qui l'éteint pour tout le monde, professeurs
+  et export tableur compris.
 - **Fiche « Mes statistiques » d'un compte hors groupe n3beur** (visiteur, membre du
   personnel, professeur, administrateur) : ni badge de palier, ni barre de progression,
   ni compteurs de tâches, ni « Activité récente » — ces rubriques n'ont pas de sens pour

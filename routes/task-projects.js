@@ -17,6 +17,7 @@ const { parseOptionalAuth } = require('../lib/tasks/taskQueries');
 const { canManageTasks } = require('../lib/taskAuthzHelpers');
 const { syncTaskProjectCompletionForProjects } = require('../lib/syncTaskProjectCompletion');
 const { queueRewardsForProject } = require('../lib/rewards/hooks');
+const { withoutClosedTutorials } = require('../lib/pedagoModuleGate');
 const {
   parseTaxonomyInput,
   computePhaseProgress,
@@ -327,7 +328,7 @@ router.get(
     ORDER BY p.created_at DESC, p.title ASC
   `;
     const rows = await queryAll(sql, params);
-    res.json(await enrichProjects(rows));
+    res.json(await withoutClosedTutorials(auth, await enrichProjects(rows)));
   }),
 );
 
@@ -362,8 +363,9 @@ router.get(
       [req.params.id],
     );
     const phaseProgress = computePhaseProgress(phaseRows);
+    const [vue] = await withoutClosedTutorials(auth, [row]);
     res.json({
-      ...row,
+      ...vue,
       progress: {
         total,
         validated: byStatus.validated || 0,

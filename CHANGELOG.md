@@ -9,6 +9,29 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : une page trouvée va aux présents, une page lue compte pour qui la lit
+
+- Trouvée pendant un tour, une page entre dans le carnet personnel des **présents** seulement. Un absent la lit avec son
+  équipe et la reçoit quand la caravane la tient, même si c'est sa propre équipe qui l'avait trouvée sans lui.
+- Une page ouverte par un élève passait « lue » pour toute son équipe, badge « Lectrice ou Lecteur » compris. Elle compte
+  maintenant pour lui seul ; sur la tablette de l'équipe, pour les présents. Les badges déjà obtenus restent.
+
+### Corrigé — Modules Visite, Tutoriels et Statistiques : éteints, ils se ferment vraiment
+
+- L'interrupteur ne masquait que l'onglet : le serveur répondait encore. Visite et Tutoriels se ferment aux élèves et aux
+  visiteurs (503) et restent ouverts à qui les prépare ; Statistiques se ferme à tous, export compris.
+- Tutoriels éteints : les tâches et les projets ne montrent plus leurs tutoriels, et une tâche se termine sans les avoir lus.
+- Visite éteinte : l'accueil ne propose plus « Découvrir le lieu ».
+
+### Corrigé — Ce qu'un appel direct montrait encore
+
+- ForetMap : une tâche archivée ne s'ouvre plus hors gestion et ne compte plus sur la fiche d'un tutoriel ; la fiche d'une
+  espèce ne donne plus la légende des photos de questions, qui dit souvent la réponse ; un tutoriel ou un mot retirés
+  disparaissent des encarts de carnet ; un lieu coupé dans la Visite ne sert plus ses textes ni son étape de parcours.
+- G&L : un élève ne voit plus **qui** est absent (le nombre seulement) ni quelle équipe a les bourses pleines ; la Lettre
+  d'un élève n'entre plus dans les pages d'un chapitre ; l'ancienne route d'ouverture d'une page lui est fermée (« une page,
+  une voie ») ; un mot secret du lexique, une fiche archivée et un sort retiré ne se lisent plus par le journal.
+
 ### Corrigé — G&L : adresse e-mail d'un joueur et effacement complet
 
 - Changer l'e-mail d'un joueur (son profil ou la fiche côté prof) coupe ses autres sessions, annule les liens « mot de

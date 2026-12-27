@@ -8,7 +8,7 @@ const { getStudentProgressionConfig, syncStudentPrimaryRoleFromProgress } = requ
 const { getScopedStudentIds, canAccessStudentId } = require('../lib/groupScope');
 const { getOnlineUserIdSet, runDetached } = require('../lib/realtime');
 const { attachPresenceStatus } = require('../lib/shared/presenceCore');
-const { isModuleEnabled } = require('../lib/shared/moduleGate');
+const { isModuleEnabled, requireModuleEnabled } = require('../lib/shared/moduleGate');
 const { getAccountN3beurStatus } = require('../lib/n3beurStudents');
 const { csvCell } = require('../lib/shared/csvCell');
 const {
@@ -29,6 +29,9 @@ const {
 } = require('../lib/stats/statsProgressionRead');
 
 const router = express.Router();
+
+// Module éteint (`ui.modules.stats_enabled`) : fermé à tous, encadrement compris, comme l'écran.
+router.use(requireModuleEnabled('foret', 'stats', 'Statistiques désactivées'));
 
 // O7 — périmètre des stats agrégées (`/all`, `/export`) : coercition permissive (jamais de 400
 // pour une query invalide) reproduisant exactement l'ancienne lecture manuelle :

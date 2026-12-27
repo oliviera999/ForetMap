@@ -59,7 +59,8 @@ export function useVisitMediaBlocks({
       try {
         const [photos, content] = await Promise.all([
           api(target.photosUrl(targetId)),
-          api(`/api/visit/content?map_id=${encodeURIComponent(mapId || '')}`),
+          // Visite éteinte : la fiche du lieu garde ses propres photos.
+          api(`/api/visit/content?map_id=${encodeURIComponent(mapId || '')}`).catch(() => null),
         ]);
         if (cancel) return;
         const entityVisit = (content?.[target.collection] || []).find(

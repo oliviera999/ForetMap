@@ -141,6 +141,8 @@ async function renderTutorialViewHtml(tutorial, html, depthMax = null) {
   );
 }
 
+const { isPedagoModuleOpenFor, requirePedagoModuleOrManager } = require('../lib/pedagoModuleGate');
+
 const router = express.Router();
 const MAX_TUTORIAL_COVER_BYTES = 5 * 1024 * 1024;
 const TUTORIAL_MANAGER_ROLES = new Set(['prof', 'admin']);
@@ -369,6 +371,17 @@ async function loadTutorialHtml(tutorial) {
  * côté Node à chaque appel, pour être jeté au moment de la sérialisation. Sur mutualisé,
  * la mémoire est le premier critère d'arrêt forcé du process.
  */
+/** Tâches liées à un tutoriel, hors archives : le même compte que la liste publique. */
+async function countLinkedTasks(tutorialId) {
+  const row = await queryOne(
+    `SELECT COUNT(*) AS c FROM task_tutorials tt
+      INNER JOIN tasks t ON t.id = tt.task_id AND t.archived_at IS NULL
+      WHERE tt.tutorial_id = ?`,
+    [tutorialId],
+  );
+  return Number(row?.c) || 0;
+}
+
 const TUTORIAL_PUBLIC_COLUMNS = `t.id, t.title, t.slug, t.type, t.summary, t.cover_image_url,
        t.source_url, t.source_file_path, t.is_active, t.sort_order, t.created_at, t.updated_at`;
 
@@ -379,12 +392,16 @@ router.get(
     if (includeInactiveRequested && !canManageTutorials(req)) {
       return res.status(403).json({ error: 'Permission insuffisante' });
     }
+    // Module éteint : liste vide plutôt que 503. L'application la relit à chaque cycle, et un 5xx
+    // y lèverait à tort le bandeau « serveur indisponible ».
+    if (!(await isPedagoModuleOpenFor('tutorials', req.auth))) return res.json([]);
     const includeInactive = includeInactiveRequested && canManageTutorials(req);
     const where = includeInactive ? '' : 'WHERE t.is_active = 1';
     const rows = await queryAll(
-      `SELECT ${TUTORIAL_PUBLIC_COLUMNS}, COUNT(tt.task_id) AS linked_tasks_count
+      `SELECT ${TUTORIAL_PUBLIC_COLUMNS}, COUNT(lt.id) AS linked_tasks_count
        FROM tutorials t
        LEFT JOIN task_tutorials tt ON tt.tutorial_id = t.id
+       LEFT JOIN tasks lt ON lt.id = tt.task_id AND lt.archived_at IS NULL
        ${where}
        GROUP BY t.id
        ORDER BY t.sort_order ASC, t.title ASC`,
@@ -419,6 +436,10 @@ router.get(
     });
   }),
 );
+
+// Module éteint : tout ce qui suit (fiche, affichage, téléchargements, accusé de lecture…) n'est
+// ouvert qu'à qui gère les tutoriels.
+router.use(requirePedagoModuleOrManager('tutorials', 'Tutoriels désactivés'));
 
 /** Scan des fiches HTML du dossier `tutos/` : détecte celles absentes de la BDD. */
 router.get(
@@ -538,7 +559,7 @@ router.get(
       `SELECT t.id, t.title, t.status, t.map_id
        FROM task_tutorials tt
        INNER JOIN tasks t ON t.id = tt.task_id
-      WHERE tt.tutorial_id = ?
+      WHERE tt.tutorial_id = ? AND t.archived_at IS NULL
       ORDER BY t.title ASC`,
       [tid],
     );
@@ -615,9 +636,10 @@ router.get(
     const includeInactive = includeInactiveRequested && canManageTutorials(req);
     const row = await queryOne(
       `SELECT ${TUTORIAL_PUBLIC_COLUMNS}${includeContent ? ', t.html_content' : ''},
-              COUNT(tt.task_id) AS linked_tasks_count
+              COUNT(lt.id) AS linked_tasks_count
        FROM tutorials t
        LEFT JOIN task_tutorials tt ON tt.tutorial_id = t.id
+       LEFT JOIN tasks lt ON lt.id = tt.task_id AND lt.archived_at IS NULL
       WHERE t.id = ?
       GROUP BY t.id`,
       [req.params.id],
@@ -797,17 +819,14 @@ router.post(
     ]);
     clearTutorialViewCache();
     const updated = await queryOne('SELECT * FROM tutorials WHERE id = ?', [tid]);
-    const linked = await queryOne(
-      'SELECT COUNT(*) AS c FROM task_tutorials WHERE tutorial_id = ?',
-      [tid],
-    );
+    const linkedTasksCount = await countLinkedTasks(tid);
     const zMap = await fetchZonesForTutorials([tid]);
     const mMap = await fetchMarkersForTutorials([tid]);
     await emitTutorialTasksChanged('tutorial_update', tid);
     res.json({
       url: publicUrl,
       tutorial: toPublicTutorialRow(
-        { ...updated, linked_tasks_count: linked?.c || 0 },
+        { ...updated, linked_tasks_count: linkedTasksCount },
         zMap.get(tid) || [],
         mMap.get(tid) || [],
       ),
@@ -990,10 +1009,7 @@ router.put(
     await replaceTutorialZonesMarkers(existingId, loc.zoneIds, loc.markerIds);
     clearTutorialViewCache();
     const updated = await queryOne('SELECT * FROM tutorials WHERE id = ?', [req.params.id]);
-    const linked = await queryOne(
-      'SELECT COUNT(*) AS c FROM task_tutorials WHERE tutorial_id = ?',
-      [req.params.id],
-    );
+    const linkedTasksCount = await countLinkedTasks(req.params.id);
     const zMap = await fetchZonesForTutorials([existingId]);
     const mMap = await fetchMarkersForTutorials([existingId]);
     await emitTutorialTasksChanged('tutorial_update', existingId);
@@ -1003,7 +1019,7 @@ router.put(
     });
     res.json(
       toPublicTutorialRow(
-        { ...updated, linked_tasks_count: linked?.c || 0 },
+        { ...updated, linked_tasks_count: linkedTasksCount },
         zMap.get(existingId) || [],
         mMap.get(existingId) || [],
       ),
