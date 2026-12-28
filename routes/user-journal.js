@@ -15,7 +15,6 @@ const { loadPlaceRow, isPlaceVisibleForRequest } = require('../lib/placeVisibili
 const {
   normalizeResourceType,
   normalizeResourceRef,
-  FORETMAP_RESOURCE_TYPES,
 } = require('../lib/shared/resourceQuestionGatingCore');
 const {
   getArticlesForUser,
@@ -36,9 +35,13 @@ const {
   hasLearnedResource,
   resourceExists,
   resolveResourceTitle,
-  isImportableResourceType,
+  IMPORT_TYPES,
   migrateObservationLogsOnce,
 } = require('../lib/fmUserJournal');
+const {
+  isPersonalResourceType,
+  loadPersonalResources,
+} = require('../lib/fmJournalPersonalResources');
 const { parseArticleId, parsePinned } = require('../lib/shared/journalCore');
 
 const router = express.Router();
@@ -111,7 +114,7 @@ router.get(
     const userId = authUserId(req);
     if (!userId) return res.status(403).json({ error: 'Profil utilisateur invalide' });
     const data = await getArticlesForUser(userId);
-    const imports = await getUserJournalImports(userId);
+    const imports = await getUserJournalImports(userId, { req });
     return res.json({ ...data, imports });
   }),
 );
@@ -132,7 +135,7 @@ router.post(
   asyncHandler(async (req, res) => {
     if (!(await ensureJournalModuleEnabled(res))) return;
     const raw = Array.isArray(req.body?.embeds) ? req.body.embeds.slice(0, 200) : [];
-    const { titles, cards } = await resolveJournalEmbedCards(raw);
+    const { titles, cards } = await resolveJournalEmbedCards(raw, req);
     return res.json({ titles, cards });
   }),
 );
@@ -143,7 +146,7 @@ router.get(
     if (!(await ensureJournalModuleEnabled(res))) return;
     const type = String(req.query?.type || '').trim();
     const q = String(req.query?.q || '').trim();
-    const results = await searchJournalEmbeds(type, q, 20);
+    const results = await searchJournalEmbeds(type, q, 20, req);
     return res.json({ results });
   }),
 );
@@ -190,6 +193,7 @@ router.post(
     // (l'élève n'y peut rien) ; le type et le format de l'encart restent contrôlés.
     const validation = await validateArticleBody(bodyMarkdown, userId, {
       tolerateMissingEmbeds: clientUuid != null,
+      req,
     });
     if (validation.error) return res.status(400).json({ error: validation.error });
 
@@ -252,6 +256,7 @@ router.put(
           : '';
     const validation = await validateArticleBody(bodyMarkdown, userId, {
       previousBody: owned.body_markdown,
+      req,
     });
     if (validation.error) return res.status(400).json({ error: validation.error });
 
@@ -458,24 +463,36 @@ router.post(
     if (!(await ensureJournalModuleEnabled(res))) return;
     const userId = authUserId(req);
     if (!userId) return res.status(403).json({ error: 'Profil utilisateur invalide' });
-    const resourceType = normalizeResourceType(req.body?.resourceType, FORETMAP_RESOURCE_TYPES);
+    const resourceType = normalizeResourceType(req.body?.resourceType, [...IMPORT_TYPES]);
     const resourceRef = normalizeResourceRef(req.body?.resourceRef);
-    if (!resourceType || !resourceRef || !isImportableResourceType(resourceType)) {
+    if (!resourceType || !resourceRef) {
       return res.status(400).json({ error: 'Ressource invalide' });
     }
-    if (!(await resourceExists(resourceType, resourceRef))) {
-      return res.status(404).json({ error: 'Ressource introuvable' });
+    let title;
+    let personal = null;
+    if (isPersonalResourceType(resourceType)) {
+      // Zone, observation, clé : rien à « apprendre » avant de les garder. L'accès du compte fait
+      // foi, et le titre vient toujours du serveur.
+      const found = await loadPersonalResources(req, resourceType, [resourceRef], {
+        ownOnly: true,
+      });
+      personal = found.get(resourceRef);
+      if (!personal) return res.status(404).json({ error: 'Ressource introuvable' });
+      title = normalizeArticleTitle(personal.title);
+    } else {
+      if (!(await resourceExists(resourceType, resourceRef))) {
+        return res.status(404).json({ error: 'Ressource introuvable' });
+      }
+      if (!(await hasLearnedResource(userId, resourceType, resourceRef))) {
+        return res
+          .status(403)
+          .json({ error: 'Marque d’abord cet élément comme appris pour l’importer' });
+      }
+      title =
+        normalizeArticleTitle(req.body?.title) ||
+        (await resolveResourceTitle(resourceType, resourceRef)) ||
+        `${resourceType} · ${resourceRef}`;
     }
-    if (!(await hasLearnedResource(userId, resourceType, resourceRef))) {
-      return res
-        .status(403)
-        .json({ error: 'Marque d’abord cet élément comme appris pour l’importer' });
-    }
-    const clientTitle = normalizeArticleTitle(req.body?.title);
-    const title =
-      clientTitle ||
-      (await resolveResourceTitle(resourceType, resourceRef)) ||
-      `${resourceType} · ${resourceRef}`;
     await execute(
       `INSERT INTO user_journal_imports (user_id, resource_type, resource_ref, title, created_at)
        VALUES (?, ?, ?, ?, NOW())
@@ -495,6 +512,8 @@ router.post(
         resourceType: row.resource_type,
         resourceRef: row.resource_ref,
         title: row.title || '',
+        available: true,
+        mapId: personal?.mapId ?? null,
         pinned: !!row.pinned,
         createdAt: row.created_at,
       },
@@ -609,7 +628,7 @@ router.get(
     await migrateObservationLogsOnce();
     const targetId = String(req.params.userId);
     const data = await getArticlesForUser(targetId);
-    const imports = await getUserJournalImports(targetId);
+    const imports = await getUserJournalImports(targetId, { req });
     const user = await queryOne(
       'SELECT id, first_name, last_name, pseudo, user_type FROM users WHERE id = ? LIMIT 1',
       [targetId],
