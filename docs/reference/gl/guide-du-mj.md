@@ -214,6 +214,24 @@ tablette : la projection ne le montre pas et ne le sonne pas.
 Le son activé, « Volumes » ouvre deux curseurs, « Musique » et « Sons » : baissez la musique sans perdre les sons, ou
 l'inverse. Le poste garde votre réglage.
 
+**Dans la forêt caducifoliée, on entend la forêt.** Pendant le tour, la musique laisse la place au vent et à quatre sons
+du printemps : le tambourinage du pic épeiche (des coups de bec très rapides sur le bois, qui lui servent de chant), le
+chant du merle noir, les appels du crapaud commun au bord d'une mare, le chant de la chouette hulotte. Un son se tait dès
+que le voile entame un nouveau quart de la forêt ; quand une page tient, un son revient. Une réponse à revoir n'en fait
+taire aucun. Au camp, la classe entend les sons qui restent et ceux que ses pages ont ramenés.
+
+- « Les sons de la forêt », sous les pages tenues, montre lesquels s'entendent (♪) et lesquels se sont tus (pointillé),
+  même quand le son du poste est coupé : une ou un élève qui n'entend pas suit la même chose que les autres. Chaque animal
+  fait des pauses : c'est cette ligne qui dit s'il s'est tu.
+- « Volumes » a un curseur de plus, « Nature ». À zéro, la musique revient et la ligne disparaît de l'écran.
+- **À dire à la classe** : un son qui se tait, c'est une règle du jeu, l'animal est toujours là. Dans la nature aussi, un
+  oiseau silencieux n'a pas disparu : beaucoup chantent peu en plein été.
+- Les quatre sons sont de vrais enregistrements, faits au printemps en différents lieux d'Europe, puis mis ensemble. En
+  vrai, on ne les entend pas tous à la même heure : le pic tambourine le jour, le merle chante surtout à l'aube et au
+  soir, le crapaud appelle surtout la nuit, comme la chouette hulotte. Le vent est fabriqué. Seule cette forêt a son
+  paysage sonore pour l'instant.
+- Dès qu'une équipe sort de la forêt, la musique du milieu suivant reprend. La forêt se réentend au camp.
+
 ## Les cinq rôles et leurs gestes
 
 | Carte Job               | Geste                                                                                       |

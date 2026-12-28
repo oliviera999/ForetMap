@@ -361,7 +361,7 @@ describe('MusicPlayer (projection)', () => {
     fireEvent.change(screen.getByRole('slider', { name: 'Musique' }), { target: { value: '50' } });
     expect(lecteur.volume).toBeCloseTo(0.35);
     fireEvent.change(screen.getByRole('slider', { name: 'Sons' }), { target: { value: '0' } });
-    expect(readProjectionVolumes()).toEqual({ musique: 0.5, sons: 0 });
+    expect(readProjectionVolumes()).toEqual({ musique: 0.5, sons: 0, nature: 1 });
     expect(playTourSound('des', { surface: 'projection' })).toBe(false);
     expect(playTourSound('des', { surface: 'tablette' })).toBe(true);
     expect(lecteur.volume).toBeCloseTo(0.35);

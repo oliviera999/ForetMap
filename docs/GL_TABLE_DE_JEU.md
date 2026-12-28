@@ -797,8 +797,30 @@ motif au début, une octave au-dessus, et y reste.
   mesure ni déclaration.
 - **Sous un son du tour**, la musique s'abaisse de moitié (`abonnerSonsDuTour`), puis remonte ;
   pendant une question, elle est déjà basse et ne bouge pas.
-- **« Volumes »** (projection, son activé) : deux curseurs, « Musique » et « Sons », gardés sur le
-  poste (`gl_projection_volumes`).
+- **« Volumes »** (projection, son activé) : les curseurs « Musique » et « Sons », gardés sur le
+  poste (`gl_projection_volumes`) ; « Nature » en plus dans un milieu qui a un paysage sonore.
+- **Le paysage sonore** (pilote, `foret_caducifoliee` seule) : un fond de vent et quatre sons du
+  vivant, pic épeiche, merle noir, crapaud commun, chouette hulotte (`src/gl/utils/glPaysageSonore.js`,
+  règle pure ; `glPaysageMoteur.js`, boucles chargées en mémoire ; `useGlPaysageSonore`).
+  - Il prend la place de la musique en phase `jeu` et `souffle` ; la musique garde l'ouverture, la
+    clôture et l'intervalle entre deux tours. **Au camp**, il joue sur la musique, qui baisse
+    (× 0,4), même si la caravane est sortie de la forêt.
+  - **Le voile fait taire** : un son de moins à chaque quart des cases de la forêt recouvert, dès la
+    première case du quart (rang du voile, `tenir.state.voilePosition`). **Une page tenue ramène** un
+    son (`carnet.tenues`). Rien d'autre n'y touche, et tout se recalcule de l'état lu : un écran
+    rouvert dit la même chose.
+  - À chaque avancée du voile, le vivant se retient trois secondes (× 0,25) et le vent reste seul :
+    le voile n'a pas de son, il retire. Un son se tait ou revient en six secondes.
+  - Une question le baisse (× 0,4), un son du tour aussi (× 0,5, sauf pendant une question), comme la
+    musique.
+  - Il suit le même milieu que la musique (`resolvePlateauMusicBiomeSlug`, la case la plus avancée) :
+    dès qu'une équipe sort de la forêt, il s'arrête jusqu'au camp.
+  - **Il se voit** (`GLProjectionPaysage`, « Les sons de la forêt », sous les pages tenues et sur la
+    carte du camp), son activé ou non. « Nature » à zéro retire le son et la ligne, et rend sa place
+    à la musique : c'est l'interrupteur du pilote.
+  - Fichier manquant ou contexte audio suspendu : la musique reste.
+  - Fichiers : `public/gl/paysage/`, provenance dans `PISTES.json` (clés `paysage:…`). **Aucun
+    corvidé** dans aucune boucle : le contrôler à chaque ajout (BirdNET ou écoute).
 - **La musique pâlit** (`useGLPlateauMusic`, prop `palir` de `MusicPlayer`) : passe-bas de 8 000 à
   600 Hz en 0,4 s et volume × 0,5, tenus 3 s, puis retour en 2 s. Les deux lecteurs sont branchés
   une fois sur un `BiquadFilter` (`MediaElementSource`), seulement si le contexte audio tourne et

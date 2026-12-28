@@ -60,9 +60,12 @@ export const GL_TOUR_SONS_NIVEAU = Object.freeze({
   sablier: 2.45,
 });
 
-/** Les deux volumes du poste de projection, de 0 à 1 : la musique, et les sons du tour. */
+/**
+ * Les volumes du poste de projection, de 0 à 1 : la musique, les sons du tour, et les sons de la
+ * nature (paysage sonore).
+ */
 export const GL_PROJECTION_VOLUMES_KEY = 'gl_projection_volumes';
-const VOLUMES_PAR_DEFAUT = Object.freeze({ musique: 1, sons: 1 });
+const VOLUMES_PAR_DEFAUT = Object.freeze({ musique: 1, sons: 1, nature: 1 });
 
 /**
  * Clé `localStorage` du poste de projection : `1`, le son a été activé ici (lot ecrans-5) ; `0`,
@@ -107,6 +110,7 @@ export function readProjectionVolumes() {
     return {
       musique: borne01(lu?.musique, VOLUMES_PAR_DEFAUT.musique),
       sons: borne01(lu?.sons, VOLUMES_PAR_DEFAUT.sons),
+      nature: borne01(lu?.nature, VOLUMES_PAR_DEFAUT.nature),
     };
   } catch (_) {
     return { ...VOLUMES_PAR_DEFAUT };

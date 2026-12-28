@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : la forêt s'entend (pilote du paysage sonore)
+
+- **Dans la forêt caducifoliée**, pendant le tour, la projection joue le vent, un pic épeiche, un merle noir, des crapauds
+  communs et une chouette hulotte à la place de la musique.
+- **Le voile fait taire un son, une page tenue en ramène un** ; au camp, la classe entend ce qu'elle a tenu.
+- **Cela se voit aussi** : « Les sons de la forêt », sous les pages tenues, même son coupé.
+- Curseur **« Nature »** sous « Volumes » ; à zéro, la musique revient et la ligne disparaît.
+- Vrais enregistrements d'espèces du jeu, licences et auteurs dans `data/gl/audio-pack/PISTES.json`.
+
 ### Modifié — G&L : les sons et la musique remis d'aplomb
 
 - **On entend les sons du tour** : musiques et sons sont calés au même niveau, Gnomes et Licornes à égalité, et la musique

@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
 
 const apiGlMock = vi.fn();
 const boardMock = vi.fn();
@@ -351,6 +351,96 @@ describe('GLProjectionView', () => {
       // Plateau du chapitre, biome du chapitre (premier biome rattaché) : même règle qu'avant.
       expect(plateauPistesMock).toHaveBeenCalledWith(1, 'savane', null);
       expect(findForbiddenString(document.body.textContent)).toBeNull();
+    });
+
+    /** Une forêt de quatre cases ; `voile`, `tenues`, la phase et la fin de partie au choix. */
+    const foret = ({ voile = -1, tenues = 0, phase = 'jeu', status = 'active' } = {}) =>
+      apiGlMock.mockImplementation((path) => {
+        if (path === '/api/gl/games/9') {
+          return Promise.resolve({
+            game: { id: 9, name: 'Classe 6e', status, chapter_plateau_number: 3 },
+            markers: [1, 2, 3, 4].map((id) => ({
+              id,
+              x_pct: id * 10,
+              y_pct: 20,
+              order_index: id,
+              sous_biome_slug: 'foret_caducifoliee',
+            })),
+            teams: [{ id: 7, name: 'Les Racines', type: 'gnome', position_marker_id: 1 }],
+            events: [],
+            tenir: { state: { voilePosition: voile } },
+          });
+        }
+        if (path === '/api/gl/games/9/tenir/tour') {
+          return Promise.resolve({ round: { number: 1, phase }, teams: [] });
+        }
+        if (path === '/api/gl/games/9/chasse') {
+          return Promise.resolve({ total: 3, tenues, pages: [] });
+        }
+        return Promise.resolve(null);
+      });
+    const sonsDits = async () =>
+      [...(await screen.findByTestId('gl-projection-paysage')).querySelectorAll('li')].map((li) =>
+        li.textContent.replace(/\s+/g, ' ').trim(),
+      );
+
+    test('les sons de la forêt se voient sans que le son soit activé : le voile en tait, une page en ramène', async () => {
+      foret({ voile: 1, tenues: 1 });
+      render(<GLProjectionView gameId={9} token="t" />);
+      expect(await sonsDits()).toEqual([
+        'Pic épeiche (se tait)',
+        '♪ Merle noir',
+        '♪ Crapaud commun',
+        '♪ Chouette hulotte',
+      ]);
+      expect(screen.getByTestId('gl-plateau-music')).toHaveAttribute('data-son', 'a-activer');
+      expect(findForbiddenString(document.body.textContent)).toBeNull();
+    });
+
+    test('au camp, la carte montre ce que la classe a tenu ; à l’ouverture, rien', async () => {
+      foret({ voile: 3, tenues: 2, phase: 'clos', status: 'ended' });
+      const { unmount } = render(<GLProjectionView gameId={9} token="t" />);
+      expect((await sonsDits()).filter((t) => t.startsWith('♪'))).toEqual([
+        '♪ Crapaud commun',
+        '♪ Chouette hulotte',
+      ]);
+      expect(
+        screen
+          .getByTestId('gl-projection-paysage')
+          .closest('[data-testid="gl-projection-pages-carte"]'),
+      ).toBeTruthy();
+      unmount();
+      foret({ phase: 'ouverture' });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByTestId('gl-projection-carnet');
+      expect(screen.queryByTestId('gl-projection-paysage')).toBeNull();
+    });
+
+    test('les pages ne se lisent pas : la ligne reste, et une relecture manquée ne fait rien taire', async () => {
+      foret({ voile: 1, tenues: 1 });
+      const { rerender } = render(<GLProjectionView gameId={9} token="t" refreshKey={0} />);
+      const avant = await sonsDits();
+      const lire = apiGlMock.getMockImplementation();
+      const sansPages = (path) =>
+        path === '/api/gl/games/9/chasse' ? Promise.reject(new Error('panne')) : lire(path);
+      apiGlMock.mockClear();
+      apiGlMock.mockImplementation(sansPages);
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={1} />);
+      await waitFor(() => expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/9/chasse'));
+      await act(async () => {});
+      expect(await sonsDits()).toEqual(avant);
+      cleanup();
+      render(<GLProjectionView gameId={9} token="t" />);
+      expect(await sonsDits()).toHaveLength(4);
+    });
+
+    test('« Nature » à zéro sur ce poste : la ligne n’est pas montrée', async () => {
+      localStorage.setItem('gl_projection_volumes', JSON.stringify({ nature: 0 }));
+      foret();
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByTestId('gl-projection-carnet');
+      expect(screen.queryByTestId('gl-projection-paysage')).toBeNull();
+      localStorage.removeItem('gl_projection_volumes');
     });
 
     test('son déjà activé sur ce poste : rien à activer', async () => {

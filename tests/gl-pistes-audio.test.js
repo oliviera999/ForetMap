@@ -8,7 +8,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { existsSync } = require('node:fs');
+const { existsSync, statSync } = require('node:fs');
 const { join } = require('node:path');
 const registre = require('../data/gl/audio-pack/PISTES.json');
 
@@ -70,4 +70,23 @@ test('deux pistes par milieu du voyage, la même jamais deux fois', async () => 
     assert.notEqual(pistes[0].identifiant, pistes[1].identifiant, biome);
   }
   assert.deepEqual(resolvePlateauAudioSlugs(1, 'savane', null, []), []);
+});
+
+test('paysage sonore : chaque fichier est là, léger, déclaré, et sa mention se voit', async () => {
+  const { PAYSAGES } = await import('../src/gl/utils/glPaysageSonore.js');
+  for (const paysage of Object.values(PAYSAGES)) {
+    for (const son of [paysage.fond, ...paysage.sons]) {
+      const p = declarees.get(`paysage:${son.cle}`);
+      assert.ok(p, `${son.cle} : absent de PISTES.json`);
+      assert.equal(p.fichier, `public${son.url}`);
+      // Chargés en mémoire à la projection : courts et légers.
+      assert.ok(statSync(join(__dirname, '..', p.fichier)).size < 400_000, `${son.cle} : poids`);
+      assert.ok(p.dureeSecondes < 60, `${son.cle} : durée`);
+      assert.ok(son.gain > 0 && son.gain <= 1, `${son.cle} : gain`);
+      if (son.boucle) assert.ok(son.boucle.fin < p.dureeSecondes, `${son.cle} : boucle`);
+      if (p.licence === 'cc-by') assert.match(son.credit || '', /CC BY/, `${son.cle} : mention`);
+      if (p.licence !== 'maison')
+        assert.match(p.source || '', /^https:\/\//, `${son.cle} : source`);
+    }
+  }
 });

@@ -10,7 +10,12 @@ haut-parleurs de la salle.
 
 > **Suite, le même jour** : tout le § 7.1 est fait (S1 à S7 compris), avec les réponses recommandées aux questions 2 et 3
 > du § 8. Les § 2 à 6 décrivent l'état **d'avant**. Restent la question de l'abonnement Suno (§ 4), l'écoute en salle, et
-> les § 7.2 à 7.4. L'état actuel est dans `docs/GL_TABLE_DE_JEU.md`, « Les sons du tour ».
+> les § 7.3 et 7.4. L'état actuel est dans `docs/GL_TABLE_DE_JEU.md`, « Les sons du tour ».
+>
+> **Pilote du § 7.2, le même jour** : la forêt caducifoliée s'entend (vent, pic épeiche, merle noir, crapaud commun,
+> chouette hulotte). Deux écarts avec la fiche : au camp, la forêt joue **sur** la musique, qui baisse ; la Trame n'a pas
+> de moment à elle à la projection, donc pas de musique propre. **À trancher** : la planche d'ouverture du plateau 3 dit
+> « Un matin, la forêt ne chante plus », alors que les quatre sons s'entendent tant que le voile n'a pas avancé.
 
 ## 1. En bref
 
@@ -214,7 +219,7 @@ tablettes ; un jingle qui compare les équipes ; un son qui porte seul une infor
 1. **L'abonnement Suno** était-il actif les 6 et 7 juin 2026 ? (§ 4)
 2. **L'intro** (tranché : recommandation suivie) : son coupé d'office sur les comptes et allumé à la projection (recommandé), ou inchangé ? (S5)
 3. **Les tablettes** (tranché : recommandation suivie) : ne sonner que pour sa propre équipe (recommandé), ou garder les sons communs ?
-4. **Le paysage sonore** : lancer un pilote sur la forêt caducifoliée ?
+4. **Le paysage sonore** (pilote lancé) : lancer un pilote sur la forêt caducifoliée ?
 
 Ordre conseillé : la question 1, puis le lot § 7.1 en entier (un seul lot, à écouter en salle), puis le pilote § 7.2. La
 voix des espèces vient ensuite, avec les mêmes sources.

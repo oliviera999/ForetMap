@@ -108,6 +108,21 @@ projection seule** (« Activer le son » au premier lancement, puis « Couper le
 Chaque milieu du voyage a deux morceaux, qui se relaient sans silence. « Volumes » règle à part la musique et les sons
 du jeu.
 
+Dans la forêt caducifoliée, pendant le tour, la musique laisse la place aux sons de la forêt : le voile en fait taire,
+les pages tenues en font revenir.
+
+**D'où viennent ces sons.** Extraits coupés, filtrés et mis en boucle :
+
+- pic épeiche : [Markus Krieger, iNaturalist](https://www.inaturalist.org/observations/109054490), Allemagne, 20 mars
+  2022, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) ;
+- crapaud commun :
+  [Eric Nobles, British Library](<https://commons.wikimedia.org/wiki/File:Common_Toad_(Bufo_bufo)_(W_BUFO_BUFO_R3_C2).ogg>),
+  pays de Galles, 19 mars 1989, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) ;
+- merle noir : [iNaturalist](https://www.inaturalist.org/observations/214217185), Angleterre, 7 mai 2024, domaine public ;
+- chouette hulotte : [iNaturalist](https://www.inaturalist.org/observations/41780280), Danemark, 9 avril 2020, domaine
+  public ;
+- le vent est fabriqué pour le jeu.
+
 ## Préparer un plateau (MJ, admin)
 
 - **Le studio** (onglet « Contenus », chapitres) : placer les cases du chemin, leur sorte et leur milieu (un biome du

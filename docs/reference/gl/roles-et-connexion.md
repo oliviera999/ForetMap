@@ -558,8 +558,8 @@ lui-même dans la minute, sans rechargement.
 
 La musique du monde se joue **sur la projection seule** (jamais sur une tablette) : au premier
 lancement sur un poste, touchez « Activer le son » ; ensuite, « Couper le son » et « Remettre le
-son » restent au même endroit, et le poste garde votre choix. « Volumes » règle à part la musique et
-les sons. Les sons du tour (dés, page trouvée, oiseau) sonnent aussi en projection, et, plus bas,
+son » restent au même endroit, et le poste garde votre choix. « Volumes » règle à part la musique,
+les sons et, dans la forêt caducifoliée, « Nature » (les sons de la forêt). Les sons du tour (dés, page trouvée, oiseau) sonnent aussi en projection, et, plus bas,
 sur la tablette de l'équipe concernée, qui n'entend que les siens.
 
 L'intro s'ouvre **sans son** sur les appareils des élèves : la note de musique, en haut à gauche de

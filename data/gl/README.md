@@ -13,7 +13,7 @@ npm run gl:audit:media-keys      # vérifie les clés vs slugs attendus
 
 **Audio plateaux** : nommer `GL_plateau-<N>_<variante>.mp3` (ex. `GL_plateau-2_savane.mp3`, `GL_plateau-5_toundra-nuit.mp3`). Préparation depuis les MP3 sources : `node scripts/prepare-gl-audio-pack.mjs [dossier]` → `data/gl/audio-pack/` (inclus dans `gl:import:media`). La musique en jeu choisit la piste selon le **plateau** et le **biome** du chapitre (toundra été/hiver automatique).
 
-**Provenance des musiques** : `data/gl/audio-pack/PISTES.json` (outil, identifiant, date, licence, niveau). Une piste nouvelle s'y déclare **avant** d'être jouée, et se mesure dans `src/gl/utils/glPistesAudio.js` (test `tests/gl-pistes-audio.test.js`).
+**Provenance des musiques** : `data/gl/audio-pack/PISTES.json` (outil, identifiant, date, licence, niveau). Les sons du paysage sonore (`public/gl/paysage/`, clés `paysage:…`) s'y déclarent aussi, avec leur source, leur auteur et leurs modifications. Une piste nouvelle s'y déclare **avant** d'être jouée, et se mesure dans `src/gl/utils/glPistesAudio.js` (test `tests/gl-pistes-audio.test.js`).
 
 Sprites à alpha (`app_*`, `embleme_*`) : versionner dans `public/gl/sprites/` (PNG/WebP).
 
