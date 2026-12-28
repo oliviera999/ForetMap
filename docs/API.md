@@ -1958,10 +1958,10 @@ Les **éléments importés** référencent une ressource **préalablement appris
 | PUT     | `/api/gl/kingdom-map/zones/:id`                                 | mise à jour partielle (`musicUrl` / `musicUrls` nullable ou `[]` pour retirer ; `popoverMarkdown` / `popoverImages` optionnels ; `description` / `color` présents, même vides ou `null`, s'écrivent (`NULL`), absents inchangés — C10)                                                  | `gl.content.manage`                                                                                                                                                                |
 | DELETE  | `/api/gl/kingdom-map/zones/:id`                                 | —                                                                                                                                                                                | `gl.content.manage`                                                                                                                                                                |
 
-**Qui lit un journal G&L** (`lib/glJournalAccess.js`) : le joueur, le sien. Le prof (`gl.players.manage`) lit
-tous les journaux avec une vue globale (rôle `admin` du jeu, ou compte ForetMap relié à vue globale) ; sinon
-ceux des classes reliées (`gl_classes.foretmap_group_id`) à un groupe de son compte ForetMap, sous-groupes
-compris, et ceux des classes qu'il a créées. Pendant une prise de contrôle, la règle s'applique au prof :
+**Qui lit un journal G&L** (`lib/glJournalAccess.js`) : le joueur, le sien. Le rôle `admin` du jeu les
+lit tous. Un prof (`gl.players.manage`) lit ceux des classes reliées (`gl_classes.foretmap_group_id`) à un
+groupe dont son compte ForetMap est membre, sous-groupes compris, et ceux des classes qu'il a créées ; la vue
+globale de son profil ForetMap n'y change rien. Pendant une prise de contrôle, la règle s'applique au prof :
 hors de ses classes, `/me` et `/me/articles*` répondent **403** `JOURNAL_OUT_OF_SCOPE`.
 `GET /api/gl/stats/class` porte `journal_readable` pour chaque joueur.
 

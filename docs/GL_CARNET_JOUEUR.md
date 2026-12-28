@@ -308,8 +308,8 @@ lecture seule (articles rendus + liste des éléments importés) pour l'accompag
 
 ## 6. Consultation par le MJ
 
-Un MJ lit les journaux de son périmètre (`lib/glJournalAccess.js`, règle dans `docs/API.md`) : tous avec une
-vue globale, sinon ceux des classes reliées à ses groupes ForetMap et de celles qu'il a créées.
+Un MJ lit les journaux de ses classes (`lib/glJournalAccess.js`, règle dans `docs/API.md`) : celles reliées à
+ses groupes ForetMap et celles qu'il a créées. L'administrateur du jeu les lit tous.
 « Derniers articles des journaux » (`GET /player-journal/feed`) donne la vue d'ensemble.
 
 Depuis les statistiques de classe (`gl.players.manage`), le MJ ouvre le carnet d'un joueur en

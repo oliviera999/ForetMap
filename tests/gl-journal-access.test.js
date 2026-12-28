@@ -2,8 +2,9 @@
 
 /**
  * Qui lit « Mon journal » d'un joueur G&L (`lib/glJournalAccess.js`) : le joueur lui-même, et le
- * prof dans son périmètre seulement — la règle du carnet ForêtMap (vue globale, sinon groupes du
- * prof), plus la classe qu'il a créée. Hors périmètre, la réponse est celle d'un joueur inconnu.
+ * prof pour ses classes seulement (reliées à ses groupes ForêtMap, ou créées par lui), même quand
+ * son profil ForêtMap a la vue globale. Seul l'administrateur du jeu les lit tous. Hors périmètre,
+ * la réponse est celle d'un joueur inconnu.
  * Fixtures anonymes.
  */
 
@@ -42,8 +43,7 @@ let seq = 0;
 
 /**
  * Profil enseignant borné à ses groupes : `teacher.access` (sans lui, G&L refuse la session du
- * personnel) sous le rang 400. Les profils livrés qui l'ont (`admin`, `prof`) ont tous la vue
- * globale.
+ * personnel) sous le rang 400, donc sans la vue globale des profils livrés `admin` et `prof`.
  */
 const PROF_BORNE = `prof_borne_${stamp}`;
 async function insertBoundedRole() {
@@ -106,7 +106,7 @@ async function insertStaff(label, { role = 'mj', linkedTo = null } = {}) {
     displayName: label,
     staffUserId: linkedTo,
   });
-  return { id: Number(row.id), token };
+  return { id: Number(row.id), token, linkedTo };
 }
 
 async function insertClass(label, { createdBy, groupId = null }) {
@@ -174,8 +174,16 @@ before(async () => {
   await joinGroup(autreProf, other);
   s.profAutreClasse = await insertStaff('autre', { linkedTo: autreProf });
 
-  const vueGlobale = await insertTeacher('prof');
-  s.vueGlobale = await insertStaff('global', { linkedTo: vueGlobale });
+  // Vue globale dans ForêtMap : sans effet sur les journaux G&L.
+  const profLivre = await insertTeacher('prof');
+  await joinGroup(profLivre, other);
+  s.profLivre = await insertStaff('livre', { linkedTo: profLivre });
+  s.profLivreSansGroupe = await insertStaff('livre-sans-groupe', {
+    linkedTo: await insertTeacher('prof'),
+  });
+  s.adminForetmapMj = await insertStaff('admin-foretmap', {
+    linkedTo: await insertTeacher('admin'),
+  });
 
   s.sansCompte = await insertStaff('sans-compte');
   s.admin = await insertStaff('admin', { role: 'admin' });
@@ -218,7 +226,9 @@ describe('GET /players/:id — périmètre du prof', () => {
   /** Joueurs lisibles par compte ; tout le reste répond 404. */
   const LISIBLES = {
     admin: ['enfant', 'autre', 'sansGroupe', 'duSansCompte'],
-    vueGlobale: ['enfant', 'autre', 'sansGroupe', 'duSansCompte'],
+    profLivre: ['autre'],
+    profLivreSansGroupe: [],
+    adminForetmapMj: [],
     createur: ['enfant', 'autre', 'sansGroupe'],
     profDuNiveau: ['enfant'],
     profAutreClasse: ['autre'],
@@ -226,7 +236,7 @@ describe('GET /players/:id — périmètre du prof', () => {
   };
 
   for (const [staff, lisibles] of Object.entries(LISIBLES)) {
-    test(`${staff} : lit ${lisibles.join(', ')} et rien d’autre`, async () => {
+    test(`${staff} : lit ${lisibles.join(', ') || 'aucun journal'} et rien d’autre`, async () => {
       for (const player of ['enfant', 'autre', 'sansGroupe', 'duSansCompte']) {
         const res = await readJournal(s[staff].token, p[player].id);
         const attendu = lisibles.includes(player) ? 200 : 404;
@@ -291,8 +301,9 @@ describe('module lib/glJournalAccess', () => {
     assert.deepEqual(journalClassWhere({ all: true }), { sql: '1 = 1', params: [] });
   });
 
-  test('compte ForêtMap désactivé : plus de vue globale ni de groupes', async () => {
+  test('compte ForêtMap désactivé : plus de groupes', async () => {
     const teacher = await insertTeacher('prof', { isActive: 0 });
+    await joinGroup(teacher, await insertGroup('inactif'));
     const staff = await insertStaff('inactif', { linkedTo: teacher });
     const scope = await loadStaffJournalScope({ userType: 'gl_admin', userId: String(staff.id) });
     assert.deepEqual(scope, { all: false, adminId: staff.id, groupIds: [] });
@@ -337,6 +348,13 @@ describe('prise de contrôle : la règle suit le prof, pas le joueur emprunté',
       .send({ title: 'x' })
       .expect(403);
     await request(app).get(`${BASE}/me/imports/refs`).set(bearer(token)).expect(200);
+  });
+
+  test('prof à vue globale ForêtMap, élève d’une autre classe : journal fermé', async () => {
+    const token = await jetonDePrise(s.profLivre, p.enfant);
+    await request(app).get(`${BASE}/me`).set(bearer(token)).expect(403);
+    const ouvert = await jetonDePrise(s.profLivre, p.autre);
+    await request(app).get(`${BASE}/me`).set(bearer(ouvert)).expect(200);
   });
 
   test('prof qui a créé la classe : journal ouvert', async () => {
@@ -465,6 +483,12 @@ describe('GET /feed — vue d’ensemble du prof', () => {
       ids,
       [...ids].sort((a, b) => b - a),
     );
+  });
+
+  test('prof à vue globale ForêtMap : ses classes seulement', async () => {
+    const res = await feed(s.profLivre.token).expect(200);
+    assert.deepEqual(auteurs(res), new Set([p.autre.id]));
+    await feed(s.profLivre.token, `?class_id=${c.enfant}`).expect(403);
   });
 
   test('filtre par classe ; classe hors périmètre refusée', async () => {

@@ -22,9 +22,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Sans réseau, un nouvel article reste sur l'appareil et part au retour du réseau, sans doublon. À la déconnexion,
   un article pas encore parti n'est effacé qu'après confirmation (réglage `privacy.clear_local_data_on_logout`).
 - Chaque article garde le monde où il a été écrit ; le fil se filtre par monde (migration `428`).
-- Lecture par le prof : la même règle que pour les carnets ForetMap. Un administrateur, ou un prof dont le profil
-  ForetMap a la vue globale (le profil « prof » livré l'a), lit tous les journaux ; les autres, ceux des classes reliées
-  à leurs groupes et de celles qu'ils ont créées. Nouveau volet « Derniers articles des journaux » dans les statistiques.
+- Lecture par le prof : chaque prof ne lit que les journaux de ses classes, celles reliées à un groupe ForetMap dont il
+  est membre et celles qu'il a créées. L'administrateur du jeu les lit tous. Nouveau volet « Derniers articles des journaux » dans les statistiques.
 - Les images ne sont plus servies par une adresse signée mais avec le jeton, au joueur et au prof autorisé.
 
 **« Mon carnet » (ForetMap)**
