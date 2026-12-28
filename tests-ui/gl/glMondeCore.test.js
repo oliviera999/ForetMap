@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { nomDuMonde } from '../../src/gl/utils/glMonde.js';
+import { nomDuMonde } from '../../src/shared/glMondeCore.js';
 import { GL_JOURNAL_UI } from '../../src/gl/components/journalUi.js';
 
 describe('nomDuMonde', () => {

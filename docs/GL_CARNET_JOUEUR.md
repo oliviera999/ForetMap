@@ -41,7 +41,7 @@ agissent **côté client** sur les données déjà chargées (aucun appel résea
   (`services/playerJournalOfflineAdapter.js`, `client_uuid`).
 - Écrire du texte (markdown), y **associer des images**, ou publier un article **« média seul »**
   (corps vide + illustrations).
-- Insérer des **encarts** vers des éléments du site (sortilège, espèce, glossaire, chapitre…).
+- Insérer des **encarts** vers des éléments du site (sort, espèce, glossaire, monde…).
 - **Importer** un élément du site (feuillet, écosystème, fiche espèce, tutoriel, définition,
   page de contenu) — une fois cet élément **marqué appris/lu/découvert**, éventuellement après
   la réussite d'un **quiz**.
@@ -80,6 +80,10 @@ insérée dans le corps. Types disponibles : `spell`, `species`, `glossary`, `ch
 `{ titles, cards }` (titre, label, image, extrait) pour afficher des **planches**. Insertion
 via recherche `GET /embeds/search?type=&q=` (par nom). Le markdown stocké **n'est jamais
 modifié**.
+
+Un élève ne trouve, n'insère et ne voit que les mondes (`chapter`) qu'il a atteints : une de ses parties
+hors brouillon s'y joue, ou se joue plus loin. Ils portent leur nom de voyage (« Premier monde · … »,
+`src/shared/glMondeCore.js`). Le prof les voit tous.
 
 > Distinction : les **encarts** sont saisis _dans_ le texte d'un article. Les **imports**
 > (section 4) sont des entrées autonomes du fil, avec un rendu titré et un lien.
@@ -260,7 +264,7 @@ le carnet est l'onglet **« Mon journal »**.
 
 1. Dans l'éditeur d'un article, placer le curseur à l'endroit voulu, cliquer **« Insérer un
    élément »**.
-2. Choisir le **type** (sortilège, espèce, glossaire, chapitre…) et saisir/choisir la **référence**.
+2. Choisir le **type** (sort, espèce, glossaire, monde…) et saisir/choisir la **référence**.
 3. Valider : un encart est inséré dans le texte. À l'enregistrement, la référence est **vérifiée
    côté serveur** ; si elle n'existe pas, l'enregistrement est refusé avec un message.
 

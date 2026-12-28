@@ -255,3 +255,61 @@ test('chapitre supprimé : l’article reste, sans monde', async () => {
   assert.ok(row, 'article gardé');
   assert.strictEqual(row.chapter_id, null);
 });
+
+test('« Insérer un élément » : seulement les mondes atteints par l’élève, nommés « monde »', async () => {
+  const player = await newPlayer('encart');
+  const premier = await newChapter('enc-un', 1);
+  const enCours = await newChapter('enc-deux', 2);
+  const suivant = await newChapter('enc-trois', 3);
+  const horsNumero = await newChapter('enc-hors');
+  await newGame(enCours.id, player.id, 'live', 'encart');
+  // Une partie en brouillon n'ouvre rien.
+  await newGame(suivant.id, player.id, 'draft', 'encart brouillon');
+  const tous = [premier, enCours, suivant, horsNumero];
+
+  const chercher = async (token, q) =>
+    (
+      await request(app)
+        .get('/api/gl/player-journal/embeds/search')
+        .query({ type: 'chapter', q })
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200)
+    ).body.results.filter((r) => tous.some((c) => String(c.id) === r.ref));
+  const resoudre = async (token) =>
+    (
+      await request(app)
+        .post('/api/gl/player-journal/embeds/resolve')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ embeds: tous.map((c) => ({ type: 'chapter', ref: String(c.id) })) })
+        .expect(200)
+    ).body;
+
+  assert.deepStrictEqual(await chercher(player.token, `${stamp}`), [
+    { type: 'chapter', ref: String(premier.id), title: `Premier monde · Monde enc-un ${stamp}` },
+    { type: 'chapter', ref: String(enCours.id), title: `Deuxième monde · Monde enc-deux ${stamp}` },
+  ]);
+  assert.strictEqual((await chercher(player.token, 'deuxieme MONDE')).length, 1);
+  // Le nom d'avant et le numéro interne ne mènent à rien.
+  assert.deepStrictEqual(await chercher(player.token, 'chapitre'), []);
+
+  const { titles, cards } = await resoudre(player.token);
+  assert.deepStrictEqual(Object.keys(cards).sort(), [
+    `chapter|${premier.id}`,
+    `chapter|${enCours.id}`,
+  ]);
+  assert.strictEqual(cards[`chapter|${premier.id}`].label, 'Monde');
+  assert.strictEqual(titles[`chapter|${premier.id}`], `Premier monde · Monde enc-un ${stamp}`);
+
+  // Écrit à la main, l'encart d'un monde pas encore atteint est refusé comme un monde inconnu.
+  const encart = (ref) =>
+    `<aside class="gl-journal-embed" data-gl-embed-type="chapter" data-gl-ref="${ref}"></aside>`;
+  await create(player.token, { bodyMarkdown: encart(enCours.id) }).expect(201);
+  const refus = await create(player.token, { bodyMarkdown: encart(suivant.id) }).expect(400);
+  const inconnu = await create(player.token, { bodyMarkdown: encart(999999999) }).expect(400);
+  assert.strictEqual(refus.body.error, inconnu.body.error);
+  assert.doesNotMatch(refus.body.error, /chapitre|\d/i);
+
+  // Le prof qui lit un journal voit tous les encarts.
+  const { adminToken } = await signTokens({ adminId: admin.id });
+  assert.strictEqual(Object.keys((await resoudre(adminToken)).cards).length, 4);
+});

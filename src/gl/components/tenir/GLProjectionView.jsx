@@ -37,7 +37,7 @@ import { GLProjectionRecit } from './projection/GLProjectionRecit.jsx';
 import { GLProjectionRolesDuJour } from './projection/GLProjectionRolesDuJour.jsx';
 import { GLProjectionCarteCase } from './projection/GLProjectionCarteCase.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
-import { estMondeNumerote, nomDuMonde } from '../../utils/glMonde.js';
+import { estMondeNumerote, nomDuMonde } from '../../../shared/glMondeCore.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
 import { GLProjectionEquipeActive } from './projection/GLProjectionEquipeActive.jsx';

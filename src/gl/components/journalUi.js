@@ -3,7 +3,7 @@ import { GLField } from './ui/GLField.jsx';
 import { GLSelect } from './ui/GLSelect.jsx';
 import { deNom } from '../../shared/journal/ownerName.js';
 import { draftsSent } from '../../shared/journal/journalArticleMeta.js';
-import { nomDuMonde } from '../utils/glMonde.js';
+import { nomDuMonde } from '../../shared/glMondeCore.js';
 
 /**
  * Les mots de l'habillage (DEC-113) : « carnet » ne désigne que le Carnet de Sélène ; ce que

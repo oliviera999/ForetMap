@@ -149,6 +149,10 @@ router.get(
   }),
 );
 
+/** Joueur qui lit (même emprunté par un prof) : ses mondes atteints seulement ; `null` : prof. */
+const joueurLecteur = (req) =>
+  req.glAuth.userType === 'gl_admin' ? null : Number(req.glAuth.userId) || 0;
+
 // Résolution batch des titres + cartes enrichies des encarts `gl-journal-embed`,
 // pour l'affichage hydraté (le corps stocke seulement type + ref). Accessible aux
 // joueurs comme au MJ (lecture des carnets), en lecture seule.
@@ -157,7 +161,7 @@ router.post(
   asyncHandler(async (req, res) => {
     if (!(await ensurePlayerJournalModuleEnabled(res))) return;
     const raw = Array.isArray(req.body?.embeds) ? req.body.embeds.slice(0, 200) : [];
-    const { titles, cards } = await resolveJournalEmbedCards(raw);
+    const { titles, cards } = await resolveJournalEmbedCards(raw, joueurLecteur(req));
     return res.json({ titles, cards });
   }),
 );
@@ -168,7 +172,7 @@ router.get(
     if (!(await ensurePlayerJournalModuleEnabled(res))) return;
     const type = String(req.query?.type || '').trim();
     const q = String(req.query?.q || '').trim();
-    const results = await searchJournalEmbeds(type, q, 20);
+    const results = await searchJournalEmbeds(type, q, 20, joueurLecteur(req));
     return res.json({ results });
   }),
 );

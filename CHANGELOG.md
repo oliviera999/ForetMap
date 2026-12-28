@@ -39,6 +39,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Un échec (épingler, retirer, supprimer, envoyer une image) s'affiche.
 - Un élément disparu du site ne bloque plus l'article qui le citait, et n'affiche plus son code interne (G&L).
 - Avec un Wi-Fi qui ne répond plus, l'article gardé part dès que le serveur répond ; « Réessayer » le demande aussitôt.
+- « Insérer un élément » (G&L) ne propose plus que les mondes déjà atteints par l'élève, sous le nom « Premier monde · … »
+  au lieu de « Chapitre 1 — … ». L'encart d'un monde pas encore atteint ne montre ni son titre ni son récit.
 - Le « +1 » du journal G&L compte 40 caractères écrits par l'élève. La couverture du livre G&L porte son nom, et les
   textes disent « journal ».
 

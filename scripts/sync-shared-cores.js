@@ -34,6 +34,7 @@ const PAIRS = Object.freeze([
   ['src/shared/glBoardPathCore.js', 'glBoardPathCore.js'],
   ['src/shared/glCaseNumeroCore.js', 'glCaseNumeroCore.js'],
   ['src/shared/glMarkerAppearanceCore.js', 'glMarkerAppearanceCore.js'],
+  ['src/shared/glMondeCore.js', 'glMondeCore.js'],
   ['src/shared/glMarkerBackgroundsCore.js', 'glMarkerBackgroundsCore.js'],
   ['src/shared/glMarkerEventConfigCore.js', 'glMarkerEventConfigCore.js'],
   ['src/shared/n3beurRolesCore.js', 'n3beurRolesCore.js'],

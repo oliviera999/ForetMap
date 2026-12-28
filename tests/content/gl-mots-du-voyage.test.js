@@ -93,7 +93,7 @@ const REGISTRE_ELEVE = [
   'src/shared/journal/JournalFeedToolbar.jsx',
   'src/shared/journal/JournalArticleReadCard.jsx',
   'src/shared/journal/JournalBookView.jsx',
-  'src/gl/utils/glMonde.js',
+  'src/shared/glMondeCore.js',
   // Déconnexion avec des articles pas encore envoyés.
   'src/gl/hooks/useGlLogout.js',
   // Les deux listes de mots (corrections visuelles, étape 12).
@@ -406,11 +406,6 @@ const LISTE_BLANCHE = [
     'à réécrire : ce sont les élèves d’un peuple, pas une équipe (proposition au rapport)',
   ],
   // — Récit : le nom commun garde sa place ————————————————————————————————————
-  [
-    'src/gl/utils/glPlayerJournalEmbed.js',
-    'ex. Seuil',
-    'exemple de recherche d’un chapitre ou d’une scène du récit (nom commun) : à relire par Oliv',
-  ],
 ];
 
 /** Exceptions des catalogues : [fichier, chemin du champ, raison]. */
