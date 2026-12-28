@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables gl_* et tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "426_gl_species_violette_odorante.sql",
+  "migration": "427_gl_reseau_trophique.sql",
   "tables": {
     "app_settings": {
       "columns": {
@@ -6313,7 +6313,7 @@
           "default": null
         },
         "interaction_type": {
-          "type": "enum('pollinisation','herbivorie','predation','plante_hote','decomposition','nitrification','symbiose','competition','detritivorie','frugivorie','granivorie','parasitisme','excretion','assimilation','mutualisme','commensalisme','mycophagie','allelopathie','facilitation')",
+          "type": "enum('pollinisation','herbivorie','predation','plante_hote','decomposition','nitrification','symbiose','competition','detritivorie','frugivorie','granivorie','parasitisme','excretion','assimilation','mutualisme','commensalisme','mycophagie','allelopathie','facilitation','necrophagie')",
           "nullable": false,
           "default": null
         },

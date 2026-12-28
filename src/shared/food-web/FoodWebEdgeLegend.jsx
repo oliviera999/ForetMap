@@ -114,8 +114,8 @@ export function FoodWebEdgeLegend({
     >
       <p className="pedago-foodweb-legend__title">Légende des relations</p>
       <p className="pedago-foodweb-legend__hint">
-        Couleur et trait = type d&apos;interaction. La flèche suit le sens écologique («&nbsp;est
-        mangée par&nbsp;» pour les flux trophiques).
+        Couleur et trait = type d&apos;interaction. La flèche va de celui qui est mangé vers celui
+        qui mange : elle se lit «&nbsp;nourrit&nbsp;».
         {onToggleType ? ' Clique une entrée pour l’afficher ou la masquer.' : ''}
       </p>
 

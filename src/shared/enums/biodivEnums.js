@@ -236,6 +236,7 @@ export const INTERACTION_TYPE_ENUM = /* @__PURE__ */ defineEnum('INTERACTION_TYP
     'mycophagie',
     'allelopathie',
     'facilitation',
+    'necrophagie',
   ],
   labels: {
     pollinisation: 'Pollinisation',
@@ -257,6 +258,7 @@ export const INTERACTION_TYPE_ENUM = /* @__PURE__ */ defineEnum('INTERACTION_TYP
     mycophagie: 'Mycophagie',
     allelopathie: 'Allélopathie',
     facilitation: 'Facilitation',
+    necrophagie: 'Nécrophagie',
   },
   columns: ['species_interactions.interaction_type'],
 });
@@ -276,6 +278,7 @@ const COLLEGE_INTERACTION_LABELS_SIMPLE = Object.freeze({
   plante_hote: 'pond sur',
   decomposition: 'décompose',
   detritivorie: 'mange des débris',
+  necrophagie: 'mange des animaux morts',
   parasitisme: 'parasite',
   competition: 'est en concurrence avec',
   symbiose: 'vit associée à',
@@ -304,6 +307,7 @@ export const COLLEGE_INTERACTION_TYPE_ENUM = Object.freeze({
       'plante_hote',
       'decomposition',
       'detritivorie',
+      'necrophagie',
       'parasitisme',
       'competition',
       'symbiose',

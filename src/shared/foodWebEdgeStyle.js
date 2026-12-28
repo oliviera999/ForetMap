@@ -34,6 +34,8 @@ export const INTERACTION_EDGE_STYLES = Object.freeze({
   frugivorie: { color: '#e69f00', dash: '2 3', width: 2 },
   granivorie: { color: '#e69f00', dash: '9 3 2 3', width: 1.8 },
   parasitisme: { color: '#d55e00', dash: '5 3 1 3', width: 1.8 },
+  // Migration 427 : manger un animal mort, dans la famille de la prédation.
+  necrophagie: { color: '#d55e00', dash: '2 4', width: 2.2 },
   // Apports de matière minérale : même bleu que la nitrification, dont ils ont été
   // détachés, motifs distincts.
   excretion: { color: '#0072b2', dash: '2 2', width: 1.8 },
@@ -51,7 +53,7 @@ export const INTERACTION_EDGE_STYLES = Object.freeze({
   facilitation: { color: '#009e73', dash: '8 3 2 3', width: 2 },
 });
 
-/** Types « flux trophique » (sens écologique « est mangée par »). */
+/** Types « flux trophique » (sens écologique « nourrit »). */
 export const TROPHIC_EDGE_TYPES = Object.freeze([
   'herbivorie',
   'predation',
@@ -60,6 +62,7 @@ export const TROPHIC_EDGE_TYPES = Object.freeze([
   'frugivorie',
   'granivorie',
   'parasitisme',
+  'necrophagie',
   'mycophagie',
 ]);
 

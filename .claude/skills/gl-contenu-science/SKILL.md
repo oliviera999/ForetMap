@@ -54,7 +54,9 @@ qui mange »).
   pointer vers un décomposeur. La carte générique `DEC` (« Décomposeurs du sol ») n'a pas
   d'espèce en base.
 - Types de lien de `gl_species_interactions` : `herbivorie` si la ressource est un producteur,
-  `predation` si c'est un consommateur, `decomposition` vers un décomposeur réel.
+  `predation` si c'est un consommateur, `decomposition` vers un décomposeur réel. Plus précis quand
+  il le faut (champ `type` d'un lien de `trame-reseaux.json`) : `necrophagie` pour un charognard,
+  `detritivorie` pour qui mange des feuilles ou du bois morts, `frugivorie`, `granivorie`.
 - Retirer un décomposeur ne fait rien « augmenter » : la matière morte s'accumule et les
   plantes manquent d'éléments.
 
