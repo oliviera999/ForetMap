@@ -14,23 +14,19 @@ import {
   flushSpeciesObservationQueue,
   listQueuedSpeciesObservations,
 } from '../../utils/speciesObservationQueue.js';
-import { AuthedImage } from '../AuthedImage.jsx';
+import { FmLearnAndImportSlot } from '../journal/FmLearnAndImportSlot.jsx';
 import { currentObservationUserId } from './SpeciesObservationForm.jsx';
 import {
-  OBSERVATION_STATUS_LABELS,
-  OBSERVATION_TEXTS as T,
-  detectionModeLabel,
-} from './observationTexts.js';
+  SpeciesObservationCard,
+  formatObservationDate,
+  observationPlace,
+} from './SpeciesObservationCard.jsx';
+import { OBSERVATION_TEXTS as T } from './observationTexts.js';
 import './speciesObservations.css';
 
-function formatDate(value) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
-}
-
-function placeOf(item) {
-  return item.zone_name || item.marker_label || item.place_label || '';
-}
+/** Nom de l'observation sur le bouton du carnet (le serveur compose le titre enregistré). */
+const journalTitle = (o) =>
+  `${o.plant_name || 'Observation'}, ${formatObservationDate(o.observed_at)}`;
 
 /** Rejoue les observations du compte gardées sans réseau (un seul rejeu à la fois). */
 export function flushQueuedSpeciesObservations() {
@@ -142,8 +138,8 @@ export function MySpeciesObservations({ plantId = null, onForceLogout = null }) 
               </span>
             </div>
             <p className="species-obs-card__meta">
-              {formatDate(q.observed_at)}
-              {placeOf(q) ? ` · ${placeOf(q)}` : ''}
+              {formatObservationDate(q.observed_at)}
+              {observationPlace(q) ? ` · ${observationPlace(q)}` : ''}
             </p>
             {q.text ? <p className="species-obs-card__text">{q.text}</p> : null}
             {q.has_photo ? <p className="species-obs-card__meta">{T.pendingPhoto}</p> : null}
@@ -164,46 +160,25 @@ export function MySpeciesObservations({ plantId = null, onForceLogout = null }) 
         ))}
         {visible.map((o) => (
           <li key={o.id} className="species-obs-card" data-testid="species-obs-item">
-            <div className="species-obs-card__head">
-              <span className="species-obs-card__title">
-                {o.plant_name
-                  ? `${o.plant_emoji ? `${o.plant_emoji} ` : ''}${o.plant_name}`
-                  : 'Espèce non précisée'}
-              </span>
-              <span className={`species-obs-status species-obs-status--${o.status}`}>
-                {OBSERVATION_STATUS_LABELS[o.status] || o.status}
-              </span>
-            </div>
-            <p className="species-obs-card__meta">
-              {formatDate(o.observed_at)}
-              {o.map_label ? ` · ${o.map_label}` : ''}
-              {placeOf(o) ? ` · ${placeOf(o)}` : ''}
-              {o.detection_mode ? ` · ${detectionModeLabel(o.detection_mode)}` : ''}
-            </p>
-            {o.text ? <p className="species-obs-card__text">{o.text}</p> : null}
-            {Array.isArray(o.photos) && o.photos.length > 0 ? (
-              <div className="species-obs-card__photos">
-                {o.photos.map((ph) => (
-                  <AuthedImage key={ph.id} src={ph.url} alt="Photo de l’observation" />
-                ))}
-              </div>
-            ) : null}
-            {o.decision_note ? (
-              <p className="species-obs-card__note">
-                <strong>{T.teacherNote} :</strong> {o.decision_note}
-              </p>
-            ) : null}
-            {o.status !== 'validee' ? (
-              <div className="species-obs-card__actions">
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => void remove(o.id)}
-                >
-                  {T.deleteLabel}
-                </button>
-              </div>
-            ) : null}
+            <SpeciesObservationCard observation={o}>
+              <FmLearnAndImportSlot
+                resourceType="species_observation"
+                resourceRef={o.id}
+                title={journalTitle(o)}
+                learned
+              />
+              {o.status !== 'validee' ? (
+                <div className="species-obs-card__actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => void remove(o.id)}
+                  >
+                    {T.deleteLabel}
+                  </button>
+                </div>
+              ) : null}
+            </SpeciesObservationCard>
           </li>
         ))}
       </ul>

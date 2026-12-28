@@ -309,3 +309,75 @@ test('S6 — gestes débloqués par le niveau', async () => {
   const res = await auth(request(app).get('/api/gl/voyageur/me')).expect(200);
   assert.equal(res.body.gestures.length, 3);
 });
+
+test('journal : comptes joueur et classe identiques, sur le texte réellement écrit', async () => {
+  const {
+    loadJournalCount,
+    loadVoyageurCounts,
+    loadVoyageurCountsForPlayers,
+  } = require('../lib/glVoyageur');
+  const db = { queryOne, queryAll };
+  const cls = await createGlClass({
+    adminId: (await createGlAdmin({ email: `mj.journal.compte.${stamp}@ecole.local` })).id,
+    name: `Classe journal ${stamp}`,
+  });
+  const img = `<img src="/uploads/gl-player-journal/1/2.jpg" alt="Mon dessin de la mare" />`;
+  const encart =
+    '<aside class="gl-journal-embed" data-gl-embed-type="species" data-gl-ref="SP1"></aside>';
+  const ecrit = (n) => 'é'.repeat(n);
+  // [jours en arrière, texte] ; deux articles comptés au plus par semaine.
+  const cas = {
+    images: {
+      articles: [
+        [0, img],
+        [0, encart],
+        [0, `${img}\n\n${encart}`],
+      ],
+      attendu: 0,
+    },
+    limites: {
+      articles: [
+        [0, ecrit(39)],
+        [0, ` ${ecrit(39)}\n\n${img}`],
+      ],
+      attendu: 0,
+    },
+    juste: { articles: [[0, `${img}\n\n${ecrit(40)}`]], attendu: 1 },
+    plafond: {
+      articles: [
+        [0, img],
+        [0, ecrit(40)],
+        [0, ecrit(41)],
+        [0, ecrit(42)],
+      ],
+      attendu: 2,
+    },
+    semaines: {
+      articles: [
+        [0, ecrit(40)],
+        [14, ecrit(40)],
+        [14, encart],
+        [28, ecrit(90)],
+      ],
+      attendu: 3,
+    },
+    vide: { articles: [], attendu: 0 },
+  };
+  const ids = {};
+  for (const [nom, { articles }] of Object.entries(cas)) {
+    ids[nom] = (await createGlPlayer({ classId: cls.id, pseudo: `vj-${nom}-${stamp}` })).id;
+    for (const [jours, texte] of articles) {
+      await execute(
+        `INSERT INTO gl_player_journal_articles (player_id, title, body_markdown, created_at, updated_at)
+         VALUES (?, 'Article', ?, DATE_SUB(NOW(), INTERVAL ? DAY), NOW())`,
+        [ids[nom], texte, jours],
+      );
+    }
+  }
+  const groupe = await loadVoyageurCountsForPlayers(db, Object.values(ids));
+  for (const [nom, { attendu }] of Object.entries(cas)) {
+    assert.equal(await loadJournalCount(db, ids[nom]), attendu, `joueur : ${nom}`);
+    assert.equal((await loadVoyageurCounts(db, ids[nom])).journal, attendu, `vue : ${nom}`);
+    assert.equal(groupe.get(ids[nom]).journal || 0, attendu, `classe : ${nom}`);
+  }
+});

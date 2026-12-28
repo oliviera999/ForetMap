@@ -66,7 +66,11 @@ export function GLCaravaneView({
             />
           ) : null}
           {activeSubTab === 'my-journal' ? (
-            <GLPlayerJournalView gameState={gameState} onNavigateTab={onNavigateFromJournal} />
+            <GLPlayerJournalView
+              gameState={gameState}
+              auth={auth}
+              onNavigateTab={onNavigateFromJournal}
+            />
           ) : null}
           {activeSubTab === 'forum' ? (
             <GLForumView canModerate={canModerateForum} auth={auth} token={token} />

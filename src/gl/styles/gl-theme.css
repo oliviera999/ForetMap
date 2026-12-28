@@ -3969,6 +3969,13 @@ img.gl-picto {
   margin: 8px 0 16px;
 }
 
+/* Barre du fil : cibles tactiles, et un nom de monde long ne déborde pas. */
+.gl-player-journal__toolbar select,
+.gl-player-journal__toolbar input {
+  min-height: 44px;
+  max-width: 100%;
+}
+
 .gl-player-journal__empty {
   padding: 16px;
   border: 1px dashed #93c5fd;
@@ -4041,14 +4048,14 @@ img.gl-picto {
 }
 
 .gl-journal-embed::before {
-  content: '📎 Élément du site · ' attr(data-gl-embed-type) ' · ' attr(data-gl-ref);
+  content: '📎 Élément du site';
   display: block;
   font-weight: var(--fw-semibold);
   color: var(--gl-color-primary);
 }
 
 /* Encart hydraté : affiche le vrai titre de l'élément (résolu côté client) au
-   lieu du code brut « type · ref ». Retombe sur la règle ci-dessus si non hydraté. */
+   lieu du libellé général. Retombe sur la règle ci-dessus si non hydraté. */
 .gl-journal-embed[data-gl-title]::before {
   content: '📎 ' attr(data-gl-title);
 }

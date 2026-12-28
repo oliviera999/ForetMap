@@ -13,6 +13,7 @@ import {
   safeLocalStorageRemoveItem,
   safeLocalStorageWriteJson,
 } from '../shared/platform/browserStorage.js';
+import { clearAccountQueues, countAccountQueues } from '../shared/accountQueues.js';
 import { TASK_DONE_QUEUE_STORAGE_KEY } from './taskDoneQueue.js';
 import { SPECIES_OBSERVATION_QUEUE_STORAGE_KEY } from './speciesObservationQueue.js';
 import { PLANT_OBSERVATION_QUEUE_STORAGE_KEY } from './plantObservationQueue.js';
@@ -68,10 +69,6 @@ function visitSeenEntriesOf(uid) {
   );
 }
 
-function belongsTo(item, uid) {
-  return String(item?.user_id ?? '').trim() === uid;
-}
-
 /**
  * Nombre d'actions encore en attente d'envoi pour ce compte (confirmation avant de les perdre).
  * Une entrée refusée par le serveur et gardée pour l'élève (`refused`) compte aussi : c'est
@@ -81,11 +78,8 @@ function belongsTo(item, uid) {
  */
 export function countPendingLocalActions(userId) {
   const uid = String(userId ?? '').trim();
-  let count = 0;
+  let count = countAccountQueues(PER_ACCOUNT_QUEUE_KEYS, uid);
   if (uid) {
-    for (const key of PER_ACCOUNT_QUEUE_KEYS) {
-      count += readQueue(key).filter((item) => belongsTo(item, uid)).length;
-    }
     count += visitSeenEntriesOf(uid).length;
     count += countMirrorsOfOwner(uid);
   }
@@ -100,12 +94,7 @@ export function countPendingLocalActions(userId) {
  */
 export function clearLocalDataForAccount(userId) {
   const uid = String(userId ?? '').trim();
-  for (const key of PER_ACCOUNT_QUEUE_KEYS) {
-    const queue = readQueue(key);
-    const kept = uid ? queue.filter((item) => !belongsTo(item, uid)) : queue;
-    if (kept.length === 0) safeLocalStorageRemoveItem(key);
-    else if (kept.length !== queue.length) safeLocalStorageWriteJson(key, kept);
-  }
+  clearAccountQueues(PER_ACCOUNT_QUEUE_KEYS, uid);
   for (const key of SHARED_QUEUE_KEYS) safeLocalStorageRemoveItem(key);
   // File « vu » de la visite : seules les entrées du compte qui sort partent ; celles d'un autre
   // compte (ou du visiteur anonyme de ce navigateur) attendent leur auteur.

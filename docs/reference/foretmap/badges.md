@@ -98,10 +98,10 @@ entre deux milieux, là où la vie est la plus diverse.
 
 ### Reportage et carnet
 
-| Badge          | Comment l'obtenir                                                                                  | 🌸 / 🌼 / 🍎 |
-| -------------- | -------------------------------------------------------------------------------------------------- | ------------ |
-| 📸 Œil de lynx | Illustrer d'une **photo** le compte rendu d'une tâche qui compte (validée, voir plus haut)         | 1 / 5 / 15   |
-| ✍️ Plume verte | Écrire des **articles** dans son carnet (80 caractères au moins : un brouillon vide ne compte pas) | 1 / 5 / 15   |
+| Badge          | Comment l'obtenir                                                                                                                                                            | 🌸 / 🌼 / 🍎 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 📸 Œil de lynx | Illustrer d'une **photo** le compte rendu d'une tâche qui compte (validée, voir plus haut)                                                                                   | 1 / 5 / 15   |
+| ✍️ Plume verte | Écrire des **articles** dans son carnet (80 caractères **écrits** au moins : images, éléments insérés et adresses ne comptent pas ; le badge s'annonce dès l'enregistrement) | 1 / 5 / 15   |
 
 ### Savoirs naturalistes
 

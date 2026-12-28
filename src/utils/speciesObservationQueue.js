@@ -14,7 +14,7 @@
  * après l'observation. L'entrée de la file ne porte que `has_photo`.
  */
 
-import { createOfflineQueue, newClientUuid } from './offlineActionQueue.js';
+import { createOfflineQueue, newClientUuid } from '../shared/offlineActionQueue.js';
 
 export const SPECIES_OBSERVATION_QUEUE_STORAGE_KEY = 'foretmap_species_observation_queue';
 /** Borne de sécurité : une file qui grossit sans fin signale un autre problème. */

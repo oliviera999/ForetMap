@@ -4,7 +4,7 @@
 // Verrouille le correctif de l'audit B2 : `observations/` et `task-logs/` ne doivent
 // jamais être servis par le montage statique `/uploads`, qui contournerait l'autorisation
 // portée par les routes API correspondantes. Constat RG4 (audit du 30/09/2026) : les
-// photos et productions d'élèves (avatars, forum, commentaires, tâches, carnet G&L) ne sont
+// photos et productions d'élèves (avatars, forum, commentaires, tâches) ne sont
 // lisibles que par URL signée (tests/security-audit-2026-09-30-uploads.test.js).
 
 require('./helpers/setup');
@@ -24,6 +24,7 @@ describe('uploadsPrivatePaths — classification des chemins', () => {
     assert.strictEqual(isPrivateUploadPath('/observations/12_345.jpg'), true);
     assert.strictEqual(isPrivateUploadPath('/task-logs/7_99.jpg'), true);
     assert.strictEqual(isPrivateUploadPath('/user-journal/abc/1-0.png'), true);
+    assert.strictEqual(isPrivateUploadPath('/gl-player-journal/3/12-1790000000000-0.png'), true);
     assert.strictEqual(isPrivateUploadPath('observations/12_345.jpg'), true);
     for (const signedFamilyPath of [
       '/students/s1/avatar-1.png',
@@ -33,7 +34,6 @@ describe('uploadsPrivatePaths — classification des chemins', () => {
       '/gl-forum-posts/uuid/0.png',
       '/context-comments/7/1.jpg',
       '/tasks/t1.jpg',
-      '/gl-player-journal/3/12-1790000000000-0.png',
     ]) {
       assert.strictEqual(isPrivateUploadPath(signedFamilyPath), true, signedFamilyPath);
     }
@@ -119,6 +119,15 @@ describe('createPrivateUploadsGuard — middleware express', () => {
   it('renvoie 403 sur une illustration du carnet unifié', async () => {
     const res = await request(buildApp()).get('/uploads/user-journal/u1/12-0.png').expect(403);
     assert.strictEqual(res.body.code, 'PRIVATE_UPLOAD');
+  });
+
+  it('renvoie 403 sur une illustration du journal G&L, même avec une ancienne signature', async () => {
+    for (const query of ['', '?exp=9999999999&sig=abc']) {
+      const res = await request(buildApp())
+        .get(`/uploads/gl-player-journal/3/12-0.png${query}`)
+        .expect(403);
+      assert.strictEqual(res.body.code, 'PRIVATE_UPLOAD');
+    }
   });
 
   it('renvoie 404 sur un avatar d’élève sans signature', async () => {

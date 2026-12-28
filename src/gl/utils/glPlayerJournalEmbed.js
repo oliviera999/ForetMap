@@ -27,10 +27,10 @@ export const JOURNAL_EMBED_TYPES = [
   },
   {
     value: 'chapter',
-    label: 'Chapitre / scène',
+    label: 'Monde',
     input: 'search',
-    fieldLabel: 'Rechercher un chapitre',
-    placeholder: 'ex. Seuil',
+    fieldLabel: 'Rechercher un monde',
+    placeholder: 'ex. Tropiques',
   },
   {
     value: 'module_stub',

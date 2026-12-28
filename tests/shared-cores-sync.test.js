@@ -49,6 +49,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'glMarkerBackgroundsCore.js',
     'glMarkerEffectsCore.js',
     'glMarkerEventConfigCore.js',
+    'glMondeCore.js',
     'glOluQuandCore.js',
     'glPagePalissementCore.js',
     'glPagePhrasesCore.js',

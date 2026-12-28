@@ -9,7 +9,7 @@ vi.mock('../../src/gl/components/GLMarketView.jsx', () => ({
   GLMarketView: () => <div data-testid="vue-marche" />,
 }));
 vi.mock('../../src/gl/components/GLPlayerJournalView.jsx', () => ({
-  GLPlayerJournalView: () => <div data-testid="vue-journal" />,
+  GLPlayerJournalView: ({ auth }) => <div data-testid="vue-journal">{auth?.displayName}</div>,
 }));
 vi.mock('../../src/gl/components/GLForumView.jsx', () => ({
   GLForumView: () => <div data-testid="vue-forum" />,
@@ -45,9 +45,15 @@ describe('GLCaravaneView — « La caravane » (lot ecrans-8)', () => {
 
   test('le journal de l’élève et le forum se montrent à leur sous-onglet', async () => {
     const { rerender } = render(
-      <GLCaravaneView activeSubTab="my-journal" onSubTabChange={() => {}} subTabs={tout} />,
+      <GLCaravaneView
+        activeSubTab="my-journal"
+        onSubTabChange={() => {}}
+        subTabs={tout}
+        auth={{ userType: 'gl_player', displayName: 'joueur-a' }}
+      />,
     );
-    expect(await screen.findByTestId('vue-journal')).toBeInTheDocument();
+    // Le journal reçoit la session : son livre porte le nom du joueur connecté.
+    expect(await screen.findByTestId('vue-journal')).toHaveTextContent('joueur-a');
     rerender(<GLCaravaneView activeSubTab="forum" onSubTabChange={() => {}} subTabs={tout} />);
     expect(await screen.findByTestId('vue-forum')).toBeInTheDocument();
   });

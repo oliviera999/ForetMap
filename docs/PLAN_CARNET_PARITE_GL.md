@@ -60,7 +60,7 @@ flowchart TB
   plant --> ack
   gloss --> ack
   tuto --> ack
-  ack -->|"Ajouter au carnet"| imports
+  ack -->|"Ajouter à mon carnet"| imports
   articles --> feed[Fil unifié UI]
   imports --> feed
   assets --> articles
@@ -211,7 +211,7 @@ Extraire un composant partagé du pattern [`GLLearnAndImport.jsx`](../src/gl/com
   - glossaire ([`GlossaryTermLearnedAcknowledge`](../src/components/pedago/GlossaryTermLearnedAcknowledge.jsx))
   - tutoriels ([`TutorialReadAcknowledge`](../src/components/TutorialReadAcknowledge.jsx))
 
-Flux : consulté → Marquer appris (gating QCM éventuel déjà en place) → **Ajouter au carnet** → entrée dans le fil.
+Flux : consulté → Marquer appris (gating QCM éventuel déjà en place) → **Ajouter à mon carnet** → entrée dans le fil.
 
 ### 5.4 Lecture prof
 
@@ -308,7 +308,7 @@ fournit plus que trois choses : son **client HTTP et son préfixe de routes**, s
 | `JournalEmbedPicker.jsx`                     | Dialogue « Insérer un élément », paramétré par un **registre de types** (`JOURNAL_EMBED_TYPES` : champ texte / nombre / liste / référence fixe, suggestions, aide) et par `ui` (champ, liste, boutons du produit)                                                                                                                               |
 | `JournalReadModal.jsx` + `journalExport.js`  | Lecture d'un carnet par le professeur / MJ : comptages, articles datés avec volumes, illustrations, éléments importés filtrables par type (dès deux types présents), export Markdown ; état vide et erreur                                                                                                                                      |
 | `useJournalEmbedTitles.js`                   | Hydratation des titres d'encarts : reconnaît les **deux dialectes** (`.journal-embed[data-ref]` → `data-journal-title`, `.gl-journal-embed[data-gl-ref]` → `data-gl-title`), résolveur fourni par l'adaptateur                                                                                                                                  |
-| `JournalImportButton.jsx`                    | Bouton « Ajouter au carnet » : états non appris / ajout / ajouté / erreur ; le produit fournit sa garde de session (`canImport`), son adaptateur et ses textes                                                                                                                                                                                  |
+| `JournalImportButton.jsx`                    | Bouton « Ajouter à mon carnet » : états non appris / ajout / ajouté / erreur ; le produit fournit sa garde de session (`canImport`), son adaptateur et ses textes                                                                                                                                                                               |
 
 Côté produit :
 

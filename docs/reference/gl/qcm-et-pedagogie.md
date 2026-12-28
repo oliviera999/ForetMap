@@ -183,7 +183,8 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   page dans la limite de la semaine.
 - **Les espèces** (« Les espèces ») : rangées en « Les animaux », puis « Les plantes » (les champignons à part, « Les
   champignons »), sans les classes ; le nom commun s'affiche en entier, le nom latin seulement dans la fiche.
-- **« Mon journal »** : un article qui fait monter le compte du journal montre un « +1 ».
+- **« Mon journal »** : un article qui fait monter le compte du journal montre un « +1 ». Il faut au moins
+  40 caractères écrits par l'élève : une image, un élément inséré ou une adresse ne comptent pas.
 - **Le lexique du voyage** ne montre à un élève que les fiches de son monde et des mondes déjà traversés ; les notes
   d'auteur d'une fiche (rôle dans le récit, source) sont réservées au prof. Comme « Les mots de la nature », il se
   présente en vignettes : le mot, sa définition courte ; la fiche s'ouvre au toucher.

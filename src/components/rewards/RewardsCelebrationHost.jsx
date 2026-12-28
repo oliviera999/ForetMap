@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../services/api.js';
+import { JOURNAL_BADGE_EVENT } from '../../services/journalBadgeEvents.js';
 import { usePublicSettings } from '../../contexts/PublicSettingsContext.jsx';
 import { RewardCelebration } from '../../shared/rewards/RewardCelebration.jsx';
 import { useRewardsCelebration } from '../../shared/rewards/useRewardsCelebration.js';
@@ -8,9 +9,20 @@ import { useRewardsCelebration } from '../../shared/rewards/useRewardsCelebratio
 const REFRESH_MIN_INTERVAL_MS = 2 * 60 * 1000;
 
 /**
+ * Sans temps réel, la réponse du carnet annonce un palier atteint : on laisse d'abord au serveur
+ * le temps de l'attribuer (évaluation lancée sans attendre) et d'en garder la notification.
+ */
+const JOURNAL_TIER_DELAY_MS = 1500;
+
+/** L'élève est en train d'écrire : une fenêtre qui s'ouvre lui prendrait la main. */
+const isWriting = () =>
+  !!document.activeElement?.matches?.('textarea, input, select, [contenteditable="true"]');
+
+/**
  * Célébration à l'arrivée dans l'application (ForetMap) : les badges pas encore vus sont
  * fêtés dans une petite fenêtre, avec une phrase d'OLU, sans attendre que l'élève ouvre
- * « Mes badges ». Relu quand l'élève revient sur l'onglet (au plus toutes les 2 minutes).
+ * « Mes badges ». Relu quand l'élève revient sur l'onglet (au plus toutes les 2 minutes), et
+ * dès qu'un badge est annoncé pendant sa visite — une fois sorti du champ où il écrit.
  *
  * `GET /api/rewards/me` évalue aussi les badges sans événement déclencheur (exploration,
  * reportage, collectif) : ils arrivent donc ici. Module éteint (`enabled` faux) : aucun appel.
@@ -40,8 +52,37 @@ export function RewardsCelebrationHost({ enabled = false }) {
       if (Date.now() - lastLoad.current < REFRESH_MIN_INTERVAL_MS) return;
       load();
     };
+    let timer = null;
+    let waiting = false;
+    /** Relit après `delay`, ou dès que l'élève a quitté le champ de saisie. */
+    const loadWhenIdle = (delay = 0) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        waiting = isWriting();
+        if (!waiting) load();
+      }, delay);
+    };
+    // Passage d'un champ à l'autre : le nouveau champ n'a le focus qu'après `focusout`.
+    const onFocusOut = () => {
+      if (waiting) loadWhenIdle();
+    };
+    const onNotification = (e) => {
+      if (e?.detail?.kind === 'reward') loadWhenIdle();
+    };
+    const onJournalBadge = (e) => {
+      if (e?.detail?.tierReached) loadWhenIdle(JOURNAL_TIER_DELAY_MS);
+    };
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    document.addEventListener('focusout', onFocusOut);
+    window.addEventListener('foretmap_notifications_new', onNotification);
+    window.addEventListener(JOURNAL_BADGE_EVENT, onJournalBadge);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('focusout', onFocusOut);
+      window.removeEventListener('foretmap_notifications_new', onNotification);
+      window.removeEventListener(JOURNAL_BADGE_EVENT, onJournalBadge);
+    };
   }, [enabled, load]);
 
   const onSeen = useCallback(() => {

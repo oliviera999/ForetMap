@@ -6,12 +6,12 @@ import { FM_JOURNAL_UI } from './journalUi.js';
 const TEXTS = {
   hint: 'Marque-le comme appris pour l’ajouter à ton carnet.',
   done: '✓ Dans mon carnet',
-  add: '+ Ajouter au carnet',
-  ariaLabel: (title) => (title ? `Ajouter « ${title} » au carnet` : 'Ajouter au carnet'),
+  add: '+ Ajouter à mon carnet',
+  ariaLabel: (title) => (title ? `Ajouter « ${title} » à mon carnet` : 'Ajouter à mon carnet'),
 };
 
 /**
- * Bouton « Ajouter au carnet » (ForetMap) — réservé aux sessions authentifiées. Bouton partagé
+ * Bouton « Ajouter à mon carnet » (ForetMap) — réservé aux sessions authentifiées. Bouton partagé
  * avec G&L ; ici la garde de session, l'adaptateur et les textes du produit.
  */
 export function FmJournalImportButton(props) {

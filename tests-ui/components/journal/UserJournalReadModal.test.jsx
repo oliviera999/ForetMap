@@ -17,6 +17,7 @@ const PAYLOAD = {
       id: 1,
       title: 'Mon premier article',
       bodyMarkdown: 'Bonjour',
+      zoneId: 'z1',
       zoneName: 'Mare',
       createdAt: '2026-05-01T10:00:00Z',
       updatedAt: '2026-05-02T10:00:00Z',
@@ -55,10 +56,10 @@ describe('UserJournalReadModal — lecture professeur alignée sur la vue MJ', (
     render(<UserJournalReadModal userId={7} open onClose={() => {}} />);
     await waitFor(() => expect(screen.getByText('Mon premier article')).toBeInTheDocument());
     expect(apiMock).toHaveBeenCalledWith('/api/user-journal/users/7');
-    expect(screen.getByRole('heading', { name: 'Carnet de Éva Test' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Carnet d’Éva Test' })).toBeInTheDocument();
     expect(screen.getByText('Zone : Mare')).toBeInTheDocument();
     expect(screen.getByText(/7 caractères/)).toBeInTheDocument();
-    expect(screen.getByText(/élément\(s\) appris/)).toBeInTheDocument();
+    expect(screen.getByText(/élément\(s\) ajouté\(s\)/)).toBeInTheDocument();
     expect(screen.getByText('Noisetier')).toBeInTheDocument();
     expect(screen.getByText('Humus')).toBeInTheDocument();
 

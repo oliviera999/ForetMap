@@ -8,7 +8,8 @@ import {
 import { FmJournalImportButton } from './FmJournalImportButton.jsx';
 
 /**
- * Composeur : bouton d’import carnet à côté d’un accusé (espèce / glossaire / tuto).
+ * Composeur : bouton d’import carnet à côté d’un accusé (espèce / glossaire / tuto), ou seul
+ * (`learned`) pour ce qui ne s'apprend pas : zone, observation de l'élève, clé.
  */
 export function FmLearnAndImportSlot({
   resourceType,

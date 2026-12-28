@@ -1,7 +1,8 @@
 import { describe, test, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { JournalBookView } from '../../../src/shared/journal/JournalBookView.jsx';
 import { FM_JOURNAL_UI } from '../../../src/components/journal/journalUi.js';
+import { GL_JOURNAL_UI } from '../../../src/gl/components/journalUi.js';
 
 vi.mock('../../../src/shared/journal/useJournalEmbedTitles.js', () => ({
   useJournalEmbedTitles: (html) => html,
@@ -81,5 +82,76 @@ describe('JournalBookView', () => {
     fireEvent.click(screen.getByLabelText(/épinglés seulement/i));
     expect(screen.queryByText('Libre')).not.toBeInTheDocument();
     expect(screen.getAllByText('Épinglé').length).toBeGreaterThanOrEqual(1);
+  });
+
+  test('« Imprimer » attend les images à jeton ; sans image, impression immédiate', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const PendingImage = () => <span className="authed-image-placeholder" />;
+    const FailedImage = () => <span className="authed-image-placeholder is-failed" />;
+    const book = (ImageComponent, assets = [{ id: 9, url: '/x' }]) => (
+      <JournalBookView
+        articles={[{ id: 1, title: 'A', bodyMarkdown: 'A', assets }]}
+        adapter={adapter}
+        ui={FM_JOURNAL_UI}
+        ownerLabel="Léa"
+        importTypeMeta={() => ({ label: '' })}
+        ImageComponent={ImageComponent}
+      />
+    );
+    const { rerender, unmount } = render(book(PendingImage));
+    fireEvent.click(screen.getByRole('button', { name: 'Imprimer / PDF' }));
+    expect(screen.getByRole('button', { name: 'Préparation des images…' })).toBeInTheDocument();
+    expect(print).not.toHaveBeenCalled();
+    rerender(book(FailedImage));
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole('button', { name: 'Imprimer / PDF' })).toBeInTheDocument();
+    unmount();
+
+    print.mockClear();
+    render(book(PendingImage, []));
+    fireEvent.click(screen.getByRole('button', { name: 'Imprimer / PDF' }));
+    expect(print).toHaveBeenCalledTimes(1);
+    print.mockRestore();
+  });
+
+  const renderEmpty = (props) =>
+    render(
+      <JournalBookView
+        articles={[]}
+        imports={[]}
+        adapter={adapter}
+        onClose={() => {}}
+        importTypeMeta={() => ({ label: 'Espèce', icon: '' })}
+        {...props}
+      />,
+    );
+
+  test('ForetMap garde ses mots : carnet', () => {
+    renderEmpty({ ui: FM_JOURNAL_UI, ownerLabel: 'Éva' });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Carnet d’Éva$/);
+    expect(screen.getByRole('button', { name: 'Retour au carnet' })).toBeInTheDocument();
+    expect(screen.getByText('Carnet')).toBeInTheDocument();
+    expect(screen.getByText(/Carnet personnel/)).toBeInTheDocument();
+  });
+
+  test('ForetMap sans nom : « Mon carnet », jamais « Carnet de Mon carnet »', () => {
+    renderEmpty({ ui: FM_JOURNAL_UI, ownerLabel: '' });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Mon carnet$/);
+  });
+
+  test('G&L dit « journal », jamais « carnet » (DEC-113), avec l’élision', () => {
+    const { unmount } = renderEmpty({ ui: GL_JOURNAL_UI, ownerLabel: 'Éva' });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Journal d’Éva$/);
+    expect(screen.getByRole('button', { name: 'Retour au journal' })).toBeInTheDocument();
+    expect(screen.getByText(/Journal personnel/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/carnet/i);
+    unmount();
+    renderEmpty({ ui: GL_JOURNAL_UI, ownerLabel: 'Léa' });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Journal de Léa$/);
+  });
+
+  test('G&L sans nom : « Mon journal »', () => {
+    renderEmpty({ ui: GL_JOURNAL_UI, ownerLabel: '' });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Mon journal$/);
   });
 });
