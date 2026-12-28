@@ -326,8 +326,17 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
   (CSV) ». La classe de démonstration n'y figure jamais.
 - **Les missions secrètes** se jouent sur papier ; une mission réussie se saisit dans le même bloc (« Mission
   réussie ») et donne un sceau et un titre.
+- **Revenir à un plateau terminé** : ce n'est pas possible, ni pour l'élève, ni pour vous (une partie terminée ne se
+  relance pas). L'écran suit la partie en cours : le plateau et le récit sont ceux de son monde. Les espèces des
+  mondes déjà visités, elles, se relisent dans « La nature », « Les espèces ». L'élève garde ses pages, rangées par
+  monde (« Mes pages »), son journal, ses badges, « Mes traversées », ses gemmes et ses espèces déjà étudiées.
 - **Les badges** tombent seuls, au fil du jeu, sans classement (voir [Chapitres et
   progression](chapitres-et-progression.md)).
+- **Les totaux** d'« Espèces étudiées » et de « Termes du glossaire », dans les statistiques, sont propres à chaque
+  élève : ce qu'on trouve sur les plateaux de ses parties, celle en cours comprise (pas les parties en brouillon). Un
+  élève arrivé au plateau 2 n'a donc pas le plateau 1 dans son total. Le total de la classe additionne ceux des
+  élèves. L'élève lit le même total en touchant ses gemmes ; il grandit à chaque nouveau plateau. Les tutoriels
+  n'apparaissent que s'il y en a.
 - **Les statistiques** : la progression de chaque élève et de la classe. Chaque élève porte une pastille de niveau du
   voyageur, que les élèves ne voient pas entre eux : il n'y a pas de classement. « Gemmes gagnées » et « Gemmes
   dépensées » comptent tout ce qui est passé par la bourse de l'élève (pages tenues, Trame, carnet complet, dons,

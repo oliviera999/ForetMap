@@ -24,6 +24,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Base** : l'index de `visit_tutorials` en production prend la définition du dépôt. Migrations `429` et `430`.
 - **Après le déploiement** : copier les deux nouvelles photos (`node scripts/gl-rapatrier-photos.js --apply`).
 
+### Modifié — G&L : des totaux à la mesure des plateaux visités
+
+- **« Ma bourse et mes progrès »** (en touchant ses gemmes) : espèces et mots se comptent sur les mondes des parties de
+  l'élève, et non sur tout le catalogue du site (« 3 / 49 » au lieu de « 3 / 275 »). Sans partie jouée, le nombre seul.
+- **Statistiques de la classe** : chaque élève a son propre total ; celui de la classe les additionne. Avant, la somme
+  de tous les élèves se comparait à un seul catalogue.
+- **Tutoriels** : la carte disparaît tant qu'aucun n'est publié ; les brouillons ne comptent plus.
+- **« Les espèces »** : l'élève rouvre le catalogue des mondes qu'il a déjà visités et peut finir de les étudier. Une
+  fiche d'un monde quitté compte comme les autres.
 ### Corrigé — Réseau trophique de G&L, et le mot « nécrophagie » dans les deux jeux
 
 - **« La trame altérée », landes** : la chenille du damier mange la succise, pas la callune. La succise entre dans le

@@ -179,6 +179,9 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   biocénose — communauté du vivant », puis, sous chacun, un sous-titre par biome ; un sous-titre qui redit le nom du
   biome disparaît (l'onglet le porte déjà). L'élève lit ces deux titres avec les mots du cycle 3 : « Le milieu de
   vie » et « Les êtres vivants qui y vivent ».
+- **Les mondes déjà visités** : en haut de « Les espèces », l'élève passe de « Ce monde » aux mondes de ses anciennes
+  parties, pour finir d'étudier leurs espèces. Une fiche d'un monde quitté compte comme les autres, et peut donner une
+  page dans la limite de la semaine.
 - **Les espèces** (« Les espèces ») : rangées en « Les animaux », puis « Les plantes » (les champignons à part, « Les
   champignons »), sans les classes ; le nom commun s'affiche en entier, le nom latin seulement dans la fiche.
 - **« Mon journal »** : un article qui fait monter le compte du journal montre un « +1 ».
