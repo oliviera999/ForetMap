@@ -161,6 +161,6 @@ test.describe('GL MJ console flow', () => {
     const body = await journal.json();
     const hit = (body.events || []).find((e) => e.presentation?.body === text);
     expect(hit).toBeTruthy();
-    expect(hit.presentation.title).toMatch(/maître du jeu/i);
+    expect(hit.presentation.title).toBe('Annonce du prof');
   });
 });

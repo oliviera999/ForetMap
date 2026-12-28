@@ -191,6 +191,17 @@ test('changer le profil ne change pas la surface', async () => {
   assert.equal(choisie.body.surface, 'tableau');
 });
 
+test('« Revenir aux réglages du profil » remet aussi la surface au réglage général', async () => {
+  const autre = await createTenirGame({ stamp: `${Date.now()}rd` });
+  await setGlSetting('gameplay.tenir_surface', 'tableau');
+  const res = await request(app)
+    .put(`/api/gl/games/${autre.game.id}/tenir/profil`)
+    .set(bearer(autre.adminToken))
+    .send({ profil: 'complet', overrides: {}, surfaceParDefaut: true });
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.equal(res.body.surface, 'tableau');
+});
+
 test('effets d’un repère : refusés hors d’une partie en cours', async () => {
   const finie = await createTenirGame({ stamp: `${Date.now()}rf`, status: 'ended' });
   const res = await request(app)

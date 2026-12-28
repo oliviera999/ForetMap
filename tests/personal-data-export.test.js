@@ -1,6 +1,7 @@
 require('./helpers/setup');
 const test = require('node:test');
 const assert = require('node:assert');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const request = require('supertest');
@@ -143,7 +144,7 @@ test('registre G&L : toute table qui désigne un joueur est exportée, ou écart
 test('registre G&L : ni le motif d’un retrait, réservé au prof, ni les cœurs', () => {
   const gl = GL_EXPORT_ENTRIES;
   const section = (nom) => gl.find((s) => s.section === nom);
-  assert.ok(section('gl_retraits').exclude.includes('motif'));
+  assert.ok(section('gl_retraits').staffOnly.includes('motif'));
   assert.ok(section('gl_bourse_mouvements').exclude.includes('delta_health'));
   for (const s of gl) assert.doesNotMatch(s.label, /cœur/i, s.section);
 });
@@ -249,6 +250,44 @@ test('GET /api/rbac/users/:type/:id/export : réservé à admin.users.export, jo
     [String(alice.id)],
   );
   assert.ok(audit, 'export administrateur tracé dans le journal d’audit');
+});
+
+test('motif d’un retrait G&L : absent par défaut, joint si l’administrateur le demande', async () => {
+  const compte = { id: crypto.randomUUID() };
+  await execute(
+    `INSERT INTO users (id, user_type, first_name, last_name, display_name, is_active)
+     VALUES (?, 'student', 'Joueur', ?, 'joueur', 1)`,
+    [compte.id, `Motif${suffix}`],
+  );
+  const glAdmin = await createGlAdmin({ email: `gl.motif.${suffix}@ecole.local` });
+  const classe = await createGlClass({ adminId: glAdmin.id, name: `Motif ${suffix}` });
+  const joueur = await createGlPlayer({ classId: classe.id, pseudo: `motif-${suffix}` });
+  await execute('UPDATE gl_players SET linked_foretmap_user_id = ? WHERE id = ?', [
+    compte.id,
+    joueur.id,
+  ]);
+  const chapitre = await execute("INSERT INTO gl_chapters (slug, title) VALUES (?, 'Motif')", [
+    `motif-${suffix}`,
+  ]);
+  const partie = await execute(
+    "INSERT INTO gl_games (class_id, chapter_id, name, status) VALUES (?, ?, 'motif', 'draft')",
+    [classe.id, chapitre.insertId],
+  );
+  await execute(
+    "INSERT INTO gl_game_retraits (game_id, player_id, motif, entree_at) VALUES (?, ?, 'motif de test', NOW())",
+    [partie.insertId, joueur.id],
+  );
+  const lire = async (suite) => {
+    const res = await request(app)
+      .get(`/api/rbac/users/student/${compte.id}/export${suite}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .buffer(true)
+      .parse(binaryParser)
+      .expect(200);
+    return readArchive(res.body).data.sections.gl_retraits.lignes[0];
+  };
+  assert.ok(!('motif' in (await lire(''))));
+  assert.equal((await lire('?motifs=1')).motif, 'motif de test');
 });
 
 test('GET /api/rbac/users/:type/:id/export : compte inconnu → 404', async () => {

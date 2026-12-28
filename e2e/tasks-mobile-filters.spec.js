@@ -37,7 +37,10 @@ test('mobile : les filtres sont repliés et une tâche est visible sans défiler
   // Les champs de filtrage sont repliés : aucun select n'occupe le haut de l'écran.
   await expect(page.locator('.task-filters select')).toHaveCount(0);
 
-  const barBox = await page.locator('.task-filters-bar').boundingBox();
+  // La Carte, gardée montée et cachée, a sa propre barre de filtres.
+  const barBox = await page
+    .locator('.task-filters-bar:not(.map-location-filters-bar)')
+    .boundingBox();
   expect(barBox).toBeTruthy();
   expect(barBox.height).toBeLessThan(120);
 

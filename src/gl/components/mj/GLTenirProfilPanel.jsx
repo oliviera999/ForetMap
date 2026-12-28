@@ -184,7 +184,12 @@ export function GLTenirProfilPanel({ gameId, tenir, onChanged, showFailure }) {
           type="button"
           variant="secondary"
           disabled={busy}
-          onClick={() => save({ overrides: overrides.escalier === true ? { escalier: true } : {} })}
+          onClick={() =>
+            save({
+              overrides: overrides.escalier === true ? { escalier: true } : {},
+              surfaceParDefaut: true,
+            })
+          }
           data-testid="gl-tenir-profil-revenir"
         >
           Revenir aux réglages du profil

@@ -24,7 +24,8 @@ const TINY_PNG_B64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO5qXg8AAAAASUVORK5CYII=';
 
 async function readMascotPct(page) {
-  return readMascotPctOf(page.locator('.visit-map-mascot').first());
+  // La Carte, gardée montée et cachée, a sa propre mascotte : viser celle de la Visite.
+  return readMascotPctOf(page.locator('.visit-map-stage .visit-map-mascot').first());
 }
 
 /**
@@ -352,7 +353,7 @@ test.describe.serial('mascotte visite (comportement carte)', () => {
       timeout: VISIT_MAP_MASCOT_MOVE_MS + 15_000,
     });
     await page.getByRole('button', { name: /Marquer comme vu|Marqué comme vu/i }).click();
-    const mascot = page.locator('.visit-map-mascot');
+    const mascot = page.locator('.visit-map-stage .visit-map-mascot');
     await expect(mascot).toHaveClass(/visit-map-mascot--happy/, { timeout: 2000 });
     await expect(page.locator('.visit-map-mascot-dialog')).toBeVisible({ timeout: 2000 });
   });

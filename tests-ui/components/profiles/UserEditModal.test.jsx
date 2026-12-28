@@ -89,6 +89,15 @@ describe('UserEditModal', () => {
     expect(filename).toMatch(/^donnees-Lea-Martin-\d{4}-\d{2}-\d{2}\.zip$/);
   });
 
+  test('export RGPD : le motif des retraits G&L ne part que si on le coche', async () => {
+    downloadApiFile.mockClear();
+    renderModal({ authPerms: ['admin.users.export'] });
+    fireEvent.click(screen.getByTestId('user-export-motifs'));
+    fireEvent.click(screen.getByTestId('user-export-data'));
+    await waitFor(() => expect(downloadApiFile).toHaveBeenCalledTimes(1));
+    expect(downloadApiFile.mock.calls[0][0]).toBe('/api/rbac/users/student/7/export?motifs=1');
+  });
+
   test('compte sans profil ni groupe : états vides explicites', () => {
     renderModal();
     expect(screen.getByTestId('user-summary-role')).toHaveTextContent('Aucun profil');

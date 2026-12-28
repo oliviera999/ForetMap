@@ -439,11 +439,20 @@ test('refus d’entrée : fichier absent, vide, trop de lignes, stratégie incon
     .post('/api/students/import')
     .set('Authorization', `Bearer ${adminToken}`)
     .send({ dryRun: true });
-  // Fichier absent : l'erreur « Fichier requis » remonte au gestionnaire central (500 masqué).
   assert.deepEqual(
     { status: missing.status, body: missing.body },
-    { status: 500, body: { error: 'Erreur serveur' } },
+    { status: 400, body: { error: 'Fichier requis' } },
   );
+
+  // Un fichier qui n'est pas un classeur se dit illisible, pas « Erreur serveur ».
+  for (const route of ['/api/students/import', '/api/tasks/import']) {
+    const illisible = await request(app)
+      .post(route)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ dryRun: true, fileName: 'liste.xlsx', fileDataBase64: 'AAAA' });
+    assert.equal(illisible.status, 400, route);
+    assert.match(illisible.body.error, /Fichier illisible/);
+  }
 
   const empty = await postImport(adminToken, [], { dryRun: true });
   assert.deepEqual(

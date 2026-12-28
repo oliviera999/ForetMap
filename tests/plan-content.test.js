@@ -627,3 +627,24 @@ test('POST /api/settings/admin/plan-access-code : hash serveur, PUT direct refus
     invalidateSettingsCache();
   }
 });
+
+test('lieu coupé dans la Visite : il reste sur le plan, sans ses textes de visite', async () => {
+  const zone = await fx.createZone({ mapId, name: 'Zone coupée' });
+  createdIds.zones.push(zone.id);
+  await execute(
+    `INSERT INTO visit_zones (id, map_id, name, points, short_description, is_active)
+     VALUES (?, ?, 'Zone coupée', ?, 'Texte de visite', 1)
+     ON DUPLICATE KEY UPDATE short_description = VALUES(short_description), is_active = 1`,
+    [zone.id, mapId, JSON.stringify(POLYGON)],
+  );
+  const lire = async () => {
+    planContentCache.clear();
+    const res = await request(app).get('/api/plan/content').expect(200);
+    return res.body.zones.find((z) => z.id === String(zone.id));
+  };
+  assert.equal((await lire()).visit_short_description, 'Texte de visite');
+  await execute('UPDATE visit_zones SET is_active = 0 WHERE id = ?', [zone.id]);
+  const coupee = await lire();
+  assert.ok(coupee, 'le lieu reste sur le plan');
+  assert.equal(coupee.visit_short_description, '');
+});
