@@ -8,11 +8,14 @@
  *
  * @typedef {object} JournalAdapter
  * @property {() => Promise<{ limits?: object, articles?: object[], imports?: object[] }>} fetchJournal
- * @property {() => Promise<{ article?: object }>} createArticle
+ * @property {(content?: object) => Promise<{ article?: object, replayed?: boolean }>} createArticle
+ *   côté HTTP : `POST` du contenu avec sa clé `client_uuid`. L'adaptateur du fil
+ *   (`offlineJournalAdapter.js`) ouvre, lui, un article en mémoire, sans rien écrire
  * @property {(articleId: string|number, payload: object) => Promise<{ article?: object }>} updateArticle
  * @property {(articleId: string|number) => Promise<unknown>} deleteArticle
  * @property {(articleId: string|number, pinned: boolean) => Promise<unknown>} pinArticle
- * @property {(articleId: string|number, imageData: string) => Promise<{ asset?: object, usage?: object }>} addArticleAsset
+ * @property {(articleId: string|number, imageData: string, content?: object) => Promise<{ asset?: object, usage?: object }>} addArticleAsset
+ *   `content` : saisie du moment, au cas où l'article reste à créer
  * @property {(articleId: string|number, assetId: string|number) => Promise<{ usage?: object }>} removeArticleAsset
  * @property {(importId: string|number) => Promise<unknown>} deleteImport
  * @property {(importId: string|number, pinned: boolean) => Promise<unknown>} pinImport
@@ -36,7 +39,7 @@ export function createJournalAdapter({ request, basePath, subjectsSegment = 'use
   const enc = (v) => encodeURIComponent(String(v));
   return {
     fetchJournal: () => request(base),
-    createArticle: () => request(`${base}/articles`, 'POST', { bodyMarkdown: '' }),
+    createArticle: (content) => request(`${base}/articles`, 'POST', content),
     updateArticle: (articleId, payload) =>
       request(`${base}/articles/${enc(articleId)}`, 'PUT', payload),
     deleteArticle: (articleId) => request(`${base}/articles/${enc(articleId)}`, 'DELETE'),

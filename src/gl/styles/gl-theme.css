@@ -3935,6 +3935,13 @@ img.gl-picto {
   margin: 8px 0 16px;
 }
 
+/* Barre du fil : cibles tactiles, et un nom de monde long ne déborde pas. */
+.gl-player-journal__toolbar select,
+.gl-player-journal__toolbar input {
+  min-height: 44px;
+  max-width: 100%;
+}
+
 .gl-player-journal__empty {
   padding: 16px;
   border: 1px dashed #93c5fd;

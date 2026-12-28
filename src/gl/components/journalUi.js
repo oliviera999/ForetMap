@@ -2,6 +2,8 @@ import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
 import { GLSelect } from './ui/GLSelect.jsx';
 import { deNom } from '../../shared/journal/ownerName.js';
+import { draftsSent } from '../../shared/journal/journalArticleMeta.js';
+import { nomDuMonde } from '../utils/glMonde.js';
 
 /**
  * Les mots de l'habillage (DEC-113) : « carnet » ne désigne que le Carnet de Sélène ; ce que
@@ -14,7 +16,25 @@ const WORDS = Object.freeze({
   back: 'Retour au journal',
   search: 'Rechercher dans mon journal',
   removeImport: (label) => `Retirer « ${label} » de ton journal ?`,
+  offline:
+    'Pas de réseau : ton journal complet s’affichera au retour du réseau. Tu peux écrire un nouvel article : il est gardé sur l’appareil et partira tout seul.',
+  draftRefused: (message) =>
+    `Un article écrit sans réseau n’a pas pu être envoyé : ${message}. Il reste dans ton journal pour que tu le corriges.`,
+  draftsSent,
+  place: 'Monde',
+  placeFilter: 'Filtrer par monde',
+  allPlaces: 'Tous',
 });
+
+/** Lieu d'un article : le monde où se trouvait la caravane, retenu par le serveur. */
+const placeOf = (article) =>
+  article.chapterId && article.chapterTitle
+    ? {
+        key: String(article.chapterId),
+        label: nomDuMonde(article.chapterTitle, article.chapterPlateau),
+        order: Number(article.chapterPlateau) || 0,
+      }
+    : null;
 
 /**
  * Habillage G&L du carnet partagé (`src/shared/journal/`) : préfixe `.gl-player-journal`,
@@ -23,6 +43,8 @@ const WORDS = Object.freeze({
  */
 export const GL_JOURNAL_UI = Object.freeze({
   words: WORDS,
+  placeOf,
+  placeLine: (article) => placeOf(article)?.label ?? null,
   classPrefix: 'gl-player-journal',
   cardClassName: 'gl-panel',
   hintClassName: 'gl-hint',

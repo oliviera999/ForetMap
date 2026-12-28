@@ -14,6 +14,7 @@ const {
   getArticleDto,
   getArticleOwned,
   validateArticleBody,
+  mondeDuNouvelArticle,
   normalizeArticleTitle,
   countArticleAssets,
   getPlayerJournalLimits,
@@ -122,24 +123,70 @@ router.get(
   }),
 );
 
+/** Clé d'idempotence d'un article (`client_uuid`) : format court et opaque, tiré par le client. */
+const ARTICLE_CLIENT_UUID_RE = /^[A-Za-z0-9-]{8,64}$/;
+
+/** Article déjà enregistré par ce joueur avec cette clé (renvoi d'une écriture hors ligne). */
+async function findArticleIdByClientUuid(playerId, clientUuid) {
+  const row = await queryOne(
+    'SELECT id FROM gl_player_journal_articles WHERE player_id = ? AND client_uuid = ? LIMIT 1',
+    [playerId, clientUuid],
+  );
+  return row ? Number(row.id) : null;
+}
+
 // Création d'un nouvel article (titre optionnel, corps éventuellement vide → « média seul »).
+// `client_uuid` (facultatif) : un article renvoyé avec la même clé n'est créé qu'une fois ;
+// la réponse du renvoi porte `replayed: true` et ne redonne pas de « +1 ».
+// `chapterId` (facultatif, brouillon écrit sans réseau) : monde connu au moment de l'écriture.
 router.post(
   '/me/articles',
   asyncHandler(async (req, res) => {
     if (!(await ensurePlayerJournalModuleEnabled(res))) return;
     if (!requireGlPlayer(req, res)) return;
     const playerId = Number(req.glAuth.userId);
+    const rawClientUuid = req.body?.client_uuid;
+    let clientUuid = null;
+    if (rawClientUuid != null && rawClientUuid !== '') {
+      if (typeof rawClientUuid !== 'string' || !ARTICLE_CLIENT_UUID_RE.test(rawClientUuid)) {
+        return res.status(400).json({ error: 'client_uuid invalide' });
+      }
+      clientUuid = rawClientUuid;
+      const existingId = await findArticleIdByClientUuid(playerId, clientUuid);
+      if (existingId != null) {
+        return res.json({ article: await getArticleDto(existingId), replayed: true });
+      }
+    }
     const title = normalizeArticleTitle(req.body?.title);
     const bodyMarkdown = req.body?.bodyMarkdown != null ? String(req.body.bodyMarkdown) : '';
-    const validation = await validateArticleBody(bodyMarkdown, playerId);
+    // Un brouillon écrit sans réseau peut citer un élément supprimé entre-temps : il part quand même.
+    const validation = await validateArticleBody(bodyMarkdown, playerId, {
+      tolerateMissingEmbeds: clientUuid != null,
+    });
     if (validation.error) return res.status(400).json({ error: validation.error });
+    const chapterId = await mondeDuNouvelArticle(
+      playerId,
+      clientUuid ? req.body.chapterId : undefined,
+    );
 
     const countBefore = await loadJournalCount({ queryAll }, playerId);
-    const result = await execute(
-      `INSERT INTO gl_player_journal_articles (player_id, title, body_markdown, created_at, updated_at)
-       VALUES (?, ?, ?, NOW(), NOW())`,
-      [playerId, title, validation.bodyMarkdown],
-    );
+    let result;
+    try {
+      result = await execute(
+        `INSERT INTO gl_player_journal_articles
+           (player_id, title, body_markdown, client_uuid, chapter_id, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, NOW(), NOW())`,
+        [playerId, title, validation.bodyMarkdown, clientUuid, chapterId],
+      );
+    } catch (err) {
+      // Deux envois simultanés de la même clé : l'index unique a tranché, le second rejoue.
+      const existingId =
+        err?.code === 'ER_DUP_ENTRY' && clientUuid
+          ? await findArticleIdByClientUuid(playerId, clientUuid)
+          : null;
+      if (existingId == null) throw err;
+      return res.json({ article: await getArticleDto(existingId), replayed: true });
+    }
     // Audit GL §4.6 — le contrat renvoie createdAt/updatedAt générés en BDD :
     // getArticleDto(insertId) est déjà le SELECT ciblé par id requis (la sérialisation
     // centralisée dans lib/glPlayerJournal.js garantit un DTO identique à l'octet près).

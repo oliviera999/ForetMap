@@ -1,6 +1,6 @@
 /**
  * « Marquer comme lu » d'un tutoriel confirmé sans réseau. Même patron que les autres files
- * (`offlineActionQueue.js`) : file dans le stockage local, propre à chaque compte, rejouée au
+ * (`shared/offlineActionQueue.js`) : file dans le stockage local, propre à chaque compte, rejouée au
  * retour du réseau par la boîte d'envoi (`services/offlineOutbox.js`), **avant** les tâches
  * faites — une tâche liée à ce tutoriel exige sa lecture côté serveur.
  *
@@ -13,7 +13,7 @@
  * prévenu (l'entrée sort de la file : il n'y a pas de texte à garder).
  */
 
-import { createOfflineQueue, newClientUuid } from './offlineActionQueue.js';
+import { createOfflineQueue, newClientUuid } from '../shared/offlineActionQueue.js';
 
 export const TUTORIAL_READ_QUEUE_STORAGE_KEY = 'foretmap_tutorial_read_queue';
 export const TUTORIAL_READ_QUEUE_MAX = 100;

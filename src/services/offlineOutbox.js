@@ -6,7 +6,7 @@
  *
  * Ordre de rejeu (important) : une lecture de tutoriel passe avant les tâches faites — une
  * tâche liée exige sa lecture côté serveur. Le carnet n'est pas rejoué ici : son éditeur garde
- * la main sur le brouillon en cours de frappe (`userJournalOfflineAdapter.js`) ; il est
+ * la main sur le brouillon en cours de frappe (`shared/journal/offlineJournalAdapter.js`) ; il est
  * seulement listé dans l'écran « En attente d'envoi ».
  *
  * Chaque rejeu porte `X-Foretmap-Queued-At` (heure de mise en file) et `X-Foretmap-Replay` :
@@ -16,7 +16,7 @@
 
 import { api, getAuthUserId } from './api';
 import { createSpeciesObservation, uploadSpeciesObservationPhoto } from './observationsApi';
-import { isDefinitiveRefusal } from '../utils/offlineActionQueue.js';
+import { isDefinitiveRefusal } from '../shared/offlineActionQueue.js';
 import {
   dismissTaskDone,
   flushTaskDoneQueue,
@@ -41,7 +41,8 @@ import {
   listQueuedTutorialReads,
   removeQueuedTutorialRead,
 } from '../utils/tutorialReadQueue.js';
-import { listJournalDrafts, isEmptyJournalDraft } from '../utils/journalDraftQueue.js';
+import { isEmptyJournalContent } from '../shared/journal/journalDraftQueue.js';
+import { journalDraftQueue } from '../utils/journalDraftQueue.js';
 import {
   deleteOfflinePhoto,
   getOfflinePhoto,
@@ -181,8 +182,9 @@ export function listOutboxEntries(userId = getAuthUserId()) {
     ...loadPlantObservationQueue()
       .filter((q) => q.user_id === uid)
       .map((q) => base(OUTBOX_KINDS.plantObservation, q, { title: 'Espèce observée' })),
-    ...listJournalDrafts(uid)
-      .filter((d) => !isEmptyJournalDraft(d))
+    ...journalDraftQueue
+      .listFor(uid)
+      .filter((d) => !isEmptyJournalContent(d))
       .map((d) =>
         base(OUTBOX_KINDS.journalDraft, d, {
           title: d.title || 'Article du carnet',

@@ -19,7 +19,7 @@
  *     tout de suite pour les autres ; rejoué en différé, il pourrait défaire une réinscription.
  */
 
-import { createOfflineQueue, newClientUuid } from './offlineActionQueue.js';
+import { createOfflineQueue, newClientUuid } from '../shared/offlineActionQueue.js';
 import { queuedTutorialReadIds } from './tutorialReadQueue.js';
 
 export const TASK_DONE_QUEUE_STORAGE_KEY = 'foretmap_task_done_queue';

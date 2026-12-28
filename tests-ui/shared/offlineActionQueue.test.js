@@ -3,7 +3,7 @@ import {
   createOfflineQueue,
   isDefinitiveRefusal,
   newClientUuid,
-} from '../../src/utils/offlineActionQueue.js';
+} from '../../src/shared/offlineActionQueue.js';
 
 const KEY = 'foretmap_test_offline_queue';
 const httpError = (status) => Object.assign(new Error(`HTTP ${status}`), { status });
@@ -49,6 +49,9 @@ describe('file hors ligne générique (piste D)', () => {
   test('403 PASSWORD_CHANGE_REQUIRED : refus passager, l’écriture attend le changement', () => {
     const passwordChange = Object.assign(httpError(403), { code: 'PASSWORD_CHANGE_REQUIRED' });
     expect(isDefinitiveRefusal(passwordChange)).toBe(false);
+    // G&L le dit autrement, sans code.
+    const glPasswordChange = { ...httpError(403), body: { mustResetPassword: true }, status: 403 };
+    expect(isDefinitiveRefusal(glPasswordChange)).toBe(false);
     expect(isDefinitiveRefusal(httpError(403))).toBe(true);
   });
 

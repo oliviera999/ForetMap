@@ -84,6 +84,10 @@ const REGISTRE_ELEVE = [
   ...lister('src/gl/components/defis', ['GLDefisConsolePanel.jsx']),
   ...lister('src/gl/components/spell-cast', []),
   'src/gl/constants/tempsReel.js',
+  // « Mon journal » : son éditeur et ses mots (avis sans réseau, filtre par monde).
+  'src/gl/components/GLPlayerJournalArticleCard.jsx',
+  'src/gl/components/journalUi.js',
+  'src/gl/utils/glMonde.js',
   // Les deux listes de mots (corrections visuelles, étape 12).
   'src/gl/components/GLListeDeMots.jsx',
   'src/gl/components/GLGlossaryView.jsx',

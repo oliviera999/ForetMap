@@ -12,7 +12,6 @@ function BookArticlePage({
   article,
   adapter,
   ui,
-  articleExtraLine,
   ImageComponent = 'img',
   useHtmlImages = useHtmlAsIs,
 }) {
@@ -30,7 +29,7 @@ function BookArticlePage({
   const displayHtml = useHtmlImages(hydratedHtml);
   const Img = ImageComponent;
   const p = ui.classPrefix;
-  const extra = typeof articleExtraLine === 'function' ? articleExtraLine(article) : null;
+  const extra = ui.placeLine(article);
   const assets = assetsNotInBody(article.assets, article.bodyMarkdown);
   const title = String(article.title || '').trim() || 'Article sans titre';
   return (
@@ -73,14 +72,14 @@ function BookArticlePage({
  * @param {object[]} props.articles
  * @param {object[]} props.imports
  * @param {import('./journalAdapter.js').JournalAdapter} props.adapter
- * @param {object} props.ui habillage produit ; ses mots (`ui.words`) nomment le livre
+ * @param {object} props.ui habillage produit ; ses mots (`ui.words`) nomment le livre, et
+ *   `ui.placeLine` dit le lieu d'un article
  * @param {string} props.ownerLabel
  * @param {string} [props.productLabel] défaut : `ui.words.name`
  * @param {string} [props.orgName] Établissement mentionné au colophon ; marque du build par défaut.
  * @param {boolean} [props.yearbook=false] options livre de l’année (période + épinglés)
  * @param {() => void} [props.onClose]
  * @param {(type: string) => { label: string, icon?: string }} props.importTypeMeta
- * @param {(article: object) => string|null} [props.articleExtraLine]
  * @param {import('react').ElementType} [props.ImageComponent] composant des illustrations
  * @param {(html: string) => string} [props.useHtmlImages] réécriture des `<img>` du Markdown
  */
@@ -95,7 +94,6 @@ export function JournalBookView({
   yearbook = false,
   onClose = null,
   importTypeMeta,
-  articleExtraLine = null,
   ImageComponent = 'img',
   useHtmlImages = useHtmlAsIs,
 }) {
@@ -246,7 +244,6 @@ export function JournalBookView({
           article={article}
           adapter={adapter}
           ui={ui}
-          articleExtraLine={articleExtraLine}
           ImageComponent={ImageComponent}
           useHtmlImages={useHtmlImages}
         />

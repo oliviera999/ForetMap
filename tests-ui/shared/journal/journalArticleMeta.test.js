@@ -20,13 +20,12 @@ describe('journalArticleMeta', () => {
     expect(near.some((p) => p.includes('90 / 100'))).toBe(true);
   });
 
-  test('zone optionnelle ; compteur aussi au-delà de la limite', () => {
-    const withZone = buildEditorMetaParts({
+  test('lieu optionnel ; compteur aussi au-delà de la limite', () => {
+    const withPlace = buildEditorMetaParts({
       createdAt: '2026-05-01T10:00:00Z',
-      zoneName: 'Mare',
-      includeZone: true,
+      placeLabel: 'Mare',
     });
-    expect(withZone).toContain('Mare');
+    expect(withPlace).toContain('Mare');
 
     const over = buildEditorMetaParts({
       maxChars: 10,

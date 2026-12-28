@@ -23,13 +23,9 @@ const TEXTS = {
   productLabel: getBuildBrand().appName || undefined,
 };
 
-function zoneLine(article) {
-  return article?.zoneName ? `Zone : ${article.zoneName}` : null;
-}
-
 /**
  * Lecture d'un carnet par un professeur (statistiques) + export Markdown : modale partagée
- * avec G&L ; ici l'adaptateur, les libellés ForetMap et la zone rattachée à l'article.
+ * avec G&L ; ici l'adaptateur et les libellés ForetMap.
  */
 export function UserJournalReadModal({ userId, open, onClose }) {
   return (
@@ -41,7 +37,6 @@ export function UserJournalReadModal({ userId, open, onClose }) {
       meta={META}
       ui={FM_JOURNAL_UI}
       texts={TEXTS}
-      articleExtraLine={zoneLine}
       ImageComponent={AuthedImage}
       useHtmlImages={useAuthedHtmlImages}
     />
