@@ -42,7 +42,7 @@ réservés à l'admin ; ceux d'une partie se règlent depuis la console.
 2. **Régler la partie** : onglet « Jeu en direct », bloc « Profil « Tenir à deux » » — le profil (« Complet », ou
    « Court (Marché et lecture en veillée) »), la surface (« Tablettes » ou « Tableau »), l'escalier du chapitre 1,
    et quelques interrupteurs propres à la partie (« Vent de la caravane », « Le voile », « Marché », « Chapardeur »,
-   « Péripéties »). « Revenir aux réglages du profil » efface vos retouches.
+   « Péripéties »). « Revenir aux réglages du profil » efface vos retouches, surface comprise.
 3. **Composer les équipes** : onglet « Équipes & effectifs », « Composer automatiquement ». Quatre équipes, deux de
    chaque peuple ; la composition rebrasse la classe et fait changer de peuple chacun quand il le faut (entre les
    chapitres 1 et 2, puis 3 et 4). Relire, déplacer, appliquer. Un élève déplacé à la main est **épinglé** : il reste

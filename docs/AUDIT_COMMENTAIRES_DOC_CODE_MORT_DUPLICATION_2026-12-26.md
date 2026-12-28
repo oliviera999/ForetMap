@@ -317,18 +317,16 @@ chemins périmés** : n'en garder qu'un jeu, l'autre y renvoyant.
 L'analyse préalable au lot 7 a relevé des règles écrites à plusieurs endroits qui ne disaient plus la
 même chose. Les écarts visibles ou gênants ont été corrigés d'abord, puis les écarts mineurs (visibilité
 des lieux et des cartes, comptes, temps réel, export, copies de tâches, bourses et surface d'une partie
-G&L) ; détail dans `CHANGELOG.md`. Restent des choix, pas des défauts :
+G&L) ; détail dans `CHANGELOG.md`. Décidé le 27 décembre 2026 :
 
-- **Plan** : il sert encore les textes de visite d'un lieu coupé dans la Visite. À décider : le plan suit-il
-  l'interrupteur de la Visite ?
-- **Jeu classique** : 24 sorts « proposés » restent rattachés à deux de ses chapitres, laissés lisibles.
+- **Plan** : il ne sert plus les textes de visite d'un lieu coupé dans la Visite.
+- **« Revenir aux réglages du profil »** remet aussi la surface au réglage général.
+- **Motif d'un retrait** : facultatif dans l'export fait par l'administrateur, absent de celui de l'élève.
 - **Remboursement d'un sort, réserve éteinte** : au plafond, le surplus va tout de même en réserve. Voulu :
-  ces gemmes étaient déjà gagnées, les effacer serait pire (`rembourserCastTx`).
-- **« Tout au tableau », puis « Revenir aux réglages du profil »** : la reprise en main laisse la surface dans
-  les réglages de la partie ; ce bouton la remet donc au réglage général (`routes/gl/games/tenir-tour.js`). À
-  décider : ce bouton doit-il aussi toucher à la surface ?
-- **Motif d'un retrait** : absent de l'export d'un joueur, comme de ses écrans (règles § 3, « visible du prof
-  seul »). Une demande d'accès RGPD peut le réclamer ; il se communique alors à la main.
+  ces gemmes étaient déjà gagnées (`rembourserCastTx`).
+
+Reste une décision : 24 sorts « proposés » de l'ancien jeu, rattachés à deux chapitres sans partie
+(« La forêt magique » et l'épilogue), restent lisibles.
 
 ## 7. Méthode et limites
 

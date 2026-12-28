@@ -523,6 +523,9 @@ Chacun peut récupérer tout ce que l'application garde sur lui, comme la loi le
   données du compte**, dans la section Actions. Ce bouton est réservé à l'administrateur
   (droit « Export des données d'un compte ») et chaque export est inscrit au journal
   d'audit.
+- Pour un élève, une case facultative, **« Joindre le motif des mises en retrait (Gnomes &
+  Licornes) »**, ajoute à l'archive ce que le professeur a écrit en mettant l'élève en retrait.
+  Sans elle, l'archive ne contient pas ce motif. Le choix est noté au journal d'audit.
 - Pour éviter les abus, on ne peut pas produire plus de dix archives par heure.
 - Avant même d'avoir un compte, chacun peut lire la page **« Vos données »** (lien sous la
   carte de connexion, phrase d'information dans le formulaire d'inscription, rubrique

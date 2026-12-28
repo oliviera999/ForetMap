@@ -204,10 +204,10 @@ export function AppHeader({
             }}
             aria-label={
               canOpenUserDialogs
-                ? 'Voir mes statistiques'
+                ? `${currentUserLabel} — voir mes statistiques`
                 : canOpenTeacherStatsFromBadge
-                  ? `Ouvrir les statistiques ${roleTerms.studentPlural}`
-                  : 'Badge utilisateur'
+                  ? `${currentUserLabel} — ouvrir les statistiques ${roleTerms.studentPlural}`
+                  : currentUserLabel
             }
           >
             <StudentAvatar student={currentUser} size={20} style={{ border: 'none' }} />

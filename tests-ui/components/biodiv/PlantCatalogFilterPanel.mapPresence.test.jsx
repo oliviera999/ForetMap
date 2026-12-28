@@ -34,8 +34,8 @@ const PLANTS = [
 ];
 
 const MAPS = [
-  { id: 'foret', name: 'Forêt comestible' },
-  { id: 'n3', name: 'N3' },
+  { id: 'foret', label: 'Forêt comestible' },
+  { id: 'n3', label: 'N3' },
 ];
 
 function setup(overrides = {}) {
@@ -92,7 +92,10 @@ function setup(overrides = {}) {
 describe('PlantCatalogFilterPanel — surface carte / présence / chips', () => {
   test('carte, présence, recherche et règne sont hors « Filtres avancés »', () => {
     setup();
-    expect(screen.getByLabelText('Sélection de carte active')).toBeInTheDocument();
+    // Le nom de la carte, tel que `GET /api/maps` le sert (`label`), jamais son identifiant.
+    const carte = screen.getByLabelText('Sélection de carte active');
+    expect(within(carte).getByRole('option', { name: 'Forêt comestible' })).toBeInTheDocument();
+    expect(within(carte).queryByRole('option', { name: 'foret' })).toBeNull();
     expect(screen.getByLabelText('Présence sur la carte')).toBeInTheDocument();
     expect(screen.getByLabelText('Recherche')).toBeInTheDocument();
     expect(screen.getByLabelText('Règne')).toBeInTheDocument();
