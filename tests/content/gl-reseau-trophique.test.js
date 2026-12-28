@@ -4,6 +4,9 @@
  * Migration 427 : le réseau trophique des fiches G&L. Sur une base neuve, seules quelques espèces
  * existent : les contrôles portent alors sur les liens présents, et la part « corpus » est sautée
  * (elle tourne sur la base du banc, `npm run gl:sim:db`).
+ *
+ * En CI, la base sort des tests serveur, qui y ont chargé le catalogue d'exemple de la Trame. Un
+ * lien tenu par la Trame (`trame_biome`) se juge donc dans le vrai fichier, jamais en base.
  */
 
 require('../helpers/setup');
@@ -25,7 +28,8 @@ let liens = [];
 test.before(async () => {
   await initSchema();
   liens = await queryAll(
-    `SELECT i.id, i.interaction_type AS type, i.description, f.species_code AS de, f.nom_commun AS nom,
+    `SELECT i.id, i.interaction_type AS type, i.description, i.trame_biome AS trame,
+            f.species_code AS de, f.nom_commun AS nom,
             f.role_ecologique AS role, t.species_code AS vers
        FROM gl_species_interactions i
        JOIN gl_species f ON f.id = i.from_species_id
@@ -45,10 +49,16 @@ test('427 : plus de phrase de remplissage, plus de mot interdit', () => {
 });
 
 test('427 : un charognard strict mange des animaux morts, il ne chasse ni ne décompose', () => {
-  const faux = liens.filter(
-    (l) =>
-      ['SP0107', 'SP0169', 'SP0170', 'SP0220', 'SP0010'].includes(l.de) && l.type !== 'necrophagie',
+  const stricts = ['SP0107', 'SP0169', 'SP0170', 'SP0220', 'SP0010'];
+  const enBase = liens.filter(
+    (l) => !l.trame && stricts.includes(l.de) && l.type !== 'necrophagie',
   );
+  assert.deepEqual(enBase, []);
+  const duFichier = RESEAUX.flatMap((r) => r.liens_acceptes).filter((l) =>
+    stricts.includes(l.vers),
+  );
+  assert.ok(duFichier.length > 0);
+  const faux = duFichier.filter((l) => l.type !== 'necrophagie');
   assert.deepEqual(faux, []);
 });
 
@@ -85,6 +95,8 @@ test('corpus : dans les biomes joués, la plupart des espèces tiennent au rése
     JOUES,
   );
   if (especes.length < 150) return t.skip('base sans le corpus des espèces');
+  // Les espèces peuvent être là sans leurs liens (base de test) : rien à juger dans ce cas.
+  if (liens.filter((l) => !l.trame).length < 100) return t.skip('base sans les liens du corpus');
   for (const biome of JOUES) {
     const du = especes.filter((e) => e.biome === biome);
     const isolees = du.filter((e) => !Number(e.reliee)).map((e) => e.nom);
