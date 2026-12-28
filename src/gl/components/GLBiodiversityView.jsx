@@ -3,6 +3,7 @@ import { apiGL } from '../services/apiGL.js';
 import { GLSpeciesCatalog } from './GLSpeciesCatalog.jsx';
 import { GLSpeciesDetailModal } from './GLSpeciesDetailModal.jsx';
 import { GLFoodWebPanel } from './GLFoodWebPanel.jsx';
+import { useGlMondesVisites } from '../hooks/useGlMondesVisites.js';
 
 export function GLBiodiversityView({
   gameState,
@@ -17,6 +18,10 @@ export function GLBiodiversityView({
   const biomes = Array.isArray(gameState?.game?.chapter_biomes)
     ? gameState.game.chapter_biomes
     : [];
+  const mondesVisites = useGlMondesVisites({
+    actif: !canManageContent,
+    chapterId: gameState?.game?.chapter_id ?? null,
+  });
 
   // Deep-link « Voir » depuis le carnet : ouvre la fiche de l'espèce ciblée en la
   // récupérant par code (indépendant de l'onglet biome courant du catalogue).
@@ -64,6 +69,7 @@ export function GLBiodiversityView({
       {panel === 'catalogue' ? (
         <GLSpeciesCatalog
           biomes={biomes}
+          mondesVisites={mondesVisites}
           gameId={gameState?.game?.id ?? null}
           loreCarnetEnabled={loreCarnetEnabled}
           onOpenGlossaryTerm={onOpenGlossaryTerm}

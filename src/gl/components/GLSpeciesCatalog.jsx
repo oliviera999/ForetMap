@@ -171,10 +171,8 @@ function GLSpeciesCatalogPanel({
   );
 }
 
-/**
- * @param {{ biomes?: Array<{ slug: string, nom?: string }>, onOpenGlossaryTerm?: (code: string) => void }} props
- */
-export function GLSpeciesCatalog({
+/** Les espèces d'un monde : un onglet par biome. */
+function GLSpeciesCatalogMonde({
   biomes = [],
   gameId = null,
   loreCarnetEnabled = false,
@@ -183,6 +181,8 @@ export function GLSpeciesCatalog({
   learningProgress,
   // Le message d'administration (« Un MJ peut en choisir… ») n'est montré qu'au staff (I8).
   isStaff = false,
+  /** Un monde déjà visité, relu depuis la partie en cours. */
+  passe = false,
 }) {
   const normalizedBiomes = useMemo(
     () =>
@@ -221,13 +221,13 @@ export function GLSpeciesCatalog({
       {normalizedBiomes.length > 1 ? (
         <>
           <p className="gl-species-catalog__intro">
-            Écosystèmes de ce chapitre :{' '}
+            {passe ? 'Ses écosystèmes' : 'Écosystèmes de ce chapitre'} :{' '}
             <strong>{normalizedBiomes.map((b) => b.nom).join(', ')}</strong>
           </p>
           <div
             className="gl-species-catalog__tabs"
             role="tablist"
-            aria-label="Écosystèmes du chapitre"
+            aria-label={passe ? 'Écosystèmes du monde choisi' : 'Écosystèmes du chapitre'}
           >
             {normalizedBiomes.map((biome) => (
               <button
@@ -256,5 +256,52 @@ export function GLSpeciesCatalog({
         isStaff={isStaff}
       />
     </div>
+  );
+}
+
+/**
+ * Le catalogue des espèces : le monde en cours, puis les mondes déjà visités, à relire. Sans monde
+ * déjà visité, aucun choix n'est montré.
+ *
+ * @param {{ biomes?: Array<{ slug: string, nom?: string }>,
+ *   mondesVisites?: Array<{ cle: string, titre: string, biomes: Array<{ slug: string, nom?: string }> }>,
+ *   onOpenGlossaryTerm?: (code: string) => void }} props
+ */
+export function GLSpeciesCatalog({ biomes = [], mondesVisites = [], ...reste }) {
+  const [cleChoisie, setCleChoisie] = useState(null);
+  const visite = mondesVisites.find((monde) => monde.cle === cleChoisie) || null;
+
+  return (
+    <>
+      {mondesVisites.length > 0 ? (
+        <div className="gl-species-catalog__tabs" role="group" aria-label="Les mondes">
+          {[{ cle: null, titre: 'Ce monde' }, ...mondesVisites].map(({ cle, titre }) => {
+            const actif = cle === (visite?.cle ?? null);
+            return (
+              <button
+                key={cle ?? 'en-cours'}
+                type="button"
+                aria-pressed={actif}
+                className={actif ? 'is-active' : ''}
+                onClick={() => setCleChoisie(cle)}
+              >
+                {titre}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+      {visite ? (
+        <p className="gl-hint">
+          Un monde que tu as déjà visité : ses fiches comptent toujours dans tes progrès.
+        </p>
+      ) : null}
+      <GLSpeciesCatalogMonde
+        key={visite?.cle ?? 'en-cours'}
+        {...reste}
+        biomes={visite ? visite.biomes : biomes}
+        passe={!!visite}
+      />
+    </>
   );
 }
