@@ -61,54 +61,6 @@ describe('GLStatsView', () => {
     expect(screen.getByRole('button', { name: /Réessayer/i })).toBeTruthy();
   });
 
-  it('affiche le classement classe', () => {
-    useGLPlayerStats.mockReturnValue({
-      data: {
-        classId: 1,
-        vitalityEnabled: true,
-        players: [
-          {
-            id: 1,
-            pseudo: 'alpha',
-            stats: {
-              hearts: 3,
-              gems: 2,
-              hearts_gained: 1,
-              hearts_lost: 0,
-              gems_gained: 0,
-              gems_lost: 0,
-              species_learned: 1,
-              glossary_learned: 0,
-              tutorials_read: 0,
-            },
-          },
-        ],
-        classTotals: {
-          active_players: 1,
-          hearts: 3,
-          gems: 2,
-          species_learned: 1,
-          glossary_learned: 0,
-          tutorials_read: 0,
-          catalog: { species_total: 5, glossary_total: 5, tutorials_total: 2 },
-        },
-        catalogTotals: { species_total: 5, glossary_total: 5, tutorials_total: 2 },
-      },
-      loading: false,
-      error: '',
-      reload: vi.fn(),
-    });
-    render(
-      <GLStatsView
-        mode="class"
-        vitalityEnabled
-        classes={[{ id: 1, name: 'Classe A', is_active: 1 }]}
-      />,
-    );
-    expect(screen.getByText(/Statistiques des joueurs/i)).toBeTruthy();
-    expect(screen.getByText(/alpha/i)).toBeTruthy();
-  });
-
   const donneesEleve = (catalogTotals, stats = {}) => ({
     data: {
       pseudo: 'joueur-a',
@@ -171,5 +123,53 @@ describe('GLStatsView', () => {
     expect(screen.getByText(/1 \/ 49/)).toBeTruthy();
     expect(screen.getByText('2 / 147')).toBeTruthy();
     expect(screen.getByText(/additionné pour la classe/)).toBeTruthy();
+  });
+
+  it('affiche le classement classe', () => {
+    useGLPlayerStats.mockReturnValue({
+      data: {
+        classId: 1,
+        vitalityEnabled: true,
+        players: [
+          {
+            id: 1,
+            pseudo: 'alpha',
+            stats: {
+              hearts: 3,
+              gems: 2,
+              hearts_gained: 1,
+              hearts_lost: 0,
+              gems_gained: 0,
+              gems_lost: 0,
+              species_learned: 1,
+              glossary_learned: 0,
+              tutorials_read: 0,
+            },
+          },
+        ],
+        classTotals: {
+          active_players: 1,
+          hearts: 3,
+          gems: 2,
+          species_learned: 1,
+          glossary_learned: 0,
+          tutorials_read: 0,
+          catalog: { species_total: 5, glossary_total: 5, tutorials_total: 2 },
+        },
+        catalogTotals: { species_total: 5, glossary_total: 5, tutorials_total: 2 },
+      },
+      loading: false,
+      error: '',
+      reload: vi.fn(),
+    });
+    render(
+      <GLStatsView
+        mode="class"
+        vitalityEnabled
+        classes={[{ id: 1, name: 'Classe A', is_active: 1 }]}
+      />,
+    );
+    expect(screen.getByText(/Statistiques des joueurs/i)).toBeTruthy();
+    expect(screen.getByText(/alpha/i)).toBeTruthy();
   });
 });
