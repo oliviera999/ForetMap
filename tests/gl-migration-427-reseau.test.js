@@ -15,6 +15,7 @@ const SQL = fs.readFileSync(
 );
 const semees = [];
 let vautour = 0;
+let liensAvant = [];
 
 async function rejouer() {
   for (const instruction of splitSqlStatements(SQL)) {
@@ -25,6 +26,7 @@ async function rejouer() {
 
 before(async () => {
   await initSchema();
+  liensAvant = await queryAll('SELECT * FROM gl_species_interactions');
   const deja = await queryOne("SELECT id FROM gl_species WHERE species_code = 'SP0107'");
   if (deja) vautour = Number(deja.id);
   else {
@@ -37,7 +39,16 @@ before(async () => {
   }
 });
 
+// Rejouer la migration écrit dans la base partagée : ses liens repartent, les anciens sont remis.
 after(async () => {
+  await execute('DELETE FROM gl_species_interactions');
+  for (const lien of liensAvant) {
+    const cles = Object.keys(lien);
+    await execute(
+      `INSERT INTO gl_species_interactions (${cles.join(', ')}) VALUES (${cles.map(() => '?').join(', ')})`,
+      cles.map((cle) => lien[cle]),
+    );
+  }
   for (const id of semees) await execute('DELETE FROM gl_species WHERE id = ?', [id]);
 });
 

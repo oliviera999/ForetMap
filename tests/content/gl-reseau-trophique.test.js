@@ -85,6 +85,10 @@ test('fiches et Trame disent la même chose : tout lien entre deux cartes d’un
 });
 
 test('corpus : dans les biomes joués, la plupart des espèces tiennent au réseau', async (t) => {
+  // Les tests serveur sèment des espèces et des liens dans leur base : aucun décompte n'y distingue
+  // le vrai corpus. Ce contrôle n'a de sens que sur la base du banc, nommée `…_sim`.
+  const [{ base }] = await queryAll('SELECT DATABASE() AS base');
+  if (!/_sim$/.test(base)) return t.skip('hors de la base du banc (npm run gl:sim:db)');
   const especes = await queryAll(
     `SELECT s.biome_slug AS biome, s.nom_commun AS nom,
             EXISTS (SELECT 1 FROM gl_species_interactions i
@@ -94,9 +98,7 @@ test('corpus : dans les biomes joués, la plupart des espèces tiennent au rése
         AND s.biome_slug IN (${JOUES.map(() => '?').join(', ')})`,
     JOUES,
   );
-  if (especes.length < 150) return t.skip('base sans le corpus des espèces');
-  // Les espèces peuvent être là sans leurs liens (base de test) : rien à juger dans ce cas.
-  if (liens.filter((l) => !l.trame).length < 100) return t.skip('base sans les liens du corpus');
+  assert.ok(especes.length >= 150, `corpus incomplet : ${especes.length} espèces`);
   for (const biome of JOUES) {
     const du = especes.filter((e) => e.biome === biome);
     const isolees = du.filter((e) => !Number(e.reliee)).map((e) => e.nom);
