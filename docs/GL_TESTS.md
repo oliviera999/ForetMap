@@ -168,6 +168,13 @@ Liste complète : `Get-ChildItem tests-ui/gl -Recurse -Include *.test.js,*.test.
 - `gl-market.spec.js`, `gl-zone-music.spec.js`, `gl-marker-question.spec.js`
 - `gl-chapters-map-editor.spec.js`, `gl-kingdom-map-editor.spec.js`
 
+Base fraîche pour les parcours « Tenir » : avant de lancer une suite GL e2e complète sur une
+base reconstruite, initialiser avec **`GL_TENIR_SYNC=1 npm run db:init`**. En `NODE_ENV=test`,
+`db:init` saute sinon les vrais catalogues `data/gl/tenir/*.json` ; les scénarios qui attendent
+le défi du soir, les lignes d'Olu ou le contenu des plateaux échouent alors avec une base pourtant
+valide côté schéma. Les workflows **`e2e-gl-nightly.yml`** et **`e2e-full.yml`** appliquent déjà
+ce réglage à l'étape « Initialize test database ».
+
 ## E2E Playwright ForetMap (hors GL)
 
 - `e2e/plants-biodiversity.spec.js` — onglet Biodiversité (prof)
