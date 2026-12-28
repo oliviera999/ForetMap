@@ -169,7 +169,9 @@ par défaut), l'écran de connexion propose, sous « Plus », le lien
 [presentation.md](presentation.md)), puis un message qui rappelle que le compte vient du prof,
 avec « Retour à la connexion » et « J'ai le code de la classe » ; contenus « nature », extraits
 du lore. Un bandeau « Mode découverte » reste affiché, avec un seul bouton, « Retour à la
-connexion » (« Quitter la découverte » pour la vitrine des parents).
+connexion » (« Quitter la découverte » pour la vitrine des parents). À la fin de la visite, « Recommencer »
+relance un tour d'essai. Aucun bouton « J'ai lu » ne lui est proposé, puisque rien ne serait gardé.
+Du voyage, l'invité ne reçoit que le **premier monde** : ni les titres, ni les cases des autres.
 Ce qui demande un compte n'apparaît pas : « Le lexique du voyage », par exemple, est absent de
 l'onglet « Le monde G&L » de l'invité. Si une page lui échappe quand même, l'écran dit seulement
 « Cette page s'ouvre avec ton compte. ». Un nouveau jet
@@ -182,10 +184,14 @@ connexion. Les tablettes d'équipe et la projection ne dépendent pas de ce rég
 - **Aucune validation sans compte.** Une question posée pour débloquer une ressource (le
   « Marquer comme acquis » d'une page, d'une fiche, et le délai d'attente après une erreur) se
   répond avec un compte : l'invité lit « Cette question se valide avec ton compte ». Rien n'est
-  enregistré à son nom, ni réponse ni délai. Le quiz libre lui reste ouvert, sans trace.
+  enregistré à son nom, ni réponse ni délai.
+- **Un petit lot de questions d'essai.** Le quiz d'essai tire dans un lot de 24 questions du premier
+  monde, toujours le même tant que les questions ne changent pas. Les autres questions, et celles
+  du récit, demandent un compte : sans cela, on pouvait en retrouver toutes les réponses.
 - **Deux heures au plus.** Une session invitée dure deux heures, ou moins si les sessions des
-  comptes sont réglées plus court. Ensuite l'écran de connexion revient ; la vitrine et la borne
-  rouvrent seules une nouvelle session.
+  comptes sont réglées plus court. Ensuite l'écran de connexion revient et le dit : « Ta visite sans
+  compte est finie. », avec un bouton « Rouvrir la visite » ; la vitrine et la borne rouvrent seules
+  une nouvelle session.
 - **Un plafond par réseau.** Pour éviter les abus, les sessions invitées d'un même réseau (le
   wifi du lycée, par exemple) partagent un seul plafond de requêtes, distinct de celui des
   comptes. Le nombre de sessions invitées ouvertes par quart d'heure depuis un même réseau est
@@ -213,13 +219,16 @@ même phrase et réessaie seul chaque minute.
 - **La borne** — adresse suivie de `?kiosque=1` (CDI, portes ouvertes, salon). Un écran d'accueil
   plein écran (trois dés qui roulent, « Touchez l'écran pour commencer ») ouvre le plateau de
   démonstration. Aucun bouton de connexion ni de sortie n'est affiché, le bouton d'aide est
-  masqué, et l'écran **revient à l'accueil après deux minutes sans geste** (réglable :
-  `&inactivite=180` pour trois minutes, entre 30 s et 30 min). Le mur de fin propose seulement de
+  masqué, aucun lien ne fait sortir du jeu (ni Wikipédia, ni licence, ni « Vos données »), et
+  l'écran **revient à l'accueil après deux minutes sans geste** (réglable : `&inactivite=180` pour
+  trois minutes, entre 30 s et 30 min). Le mur de fin propose seulement de
   recommencer. Quand sa session invitée arrive à son terme, la borne en rouvre une aussitôt,
   sans passer par l'écran de connexion. Les deux adresses se combinent
   (`?demo=parents&kiosque=1`).
 
-Ni la vitrine ni la borne ne comptent dans les statistiques d'usage du jeu. Pour animer une
+Les visites sans compte sont comptées **à part** des joueurs dans l'usage du jeu, sous « Visites sans
+compte » : une visite compte une fois, avec sa porte d'entrée (découverte, parents ou borne), et rien
+sur la personne. Pour animer une
 démonstration devant une salle avec une vraie partie (projection, tours), voir la **partie de
 démonstration** du [Guide du MJ](guide-du-mj.md#une-partie-de-démonstration-pour-une-réunion).
 

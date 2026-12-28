@@ -123,6 +123,7 @@ const {
   bodyHasResourceContext,
   GL_LOGIN_REQUIRED_BODY,
 } = require('../../lib/gl/discoveryGuest');
+const { GUEST_BLOCKED_BODY } = require('../../lib/gl/guestShowcase');
 const { glQcmPoolPreviewQuerySchema } = require('../../lib/glQuerySchemas');
 const {
   parseId,
@@ -230,13 +231,17 @@ router.get(
         ORDER BY f.ordre_liasse ASC, f.feuillet_code ASC`,
       [...GL_DEMO_FEUILLET_CODES],
     );
-    const items = rows.map((row) =>
-      formatFeuilletRow(row, {
+    // Coût et gain sont des champs du jeu classique : la vitrine n'en montre rien (D6).
+    const items = rows.map((row) => {
+      const page = formatFeuilletRow(row, {
         isMj: false,
         progressStatus: 'revealed',
         effacementPct: 0,
-      }),
-    );
+      });
+      delete page.coutGemme;
+      delete page.gainCoeur;
+      return page;
+    });
     return res.json({ items });
   }),
 );
@@ -1640,10 +1645,25 @@ async function loadActiveLoreQuestionRow(code) {
   ]);
 }
 
+/**
+ * D3 et D6 (audit « Découvrir sans compte », 28/12/2026) : le quiz du récit est fermé au visiteur.
+ * Ses énoncés racontent l'histoire, et la vitrine ne s'en sert pas (son lexique est déjà fermé).
+ * À poser après `requireGlPermission` sur les lectures ; `answer` rejoue le même refus une fois le
+ * jeton lu. Un contexte de ressource garde le 401 `LOGIN_REQUIRED` (O2).
+ */
+function refuserQuizDuRecitAuVisiteur(req, res, next) {
+  if (!isGlDiscoveryGuest(req.glAuth)) return next();
+  if (bodyHasResourceContext(req.query) || bodyHasResourceContext(req.body)) {
+    return res.status(401).json({ ...GL_LOGIN_REQUIRED_BODY });
+  }
+  return res.status(403).json({ ...GUEST_BLOCKED_BODY });
+}
+
 /** GET /api/gl/lore/qcm/categories */
 router.get(
   '/qcm/categories',
   requireGlPermission('gl.read'),
+  refuserQuizDuRecitAuVisiteur,
   asyncHandler(async (_req, res) => {
     const items = await queryAll(
       `SELECT slug, nom, emoji, description, order_index
@@ -1658,6 +1678,7 @@ router.get(
 router.get(
   '/qcm/scopes',
   requireGlPermission('gl.read'),
+  refuserQuizDuRecitAuVisiteur,
   asyncHandler(async (_req, res) => {
     const items = await queryAll(
       `SELECT slug, nom, plateau, description, order_index
@@ -1672,6 +1693,7 @@ router.get(
 router.get(
   '/qcm/questions',
   requireGlPermission('gl.read'),
+  refuserQuizDuRecitAuVisiteur,
   asyncHandler(async (req, res) => {
     const chapitreSlug = normalizeChapitreSlug(req.query?.chapitreSlug);
     const categorieSlug = normalizeOptionalString(req.query?.categorieSlug);
@@ -1771,6 +1793,7 @@ router.get(
 router.get(
   '/qcm/draw',
   requireGlPermission('gl.read'),
+  refuserQuizDuRecitAuVisiteur,
   asyncHandler(async (req, res) => {
     const chapitreSlugs = parseCsvQuery(req.query?.chapitreSlug || req.query?.chapitreSlugs);
     return handleQuestionDraw({ queryAll }, req, res, {
@@ -1790,19 +1813,13 @@ router.get(
 router.get(
   '/qcm/questions/:code/present',
   requireGlPermission('gl.read'),
+  refuserQuizDuRecitAuVisiteur,
   asyncHandler(async (req, res) => {
     const code = normalizeLoreQuestionCode(req.params.code);
     if (!code) return res.status(400).json({ error: 'Code invalide' });
 
     const row = await loadActiveLoreQuestionRow(code);
     if (!row) return res.status(404).json({ error: 'Question introuvable' });
-
-    // O2 (audit « Découvrir sans compte », 14/12/2026) : la validation d'une ressource se fait
-    // avec un compte. Un invité de découverte change de jeton à volonté : il remettait le délai
-    // après erreur à zéro et laissait un verrou en base à chaque essai.
-    if (isGlDiscoveryGuest(req.glAuth) && bodyHasResourceContext(req.query)) {
-      return res.status(401).json({ ...GL_LOGIN_REQUIRED_BODY });
-    }
 
     // Contexte de validation gravé dans le jeton ; question réservée (`strict`) refusée hors flux.
     const db = { queryAll, queryOne };
@@ -1871,8 +1888,11 @@ router.post(
       );
       // O2 : contexte de ressource (jeton ou corps) sans compte → refus AVANT de consommer le
       // jeton, sans rien écrire (même contrat que ForêtMap).
-      if (isGlDiscoveryGuest(req.glAuth) && (result.resource || bodyHasResourceContext(req.body))) {
-        return res.status(401).json({ ...GL_LOGIN_REQUIRED_BODY });
+      if (isGlDiscoveryGuest(req.glAuth)) {
+        if (result.resource || bodyHasResourceContext(req.body)) {
+          return res.status(401).json({ ...GL_LOGIN_REQUIRED_BODY });
+        }
+        return res.status(403).json({ ...GUEST_BLOCKED_BODY });
       }
       // Question verrouillée entre-temps : refus AVANT de consommer le jeton et d'enregistrer.
       if (result.resource) {

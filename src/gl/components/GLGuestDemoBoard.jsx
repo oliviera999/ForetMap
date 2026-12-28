@@ -1,3 +1,4 @@
+import '../styles/gl-decouverte.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { withAppBase } from '../../shared/appBase.js';
 import { apiGL } from '../services/apiGL.js';
@@ -45,16 +46,23 @@ export function guestBoardImageUrl({ zones, conventionBoard = null, placeholderU
   return withAppBase(`/gl/boards/${file}`);
 }
 
-/** Une ligne d'Olu du catalogue de repli (textes déjà relus contre les garde-fous). */
-function ligneDOlu(moment, equipe) {
+/**
+ * Une ligne d'Olu du catalogue de repli (textes déjà relus contre les garde-fous). L'équipe de la
+ * vitrine n'a pas de nom à elle : « l'équipe avance », plutôt que « Visiteurs avance » (D9).
+ */
+function ligneDOlu(moment) {
   const ligne = TENIR_OLU_FALLBACK[moment]?.[0];
   if (!ligne) return null;
-  return { ...ligne, moment, texte: ligne.texte.replace('{equipe}', equipe) };
+  return { ...ligne, moment, texte: ligne.texte.replace('{equipe}', 'l’équipe') };
 }
 
 /**
  * Le mur de fin : les quatre pages sont lues. Le jeu ne crée pas de compte : c'est le prof qui le
- * donne. Un seul geste de sortie, et le code de la classe quand l'écran sait l'ouvrir.
+ * donne. Un seul geste de sortie, le code de la classe quand l'écran sait l'ouvrir, et
+ * « Recommencer » partout.
+ *
+ * Il prend la place de la carte du moment, là où le visiteur vient de toucher, et son titre reçoit
+ * le focus : posé sous l'écran, on ne le voyait pas (audit du 28/12/2026, D1).
  */
 function GLGuestDemoWall({
   kioskMode,
@@ -64,23 +72,36 @@ function GLGuestDemoWall({
   onExitGuest,
   onClassCode,
 }) {
+  const titreRef = useRef(null);
+  useEffect(() => {
+    // Après la feuille de lecture, qui rend le focus au bouton d'où elle a été ouverte.
+    const t = setTimeout(() => {
+      titreRef.current?.focus({ preventScroll: true });
+      titreRef.current?.closest('section')?.scrollIntoView?.({ block: 'nearest' });
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  const recommencer = (variant) => (
+    <GLButton type="button" variant={variant} onClick={() => onRestart?.()}>
+      Recommencer
+    </GLButton>
+  );
   let texte;
   let actions;
   if (kioskMode) {
     texte =
-      'Vous avez goûté au début de l’aventure. En classe, elle se poursuit en équipe, plateau après plateau.';
-    actions = (
-      <GLButton type="button" variant="primary" onClick={() => onRestart?.()}>
-        Recommencer
-      </GLButton>
-    );
+      'Vous avez goûté au début de l’aventure. En classe, elle continue en équipe, plateau après plateau.';
+    actions = recommencer('primary');
   } else if (demoProfile === 'parents') {
     texte =
-      'Vous avez vu le début de l’aventure. Votre enfant la poursuit en classe, avec son équipe et son enseignant.';
+      'Vous avez vu le début de l’aventure. Votre enfant la continue en classe, avec son équipe et son enseignant.';
     actions = (
-      <GLButton type="button" variant="primary" onClick={() => onNavigate?.('parents')}>
-        Revenir à la page parents
-      </GLButton>
+      <>
+        <GLButton type="button" variant="primary" onClick={() => onNavigate?.('parents')}>
+          Revenir à la page parents
+        </GLButton>
+        {recommencer('secondary')}
+      </>
     );
   } else {
     texte =
@@ -90,6 +111,7 @@ function GLGuestDemoWall({
         <GLButton type="button" variant="primary" onClick={() => onExitGuest?.()}>
           Retour à la connexion
         </GLButton>
+        {recommencer('secondary')}
         {onClassCode ? (
           <GLButton
             type="button"
@@ -106,13 +128,14 @@ function GLGuestDemoWall({
   return (
     <section
       className="gl-feui-discovery gl-feui-boite gl-guest-demo-wall fade-in"
-      role="status"
       aria-labelledby="gl-guest-demo-wall-title"
       data-testid="gl-guest-demo-wall"
     >
       <header className="gl-feui-discovery__head">
         <p className="gl-feui-discovery__eyebrow">Le carnet</p>
-        <h3 id="gl-guest-demo-wall-title">Le journal s’interrompt ici</h3>
+        <h3 id="gl-guest-demo-wall-title" ref={titreRef} tabIndex={-1}>
+          Le journal s’interrompt ici
+        </h3>
       </header>
       <div className="gl-feui-discovery__body">
         <p>{texte}</p>
@@ -126,8 +149,9 @@ function GLGuestDemoWall({
  * La table de la vitrine : un tour de « Tenir à deux » joué en local, avec les vrais écrans
  * d'équipe — le plateau de la partie en présentation `tenir` (cases gravées, figurine et son
  * fanion, lanterne, plumes de l'oiseau, voile), le bandeau et la carte du moment, pilotée par
- * `momentDeLEquipe`. Rien n'est écrit côté serveur ; seules trois lectures : le chapitre du
- * plateau 1 (ses cases), les pages de l'arc découverte, le catalogue de rendu des mascottes.
+ * `momentDeLEquipe`. Rien n'est écrit côté serveur ; deux lectures : les pages de l'arc découverte
+ * et le catalogue de rendu des mascottes. Le chapitre et ses cases viennent du jeu, qui les a déjà
+ * lus pour la visite (`plateauServi`).
  */
 function GLGuestDemoTable({
   onExitGuest,
@@ -138,12 +162,13 @@ function GLGuestDemoTable({
   onNavigate,
   onClassCode = null,
   modules = null,
+  plateauServi = null,
+  reprise = false,
 }) {
   const feuilletZones = useMemo(() => getRuntimeFeuilletZonesForPlateau(1), []);
   const { mascots, loaded: catalogueCharge } = useGLMascotCatalog();
   const table = useGlTableDeJeu(modules?.tableDeJeuEnabled !== false);
 
-  const [plateau, setPlateau] = useState({ chapter: null, markers: [] });
   const [feuillets, setFeuillets] = useState({ statut: 'chargement', items: [] });
   const [tour, setTour] = useState({
     numero: 1,
@@ -161,33 +186,17 @@ function GLGuestDemoTable({
   const [dernierVerdict, setDernierVerdict] = useState(null);
   const [retourAcquitte, setRetourAcquitte] = useState(null);
   const [apresJet, setApresJet] = useState(null);
-  const [olu, setOlu] = useState(() => ligneDOlu('ouverture', DEMO_TEAM_NAME));
+  const [olu, setOlu] = useState(() => ligneDOlu('ouverture'));
   const [lecture, setLecture] = useState(null);
-  const [showWall, setShowWall] = useState(false);
+  /** La page à l'écran est dénouée (son texte se voit) : la fermer la compte comme lue (D13). */
+  const denoueeRef = useRef(false);
+  const ecranRef = useRef(null);
   const empreinteIdRef = useRef(0);
 
-  // Le chemin d'une vraie partie du plateau 1 (cases du chapitre) ; sinon un chemin de repli.
+  // « Recommencer » : le bouton touché a disparu, le focus revient à l'écran de jeu.
   useEffect(() => {
-    let annule = false;
-    (async () => {
-      try {
-        const liste = await apiGL('/api/gl/chapters');
-        const chapitre = chapitreDuPlateau1(liste);
-        if (!chapitre) return;
-        const detail = await apiGL(`/api/gl/chapters/${encodeURIComponent(chapitre.slug)}`);
-        if (annule) return;
-        setPlateau({
-          chapter: detail?.chapter || chapitre,
-          markers: Array.isArray(detail?.markers) ? detail.markers : [],
-        });
-      } catch {
-        // Lecture impossible : le chemin de repli suffit à la vitrine.
-      }
-    })();
-    return () => {
-      annule = true;
-    };
-  }, []);
+    if (reprise) ecranRef.current?.focus();
+  }, [reprise]);
 
   // Le texte des pages de l'arc découverte (liste blanche du serveur).
   useEffect(() => {
@@ -205,17 +214,18 @@ function GLGuestDemoTable({
     };
   }, []);
 
-  const chemin = useMemo(
-    () => cheminDeLaVitrine(plateau.markers, feuilletZones),
-    [plateau.markers, feuilletZones],
-  );
+  // Le chemin d'une vraie partie du plateau 1 (cases du chapitre) ; sinon un chemin de repli. Les
+  // pages de la vitrine sont celles du plateau 1 : un autre chapitre ne prête pas ses cases.
+  const chapitre = chapitreDuPlateau1([plateauServi?.chapter]);
+  const cases = chapitre ? plateauServi.markers : null;
+  const chemin = useMemo(() => cheminDeLaVitrine(cases, feuilletZones), [cases, feuilletZones]);
   const chapter = useMemo(
     () => ({
-      ...(plateau.chapter || {}),
-      title: plateau.chapter?.title || 'Plateau 1',
+      ...(chapitre || {}),
+      title: chapitre?.title || 'Plateau 1',
       chapter_plateau_number: 1,
     }),
-    [plateau.chapter],
+    [chapitre],
   );
   const mascotte = mascotteDeLaVitrine(mascots);
   const team = useMemo(() => {
@@ -277,13 +287,31 @@ function GLGuestDemoTable({
   const toutesLues =
     feuilletZones.length > 0 && pages.length >= feuilletZones.length && !nonLues.length;
 
+  // Ce qu'il y a à toucher reste à l'écran : sur un téléphone, la carte du moment change de hauteur
+  // d'un geste à l'autre et le bouton suivant passait sous la barre du bas (audit du 28/12, D4).
+  let aToucher = maintenant[0]?.geste || '';
+  if (retour) aToucher = 'retour';
+  if (fouilleMode && tour.fouilles > 0 && !retour) aToucher = 'paysage';
+  const aToucherAvant = useRef(aToucher);
+  useEffect(() => {
+    if (aToucherAvant.current === aToucher) return;
+    aToucherAvant.current = aToucher;
+    ecranRef.current
+      ?.querySelector(
+        aToucher === 'paysage'
+          ? '.gl-tenir-ecran__plateau'
+          : '[data-geste], [data-testid="gl-tenir-continuer"]',
+      )
+      ?.scrollIntoView?.({ block: 'nearest' });
+  }, [aToucher]);
+
   // Le tour est joué (rien d'ouvert) : le voile avance, puis le tour suivant s'ouvre seul.
   const tourFini = tour.phase === 'jeu' && maintenant.length === 0 && !retour && !lecture;
   useEffect(() => {
     if (!tourFini || toutesLues) return undefined;
     setTour((t) => ({ ...t, phase: 'souffle' }));
     setVoile((v) => voileApresLeTour(v, caseEquipe));
-    setOlu(ligneDOlu('voile', DEMO_TEAM_NAME));
+    setOlu(ligneDOlu('voile'));
     return undefined;
   }, [tourFini, toutesLues, caseEquipe]);
   useEffect(() => {
@@ -296,7 +324,7 @@ function GLGuestDemoTable({
         fouilles: VITRINE_FOUILLES_PAR_TOUR,
       }));
       setApresJet(null);
-      setOlu(ligneDOlu('ouverture', DEMO_TEAM_NAME));
+      setOlu(ligneDOlu('ouverture'));
     }, VITRINE_SOUFFLE_MS);
     return () => clearTimeout(t);
   }, [tour.phase]);
@@ -311,13 +339,16 @@ function GLGuestDemoTable({
     setCaseEquipe(jet.arrivee);
     setTour((t) => ({ ...t, aLance: true }));
     setApresJet({ cle: `jet:${Date.now()}`, texte: jet.texte });
-    setOlu(ligneDOlu('jet', DEMO_TEAM_NAME));
+    setOlu(ligneDOlu('jet'));
   }, [caseEquipe, chemin]);
 
   const ouvrirPage = useCallback(() => {
     const page = nonLues[0];
     if (page) setLecture(page.zoneId);
   }, [nonLues]);
+  const noterDenouee = useCallback(() => {
+    denoueeRef.current = true;
+  }, []);
 
   const onGeste = useCallback(
     (geste) => {
@@ -326,7 +357,7 @@ function GLGuestDemoTable({
       if (geste === 'lancer') lancer();
       else if (geste === 'fouiller') {
         setFouilleMode(true);
-        setOlu(ligneDOlu('fouille', DEMO_TEAM_NAME));
+        setOlu(ligneDOlu('fouille'));
       } else if (geste === 'lire') ouvrirPage();
     },
     [acquitter, lancer, ouvrirPage],
@@ -353,12 +384,15 @@ function GLGuestDemoTable({
     [fouilleMode, tour.fouilles, feuilletZones, trouvees],
   );
 
+  const pageServie = (zoneId) => {
+    const zone = feuilletZones.find((z) => z.zoneId === zoneId);
+    const code = zone ? String(zone.feuilletCode) : null;
+    return feuillets.items.find((f) => String(f?.feuilletCode || '').trim() === code) || null;
+  };
   const pageOuverte = lecture ? feuilletZones.find((z) => z.zoneId === lecture) || null : null;
-  const feuilletOuvert = pageOuverte
-    ? feuillets.items.find(
-        (f) => String(f?.feuilletCode || '').trim() === String(pageOuverte.feuilletCode),
-      ) || null
-    : null;
+  const feuilletOuvert = pageOuverte ? pageServie(lecture) : null;
+  // Une page qui n'a pas pu être servie compte (la visite avance), mais ne se propose pas à relire.
+  const lues = pages.filter((p) => p.lue && pageServie(p.zoneId));
   const lectureChargement = Boolean(pageOuverte) && feuillets.statut === 'chargement';
   const lectureErreur =
     pageOuverte && !lectureChargement && !feuilletOuvert
@@ -367,15 +401,13 @@ function GLGuestDemoTable({
 
   const fermerLecture = useCallback(() => {
     const zoneId = lecture;
+    const denouee = denoueeRef.current;
+    denoueeRef.current = false;
     setLecture(null);
-    if (!zoneId) return;
-    const next = pages.map((p) => (p.zoneId === zoneId ? { ...p, lue: true } : p));
-    setPages(next);
-    // Les quatre pages sont lues : le journal s'interrompt (mur de fin).
-    if (feuilletZones.length && next.length >= feuilletZones.length && next.every((p) => p.lue)) {
-      setShowWall(true);
-    }
-  }, [lecture, pages, feuilletZones.length]);
+    // Rouleau refermé sans dénouer la ficelle : la page reste à lire.
+    if (!zoneId || !denouee) return;
+    setPages((prev) => prev.map((p) => (p.zoneId === zoneId ? { ...p, lue: true } : p)));
+  }, [lecture]);
 
   const round = { number: tour.numero, phase: tour.phase };
 
@@ -384,9 +416,8 @@ function GLGuestDemoTable({
       <header className="gl-guest-demo-board__head">
         <h2>{GL_DISCOVERY_TAB.label}</h2>
         <p className="gl-hint">
-          Tu joues un tour de « Tenir à deux », comme une équipe de la classe sur sa tablette :
-          lance les dés, avance sur le chemin, puis fouille le paysage pour trouver les pages du
-          carnet de Sélène. Rien n’est enregistré : tout repart à zéro si tu recharges la page.
+          Lance les dés, puis fouille le paysage pour trouver les pages du carnet de Sélène. Rien
+          n’est enregistré.
         </p>
       </header>
 
@@ -396,6 +427,8 @@ function GLGuestDemoTable({
         }${table.active ? ` ${table.className}` : ''}`}
         style={table.style}
         data-peuple={table.active ? peupleDeLEquipe(team) : undefined}
+        ref={ecranRef}
+        tabIndex={-1}
         aria-label={`Équipe ${team.name}`}
         data-testid="gl-tenir-equipe"
         data-mascotte={mascotte?.id || ''}
@@ -428,18 +461,29 @@ function GLGuestDemoTable({
             />
           </div>
           <div className="gl-tenir-ecran__action" data-testid="gl-tenir-action">
-            <GLTenirMoment
-              moment={moment}
-              teamName={team.name}
-              des={VITRINE_DES}
-              retour={retour}
-              apresJet={apresJet}
-              olu={{ line: olu }}
-              onGeste={onGeste}
-              onArreterFouille={() => setFouilleMode(false)}
-              onContinuer={acquitter}
-              table={table.active}
-            />
+            {toutesLues ? (
+              <GLGuestDemoWall
+                kioskMode={kioskMode}
+                demoProfile={demoProfile}
+                onRestart={onRestart}
+                onNavigate={onNavigate}
+                onExitGuest={onExitGuest}
+                onClassCode={onClassCode}
+              />
+            ) : (
+              <GLTenirMoment
+                moment={moment}
+                teamName={team.name}
+                des={VITRINE_DES}
+                retour={retour}
+                apresJet={apresJet}
+                olu={{ line: olu }}
+                onGeste={onGeste}
+                onArreterFouille={() => setFouilleMode(false)}
+                onContinuer={acquitter}
+                table={table.active}
+              />
+            )}
           </div>
         </div>
       </section>
@@ -454,18 +498,28 @@ function GLGuestDemoTable({
         error={lectureErreur}
         onClose={fermerLecture}
         showMarkRead={false}
+        onOuverte={noterDenouee}
         themeStyle={brandThemeStyle}
       />
 
-      {showWall ? (
-        <GLGuestDemoWall
-          kioskMode={kioskMode}
-          demoProfile={demoProfile}
-          onRestart={onRestart}
-          onNavigate={onNavigate}
-          onExitGuest={onExitGuest}
-          onClassCode={onClassCode}
-        />
+      {lues.length ? (
+        <section className="gl-guest-demo-pages" aria-labelledby="gl-guest-demo-pages-titre">
+          <h3 id="gl-guest-demo-pages-titre">Relire une page</h3>
+          <ul className="gl-guest-demo-pages__liste">
+            {lues.map((p) => (
+              <li key={p.zoneId}>
+                <GLButton
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setLecture(p.zoneId)}
+                  data-testid="gl-guest-demo-relire"
+                >
+                  {pageServie(p.zoneId).titre || 'Page du carnet'}
+                </GLButton>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
     </article>
   );
@@ -484,16 +538,24 @@ function GLGuestDemoTable({
  * @param {'parents'|null} [props.demoProfile] vitrine parents : le mur renvoie à l'onglet
  *   « Pour les parents » au lieu de renvoyer à la connexion.
  * @param {boolean} [props.kioskMode] borne : le mur ne propose que de recommencer.
- * @param {() => void} [props.onRestart] remise à zéro de la borne.
+ * @param {() => void} [props.onRestart] remise à zéro de la borne (ailleurs, « Recommencer » remonte
+ *   la table).
+ * @param {{ chapter: object, markers: Array<object> }|null} [props.plateauServi] le chapitre de la
+ *   visite et ses cases, déjà lus par `useGlGameRuntime` ; sans lui, le chemin de repli.
  * @param {(tab: string) => void} [props.onNavigate] navigation vers un onglet.
  * @param {() => void} [props.onClassCode] « J'ai le code de la classe » sur le mur de fin (absent
  *   si l'écran ne sait pas ouvrir l'entrée de la tablette d'équipe).
  * @param {object|null} [props.modules] modules G&L (`tableDeJeuEnabled` : la table de jeu).
  */
 export function GLGuestDemoBoard(props) {
+  const [visite, setVisite] = useState(0);
+  const recommencer = () => {
+    if (props.kioskMode && props.onRestart) props.onRestart();
+    else setVisite((n) => n + 1);
+  };
   return (
     <GLMascotCatalogProvider token={null} affichage>
-      <GLGuestDemoTable {...props} />
+      <GLGuestDemoTable {...props} key={visite} reprise={visite > 0} onRestart={recommencer} />
     </GLMascotCatalogProvider>
   );
 }

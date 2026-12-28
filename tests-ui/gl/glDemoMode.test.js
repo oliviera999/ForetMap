@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, vi } from 'vitest';
 import {
   GL_KIOSK_IDLE_DEFAULT_SECONDS,
   GL_KIOSK_IDLE_MAX_SECONDS,
@@ -6,6 +6,7 @@ import {
   glDemoLandingTab,
   isGlDemoRequested,
   readGlDemoModeFromSearch,
+  retenirLienDeSortie,
 } from '../../src/gl/utils/glDemoMode.js';
 import { filterGlTabs } from '../../src/gl/utils/glAppShellHelpers.js';
 
@@ -105,5 +106,26 @@ describe('filterGlTabs — onglets d’une session invitée', () => {
       guestProfile: 'parents',
     });
     expect(tabs.some((t) => t.id === 'parents')).toBe(false);
+  });
+});
+
+describe('retenirLienDeSortie — borne (D5)', () => {
+  function clic(html) {
+    document.body.innerHTML = html;
+    const event = { target: document.querySelector('[data-clic]'), preventDefault: vi.fn() };
+    retenirLienDeSortie(event);
+    document.body.innerHTML = '';
+    return event.preventDefault.mock.calls.length > 0;
+  }
+
+  test('retient un autre site, un nouvel onglet et une autre page du site', () => {
+    expect(clic('<a href="https://fr.wikipedia.org/"><b data-clic>x</b></a>')).toBe(true);
+    expect(clic('<a href="/?kiosque=1" target="_blank" data-clic>x</a>')).toBe(true);
+    expect(clic('<a href="/confidentialite" data-clic>x</a>')).toBe(true);
+  });
+
+  test('laisse passer une ancre de la page, un mot expliqué et un bouton', () => {
+    expect(clic('<a href="#gl-main-content" data-clic>x</a>')).toBe(false);
+    expect(clic('<button data-clic>x</button>')).toBe(false);
   });
 });

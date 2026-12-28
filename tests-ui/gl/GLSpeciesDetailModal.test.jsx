@@ -200,9 +200,38 @@ describe('GLSpeciesDetailModal', () => {
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText(/Rang\s*:\s*genre/i)).toBeInTheDocument();
     expect(within(dialog).getByText('Catalogue of Life')).toBeInTheDocument();
-    expect(
-      within(dialog).getByRole('link', { name: 'https://www.catalogueoflife.org/' }),
-    ).toHaveAttribute('href', 'https://www.catalogueoflife.org/');
+    expect(within(dialog).getByRole('link', { name: 'Voir la source' })).toHaveAttribute(
+      'href',
+      'https://www.catalogueoflife.org/',
+    );
+  });
+
+  test('liens de la fiche : un libellé, jamais une adresse brute ni « Bongo_(animal) » (D10)', () => {
+    render(
+      <GLSpeciesDetailModal
+        species={{
+          ...fullSpecies,
+          wikipedia_title: 'Bongo_(animal)',
+          wikipedia_url: 'https://fr.wikipedia.org/wiki/Bongo_(animal)',
+          photo_licence_url: 'https://creativecommons.org/licenses/by-sa/4.0/',
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('link', { name: 'Bongo (animal)' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Lire la licence' })).toBeInTheDocument();
+    expect(dialog).not.toHaveTextContent('https://');
+  });
+
+  test('borne : la fiche ne porte aucun lien vers l’extérieur (D5)', () => {
+    window.history.replaceState(null, '', '/?kiosque=1');
+    try {
+      render(<GLSpeciesDetailModal species={fullSpecies} onClose={vi.fn()} />);
+      expect(within(screen.getByRole('dialog')).queryAllByRole('link')).toHaveLength(0);
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
   });
 
   test('ferme via Échap et bouton « Revenir au jeu »', async () => {

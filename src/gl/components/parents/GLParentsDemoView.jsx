@@ -1,3 +1,4 @@
+import '../../styles/gl-parents.css';
 import { getBuildBrand } from '../../../shared/brand/brandNames.js';
 import { privacyNoticeHref } from '../../../shared/privacy/privacyNoticePath.js';
 import { GLButton } from '../ui/GLButton.jsx';
@@ -29,7 +30,7 @@ const STEPS = Object.freeze([
   {
     key: 'plateau',
     title: 'Le plateau',
-    text: 'Lancez le dé, avancez sur le premier plateau et ouvrez les premiers feuillets.',
+    text: 'Lancez les dés, avancez sur le premier plateau et ouvrez les premières pages.',
     tab: 'discovery',
     cta: 'Essayer le plateau',
   },
@@ -61,7 +62,12 @@ const LEARNINGS = Object.freeze([
   },
 ]);
 
-export function GLParentsDemoView({ onNavigate, biomeSlugs = [], modules = null }) {
+export function GLParentsDemoView({
+  onNavigate,
+  biomeSlugs = [],
+  modules = null,
+  kioskMode = false,
+}) {
   // Table de jeu (lot ecrans-8) : fond bois, contenu sur des cartes de parchemin. Avant le miroir,
   // le vrai monde : jamais de matière de peuple ici (pas de `data-peuple`).
   const table = useGlTableDeJeu(tableDeJeuActive(modules));
@@ -175,14 +181,18 @@ export function GLParentsDemoView({ onNavigate, biomeSlugs = [], modules = null 
           </li>
           <li>Aucune publicité, aucun suivi commercial, aucun partage à des tiers.</li>
           <li>
-            Ce qui est enregistré sert au suivi pédagogique (réponses, feuillets, carnet) et peut
+            Ce qui est enregistré sert au suivi pédagogique (réponses, pages lues, carnet) et peut
             être exporté ou supprimé à la demande.
           </li>
           <li>
             Le détail est dans la notice{' '}
-            <a href={privacyNoticeHref()} target="_blank" rel="noreferrer">
-              « Vos données »
-            </a>
+            {kioskMode ? (
+              '« Vos données », à lire depuis votre appareil sur l’écran de connexion du jeu'
+            ) : (
+              <a href={privacyNoticeHref()} target="_blank" rel="noreferrer">
+                « Vos données »
+              </a>
+            )}
             .
           </li>
         </ul>
