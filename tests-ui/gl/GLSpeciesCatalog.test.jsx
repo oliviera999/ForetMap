@@ -185,4 +185,56 @@ describe('GLSpeciesCatalog', () => {
     expect(screen.getByTestId('gl-species-famille-plantes')).not.toHaveTextContent('Cèpe');
     expect(screen.queryByText('Pan troglodytes')).not.toBeInTheDocument();
   });
+
+  describe('mondes déjà visités', () => {
+    const especesDe = {
+      sahara: [{ species_code: 'SP0001', type: 'faune', nom_commun: 'Fennec' }],
+      savane: [{ species_code: 'SP0002', type: 'faune', nom_commun: 'Zèbre' }],
+    };
+    const visites = [
+      {
+        cle: '3',
+        titre: 'Premier monde · Tropiques africains',
+        biomes: [
+          { slug: 'savane', nom: 'Savane' },
+          { slug: 'jungle_afc', nom: 'Jungle' },
+        ],
+      },
+    ];
+    beforeEach(() => {
+      vi.mocked(apiGL).mockImplementation(async (url) => ({
+        items: especesDe[new URLSearchParams(url.split('?')[1]).get('biomeSlug')] || [],
+      }));
+    });
+
+    test('un monde visité se rouvre, puis on revient à celui en cours', async () => {
+      const user = userEvent.setup();
+      render(
+        <GLSpeciesCatalog
+          biomes={[{ slug: 'sahara', nom: 'Désert' }]}
+          mondesVisites={visites}
+          gameId={1}
+        />,
+      );
+      expect(await screen.findByText('Fennec')).toBeInTheDocument();
+      const ceMonde = screen.getByRole('button', { name: 'Ce monde' });
+      expect(ceMonde).toHaveAttribute('aria-pressed', 'true');
+
+      await user.click(screen.getByRole('button', { name: /Premier monde/ }));
+      expect(await screen.findByText('Zèbre')).toBeInTheDocument();
+      expect(screen.queryByText('Fennec')).not.toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: 'Jungle' })).toBeInTheDocument();
+      expect(screen.getByText(/comptent toujours dans tes progrès/)).toBeInTheDocument();
+      expect(ceMonde).toHaveAttribute('aria-pressed', 'false');
+
+      await user.click(ceMonde);
+      expect(await screen.findByText('Fennec')).toBeInTheDocument();
+    });
+
+    test('sans monde visité, aucun choix n’est montré', async () => {
+      render(<GLSpeciesCatalog biomes={[{ slug: 'sahara', nom: 'Désert' }]} />);
+      expect(await screen.findByText('Fennec')).toBeInTheDocument();
+      expect(screen.queryByRole('group', { name: 'Les mondes' })).not.toBeInTheDocument();
+    });
+  });
 });

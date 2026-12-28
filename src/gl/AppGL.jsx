@@ -71,7 +71,7 @@ const inLoginFrame = (content) => <GLLoginFrame>{content}</GLLoginFrame>;
 
 export function AppGL() {
   const sessionApi = useGLSession();
-  const { session, updateSession } = sessionApi;
+  const { session, updateSession, visiteFinie } = sessionApi;
   // Lien de classe (« Tenir à deux », lot 2) : `gl.html?classe=<jeton>` (QR) ou le bouton
   // « J'ai le code de la classe » ouvrent l'entrée d'une tablette d'équipe. Le jeton est lu une
   // fois puis retiré de l'adresse.
@@ -174,6 +174,7 @@ export function AppGL() {
         <GLAuthView
           config={NO_CONFIG}
           oauthNotice={oauthNotice}
+          visiteFinie={!!visiteFinie}
           onClassCode={() => openClassLink('')}
           onLogin={(data, tab) => {
             setInitialTab(tab || defaultTabForGlAuth(data?.auth));

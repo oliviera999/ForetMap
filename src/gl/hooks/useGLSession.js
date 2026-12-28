@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clearGlSession, getGlSession, saveGlSession } from '../services/apiGL.js';
 import { GL_SESSION_CHANGED_EVENT } from '../services/glSessionEvents.js';
+import { isGlGuest, isGlProjection } from '../utils/glGuestMode.js';
+import { isGlTeamSession } from '../utils/glTeamSession.js';
 import {
   purgeCachedAuthenticatedApi,
   purgeCachedUserMedia,
@@ -16,12 +18,21 @@ function memeSession(a, b) {
   }
 }
 
+/** Session d'un visiteur sans compte, pas d'un vidéoprojecteur ni d'une tablette d'équipe. */
+const estUneVisite = (session) =>
+  isGlGuest(session?.auth) && !isGlProjection(session?.auth) && !isGlTeamSession(session?.auth);
+
 export function useGLSession() {
   const [session, setSession] = useState(() => getGlSession());
+  /** La visite sans compte s'est arrêtée seule (jeton expiré, découverte coupée), sans « Quitter ». */
+  const [visiteFinie, setVisiteFinie] = useState(false);
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
 
   /** Relit le stockage (session d'onglet d'abord, compte ensuite) et aligne l'état React. */
   const relire = useCallback(() => {
     const next = getGlSession();
+    if (!next?.token && estUneVisite(sessionRef.current)) setVisiteFinie(true);
     setSession((prev) => (memeSession(prev, next) ? prev : next));
   }, []);
 
@@ -45,11 +56,14 @@ export function useGLSession() {
 
   const updateSession = useCallback((next) => {
     saveGlSession(next);
+    setVisiteFinie(false);
     setSession(getGlSession());
   }, []);
 
   const logout = useCallback(() => {
     clearGlSession();
+    // Sortie voulue : l'évènement de `clearGlSession` vient de passer par `relire`.
+    setVisiteFinie(false);
     // Tablette partagée : les copies gardées par le service worker sous le jeton qui sort
     // (`__fm_sw_user`) et les photos déposées (`/uploads/`, carnet du joueur) quittent
     // l'appareil avec la session, comme à la déconnexion de ForêtMap. Meilleur effort.
@@ -67,6 +81,7 @@ export function useGLSession() {
     session,
     auth,
     token,
+    visiteFinie,
     updateSession,
     logout,
   };

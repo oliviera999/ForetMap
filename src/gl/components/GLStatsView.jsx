@@ -36,6 +36,7 @@ function formatCount(value) {
   return Number(value || 0).toLocaleString('fr-FR');
 }
 
+/** « 3 / 49 » ; le nombre seul quand il n'y a pas de total (aucun monde visité). */
 function formatRatio(value, total) {
   const v = Number(value) || 0;
   const t = Number(total) || 0;
@@ -142,11 +143,23 @@ function VitalityStatsGrid({ stats, highlightPossessed = false, gemmesSeules = f
   );
 }
 
+/** Aucun tutoriel publié pour ces mondes : la carte n'a rien à dire (jamais un « 0 » sans total). */
+const hasTutorials = (read, total) => (Number(read) || 0) > 0 || (Number(total) || 0) > 0;
+
+const CLASS_CATALOG_HINT =
+  'Total : ce que contiennent les plateaux des parties de chaque élève, additionné pour la classe.';
+
 function LearningStatsGrid({ stats, catalogTotals }) {
   const catalog = catalogTotals || {};
   return (
     <>
       <h3 className="gl-stats-section-title">Apprentissages</h3>
+      {catalog.species_total != null ? (
+        <p className="gl-hint gl-stats-note">
+          Le total suit ton voyage : il compte les espèces et les mots des mondes que tu as visités.
+          Il grandit à chaque nouveau monde.
+        </p>
+      ) : null}
       <StatsSummaryGrid className="gl-stats-grid">
         <GlStatCard
           icon="🦋"
@@ -158,11 +171,13 @@ function LearningStatsGrid({ stats, catalogTotals }) {
           value={formatRatio(stats?.glossary_learned, catalog.glossary_total)}
           label="Mots de la nature appris"
         />
-        <GlStatCard
-          icon="🎓"
-          value={formatRatio(stats?.tutorials_read, catalog.tutorials_total)}
-          label="Tutoriels lus"
-        />
+        {hasTutorials(stats?.tutorials_read, catalog.tutorials_total) ? (
+          <GlStatCard
+            icon="🎓"
+            value={formatRatio(stats?.tutorials_read, catalog.tutorials_total)}
+            label="Tutoriels lus"
+          />
+        ) : null}
       </StatsSummaryGrid>
     </>
   );
@@ -178,6 +193,7 @@ function ClassLeaderboardRow({
   presenceEnabled,
 }) {
   const s = row.stats || {};
+  const catalog = row.catalogTotals || {};
   return (
     <div className="gl-stats-lb-row">
       <div className="gl-stats-lb-rank">{rank}</div>
@@ -213,9 +229,17 @@ function ClassLeaderboardRow({
             </span>
           </>
         ) : null}
-        <span title="Espèces étudiées">🦋 {formatCount(s.species_learned)}</span>
-        <span title="Termes du glossaire scientifique">📚 {formatCount(s.glossary_learned)}</span>
-        <span title="Tutoriels lus">🎓 {formatCount(s.tutorials_read)}</span>
+        <span title="Espèces étudiées, sur celles de ses plateaux">
+          🦋 {formatRatio(s.species_learned, catalog.species_total)}
+        </span>
+        <span title="Termes du glossaire scientifique, sur ceux de ses plateaux">
+          📚 {formatRatio(s.glossary_learned, catalog.glossary_total)}
+        </span>
+        {hasTutorials(s.tutorials_read, catalog.tutorials_total) ? (
+          <span title="Tutoriels lus">
+            🎓 {formatRatio(s.tutorials_read, catalog.tutorials_total)}
+          </span>
+        ) : null}
         {row.voyageur ? (
           <span
             className="gl-stats-voyageur"
@@ -437,18 +461,24 @@ export function GLStatsView({
           icon="🦋"
           value={formatRatio(totals.species_learned, catalog.species_total)}
           label="Espèces étudiées (classe)"
+          title={CLASS_CATALOG_HINT}
         />
         <GlStatCard
           icon="📚"
           value={formatRatio(totals.glossary_learned, catalog.glossary_total)}
           label="Termes du glossaire scientifique (classe)"
+          title={CLASS_CATALOG_HINT}
         />
-        <GlStatCard
-          icon="🎓"
-          value={formatRatio(totals.tutorials_read, catalog.tutorials_total)}
-          label="Tutoriels lus (classe)"
-        />
+        {hasTutorials(totals.tutorials_read, catalog.tutorials_total) ? (
+          <GlStatCard
+            icon="🎓"
+            value={formatRatio(totals.tutorials_read, catalog.tutorials_total)}
+            label="Tutoriels lus (classe)"
+            title={CLASS_CATALOG_HINT}
+          />
+        ) : null}
       </StatsSummaryGrid>
+      {catalog.species_total != null ? <p className="gl-hint">{CLASS_CATALOG_HINT}</p> : null}
 
       {canViewPlayerJournal ? <GLJournalFeedPanel onRead={setJournalPlayerId} /> : null}
 

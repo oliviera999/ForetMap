@@ -121,7 +121,9 @@ import {
   glDemoLandingTab,
   isGlDemoRequested,
   readGlDemoModeFromUrl,
+  retenirLienDeSortie,
 } from '../../utils/glDemoMode.js';
+import { getBuildBrand } from '../../../shared/brand/brandNames.js';
 import { useGlDemoAutoEntry } from '../../hooks/useGlDemoAutoEntry.js';
 const GLParentsDemoView = lazy(() =>
   import('../parents/GLParentsDemoView.jsx').then((m) => ({
@@ -233,15 +235,24 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
    * l'événement et l'onglet.
    */
   const glUsageOpenedRef = useRef(false);
+  const glVisiteCompteeRef = useRef(false);
   useEffect(() => {
-    // Une borne ou une vitrine parents n'est pas un usage : elle gonflerait le compteur.
-    if (demoActive) return;
+    // Une visite sans compte se compte à part, une fois (audit du 28/12/2026, D14) : mêlée aux
+    // joueurs, elle gonflait leurs ouvertures, et la vitrine des parents ou la borne restaient
+    // invisibles. Borne : à chaque visiteur, puisque la remise à zéro recharge la page.
+    if (isGuest && !isProjection && !isTeamSession) {
+      if (!glVisiteCompteeRef.current && !(kioskMode && kioskAttract)) {
+        glVisiteCompteeRef.current = true;
+        reportUsage('gl', 'guest_open', kioskMode ? 'borne' : guestDemoProfile || 'decouverte');
+      }
+      return;
+    }
     if (!glUsageOpenedRef.current) {
       glUsageOpenedRef.current = true;
       reportUsage('gl', 'open');
     }
     reportUsage('gl', 'tab_open', String(tab || ''));
-  }, [tab, demoActive]);
+  }, [tab, isGuest, isProjection, isTeamSession, kioskMode, kioskAttract, guestDemoProfile]);
 
   const {
     narrationToast,
@@ -310,6 +321,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     glProfile,
     setGlProfile,
     guestChapter,
+    guestPlateau,
     activeGameId,
     setActiveGameId,
     gameState,
@@ -1209,6 +1221,9 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
           <div
             className={`gl-app${compactNav ? ' gl-app--has-bottom-nav' : ''}${isGuest ? ' gl-app--discovery' : ''}${kioskMode ? ' gl-app--kiosque' : ''}${ecranEquipePleinEcran ? ' gl-app--ecran-equipe' : ''}${tableCompte.active ? ` ${tableCompte.className}` : ''}`}
             style={tableCompte.style ? { ...glAppStyle, ...tableCompte.style } : glAppStyle}
+            // Borne : aucun lien n'ouvre un onglet que la remise à zéro n'atteindrait pas (D5).
+            onClickCapture={kioskMode ? retenirLienDeSortie : undefined}
+            onAuxClickCapture={kioskMode ? retenirLienDeSortie : undefined}
           >
             <AppStatusSticky />
             {kioskMode && kioskAttract ? (
@@ -1298,6 +1313,10 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
             />
 
             <main className="gl-main" id="gl-main-content">
+              {/* Titre de niveau 1 de la visite : les écrans commencent au niveau 2 (D11). */}
+              {isGuest ? (
+                <h1 className="fm-visually-hidden">{glConfig?.title || getBuildBrand().glName}</h1>
+              ) : null}
               <div
                 className="gl-main-inner fade-in"
                 role="tabpanel"
@@ -1341,6 +1360,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                     <GLGuestDemoBoard
                       onExitGuest={quitGuestMode}
                       brandThemeStyle={glBrandStyle}
+                      plateauServi={guestPlateau}
                       demoProfile={guestDemoProfile}
                       kioskMode={kioskMode}
                       onRestart={() => window.location.reload()}
@@ -1361,6 +1381,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                       onNavigate={navigateTab}
                       biomeSlugs={chapterBiomeSlugs}
                       modules={modules}
+                      kioskMode={kioskMode}
                     />
                   ) : null}
                   {tab === 'seuil' && isModuleEnabled(modules, 'voyageurEnabled') && (
@@ -1615,7 +1636,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                 onClose={closeGlossaryPopover}
                 onOpenFullGlossary={openGlossaryFullTab}
                 showFullGlossaryLink={tab !== 'glossary'}
-                learningProgress={learningProgress}
+                learningProgress={isGuest ? null : learningProgress}
                 glossaryLinkItems={glossaryLinkItems}
               />
             </GLMonteQuandOuvert>

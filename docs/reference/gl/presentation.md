@@ -111,11 +111,12 @@ moment, Olu en dessous. Le visiteur joue le tour comme une équipe :
 1. « Lancer les dés » : deux dés ; la carte dit de combien l'équipe avance, et la figurine marche de case en case ;
 2. « Fouiller » : deux fouilles par tour ; la lanterne suit le doigt, et chaque toucher répond « froid », « tiède »
    ou « chaud », ou trouve une page (l'oiseau se pose là où l'on a touché) ;
-3. « Lire » : la page trouvée s'ouvre, avec le texte du carnet de Sélène ;
+3. « Lire » : la page trouvée s'ouvre, avec le texte du carnet de Sélène. Refermée avant d'avoir dénoué sa ficelle,
+   elle reste à lire ; une page lue se rouvre d'un toucher, sous « Relire une page » ;
 4. le tour fini, le voile avance, puis le tour suivant s'ouvre tout seul.
 
-Quand les quatre pages du début sont lues, « Le journal s’interrompt ici » : le visiteur apprend que son compte,
-c'est le prof qui le donne, avec « Retour à la connexion » (et « J’ai le code de la classe » quand l'écran sait
+Quand les quatre pages du début sont lues, « Le journal s’interrompt ici » remplace la carte du moment : le visiteur apprend que son compte,
+c'est le prof qui le donne, avec « Retour à la connexion », « Recommencer » (et « J’ai le code de la classe » quand l'écran sait
 l'ouvrir). La vitrine des parents renvoie à sa page, la borne propose de recommencer.
 
 **Rien n'est enregistré**, et la vitrine simplifie : les dés sont tirés sur l'appareil, les cases ne jouent pas (ni

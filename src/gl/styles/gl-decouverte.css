@@ -1,0 +1,94 @@
+/*
+ * Vitrine « Découvrir sans compte » : une feuille à part, chargée avec `GLGuestDemoBoard`. Les
+ * tablettes et les comptes ne la reçoivent pas (budget du shell connecté, `check:bundle`).
+ */
+/*
+ * ── Vitrine « Découvrir sans compte » (`GLGuestDemoBoard`) ──
+ * La tablette d'équipe montrée dans la page de l'invité : comme le bloc « Équipe active », elle
+ * reçoit une hauteur fixe, pour que le plateau ne se replie pas quand la carte du moment est
+ * courte (un retour de fouille, « Le voile avance »).
+ */
+.gl-guest-demo-board__ecran {
+  height: clamp(28rem, 68vh, 46rem);
+  overflow: hidden;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+}
+/*
+ * Téléphone et tablette debout (audit « Découvrir sans compte » du 28/12/2026, D4) : l'écran prend
+ * sa hauteur au lieu de se découper. La carte du moment ne défile plus dans son coin ; le paysage
+ * garde le format de la peinture, et le geste à faire reste sous lui.
+ */
+@media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+  .gl-guest-demo-board__ecran {
+    height: auto;
+    overflow: clip;
+  }
+  .gl-guest-demo-board__ecran .gl-tenir-ecran__corps {
+    grid-template-rows: auto auto;
+  }
+  .gl-guest-demo-board__ecran .gl-tenir-ecran__plateau {
+    height: min(52vw, 36dvh);
+  }
+  .gl-guest-demo-board__ecran .gl-tenir-ecran__action {
+    overflow-y: visible;
+  }
+}
+@media (max-width: 480px) {
+  /* Le premier geste, « Lancer », se voit sans faire défiler la page. */
+  .gl-guest-demo-board {
+    padding: var(--gl-space-2);
+  }
+  .gl-guest-demo-board__head h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+  .gl-guest-demo-board__head p {
+    margin: 0 0 var(--gl-space-1);
+    font-size: var(--text-sm);
+    line-height: var(--lh-tight);
+  }
+  .gl-guest-demo-board__ecran .gl-tenir-ecran__plateau {
+    height: min(52vw, 28dvh);
+  }
+  /* Le visiteur n'a ni bourse, ni sablier, ni tiroir : l'équipe et le tour tiennent sur une ligne. */
+  .gl-guest-demo-board__ecran .gl-tenir-bandeau {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'equipe phase';
+    column-gap: var(--gl-space-2);
+  }
+  .gl-guest-demo-board__ecran .gl-tenir-bandeau__equipe {
+    gap: var(--gl-space-1);
+  }
+  .gl-guest-demo-board__ecran .gl-tenir-bandeau__actions {
+    display: none;
+  }
+}
+/* Amenés à l'écran d'un geste à l'autre : sous la barre du haut, au-dessus de celle du bas. */
+.gl-guest-demo-wall,
+.gl-guest-demo-board__ecran .gl-tenir-ecran__plateau,
+.gl-guest-demo-board__ecran [data-geste],
+.gl-guest-demo-board__ecran [data-testid='gl-tenir-continuer'] {
+  scroll-margin-block: 7.5rem calc(var(--fm-safe-bottom-nav, 0px) + 12px);
+}
+.gl-guest-demo-wall .gl-feui-discovery__foot {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.gl-guest-demo-board__ecran:focus {
+  outline: none;
+}
+.gl-guest-demo-wall h3:focus {
+  outline: none;
+}
+.gl-guest-demo-pages {
+  margin-top: var(--gl-space-3);
+}
+.gl-guest-demo-pages__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gl-space-2);
+  margin: var(--gl-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}

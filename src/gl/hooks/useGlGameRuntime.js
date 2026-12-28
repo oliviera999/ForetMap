@@ -80,7 +80,9 @@ export function useGlGameRuntime({
   const [modules, setModules] = useState(GL_MODULE_DEFAULTS);
   const [glProfile, setGlProfile] = useState(null);
   const [glConfig, setGlConfig] = useState({});
-  const [guestChapter, setGuestChapter] = useState(null);
+  /** Le chapitre de la vitrine et ses cases (`{ chapter, markers }`), lus une seule fois (D15). */
+  const [guestPlateau, setGuestPlateau] = useState(null);
+  const guestChapter = guestPlateau?.chapter || null;
   const [spellCastResult, setSpellCastResult] = useState(null);
   const lastShownSpellCastEventIdRef = useRef(null);
 
@@ -171,12 +173,21 @@ export function useGlGameRuntime({
         if (first?.slug) {
           try {
             const detail = await apiGL(`/api/gl/chapters/${encodeURIComponent(first.slug)}`);
-            if (!cancelled) setGuestChapter(detail?.chapter || null);
+            if (!cancelled) {
+              setGuestPlateau(
+                detail?.chapter
+                  ? {
+                      chapter: detail.chapter,
+                      markers: Array.isArray(detail.markers) ? detail.markers : [],
+                    }
+                  : null,
+              );
+            }
           } catch {
-            if (!cancelled) setGuestChapter(null);
+            if (!cancelled) setGuestPlateau(null);
           }
         } else if (!cancelled) {
-          setGuestChapter(null);
+          setGuestPlateau(null);
         }
       });
       return () => {
@@ -667,6 +678,7 @@ export function useGlGameRuntime({
     glProfile,
     setGlProfile,
     guestChapter,
+    guestPlateau,
     activeGameId,
     setActiveGameId,
     gameState,

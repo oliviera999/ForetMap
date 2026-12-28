@@ -307,6 +307,21 @@ const LISTE_BLANCHE = [
     'vue « classe » : « n joueurs actifs dans cette classe »',
   ],
   ['src/gl/components/GLStatsView.jsx', 'dans cette classe.', 'vue « classe », réservée au prof'],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Total : ce que contiennent les plateaux des parties de chaque élève, additionné pour la classe.',
+    'vue « classe », réservée au prof (explication du total)',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Espèces étudiées, sur celles de ses plateaux',
+    'vue « classe », réservée au prof (infobulle du tableau)',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Termes du glossaire scientifique, sur ceux de ses plateaux',
+    'vue « classe », réservée au prof (infobulle du tableau)',
+  ],
   ['src/gl/components/GLStatsView.jsx', 'Cœurs (total classe)', 'vue « classe », réservée au prof'],
   [
     'src/gl/components/GLStatsView.jsx',
