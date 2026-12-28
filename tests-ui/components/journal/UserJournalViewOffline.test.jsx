@@ -16,7 +16,7 @@ vi.mock('../../../src/services/api', async (importOriginal) => ({
 
 const { api, NETWORK_FAILURE_CODE } = await import('../../../src/services/api');
 const { UserJournalView } = await import('../../../src/components/journal/UserJournalView.jsx');
-const { JOURNAL_DRAFT_QUEUE_STORAGE_KEY, listJournalDrafts } =
+const { JOURNAL_DRAFT_QUEUE_STORAGE_KEY, journalDraftQueue } =
   await import('../../../src/utils/journalDraftQueue.js');
 
 const offlineError = () =>
@@ -82,10 +82,9 @@ describe('UserJournalView sans réseau', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Nouvel article/ }));
     const editor = await screen.findByTestId('journal-article-edit');
-    expect(editor).toHaveTextContent(
-      'Gardé sur l’appareil — partira tout seul au retour du réseau',
-    );
     expect(screen.queryByRole('button', { name: /Épingler/ })).toBeNull();
+    // Rien d'écrit : rien de gardé non plus.
+    expect(journalDraftQueue.listFor('u1')).toHaveLength(0);
 
     fireEvent.change(screen.getByLabelText('Titre de l’article'), {
       target: { value: 'Sortie à la mare' },
@@ -96,16 +95,20 @@ describe('UserJournalView sans réseau', () => {
     // Enregistrement automatique (anti-rebond 800 ms) : dans l'appareil, pas sur le réseau.
     await waitFor(
       () =>
-        expect(listJournalDrafts('u1')[0]).toMatchObject({
+        expect(journalDraftQueue.listFor('u1')[0]).toMatchObject({
           title: 'Sortie à la mare',
           bodyMarkdown: 'Trois tritons palmés.',
         }),
       { timeout: 3000 },
     );
+    expect(editor).toHaveTextContent(
+      'Gardé sur l’appareil — partira tout seul au retour du réseau',
+    );
+    expect(screen.getByLabelText('Contenu de l’article')).toHaveValue('Trois tritons palmés.');
 
     // Terminer l'édition puis retrouver le réseau : le brouillon part avec sa clé.
     fireEvent.click(screen.getByRole('button', { name: 'Terminer l’édition' }));
-    const uuid = listJournalDrafts('u1')[0].client_uuid;
+    const uuid = journalDraftQueue.listFor('u1')[0].client_uuid;
     online = true;
     await act(async () => {
       window.dispatchEvent(new Event('online'));
@@ -118,12 +121,12 @@ describe('UserJournalView sans réseau', () => {
       zoneId: null,
     });
     expect(await screen.findByText('Ton article écrit sans réseau est envoyé ✓')).toBeTruthy();
-    expect(listJournalDrafts('u1')).toHaveLength(0);
+    expect(journalDraftQueue.listFor('u1')).toHaveLength(0);
     expect(await screen.findByText('Article en ligne')).toBeTruthy();
     expect(screen.queryByText(/Pas de réseau : ton carnet complet/)).toBeNull();
   });
 
-  test('une image sans réseau : message clair, le texte reste', async () => {
+  test('une image sans réseau : message clair, pas de brouillon vide', async () => {
     render(<UserJournalView />);
     await screen.findByText(/Pas de réseau : ton carnet complet/);
     fireEvent.click(screen.getByRole('button', { name: /Nouvel article/ }));
@@ -134,6 +137,6 @@ describe('UserJournalView sans réseau', () => {
       fireEvent.change(input, { target: { files: [file] } });
     });
     expect(await screen.findByText(/les images s’ajoutent une fois l’article envoyé/)).toBeTruthy();
-    expect(listJournalDrafts('u1')).toHaveLength(1);
+    expect(journalDraftQueue.listFor('u1')).toHaveLength(0);
   });
 });

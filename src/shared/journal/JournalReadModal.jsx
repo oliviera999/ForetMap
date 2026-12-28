@@ -14,7 +14,6 @@ function ReadArticle({
   article,
   adapter,
   ui,
-  articleExtraLine,
   ImageComponent = 'img',
   useHtmlImages = useHtmlAsIs,
 }) {
@@ -34,7 +33,7 @@ function ReadArticle({
   const displayHtml = useHtmlImages(hydratedHtml);
   const Img = ImageComponent;
   const p = ui.classPrefix;
-  const extra = typeof articleExtraLine === 'function' ? articleExtraLine(article) : null;
+  const extra = ui.placeLine(article);
   const usage = article.usage && typeof article.usage === 'object' ? article.usage : null;
   const assets = assetsNotInBody(article.assets, article.bodyMarkdown);
   return (
@@ -118,7 +117,6 @@ function ReadImport({ item, meta, ui }) {
  * @param {(subject: object|null, subjectId) => string} props.texts.subjectLabel
  * @param {(subject: object|null, subjectId) => string} props.texts.fileName nom du fichier exporté
  * @param {string} props.texts.empty message quand le carnet est vide
- * @param {(article: object) => string|null} [props.articleExtraLine] ligne produit sous le titre (zone…)
  * @param {import('react').ElementType} [props.ImageComponent] composant des illustrations
  *        (ForetMap : `AuthedImage`, les fichiers du carnet étant servis derrière JWT)
  * @param {(html: string) => string} [props.useHtmlImages] hook de réécriture des `<img>` du
@@ -132,7 +130,6 @@ export function JournalReadModal({
   meta,
   ui,
   texts,
-  articleExtraLine = null,
   ImageComponent = 'img',
   useHtmlImages = useHtmlAsIs,
 }) {
@@ -199,7 +196,7 @@ export function JournalReadModal({
         articles,
         imports,
         importTypeMeta: meta.importTypeMeta,
-        articleExtraLine,
+        articleExtraLine: ui.placeLine,
       }),
       'text/markdown;charset=utf-8',
     );
@@ -224,7 +221,6 @@ export function JournalReadModal({
           yearbook
           onClose={() => setBookOpen(false)}
           importTypeMeta={meta.importTypeMeta}
-          articleExtraLine={articleExtraLine}
           ImageComponent={ImageComponent}
           useHtmlImages={useHtmlImages}
         />
@@ -290,7 +286,6 @@ export function JournalReadModal({
                     article={entry.data}
                     adapter={adapter}
                     ui={ui}
-                    articleExtraLine={articleExtraLine}
                     ImageComponent={ImageComponent}
                     useHtmlImages={useHtmlImages}
                   />

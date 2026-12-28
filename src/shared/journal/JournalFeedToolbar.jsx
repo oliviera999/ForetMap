@@ -1,5 +1,6 @@
 /**
- * Barre du fil du carnet : recherche plein texte, filtre par type, ordre chronologique.
+ * Barre du fil du carnet : recherche plein texte, filtre par type, filtre par lieu (dès que les
+ * articles en portent deux : zones ForêtMap, mondes G&L), ordre chronologique.
  * Même balisage et mêmes libellés d'accessibilité pour ForetMap et G&L ; le produit ne
  * fournit que son habillage (classes, libellé de recherche).
  *
@@ -10,7 +11,8 @@
  * @param {string} [props.ui.hintClassName]
  * @param {string} [props.ui.inputClassName]
  * @param {string} [props.ui.toolbarClassName]
- * @param {{ search: string }} props.ui.words mots du produit
+ * @param {{ search: string, place: string, placeFilter: string, allPlaces: string }} props.ui.words
+ *   mots du produit
  */
 export function JournalFeedToolbar({ feed, ui }) {
   const p = ui.classPrefix;
@@ -37,6 +39,24 @@ export function JournalFeedToolbar({ feed, ui }) {
           <option value="import">Éléments appris</option>
         </select>
       </label>
+      {feed.places.length > 1 ? (
+        <label className={ui.hintClassName || ''}>
+          {ui.words.place} :{' '}
+          <select
+            className={`${p}__place-filter`}
+            value={feed.placeFilter}
+            onChange={(e) => feed.setPlaceFilter(e.target.value)}
+            aria-label={ui.words.placeFilter}
+          >
+            <option value="all">{ui.words.allPlaces}</option>
+            {feed.places.map((place) => (
+              <option key={place.key} value={place.key}>
+                {place.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <label className={ui.hintClassName || ''}>
         Trier :{' '}
         <select

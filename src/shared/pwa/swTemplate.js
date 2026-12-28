@@ -635,7 +635,7 @@ ${outboxSync ? renderOutboxSync() : ''}`;
  * en attente (`src/services/offlineOutboxMirror.js`), le service worker la rejoue quand le
  * navigateur signale le retour du réseau — même application fermée.
  *
- * Règles, identiques à celles des files de la page (`src/utils/offlineActionQueue.js`) :
+ * Règles, identiques à celles des files de la page (`src/shared/offlineActionQueue.js`) :
  * succès ou refus définitif → la copie sort ; réseau absent, 5xx, 401, 408, 429 → elle reste
  * et le navigateur réessaiera. La copie ne décide de rien : la page rejoue ensuite sa propre
  * file, et le serveur, qui reconnaît chaque écriture à sa clé `client_uuid`, ne la compte

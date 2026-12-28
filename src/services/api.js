@@ -20,7 +20,7 @@ import { configureReachabilityProbe } from '../shared/networkStatus.js';
 import {
   PASSWORD_CHANGE_REQUIRED_CODE,
   PASSWORD_CHANGE_REQUIRED_EVENT,
-} from '../utils/passwordChangeRequired.js';
+} from '../shared/passwordChangeRequired.js';
 
 export { API, withAppBase };
 
@@ -433,7 +433,7 @@ export function getAuthClaims() {
 
 /**
  * Identifiant du compte connecté, ou chaîne vide. C'est la clé des files hors ligne
- * (`utils/offlineActionQueue.js`) : sur une tablette partagée, une écriture n'est rejouée que
+ * (`shared/offlineActionQueue.js`) : sur une tablette partagée, une écriture n'est rejouée que
  * sous le compte de son auteur.
  */
 export function getAuthUserId() {

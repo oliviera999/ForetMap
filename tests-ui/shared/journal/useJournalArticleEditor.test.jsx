@@ -12,8 +12,8 @@ const url = (id) => `/uploads/gl-player-journal/7/${id}.jpg`;
 const tag = (id, sig = 'old') => `<img src="${url(id)}?sig=${sig}" alt="x" />`;
 
 let editor;
-function Editor({ article, adapter }) {
-  editor = useJournalArticleEditor({ article, adapter });
+function Editor({ article, adapter, onArticleChange, onLateError }) {
+  editor = useJournalArticleEditor({ article, adapter, onArticleChange, onLateError });
   return (
     <>
       <input
@@ -159,5 +159,62 @@ describe('useJournalArticleEditor — images et saisie', () => {
     expect(body.value).toBe(bodyMarkdown);
     expect(editor.assets).toHaveLength(1);
     expect(editor.saveError).toBe('Refusé');
+  });
+
+  const mountNew = (props = {}) => {
+    const article = { id: 'local-a', title: '', bodyMarkdown: '', unsaved: true };
+    return render(<Editor article={article} adapter={adapter} {...props} />);
+  };
+
+  test('éditeur fermé pendant l’envoi : le fil apprend quand même l’image', async () => {
+    const onArticleChange = vi.fn();
+    const { unmount } = mountNew({ onArticleChange });
+    fireEvent.change(screen.getByLabelText('titre'), { target: { value: 'Mare' } });
+    let upload;
+    act(() => {
+      upload = editor.handleImageUpload(FILE);
+    });
+    await waitFor(() => expect(adapter.addArticleAsset).toHaveBeenCalled());
+    // La saisie du moment part avec l'image, au cas où l'article reste à créer.
+    expect(adapter.addArticleAsset.mock.calls[0][2]).toEqual({ title: 'Mare', bodyMarkdown: '' });
+    unmount();
+    await act(async () => {
+      releaseUpload();
+      await upload;
+    });
+    expect(onArticleChange).toHaveBeenCalledWith(
+      'local-a',
+      expect.objectContaining({ assets: [{ id: 9, url: url(9) }], unsaved: false }),
+    );
+  });
+
+  test('image refusée après la fermeture : le fil le dit', async () => {
+    let refuse;
+    adapter.addArticleAsset = vi.fn(
+      () =>
+        new Promise((_resolve, reject) => {
+          refuse = () => reject(new Error('Image trop lourde'));
+        }),
+    );
+    const onLateError = vi.fn();
+    const { unmount } = mountNew({ onLateError });
+    let upload;
+    act(() => {
+      upload = editor.handleImageUpload(FILE);
+    });
+    await waitFor(() => expect(adapter.addArticleAsset).toHaveBeenCalled());
+    unmount();
+    await act(async () => {
+      refuse();
+      await upload;
+    });
+    expect(onLateError.mock.calls[0][0].message).toBe('Image trop lourde');
+  });
+
+  test('article ouvert et refermé sans rien écrire : aucun enregistrement', () => {
+    const { unmount } = mountNew();
+    fireEvent.change(screen.getByLabelText('corps'), { target: { value: ' ' } });
+    unmount();
+    expect(adapter.updateArticle).not.toHaveBeenCalled();
   });
 });

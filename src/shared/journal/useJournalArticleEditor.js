@@ -8,7 +8,10 @@ import {
   renderMarkdownToSafeHtml,
 } from '../platform/markdown.js';
 import { compressImageWithPreset, isLikelyImageFile } from '../platform/image.js';
+import { isEmptyJournalContent } from './journalDraftQueue.js';
 import { removeImageFromBody } from './journalImages.js';
+
+const IMAGE_FALLBACK = 'Import image impossible';
 
 /**
  * Éditeur d'un article de carnet — toute la logique, aucun rendu : titre et corps auto-
@@ -27,6 +30,8 @@ import { removeImageFromBody } from './journalImages.js';
  *   l'article dans le fil (`useJournalFeed().applyArticle`) : à chaque enregistrement, et à la
  *   fermeture de l'éditeur avec la saisie du moment (la carte de lecture qui prend le relais
  *   montre ce qui vient d'être écrit, même si le dernier enregistrement est encore en vol)
+ * @param {(err: Error, fallback: string) => void} [params.onLateError] échec d'une image arrivé une
+ *   fois l'éditeur fermé (`useJournalFeed().reportError`)
  * @param {(err: Error) => void} [params.onApiError] hook d'erreur produit (compte supprimé…)
  * @param {object} [params.embedOptions] options d'`applyJournalEmbed` (ex. `{ variant: 'fm' }`)
  * @param {(articleId: string|number) => Promise<unknown>} [params.onDelete]
@@ -39,6 +44,7 @@ export function useJournalArticleEditor({
   extraValue = null,
   onSaved,
   onArticleChange,
+  onLateError,
   onApiError,
   embedOptions,
   onDelete,
@@ -85,6 +91,13 @@ export function useJournalArticleEditor({
   }, []);
   const onArticleChangeRef = useRef(onArticleChange);
   onArticleChangeRef.current = onArticleChange;
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const persist = useCallback(async () => {
     const sentTitle = title;
@@ -150,6 +163,8 @@ export function useJournalArticleEditor({
   const { status: saveStatus, error: autoSaveError } = useDebouncedAutoSave({
     value: autoSaveValue,
     resetKey: article.id,
+    // Article ouvert et encore vide : rien à enregistrer, nulle part.
+    enabled: !article.unsaved || !isEmptyJournalContent({ title, bodyMarkdown: body }),
     canSave: () => {
       if (charsOver) return `Texte trop long (${charCount} / ${maxChars} caractères)`;
       return true;
@@ -204,28 +219,46 @@ export function useJournalArticleEditor({
       setSaveError('');
       try {
         const mediaData = await compressImageWithPreset(file, 'glInline');
-        const saved = await adapter.addArticleAsset(article.id, mediaData);
+        const typed = latestRef.current;
+        const saved = await adapter.addArticleAsset(article.id, mediaData, {
+          title: typed.title,
+          bodyMarkdown: typed.body,
+          ...typed.extraFields,
+        });
         const url = String(saved?.asset?.url || '').trim();
         if (!url) throw new Error('URL illustration manquante');
+        const { assets: knownAssets, usage: knownUsage } = latestRef.current;
+        const nextAssets = [...knownAssets, saved.asset];
+        const nextUsage = {
+          ...knownUsage,
+          assetCount: saved.usage?.assetCount ?? (knownUsage.assetCount || 0) + 1,
+        };
+        // L'article existe désormais, et le fil connaît l'image même si l'éditeur est déjà fermé.
+        onArticleChangeRef.current?.(article.id, {
+          assets: nextAssets,
+          usage: nextUsage,
+          unsaved: false,
+          local: false,
+          offlineError: '',
+        });
+        if (!mountedRef.current) return;
         // Après la sélection, jamais à sa place : un passage sélectionné n'est pas effacé.
         applyAtSelection(
           (value, _start, end) =>
             applyMarkdownHtmlImage(value, end, end, url, file.name || 'Illustration', null),
           { keepFocus: true },
         );
-        setUsage((u) => ({
-          ...u,
-          assetCount: saved?.usage?.assetCount ?? (u.assetCount || 0) + 1,
-        }));
-        if (saved?.asset) setAssets((prev) => [...prev, saved.asset]);
+        setUsage(nextUsage);
+        setAssets(nextAssets);
       } catch (err) {
         onApiError?.(err);
-        setSaveError(err.message || 'Import image impossible');
+        if (mountedRef.current) setSaveError(err.message || IMAGE_FALLBACK);
+        else onLateError?.(err, IMAGE_FALLBACK);
       } finally {
         setUploading(false);
       }
     },
-    [adapter, article.id, assetsFull, maxAssets, applyAtSelection, onApiError],
+    [adapter, article.id, assetsFull, maxAssets, applyAtSelection, onApiError, onLateError],
   );
 
   const insertEmbed = useCallback(

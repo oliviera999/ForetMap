@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 const apiGLMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGLMock(...args),
+  getGlSession: () => ({ token: 't', auth: { userType: 'gl_player', userId: 12 } }),
 }));
 vi.mock('../../src/gl/hooks/useGlHelpContent.js', () => ({
   useGlHelpContent: () => ({ title: '', body: '' }),

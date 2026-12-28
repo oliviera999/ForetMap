@@ -481,6 +481,7 @@ export function buildPrivacyNotice({
     ],
     gl: [
       '« gl_session » : ta session de jeu, effacée quand tu te déconnectes ;',
+      'les articles de ton journal écrits sans réseau : ils attendent sur l’appareil d’être envoyés, même après une déconnexion, et personne d’autre ne les voit dans l’application ;',
       'tes préférences : dernier onglet ouvert, notifications déjà vues, nombre de dés virtuels, aides déjà vues.',
     ],
     plan: [

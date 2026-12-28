@@ -77,19 +77,35 @@ describe('UserJournalView — filtre / recherche / tri sur le fil partagé', () 
     expect(screen.getByText(/Aucune entrée ne correspond/i)).toBeInTheDocument();
   });
 
-  test('« + Nouvel article » crée via l’adaptateur et insère en tête', async () => {
-    apiMock.mockImplementation(async (path, method) => {
-      if (method === 'POST')
-        return { article: { id: 9, title: 'Nouveau', createdAt: '2026-06-01T10:00:00Z' } };
-      return DATA;
-    });
+  test('« + Nouvel article » s’ajoute en tête, sans rien demander au serveur', async () => {
     render(<UserJournalView onNavigateTab={() => {}} />);
     await waitFor(() => expect(screen.getByTestId('article')).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: '+ Nouvel article' }));
     await waitFor(() => expect(screen.getAllByTestId('article')).toHaveLength(2));
-    expect(apiMock).toHaveBeenCalledWith('/api/user-journal/me/articles', 'POST', {
-      bodyMarkdown: '',
-    });
+    expect(screen.getAllByTestId('article')[0]).toHaveTextContent(/^article$/);
+    expect(apiMock.mock.calls.every(([, method]) => !method)).toBe(true);
+  });
+
+  test('filtre par zone : dès deux zones, sans les articles d’ailleurs', async () => {
+    const article = (id, zoneId, zoneName) => ({ id, title: `Note ${id}`, zoneId, zoneName });
+    const seule = [article(1, 'z1', 'Mare'), article(2, null, null)];
+    apiMock.mockResolvedValue({ ...DATA, articles: seule });
+    const { unmount } = render(<UserJournalView />);
+    await waitFor(() => expect(screen.getAllByTestId('article')).toHaveLength(2));
+    expect(screen.queryByLabelText('Filtrer par zone')).toBeNull();
+    unmount();
+
+    apiMock.mockResolvedValue({ ...DATA, articles: [...seule, article(3, 'z2', 'Compost')] });
+    render(<UserJournalView />);
+    const select = await screen.findByLabelText('Filtrer par zone');
+    expect([...select.options].map((o) => o.text)).toEqual(['Toutes', 'Compost', 'Mare']);
+    fireEvent.change(select, { target: { value: 'z1' } });
+    expect(screen.getAllByTestId('article').map((n) => n.textContent)).toEqual(['Note 1']);
+    expect(screen.queryByText('Humus')).toBeNull();
+    // Un nouvel article reste visible : le filtre revient à « toutes ».
+    fireEvent.click(screen.getByRole('button', { name: '+ Nouvel article' }));
+    await waitFor(() => expect(screen.getAllByTestId('article')).toHaveLength(4));
+    expect(select).toHaveValue('all');
   });
 
   test('erreur de chargement : message et bouton « Réessayer »', async () => {

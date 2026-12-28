@@ -1,33 +1,28 @@
 import { useCallback, useMemo, useState } from 'react';
 import { AccountDeletedError } from '../../services/api';
-import { userJournalAdapter } from '../../services/userJournalAdapter.js';
 import { useJournalArticleEditor } from '../../shared/journal/useJournalArticleEditor.js';
 import { AutoSaveStatus } from '../../shared/components/AutoSaveStatus.jsx';
 import { useFmJournalEmbedTitles } from '../../hooks/useFmJournalEmbedTitles.js';
 import { useAuthedHtmlImages } from '../../hooks/useAuthedHtmlImages.js';
 import { AuthedImage } from '../AuthedImage.jsx';
 import { UserJournalEmbedPicker } from './UserJournalEmbedPicker.jsx';
-import { buildEditorMetaParts } from '../../shared/journal/journalArticleMeta.js';
+import {
+  buildEditorMetaParts,
+  draftStatusLine,
+  isArticleOnServer,
+} from '../../shared/journal/journalArticleMeta.js';
 import { JournalArticleReadCard } from '../../shared/journal/JournalArticleReadCard.jsx';
 import { FM_JOURNAL_UI } from './journalUi.js';
 
 const EMBED_OPTIONS = { variant: 'fm' };
-
-/** Brouillon écrit sans réseau (`utils/journalDraftQueue.js`) : ce que l'élève doit savoir. */
-function draftStatusLine(article) {
-  if (!article?.local) return null;
-  return article.offlineError
-    ? `Pas encore envoyé : ${article.offlineError}`
-    : 'Gardé sur l’appareil — partira tout seul au retour du réseau';
-}
 
 /**
  * Article du carnet ForetMap : lecture par défaut, édition sur demande.
  * Champ propre au produit — la zone. Un brouillon écrit sans réseau (`article.local`) le dit,
  * et n'est pas épinglable tant qu'il n'est pas envoyé.
  *
- * @param {import('../../shared/journal/journalAdapter.js').JournalAdapter} [adapter]
- *   adaptateur du fil (celui de `UserJournalView` tolère l'absence de réseau)
+ * @param {import('../../shared/journal/journalAdapter.js').JournalAdapter} props.adapter
+ *   adaptateur du fil (`UserJournalView`), qui tolère l'absence de réseau
  */
 export function UserJournalArticleCard({
   article,
@@ -37,16 +32,13 @@ export function UserJournalArticleCard({
   onStartEdit = null,
   onStopEdit = null,
   onArticleChange = null,
+  onLateError = null,
   onDelete,
   onTogglePin,
   onForceLogout,
-  adapter = userJournalAdapter,
+  adapter,
 }) {
-  const togglePin = article.local ? null : onTogglePin;
   if (!editing) {
-    const metaLine = [article.zoneName || null, draftStatusLine(article)]
-      .filter(Boolean)
-      .join(' · ');
     return (
       <JournalArticleReadCard
         article={article}
@@ -54,8 +46,7 @@ export function UserJournalArticleCard({
         ui={FM_JOURNAL_UI}
         onEdit={onStartEdit}
         onDelete={onDelete}
-        onTogglePin={togglePin}
-        extraMetaLine={metaLine || null}
+        onTogglePin={onTogglePin}
         ImageComponent={AuthedImage}
         useHtmlImages={useAuthedHtmlImages}
       />
@@ -68,10 +59,11 @@ export function UserJournalArticleCard({
       limits={limits}
       zones={zones}
       onDelete={onDelete}
-      onTogglePin={togglePin}
+      onTogglePin={onTogglePin}
       onForceLogout={onForceLogout}
       onStopEdit={onStopEdit}
       onArticleChange={onArticleChange}
+      onLateError={onLateError}
       adapter={adapter}
     />
   );
@@ -86,7 +78,8 @@ function UserJournalArticleEditor({
   onForceLogout,
   onStopEdit = null,
   onArticleChange = null,
-  adapter = userJournalAdapter,
+  onLateError = null,
+  adapter,
 }) {
   const [zoneId, setZoneId] = useState(article.zoneId || '');
   const extraValue = useMemo(() => ({ zoneId: zoneId || null }), [zoneId]);
@@ -105,6 +98,7 @@ function UserJournalArticleEditor({
     adapter,
     extraValue,
     onArticleChange,
+    onLateError,
     onApiError,
     embedOptions: EMBED_OPTIONS,
     onDelete,
@@ -146,7 +140,7 @@ function UserJournalArticleEditor({
             Terminer
           </button>
         ) : null}
-        {onTogglePin ? (
+        {onTogglePin && isArticleOnServer(article) ? (
           <button
             type="button"
             className="btn btn-secondary btn-sm"

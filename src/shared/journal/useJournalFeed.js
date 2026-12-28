@@ -1,13 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { emitAppStatus } from '../appStatusEvents.js';
 import { useLatestRequest } from '../hooks/useLatestRequest.js';
-import { DEFAULT_JOURNAL_LIMITS, buildJournalTimeline } from './journalFeed.js';
+import {
+  DEFAULT_JOURNAL_LIMITS,
+  buildJournalTimeline,
+  isUnwrittenArticle,
+  journalPlaces,
+} from './journalFeed.js';
 
 /** Entrée du fil sur la pastille d'état (`AppStatusSticky`). */
 const FEED_STATUS_ID = 'journal-feed';
 
 /** Épingler ou désépingler, article ou élément. */
 const PIN_FALLBACK = 'L’épingle n’a pas pu être changée. Réessaie dans un moment.';
+
+/** Produit sans lieu d'article. */
+const NO_PLACE = () => null;
 
 /**
  * État et actions du fil du carnet, communs aux deux produits : chargement, création,
@@ -17,19 +25,23 @@ const PIN_FALLBACK = 'L’épingle n’a pas pu être changée. Réessaie dans u
  * @param {import('./journalAdapter.js').JournalAdapter} adapter instance stable (module)
  * @param {object} [options]
  * @param {(err: Error) => void} [options.onError] hook d'erreur produit (ex. compte supprimé → déconnexion)
+ * @param {(article: object) => { key: string, label: string, order?: number }|null} [options.placeOf]
+ *   lieu d'un article (fonction stable de l'habillage : zone ForêtMap, monde G&L)
  */
-export function useJournalFeed(adapter, { onError } = {}) {
+export function useJournalFeed(adapter, { onError, placeOf = NO_PLACE } = {}) {
   const [limits, setLimits] = useState(DEFAULT_JOURNAL_LIMITS);
   const [articles, setArticles] = useState([]);
   const [imports, setImports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [creating, setCreating] = useState(false);
   const [kindFilter, setKindFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [sortOrder, setSortOrder] = useState('recent');
+  const [placeFilter, setPlaceFilter] = useState('all');
   /** Article ouvert en édition (null = tout le fil en lecture). */
   const [editingId, setEditingId] = useState(null);
+  const editingIdRef = useRef(editingId);
+  editingIdRef.current = editingId;
   const latest = useLatestRequest();
 
   const fail = useCallback(
@@ -54,6 +66,17 @@ export function useJournalFeed(adapter, { onError } = {}) {
     };
   }, []);
 
+  /** Échec d'un geste sur le fil, dit en haut de la vue et sur la pastille d'état. */
+  const reportError = useCallback(
+    (err, fallback) => {
+      fail(err, fallback);
+      if (mountedRef.current) {
+        emitAppStatus({ id: FEED_STATUS_ID, kind: 'error', message: err?.message || fallback });
+      }
+    },
+    [fail],
+  );
+
   /**
    * Action sur une entrée du fil : `apply` ne touche au fil que si le serveur a accepté. Le refus
    * est aussi publié sur la pastille d'état : la carte touchée peut être loin sous le message
@@ -64,27 +87,35 @@ export function useJournalFeed(adapter, { onError } = {}) {
       try {
         await request();
       } catch (err) {
-        fail(err, fallback);
-        if (mountedRef.current) {
-          emitAppStatus({ id: FEED_STATUS_ID, kind: 'error', message: err?.message || fallback });
-        }
+        reportError(err, fallback);
         return;
       }
       clearError();
       apply();
     },
-    [fail, clearError],
+    [reportError, clearError],
   );
 
   const reload = useCallback(async () => {
     const isCurrent = latest();
-    setLoading(true);
+    // Un éditeur ouvert reste à l'écran : « Chargement… » le démonterait en pleine saisie.
+    if (editingIdRef.current == null) setLoading(true);
     clearError();
     try {
       const data = await adapter.fetchJournal();
       if (!isCurrent()) return;
       setLimits(data?.limits || DEFAULT_JOURNAL_LIMITS);
-      setArticles(Array.isArray(data?.articles) ? data.articles : []);
+      const rows = Array.isArray(data?.articles) ? data.articles : [];
+      const known = new Set(rows.map((a) => String(a.id)));
+      // L'article qu'on écrit peut n'être encore nulle part ailleurs que dans cette vue.
+      setArticles((prev) => [
+        ...prev.filter(
+          (a) =>
+            !known.has(String(a.id)) &&
+            (a.unsaved || String(a.id) === String(editingIdRef.current)),
+        ),
+        ...rows,
+      ]);
       setImports(Array.isArray(data?.imports) ? data.imports : []);
     } catch (err) {
       if (isCurrent()) fail(err, 'Chargement impossible');
@@ -97,22 +128,17 @@ export function useJournalFeed(adapter, { onError } = {}) {
     reload();
   }, [reload]);
 
+  /** Ouvre un article à écrire ; rien n'est enregistré tant que l'élève n'a rien écrit. */
   const createArticle = useCallback(async () => {
-    if (creating) return;
-    setCreating(true);
     clearError();
-    try {
-      const data = await adapter.createArticle();
-      if (data?.article) {
-        setArticles((prev) => [data.article, ...prev]);
-        setEditingId(data.article.id);
-      }
-    } catch (err) {
-      fail(err, 'Création impossible');
-    } finally {
-      setCreating(false);
-    }
-  }, [adapter, creating, fail, clearError]);
+    const { article } = await adapter.createArticle();
+    // Un filtre ou une recherche en cours cacherait le nouvel article une fois écrit.
+    setKindFilter('all');
+    setPlaceFilter('all');
+    setSearch('');
+    setArticles((prev) => [article, ...prev]);
+    setEditingId(article.id);
+  }, [adapter, clearError]);
 
   const deleteArticle = useCallback(
     (articleId) =>
@@ -173,31 +199,53 @@ export function useJournalFeed(adapter, { onError } = {}) {
     [adapter, runAction],
   );
 
+  const written = useMemo(() => articles.filter((a) => !isUnwrittenArticle(a)), [articles]);
+  const places = useMemo(() => journalPlaces(written, placeOf), [written, placeOf]);
+  // Lieu choisi puis disparu du fil (article supprimé, zone changée) : retour à « tous ».
+  const placeKey =
+    places.length > 1 && places.some((p) => p.key === placeFilter) ? placeFilter : 'all';
+
   const timeline = useMemo(
-    () => buildJournalTimeline({ articles, imports, kindFilter, search, sortOrder }),
-    [articles, imports, kindFilter, search, sortOrder],
+    () =>
+      buildJournalTimeline({
+        articles: articles.filter(
+          (a) => !isUnwrittenArticle(a) || String(a.id) === String(editingId),
+        ),
+        imports,
+        kindFilter,
+        search,
+        sortOrder,
+        placeKey,
+        placeOf,
+        editingId,
+      }),
+    [articles, imports, kindFilter, search, sortOrder, placeKey, placeOf, editingId],
   );
 
   return {
     limits,
-    articles,
+    articles: written,
     imports,
     loading,
     error,
-    creating,
     kindFilter,
     setKindFilter,
     search,
     setSearch,
     sortOrder,
     setSortOrder,
+    /** Lieux du fil : le filtre ne se montre qu'à partir de deux. */
+    places,
+    placeFilter: placeKey,
+    setPlaceFilter,
     timeline,
-    totalCount: articles.length + imports.length,
+    totalCount: written.length + imports.length,
     reload,
     editingId,
     setEditingId,
     createArticle,
     applyArticle,
+    reportError,
     deleteArticle,
     deleteImport,
     pinArticle,
