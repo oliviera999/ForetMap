@@ -6313,7 +6313,7 @@
           "default": null
         },
         "interaction_type": {
-          "type": "enum('pollinisation','herbivorie','predation','plante_hote','decomposition','nitrification','symbiose','competition','detritivorie','frugivorie','granivorie','parasitisme','excretion','assimilation','mutualisme','commensalisme','mycophagie','allelopathie','facilitation')",
+          "type": "enum('pollinisation','herbivorie','predation','plante_hote','decomposition','nitrification','symbiose','competition','detritivorie','frugivorie','granivorie','parasitisme','excretion','assimilation','mutualisme','commensalisme','mycophagie','allelopathie','facilitation','necrophagie')",
           "nullable": false,
           "default": null
         },

@@ -61,6 +61,20 @@ test('réseaux : 8 biomes joués, 12 cartes, niveaux jouables, scénarios parmi 
   }
 });
 
+test('réseaux : chaque lien accepté porte sa phrase, chaque charognard mange des animaux morts', () => {
+  for (const reseau of readJson('trame-reseaux').reseaux) {
+    const charognards = new Set(
+      reseau.especes.filter((e) => e.regime === 'charognard').map((e) => e.code),
+    );
+    for (const l of reseau.liens_acceptes) {
+      const nom = `${reseau.biome} ${l.de}>${l.vers}`;
+      assert.ok(l.description, `${nom} : une phrase`);
+      assert.ok(l.description.length <= 140, `${nom} : phrase courte`);
+      if (charognards.has(l.vers)) assert.equal(l.type, 'necrophagie', nom);
+    }
+  }
+});
+
 test('fils cachés : 4 plateaux, 9 cartes, liens entre cartes du plateau, jamais vers soi-même', () => {
   const json = readJson('trame-fils');
   assert.ok(json.format);

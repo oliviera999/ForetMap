@@ -375,6 +375,8 @@ Un réseau trophique par biome joué (`reseaux[]` : `biome`, `plateau`, `nom`, `
 | --- | --- |
 | `especes[]` | **12 cartes, dans l'ordre** : `code` (espèce de `gl_species`, ou `DEC`), `nom`, `role` (`producteur`, `consommateur`, `decomposeur`), `precision`, `generique` (vrai pour `DEC`), `regime` (`charognard`) |
 | `liens_acceptes[]` | `{ de, vers }` : **de la ressource vers celui qui la mange** (« est mangé par ») |
+| `liens_acceptes[].description` | la phrase montrée dans « La nature » → Réseau (attendue, 140 caractères environ) |
+| `liens_acceptes[].type` | facultatif, quand les rôles ne suffisent pas à dire la relation : `necrophagie`, `detritivorie`, `frugivorie`, `granivorie`, `herbivorie`, `predation`, `decomposition` |
 | `a_discuter[]` | `{ de, vers, pourquoi }` : liens rares ou débattus, ni justes ni refusés |
 | `scenarios_trame_alteree[]` | trois cartes à retirer, parmi les **neuf premières** |
 
@@ -388,8 +390,13 @@ Un réseau trophique par biome joué (`reseaux[]` : `biome`, `plateau`, `nom`, `
   biome du réseau. En import tolérant sur une base sans le corpus, c'est un avertissement : la
   carte garde le nom et le rôle du fichier.
 - Les liens acceptés entre deux espèces réelles sont aussi versés dans `gl_species_interactions`
-  (`herbivorie`, `predation`, ou `decomposition` vers un décomposeur réel), sans jamais rien
-  supprimer.
+  (`type` du lien, sinon `herbivorie`, `predation`, ou `decomposition` vers un décomposeur réel).
+  La ligne versée porte le biome dans `trame_biome` : **elle suit le fichier** (type, phrase, et
+  retrait quand le lien en sort). Une ligne saisie ou retouchée dans l'interface ne porte rien :
+  l'import ne la change pas et n'en double pas la paire. Un lien versé, supprimé dans
+  l'interface mais encore dans le fichier, revient au chargement suivant : le retirer du fichier.
+- Un lien entre deux cartes d'un même réseau ajouté aux fiches doit aussi être accepté ou « à
+  discuter » ici (`tests/content/gl-reseau-trophique.test.js`).
 
 ### `trame-fils.json`
 

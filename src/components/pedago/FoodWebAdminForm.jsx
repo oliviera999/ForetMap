@@ -143,7 +143,7 @@ export function FoodWebAdminForm({
         Saisis la <strong>source</strong> = l&apos;espèce qui agit (pour la prédation/herbivorie, le{' '}
         <em>consommateur</em>) et la <strong>cible</strong> = l&apos;espèce subissant l&apos;action
         (la proie / ressource). L&apos;affichage inverse automatiquement la flèche dans le sens
-        écologique «&nbsp;est mangée par&nbsp;».
+        écologique «&nbsp;nourrit&nbsp;».
       </p>
       <p className="section-sub pedago-foodweb__admin-hint">
         Le <strong>niveau de preuve</strong> dit d&apos;où vient l&apos;information : une hypothèse

@@ -1,0 +1,77 @@
+/* Le réseau d'un biome en liste (`GLFoodWebListe`), chargé à la demande avec le panneau. */
+.gl-food-web-liste section {
+  margin-top: var(--gl-space-3);
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--relation, var(--line-soft));
+}
+
+.gl-food-web-liste h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.gl-food-web-liste ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-food-web-liste li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.gl-food-web-liste li:last-child {
+  border-bottom: 0;
+}
+
+.gl-food-web-liste__lien {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.gl-food-web-liste__lien button {
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gl-food-web-liste__lien button:focus-visible {
+  outline: 2px solid currentColor;
+}
+
+.gl-food-web-liste__espece button {
+  font-weight: var(--fw-semibold);
+  text-decoration: underline;
+}
+
+.gl-food-web-liste__nom {
+  padding-inline: 0.5rem;
+  font-weight: var(--fw-semibold);
+}
+
+.gl-food-web-liste__espece small {
+  display: block;
+  padding-inline: 0.5rem;
+  font-size: var(--text-sm);
+}
+
+.gl-food-web-liste__espece.est-ailleurs {
+  font-style: italic;
+}
+
+.gl-food-web-liste li.est-choisi {
+  background: color-mix(in srgb, var(--relation, currentColor) 12%, transparent);
+}
+
+.gl-food-web-liste li .gl-hint {
+  margin: 0;
+}

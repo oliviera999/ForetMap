@@ -185,6 +185,7 @@ describe('niveaux pédagogiques (miroirs ESM)', () => {
       'plante_hote',
       'decomposition',
       'detritivorie',
+      'necrophagie',
       'parasitisme',
       'competition',
       'symbiose',

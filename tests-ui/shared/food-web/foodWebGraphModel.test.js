@@ -100,7 +100,7 @@ describe('buildGraphModel', () => {
     // prédation : flèche inversée (proie → prédateur)
     expect(pred.tailId).toBe(20);
     expect(pred.headId).toBe(10);
-    expect(pred.relation).toBe('est mangée par');
+    expect(pred.relation).toBe('nourrit');
 
     const deco = edges.find((e) => e.id === 3);
     // cible nulle → ancre environnement
@@ -252,7 +252,7 @@ describe('arêtes parallèles', () => {
 });
 
 describe('focusSubset — profondeur', () => {
-  // Chaîne : Trèfle ← Lapin ← Renard (orientation « est mangée par »).
+  // Chaîne : Trèfle ← Lapin ← Renard (orientation « nourrit »).
   const CHAIN = buildGraphModel([
     {
       id: 1,

@@ -65,6 +65,7 @@ export const GRAPH_PRESETS = Object.freeze({
     'frugivorie',
     'granivorie',
     'parasitisme',
+    'necrophagie',
     // Migration 272 : brouter un mycélium vivant est bien une consommation.
     'mycophagie',
   ]),
