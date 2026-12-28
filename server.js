@@ -471,8 +471,8 @@ const UPLOADS_INLINE_SAFE_RE =
   /\.(jpe?g|png|gif|webp|avif|ico|bmp|mp3|ogg|oga|opus|wav|m4a|aac|flac|mp4|m4v|webm|ogv|mov|pdf|json|txt|csv|riv)$/i;
 // Familles privées : refusées en accès direct pour que l'autorisation portée par les routes
 // API ne soit pas contournable — servies par route (`observations/`, `task-logs/`,
-// `user-journal/`) ou lisibles par URL signée à durée limitée (avatars d'élèves, forum,
-// commentaires, tâches, carnet G&L). Cf. lib/uploadsPrivatePaths.js et lib/uploadsSignedUrls.js.
+// `user-journal/`, `gl-player-journal/`) ou lisibles par URL signée à durée limitée (avatars d'élèves, forum,
+// commentaires, tâches). Cf. lib/uploadsPrivatePaths.js et lib/uploadsSignedUrls.js.
 const { createPrivateUploadsGuard } = require('./lib/uploadsPrivatePaths');
 const { signedUploadCacheControl } = require('./lib/httpImageCache');
 app.use('/uploads', createPrivateUploadsGuard());

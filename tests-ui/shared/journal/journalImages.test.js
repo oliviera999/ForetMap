@@ -14,7 +14,13 @@ describe('assetsNotInBody — vignettes sans doublon des images du texte', () =>
     expect(assetsNotInBody([a1, a2], '')).toEqual([a1, a2]);
   });
 
-  test('ignore la requête d’une URL signée (G&L)', () => {
+  test('route G&L : même reconnaissance, sans confondre 1 et 12', () => {
+    const glUrl = (id) => ({ id, url: `/api/gl/player-journal/assets/${id}/file` });
+    const body = '<img src="/api/gl/player-journal/assets/12/file">';
+    expect(assetsNotInBody([glUrl(1), glUrl(12)], body)).toEqual([glUrl(1)]);
+  });
+
+  test('ignore la requête d’une adresse', () => {
     const signed = { id: 3, url: '/uploads/gl-player-journal/7/x.jpg?exp=2&sig=new' };
     const body = '<img src="/uploads/gl-player-journal/7/x.jpg?exp=1&sig=old">';
     expect(assetsNotInBody([signed], body)).toEqual([]);
@@ -44,7 +50,16 @@ describe('removeImageFromBody — image supprimée, balise retirée du texte', (
     );
   });
 
-  test('compare le chemin sans la signature de l’URL (G&L)', () => {
+  test('retire une image par sa route G&L, pas celle d’une autre', () => {
+    const body =
+      'Vu\n\n<img src="/api/gl/player-journal/assets/3/file" alt="a">\n\n' +
+      '![b](/api/gl/player-journal/assets/33/file)';
+    expect(removeImageFromBody(body, { id: 3, url: '/api/gl/player-journal/assets/3/file' })).toBe(
+      'Vu\n\n![b](/api/gl/player-journal/assets/33/file)',
+    );
+  });
+
+  test('compare le chemin sans la requête de l’adresse', () => {
     const signed = { id: 3, url: '/uploads/gl-player-journal/7/x.jpg?exp=2&sig=new' };
     const body =
       'Vu\n\n<img src="/uploads/gl-player-journal/7/x.jpg?exp=1&amp;sig=old">\n\n' +

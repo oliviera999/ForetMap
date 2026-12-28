@@ -237,15 +237,15 @@ function wrapMarkdownContentImages(html) {
 
 /**
  * Sources d'image admises dans un contenu riche : hôte HTTPS (ou HTTP historique), fichiers
- * publics `/uploads/` et `/maps/`, relais d'images tierces, illustrations du carnet (servies
- * derrière jeton, réécrites en blob par `useAuthedHtmlImages`).
+ * publics `/uploads/` et `/maps/`, relais d'images tierces, illustrations du carnet et de « Mon
+ * journal » (servies derrière jeton, réécrites en blob par `useAuthedHtmlImages`).
  */
 const MARKDOWN_IMAGE_SRC_RES = [
   /^https?:\/\//i,
   /^\/uploads\//i,
   /^\/maps\//i,
   /^(?:\/[\w-]+)*\/api\/media\/remote\?url=/i,
-  /^\/api\/user-journal\/assets\/\d+\/file$/i,
+  /^\/api\/(?:user-journal|gl\/player-journal)\/assets\/\d+\/file$/i,
 ];
 
 function isAllowedMarkdownImageSrc(src) {

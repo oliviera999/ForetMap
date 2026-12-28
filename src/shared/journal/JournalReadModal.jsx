@@ -4,7 +4,7 @@ import { Button } from '../ui/Button.jsx';
 import { renderMarkdownToSafeHtml } from '../platform/markdown.js';
 import { formatDateTime } from '../utils/formatDateTime.js';
 import { downloadTextFile } from '../utils/downloadTextFile.js';
-import { buildJournalExport } from './journalExport.js';
+import { buildJournalExport, resolveExportEmbeds } from './journalExport.js';
 import { buildJournalTimeline } from './journalFeed.js';
 import { useJournalEmbedTitles } from './useJournalEmbedTitles.js';
 import { JournalBookView } from './JournalBookView.jsx';
@@ -28,8 +28,8 @@ function ReadArticle({
     [article?.bodyMarkdown],
   );
   const hydratedHtml = useJournalEmbedTitles(html, adapter.resolveEmbeds);
-  // ForetMap sert ses illustrations derrière JWT : le produit passe alors un hook de
-  // réécriture (blob) et son composant image. Par défaut, rien n'est transformé.
+  // Illustrations servies derrière jeton : le produit passe un hook de réécriture (blob) et son
+  // composant image. Par défaut, rien n'est transformé.
   const displayHtml = useHtmlImages(hydratedHtml);
   const Img = ImageComponent;
   const p = ui.classPrefix;
@@ -118,7 +118,7 @@ function ReadImport({ item, meta, ui }) {
  * @param {(subject: object|null, subjectId) => string} props.texts.fileName nom du fichier exporté
  * @param {string} props.texts.empty message quand le carnet est vide
  * @param {import('react').ElementType} [props.ImageComponent] composant des illustrations
- *        (ForetMap : `AuthedImage`, les fichiers du carnet étant servis derrière JWT)
+ *        (servies derrière jeton, voir `src/shared/media/authedImages.jsx`)
  * @param {(html: string) => string} [props.useHtmlImages] hook de réécriture des `<img>` du
  *        Markdown rendu (même raison ; identité par défaut)
  */
@@ -188,7 +188,8 @@ export function JournalReadModal({
   const subjectLabel = texts.subjectLabel(subject, subjectId);
   const title = ui.words.titleOf(subjectLabel);
 
-  function handleExport() {
+  async function handleExport() {
+    const embedCards = await resolveExportEmbeds(articles, adapter.resolveEmbeds);
     downloadTextFile(
       texts.fileName(subject, subjectId),
       buildJournalExport({
@@ -197,6 +198,7 @@ export function JournalReadModal({
         imports,
         importTypeMeta: meta.importTypeMeta,
         articleExtraLine: ui.placeLine,
+        embedCards,
       }),
       'text/markdown;charset=utf-8',
     );

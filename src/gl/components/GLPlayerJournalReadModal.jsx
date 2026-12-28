@@ -2,20 +2,14 @@ import { JournalReadModal } from '../../shared/journal/JournalReadModal.jsx';
 import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { playerJournalAdapter } from '../services/playerJournalAdapter.js';
 import { importTypeMeta } from '../utils/glJournalImportMeta.js';
+import { journalPlayerLabel } from '../utils/glJournalPlayerLabel.js';
+import { GLJournalImage, useGlJournalHtmlImages } from '../services/glJournalImages.js';
 import { GL_JOURNAL_UI } from './journalUi.js';
 
 const META = { importTypeMeta };
 
-function playerLabel(player, playerId) {
-  if (!player) return playerId ? `Joueur #${playerId}` : 'Joueur';
-  const pseudo = String(player.pseudo || '').trim();
-  const name = `${player.firstName || ''} ${player.lastName || ''}`.trim();
-  if (pseudo && name) return `${pseudo} (${name})`;
-  return pseudo || name || `Joueur #${player.id}`;
-}
-
 const TEXTS = {
-  subjectLabel: playerLabel,
+  subjectLabel: journalPlayerLabel,
   fileName: (player) => `journal-${player?.pseudo || player?.id || 'joueur'}.md`,
   empty: 'Ce joueur n’a pas encore rédigé d’article dans son journal.',
   productLabel: getBuildBrand().glName,
@@ -35,6 +29,8 @@ export function GLPlayerJournalReadModal({ playerId, open, onClose }) {
       meta={META}
       ui={GL_JOURNAL_UI}
       texts={TEXTS}
+      ImageComponent={GLJournalImage}
+      useHtmlImages={useGlJournalHtmlImages}
     />
   );
 }

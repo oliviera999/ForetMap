@@ -108,4 +108,58 @@ describe('GLStatsView', () => {
     expect(screen.getByText(/Statistiques des joueurs/i)).toBeTruthy();
     expect(screen.getByText(/alpha/i)).toBeTruthy();
   });
+
+  describe('journaux des joueurs', () => {
+    const player = (id, readable) => ({
+      id,
+      pseudo: `joueur${id}`,
+      stats: {},
+      journal_readable: readable,
+    });
+    const renderClass = (players, props = {}) => {
+      useGLPlayerStats.mockReturnValue({
+        data: { classId: 1, players, classTotals: {}, catalogTotals: {} },
+        loading: false,
+        error: '',
+        reload: vi.fn(),
+      });
+      return render(
+        <GLStatsView
+          mode="class"
+          classes={[{ id: 1, name: 'Classe A', is_active: 1 }]}
+          auth={{ userType: 'gl_admin', permissions: ['gl.players.manage'] }}
+          modules={{ playerJournalEnabled: true }}
+          {...props}
+        />,
+      );
+    };
+
+    it('bouton « Journal » pour un journal lisible seulement, absent sinon', () => {
+      renderClass([player(1, true), player(2, false), player(3, undefined)]);
+      const boutons = screen.getAllByRole('button', { name: /Lire le journal de/ });
+      expect(boutons).toHaveLength(1);
+      expect(boutons[0]).toBeEnabled();
+      expect(boutons[0]).toHaveAccessibleName('Lire le journal de joueur1');
+      expect(document.body.textContent).not.toMatch(/carnet/i);
+    });
+
+    it('vue d’ensemble : au prof seulement, module allumé', () => {
+      const titre = /Derniers articles des journaux/;
+      const { unmount } = renderClass([player(1, true)]);
+      expect(screen.getByText(titre)).toBeInTheDocument();
+      unmount();
+      const eteint = renderClass([player(1, true)], { modules: { playerJournalEnabled: false } });
+      expect(screen.queryByText(titre)).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /journal/i })).not.toBeInTheDocument();
+      eteint.unmount();
+      renderClass([player(1, true)], { auth: { userType: 'gl_player', permissions: ['gl.read'] } });
+      expect(screen.queryByText(titre)).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /journal/i })).not.toBeInTheDocument();
+    });
+
+    it('statistiques d’un élève : ni vue d’ensemble ni bouton', () => {
+      renderClass([], { mode: 'self' });
+      expect(document.body.textContent).not.toMatch(/journa/i);
+    });
+  });
 });

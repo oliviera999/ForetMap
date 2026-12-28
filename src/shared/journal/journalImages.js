@@ -8,8 +8,7 @@ export function useHtmlAsIs(html) {
  * « Ajouter une image » insère l'image dans le corps de l'article ET l'enregistre comme
  * illustration ; la carte de lecture la montrait donc deux fois. Les illustrations sans place
  * dans le texte (anciennes observations reprises, image retirée du texte mais gardée) restent
- * en vignettes. La comparaison ignore la requête d'une URL signée (G&L), qui change d'un
- * chargement à l'autre.
+ * en vignettes. La comparaison ignore la requête de l'adresse.
  *
  * @param {Array<{ url?: string }>} assets
  * @param {string} bodyMarkdown
@@ -26,7 +25,7 @@ export function assetsNotInBody(assets, bodyMarkdown) {
 }
 
 /** Balise `<img>` ou image Markdown, telles que le serveur les reconnaît. */
-const IMAGE_TAG_RE = /<img\b[^>]*>|!\[[^\]]*\]\([^)]*\)/gi;
+export const IMAGE_TAG_RE = /<img\b[^>]*>|!\[[^\]]*\]\([^)]*\)/gi;
 /** Repère provisoire d'une image retirée (caractère d'usage privé, jamais tapé). */
 const REMOVED = '\uE000';
 
@@ -47,7 +46,7 @@ function imageTagUrl(tag) {
 /**
  * Retire du texte toutes les occurrences d'une illustration supprimée (`<img>` et `![]()`), avec
  * les lignes vides qu'elle laisse ; les autres images ne bougent pas. L'adresse est comparée sans
- * sa requête (URL signée en G&L). `asset_path`, s'il est connu, couvre l'ancienne forme
+ * sa requête. `asset_path`, s'il est connu, couvre l'ancienne forme
  * `/uploads/<asset_path>` du texte ForetMap (le serveur la réécrit en route API à la lecture).
  *
  * @param {string} bodyMarkdown
