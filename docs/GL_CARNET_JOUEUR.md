@@ -10,7 +10,8 @@ d'implémentation propre au carnet.
 - **Onglet** : `my-journal` (« Mon journal »), visible si le module `modules.player_journal_enabled`
   est actif.
 - **Public** : joueurs GL (`gl_player`). Le maître du jeu (MJ) peut le consulter en lecture seule.
-- **Portée** : le carnet est **personnel et global** au joueur (il n'est pas lié à une partie).
+- **Portée** : le carnet est **personnel et global** au joueur (il n'est pas lié à une partie). Chaque
+  article retient le monde (chapitre) où il a été écrit, et le fil se filtre par monde.
 
 ---
 
@@ -35,7 +36,9 @@ agissent **côté client** sur les données déjà chargées (aucun appel résea
 
 ### Ce qu'un joueur peut faire
 
-- Créer autant d'**articles** qu'il veut (bouton « Nouvel article »).
+- Créer autant d'**articles** qu'il veut (bouton « Nouvel article ») ; l'article n'est créé qu'à la première
+  saisie. Sans réseau, il reste sur l'appareil et part au retour du réseau
+  (`services/playerJournalOfflineAdapter.js`, `client_uuid`).
 - Écrire du texte (markdown), y **associer des images**, ou publier un article **« média seul »**
   (corps vide + illustrations).
 - Insérer des **encarts** vers des éléments du site (sortilège, espèce, glossaire, chapitre…).
@@ -62,9 +65,9 @@ agissent **côté client** sur les données déjà chargées (aucun appel résea
   stockées sur disque et rattachées à l'article).
 - Elles sont insérées dans le corps markdown au niveau du curseur, et listées sous l'article
   (avec possibilité de suppression).
-- Les URLs d'images acceptées dans le corps sont **restreintes au préfixe du joueur**
-  (`/uploads/gl-player-journal/{playerId}/`) : toute image hors de ce préfixe est retirée à
-  l'enregistrement (sécurité).
+- Seules les images du joueur sont acceptées dans le corps : toute autre est retirée à l'enregistrement.
+  Elles sont stockées en base sous `/uploads/gl-player-journal/{playerId}/`, mais servies seulement par
+  `GET /player-journal/assets/:id/file`, avec le jeton (accès direct au fichier : 403).
 
 ### Encarts (« Insérer un élément »)
 
@@ -301,6 +304,10 @@ lecture seule (articles rendus + liste des éléments importés) pour l'accompag
 
 ## 6. Consultation par le MJ
 
+Un MJ lit les journaux de son périmètre (`lib/glJournalAccess.js`, règle dans `docs/API.md`) : tous avec une
+vue globale, sinon ceux des classes reliées à ses groupes ForetMap et de celles qu'il a créées.
+« Derniers articles des journaux » (`GET /player-journal/feed`) donne la vue d'ensemble.
+
 Depuis les statistiques de classe (`gl.players.manage`), le MJ ouvre le carnet d'un joueur en
 lecture seule (`GLPlayerJournalReadModal`) : liste des articles (titre, horodatages, rendu
 markdown avec **encarts hydratés**, illustrations) **et** liste des éléments importés. Objectif :
@@ -314,15 +321,15 @@ liste des imports ; sans les illustrations). Tout reste **en lecture seule**.
 
 ## 7. Modèle de données
 
-| Table                              | Rôle                                                                                                         |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `gl_player_journal_articles`       | Articles : `id`, `player_id`, `title?`, `body_markdown`, `created_at`, `updated_at`.                         |
-| `gl_player_journal_article_assets` | Illustrations d'un article (cascade sur l'article et le joueur).                                             |
-| `gl_player_journal_imports`        | Éléments importés : `resource_type`, `resource_ref`, `title`, `created_at` ; unique par ressource et joueur. |
-| `gl_learning_acknowledgements`     | État « appris » par joueur (partagé avec le système d'apprentissage).                                        |
+| Table                              | Rôle                                                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `gl_player_journal_articles`       | Articles : `id`, `player_id`, `title?`, `body_markdown`, `chapter_id?`, `client_uuid?`, `created_at`, `updated_at`. |
+| `gl_player_journal_article_assets` | Illustrations d'un article (cascade sur l'article et le joueur).                                                    |
+| `gl_player_journal_imports`        | Éléments importés : `resource_type`, `resource_ref`, `title`, `created_at` ; unique par ressource et joueur.        |
+| `gl_learning_acknowledgements`     | État « appris » par joueur (partagé avec le système d'apprentissage).                                               |
 
 Migrations : `155_gl_player_journal_articles.sql` (articles + assets), `156_gl_player_journal_imports.sql`
-(imports). Le corps d'article est en `MEDIUMTEXT` (pas de limite de stockage pratique).
+(imports), `427_gl_journal_hors_ligne_et_monde.sql` (clé d'envoi, monde). Le corps d'article est en `MEDIUMTEXT` (pas de limite de stockage pratique).
 
 ---
 
@@ -353,9 +360,11 @@ Toutes les routes sont préfixées `/api/gl` et exigent une auth GL. Détail exh
 
 **Carnet — lecture MJ**
 
-| Méthode | URL                                 | Rôle                                                  |
-| ------- | ----------------------------------- | ----------------------------------------------------- |
-| `GET`   | `/player-journal/players/:playerId` | Articles + imports d'un joueur (`gl.players.manage`). |
+| Méthode | URL                                    | Rôle                                                               |
+| ------- | -------------------------------------- | ------------------------------------------------------------------ |
+| `GET`   | `/player-journal/players/:playerId`    | Articles + imports d'un joueur du périmètre (`gl.players.manage`). |
+| `GET`   | `/player-journal/feed`                 | 100 derniers articles des classes lisibles (`?class_id=`).         |
+| `GET`   | `/player-journal/assets/:assetId/file` | Image d'un article (propriétaire, ou prof du périmètre).           |
 
 **Apprentissage (pré-requis de l'import)**
 
@@ -414,5 +423,7 @@ Les contrôles `GLLearnAndImport` / `GLJournalImportButton` sont câblés sur : 
 - Refonte en **articles** (titre optionnel, texte et/ou médias, horodatage création/modif).
 - Ajout de l'**import d'éléments appris** (fil chronologique, vrai titre + lien) sur 7 types de
   contenus.
+
+- Écriture sans réseau, monde des articles, lecture par groupes et images derrière jeton (migration `427`).
 
 Voir `CHANGELOG.md` pour le détail versionné.

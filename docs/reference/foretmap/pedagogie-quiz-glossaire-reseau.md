@@ -543,11 +543,14 @@ d'observation** pour l'écriture naturaliste libre.
 - **Lecture d’abord** : le carnet se **feuillette** comme un livre. Chaque article s’affiche
   en page lisible (texte mis en forme, photos). On passe en **écriture** seulement pour
   l’article qu’on veut modifier (ou un nouvel article). L’enregistrement reste automatique
-  pendant la saisie. On peut épingler, rechercher, filtrer (articles / éléments appris) et
+  pendant la saisie. On peut épingler, rechercher, filtrer (articles / éléments ajoutés) et
   trier le fil. Une zone de la forêt peut être associée à un article.
-- **Éléments appris** : depuis une fiche espèce, un terme du glossaire ou un tutoriel, après
-  l’avoir marqué comme appris / découvert / lu, on peut l’**ajouter au carnet**. Il apparaît
-  dans le même fil, avec un lien pour le rouvrir.
+- **Éléments ajoutés** : depuis une fiche espèce, un terme du glossaire ou un tutoriel, après
+  l’avoir marqué comme appris / découvert / lu, on peut l’**ajouter à son carnet**. On peut aussi
+  y ajouter une **zone** de la carte (dans « Info »), une de **ses observations** d’espèce et une
+  **clé de détermination**, sans rien valider avant. L’élément apparaît dans le même fil, avec un
+  lien pour le rouvrir ; s’il est retiré du site ou n’est plus accessible à l’élève, il reste dans
+  le carnet, sans lien.
 - **Encarts** : dans un article, on peut coller un rappel vers une espèce, un terme, un
   tutoriel ou un module — choisi **par son nom** (recherche), pas par un numéro technique.
   À la lecture, l’encart s’affiche comme une **planche** (titre, courte présentation, image
@@ -559,7 +562,7 @@ d'observation** pour l'écriture naturaliste libre.
   Ses textes se modifient dans l’administration de l’aide (« Mon carnet »).
 - **Le professeur** consulte les carnets (panneau dans les statistiques, chargement
   automatique) : aperçu regroupé par élève, ouverture du carnet complet en fil chronologique
-  (articles et éléments appris), impression / PDF, et export texte (Markdown). La lecture
+  (articles et éléments ajoutés), impression / PDF, et export texte (Markdown). La lecture
   d’un carnet est réservée à son propriétaire et aux professeurs selon leur périmètre
   (groupe ou global).
 - Chaque action est faite au nom du compte connecté : on ne peut pas modifier le carnet d’un

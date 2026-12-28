@@ -67,7 +67,7 @@ function BookArticlePage({
 
 /**
  * Vue « livre » imprimable du carnet : couverture, sommaire, pages articles, annexes
- * (éléments appris), colophon. Impression via window.print() (@media print), une fois les images là.
+ * (éléments ajoutés), colophon. Impression via window.print() (@media print), une fois les images là.
  *
  * @param {object} props
  * @param {object[]} props.articles
@@ -267,7 +267,7 @@ export function JournalBookView({
       <section className={`${p}-book__annex fm-journal-book__annex`}>
         <h2>Annexes — Mes découvertes</h2>
         {importsByType.length === 0 ? (
-          <p className={ui.hintClassName || ''}>Aucun élément appris dans cette sélection.</p>
+          <p className={ui.hintClassName || ''}>Aucun élément ajouté dans cette sélection.</p>
         ) : (
           importsByType.map(([type, items]) => {
             const meta = importTypeMeta(type);

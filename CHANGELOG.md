@@ -9,6 +9,37 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — « Mon journal » (G&L) et « Mon carnet » (ForetMap) partagent le meilleur des deux
+
+**Dans les deux**
+
+- « + Nouvel article » ouvre l'éditeur sans rien créer : l'article naît à la première saisie, plus d'article vide.
+- La recherche ignore les accents. L'export .md ne montre plus d'adresse d'image ni de balise.
+- « Imprimer » attend que les images soient chargées (15 secondes au plus).
+
+**« Mon journal » (G&L)**
+
+- Sans réseau, un nouvel article reste sur l'appareil et part au retour du réseau, sans doublon. À la déconnexion,
+  un article pas encore parti n'est effacé qu'après confirmation (réglage `privacy.clear_local_data_on_logout`).
+- Chaque article garde le monde où il a été écrit ; le fil se filtre par monde (migration `427`).
+- Le prof ne lit plus que les journaux des classes reliées à ses groupes ForetMap et de celles qu'il a créées ; un
+  administrateur les lit tous. Nouveau volet « Derniers articles des journaux » dans les statistiques.
+- Les images ne sont plus servies par une adresse signée mais avec le jeton, au joueur et au prof autorisé.
+
+**« Mon carnet » (ForetMap)**
+
+- On peut y ajouter une zone de la carte, une de ses observations d'espèce ou une clé de détermination.
+- Le badge « Plume verte » compte les caractères écrits par l'élève (images, éléments insérés et adresses exclus) et
+  s'annonce dès l'enregistrement. Les autres badges s'annoncent aussi dès qu'ils sont gagnés.
+
+### Corrigé — Texte perdu et échecs muets dans les deux journaux
+
+- Le texte tapé pendant l'envoi d'une image est gardé, et la balise d'une image supprimée part avec elle.
+- Un échec (épingler, retirer, supprimer, envoyer une image) s'affiche.
+- Un élément disparu du site ne bloque plus l'article qui le citait.
+- Le « +1 » du journal G&L compte 40 caractères écrits par l'élève. La couverture du livre G&L porte son nom, et les
+  textes disent « journal ».
+
 ### Corrigé — Carte suivie après une coupure, et parcours G&L de la nuit
 
 - **Temps réel** : après une coupure longue ou un redémarrage du serveur, l'écran redemande la carte affichée. Il restait

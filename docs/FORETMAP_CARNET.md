@@ -11,16 +11,24 @@ Produit isolé : tables `user_journal_*`, API `/api/user-journal`, pas de coupla
   - Resolve enrichi `{ titles, cards }` ; planches à l’affichage
   - Picker par **recherche** (`GET /embeds/search`)
 - Imports catalogue après apprentissage : `plant`, `glossary`, `tutorial`
-- Recherche / filtre (« Éléments appris ») / tri côté client
+- Imports sans apprentissage : `zone`, `species_observation` (les siennes), `id_key` — accès contrôlé à l'ajout et à
+  chaque lecture (`lib/fmJournalPersonalResources.js`)
+- « + Nouvel article » ouvre l'éditeur sans rien créer : l'article naît à la première saisie
+- Badge « Plume » : 80 caractères écrits par l'élève (`lib/rewards/journalArticles.js`), annoncé à l'enregistrement
+- Recherche / filtre (« Éléments ajoutés ») / tri côté client
 - Lecture staff + export `.md` + **vue livre** impression/PDF navigateur
 - Module `ui.modules.observations_enabled` ; limites chars/assets (0 = illimité)
 - **Hors ligne** (piste D, migration `299`) : sans réseau, « + Nouvel article » crée un
-  brouillon local (`utils/journalDraftQueue.js`, file par compte) que l'éditeur partagé
+  brouillon local (`src/shared/journal/journalDraftQueue.js`, file par compte) que l'éditeur partagé
   enregistre sans le savoir — l'adaptateur ForetMap `services/userJournalOfflineAdapter.js`
-  a la même interface que `userJournalAdapter` ; G&L n'est pas concerné. Au retour du réseau,
+  a la même interface que `userJournalAdapter`. G&L a le même mécanisme, avec sa propre file. Au retour du réseau,
   chaque brouillon part en un `POST /me/articles` portant `client_uuid` (réponse rejouée
   `replayed: true` sur un renvoi). Images et épinglage attendent le réseau ; un refus
   définitif garde le texte, marqué en échec.
+
+> « Écrit par l'élève » : hors images, encarts, balises et adresses (`countWrittenJournalChars`,
+> `lib/shared/journalCore.js`). Un encart déjà enregistré n'est pas recontrôlé : un élément disparu ne
+> bloque plus l'article.
 
 ## Public
 

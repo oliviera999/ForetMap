@@ -36,7 +36,7 @@ export function JournalFeedToolbar({ feed, ui }) {
         >
           <option value="all">Tout</option>
           <option value="article">Articles</option>
-          <option value="import">Éléments appris</option>
+          <option value="import">Éléments ajoutés</option>
         </select>
       </label>
       {feed.places.length > 1 ? (

@@ -159,7 +159,7 @@ et leurs droits. Elle se lit sans compte : lien sous la carte de connexion, et d
 Le jeu s'installe sur l'écran d'accueil d'une tablette ou d'un téléphone, comme une application
 (menu du navigateur → « Ajouter à l'écran d'accueil » ou « Installer »). Il garde alors son
 habillage sur l'appareil : il s'ouvre vite, et sans réseau il affiche une page qui le dit au
-lieu d'une erreur du navigateur. **Le jeu lui-même a besoin du réseau** : les parties, les
+lieu d'une erreur du navigateur. **Le jeu lui-même a besoin du réseau** (sauf pour écrire un nouvel article dans « Mon journal », qui part plus tard) : les parties, les
 fiches et le marché passent par le serveur ; seuls l'aide et la liste des chapitres restent
 lisibles un moment sans connexion.
 

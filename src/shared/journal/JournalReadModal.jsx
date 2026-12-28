@@ -253,7 +253,7 @@ export function JournalReadModal({
               <div className={`${p}-read-summary ${ui.actionsClassName || ''}`.trim()}>
                 <p className={ui.hintClassName || ''} style={{ margin: 0 }}>
                   <strong>{articles.length}</strong> article(s) · <strong>{imports.length}</strong>{' '}
-                  élément(s) appris
+                  élément(s) ajouté(s)
                 </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {importTypes.length > 1 ? (
