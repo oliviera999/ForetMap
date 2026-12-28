@@ -1,9 +1,7 @@
-import { getGlSession } from './apiGL.js';
+import { GL_JOURNAL_DRAFT_QUEUE_STORAGE_KEY, connectedPlayerId } from './joueurConnecte.js';
 import { playerJournalAdapter } from './playerJournalAdapter.js';
 import { createJournalDraftQueue } from '../../shared/journal/journalDraftQueue.js';
 import { createOfflineJournalAdapter } from '../../shared/journal/offlineJournalAdapter.js';
-
-export const GL_JOURNAL_DRAFT_QUEUE_STORAGE_KEY = 'gl_player_journal_draft_queue';
 
 /**
  * Brouillons de « Mon journal » écrits sans réseau, propres au joueur. Le monde connu au moment
@@ -22,12 +20,6 @@ export const playerJournalDraftQueue = createJournalDraftQueue({
         },
   requestFields: ['chapterId'],
 });
-
-/** Joueur connecté ; chaîne vide pour une équipe, une projection, un invité ou un prof. */
-function connectedPlayerId() {
-  const auth = getGlSession()?.auth;
-  return auth?.userType === 'gl_player' && auth.userId != null ? String(auth.userId) : '';
-}
 
 /** Le serveur n'a pas pu être joint (`apiGL`) : panne de transport ou délai dépassé. */
 const isNetworkFailure = (err) => !!(err?.network || err?.offline || err?.timeout);

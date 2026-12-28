@@ -1,3 +1,4 @@
+import { accountClearings } from '../accountQueues.js';
 import { isDefinitiveRefusal, newClientUuid } from '../offlineActionQueue.js';
 import { DEFAULT_JOURNAL_LIMITS } from './journalFeed.js';
 import {
@@ -56,7 +57,7 @@ export function createOfflineJournalAdapter({
   /**
    * Articles nés sur cet appareil, par identifiant local.
    * @type {Map<string, { uuid: string, ownerId: string, createdAt: string, fields: object,
-   *   serverId: number|null, deleted: boolean, tail: Promise<unknown> }>}
+   *   serverId: number|null, deleted: boolean, clearings: number, tail: Promise<unknown> }>}
    */
   const entries = new Map();
   let lastLimits = DEFAULT_JOURNAL_LIMITS;
@@ -69,6 +70,7 @@ export function createOfflineJournalAdapter({
       fields,
       serverId: null,
       deleted: false,
+      clearings: accountClearings(ownerId),
       tail: Promise.resolve(),
     };
     entries.set(localArticleId(uuid), entry);
@@ -106,6 +108,12 @@ export function createOfflineJournalAdapter({
 
   /** Fin des gestes en cours : ensuite, un article né ici est reconnu dans la liste du serveur. */
   const settled = () => Promise.all([...entries.values()].map((entry) => entry.tail));
+
+  /**
+   * L'auteur s'est déconnecté en effaçant ses brouillons : l'éditeur qui se ferme derrière lui
+   * n'en remet pas un sur l'appareil.
+   */
+  const isForgotten = (entry) => accountClearings(entry.ownerId) !== entry.clearings;
 
   /** Les gestes d'un même article se suivent, un échec ne bloque pas le suivant. */
   function serial(entry, operation) {
@@ -148,6 +156,7 @@ export function createOfflineJournalAdapter({
       const data = await createOnServer(entry, content);
       return { ...data, article: underLocalId(entry, data.article) };
     } catch (err) {
+      if (isForgotten(entry)) throw err;
       // Le texte est gardé quelle que soit la cause. Un refus définitif attend une correction :
       // l'article gardé porte le message du serveur.
       const refused = isDefinitiveRefusal(err);
@@ -222,6 +231,7 @@ export function createOfflineJournalAdapter({
           const data = await base.updateArticle(entry.serverId, payload);
           return data?.article ? { ...data, article: underLocalId(entry, data.article) } : data;
         }
+        if (isForgotten(entry)) return {};
         if (!queue.get(entry.uuid)) return saveNewArticle(entry, payload);
         if (isEmptyJournalContent(payload)) {
           queue.remove(entry.uuid);

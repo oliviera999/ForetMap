@@ -88,6 +88,8 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLPlayerJournalArticleCard.jsx',
   'src/gl/components/journalUi.js',
   'src/gl/utils/glMonde.js',
+  // Déconnexion avec des articles pas encore envoyés.
+  'src/gl/hooks/useGlLogout.js',
   // Les deux listes de mots (corrections visuelles, étape 12).
   'src/gl/components/GLListeDeMots.jsx',
   'src/gl/components/GLGlossaryView.jsx',

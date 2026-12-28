@@ -9,7 +9,9 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
   getGlSession: () => session,
 }));
 
-const { GL_JOURNAL_DRAFT_QUEUE_STORAGE_KEY, createPlayerJournalOfflineAdapter, mondeDeLaPartie } =
+const { GL_JOURNAL_DRAFT_QUEUE_STORAGE_KEY } =
+  await import('../../src/gl/services/joueurConnecte.js');
+const { createPlayerJournalOfflineAdapter, mondeDeLaPartie } =
   await import('../../src/gl/services/playerJournalOfflineAdapter.js');
 
 const GAME = {

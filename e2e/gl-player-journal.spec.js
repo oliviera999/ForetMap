@@ -207,6 +207,55 @@ test.describe('GL carnet personnel (Mon journal)', () => {
     expect(articles.map((a) => a.bodyMarkdown)).toEqual([note]);
   });
 
+  test('déconnexion sans réseau : annuler reste au journal, confirmer efface l’article', async ({
+    page,
+    request,
+    context,
+  }) => {
+    const seeded = await seedGlScenario('player-journal-logout');
+    const enableModule = await request.put(
+      '/api/gl/admin/settings/modules.player_journal_enabled',
+      {
+        headers: { Authorization: `Bearer ${seeded.adminToken}` },
+        data: { value: true },
+      },
+    );
+    expect(enableModule.ok()).toBeTruthy();
+    await loginGlPlayer(page, seeded, { tab: 'my-journal' });
+    await expect(page.getByText(/Ton journal est encore vide/)).toBeVisible();
+    const drafts = () =>
+      page.evaluate(() =>
+        JSON.parse(localStorage.getItem('gl_player_journal_draft_queue') || '[]').map(
+          (d) => d.bodyMarkdown,
+        ),
+      );
+
+    await context.setOffline(true);
+    await page.getByRole('button', { name: /Nouvel article/i }).click();
+    const text = page.getByLabel(/Contenu de l’article/i);
+    await text.fill('Un soir au camp.');
+    await expect(page.getByText(/Gardé sur l’appareil/)).toBeVisible();
+
+    const logout = async () => {
+      await page.getByTestId('gl-topbar-compte-bouton').click();
+      await page.getByRole('button', { name: 'Déconnexion' }).click();
+    };
+    const dialog = page.getByRole('dialog', { name: 'Confirmation' });
+    await logout();
+    await expect(dialog).toContainText('1 article de ton journal n’a pas encore été envoyé');
+    await dialog.getByRole('button', { name: 'Annuler' }).click();
+    await expect(text).toHaveValue('Un soir au camp.');
+    expect(await drafts()).toEqual(['Un soir au camp.']);
+
+    // L'éditeur est encore ouvert : en se fermant, il ne remet rien sur l'appareil.
+    await logout();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Se déconnecter' }).click();
+    await expect(text).toHaveCount(0);
+    await page.waitForTimeout(1500);
+    expect(await drafts()).toEqual([]);
+  });
+
   test('MJ : lecture carnet depuis statistiques classe', async ({ page, request }) => {
     const seeded = await seedGlScenario('player-journal-mj');
 

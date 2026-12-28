@@ -1,6 +1,7 @@
 // Carnet sans réseau et article créé à la première saisie : la mécanique commune aux deux
 // produits, avec un faux serveur qui se comporte comme les vraies routes (clé `client_uuid`).
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { clearAccountQueues } from '../../../src/shared/accountQueues.js';
 import { createJournalDraftQueue } from '../../../src/shared/journal/journalDraftQueue.js';
 import {
   JOURNAL_DRAFT_TOO_LONG_MESSAGE,
@@ -309,6 +310,44 @@ describe('sans réseau', () => {
 });
 
 describe('tablette partagée', () => {
+  test('déconnexion volontaire : l’éditeur qui se ferme ne remet rien sur l’appareil', async () => {
+    const { adapter } = makeAdapter();
+    const { article: neuf } = await adapter.createArticle();
+    const { article: garde } = await adapter.createArticle();
+    fail = offlineError;
+    await adapter.updateArticle(garde.id, texte('Un soir'));
+    clearAccountQueues([KEY], 'u1');
+    owner = '';
+    // Enregistrements de sortie, partis après l'effacement.
+    await adapter.updateArticle(garde.id, texte('Un soir au camp')).catch(() => {});
+    await adapter.updateArticle(neuf.id, texte('Autre')).catch(() => {});
+    expect(queue.listFor('u1')).toEqual([]);
+
+    // Le même élève revient : ses brouillons sont de nouveau gardés.
+    owner = 'u1';
+    const { adapter: retour } = makeAdapter();
+    const { article } = await retour.createArticle();
+    await retour.updateArticle(article.id, texte('De retour'));
+    expect(queue.listFor('u1')).toMatchObject([{ bodyMarkdown: 'De retour' }]);
+  });
+
+  test('création en vol au moment de la déconnexion : son échec ne laisse rien', async () => {
+    const { adapter } = makeAdapter();
+    const { article } = await adapter.createArticle();
+    let echouer;
+    base.createArticle.mockReturnValueOnce(
+      new Promise((_resolve, reject) => {
+        echouer = () => reject(offlineError());
+      }),
+    );
+    const saving = adapter.updateArticle(article.id, texte('En vol'));
+    await vi.waitFor(() => expect(base.createArticle).toHaveBeenCalled());
+    clearAccountQueues([KEY], 'u1');
+    echouer();
+    await expect(saving).rejects.toThrow();
+    expect(queue.listFor('u1')).toEqual([]);
+  });
+
   test('les brouillons d’un autre compte ne sont ni montrés ni envoyés', async () => {
     const { adapter } = makeAdapter();
     const { article } = await adapter.createArticle();

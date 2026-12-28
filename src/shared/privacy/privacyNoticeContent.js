@@ -456,6 +456,9 @@ export function buildPrivacyNotice({
   const offline = clearLocalDataOnLogout
     ? 'elles sont effacées quand tu te déconnectes'
     : 'elles attendent ta prochaine connexion, même après une déconnexion';
+  const offlineJournal = clearLocalDataOnLogout
+    ? 'ils sont effacés quand tu te déconnectes'
+    : 'ils attendent ta prochaine connexion, même après une déconnexion';
   const logoutExtra =
     logoutClearSiteDataScope === 'cache_storage'
       ? t(
@@ -481,7 +484,7 @@ export function buildPrivacyNotice({
     ],
     gl: [
       '« gl_session » : ta session de jeu, effacée quand tu te déconnectes ;',
-      'les articles de ton journal écrits sans réseau : ils attendent sur l’appareil d’être envoyés, même après une déconnexion, et personne d’autre ne les voit dans l’application ;',
+      `les articles de ton journal écrits sans réseau, en attente d’envoi : ${offlineJournal} ;`,
       'tes préférences : dernier onglet ouvert, notifications déjà vues, nombre de dés virtuels, aides déjà vues.',
     ],
     plan: [

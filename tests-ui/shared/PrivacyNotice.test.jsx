@@ -121,6 +121,19 @@ describe('notice « Vos données » — contenu', () => {
     expect(appareil(external)).toMatch(/chargées chez Google Fonts et Wikimedia/);
     expect(appareil(external)).toMatch(/attendent ta prochaine connexion/);
   });
+
+  test('G&L : les articles écrits sans réseau suivent le même réglage', () => {
+    const appareil = (clearLocalDataOnLogout) =>
+      JSON.stringify(
+        buildPrivacyNotice({
+          product: 'gl',
+          brand: TEST_BRAND,
+          clearLocalDataOnLogout,
+        }).sections.find((s) => s.id === 'appareil'),
+      );
+    expect(appareil(true)).toMatch(/articles de ton journal.*ils sont effacés quand tu te déco/);
+    expect(appareil(false)).toMatch(/articles de ton journal.*ils attendent ta prochaine connexi/);
+  });
 });
 
 describe('notice « Vos données » — adresse', () => {

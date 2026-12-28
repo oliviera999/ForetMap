@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } fro
 import { apiGL, getGlSession } from '../../services/apiGL.js';
 import { useGlSessionState } from '../../hooks/useGlSessionState.js';
 import { useGlGameRuntime } from '../../hooks/useGlGameRuntime.js';
+import { useGlLogout } from '../../hooks/useGlLogout.js';
 import {
   GL_TAB_STORAGE_KEY,
   GL_VALID_TABS,
@@ -905,6 +906,18 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     // Setters issus de useGlGameRuntime : setters useState, références stables.
   }, [logout, markGuestQuit, setShowProfile, setGameState, setActiveGameId, setGlProfile]);
 
+  const quitAccount = useGlLogout({
+    clearLocalData: glConfig?.clearLocalDataOnLogout !== false,
+    onLeave: () => {
+      logout();
+      setGameState(null);
+      setActiveGameId(null);
+      setGlProfile(null);
+      setShowProfile(false);
+      setGlViewMode('native');
+    },
+  });
+
   // Les panneaux d'un compte se préchargent au repos, une fois l'écran affiché (lot allege-2).
   useGlPrechargeAuRepos(MORCEAUX_DU_COMPTE, !!session?.token && !isTeamSession && !isProjection);
 
@@ -1242,18 +1255,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                 setGlViewMode('player');
                 setTab('maps');
               }}
-              onLogout={
-                isGuest
-                  ? quitGuestMode
-                  : () => {
-                      logout();
-                      setGameState(null);
-                      setActiveGameId(null);
-                      setGlProfile(null);
-                      setShowProfile(false);
-                      setGlViewMode('native');
-                    }
-              }
+              onLogout={isGuest ? quitGuestMode : quitAccount}
               isGuestMode={isGuest}
               showVersion={showStaffAdminUi}
               appVersion={appVersion}
