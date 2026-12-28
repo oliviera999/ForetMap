@@ -18,6 +18,7 @@ const PRODUCTS = Object.freeze([
 /** Libellés des événements comptés (`lib/usage.js`). */
 const EVENT_LABELS = Object.freeze({
   open: 'Ouvertures',
+  guest_open: 'Visites sans compte',
   tab_open: 'Onglets ouverts',
   place_open: 'Lieux consultés',
   chapter_open: 'Chapitres ouverts',

@@ -145,6 +145,10 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
       const dialogue = feuilleDeLecture(page);
       await expect(dialogue).toBeVisible();
       await expect(dialogue).not.toContainText(/cœur|Coût/);
+      // Une page refermée sans dénouer la ficelle reste à lire : on la dénoue.
+      const ficelle = dialogue.getByTestId('gl-page-rouleau');
+      await expect(dialogue).not.toContainText('Ouverture de la page');
+      if (await ficelle.isVisible()) await ficelle.click();
       await dialogue.getByRole('button', { name: 'Revenir au jeu' }).last().click();
       await expect(dialogue).toHaveCount(0);
     }
@@ -152,5 +156,44 @@ test.describe('Gnomes & Licornes — Mode Découverte', () => {
     await expect(wallTitle).toHaveText(/journal s.interrompt ici/i, { timeout: 30_000 });
     await expect(page.getByRole('button', { name: 'Créer un compte' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Retour à la connexion' }).first()).toBeVisible();
+
+    // Audit du 28/12/2026 : le mur est là où l'on vient de toucher, et une autre visite repart.
+    await expect(wallTitle).toBeInViewport();
+    await expect(wallTitle).toBeFocused();
+    await expect(page.getByTestId('gl-guest-demo-relire')).toHaveCount(4);
+    await page.getByRole('button', { name: 'Recommencer' }).click();
+    await expect(wallTitle).toHaveCount(0);
+    await expect(page.getByTestId('gl-tenir-phase')).toContainText('Tour 1');
+  });
+
+  test('téléphone : « Lancer les dés » puis « Fouiller » se voient sans chercher', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.setExtraHTTPHeaders({ 'X-Foretmap-Product': 'gl' });
+    await page.addInitScript(() => localStorage.setItem('gl_intro_seen', '1'));
+    await page.goto('/');
+    await page.getByTestId('gl-auth-plus').locator('summary').click();
+    await page.getByRole('button', { name: 'Découvrir sans compte' }).click();
+    const lancer = page.locator('[data-geste="lancer"]');
+    await expect(lancer).toBeVisible({ timeout: 30_000 });
+    const barre = page.getByRole('navigation', { name: 'Navigation du jeu' }).getByRole('tablist');
+    const hautDeLaBarre = async () => (await barre.boundingBox()).y;
+    // Le milieu du bouton (son libellé) est au-dessus de la barre du bas, page en haut.
+    await expect
+      .poll(async () => {
+        const box = await lancer.boundingBox();
+        return box.y + box.height / 2 < (await hautDeLaBarre());
+      })
+      .toBe(true);
+    await lancer.evaluate((bouton) => bouton.click());
+    const fouiller = page.locator('[data-geste="fouiller"]');
+    await expect(fouiller).toBeVisible();
+    await expect
+      .poll(async () => {
+        const b = await fouiller.boundingBox();
+        return b.y + b.height <= (await hautDeLaBarre()) && b.y >= 0;
+      })
+      .toBe(true);
   });
 });

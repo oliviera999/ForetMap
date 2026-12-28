@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 /**
  * Montage réel d'`AppGL` (posé par le lot compte-1 avant toute retouche de la barre) : la branche
@@ -63,6 +63,12 @@ vi.mock('../../src/gl/realtime/glSocketClient.js', () => ({
   isGlGameSubscriptionRefused: () => false,
   resetGlSocketClientForTests: () => {},
   glSocketClientOpenCount: () => 0,
+}));
+
+const reportUsage = vi.hoisted(() => vi.fn());
+vi.mock('../../src/shared/usage/reportUsage.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  reportUsage: (...args) => reportUsage(...args),
 }));
 
 // Grosses vues d'onglet : des sondes. La barre et les commandes sont l'objet du test.
@@ -224,5 +230,59 @@ describe('AppGL — montage du compte d’un élève (barre et commandes)', () =
     await new Promise((resolve) => setTimeout(resolve, 1200));
     expect(screen.queryByText('Salut, moi c’est OLU')).toBeNull();
     expect(container.ownerDocument.querySelector('.discovery-tour')).toBeNull();
+  });
+});
+
+describe('AppGL — visite sans compte', () => {
+  const matchMediaAvant = window.matchMedia;
+  const VISITEUR = {
+    token: 'jeton-visite',
+    auth: { userType: 'gl_guest', userId: 'guest-1', permissions: ['gl.read'] },
+  };
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem('gl_intro_seen_v1', '1');
+    session.current = VISITEUR;
+    routes.overrides = {};
+    reportUsage.mockClear();
+  });
+  afterEach(() => {
+    cleanup();
+    window.matchMedia = matchMediaAvant;
+    window.history.replaceState(null, '', '/');
+  });
+
+  test('un titre de niveau 1, un repère de navigation, une seule visite comptée (D11, D14)', async () => {
+    vueTelephone(390);
+    render(<AppGL />);
+    const repere = await screen.findByRole('navigation', { name: 'Navigation du jeu' });
+    expect(within(repere).getAllByRole('tab')).toHaveLength(3);
+    fireEvent.click(within(repere).getByRole('tab', { name: /Découverte/ }));
+    expect(await screen.findByTestId('gl-guest-demo-board')).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    fireEvent.click(within(repere).getByRole('tab', { name: /Le monde/ }));
+    await waitFor(() => expect(screen.queryByTestId('gl-guest-demo-board')).toBeNull());
+    expect(reportUsage.mock.calls).toEqual([['gl', 'guest_open', 'decouverte']]);
+  });
+
+  test.each([
+    ['un compte', () => ELEVE],
+    [
+      'une tablette d’équipe',
+      () => ({
+        token: 'jeton-equipe',
+        auth: { ...VISITEUR.auth, teamSession: { id: 3, gameId: 1, teamId: 2 } },
+      }),
+    ],
+  ])('%s garde ses compteurs d’ouverture et d’onglet', async (_qui, sessionDe) => {
+    session.current = sessionDe();
+    vueTelephone(1100);
+    render(<AppGL />);
+    await waitFor(() => expect(reportUsage).toHaveBeenCalled());
+    const evenements = reportUsage.mock.calls.map(([, evenement]) => evenement);
+    expect(evenements).toContain('open');
+    expect(evenements).toContain('tab_open');
+    expect(evenements).not.toContain('guest_open');
   });
 });

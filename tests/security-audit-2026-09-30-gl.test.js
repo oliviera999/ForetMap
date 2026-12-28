@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const request = require('supertest');
+const { setGuestQuizPoolForTests } = require('../lib/gl/guestShowcase');
 const { app } = require('../server');
 const { initSchema, execute, queryOne, queryAll } = require('../database');
 const {
@@ -715,6 +716,8 @@ test('GL7 : changement de mot de passe MJ et profil joueur sous le limiteur stri
 
 test('GL8 : un invité répond à un QCM libre sans rien écrire en base (jeton à usage unique)', async () => {
   await execute("DELETE FROM gl_settings WHERE `key` = 'platform.guest_mode_enabled'");
+  // Un visiteur ne joue que le lot d'essai (audit « Découvrir sans compte », 28/12/2026, D3).
+  setGuestQuizPoolForTests([questionCode]);
   const guest = await request(app).post('/api/gl/auth/guest').expect(200);
   const guestToken = guest.body.authToken;
   const guestId = String(guest.body.auth.userId);
@@ -745,6 +748,7 @@ test('GL8 : un invité répond à un QCM libre sans rien écrire en base (jeton 
     .set(auth(guestToken))
     .send(body)
     .expect(409);
+  setGuestQuizPoolForTests(null);
 });
 
 // ---------------------------------------------------------------------------------------

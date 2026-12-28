@@ -107,4 +107,21 @@ describe('GLContentPage', () => {
     expect(screen.queryByRole('button', { name: /Marquer comme/ })).toBeNull();
     expect(document.body.textContent).not.toMatch(/Marque-le comme appris/);
   });
+
+  test('visiteur sans compte : pas de « J’ai lu », le serveur ne garderait rien (D2)', async () => {
+    apiGlMock.mockImplementation(async (url) =>
+      String(url).startsWith('/api/gl/content/')
+        ? { slug: 'rules', title: 'Les règles', bodyMarkdown: 'Texte.' }
+        : {},
+    );
+    render(
+      <GLContentPage
+        slug="rules"
+        fallbackTitle="Règles"
+        auth={{ userType: 'gl_guest', permissions: ['gl.read'] }}
+      />,
+    );
+    await screen.findByRole('heading', { level: 2, name: 'Les règles' });
+    expect(screen.queryByRole('button', { name: "J'ai lu" })).toBeNull();
+  });
 });
