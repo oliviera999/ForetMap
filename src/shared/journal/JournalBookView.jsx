@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../ui/Button.jsx';
 import { renderMarkdownToSafeHtml } from '../platform/markdown.js';
 import { formatDateTime } from '../utils/formatDateTime.js';
@@ -7,6 +7,7 @@ import { filterRowsByLocalPeriod } from './journalPeriod.js';
 import { useJournalEmbedTitles } from './useJournalEmbedTitles.js';
 import { getBrandOrgName } from '../brand/brandNames.js';
 import { useHtmlAsIs, assetsNotInBody } from './journalImages.js';
+import { hasPendingJournalImages, waitForJournalImages } from './journalPrint.js';
 
 function BookArticlePage({
   article,
@@ -67,7 +68,7 @@ function BookArticlePage({
 
 /**
  * Vue « livre » imprimable du carnet : couverture, sommaire, pages articles, annexes
- * (éléments appris), colophon. Impression via window.print() (@media print).
+ * (éléments appris), colophon. Impression via window.print() (@media print), une fois les images là.
  *
  * @param {object} props
  * @param {object[]} props.articles
@@ -108,6 +109,8 @@ export function JournalBookView({
   const [periodStart, setPeriodStart] = useState('');
   const [periodEnd, setPeriodEnd] = useState('');
   const [preface, setPreface] = useState('');
+  const [preparing, setPreparing] = useState(false);
+  const bookRef = useRef(null);
 
   const filteredArticles = useMemo(() => {
     let rows = Array.isArray(articles) ? [...articles] : [];
@@ -153,19 +156,31 @@ export function JournalBookView({
     return () => document.body.classList.remove('journal-book-open');
   }, []);
 
-  function handlePrint() {
+  async function handlePrint() {
+    const book = bookRef.current;
+    if (hasPendingJournalImages(book)) {
+      setPreparing(true);
+      await waitForJournalImages(book);
+      if (!book.isConnected) return; // livre refermé pendant l'attente
+      setPreparing(false);
+    }
     window.print();
   }
 
   return (
-    <div className={`${p}-book fm-journal-book`} data-testid="journal-book">
+    <div ref={bookRef} className={`${p}-book fm-journal-book`} data-testid="journal-book">
       <div className={`${p}-book__toolbar fm-journal-book__toolbar fm-journal-book__no-print`}>
         {onClose ? (
           <Btn {...btnProps} onClick={onClose}>
             {ui.words.back}
           </Btn>
         ) : null}
-        <Btn {...primaryProps} onClick={handlePrint}>
+        <Btn
+          {...primaryProps}
+          onClick={handlePrint}
+          loading={preparing}
+          loadingLabel="Préparation des images…"
+        >
           Imprimer / PDF
         </Btn>
       </div>

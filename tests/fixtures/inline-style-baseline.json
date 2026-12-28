@@ -140,7 +140,6 @@
   "src/components/settings/moodle/MoodleToolsCard.jsx": 5,
   "src/components/stats-views.jsx": 39,
   "src/components/stats/TeacherLeaderboard.jsx": 18,
-  "src/components/stats/TeacherObservationsPanel.jsx": 4,
   "src/components/student-avatar.jsx": 1,
   "src/components/tasks/TaskConfirmDialog.jsx": 5,
   "src/components/tasks/TaskFormImageField.jsx": 4,

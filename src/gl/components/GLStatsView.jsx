@@ -3,6 +3,7 @@ import { GLGemme } from './GLGemme.jsx';
 import { StatCard, StatsSummaryGrid } from '../../shared/components/StatsSummaryGrid.jsx';
 import { useGLPlayerStats } from '../hooks/useGLPlayerStats.js';
 import { GLButton } from './ui/GLButton.jsx';
+import { GLJournalFeedPanel } from './GLJournalFeedPanel.jsx';
 import { GLPlayerJournalReadModal } from './GLPlayerJournalReadModal.jsx';
 import { GLField } from './ui/GLField.jsx';
 import { GLSelect } from './ui/GLSelect.jsx';
@@ -230,8 +231,9 @@ function ClassLeaderboardRow({
           variant="secondary"
           className="gl-stats-lb-journal-btn"
           onClick={() => onViewJournal?.(row.id)}
+          aria-label={`Lire le journal de ${playerLabel(row)}`}
         >
-          📔 Carnet
+          📔 Journal
         </GLButton>
       ) : null}
     </div>
@@ -268,10 +270,10 @@ export function GLStatsView({
   const [search, setSearch] = useState('');
   const [journalPlayerId, setJournalPlayerId] = useState(null);
 
-  const canViewPlayerJournal = useMemo(
-    () => Array.isArray(auth?.permissions) && auth.permissions.includes('gl.players.manage'),
-    [auth?.permissions],
-  );
+  const canViewPlayerJournal =
+    isModuleEnabled(modules, 'playerJournalEnabled') &&
+    Array.isArray(auth?.permissions) &&
+    auth.permissions.includes('gl.players.manage');
 
   useEffect(() => {
     if (mode !== 'class') return;
@@ -448,6 +450,8 @@ export function GLStatsView({
         />
       </StatsSummaryGrid>
 
+      {canViewPlayerJournal ? <GLJournalFeedPanel onRead={setJournalPlayerId} /> : null}
+
       <div className="gl-stats-search">
         <input
           type="search"
@@ -469,7 +473,7 @@ export function GLStatsView({
               vitalityEnabled={vitalityOn}
               gemmesSeules={gemmesSeules}
               rank={index + 1}
-              showJournalButton={canViewPlayerJournal}
+              showJournalButton={canViewPlayerJournal && row.journal_readable === true}
               onViewJournal={setJournalPlayerId}
               presenceEnabled={presenceEnabled}
             />

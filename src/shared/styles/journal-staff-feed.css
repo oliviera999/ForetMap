@@ -1,0 +1,23 @@
+/* Vue d'ensemble des carnets / journaux pour le professeur (JournalStaffFeedPanel.jsx), commune à
+   ForêtMap et G&L. */
+.journal-staff-feed__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.journal-staff-feed__group {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--gl-border, rgba(26, 71, 49, 0.18));
+}
+
+.journal-staff-feed__head {
+  font-size: var(--text-sm);
+}
+
+.journal-staff-feed__preview {
+  margin: 0.25rem 0 0.4rem;
+  overflow-wrap: anywhere;
+}

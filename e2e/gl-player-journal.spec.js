@@ -183,7 +183,10 @@ test.describe('GL carnet personnel (Mon journal)', () => {
     await expect(page.getByLabel(/Titre de l’article/i)).toHaveValue(titleWord);
   });
 
-  test('MJ : lecture carnet depuis statistiques classe', async ({ page, request }) => {
+  test('prof : vue d’ensemble des journaux, lecture et illustration depuis les statistiques', async ({
+    page,
+    request,
+  }) => {
     const seeded = await seedGlScenario('player-journal-mj');
 
     await request.put('/api/gl/admin/settings/modules.player_journal_enabled', {
@@ -193,29 +196,36 @@ test.describe('GL carnet personnel (Mon journal)', () => {
 
     const createArticle = await request.post('/api/gl/player-journal/me/articles', {
       headers: { Authorization: `Bearer ${seeded.playerToken}` },
-      data: { title: 'Article MJ', bodyMarkdown: '## Carnet visible par le MJ\n\nContenu e2e MJ.' },
+      data: { title: 'Article MJ', bodyMarkdown: '## Texte visible par le prof\n\nContenu e2e.' },
     });
     expect(createArticle.ok()).toBeTruthy();
+    const { article } = await createArticle.json();
+    const addImage = await request.post(`/api/gl/player-journal/me/articles/${article.id}/assets`, {
+      headers: { Authorization: `Bearer ${seeded.playerToken}` },
+      data: {
+        imageData:
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      },
+    });
+    expect(addImage.ok()).toBeTruthy();
 
-    await page.setExtraHTTPHeaders({ 'X-Foretmap-Product': 'gl' });
-    await page.goto('/');
-    await page.evaluate(
-      (payload) => {
-        localStorage.setItem('gl_session', JSON.stringify(payload));
-        localStorage.setItem('gl_active_tab', 'stats');
+    await mountGlSession(page, {
+      token: seeded.adminToken,
+      auth: {
+        userType: 'gl_admin',
+        roleSlug: 'gl_admin',
+        displayName: 'MJ',
+        userId: String(seeded.adminId),
+        permissions: ['gl.read', 'gl.players.manage', 'gl.game.manage'],
       },
-      {
-        token: seeded.adminToken,
-        auth: {
-          userType: 'gl_admin',
-          roleSlug: 'gl_admin',
-          displayName: 'MJ',
-          userId: String(seeded.adminId),
-          permissions: ['gl.read', 'gl.players.manage', 'gl.game.manage'],
-        },
-      },
-    );
-    await page.reload();
+      tab: 'stats',
+    });
+
+    // Vue d'ensemble : fermée à l'arrivée, chargée à l'ouverture.
+    await page.getByText(/Derniers articles des journaux/).click();
+    const feed = page.locator('.gl-stats-journal-feed');
+    await feed.getByLabel('Classe des journaux').selectOption(String(seeded.classId));
+    await expect(feed.getByText(/Article MJ/)).toHaveCount(1);
 
     const readResponse = page.waitForResponse(
       (res) =>
@@ -225,14 +235,16 @@ test.describe('GL carnet personnel (Mon journal)', () => {
     );
 
     await page
-      .getByRole('button', { name: /Carnet/i })
+      .getByRole('button', { name: `Lire le journal de ${seeded.playerPseudo}` })
       .first()
       .click();
     await readResponse;
 
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(/Carnet visible par le MJ/i)).toBeVisible();
+    await expect(dialog.getByText(/Texte visible par le prof/i)).toBeVisible();
+    // Illustration lue avec le jeton du prof : elle s'affiche par une adresse `blob:`.
+    await expect(dialog.getByAltText(/Illustration 1/)).toHaveAttribute('src', /^blob:/);
   });
 
   test('flux d’import complet : appris → importé → visible dans le fil du carnet', async ({

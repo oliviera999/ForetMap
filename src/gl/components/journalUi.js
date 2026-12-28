@@ -17,6 +17,8 @@ const WORDS = Object.freeze({
   titleOf: (owner) => (owner ? `Journal ${deNom(owner)}` : 'Mon journal'),
   personal: 'Journal personnel',
   back: 'Retour au journal',
+  read: 'Lire le journal',
+  refreshAll: 'Rafraîchir les journaux',
   search: 'Rechercher dans mon journal',
   removeImport: (label) => `Retirer « ${label} » de ton journal ?`,
 });

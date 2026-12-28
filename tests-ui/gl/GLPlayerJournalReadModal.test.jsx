@@ -79,6 +79,7 @@ describe('GLPlayerJournalReadModal (vue MJ enrichie)', () => {
     expect(document.body.textContent).not.toMatch(/carnet/i);
 
     fireEvent.click(screen.getByRole('button', { name: /Exporter/i }));
+    await waitFor(() => expect(downloadMock).toHaveBeenCalled());
     const [fileName, content] = downloadMock.mock.calls[0];
     expect(fileName).toBe('journal-eleve7.md');
     expect(content).toMatch(/^# Journal d’eleve7 \(Éva Test\)/);

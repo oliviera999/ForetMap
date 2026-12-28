@@ -4,6 +4,8 @@ const WORDS = Object.freeze({
   titleOf: (owner) => `Carnet de ${owner}`,
   personal: 'Carnet personnel',
   back: 'Retour au carnet',
+  read: 'Lire le carnet',
+  refreshAll: 'Rafraîchir les carnets',
   search: 'Rechercher dans mon carnet',
   removeImport: (label) => `Retirer « ${label} » du carnet ?`,
 });

@@ -11,8 +11,8 @@ import { useHtmlAsIs, assetsNotInBody } from './journalImages.js';
  * les vignettes, les actions Épingler / Modifier / Supprimer. L’édition vit dans la
  * carte produit (UserJournalArticleCard / GLPlayerJournalArticleCard).
  *
- * `ImageComponent` / `useHtmlImages` : ForetMap sert les illustrations derrière jeton et
- * passe `AuthedImage` / `useAuthedHtmlImages` ; G&L garde les valeurs par défaut.
+ * `ImageComponent` / `useHtmlImages` : les illustrations sont servies derrière jeton ; chaque
+ * produit passe son instance (`src/shared/media/authedImages.jsx`).
  */
 export function JournalArticleReadCard({
   article,

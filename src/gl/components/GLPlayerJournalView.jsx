@@ -7,6 +7,7 @@ import { JournalBookView } from '../../shared/journal/JournalBookView.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLPlayerJournalArticleCard } from './GLPlayerJournalArticleCard.jsx';
 import { GLPlayerJournalImportCard } from './GLPlayerJournalImportCard.jsx';
+import { GLJournalImage, useGlJournalHtmlImages } from '../services/glJournalImages.js';
 import { GL_JOURNAL_UI } from './journalUi.js';
 import { GLHelpPanel } from './GLHelpPanel.jsx';
 import { useGlHelpContent } from '../hooks/useGlHelpContent.js';
@@ -48,6 +49,8 @@ export function GLPlayerJournalView({ gameState, auth = null, onNavigateTab }) {
         yearbook
         onClose={() => setBookOpen(false)}
         importTypeMeta={importTypeMeta}
+        ImageComponent={GLJournalImage}
+        useHtmlImages={useGlJournalHtmlImages}
       />
     );
   }

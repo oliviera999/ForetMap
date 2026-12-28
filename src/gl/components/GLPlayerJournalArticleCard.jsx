@@ -6,6 +6,7 @@ import { GLPlayerJournalEmbedPicker } from './GLPlayerJournalEmbedPicker.jsx';
 import { useGlJournalEmbedTitles } from '../hooks/useGlJournalEmbedTitles.js';
 import { buildEditorMetaParts } from '../../shared/journal/journalArticleMeta.js';
 import { JournalArticleReadCard } from '../../shared/journal/JournalArticleReadCard.jsx';
+import { GLJournalImage, useGlJournalHtmlImages } from '../services/glJournalImages.js';
 import { GL_JOURNAL_UI } from './journalUi.js';
 
 /**
@@ -32,6 +33,8 @@ export function GLPlayerJournalArticleCard({
         onEdit={onStartEdit}
         onDelete={onDelete}
         onTogglePin={onTogglePin}
+        ImageComponent={GLJournalImage}
+        useHtmlImages={useGlJournalHtmlImages}
       />
     );
   }
@@ -67,6 +70,7 @@ function GLPlayerJournalArticleEditor({
     onTogglePin,
   });
   const hydratedPreview = useGlJournalEmbedTitles(ed.previewHtml);
+  const previewWithImages = useGlJournalHtmlImages(hydratedPreview);
   const metaParts = buildEditorMetaParts({
     updatedAt: ed.updatedAt,
     createdAt: article.createdAt,
@@ -177,7 +181,7 @@ function GLPlayerJournalArticleEditor({
       {ed.showPreview && ed.previewHtml ? (
         <div className="gl-player-journal__preview">
           <h3>Aperçu</h3>
-          <div className="gl-markdown" dangerouslySetInnerHTML={{ __html: hydratedPreview }} />
+          <div className="gl-markdown" dangerouslySetInnerHTML={{ __html: previewWithImages }} />
         </div>
       ) : null}
 
@@ -187,7 +191,7 @@ function GLPlayerJournalArticleEditor({
           <ul>
             {ed.assets.map((asset) => (
               <li key={asset.id}>
-                <img
+                <GLJournalImage
                   src={asset.url}
                   alt=""
                   loading="lazy"
