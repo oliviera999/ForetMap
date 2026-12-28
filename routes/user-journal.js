@@ -42,6 +42,7 @@ const {
   isPersonalResourceType,
   loadPersonalResources,
 } = require('../lib/fmJournalPersonalResources');
+const { recordJournalArticle } = require('../lib/rewards/journalArticles');
 const { parseArticleId, parsePinned } = require('../lib/shared/journalCore');
 
 const router = express.Router();
@@ -227,7 +228,11 @@ router.post(
       articleId: result.insertId,
       userId,
     });
-    return res.status(201).json({ article });
+    const badgeProgress = await recordJournalArticle(userId, {
+      articleId: result.insertId,
+      body: validation.bodyMarkdown,
+    });
+    return res.status(201).json({ article, ...(badgeProgress && { badgeProgress }) });
   }),
 );
 
@@ -284,7 +289,12 @@ router.put(
     );
     const article = await getArticleDto(articleId);
     emitObservationsChanged({ reason: 'journal_article_updated', articleId, userId });
-    return res.json({ article });
+    const badgeProgress = await recordJournalArticle(userId, {
+      articleId,
+      previousBody: owned.body_markdown,
+      body: validation.bodyMarkdown,
+    });
+    return res.json({ article, ...(badgeProgress && { badgeProgress }) });
   }),
 );
 
