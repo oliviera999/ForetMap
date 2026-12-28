@@ -53,7 +53,6 @@ function monter(recherche = '') {
     getElementById: (id) => elements[id],
     createElement: (nom) => document.createElement(nom),
   };
-  // eslint-disable-next-line no-new-func
   const { aller } = new Function(
     'document',
     'window',
