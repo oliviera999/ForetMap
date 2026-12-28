@@ -18,6 +18,26 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Tutoriels** : la carte disparaît tant qu'aucun n'est publié ; les brouillons ne comptent plus.
 - **« Les espèces »** : l'élève rouvre le catalogue des mondes qu'il a déjà visités et peut finir de les étudier. Une
   fiche d'un monde quitté compte comme les autres.
+### Corrigé — Réseau trophique de G&L, et le mot « nécrophagie » dans les deux jeux
+
+- **« La trame altérée », landes** : la chenille du damier mange la succise, pas la callune. La succise entre dans le
+  réseau à la place de la bruyère cendrée ; le défi demande maintenant ce que devient la lande sans elle.
+- **« La trame altérée », toundra** : le lemming du jeu mange surtout du saule, pas de la mousse. Le saule prend la
+  place de la mousse au début du réseau ; la fiche du lemming et une question suivent.
+- **Charognards** : nouveau type de lien « mange des animaux morts (nécrophagie) », pour G&L et ForêtMap. Vautours et
+  gypaète ne « chassent » plus. Termite, lombric et lucane mangent des débris ; fruits et graines ont leur mot.
+- **Liens faux retirés** : bouleau nain et camarine (pollinisés par le vent), damier et azuré sur les bruyères et les
+  ajoncs. Près de 80 liens nouveaux relient des espèces isolées des huit biomes joués, et chaque lien a sa phrase.
+- **« La nature » → Réseau** : la phrase sous le graphe suit le sens de la flèche (elle disait l'inverse). Vue
+  **Liste**, verbes simples, « vit ailleurs : … » pour une espèce d'un autre biome, source d'un lien. « Tous les
+  biomes » se limite à ceux du chapitre. Supprimer un lien demande confirmation (profs).
+- **Graphe** (les deux jeux) : la pointe d'une flèche a la couleur de son trait ; elle restait noire pour les débris, les
+  fruits et les types récents.
+- **Accords** (les deux jeux) : « Zèbre *nourrit* Lion », et non plus « Zèbre est *mangée* par Lion ». Débris, animaux morts et
+  parasites ont aussi leur verbe sans accord.
+- **Plante hôte** (les deux jeux) : « le damier *se développe sur* la succise », et non plus « *héberge* ».
+- **Import de la Trame** : un lien sorti du fichier quitte aussi les fiches ; une saisie à la main n'est jamais touchée.
+- Migration `427`. Audit : [`docs/AUDIT_RESEAU_TROPHIQUE_GL_2026-12-28.md`](docs/AUDIT_RESEAU_TROPHIQUE_GL_2026-12-28.md).
 
 ### Corrigé — Carte suivie après une coupure, et parcours G&L de la nuit
 

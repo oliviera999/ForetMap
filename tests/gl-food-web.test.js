@@ -81,6 +81,45 @@ test('GET /api/gl/food-web — lecture joueur par jointure', async () => {
   assert.ok(Array.isArray(res.body.items));
 });
 
+test('réseau d’un biome : une espèce d’un autre biome est signalée, la référence est servie', async () => {
+  const code = `SPFW${String(stamp).slice(-4)}C`;
+  const { insertId: ailleursId } = await execute(
+    `INSERT INTO gl_species (species_code, biome_slug, type, nom_commun, statut, created_at, updated_at)
+     VALUES (?, 'taiga', 'faune', ?, 'actif', NOW(), NOW())`,
+    [code, `Saumon FW ${stamp}`],
+  );
+  const cree = await request(app)
+    .post('/api/gl/food-web/interactions')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({
+      from_id: fromId,
+      to_id: ailleursId,
+      interaction_type: 'necrophagie',
+      source_ref: '  Guide de terrain  ',
+    })
+    .expect(201);
+  const id = cree.body.interaction.id;
+  assert.strictEqual(cree.body.interaction.source_ref, 'Guide de terrain');
+  const ligne = async (slug) => {
+    const res = await request(app)
+      .get(`/api/gl/food-web${slug ? `?biomeSlug=${slug}` : ''}`)
+      .set('Authorization', `Bearer ${playerToken}`)
+      .expect(200);
+    return res.body.items.find((row) => Number(row.id) === Number(id));
+  };
+  const toundra = await ligne('toundra');
+  assert.strictEqual(toundra.from_in_scope, 1);
+  assert.strictEqual(toundra.to_in_scope, 0);
+  assert.deepStrictEqual(
+    toundra.to_elsewhere.map((b) => b.id),
+    ['taiga'],
+  );
+  assert.ok(toundra.to_elsewhere[0].label);
+  assert.strictEqual((await ligne('')).to_in_scope, undefined, 'sans biome, pas de périmètre');
+  await execute('DELETE FROM gl_species_interactions WHERE id = ?', [id]);
+  await execute('DELETE FROM gl_species WHERE id = ?', [ailleursId]);
+});
+
 test('GET /api/gl/food-web?biomeSlug= — biome inconnu 404', async () => {
   await request(app)
     .get('/api/gl/food-web?biomeSlug=biome-inexistant')
@@ -115,6 +154,7 @@ test('CRUD /api/gl/food-web/interactions — MJ seulement', async () => {
     .expect(200);
   assert.ok(listed.body.items.some((row) => Number(row.id) === Number(id)));
 
+  await execute("UPDATE gl_species_interactions SET trame_biome = 'toundra' WHERE id = ?", [id]);
   await request(app)
     .put(`/api/gl/food-web/interactions/${id}`)
     .set('Authorization', `Bearer ${adminToken}`)
@@ -125,6 +165,10 @@ test('CRUD /api/gl/food-web/interactions — MJ seulement', async () => {
       description: 'chasse à l’aube',
     })
     .expect(200);
+  const retouche = await queryOne('SELECT trame_biome FROM gl_species_interactions WHERE id = ?', [
+    id,
+  ]);
+  assert.strictEqual(retouche.trame_biome, null, 'une retouche à la main quitte la Trame');
 
   await request(app)
     .delete(`/api/gl/food-web/interactions/${id}`)
@@ -132,14 +176,14 @@ test('CRUD /api/gl/food-web/interactions — MJ seulement', async () => {
     .expect(200);
 });
 
-test('GL reste aux 14 types communs (isolement produit, migration 272)', async () => {
+test('GL reste aux 15 types communs (isolement produit, migration 272)', async () => {
   // Les cinq types ajoutés côté ForetMap n'existent pas dans l'ENUM de
   // `gl_species_interactions` : le noyau partagé doit les refuser ici, avant l'écriture.
   const types = await request(app)
     .get('/api/gl/food-web/interaction-types')
     .set('Authorization', `Bearer ${playerToken}`)
     .expect(200);
-  assert.strictEqual(types.body.types.length, 14);
+  assert.strictEqual(types.body.types.length, 15);
   for (const absent of [
     'mutualisme',
     'commensalisme',

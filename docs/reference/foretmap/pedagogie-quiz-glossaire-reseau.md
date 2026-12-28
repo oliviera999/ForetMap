@@ -312,8 +312,8 @@ d'observation** pour l'écriture naturaliste libre.
   le graphe s'appuie sur le catalogue de biodiversité.
 - **Trois vues du graphe.** Au lycée, **Réseau alimentaire** (vue par défaut) ne montre que ce qui
   transporte de la matière d’un être vivant vers celui qui le consomme : herbivorie,
-  prédation, décomposition, détritivorie, frugivorie, granivorie, mycophagie,
-  parasitisme. C’est la vue à présenter en classe pour une chaîne alimentaire.
+  prédation, nécrophagie (manger un animal mort), décomposition, détritivorie, frugivorie,
+  granivorie, mycophagie, parasitisme. C’est la vue à présenter en classe pour une chaîne alimentaire.
   **Autres relations** isole pollinisation, plante hôte, symbiose, mutualisme,
   commensalisme, compétition, allélopathie, facilitation, et le cycle de l’azote
   (nitrification, excrétion, assimilation). **Tout** superpose les deux pour
@@ -353,7 +353,7 @@ d'observation** pour l'écriture naturaliste libre.
 - **Des verbes plutôt que des mots savants, au collège.** Chaque type de relation s’y lit
   d’abord comme un verbe, le mot savant en second : « mange des plantes (herbivorie) »,
   « mange des animaux (prédation) », « mange des fruits (frugivorie) », « mange des graines
-  (granivorie) », « mange des débris (détritivorie) », « décompose », « pollinise »,
+  (granivorie) », « mange des débris (détritivorie) », « mange des animaux morts (nécrophagie) », « décompose », « pollinise »,
   « pond sur (plante hôte) », « parasite », « mange des champignons (mycophagie) »,
   « s’entraident (mutualisme) ». La **frugivorie**, la **granivorie** et la **mycophagie**
   sont montrées à tout le collège ; la **symbiose**, la **compétition** et le **mutualisme**
@@ -427,7 +427,7 @@ d'observation** pour l'écriture naturaliste libre.
   Cette bulle n’apparaît que si au moins une relation visible n’a pas de cible. Le
   catalogue livré n’en a plus besoin pour les décomposeurs ni pour la gambusie.
 - **Cliquer une flèche répond sous le graphe** : le type de relation, sa phrase dans le
-  bon sens écologique (« Lapin → est mangée par → Renard »), la description saisie par le
+  bon sens écologique (« Lapin → nourrit → Renard »), la description saisie par le
   professeur, puis les mots de glossaire rattachés. Avant, la réponse s'affichait dans la
   colonne de gauche, souvent hors de vue, et se limitait aux mots de glossaire.
 - **Arriver depuis une fiche plante isole l'espèce.** Le bouton « Voir le réseau

@@ -60,6 +60,7 @@ test('biodivPedagoLevel : étapes, libellés, rangs et types du collège', () =>
       'plante_hote',
       'decomposition',
       'detritivorie',
+      'necrophagie',
       'parasitisme',
       'competition',
       'symbiose',

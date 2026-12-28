@@ -21,7 +21,8 @@ const {
 test('INTERACTION_TYPES_CORE — parité avec l’ENUM de gl_species_interactions', () => {
   // Les six derniers viennent de la migration 255, qui a démêlé `nitrification`
   // (excrétion / assimilation / oxydation) et `decomposition` (détritivorie, frugivorie).
-  // GL s'arrête ici : son ENUM n'a pas été étendue par la migration 272.
+  // `necrophagie` vient de la migration 427, pour les deux produits. GL s'arrête ici : son ENUM
+  // n'a pas été étendue par la migration 272.
   assert.deepStrictEqual(
     [...INTERACTION_TYPES_CORE].sort(),
     [
@@ -33,6 +34,7 @@ test('INTERACTION_TYPES_CORE — parité avec l’ENUM de gl_species_interaction
       'frugivorie',
       'granivorie',
       'herbivorie',
+      'necrophagie',
       'nitrification',
       'parasitisme',
       'plante_hote',
@@ -43,7 +45,7 @@ test('INTERACTION_TYPES_CORE — parité avec l’ENUM de gl_species_interaction
   );
 });
 
-test('INTERACTION_TYPES — parité avec l’ENUM de species_interactions (19 types)', () => {
+test('INTERACTION_TYPES — parité avec l’ENUM de species_interactions (20 types)', () => {
   // Migration 272 : cinq types ajoutés EN FIN d'ENUM, côté ForetMap seulement.
   assert.deepStrictEqual(
     [...INTERACTION_TYPES].sort(),
@@ -56,9 +58,9 @@ test('INTERACTION_TYPES — parité avec l’ENUM de species_interactions (19 ty
       'facilitation',
     ].sort(),
   );
-  assert.strictEqual(INTERACTION_TYPES.length, 19);
+  assert.strictEqual(INTERACTION_TYPES.length, 20);
   // L'ordre compte : l'ENUM SQL ne réordonne pas, il ajoute à la fin.
-  assert.deepStrictEqual(INTERACTION_TYPES.slice(0, 14), [...INTERACTION_TYPES_CORE]);
+  assert.deepStrictEqual(INTERACTION_TYPES.slice(0, 15), [...INTERACTION_TYPES_CORE]);
 });
 
 test('libellés des niveaux de preuve et des efficacités de pollinisation', () => {
@@ -100,13 +102,22 @@ test('INTERACTION_TYPE_META — couvre tous les types', () => {
   assert.strictEqual(interactionTypeMeta('inconnu').orientation, 'directed');
 });
 
-test('orientInteraction — sens écologique « est mangée par »', () => {
+test('relation : aucun participe accordé, le genre des espèces est inconnu', () => {
+  for (const type of INTERACTION_TYPES) {
+    const { relation } = orientInteraction(1, 2, type);
+    assert.doesNotMatch(relation, /\best \S+ée?\b/, `${type} : « ${relation} »`);
+  }
+  assert.strictEqual(orientInteraction(1, 2, 'necrophagie').relation, 'nourrit, après sa mort,');
+  assert.strictEqual(orientInteraction(1, null, 'necrophagie').relation, 'nourrit');
+});
+
+test('orientInteraction — sens écologique « nourrit »', () => {
   // Trophique : la flèche est inversée (de la proie/cible vers le consommateur).
   const pred = orientInteraction(10, 20, 'predation');
   assert.strictEqual(pred.tailId, 20);
   assert.strictEqual(pred.headId, 10);
   assert.strictEqual(pred.symmetric, false);
-  assert.strictEqual(pred.relation, 'est mangée par');
+  assert.strictEqual(pred.relation, 'nourrit');
 
   const herbi = orientInteraction(3, 7, 'herbivorie');
   assert.strictEqual(herbi.tailId, 7);

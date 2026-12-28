@@ -135,6 +135,8 @@ describe('foodWebEdgeStyle', () => {
       'frugivorie',
       'granivorie',
       'parasitisme',
+      // Migration 427 : manger un animal mort.
+      'necrophagie',
       // Migration 272 : brouter un mycélium vivant est une consommation, pas de la
       // fragmentation de matière morte.
       'mycophagie',
