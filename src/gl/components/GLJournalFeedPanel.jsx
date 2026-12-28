@@ -6,6 +6,8 @@ import { journalPlayerLabel } from '../utils/glJournalPlayerLabel.js';
 import { GL_JOURNAL_UI } from './journalUi.js';
 import { GLField } from './ui/GLField.jsx';
 import { GLSelect } from './ui/GLSelect.jsx';
+import '../../shared/styles/journal-staff-feed.css';
+import '../styles/gl-stats-journal.css';
 
 /** Extrait du texte ; un article d'images seules le dit. */
 function previewOf(article) {

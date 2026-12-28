@@ -262,7 +262,7 @@ export function buildPrivacyNotice({
     ],
     gl: [
       'le maître du jeu (MJ) et les enseignants : ton profil, ta progression et tes productions ;',
-      'ton journal : les enseignants qui suivent ta classe et les administrateurs, jamais les autres joueurs ;',
+      'ton journal : les enseignants et les administrateurs, jamais les autres joueurs ;',
       'les administrateurs du site, pour le faire fonctionner ;',
       'les autres joueurs voient ton pseudo et ce que tu publies dans la partie, jamais ton e-mail ni ton mot de passe.',
     ],
