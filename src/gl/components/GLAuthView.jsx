@@ -80,10 +80,11 @@ function readResetParamsFromHash() {
 
 /**
  * Écran de connexion G&L (`DEC-112`, lot compte-1) : titre, accroche, phrase d'appel, sous-titre ;
- * « Connecte-toi avec ton pseudo. » ; pseudo, mot de passe, « Franchir le miroir » ; puis **une
- * rangée de liens discrets** (« Mot de passe oublié ? », « J'ai le code de la classe »,
- * « Découvrir sans compte »). « Revoir l'intro » est sous la carte, à côté de « Vos données ». La
- * version n'est plus affichée ici (elle reste dans « Vos données » et l'administration).
+ * « Connecte-toi avec ton pseudo. » ; pseudo, mot de passe, « Franchir le miroir » ; puis **deux
+ * liens discrets** (« J'ai le code de la classe », « Mot de passe oublié ? ») et, sous « Plus »,
+ * « Découvrir sans compte » et « Continuer avec Google ». « Revoir l'intro » est sous la carte, à
+ * côté de « Vos données ». La version n'est plus affichée ici (elle reste dans « Vos données » et
+ * l'administration).
  * Le formulaire d'abord (`DEC-173`) : bandeau bas, carte, « Vos données », puis les vignettes ;
  * pseudo, mot de passe et bouton se voient sans défiler, de 866 × 577 à 390 × 844.
  */
@@ -98,6 +99,8 @@ export function GLAuthView({
    * découverte est fermée (audit « Découvrir sans compte » du 14/12/2026, M2).
    */
   notice = '',
+  /** Une visite sans compte vient de s'arrêter seule : le dire, et proposer d'en rouvrir une. */
+  visiteFinie = false,
 }) {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -324,6 +327,21 @@ export function GLAuthView({
           <p className="gl-hint" role="status" data-testid="gl-auth-notice">
             {notice}
           </p>
+        ) : null}
+        {visiteFinie && !notice ? (
+          <div className="gl-auth-visite-finie" role="status" data-testid="gl-auth-visite-finie">
+            <p className="gl-hint">Ta visite sans compte est finie.</p>
+            {guestModeEnabled ? (
+              <GLButton
+                type="button"
+                variant="secondary"
+                onClick={() => enterGuestMode()}
+                disabled={busy}
+              >
+                Rouvrir la visite
+              </GLButton>
+            ) : null}
+          </div>
         ) : null}
         {info ? <div className="gl-success-banner">{info}</div> : null}
         {error ? (

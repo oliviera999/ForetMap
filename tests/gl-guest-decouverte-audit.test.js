@@ -25,6 +25,7 @@ const { presentQuestion } = require('../lib/qcmChoices');
 const { registerGlCooldownOnWrongIfGating } = require('../lib/learningGatingRuntime');
 const { GATING_PRODUCTS } = require('../lib/pedago/gatingProducts');
 const { isGlDiscoveryGuest } = require('../lib/gl/discoveryGuest');
+const { setGuestQuizPoolForTests } = require('../lib/gl/guestShowcase');
 const { listAuthRateLimitPaths } = require('../lib/products');
 const rateLimit = require('../lib/rateLimit');
 const { getSettingValue, setSetting } = require('../lib/settings');
@@ -122,6 +123,9 @@ before(async () => {
     [feuilletCode, loreCode],
   );
 
+  // Le visiteur ne joue que le lot d'essai (audit du 28/12/2026, D3) : la question du test en est.
+  setGuestQuizPoolForTests([code]);
+
   const guest = await request(app).post('/api/gl/auth/guest').expect(200);
   guestToken = guest.body.authToken;
   guestId = String(guest.body.auth.userId);
@@ -139,6 +143,7 @@ before(async () => {
 });
 
 after(async () => {
+  setGuestQuizPoolForTests(null);
   glSettings.setGatingCacheForTests(null);
   glSettings.setGameplayCacheForTests(null);
   if (savedTtl != null) await setSetting('security.jwt_ttl_base_seconds', savedTtl);

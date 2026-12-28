@@ -37,6 +37,29 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Parcours G&L de la nuit et E2E complet** : la base d'essai charge les catalogues « Tenir à deux » (`GL_TENIR_SYNC=1`).
   Sans eux, cinq scénarios échouaient chaque nuit, faute de défi du soir et de phrases d'Olu.
 
+### Documentation — G&L : audit de « Découvrir sans compte »
+
+- `docs/AUDIT_GL_DECOUVRIR_SANS_COMPTE_2026-12-28.md` : second passage, droits du visiteur, parcours joué jusqu'au bout,
+  vitrine des parents et borne ; quinze constats, tous traités dans la même livraison (ci-dessous).
+
+### Corrigé — G&L : « Découvrir sans compte », les quinze constats de l'audit du 28/12
+
+- **Fin de visite** : « Le journal s'interrompt ici » s'affiche à la place de la carte du moment, là où l'on vient de
+  toucher ; « Recommencer » relance la visite partout, plus seulement sur la borne. Une page refermée avant d'être ouverte
+  reste à lire ; une page lue se relit.
+- **Refus évités** : plus de « J'ai lu » pour un visiteur. Une visite arrêtée seule le dit et se rouvre d'un geste.
+- **Serveur** : un visiteur ne joue qu'un lot de 24 questions d'essai du premier monde ; hors du lot, et pour le quiz du
+  récit, `403 guestBlocked`. Il pouvait se faire donner la réponse de n'importe quelle question. Il ne reçoit plus que le
+  chapitre du premier monde, ni les listes de questions.
+- **Téléphone** : « Lancer les dés » se voit dès l'arrivée, et le geste suivant est amené à l'écran.
+- **Borne** : aucun lien ne fait plus sortir du jeu.
+- **Usage** : visites sans compte comptées à part (`guest_open`), une fois par visite, par porte d'entrée. Les ouvertures
+  et onglets de G&L ne comptent plus que les comptes et les tablettes d'équipe.
+- **Finitions** : aide et textes à jour, accord d'Olu, libellés des liens d'une fiche, titre de niveau 1, repère de
+  navigation, contraste des mots expliqués, chapitres lus une seule fois.
+- **Poids** : les styles de la visite et de la page des parents ont leurs feuilles (`gl-decouverte.css`,
+  `gl-parents.css`), chargées avec ces écrans ; les tablettes ne les reçoivent plus (340,8 Ko de CSS, plafond 342).
+
 ### Modifié — Trois choix de l'audit, et ce que des essais étendus ont trouvé
 
 - **Plan public** : un lieu éteint dans la Visite y reste, sans ses textes de visite.

@@ -283,15 +283,19 @@ test('tirages : une question histoire n’est ni dans le pool des cases ni dans 
   );
 });
 
-test('épilogue : récit vide pour un élève et une tablette, entier pour le prof', async () => {
+test('épilogue : récit vide pour un élève, fermé au visiteur, entier pour le prof', async () => {
   const full = await queryOne('SELECT story_markdown FROM gl_chapters WHERE id = ?', [epilogueId]);
-  for (const token of [tokens[5], guestToken]) {
-    const res = await request(app)
-      .get('/api/gl/chapters/toundra-arctique')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200);
-    assert.equal(res.body.chapter.story_markdown, '');
-  }
+  const eleve = await request(app)
+    .get('/api/gl/chapters/toundra-arctique')
+    .set('Authorization', `Bearer ${tokens[5]}`)
+    .expect(200);
+  assert.equal(eleve.body.chapter.story_markdown, '');
+  // Audit « Découvrir sans compte » du 28/12/2026 (D6) : ni titre, ni grimoire, ni repères.
+  const visiteur = await request(app)
+    .get('/api/gl/chapters/toundra-arctique')
+    .set('Authorization', `Bearer ${guestToken}`)
+    .expect(403);
+  assert.equal(visiteur.body.guestBlocked, true);
   const prof = await request(app)
     .get('/api/gl/chapters/toundra-arctique')
     .set('Authorization', `Bearer ${adminToken}`)

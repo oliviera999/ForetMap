@@ -166,6 +166,7 @@ function Contenu({
   gameId,
   offreGameId,
   premiereFois,
+  onOuverte,
   palissementPct,
   question,
   statut,
@@ -227,6 +228,13 @@ function Contenu({
     // `auth` : relu du stockage à chaque rendu, l'identité ne change pas sous une page ouverte.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ouverte, personnel, premiereFois, code, error]);
+
+  // L'appelant sait que le texte est à l'écran (la ficelle est dénouée, ou il n'y en avait pas).
+  const onOuverteRef = useRef(onOuverte);
+  onOuverteRef.current = onOuverte;
+  useEffect(() => {
+    if (ouverte) onOuverteRef.current?.();
+  }, [ouverte]);
 
   // Le focus suit : le rouleau, puis le titre. Au montage, c'est la coque qui commence (elle
   // retient d'abord d'où l'on vient, pour y revenir) ; `GLPageFeuille` le pose juste après elle.
@@ -535,6 +543,7 @@ function memeDebut(texte, incipit) {
  * @param {number|null} [p.offreGameId] partie où la page peut s'offrir. Donné (même `null`), la
  *   page est complète ; absent, la feuille demande ce qui manque
  * @param {boolean|null} [p.premiereFois] force (ou non) le rouleau ; `null` : la feuille le sait
+ * @param {() => void} [p.onOuverte] la page est à l'écran, ficelle dénouée
  * @param {number} [p.palissementPct] sinon `feuillet.effacementPct`
  * @param {import('react').ReactNode} [p.question] carte de question à répondre
  * @param {string} [p.statut] ce que dit la page une fois tenue
@@ -556,6 +565,7 @@ export function GLPageFeuille({
   gameId = null,
   offreGameId,
   premiereFois = null,
+  onOuverte = null,
   palissementPct,
   question = null,
   statut = '',
@@ -627,6 +637,7 @@ export function GLPageFeuille({
           gameId={gameId}
           offreGameId={offreGameId}
           premiereFois={premiereFois}
+          onOuverte={onOuverte}
           palissementPct={palissementPct}
           question={question}
           statut={statut}
