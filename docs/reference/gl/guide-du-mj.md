@@ -334,6 +334,14 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
   parures, sorts…), à la valeur réellement reçue : un gain arrêté par le plafond ne compte que pour ce qui est entré.
   La bourse de départ et la réserve de la caravane n'y figurent pas, et un sort remboursé n'est pas compté comme
   dépensé.
+  « Espèces étudiées » et « Termes du glossaire » se lisent sur un total propre à chaque élève : ce qu'on trouve sur
+  les plateaux de ses parties, celle en cours comprise (pas les parties en brouillon). Un élève arrivé au plateau 2
+  n'a donc pas le plateau 1 dans son total. Le total de la classe additionne ceux des élèves. L'élève lit le même
+  total en touchant ses gemmes ; il grandit à chaque nouveau plateau. Les tutoriels n'apparaissent que s'il y en a.
+- **Revenir à un plateau terminé** : ce n'est pas possible, ni pour l'élève, ni pour vous (une partie terminée ne se
+  relance pas). L'écran suit la partie en cours : le plateau, le récit et le catalogue des espèces sont ceux de son
+  monde. L'élève garde ses pages, rangées par monde (« Mes pages »), son journal, ses badges, « Mes traversées », ses
+  gemmes et ses espèces déjà étudiées.
 - **Les carnets personnels** (« Mon journal ») se consultent en lecture, s'exportent et s'impriment en livre.
 - **Le journal de la partie** garde la trace des faits du tour.
 

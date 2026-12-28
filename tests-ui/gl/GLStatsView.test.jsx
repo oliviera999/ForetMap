@@ -108,4 +108,68 @@ describe('GLStatsView', () => {
     expect(screen.getByText(/Statistiques des joueurs/i)).toBeTruthy();
     expect(screen.getByText(/alpha/i)).toBeTruthy();
   });
+
+  const donneesEleve = (catalogTotals, stats = {}) => ({
+    data: {
+      pseudo: 'joueur-a',
+      vitalityEnabled: false,
+      stats: { species_learned: 3, glossary_learned: 2, tutorials_read: 0, ...stats },
+      catalogTotals,
+    },
+    loading: false,
+    error: '',
+    reload: vi.fn(),
+  });
+
+  it('explique que le total suit les mondes visités, et tait les tutoriels absents', () => {
+    useGLPlayerStats.mockReturnValue(
+      donneesEleve({ species_total: 49, glossary_total: 213, tutorials_total: 0 }),
+    );
+    render(<GLStatsView mode="self" />);
+    expect(screen.getByText('3 / 49')).toBeTruthy();
+    expect(screen.getByText(/mondes que tu as visités/i)).toBeTruthy();
+    expect(screen.queryByText(/Tutoriels lus/i)).toBeNull();
+  });
+
+  it('sans monde visité, montre le nombre seul', () => {
+    useGLPlayerStats.mockReturnValue(
+      donneesEleve({ species_total: null, glossary_total: null, tutorials_total: 0 }),
+    );
+    render(<GLStatsView mode="self" />);
+    expect(screen.getByText('3')).toBeTruthy();
+    expect(screen.queryByText(/mondes que tu as visités/i)).toBeNull();
+  });
+
+  it('vue classe : chaque élève a son propre total', () => {
+    const eleve = (id, pseudo, total) => ({
+      id,
+      pseudo,
+      stats: { species_learned: 1, glossary_learned: 0, tutorials_read: 0 },
+      catalogTotals: { species_total: total, glossary_total: 200, tutorials_total: 0 },
+    });
+    const catalog = { species_total: 147, glossary_total: 400, tutorials_total: 0 };
+    useGLPlayerStats.mockReturnValue({
+      data: {
+        classId: 1,
+        vitalityEnabled: false,
+        players: [eleve(1, 'joueur-a', 98), eleve(2, 'joueur-b', 49)],
+        classTotals: {
+          active_players: 2,
+          species_learned: 2,
+          glossary_learned: 0,
+          tutorials_read: 0,
+          catalog,
+        },
+        catalogTotals: catalog,
+      },
+      loading: false,
+      error: '',
+      reload: vi.fn(),
+    });
+    render(<GLStatsView mode="class" classes={[{ id: 1, name: 'Classe A', is_active: 1 }]} />);
+    expect(screen.getByText(/1 \/ 98/)).toBeTruthy();
+    expect(screen.getByText(/1 \/ 49/)).toBeTruthy();
+    expect(screen.getByText('2 / 147')).toBeTruthy();
+    expect(screen.getByText(/additionné pour la classe/)).toBeTruthy();
+  });
 });
