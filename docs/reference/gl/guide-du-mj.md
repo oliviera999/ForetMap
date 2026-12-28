@@ -339,9 +339,9 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
   n'a donc pas le plateau 1 dans son total. Le total de la classe additionne ceux des élèves. L'élève lit le même
   total en touchant ses gemmes ; il grandit à chaque nouveau plateau. Les tutoriels n'apparaissent que s'il y en a.
 - **Revenir à un plateau terminé** : ce n'est pas possible, ni pour l'élève, ni pour vous (une partie terminée ne se
-  relance pas). L'écran suit la partie en cours : le plateau, le récit et le catalogue des espèces sont ceux de son
-  monde. L'élève garde ses pages, rangées par monde (« Mes pages »), son journal, ses badges, « Mes traversées », ses
-  gemmes et ses espèces déjà étudiées.
+  relance pas). L'écran suit la partie en cours : le plateau et le récit sont ceux de son monde. Les espèces des
+  mondes déjà visités, elles, se relisent dans « La nature », « Les espèces ». L'élève garde ses pages, rangées par
+  monde (« Mes pages »), son journal, ses badges, « Mes traversées », ses gemmes et ses espèces déjà étudiées.
 - **Les carnets personnels** (« Mon journal ») se consultent en lecture, s'exportent et s'impriment en livre.
 - **Le journal de la partie** garde la trace des faits du tour.
 

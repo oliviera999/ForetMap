@@ -16,6 +16,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Statistiques de la classe** : chaque élève a son propre total ; celui de la classe les additionne. Avant, la somme
   de tous les élèves se comparait à un seul catalogue.
 - **Tutoriels** : la carte disparaît tant qu'aucun n'est publié ; les brouillons ne comptent plus.
+- **« Les espèces »** : l'élève rouvre le catalogue des mondes qu'il a déjà visités et peut finir de les étudier. Une
+  fiche d'un monde quitté compte comme les autres.
 
 ### Corrigé — Carte suivie après une coupure, et parcours G&L de la nuit
 

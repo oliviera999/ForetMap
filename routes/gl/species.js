@@ -25,6 +25,7 @@ const {
 const { z, validate } = require('../../lib/validate');
 const asyncHandler = require('../../lib/asyncHandler');
 const { avecPhotoLocale } = require('../../lib/glSpeciesPhoto');
+const { listVisitedWorlds } = require('../../lib/glVisitedWorlds');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
 const { normalizeOptionalString } = require('../../lib/shared/httpHelpers');
 /** Filtres de requête optionnels (`?q=`, `?categorie=`…) : chaîne rognée ou `null`. */
@@ -79,6 +80,20 @@ router.get(
       ORDER BY b.order_index ASC, b.slug ASC`,
     );
     return res.json(rows);
+  }),
+);
+
+/**
+ * GET /api/gl/biomes/visited — mondes des parties de l'élève (hors brouillon) et leurs biomes,
+ * pour relire leurs espèces. Tout autre lecteur : liste vide.
+ */
+router.get(
+  '/biomes/visited',
+  requireGlPermission('gl.read'),
+  asyncHandler(async (req, res) => {
+    const worlds =
+      req.glAuth.userType === 'gl_player' ? await listVisitedWorlds(db, req.glAuth.userId) : [];
+    return res.json({ worlds });
   }),
 );
 

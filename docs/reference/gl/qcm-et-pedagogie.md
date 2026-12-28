@@ -176,6 +176,8 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   vie » et « Les êtres vivants qui y vivent ».
 - **Les espèces** (« Les espèces ») : rangées en « Les animaux », puis « Les plantes » (les champignons à part, « Les
   champignons »), sans les classes ; le nom commun s'affiche en entier, le nom latin seulement dans la fiche.
+  Au-dessus, l'élève passe de « Ce monde » aux mondes de ses anciennes parties, pour finir d'étudier leurs espèces.
+  Une fiche d'un monde quitté compte comme les autres, et peut donner une page dans la limite de la semaine.
 - **« Mon journal »** : un article qui fait monter le compte du journal montre un « +1 ».
 - **Le lexique du voyage** ne montre à un élève que les fiches de son monde et des mondes déjà traversés ; les notes
   d'auteur d'une fiche (rôle dans le récit, source) sont réservées au prof. Comme « Les mots de la nature », il se
