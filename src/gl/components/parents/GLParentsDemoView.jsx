@@ -1,3 +1,4 @@
+import '../../styles/gl-parents.css';
 import { getBuildBrand } from '../../../shared/brand/brandNames.js';
 import { privacyNoticeHref } from '../../../shared/privacy/privacyNoticePath.js';
 import { GLButton } from '../ui/GLButton.jsx';

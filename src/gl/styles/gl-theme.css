@@ -372,6 +372,18 @@ body.gl-body {
   display: none;
 }
 
+/* Écran de connexion, après une visite arrêtée seule : la phrase et son bouton, sur une ligne. */
+.gl-auth-visite-finie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-1) var(--gl-space-3);
+  margin-bottom: var(--gl-space-2);
+}
+.gl-auth-visite-finie p {
+  margin: 0;
+}
+
 /* Visiteur sans compte : la marque et l'aide tiennent sur une ligne (rien d'autre à y loger). */
 .gl-topbar--compact.gl-topbar--visiteur {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -7354,117 +7366,6 @@ fieldset .media-library-menu__gallery {
   .gl-kiosk-attract__cta {
     animation: none;
   }
-}
-
-/* Vitrine parents : une page longue, lisible sur un téléphone, cinq sections. */
-.gl-parents-demo {
-  display: grid;
-  gap: 18px;
-}
-
-.gl-parents-demo__eyebrow {
-  margin: 0;
-  font-size: var(--text-sm);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--gl-color-primary);
-  font-weight: var(--fw-semibold, 600);
-}
-
-.gl-parents-demo__head h2 {
-  margin: 4px 0 6px;
-}
-
-.gl-parents-demo__section {
-  padding-top: 14px;
-  border-top: 1px solid var(--gl-border);
-}
-
-.gl-parents-demo__section h3 {
-  margin-top: 0;
-}
-
-.gl-parents-demo__steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.gl-parents-demo__step {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.gl-parents-demo__step-num {
-  flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--gl-color-accent-soft);
-  color: var(--gl-color-primary);
-  font-weight: var(--fw-bold, 700);
-}
-
-.gl-parents-demo__step-body {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-}
-
-.gl-parents-demo__step-body p {
-  margin: 0;
-}
-
-.gl-parents-demo__learnings,
-.gl-parents-demo__data {
-  margin: 0 0 12px;
-  padding-left: 1.2em;
-  display: grid;
-  gap: 8px;
-}
-
-.gl-parents-demo__learnings p {
-  margin: 2px 0 0;
-}
-
-.gl-parents-quiz {
-  display: grid;
-  gap: 12px;
-}
-
-.gl-parents-quiz__question {
-  margin: 0;
-  font-weight: var(--fw-semibold, 600);
-  font-size: var(--text-md);
-}
-
-.gl-parents-quiz__result {
-  padding: 10px 12px;
-  border-radius: var(--gl-radius-md, 10px);
-  border: 1px solid var(--gl-border);
-}
-
-.gl-parents-quiz__result.is-correct {
-  background: var(--tint-success);
-}
-
-.gl-parents-quiz__result.is-wrong {
-  background: var(--tint-warning-strong);
-}
-
-.gl-parents-quiz__result p {
-  margin: 6px 0 0;
-}
-
-.gl-parents-quiz__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 /* Borne : pas de commandes flottantes (aide, musique), l'écran reste au plateau. */

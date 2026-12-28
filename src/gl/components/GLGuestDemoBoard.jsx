@@ -1,3 +1,4 @@
+import '../styles/gl-decouverte.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { withAppBase } from '../../shared/appBase.js';
 import { apiGL } from '../services/apiGL.js';

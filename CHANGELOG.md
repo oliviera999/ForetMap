@@ -36,6 +36,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   et onglets de G&L ne comptent plus que les comptes et les tablettes d'équipe.
 - **Finitions** : aide et textes à jour, accord d'Olu, libellés des liens d'une fiche, titre de niveau 1, repère de
   navigation, contraste des mots expliqués, chapitres lus une seule fois.
+- **Poids** : les styles de la visite et de la page des parents ont leurs feuilles (`gl-decouverte.css`,
+  `gl-parents.css`), chargées avec ces écrans ; les tablettes ne les reçoivent plus (340,8 Ko de CSS, plafond 342).
 
 ### Modifié — Trois choix de l'audit, et ce que des essais étendus ont trouvé
 
