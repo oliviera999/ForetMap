@@ -186,7 +186,11 @@ router.post(
 
     const title = normalizeArticleTitle(req.body?.title);
     const bodyMarkdown = req.body?.bodyMarkdown != null ? String(req.body.bodyMarkdown) : '';
-    const validation = await validateArticleBody(bodyMarkdown, userId);
+    // Une clé = un brouillon écrit hors ligne : un élément disparu entre-temps ne le bloque pas
+    // (l'élève n'y peut rien) ; le type et le format de l'encart restent contrôlés.
+    const validation = await validateArticleBody(bodyMarkdown, userId, {
+      tolerateMissingEmbeds: clientUuid != null,
+    });
     if (validation.error) return res.status(400).json({ error: validation.error });
 
     let zoneId = null;
@@ -246,7 +250,9 @@ router.put(
         : owned.body_markdown != null
           ? String(owned.body_markdown)
           : '';
-    const validation = await validateArticleBody(bodyMarkdown, userId);
+    const validation = await validateArticleBody(bodyMarkdown, userId, {
+      previousBody: owned.body_markdown,
+    });
     if (validation.error) return res.status(400).json({ error: validation.error });
 
     let zoneId = owned.zone_id;

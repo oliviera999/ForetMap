@@ -109,3 +109,110 @@ test('parsePinned : booléens stricts seulement', () => {
     assert.deepEqual(res.body, { error: 'Le champ « pinned » doit être un booléen' });
   }
 });
+
+// --- Texte réellement écrit (« +1 regard du loin » de G&L, badge « Plume verte » de ForêtMap) ---
+
+const IMG = '<img src="/uploads/gl-player-journal/1/2.jpg" alt="Mon dessin de la mare" />';
+const ENCART =
+  '<aside class="gl-journal-embed" data-gl-embed-type="species" data-gl-ref="SP1"></aside>';
+
+test('countWrittenJournalChars : seul le texte de l’élève compte', () => {
+  const n = core.countWrittenJournalChars;
+  for (const vide of [
+    null,
+    undefined,
+    '',
+    ' \n\t ',
+    IMG,
+    ENCART,
+    `\n\n${ENCART}\n\n\n\n${IMG}\n\n`,
+    '<aside class="journal-embed" data-embed-type="plant" data-ref="7">\n<b>Mésange</b> bleue\n</aside>',
+    '![Une très longue légende d’image](/api/user-journal/assets/12/file "titre")',
+    '![a](https://ex.org/photo_(1).png)',
+    '[![vignette](/uploads/a.jpg)](https://ex.org)',
+    'https://exemple.org/une/adresse/collee/telle/quelle',
+    '<https://exemple.org/adresse>',
+    '<!-- un commentaire invisible -->',
+    `<img src="/uploads/a.jpg" alt="l'eau > la mare" data-gl-frame='{"w":50}' loading="lazy" />`,
+    '&nbsp;&nbsp;&nbsp;',
+  ]) {
+    assert.equal(n(vide), 0, String(vide));
+  }
+  assert.equal(n('  Un tétard.  '), 10);
+  assert.equal(n('🌱🌱'), 2, 'points de code');
+  assert.equal(n('<p>Deux <strong>mots</strong></p>'), 9);
+  assert.equal(n('[la mare](https://ex.org/une/longue/adresse)'), 7, 'libellé du lien gardé');
+  assert.equal(n('Avant.\n\n' + ENCART + '\n\nAprès.'), 13, 'blancs contigus : un seul');
+  assert.equal(n('Avant ' + IMG + ' après'), 11);
+  assert.equal(n('sel &amp; eau'), 9);
+});
+
+test('countWrittenJournalChars : ne mange pas un texte qui ressemble à du code', () => {
+  const n = core.countWrittenJournalChars;
+  assert.equal(n('3 < 5 et 7 > 2'), 14);
+  assert.equal(n('Super ! [voir page 3] (et 4)'), 28);
+  // Encart mal refermé : le texte écrit autour reste compté.
+  assert.equal(n('<aside class="journal-embed">Bonjour'), 7);
+  assert.equal(n(`un${ENCART}deux${ENCART}trois`), 11, 'texte entre deux encarts gardé');
+});
+
+test('countWrittenJournalChars : temps linéaire sur un texte piégé', () => {
+  for (const motif of [
+    '<a',
+    '<a "',
+    `<a "'"`,
+    '<aside ',
+    '<!--',
+    '![a](',
+    '![',
+    '[',
+    '&a',
+    '</aside ',
+    '((',
+    '![a]((x)',
+  ]) {
+    const debut = process.hrtime.bigint();
+    core.countWrittenJournalChars(motif.repeat(200000));
+    const ms = Number(process.hrtime.bigint() - debut) / 1e6;
+    assert.ok(ms < 1500, `${motif} : ${Math.round(ms)} ms`);
+  }
+  // Répétitions de groupe : jamais d'épuisement de la pile du moteur d'expressions.
+  for (const piege of [`<a ${'""'.repeat(3e6)}`, `![x](${'()'.repeat(3e6)}`]) {
+    assert.doesNotThrow(() => core.countWrittenJournalChars(piege));
+  }
+});
+
+// --- Encarts : seuls les nouveaux sont contrôlés ---
+
+test('newJournalEmbeds : retire ceux de la version enregistrée, au nombre près', () => {
+  const a = { type: 'plant', ref: '7' };
+  const b = { type: 'glossary', ref: 'G1' };
+  assert.deepEqual(core.newJournalEmbeds([a, b], []), [a, b]);
+  assert.deepEqual(core.newJournalEmbeds([a, b], [b, a]), []);
+  assert.deepEqual(core.newJournalEmbeds([a], [a, a]), [], 'moins qu’avant');
+  assert.deepEqual(core.newJournalEmbeds([a, a, b], [a]), [a, b], 'un exemplaire de plus');
+  assert.deepEqual(core.newJournalEmbeds([{ type: 'plant', ref: 'G1' }], [b]), [
+    { type: 'plant', ref: 'G1' },
+  ]);
+});
+
+test('checkNewJournalEmbeds : refus au premier encart nouveau fautif', async () => {
+  const vus = [];
+  const checkEmbed = async (embed) => {
+    vus.push(embed.ref);
+    if (embed.ref === 'absent') return { error: 'introuvable', missing: true };
+    if (embed.ref === 'mal') return { error: 'invalide' };
+    return { ok: true };
+  };
+  const e = (ref) => ({ type: 'plant', ref });
+  const run = (refs, options) => core.checkNewJournalEmbeds(refs.map(e), checkEmbed, options);
+  assert.deepEqual(await run(['bon']), { ok: true });
+  assert.deepEqual(await run(['bon', 'absent']), { error: 'introuvable' });
+  vus.length = 0;
+  assert.deepEqual(await run(['absent', 'mal'], { previousEmbeds: [e('mal'), e('absent')] }), {
+    ok: true,
+  });
+  assert.deepEqual(vus, [], 'encart déjà enregistré : aucun contrôle');
+  assert.deepEqual(await run(['absent'], { tolerateMissing: true }), { ok: true });
+  assert.deepEqual(await run(['absent', 'mal'], { tolerateMissing: true }), { error: 'invalide' });
+});

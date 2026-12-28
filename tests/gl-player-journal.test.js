@@ -724,3 +724,95 @@ test('journal « +1 » : module du voyageur éteint → rien ; 39 caractères �
   const court = await postArticle(tokenCourt, CORPS_39).expect(201);
   assert.ok(!('voyageurGain' in court.body), '39 caractères : pas de gain');
 });
+
+test('journal « +1 » : image seule, encart seul → rien ; 40 caractères écrits autour → voyageurGain', async () => {
+  const token = await newJournalPlayerToken('texte');
+  const encart =
+    '<aside class="gl-journal-embed" data-gl-embed-type="module_stub" data-gl-ref="narrative"></aside>';
+
+  const seul = await postArticle(token, encart).expect(201);
+  assert.ok(seul.body.article.bodyMarkdown.length >= 40);
+  assert.ok(!('voyageurGain' in seul.body), 'encart seul : pas de gain');
+
+  const id = seul.body.article.id;
+  const asset = await request(app)
+    .post(`/api/gl/player-journal/me/articles/${id}/assets`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ imageData: PNG_BASE64 })
+    .expect(201);
+  const img = `<img src="${asset.body.asset.url}" alt="Mon dessin de la mare" />`;
+  const image = await putArticle(token, id, img).expect(200);
+  assert.match(image.body.article.bodyMarkdown, /<img /, 'image gardée dans le texte');
+  assert.ok(!('voyageurGain' in image.body), 'image seule : pas de gain');
+
+  const court = await putArticle(token, id, `${img}\n\n${CORPS_39}\n\n${encart}`).expect(200);
+  assert.ok(!('voyageurGain' in court.body), '39 caractères écrits : pas de gain');
+
+  const ecrit = await putArticle(token, id, `${img}\n\n${CORPS_39}x\n\n${encart}`).expect(200);
+  assert.deepStrictEqual(ecrit.body.voyageurGain, { proche: 0, loin: 1 });
+});
+
+// --- Encart dont l'élément a disparu : l'article reste enregistrable ---
+
+const glEmbed = (type, ref) =>
+  `<aside class="gl-journal-embed" data-gl-embed-type="${type}" data-gl-ref="${ref}"></aside>`;
+
+async function insertSpecies(code, nom) {
+  await execute(
+    `INSERT INTO gl_species (species_code, biome_slug, type, nom_commun, nom_scientifique, statut, created_at, updated_at)
+     VALUES (?, 'savane', 'faune', ?, 'Testus testus', 'actif', NOW(), NOW())`,
+    [code, nom],
+  );
+}
+
+test('PUT /me/articles/:id — encart déjà enregistré, espèce supprimée : l’article s’enregistre', async () => {
+  const code = `DEL${stamp}`;
+  await insertSpecies(code, 'Espèce éphémère');
+  const encart = glEmbed('species', code);
+  const created = await postArticle(playerToken, `Vu ce matin.\n\n${encart}`).expect(201);
+  const id = created.body.article.id;
+  await execute('DELETE FROM gl_species WHERE species_code = ?', [code]);
+
+  const suite = await putArticle(playerToken, id, `Vu ce matin, puis ce soir.\n\n${encart}`).expect(
+    200,
+  );
+  assert.match(suite.body.article.bodyMarkdown, /puis ce soir/);
+  assert.ok(suite.body.article.bodyMarkdown.includes(code), 'encart conservé');
+
+  // Un exemplaire de plus, ou un autre encart fautif : nouveaux, donc contrôlés comme avant.
+  const double = await putArticle(playerToken, id, `${encart}\n\n${encart}`).expect(400);
+  assert.match(double.body.error, /introuvable/i);
+  const autre = await putArticle(
+    playerToken,
+    id,
+    `${encart}\n\n${glEmbed('species', `NOPE${stamp}`)}`,
+  ).expect(400);
+  assert.match(autre.body.error, /introuvable/i);
+  await putArticle(playerToken, id, `${encart}${glEmbed('inconnu', 'x')}`).expect(400);
+  await putArticle(playerToken, id, `${encart}${glEmbed('chapter', 'abc')}`).expect(400);
+
+  // L'écran : référence omise (repli de l'encart), jamais une erreur.
+  const res = await request(app)
+    .post('/api/gl/player-journal/embeds/resolve')
+    .set('Authorization', `Bearer ${playerToken}`)
+    .send({ embeds: [{ type: 'species', ref: code }, { type: 'chapter', ref: 'abc' }, null] })
+    .expect(200);
+  assert.deepStrictEqual(res.body, { titles: {}, cards: {} });
+
+  // Retiré puis enregistré : l'encart n'est plus « déjà présent ».
+  await putArticle(playerToken, id, 'Sans encart.').expect(200);
+  await putArticle(playerToken, id, encart).expect(400);
+});
+
+test('embeds/resolve — espèce archivée : omise, sans son contenu', async () => {
+  const code = `ARC${stamp}`;
+  await insertSpecies(code, 'Espèce archivée');
+  await execute("UPDATE gl_species SET statut = 'archive' WHERE species_code = ?", [code]);
+  const res = await request(app)
+    .post('/api/gl/player-journal/embeds/resolve')
+    .set('Authorization', `Bearer ${playerToken}`)
+    .send({ embeds: [{ type: 'species', ref: code }] })
+    .expect(200);
+  assert.deepStrictEqual(res.body, { titles: {}, cards: {} });
+  await execute('DELETE FROM gl_species WHERE species_code = ?', [code]);
+});

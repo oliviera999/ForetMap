@@ -65,7 +65,7 @@ function requireGlPlayer(req, res) {
  * réponse porte `voyageurGain` ; sinon rien. `voyageurGainFor` rend null module éteint.
  */
 async function journalGain(req, playerId, countBefore) {
-  const countAfter = await loadJournalCount({ queryOne }, playerId);
+  const countAfter = await loadJournalCount({ queryAll }, playerId);
   if (countAfter <= countBefore) return {};
   const voyageurGain = await voyageurGainFor(req.glAuth, ['journal']);
   return voyageurGain ? { voyageurGain } : {};
@@ -134,7 +134,7 @@ router.post(
     const validation = await validateArticleBody(bodyMarkdown, playerId);
     if (validation.error) return res.status(400).json({ error: validation.error });
 
-    const countBefore = await loadJournalCount({ queryOne }, playerId);
+    const countBefore = await loadJournalCount({ queryAll }, playerId);
     const result = await execute(
       `INSERT INTO gl_player_journal_articles (player_id, title, body_markdown, created_at, updated_at)
        VALUES (?, ?, ?, NOW(), NOW())`,
@@ -172,10 +172,12 @@ router.put(
         : owned.body_markdown != null
           ? String(owned.body_markdown)
           : '';
-    const validation = await validateArticleBody(bodyMarkdown, playerId);
+    const validation = await validateArticleBody(bodyMarkdown, playerId, {
+      previousBody: owned.body_markdown,
+    });
     if (validation.error) return res.status(400).json({ error: validation.error });
 
-    const countBefore = await loadJournalCount({ queryOne }, playerId);
+    const countBefore = await loadJournalCount({ queryAll }, playerId);
     await execute(
       `UPDATE gl_player_journal_articles
           SET title = ?, body_markdown = ?, updated_at = NOW()

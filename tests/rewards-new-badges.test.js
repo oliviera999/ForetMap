@@ -201,6 +201,45 @@ describe('Reportage et carnet', () => {
     assert.equal(v['reportage.plume'], 1);
     assert.deepEqual(await newKeys(s, ['reportage']), ['reportage.oeil.1', 'reportage.plume.1']);
   });
+
+  test('Plume verte : 80 caractères écrits par l’élève, sans image ni encart', async () => {
+    const s = await createUser();
+    const write = async (body) =>
+      (
+        await execute(
+          'INSERT INTO user_journal_articles (user_id, title, body_markdown) VALUES (?, ?, ?)',
+          [s, 'Article', body],
+        )
+      ).insertId;
+    const plume = async () => (await valuesOf(s, ['reportage']))['reportage.plume'];
+    const img = `<img src="/api/user-journal/assets/12/file" alt="${'Mon dessin '.repeat(8)}" />`;
+    const encart = '<aside class="journal-embed" data-embed-type="plant" data-ref="7"></aside>';
+    const ecrit = (n) => 'e'.repeat(n);
+
+    await write(img);
+    await write(`${encart}\n\n${encart}`);
+    assert.equal(await plume(), 0, 'image seule et encarts seuls');
+    await write(ecrit(79));
+    await write(`${img}\n\n${ecrit(79)}\n\n${encart}`);
+    assert.equal(await plume(), 0, '79 caractères écrits');
+    const seul = await write(ecrit(80));
+    assert.equal(await plume(), 1, '80 caractères écrits');
+    const mixte = await write(`${img}\n\n${ecrit(80)}\n\n${encart}`);
+    assert.equal(await plume(), 2, 'texte et image');
+
+    // Un palier obtenu n'est jamais repris, même si le compte redescend.
+    assert.deepEqual(await newKeys(s, ['reportage']), ['reportage.plume.1']);
+    await execute('UPDATE user_journal_articles SET body_markdown = ? WHERE id IN (?, ?)', [
+      img,
+      seul,
+      mixte,
+    ]);
+    assert.equal(await plume(), 0);
+    assert.deepEqual(await newKeys(s, ['reportage']), []);
+    const { rewards: owned, progress } = await foretRewards.buildProgress(s);
+    assert.ok(owned.some((r) => r.key === 'reportage.plume.1'));
+    assert.equal(progress.find((p) => p.key === 'reportage.plume').tier, 1);
+  });
 });
 
 describe('Savoirs et collectif', () => {
