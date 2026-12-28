@@ -19,7 +19,7 @@ const WORDS = Object.freeze({
   search: 'Rechercher dans mon journal',
   removeImport: (label) => `Retirer « ${label} » de ton journal ?`,
   offline:
-    'Pas de réseau : ton journal complet s’affichera au retour du réseau. Tu peux écrire un nouvel article : il est gardé sur l’appareil et partira tout seul.',
+    'Pas de réseau : ton journal complet s’affichera au retour du réseau. Tu peux écrire un nouvel article : il est gardé sur l’appareil et partira quand ton journal sera ouvert avec du réseau.',
   draftRefused: (message) =>
     `Un article écrit sans réseau n’a pas pu être envoyé : ${message}. Il reste dans ton journal pour que tu le corriges.`,
   draftsSent,

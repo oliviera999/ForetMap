@@ -9,6 +9,10 @@ import { getBrandOrgName } from '../brand/brandNames.js';
 import { useHtmlAsIs, assetsNotInBody } from './journalImages.js';
 import { hasPendingJournalImages, waitForJournalImages } from './journalPrint.js';
 
+/** Options du livre : cibles tactiles de 44 px. */
+const OPTION_STYLE = { display: 'flex', alignItems: 'center', gap: 6, minHeight: 44 };
+const DATE_STYLE = { minHeight: 44 };
+
 function BookArticlePage({
   article,
   adapter,
@@ -188,7 +192,7 @@ export function JournalBookView({
           className={`${p}-book__options fm-journal-book__no-print`}
           style={{ display: 'grid', gap: 8, marginBottom: 16 }}
         >
-          <label className={ui.hintClassName || ''}>
+          <label className={ui.hintClassName || ''} style={OPTION_STYLE}>
             <input
               type="checkbox"
               checked={pinnedOnly}
@@ -197,17 +201,23 @@ export function JournalBookView({
             Articles et découvertes épinglés seulement
           </label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <label className={ui.hintClassName || ''}>
+            <label className={ui.hintClassName || ''} style={OPTION_STYLE}>
               Du{' '}
               <input
                 type="date"
+                style={DATE_STYLE}
                 value={periodStart}
                 onChange={(e) => setPeriodStart(e.target.value)}
               />
             </label>
-            <label className={ui.hintClassName || ''}>
+            <label className={ui.hintClassName || ''} style={OPTION_STYLE}>
               au{' '}
-              <input type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />
+              <input
+                type="date"
+                style={DATE_STYLE}
+                value={periodEnd}
+                onChange={(e) => setPeriodEnd(e.target.value)}
+              />
             </label>
           </div>
           <label className={ui.hintClassName || ''}>

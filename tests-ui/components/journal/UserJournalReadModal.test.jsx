@@ -59,7 +59,7 @@ describe('UserJournalReadModal — lecture professeur alignée sur la vue MJ', (
     expect(screen.getByRole('heading', { name: 'Carnet d’Éva Test' })).toBeInTheDocument();
     expect(screen.getByText('Zone : Mare')).toBeInTheDocument();
     expect(screen.getByText(/7 caractères/)).toBeInTheDocument();
-    expect(screen.getByText(/élément\(s\) appris/)).toBeInTheDocument();
+    expect(screen.getByText(/élément\(s\) ajouté\(s\)/)).toBeInTheDocument();
     expect(screen.getByText('Noisetier')).toBeInTheDocument();
     expect(screen.getByText('Humus')).toBeInTheDocument();
 

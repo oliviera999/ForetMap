@@ -36,7 +36,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Le texte tapé pendant l'envoi d'une image est gardé, et la balise d'une image supprimée part avec elle.
 - Un échec (épingler, retirer, supprimer, envoyer une image) s'affiche.
-- Un élément disparu du site ne bloque plus l'article qui le citait.
+- Un élément disparu du site ne bloque plus l'article qui le citait, et n'affiche plus son code interne (G&L).
+- Avec un Wi-Fi qui ne répond plus, l'article gardé part dès que le serveur répond ; « Réessayer » le demande aussitôt.
 - Le « +1 » du journal G&L compte 40 caractères écrits par l'élève. La couverture du livre G&L porte son nom, et les
   textes disent « journal ».
 

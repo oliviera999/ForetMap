@@ -56,7 +56,7 @@ const router = express.Router();
 async function ensurePlayerJournalModuleEnabled(res) {
   const modules = await getGlModulesSettings();
   if (modules.playerJournalEnabled !== true) {
-    res.status(503).json({ error: 'Le carnet personnel est désactivé sur cette plateforme' });
+    res.status(503).json({ error: '« Mon journal » est fermé pour le moment.' });
     return false;
   }
   return true;

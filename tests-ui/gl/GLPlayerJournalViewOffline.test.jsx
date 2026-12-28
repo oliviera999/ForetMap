@@ -107,6 +107,45 @@ describe('GLPlayerJournalView sans réseau', () => {
     expect(await screen.findAllByText('Un soir au camp.')).toHaveLength(1);
   });
 
+  test('l’appareil se croit en ligne : « Réessayer », ou la sonde du serveur, envoie l’article', async () => {
+    const ecrire = async (texte) => {
+      fireEvent.click(bouton('+ Nouvel article'));
+      fireEvent.change(await screen.findByLabelText('Contenu de l’article'), {
+        target: { value: texte },
+      });
+      fireEvent.click(bouton('Terminer l’édition'));
+      await screen.findByText(/Gardé sur l’appareil/);
+    };
+    const sonde = vi.fn(async () => {
+      if (!online) throw new TypeError('injoignable');
+      return { ok: true };
+    });
+    vi.stubGlobal('fetch', sonde);
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      online = false;
+      render(<GLPlayerJournalView gameState={GAME_STATE} />);
+      await screen.findByText(/^Pas de réseau/);
+      await ecrire('Un soir au camp.');
+      online = true;
+      fireEvent.click(bouton('Réessayer'));
+      await screen.findByText('Ton article écrit sans réseau est envoyé ✓');
+      expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
+
+      online = false;
+      await ecrire('Le lendemain.');
+      await act(() => vi.advanceTimersByTimeAsync(15_000));
+      expect(rows).toHaveLength(1);
+      online = true;
+      await act(() => vi.advanceTimersByTimeAsync(15_000));
+      await waitFor(() => expect(rows).toHaveLength(2));
+      await waitFor(() => expect(screen.queryByText(/Pas de réseau/)).toBeNull());
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
   test('filtre par monde : seulement les mondes où l’élève a écrit, dans l’ordre', async () => {
     rows = [
       { id: 1, title: 'Dunes', ...MONDE_2 },

@@ -56,6 +56,13 @@ describe('« Mon journal » sans réseau', () => {
     expect(apiGL.mock.calls[0][2]).not.toHaveProperty('chapterId');
   });
 
+  test('prof qui a pris le contrôle du compte : rien n’est gardé au nom de l’élève', async () => {
+    session = { token: 't', auth: { userType: 'gl_player', userId: 12, impersonating: true } };
+    const { saved } = await ecrireSansReseau(GAME);
+    expect(saved).toBeInstanceOf(Error);
+    expect(stored()).toEqual([]);
+  });
+
   test('hors partie : `null` part ; partie inconnue : rien ne part, le serveur décide', async () => {
     await ecrireSansReseau({ ...GAME, status: 'ended' });
     await ecrireSansReseau(null);

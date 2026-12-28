@@ -39,7 +39,7 @@ export function UserJournalView({
     },
     [onForceLogout],
   );
-  const { adapter, feed, offline, draftNotice, stopEdit } = useOfflineJournal(
+  const { adapter, feed, offline, draftNotice, stopEdit, resume } = useOfflineJournal(
     createUserJournalOfflineAdapter,
     { ui: FM_JOURNAL_UI, onError },
   );
@@ -96,8 +96,8 @@ export function UserJournalView({
             Imprimer mon carnet
           </button>
         ) : null}
-        {feed.error ? (
-          <button type="button" className="btn btn-secondary" onClick={feed.reload}>
+        {feed.error || offline ? (
+          <button type="button" className="btn btn-secondary" onClick={resume}>
             Réessayer
           </button>
         ) : null}

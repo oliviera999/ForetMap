@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { REACHABILITY_PROBE_INTERVAL_MS, probeReachability } from '../networkStatus.js';
 import { isLocalArticleId } from './journalDraftQueue.js';
 import { useJournalFeed } from './useJournalFeed.js';
 
@@ -40,16 +41,27 @@ export function useOfflineJournal(createAdapter, { ui, onError }) {
     [adapter, words],
   );
 
+  /** Retour du réseau, ou « Réessayer » : les brouillons partent et le fil complet revient. */
+  const resume = useCallback(async () => {
+    const out = await sendDrafts();
+    if (!out || (out.synced === 0 && out.refused.length === 0)) await feedRef.current.reload();
+  }, [sendDrafts]);
+
   useEffect(() => {
     if (navigator.onLine !== false) void sendDrafts();
-    const onOnline = async () => {
-      const out = await sendDrafts();
-      // Le fil complet revient avec le réseau, même sans brouillon à envoyer.
-      if (!out || (out.synced === 0 && out.refused.length === 0)) await feedRef.current.reload();
-    };
-    window.addEventListener('online', onOnline);
-    return () => window.removeEventListener('online', onOnline);
-  }, [sendDrafts]);
+    window.addEventListener('online', resume);
+    return () => window.removeEventListener('online', resume);
+  }, [resume, sendDrafts]);
+
+  // Wi-Fi saturé ou serveur injoignable : l'appareil se croit en ligne et `online` n'arrive
+  // jamais. On sonde le serveur tant que l'avis « Pas de réseau » est affiché.
+  useEffect(() => {
+    if (!offline) return undefined;
+    const timer = setInterval(async () => {
+      if (navigator.onLine !== false && (await probeReachability())) await resume();
+    }, REACHABILITY_PROBE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [offline, resume]);
 
   /** « Terminer » : l'article qu'on écrivait n'est plus retenu, son brouillon peut partir. */
   const stopEdit = useCallback(() => {
@@ -58,5 +70,5 @@ export function useOfflineJournal(createAdapter, { ui, onError }) {
     if (isLocalArticleId(editingId)) void sendDrafts({ skipArticleIds: [] });
   }, [sendDrafts]);
 
-  return { adapter, feed, offline, draftNotice, stopEdit };
+  return { adapter, feed, offline, draftNotice, stopEdit, resume };
 }

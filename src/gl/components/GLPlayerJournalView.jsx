@@ -34,9 +34,12 @@ export function GLPlayerJournalView({ gameState, auth = null, onNavigateTab }) {
       createPlayerJournalOfflineAdapter({ getGame: () => gameRef.current, onOfflineChange }),
     [],
   );
-  const { adapter, feed, offline, draftNotice, stopEdit } = useOfflineJournal(createAdapter, {
-    ui: GL_JOURNAL_UI,
-  });
+  const { adapter, feed, offline, draftNotice, stopEdit, resume } = useOfflineJournal(
+    createAdapter,
+    {
+      ui: GL_JOURNAL_UI,
+    },
+  );
   const { title: helpTitle, body: helpBody } = useGlHelpContent('tab:my-journal');
   const [bookOpen, setBookOpen] = useState(false);
 
@@ -88,8 +91,8 @@ export function GLPlayerJournalView({ gameState, auth = null, onNavigateTab }) {
             Imprimer mon journal
           </GLButton>
         ) : null}
-        {feed.error ? (
-          <GLButton type="button" variant="secondary" onClick={feed.reload}>
+        {feed.error || offline ? (
+          <GLButton type="button" variant="secondary" onClick={resume}>
             Réessayer
           </GLButton>
         ) : null}

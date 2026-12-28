@@ -60,7 +60,7 @@ describe('GLPlayerJournalReadModal (vue MJ enrichie)', () => {
       expect(screen.getByText('Mon premier article')).toBeInTheDocument();
     });
 
-    expect(screen.getByText(/élément\(s\) appris/)).toBeInTheDocument();
+    expect(screen.getByText(/élément\(s\) ajouté\(s\)/)).toBeInTheDocument();
     expect(screen.getByText('Renard')).toBeInTheDocument();
     expect(
       screen.getByRole('combobox', { name: /Filtrer les imports par type/i }),

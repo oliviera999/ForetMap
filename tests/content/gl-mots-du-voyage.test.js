@@ -87,6 +87,12 @@ const REGISTRE_ELEVE = [
   // « Mon journal » : son éditeur et ses mots (avis sans réseau, filtre par monde).
   'src/gl/components/GLPlayerJournalArticleCard.jsx',
   'src/gl/components/journalUi.js',
+  'src/gl/components/GLPlayerJournalView.jsx',
+  'src/shared/journal/offlineJournalAdapter.js',
+  'src/shared/journal/journalArticleMeta.js',
+  'src/shared/journal/JournalFeedToolbar.jsx',
+  'src/shared/journal/JournalArticleReadCard.jsx',
+  'src/shared/journal/JournalBookView.jsx',
   'src/gl/utils/glMonde.js',
   // Déconnexion avec des articles pas encore envoyés.
   'src/gl/hooks/useGlLogout.js',
@@ -242,6 +248,11 @@ const LISTE_BLANCHE = [
     debut,
     'le Carnet de Sélène (DEC-183)',
   ]),
+  [
+    'src/gl/components/GLPlayerJournalView.jsx',
+    'Feuillette ton journal',
+    'le verbe feuilleter, pas une page de Sélène',
+  ],
   // — Prof : écrans ou branches que seul le prof voit ————————————————————————
   [
     'src/gl/constants/app-runtime.js',

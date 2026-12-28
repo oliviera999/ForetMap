@@ -262,6 +262,7 @@ export function buildPrivacyNotice({
     ],
     gl: [
       'le maître du jeu (MJ) et les enseignants : ton profil, ta progression et tes productions ;',
+      'ton journal : les enseignants qui suivent ta classe et les administrateurs, jamais les autres joueurs ;',
       'les administrateurs du site, pour le faire fonctionner ;',
       'les autres joueurs voient ton pseudo et ce que tu publies dans la partie, jamais ton e-mail ni ton mot de passe.',
     ],
@@ -457,7 +458,7 @@ export function buildPrivacyNotice({
     ? 'elles sont effacées quand tu te déconnectes'
     : 'elles attendent ta prochaine connexion, même après une déconnexion';
   const offlineJournal = clearLocalDataOnLogout
-    ? 'ils sont effacés quand tu te déconnectes'
+    ? 'ils sont effacés quand tu te déconnectes ; si ta session se ferme toute seule, ils attendent ta prochaine connexion'
     : 'ils attendent ta prochaine connexion, même après une déconnexion';
   const logoutExtra =
     logoutClearSiteDataScope === 'cache_storage'

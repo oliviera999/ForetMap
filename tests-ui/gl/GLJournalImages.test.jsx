@@ -16,6 +16,7 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
 import { GLPlayerJournalArticleCard } from '../../src/gl/components/GLPlayerJournalArticleCard.jsx';
 import { GLPlayerJournalReadModal } from '../../src/gl/components/GLPlayerJournalReadModal.jsx';
 import { resetGlJournalImagesForTests } from '../../src/gl/services/glJournalImages.js';
+import { playerJournalAdapter } from '../../src/gl/services/playerJournalAdapter.js';
 import { renderMarkdownToSafeHtml } from '../../src/shared/platform/markdown.js';
 
 const enTexte = {
@@ -62,21 +63,36 @@ describe('images du journal G&L', () => {
 
   test('carte de lecture : image du texte, puis vignette', async () => {
     const { unmount } = render(
-      <GLPlayerJournalArticleCard article={enTexte} onDelete={() => {}} />,
+      <GLPlayerJournalArticleCard
+        adapter={playerJournalAdapter}
+        article={enTexte}
+        onDelete={() => {}}
+      />,
     );
     await waitFor(() =>
       expect(screen.getByAltText('Mon dessin').getAttribute('src')).toBe('blob:journal'),
     );
     expectFetchedWithGlToken();
     unmount();
-    render(<GLPlayerJournalArticleCard article={enVignette} onDelete={() => {}} />);
+    render(
+      <GLPlayerJournalArticleCard
+        adapter={playerJournalAdapter}
+        article={enVignette}
+        onDelete={() => {}}
+      />,
+    );
     const thumb = await screen.findByAltText(/Illustration 1/);
     expect(thumb.getAttribute('src')).toBe('blob:journal');
   });
 
   test('édition : vignette et aperçu', async () => {
     const { container } = render(
-      <GLPlayerJournalArticleCard article={enTexte} editing onDelete={() => {}} />,
+      <GLPlayerJournalArticleCard
+        adapter={playerJournalAdapter}
+        article={enTexte}
+        editing
+        onDelete={() => {}}
+      />,
     );
     await waitFor(() =>
       expect(container.querySelector('.gl-player-journal__assets img')?.getAttribute('src')).toBe(
