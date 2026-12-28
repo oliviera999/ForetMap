@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : audit des bruitages et des musiques
+
+- `docs/AUDIT_SONS_GL_2026-12-28.md` : inventaire, volumes mesurés, provenance des pistes, sept défauts ouverts et pistes de
+  développement (paysage sonore, voix des espèces). Aucun code ne change.
+
 ### Corrigé — Carte suivie après une coupure, et parcours G&L de la nuit
 
 - **Temps réel** : après une coupure longue ou un redémarrage du serveur, l'écran redemande la carte affichée. Il restait
