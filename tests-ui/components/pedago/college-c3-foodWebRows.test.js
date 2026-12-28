@@ -29,7 +29,7 @@ describe('foodWebRows (sorti de FoodWebView)', () => {
       'efficace',
     );
   });
-  it('describeRow oriente « est mangée par » et nomme l’environnement', () => {
+  it('describeRow oriente « nourrit » et nomme l’environnement', () => {
     const d = describeRow({
       id: 1,
       interaction_type: 'predation',

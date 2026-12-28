@@ -263,7 +263,7 @@ describe('FoodWebGraph', () => {
     expect(node.getAttribute('tabindex')).toBe('0');
     expect(node.getAttribute('role')).toBe('button');
     expect(edge.getAttribute('tabindex')).toBe('0');
-    expect(edge.getAttribute('aria-label')).toMatch(/Prédation : Lapin est mangée par Renard/);
+    expect(edge.getAttribute('aria-label')).toMatch(/Prédation : Lapin nourrit Renard/);
   });
 
   test('T2 : tabulation itinérante — un seul arrêt par famille, flèches du clavier', () => {
@@ -484,7 +484,7 @@ describe('FoodWebGraph', () => {
     const { getByText } = render(<FoodWebGraph items={ITEMS} highlightPlantId={20} />);
     // Lapin : mange le trèfle, est mangé par le renard.
     expect(getByText(/mange\s*:\s*Trèfle/)).toBeTruthy();
-    expect(getByText(/est mangée par\s*:\s*Renard/)).toBeTruthy();
+    expect(getByText(/nourrit\s*:\s*Renard/)).toBeTruthy();
   });
 
   test('la disposition « Fiche » n’est proposée qu’une fois une espèce isolée', () => {

@@ -53,7 +53,7 @@ export const INTERACTION_EDGE_STYLES = Object.freeze({
   facilitation: { color: '#009e73', dash: '8 3 2 3', width: 2 },
 });
 
-/** Types « flux trophique » (sens écologique « est mangée par »). */
+/** Types « flux trophique » (sens écologique « nourrit »). */
 export const TROPHIC_EDGE_TYPES = Object.freeze([
   'herbivorie',
   'predation',

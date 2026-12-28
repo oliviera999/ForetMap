@@ -427,7 +427,7 @@ d'observation** pour l'écriture naturaliste libre.
   Cette bulle n’apparaît que si au moins une relation visible n’a pas de cible. Le
   catalogue livré n’en a plus besoin pour les décomposeurs ni pour la gambusie.
 - **Cliquer une flèche répond sous le graphe** : le type de relation, sa phrase dans le
-  bon sens écologique (« Lapin → est mangée par → Renard »), la description saisie par le
+  bon sens écologique (« Lapin → nourrit → Renard »), la description saisie par le
   professeur, puis les mots de glossaire rattachés. Avant, la réponse s'affichait dans la
   colonne de gauche, souvent hors de vue, et se limitait aux mots de glossaire.
 - **Arriver depuis une fiche plante isole l'espèce.** Le bouton « Voir le réseau

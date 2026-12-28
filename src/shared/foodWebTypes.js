@@ -86,7 +86,7 @@ export const POLLINATION_TYPE = 'pollinisation';
  * `lib/shared/foodWebCore.js`, qui porte la documentation complète de `matterFlow`.
  *
  * Convention : `from` = acteur, `to` = cible. La flèche affichée suit le sens
- * écologique « est mangée par » (flux d'énergie de la ressource vers le
+ * écologique « nourrit » (flux d'énergie de la ressource vers le
  * consommateur), d'où l'inversion sur les types trophiques (`consumed`).
  *
  * `matterFlow` dit dans quel sens la matière circule le long du lien stocké :
@@ -94,25 +94,36 @@ export const POLLINATION_TYPE = 'pollinisation';
  * cible (excrétion, nitrification, assimilation), `none` pour un service. C'est cette
  * inversion, invisible tant que `nitrification` mélangeait trois relations, que le type
  * rend désormais explicite.
+ *
+ * `relation` se lit entre deux noms d'espèces dont le genre est inconnu : jamais de participe
+ * accordé (« est mangée par »), toujours un verbe invariable (« Zèbre nourrit Lion »).
  */
 export const INTERACTION_TYPE_META = {
   pollinisation: { orientation: 'directed', relation: 'pollinise', matterFlow: 'none' },
-  herbivorie: { orientation: 'consumed', relation: 'est mangée par', matterFlow: 'to_from' },
-  predation: { orientation: 'consumed', relation: 'est mangée par', matterFlow: 'to_from' },
+  herbivorie: { orientation: 'consumed', relation: 'nourrit', matterFlow: 'to_from' },
+  predation: { orientation: 'consumed', relation: 'nourrit', matterFlow: 'to_from' },
   plante_hote: { orientation: 'directed', relation: 'se développe sur', matterFlow: 'none' },
-  decomposition: { orientation: 'consumed', relation: 'est décomposée par', matterFlow: 'to_from' },
+  decomposition: {
+    orientation: 'consumed',
+    relation: 'nourrit, par sa matière morte,',
+    matterFlow: 'to_from',
+  },
   nitrification: { orientation: 'directed', relation: 'enrichit', matterFlow: 'from_to' },
   symbiose: { orientation: 'mutual', relation: 'en symbiose avec', matterFlow: 'none' },
   competition: { orientation: 'mutual', relation: 'en compétition avec', matterFlow: 'none' },
-  detritivorie: { orientation: 'consumed', relation: 'est fragmentée par', matterFlow: 'to_from' },
-  frugivorie: { orientation: 'consumed', relation: 'est mangée par', matterFlow: 'to_from' },
-  granivorie: { orientation: 'consumed', relation: 'est mangée par', matterFlow: 'to_from' },
-  parasitisme: { orientation: 'consumed', relation: 'est parasitée par', matterFlow: 'to_from' },
+  detritivorie: {
+    orientation: 'consumed',
+    relation: 'nourrit, par ses débris,',
+    matterFlow: 'to_from',
+  },
+  frugivorie: { orientation: 'consumed', relation: 'nourrit', matterFlow: 'to_from' },
+  granivorie: { orientation: 'consumed', relation: 'nourrit', matterFlow: 'to_from' },
+  parasitisme: { orientation: 'consumed', relation: 'sert d’hôte à', matterFlow: 'to_from' },
   // Migration 427 : un charognard mange un animal mort. C'est un consommateur, ni un prédateur
   // (il ne tue pas) ni un décomposeur (il ne minéralise rien).
   necrophagie: {
     orientation: 'consumed',
-    relation: 'est mangée, une fois morte, par',
+    relation: 'nourrit, après sa mort,',
     matterFlow: 'to_from',
   },
   excretion: {
@@ -120,12 +131,12 @@ export const INTERACTION_TYPE_META = {
     relation: 'enrichit par ses déjections',
     matterFlow: 'from_to',
   },
-  assimilation: { orientation: 'directed', relation: 'est assimilé par', matterFlow: 'from_to' },
+  assimilation: { orientation: 'directed', relation: 'nourrit', matterFlow: 'from_to' },
   // Migration 272 : quatre rapports sans transfert de matière, et la mycophagie, qui en est
   // un — brouter un mycélium vivant n'est pas fragmenter de la matière morte.
   mutualisme: { orientation: 'mutual', relation: 'en mutualisme avec', matterFlow: 'none' },
   commensalisme: { orientation: 'directed', relation: 'profite de', matterFlow: 'none' },
-  mycophagie: { orientation: 'consumed', relation: 'est consommée par', matterFlow: 'to_from' },
+  mycophagie: { orientation: 'consumed', relation: 'nourrit', matterFlow: 'to_from' },
   allelopathie: {
     orientation: 'directed',
     relation: 'inhibe par ses substances',
@@ -191,7 +202,9 @@ export function orientInteraction(fromId, toId, type) {
   const from = fromId == null ? null : Number(fromId);
   const to = toId == null ? null : Number(toId);
   if (meta.orientation === 'consumed') {
-    return { tailId: to, headId: from, symmetric: false, relation: meta.relation };
+    // Sans espèce en face, la ressource est le milieu : lui prêter « sa mort » n'aurait aucun sens.
+    const relation = to == null ? 'nourrit' : meta.relation;
+    return { tailId: to, headId: from, symmetric: false, relation };
   }
   return {
     tailId: from,

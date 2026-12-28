@@ -24,6 +24,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   biomes » se limite à ceux du chapitre. Supprimer un lien demande confirmation (profs).
 - **Graphe** (les deux jeux) : la pointe d'une flèche a la couleur de son trait ; elle restait noire pour les débris, les
   fruits et les types récents.
+- **Accords** (les deux jeux) : « Zèbre *nourrit* Lion », et non plus « Zèbre est *mangée* par Lion ». Débris, animaux morts et
+  parasites ont aussi leur verbe sans accord.
 - **Plante hôte** (les deux jeux) : « le damier *se développe sur* la succise », et non plus « *héberge* ».
 - **Import de la Trame** : un lien sorti du fichier quitte aussi les fiches ; une saisie à la main n'est jamais touchée.
 - Migration `427`. Audit : [`docs/AUDIT_RESEAU_TROPHIQUE_GL_2026-12-28.md`](docs/AUDIT_RESEAU_TROPHIQUE_GL_2026-12-28.md).

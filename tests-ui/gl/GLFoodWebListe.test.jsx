@@ -72,7 +72,7 @@ describe('GLFoodWebPanel — sens des liens et liste', () => {
     render(<GLFoodWebPanel biomes={BIOMES} />);
     fireEvent.click(await screen.findByRole('button', { name: 'graphe de 3 liens' }));
     const phrase = await screen.findByRole('status');
-    expect(phrase).toHaveTextContent('Zèbre est mangée par Lion. Le lion chasse le zèbre.');
+    expect(phrase).toHaveTextContent('Zèbre nourrit Lion. Le lion chasse le zèbre.');
     expect(phrase).toHaveTextContent('Source : Guide');
     expect(phrase).not.toHaveTextContent('Lion → Zèbre');
   });
@@ -107,7 +107,7 @@ describe('GLFoodWebPanel — sens des liens et liste', () => {
     const efface = () => apiGLMock.mock.calls.filter(([, methode]) => methode === 'DELETE');
     fireEvent.click(bouton);
     await waitFor(() =>
-      expect(confirm).toHaveBeenCalledWith('Supprimer le lien « Zèbre est mangée par Lion » ?'),
+      expect(confirm).toHaveBeenCalledWith('Supprimer le lien « Zèbre nourrit Lion » ?'),
     );
     expect(efface()).toHaveLength(0);
     confirm.mockReturnValue(true);

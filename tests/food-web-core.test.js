@@ -102,13 +102,22 @@ test('INTERACTION_TYPE_META — couvre tous les types', () => {
   assert.strictEqual(interactionTypeMeta('inconnu').orientation, 'directed');
 });
 
-test('orientInteraction — sens écologique « est mangée par »', () => {
+test('relation : aucun participe accordé, le genre des espèces est inconnu', () => {
+  for (const type of INTERACTION_TYPES) {
+    const { relation } = orientInteraction(1, 2, type);
+    assert.doesNotMatch(relation, /\best \S+ée?\b/, `${type} : « ${relation} »`);
+  }
+  assert.strictEqual(orientInteraction(1, 2, 'necrophagie').relation, 'nourrit, après sa mort,');
+  assert.strictEqual(orientInteraction(1, null, 'necrophagie').relation, 'nourrit');
+});
+
+test('orientInteraction — sens écologique « nourrit »', () => {
   // Trophique : la flèche est inversée (de la proie/cible vers le consommateur).
   const pred = orientInteraction(10, 20, 'predation');
   assert.strictEqual(pred.tailId, 20);
   assert.strictEqual(pred.headId, 10);
   assert.strictEqual(pred.symmetric, false);
-  assert.strictEqual(pred.relation, 'est mangée par');
+  assert.strictEqual(pred.relation, 'nourrit');
 
   const herbi = orientInteraction(3, 7, 'herbivorie');
   assert.strictEqual(herbi.tailId, 7);

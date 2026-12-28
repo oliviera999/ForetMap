@@ -19,7 +19,7 @@ function phraseDuMilieu(row) {
   return { espece, verbe };
 }
 
-/** Phrase d'un lien, dans le sens de la flèche : « Zèbre est mangée par Lion ». */
+/** Phrase d'un lien, dans le sens de la flèche : « Zèbre nourrit Lion ». */
 export function phraseDuLien(row) {
   if (row.to_id == null) {
     const { espece, verbe } = phraseDuMilieu(row);

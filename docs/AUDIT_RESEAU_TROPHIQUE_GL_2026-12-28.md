@@ -20,6 +20,7 @@ altérée » ; montage du panneau G&L avec des données d'essai ; recherche web 
 >
 > - **Fait** : lots 1 à 6 du § 4. Un défaut de plus, trouvé à la relecture : le lemming à collier
 >   mange surtout du saule, pas de la mousse. Le réseau de la toundra est corrigé.
+> - **Accords** : « Zèbre nourrit Lion » remplace « est mangée par » dans les deux jeux.
 > - **Décisions** : type « nécrophagie » créé pour les deux produits ; la Succise entre dans le réseau
 >   des landes à la place de la bruyère cendrée ; « Retisser » reste comme il est (les liens d'un
 >   biome se lisent dans « La nature »).

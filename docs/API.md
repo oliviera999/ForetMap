@@ -5619,7 +5619,7 @@ matière morte), l'allélopathie et la facilitation (deux relations de voisinage
 
 La migration `427` ajoute la nécrophagie, **pour les deux produits** : un charognard mange des
 animaux morts. Il ne tue pas (`predation`), ne fragmente pas la litière (`detritivorie`) et ne
-minéralise rien (`decomposition`). Sa relation se lit « est mangée, une fois morte, par ».
+minéralise rien (`decomposition`). Sa relation se lit « nourrit, après sa mort, ».
 
 **Types montrés au collège** (`COLLEGE_INTERACTION_TYPE_ENUM`, `src/shared/enums/biodivEnums.js`) :
 `pollinisation`, `herbivorie`, `frugivorie`, `granivorie`, `predation`, `plante_hote`,
@@ -5678,7 +5678,7 @@ et la parité entre les deux fichiers, sont tenues par `tests/food-web-matter-fl
 > niveau 2, si bien que son prédateur passe au niveau 3, et s’affiche dans une voie « Détritivores »
 > à côté des décomposeurs ; la vue `v_food_web` n’a pas eu à être recréée) et les trois champs de qualité du lien
 > (`evidence_level`, `pollination_efficacy`, `source_ref`). Convention d'affichage : la donnée stocke `from` = acteur /
-> `to` = cible, mais la flèche est rendue dans le sens écologique « est mangée par » (flux d'énergie
+> `to` = cible, mais la flèche est rendue dans le sens écologique « nourrit » (flux d'énergie
 > de la ressource vers le consommateur) pour les types trophiques ; voir
 > `lib/shared/foodWebCore.js` (`orientInteraction`).
 >
