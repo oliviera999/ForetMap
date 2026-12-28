@@ -100,6 +100,20 @@
     white-space: nowrap;
   }
   .gl-projection--pilote .gl-projection__etat .gl-projection__paysage {
+    gap: 0.1em 0.25em;
+    margin-top: 0;
     font-size: 0.72em;
+    line-height: 1.05;
+  }
+  /* La place de la seconde ligne : le titre des pages et les deux boutons tiennent en hauteur. */
+  .gl-projection--pilote .gl-projection__chasse:has(.gl-projection__paysage) h2 {
+    line-height: 1.2;
+  }
+  .gl-projection--pilote
+    .gl-projection__etat:has(.gl-projection__paysage)
+    .gl-plateau-music
+    .gl-btn {
+    width: auto;
+    white-space: nowrap;
   }
 }
