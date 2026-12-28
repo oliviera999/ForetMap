@@ -224,3 +224,37 @@ describe('useForetmapRealtime — garde de session (audit 26/11 S3)', () => {
     expect(setTasks).not.toHaveBeenCalled();
   });
 });
+
+describe('useForetmapRealtime — carte suivie après une reconnexion', () => {
+  const cartesDemandees = () =>
+    fakeSocket.emit.mock.calls.filter(([e]) => e === 'subscribe:map').map(([, p]) => p.mapId);
+
+  it('redemande la carte affichée : une connexion neuve repart de celle de l’ouverture', async () => {
+    const fixes = {
+      enabled: true,
+      fetchAll: vi.fn(),
+      forceLogout: vi.fn(),
+      setTasks: vi.fn(),
+      setTaskProjects: vi.fn(),
+      setZones: vi.fn(),
+      setPlants: vi.fn(),
+      setMarkers: vi.fn(),
+    };
+    const { rerender } = renderHook(
+      ({ carte }) => useForetmapRealtime({ ...fixes, activeMapId: carte }),
+      { initialProps: { carte: 'm1' } },
+    );
+    await waitFor(() =>
+      expect(fakeSocket.on).toHaveBeenCalledWith('connect', expect.any(Function)),
+    );
+    act(() => fakeSocket.fire('connect'));
+    rerender({ carte: 'm2' });
+    expect(cartesDemandees()).toEqual(['m1', 'm2']);
+
+    act(() => fakeSocket.fire('disconnect', 'transport close'));
+    act(() => fakeSocket.fire('connect'));
+    // `reconnect` (gestionnaire) suit `connect` : un seul abonnement par reconnexion.
+    act(() => fakeSocket.fireManager('reconnect'));
+    expect(cartesDemandees()).toEqual(['m1', 'm2', 'm2']);
+  });
+});
