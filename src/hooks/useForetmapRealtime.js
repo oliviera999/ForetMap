@@ -295,6 +295,9 @@ export function useForetmapRealtime({
         subscribeCurrentMap();
       };
       const onDisconnect = (reason) => {
+        // Une connexion neuve (coupure longue, serveur redémarré) repart de la carte du handshake,
+        // celle de l'ouverture : l'écran doit redemander la sienne à la reconnexion.
+        subscribedMapIdRef.current = null;
         if (reason === 'io client disconnect') {
           clearOfflineTimer();
           setRtStatus('off');

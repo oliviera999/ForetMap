@@ -63,6 +63,10 @@ jobs:
 
       - name: Initialize test database
         run: npm run db:init
+        # `NODE_ENV=test` coupe le chargement des catalogues « Tenir » (`lib/glTenirSync.js`) et le
+        # serveur ne les charge pas au démarrage : sans ceci, ni défi du soir, ni phrase d'Olu.
+        env:
+          GL_TENIR_SYNC: '1'
 
       - name: Build frontend (Vite)
         run: npm run build

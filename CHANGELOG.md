@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Carte suivie après une coupure, et parcours G&L de la nuit
+
+- **Temps réel** : après une coupure longue ou un redémarrage du serveur, l'écran redemande la carte affichée. Il restait
+  abonné à celle de l'ouverture : les changements de la carte affichée n'arrivaient plus qu'au rafraîchissement périodique.
+- **Parcours G&L de la nuit et E2E complet** : la base d'essai charge les catalogues « Tenir à deux » (`GL_TENIR_SYNC=1`).
+  Sans eux, cinq scénarios échouaient chaque nuit, faute de défi du soir et de phrases d'Olu.
+
 ### Modifié — Trois choix de l'audit, et ce que des essais étendus ont trouvé
 
 - **Plan public** : un lieu éteint dans la Visite y reste, sans ses textes de visite.
