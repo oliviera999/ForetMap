@@ -68,6 +68,21 @@ export function isGlDemoRequested(mode) {
   return !!(mode && (mode.profile || mode.kiosk));
 }
 
+/**
+ * Borne : retient un lien qui ferait quitter le jeu (nouvel onglet, autre page). La remise à zéro
+ * ne concerne que l'onglet du jeu : une borne partie sur Wikipédia y restait (audit du 28/12/2026,
+ * D5). À poser en capture sur la racine : les fenêtres rendues par un portail y passent aussi.
+ * @param {{ target: EventTarget, preventDefault: () => void }} event
+ */
+export function retenirLienDeSortie(event) {
+  const lien = event?.target?.closest?.('a[href]');
+  if (!lien) return;
+  const ici = window.location;
+  const memePage =
+    lien.target !== '_blank' && lien.origin === ici.origin && lien.pathname === ici.pathname;
+  if (!memePage) event.preventDefault();
+}
+
 /** Onglet d'atterrissage d'une session de démonstration. */
 export function glDemoLandingTab(mode) {
   if (mode?.profile === GL_DEMO_PROFILE_PARENTS) return 'parents';

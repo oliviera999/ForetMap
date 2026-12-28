@@ -19,6 +19,8 @@ const {
   syncChapterSpells,
   validateSpellCodesExist,
 } = require('../../lib/glChapterSpells');
+const { isGlDiscoveryGuest } = require('../../lib/gl/discoveryGuest');
+const { GUEST_BLOCKED_BODY, findGuestChapter } = require('../../lib/gl/guestShowcase');
 const {
   MARKER_SELECT,
   formatMarkerRow,
@@ -348,17 +350,25 @@ async function readChapterFull(slugOrId, { userType = null } = {}) {
   return { chapter, markers };
 }
 
-/** GET /api/gl/chapters — liste publique des chapitres (sans markers). */
+/**
+ * GET /api/gl/chapters — liste publique des chapitres (sans markers). Un visiteur sans compte ne
+ * reçoit que le chapitre de la vitrine (D6, audit « Découvrir sans compte » du 28/12/2026).
+ */
 router.get(
   '/',
   requireGlPermission('gl.read'),
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    const visiteur = isGlDiscoveryGuest(req.glAuth);
+    const vitrine = visiteur ? await findGuestChapter({ queryOne }) : null;
+    if (visiteur && !vitrine) return res.json([]);
     const rows = await queryAll(
       `SELECT c.id, c.slug, c.title, c.biome,
             c.map_image_url, c.map_image_frame_json, c.theme_json, c.plateau_number,
             c.map_markers_visible, c.map_zones_visible, c.order_index
        FROM gl_chapters c
+      ${visiteur ? 'WHERE c.id = ?' : ''}
       ORDER BY c.order_index ASC, c.id ASC`,
+      visiteur ? [vitrine.id] : [],
     );
     const chapterIds = rows.map((row) => row.id);
     const biomesMap = await loadBiomesForChapterIds({ queryAll }, chapterIds);
@@ -385,6 +395,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const slug = normalizeSlug(req.params.slug);
     if (!slug) return res.status(400).json({ error: 'Slug invalide' });
+    if (isGlDiscoveryGuest(req.glAuth)) {
+      const vitrine = await findGuestChapter({ queryOne });
+      if (vitrine?.slug !== slug) return res.status(403).json({ ...GUEST_BLOCKED_BODY });
+    }
     const data = await readChapterFull(slug, { userType: req.glAuth?.userType ?? null });
     if (!data) return res.status(404).json({ error: 'Chapitre introuvable' });
     return res.json({

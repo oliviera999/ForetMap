@@ -1,7 +1,8 @@
 # Audit G&L — « Découvrir sans compte » — 28 décembre 2026
 
-> **État (28/12/2026)** : **ouvert**. Aucun code changé. Quatre lots proposés au § 5, trois
-> décisions à prendre au § 6.
+> **État (28/12/2026)** : **traité**. Les quatre lots du § 5 ont été livrés le jour même, sur la
+> même branche que l'audit ; ce qui a été fait, constat par constat, est au § 7. Les constats
+> ci-dessous décrivent l'état **d'avant**.
 
 Instantané daté (code de `main` en v1.294.11, la version en production ce jour-là). Second passage :
 les constats du 14 décembre (O1 à O6, M1 à M8, tracés dans `CHANGELOG.md`) avaient été corrigés le
@@ -160,7 +161,7 @@ livré avec le code : s'il a été réécrit dans l'administration, la productio
 Chaque lot met à jour `docs/reference/gl/roles-et-connexion.md` et `docs/API.md` là où le
 comportement change.
 
-## 6. Décisions à prendre
+## 6. Décisions à prendre (tranchées au § 7)
 
 1. **Quiz d'essai des parents (D3)** : questions tirées au hasard dans tout le jeu, avec contrôle du
    tirage, ou petit lot fixe de questions choisies ? _Conseil : le tirage contrôlé, sans contenu à
@@ -169,3 +170,26 @@ comportement change.
    et l'épilogue ? _Conseil : seulement le premier monde, le seul que la visite utilise._
 3. **Place du lien (DEC-112)** : le laisser sous « Plus », ou le remonter sous le formulaire ?
    _Conseil : le remonter si la visite doit servir aux familles, sinon ne rien changer._
+
+## 7. Suites (28/12/2026)
+
+**Décisions.** 1 : tirage contrôlé, sous la forme d'un lot d'essai calculé par le serveur (voir D3). 2 :
+premier monde seul. 3 : le lien reste sous « Plus » (`DEC-112` inchangée).
+
+| N°  | Fait                                                                                                                                                                                                                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1  | Le mur prend la place de la carte du moment et reçoit le focus ; la phrase d'une partie en classe a disparu ; « Recommencer » partout.                                                                                                                                                                 |
+| D2  | « J'ai lu » absent des pages et des mots expliqués pour un visiteur.                                                                                                                                                                                                                                   |
+| D3  | Lot d'essai de 24 questions au plus, prises dans les biomes du premier monde (`lib/gl/guestShowcase.js`) ; hors du lot, `403` à la présentation comme à la correction. Un simple contrôle du tirage ne suffisait pas : en redemandant des tirages, on parcourait toute la banque. Quiz du récit fermé. |
+| D4  | Écran à sa hauteur naturelle sur téléphone et tablette debout, barre du haut du visiteur sur une ligne, geste suivant amené à l'écran. Mesuré sur 390 × 664 : « Lancer les dés » est entier dès l'arrivée, au-dessus de la barre d'onglets ; « Fouiller » est entier après le jet.                     |
+| D5  | Sur la borne : fiches sans lien, « Vos données » en texte, et tout lien sortant retenu à la racine.                                                                                                                                                                                                    |
+| D6  | Un seul chapitre servi, listes de questions fermées, pages sans coût ni gain.                                                                                                                                                                                                                          |
+| D7  | « Ta visite sans compte est finie. » et « Rouvrir la visite » ; rien de tel après une sortie voulue.                                                                                                                                                                                                   |
+| D8  | Aide de l'onglet, borne, vitrine des parents et commentaire de `GLAuthView.jsx` à jour.                                                                                                                                                                                                                |
+| D9  | « L'équipe avance ».                                                                                                                                                                                                                                                                                   |
+| D10 | « Bongo (animal) », « Lire la licence », « Voir la source ».                                                                                                                                                                                                                                           |
+| D11 | Titre de niveau 1, repère `<nav>` sur téléphone, mots expliqués assombris de 15 %.                                                                                                                                                                                                                     |
+| D12 | « Retour à la connexion » à 44 px. Sous-onglets : la zone sensible faisait déjà 44 px (pseudo-élément), le dessin reste à 40. Mots expliqués : liens dans une phrase, exception admise (WCAG 2.5.8), inchangés.                                                                                        |
+| D13 | Une page compte comme lue quand sa ficelle est dénouée ; « Relire une page ».                                                                                                                                                                                                                          |
+| D14 | Événement `guest_open` (`decouverte`, `parents`, `borne`). Rupture de série : `open` et `tab_open` ne comptent plus les visiteurs.                                                                                                                                                                     |
+| D15 | Le plateau d'essai reçoit le chapitre déjà lu par le jeu.                                                                                                                                                                                                                                              |

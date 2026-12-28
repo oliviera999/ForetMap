@@ -117,39 +117,42 @@ export function GLBottomNav({
   const showMoreActive =
     moreActive == null ? primaryTabs.every((tab) => tab.id !== activeTab) : !!moreActive;
   return (
-    <nav
-      className={`gl-bottom-nav${avecPlus ? '' : ' gl-bottom-nav--tous'}`}
-      role="tablist"
-      aria-label="Navigation principale"
-      data-onglets={primaryTabs.length}
-    >
-      {primaryTabs.map((tab) => (
-        <GlNavTabButton
-          key={tab.id}
-          tab={tab}
-          activeTab={activeTab}
-          onTabChange={onTabChange}
-          tabIdPrefix={tabIdPrefix}
-          panelIdPrefix={panelIdPrefix}
-          className="gl-bottom-nav-item"
-          showLabel
-          peint={peint}
-        />
-      ))}
-      {avecPlus ? (
-        <button
-          type="button"
-          className={`gl-bottom-nav-item gl-bottom-nav-more${showMoreActive ? ' is-active' : ''}`}
-          aria-label={`Plus d'onglets${overflowCount > 0 ? ` (${overflowCount} disponibles)` : ''}`}
-          aria-haspopup="dialog"
-          onClick={onOpenDrawer}
-        >
-          <span className="gl-tab-icon foretmap-emoji-text-mixed" aria-hidden>
-            ⋯
-          </span>
-          <span className="gl-tab-label">Plus</span>
-        </button>
-      ) : null}
+    // Le repère `nav` autour de la liste d'onglets : `role="tablist"` posé sur `<nav>` l'effaçait.
+    <nav className="gl-bottom-nav-repere" aria-label="Navigation du jeu">
+      <div
+        className={`gl-bottom-nav${avecPlus ? '' : ' gl-bottom-nav--tous'}`}
+        role="tablist"
+        aria-label="Navigation principale"
+        data-onglets={primaryTabs.length}
+      >
+        {primaryTabs.map((tab) => (
+          <GlNavTabButton
+            key={tab.id}
+            tab={tab}
+            activeTab={activeTab}
+            onTabChange={onTabChange}
+            tabIdPrefix={tabIdPrefix}
+            panelIdPrefix={panelIdPrefix}
+            className="gl-bottom-nav-item"
+            showLabel
+            peint={peint}
+          />
+        ))}
+        {avecPlus ? (
+          <button
+            type="button"
+            className={`gl-bottom-nav-item gl-bottom-nav-more${showMoreActive ? ' is-active' : ''}`}
+            aria-label={`Plus d'onglets${overflowCount > 0 ? ` (${overflowCount} disponibles)` : ''}`}
+            aria-haspopup="dialog"
+            onClick={onOpenDrawer}
+          >
+            <span className="gl-tab-icon foretmap-emoji-text-mixed" aria-hidden>
+              ⋯
+            </span>
+            <span className="gl-tab-label">Plus</span>
+          </button>
+        ) : null}
+      </div>
     </nav>
   );
 }

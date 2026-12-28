@@ -372,9 +372,20 @@ body.gl-body {
   display: none;
 }
 
+/* Visiteur sans compte : la marque et l'aide tiennent sur une ligne (rien d'autre à y loger). */
+.gl-topbar--compact.gl-topbar--visiteur {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
 .gl-topbar--compact .gl-logout {
   padding: 6px 10px;
   font-size: var(--text-sm);
+}
+
+/* Repère `<nav>` de la barre du bas : aucune boîte à lui (la liste d'onglets est fixée). */
+.gl-bottom-nav-repere {
+  display: contents;
 }
 
 .gl-bottom-nav {
@@ -1360,9 +1371,20 @@ button.gl-brand-hub__card:focus-visible {
   text-underline-offset: 2px;
 }
 
+/* Borne : un lien vers un autre site, écrit dans une page, se lit comme du texte (il est retenu). */
+.gl-app--kiosque .gl-markdown a[href^='http'] {
+  color: inherit;
+  text-decoration: none;
+  pointer-events: none;
+}
+.gl-app--kiosque .gl-markdown a[href^='http']::after {
+  content: none;
+}
+
 a.gl-glossary-inline-link,
 .gl-markdown a.gl-glossary-inline-link {
-  color: var(--gl-color-accent);
+  /* L'accent, un peu foncé : 4,5:1 au moins sur le fond gris bleuté des biomes (il donnait 4,25). */
+  color: color-mix(in srgb, var(--gl-color-accent) 85%, black);
   font-weight: var(--fw-semibold);
   text-decoration: underline;
   text-decoration-style: dotted;

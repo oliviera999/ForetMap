@@ -39,20 +39,18 @@ function feuillet(code, titre) {
   return { feuilletCode: code, titre, displayText: `Texte de ${titre}.` };
 }
 
-function mockApi({ feuillets = 'ok', chapitres = 'ok' } = {}) {
+/** Le chapitre de la visite, tel que `useGlGameRuntime` le passe au plateau. */
+const PLATEAU = {
+  chapter: { id: 3, slug: 'plateau-un', title: 'Plateau 1', plateau_number: 1 },
+  markers: MARKERS,
+};
+const vitrine = (props) =>
+  render(<GLGuestDemoBoard onExitGuest={() => {}} plateauServi={PLATEAU} {...props} />);
+
+function mockApi({ feuillets = 'ok' } = {}) {
   let resoudreFeuillets = null;
   apiGL.mockImplementation(async (path) => {
     if (path === '/api/gl/mascots/affichage') return { mascots: [PACK_GNOME], temoin: null };
-    if (path === '/api/gl/chapters') {
-      if (chapitres === 'erreur') throw new Error('réseau');
-      return [
-        { slug: 'classique', plateau_number: null },
-        { slug: 'plateau-un', plateau_number: 1 },
-      ];
-    }
-    if (path === '/api/gl/chapters/plateau-un') {
-      return { chapter: { id: 3, slug: 'plateau-un', title: 'Plateau 1' }, markers: MARKERS };
-    }
     if (path === '/api/gl/lore/demo-feuillets') {
       if (feuillets === 'attente') {
         return new Promise((resolve) => {
@@ -86,7 +84,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
 
   test('rendu type Tenir : bandeau, carte du moment, plateau en présentation tenir', async () => {
     mockApi();
-    render(<GLGuestDemoBoard onExitGuest={() => {}} />);
+    vitrine();
     expect(screen.getByTestId('gl-tenir-bandeau')).toHaveTextContent('Visiteurs');
     expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1');
     const carte = screen.getByTestId('gl-tenir-maintenant');
@@ -110,7 +108,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
 
   test('mascotte : un vrai pack du catalogue de rendu, jamais l’avatar de repli', async () => {
     mockApi();
-    render(<GLGuestDemoBoard onExitGuest={() => {}} />);
+    vitrine();
     await waitFor(() => expect(dernierPlateau().teams[0].mascot_id).toBe(PACK_GNOME.id));
     expect(apiGL).toHaveBeenCalledWith('/api/gl/mascots/affichage');
     expect(dernierPlateau().teams[0].type).toBe('gnome');
@@ -120,7 +118,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
   test('jet : deux dés, l’équipe avance de case en case, la carte le dit', async () => {
     mockApi();
     const alea = vi.spyOn(Math, 'random').mockReturnValueOnce(0.4).mockReturnValueOnce(0.6);
-    render(<GLGuestDemoBoard onExitGuest={() => {}} />);
+    vitrine();
     await waitFor(() => expect(dernierPlateau().markers).toHaveLength(MARKERS.length));
     expect(dernierPlateau().teams[0].position_marker_id).toBe(100);
     fireEvent.click(document.querySelector('[data-geste="lancer"]'));
@@ -137,7 +135,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
 
   test('page trouvée puis lue : aucun cœur, aucun coût, aucun nom de zone du jeu classique', async () => {
     mockApi();
-    render(<GLGuestDemoBoard onExitGuest={() => {}} />);
+    vitrine();
     await waitFor(() => expect(dernierPlateau().markers).toHaveLength(MARKERS.length));
     await fouillerAuCentre(ZONES[1]);
     expect(screen.getByTestId('gl-tenir-retour')).toHaveTextContent('Page trouvée !');
@@ -167,7 +165,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
 
   test('fouille à côté : froid, une plume, la fouille est comptée', async () => {
     mockApi();
-    render(<GLGuestDemoBoard onExitGuest={() => {}} />);
+    vitrine();
     await waitFor(() => expect(dernierPlateau().markers).toHaveLength(MARKERS.length));
     fireEvent.click(document.querySelector('[data-geste="fouiller"]'));
     act(() => {
@@ -183,7 +181,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
 
   test('M4 : « Ouverture de la page… » seul pendant le chargement, jamais avec une erreur', async () => {
     const api = mockApi({ feuillets: 'attente' });
-    render(<GLGuestDemoBoard onExitGuest={() => {}} />);
+    vitrine();
     await waitFor(() => expect(dernierPlateau().markers).toHaveLength(MARKERS.length));
     await fouillerAuCentre(ZONES[0]);
     fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
@@ -200,7 +198,7 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
 
   test('M4 : en cas d’échec, l’erreur seule, sans chargement sans fin', async () => {
     mockApi({ feuillets: 'erreur' });
-    render(<GLGuestDemoBoard onExitGuest={() => {}} />);
+    vitrine();
     await waitFor(() => expect(dernierPlateau().markers).toHaveLength(MARKERS.length));
     await fouillerAuCentre(ZONES[0]);
     fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
@@ -213,22 +211,25 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
     expect(dialogue).not.toHaveTextContent(/feuillet/i);
   });
 
-  test('chapitres illisibles : chemin de repli, la vitrine reste jouable', async () => {
-    mockApi({ chapitres: 'erreur' });
-    render(<GLGuestDemoBoard onExitGuest={() => {}} />);
-    await waitFor(() => expect(apiGL).toHaveBeenCalledWith('/api/gl/chapters'));
-    const chemin = dernierPlateau().markers;
-    expect(chemin.length).toBeGreaterThanOrEqual(2);
-    expect(chemin.every((m) => Number(m.id) < 0)).toBe(true);
-    expect(document.querySelector('[data-geste="lancer"]')).not.toBeNull();
+  test('chapitre pas encore lu, ou d’un autre plateau : chemin de repli, la vitrine reste jouable', async () => {
+    mockApi();
+    for (const plateauServi of [
+      null,
+      { chapter: { slug: 'autre', plateau_number: 2 }, markers: MARKERS },
+    ]) {
+      const { unmount } = vitrine({ plateauServi });
+      const chemin = dernierPlateau().markers;
+      expect(chemin.length).toBeGreaterThanOrEqual(2);
+      expect(chemin.every((m) => Number(m.id) < 0)).toBe(true);
+      expect(document.querySelector('[data-geste="lancer"]')).not.toBeNull();
+      unmount();
+    }
+    // D15 : le jeu a déjà lu les chapitres, la vitrine ne les relit pas.
+    expect(apiGL.mock.calls.map(([path]) => path)).not.toContain('/api/gl/chapters');
   });
 
-  test('O3 : les quatre pages lues, le mur ne propose plus de « Créer un compte »', async () => {
-    mockApi();
-    const onExitGuest = vi.fn();
-    const onClassCode = vi.fn();
-    render(<GLGuestDemoBoard onExitGuest={onExitGuest} onClassCode={onClassCode} />);
-    await waitFor(() => expect(dernierPlateau().markers).toHaveLength(MARKERS.length));
+  /** Trouve et lit les quatre pages. */
+  async function lireLesQuatrePages() {
     for (const zone of ZONES) {
       if (!document.querySelector('[data-geste="fouiller"]')) {
         // Fouilles du tour épuisées : on lance, le voile avance, le tour suivant s'ouvre seul.
@@ -236,18 +237,25 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
         if (lancer) fireEvent.click(lancer);
         await waitFor(
           () => expect(document.querySelector('[data-geste="fouiller"]')).not.toBeNull(),
-          {
-            timeout: 4000,
-          },
+          { timeout: 4000 },
         );
       }
       await fouillerAuCentre(zone);
       fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
       fireEvent.click(document.querySelector('[data-geste="lire"]'));
       const dialogue = await screen.findByRole('dialog');
+      await waitFor(() => expect(dialogue).toHaveTextContent('Texte de'));
       fireEvent.click(within(dialogue).getAllByRole('button', { name: 'Revenir au jeu' }).at(-1));
     }
-    const mur = await screen.findByTestId('gl-guest-demo-wall');
+    return screen.findByTestId('gl-guest-demo-wall');
+  }
+
+  test('O3 : les quatre pages lues, le mur ne propose plus de « Créer un compte »', async () => {
+    mockApi();
+    const onExitGuest = vi.fn();
+    const onClassCode = vi.fn();
+    vitrine({ onExitGuest, onClassCode });
+    const mur = await lireLesQuatrePages();
     expect(mur).toHaveTextContent('c’est ton prof qui te le donne');
     expect(within(mur).queryByRole('button', { name: 'Créer un compte' })).toBeNull();
     expect(within(mur).queryByRole('button', { name: 'Se connecter' })).toBeNull();
@@ -256,4 +264,68 @@ describe('GLGuestDemoBoard — vitrine « Tenir à deux »', () => {
     fireEvent.click(within(mur).getByRole('button', { name: 'J’ai le code de la classe' }));
     expect(onClassCode).toHaveBeenCalledTimes(1);
   }, 20_000);
+
+  test('D1 : le mur prend la place de la carte, reçoit le focus, et « Recommencer » relance', async () => {
+    mockApi();
+    vitrine();
+    const mur = await lireLesQuatrePages();
+    // Là où le visiteur vient de toucher, sans la phrase d'une partie en classe.
+    expect(screen.getByTestId('gl-tenir-action')).toContainElement(mur);
+    expect(document.body).not.toHaveTextContent('Regardez les autres équipes');
+    await waitFor(() =>
+      expect(within(mur).getByRole('heading', { name: /journal s’interrompt/ })).toHaveFocus(),
+    );
+    fireEvent.click(within(mur).getByRole('button', { name: 'Recommencer' }));
+    expect(screen.queryByTestId('gl-guest-demo-wall')).toBeNull();
+    expect(screen.getByTestId('gl-tenir-phase')).toHaveTextContent('Tour 1');
+    expect(document.querySelector('[data-geste="lancer"]')).not.toBeNull();
+    expect(screen.queryByTestId('gl-guest-demo-relire')).toBeNull();
+    expect(screen.getByTestId('gl-tenir-equipe')).toHaveFocus();
+  }, 20_000);
+
+  test('D1 : sur une borne, « Recommencer » recharge la page', async () => {
+    mockApi();
+    const onRestart = vi.fn();
+    vitrine({ kioskMode: true, onRestart });
+    const mur = await lireLesQuatrePages();
+    fireEvent.click(within(mur).getByRole('button', { name: 'Recommencer' }));
+    expect(onRestart).toHaveBeenCalledTimes(1);
+  }, 20_000);
+
+  test('D13 : fermée avant d’être ouverte, la page reste à lire ; lue, elle se relit', async () => {
+    const api = mockApi({ feuillets: 'attente' });
+    vitrine();
+    await fouillerAuCentre(ZONES[0]);
+    fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
+    fireEvent.click(document.querySelector('[data-geste="lire"]'));
+    const fermer = async () => {
+      const dialogue = await screen.findByRole('dialog');
+      fireEvent.click(within(dialogue).getAllByRole('button', { name: 'Revenir au jeu' }).at(-1));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    };
+    await fermer();
+    expect(screen.queryByTestId('gl-guest-demo-relire')).toBeNull();
+    // Toujours proposée : par le gros bouton ou par une puce.
+    expect(document.querySelector('[data-geste="lire"]')).not.toBeNull();
+
+    await act(async () => {
+      api.resoudreFeuillets({ items: [feuillet(ZONES[0].feuilletCode, 'Premier matin')] });
+    });
+    fireEvent.click(document.querySelector('[data-geste="lire"]'));
+    await waitFor(() =>
+      expect(screen.getByRole('dialog')).toHaveTextContent('Texte de Premier matin.'),
+    );
+    await fermer();
+    expect(document.querySelector('[data-geste="lire"]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Premier matin' }));
+    expect(await screen.findByRole('dialog', { name: 'Premier matin' })).toBeInTheDocument();
+  });
+
+  test('D9 : Olu dit « l’équipe avance », sans accord cassé', async () => {
+    mockApi();
+    vitrine();
+    fireEvent.click(document.querySelector('[data-geste="lancer"]'));
+    expect(document.body).toHaveTextContent('Les dés ont parlé : l’équipe avance.');
+    expect(document.body).not.toHaveTextContent('Visiteurs avance');
+  });
 });

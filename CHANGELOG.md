@@ -19,7 +19,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 ### Documentation — G&L : audit de « Découvrir sans compte »
 
 - `docs/AUDIT_GL_DECOUVRIR_SANS_COMPTE_2026-12-28.md` : second passage, droits du visiteur, parcours joué jusqu'au bout,
-  vitrine des parents et borne ; quinze constats, quatre lots proposés, trois décisions à prendre. Aucun code ne change.
+  vitrine des parents et borne ; quinze constats, tous traités dans la même livraison (ci-dessous).
+
+### Corrigé — G&L : « Découvrir sans compte », les quinze constats de l'audit du 28/12
+
+- **Fin de visite** : « Le journal s'interrompt ici » s'affiche à la place de la carte du moment, là où l'on vient de
+  toucher ; « Recommencer » relance la visite partout, plus seulement sur la borne. Une page refermée avant d'être ouverte
+  reste à lire ; une page lue se relit.
+- **Refus évités** : plus de « J'ai lu » pour un visiteur. Une visite arrêtée seule le dit et se rouvre d'un geste.
+- **Serveur** : un visiteur ne joue qu'un lot de 24 questions d'essai du premier monde ; hors du lot, et pour le quiz du
+  récit, `403 guestBlocked`. Il pouvait se faire donner la réponse de n'importe quelle question. Il ne reçoit plus que le
+  chapitre du premier monde, ni les listes de questions.
+- **Téléphone** : « Lancer les dés » se voit dès l'arrivée, et le geste suivant est amené à l'écran.
+- **Borne** : aucun lien ne fait plus sortir du jeu.
+- **Usage** : visites sans compte comptées à part (`guest_open`), une fois par visite, par porte d'entrée. Les ouvertures
+  et onglets de G&L ne comptent plus que les comptes et les tablettes d'équipe.
+- **Finitions** : aide et textes à jour, accord d'Olu, libellés des liens d'une fiche, titre de niveau 1, repère de
+  navigation, contraste des mots expliqués, chapitres lus une seule fois.
 
 ### Modifié — Trois choix de l'audit, et ce que des essais étendus ont trouvé
 
