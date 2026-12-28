@@ -4,6 +4,10 @@ export const IMPORT_TYPE_META = {
   plant: { label: 'Espèce', tab: 'plants', icon: '🌿' },
   glossary: { label: 'Glossaire', tab: 'glossary', icon: '📖' },
   tutorial: { label: 'Tutoriel', tab: 'tuto', icon: '📘' },
+  zone: { label: 'Zone', tab: 'map', icon: '🗺️' },
+  // Pas d'onglet : la fiche s'ouvre dans le carnet (`UserJournalImportCard`).
+  species_observation: { label: 'Observation', tab: null, icon: '🔎' },
+  id_key: { label: 'Clé d’identification', tab: 'id-keys', icon: '🗝️' },
 };
 
 export function importTypeMeta(resourceType) {
@@ -16,14 +20,21 @@ export function importTypeMeta(resourceType) {
   );
 }
 
-export function importTargetNav(resourceType, resourceRef) {
-  const meta = importTypeMeta(resourceType);
-  if (!meta.tab) return null;
-  return {
-    tab: meta.tab,
-    focusType: String(resourceType || '').toLowerCase(),
+/**
+ * Cible de « Voir ». `null` : type inconnu, ou élément que le serveur dit inaccessible.
+ * @param {string} resourceType
+ * @param {string} resourceRef
+ * @param {{ available?: boolean, mapId?: string|null }} [item] élément du fil
+ */
+export function importTargetNav(resourceType, resourceRef, item = null) {
+  const type = String(resourceType || '').toLowerCase();
+  if (!IMPORT_TYPE_META[type] || item?.available === false) return null;
+  const nav = {
+    tab: IMPORT_TYPE_META[type].tab,
+    focusType: type,
     focusRef: String(resourceRef || ''),
   };
+  return type === 'zone' ? { ...nav, mapId: item?.mapId ?? null } : nav;
 }
 
 export const MODULE_STUB_OPTIONS = [
@@ -59,6 +70,27 @@ export const JOURNAL_EMBED_TYPES = [
     input: 'search',
     fieldLabel: 'Rechercher un tutoriel',
     placeholder: 'ex. Arrosage',
+  },
+  {
+    value: 'zone',
+    label: 'Zone de la carte',
+    input: 'search',
+    fieldLabel: 'Rechercher une zone',
+    placeholder: 'ex. Mare',
+  },
+  {
+    value: 'species_observation',
+    label: 'Une de mes observations',
+    input: 'search',
+    fieldLabel: 'Rechercher dans mes observations',
+    placeholder: 'ex. Mésange, ou une date',
+  },
+  {
+    value: 'id_key',
+    label: 'Clé d’identification',
+    input: 'search',
+    fieldLabel: 'Rechercher une clé',
+    placeholder: 'ex. Arbres',
   },
   {
     value: 'module_stub',

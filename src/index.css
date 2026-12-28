@@ -9963,6 +9963,14 @@ header .lock-btn::after,
   font-size: var(--text-sm);
 }
 
+/* Carnet : bouton « Ajouter à mon carnet » à la taille du doigt, message de badge sans vide. */
+.fm-journal-import .btn {
+  min-height: var(--tap-target);
+}
+.fm-journal__badge-notice:empty {
+  margin: 0;
+}
+
 .journal-embed.journal-embed--plate::before,
 .journal-embed[data-plate='1']::before {
   display: none;

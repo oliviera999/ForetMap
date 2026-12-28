@@ -1,7 +1,9 @@
+import { deNom } from '../../shared/journal/ownerName.js';
+
 /** Les mots de l'habillage : côté ForetMap, l'élève tient un « carnet ». */
 const WORDS = Object.freeze({
   name: 'Carnet',
-  titleOf: (owner) => `Carnet de ${owner}`,
+  titleOf: (owner) => (owner ? `Carnet ${deNom(owner)}` : 'Mon carnet'),
   personal: 'Carnet personnel',
   back: 'Retour au carnet',
   search: 'Rechercher dans mon carnet',

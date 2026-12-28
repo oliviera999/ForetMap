@@ -24,7 +24,7 @@ describe('buildJournalExport (export Markdown du carnet, commun ForetMap / G&L)'
       importTypeMeta,
       articleExtraLine: (a) => (a.zoneName ? `Zone : ${a.zoneName}` : null),
     });
-    expect(md).toContain('# Carnet de Éva Test');
+    expect(md).toContain('# Carnet d’Éva Test');
     expect(md).toContain('_2 article(s) · 1 import(s)_');
     expect(md).toContain('### Renards');
     expect(md).toMatch(/_créé le .+_/);

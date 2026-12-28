@@ -16,6 +16,8 @@ import {
   TutorialsViewLazy,
   VisitMascotPackManagerLazy,
 } from './appLazyViews.js';
+import { openJournalItem } from '../../utils/journalNavigation.js';
+import { resolveNotebookOwnerName } from '../../utils/appIdentity.js';
 
 /** Style du loader de l'éditeur packs mascotte (constante : évite un objet recréé à chaque rendu). */
 const MASCOT_PACK_LOADER_STYLE = { padding: '24px 16px', minHeight: 120 };
@@ -103,6 +105,7 @@ export function TeacherMainContent({
     openPlantCatalogPreviewById,
     openGlossaryPopover,
     openPedagoQuizQuestion,
+    openPedagoIdKey,
     pedagoGlossaryCode,
     setPedagoGlossaryCode,
     pedagoQuizQuestionCode,
@@ -124,6 +127,7 @@ export function TeacherMainContent({
     consumeTasksFocusRequest,
     forumThreadRequest,
     consumeForumThreadRequest,
+    openTarget,
   } = requests;
 
   return (
@@ -298,9 +302,10 @@ export function TeacherMainContent({
                   zones={zones}
                   isTeacher={isTeacher}
                   onForceLogout={forceLogout}
-                  onNavigateTab={(nav) => {
-                    if (nav?.tab) navigateTab(nav.tab);
-                  }}
+                  onNavigateTab={(nav) =>
+                    openJournalItem(nav, { navigateTab, openTarget, openIdKey: openPedagoIdKey })
+                  }
+                  bookOwnerLabel={resolveNotebookOwnerName(null, sessionUser?.displayName)}
                 />
               </TabSuspense>
             )}

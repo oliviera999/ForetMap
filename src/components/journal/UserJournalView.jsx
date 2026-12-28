@@ -6,6 +6,7 @@ import { JournalFeedToolbar } from '../../shared/journal/JournalFeedToolbar.jsx'
 import { JournalBookView } from '../../shared/journal/JournalBookView.jsx';
 import { UserJournalArticleCard } from './UserJournalArticleCard.jsx';
 import { UserJournalImportCard } from './UserJournalImportCard.jsx';
+import { JournalBadgeNotice } from './JournalBadgeNotice.jsx';
 import { FM_JOURNAL_UI } from './journalUi.js';
 import { HelpPanel } from '../HelpPanel.jsx';
 import { useHelp } from '../../hooks/useHelp.js';
@@ -25,7 +26,7 @@ export function UserJournalView({
   onForceLogout = null,
   onNavigateTab = null,
   isTeacher = false,
-  bookOwnerLabel = 'Mon carnet',
+  bookOwnerLabel = '',
 }) {
   const publicSettings = usePublicSettings();
   const { isHelpEnabled, hasSeenSection, markSectionSeen, trackPanelOpen, trackPanelDismiss } =
@@ -147,8 +148,9 @@ export function UserJournalView({
           ) : null}
         </div>
         <p className="hint fm-journal__intro">
-          Feuillette ton carnet : articles et éléments appris. Écris un article, importe une espèce
-          ou un terme marqué comme appris. Les professeurs peuvent le consulter pour t’accompagner.
+          Feuillette ton carnet : écris un article, ajoute une espèce ou un terme marqué comme
+          appris, une zone de la carte, une de tes observations ou une clé d’identification. Les
+          professeurs peuvent le consulter pour t’accompagner.
         </p>
       </header>
 
@@ -191,6 +193,8 @@ export function UserJournalView({
         </p>
       ) : null}
 
+      <JournalBadgeNotice />
+
       {feed.loading ? (
         <p className="hint">Chargement de ton carnet…</p>
       ) : feed.totalCount === 0 && offline ? null : feed.totalCount === 0 ? (
@@ -201,8 +205,9 @@ export function UserJournalView({
               <strong>Écris un article</strong> — « + Nouvel article » (texte, images, ou les deux).
             </li>
             <li>
-              <strong>Importe un élément appris</strong> — sur une fiche espèce, un terme du
-              glossaire ou un tutoriel, marque-le comme appris puis « Ajouter au carnet ».
+              <strong>Ajoute un élément du site</strong> — sur la fiche d’une zone, une de tes
+              observations ou une clé d’identification : « Ajouter à mon carnet ». Une espèce, un
+              terme du glossaire ou un tutoriel se marque d’abord comme appris.
             </li>
           </ul>
         </div>

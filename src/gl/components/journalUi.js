@@ -1,12 +1,7 @@
 import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
 import { GLSelect } from './ui/GLSelect.jsx';
-
-/** « d’Éva », « de Léa » : élision devant une voyelle (un « h » garde « de », toujours admis). */
-function deNom(nom) {
-  const initiale = nom.normalize('NFD').charAt(0);
-  return /[aeiouœæ]/i.test(initiale) ? `d’${nom}` : `de ${nom}`;
-}
+import { deNom } from '../../shared/journal/ownerName.js';
 
 /**
  * Les mots de l'habillage (DEC-113) : « carnet » ne désigne que le Carnet de Sélène ; ce que

@@ -98,10 +98,15 @@ describe('JournalBookView', () => {
 
   test('ForetMap garde ses mots : carnet', () => {
     renderEmpty({ ui: FM_JOURNAL_UI, ownerLabel: 'Éva' });
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Carnet de Éva$/);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Carnet d’Éva$/);
     expect(screen.getByRole('button', { name: 'Retour au carnet' })).toBeInTheDocument();
     expect(screen.getByText('Carnet')).toBeInTheDocument();
     expect(screen.getByText(/Carnet personnel/)).toBeInTheDocument();
+  });
+
+  test('ForetMap sans nom : « Mon carnet », jamais « Carnet de Mon carnet »', () => {
+    renderEmpty({ ui: FM_JOURNAL_UI, ownerLabel: '' });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Mon carnet$/);
   });
 
   test('G&L dit « journal », jamais « carnet » (DEC-113), avec l’élision', () => {

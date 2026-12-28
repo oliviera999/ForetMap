@@ -135,6 +135,9 @@ const JOURNAL_EMBED_TYPES = new Set([
   'module_stub',
   'plant',
   'tutorial',
+  'zone',
+  'species_observation',
+  'id_key',
 ]);
 
 marked.setOptions({

@@ -55,7 +55,7 @@ describe('UserJournalReadModal — lecture professeur alignée sur la vue MJ', (
     render(<UserJournalReadModal userId={7} open onClose={() => {}} />);
     await waitFor(() => expect(screen.getByText('Mon premier article')).toBeInTheDocument());
     expect(apiMock).toHaveBeenCalledWith('/api/user-journal/users/7');
-    expect(screen.getByRole('heading', { name: 'Carnet de Éva Test' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Carnet d’Éva Test' })).toBeInTheDocument();
     expect(screen.getByText('Zone : Mare')).toBeInTheDocument();
     expect(screen.getByText(/7 caractères/)).toBeInTheDocument();
     expect(screen.getByText(/élément\(s\) appris/)).toBeInTheDocument();
