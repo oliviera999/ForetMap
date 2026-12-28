@@ -7,6 +7,7 @@ import { usePublicSettings } from '../../contexts/PublicSettingsContext.jsx';
 import { buildUserEditInitialFields } from '../../utils/profilesUserFields.js';
 import { IconWarning } from '../../shared/icons.jsx';
 import { downloadApiFile } from '../../utils/downloadApiFile.js';
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { personalDataExportFilename } from '../../shared/personalDataExport.js';
 import { UserIdentitySummary } from './UserIdentitySummary.jsx';
 import { UserTotpAdminPanel } from './UserTotpAdminPanel.jsx';
@@ -369,14 +370,14 @@ function UserEditModal({
             {authPerms.includes('admin.users.export') && user?.id && (
               <div style={{ marginTop: 12 }}>
                 {!isTeacher && (
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 }}>
+                  <label className="profiles-export-option">
                     <input
                       type="checkbox"
                       checked={exportMotifs}
                       onChange={(e) => setExportMotifs(e.target.checked)}
                       data-testid="user-export-motifs"
                     />
-                    Joindre le motif des mises en retrait (Gnomes & Licornes)
+                    Joindre le motif des mises en retrait ({getBuildBrand().glName || 'le jeu'})
                   </label>
                 )}
                 <button
