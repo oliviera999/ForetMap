@@ -13,11 +13,11 @@ const { photoLocaleAJour } = require('../../lib/glSpeciesPhoto');
 const router = express.Router();
 
 /**
- * Magasin CRUD GL — borné aux 14 types communs.
+ * Magasin CRUD GL — borné aux 15 types communs.
  *
  * L'ENUM de `gl_species_interactions` n'a pas été étendue par la migration 272 : les cinq
- * types ajoutés (mutualisme, commensalisme, mycophagie, allélopathie, facilitation) et les
- * colonnes de qualité du lien appartiennent à ForetMap seul. `allowedTypes` refuse donc ici
+ * types ajoutés (mutualisme, commensalisme, mycophagie, allélopathie, facilitation) et le
+ * niveau de preuve appartiennent à ForetMap seul ; la référence (`source_ref`) est partagée. `allowedTypes` refuse donc ici
  * ce que le noyau partagé accepte ailleurs — sans cette borne, une écriture GL sur un type
  * inconnu de son ENUM finirait en erreur SQL (ou en valeur tronquée selon le mode strict).
  */
@@ -29,6 +29,7 @@ const foodWebStore = makeFoodWebStore(
     toCol: 'to_species_id',
     refTable: 'gl_species',
     allowedTypes: INTERACTION_TYPES_CORE,
+    sourceRef: true,
   },
 );
 
@@ -55,13 +56,13 @@ function trophicRoleSql(alias) {
 const FOOD_WEB_SELECT = `si.id, si.interaction_type,
                 sf.id AS from_id, sf.nom_commun AS from_name, NULL AS from_emoji,
                 ${trophicRoleSql('sf')} AS from_role, sf.groupe AS from_groupe,
-                sf.photo_url AS from_photo_url, sf.photo_locale AS from_photo_locale,
+                sf.biome_slug AS from_biome, sf.photo_url AS from_photo_url, sf.photo_locale AS from_photo_locale,
                 sf.photo_credit AS from_photo_auteur, sf.photo_licence AS from_photo_licence,
                 st.id AS to_id, st.nom_commun AS to_name, NULL AS to_emoji,
                 ${trophicRoleSql('st')} AS to_role, st.groupe AS to_groupe,
-                st.photo_url AS to_photo_url, st.photo_locale AS to_photo_locale,
+                st.biome_slug AS to_biome, st.photo_url AS to_photo_url, st.photo_locale AS to_photo_locale,
                 st.photo_credit AS to_photo_auteur, st.photo_licence AS to_photo_licence,
-                si.description`;
+                si.description, si.source_ref, si.trame_biome`;
 
 /**
  * Ligne servie : `from_photo` / `to_photo`, la copie locale à jour ou `null` (jamais la source), et
@@ -85,6 +86,23 @@ function ligneServie(row) {
     servie[`${bout}_photo_credit`] = photo && credit ? credit : null;
   }
   return servie;
+}
+
+/**
+ * Réseau d'un biome : une extrémité qui vit dans un autre biome est servie avec
+ * `*_in_scope = 0` et `*_elsewhere = [{ id, label }]`, le contrat de `GET /api/food-web` — le
+ * graphe la grise et dit où elle vit.
+ */
+function cadrerSurBiome(row, biomeSlug, nomsBiomes) {
+  const cadree = { ...row };
+  for (const bout of ['from', 'to']) {
+    const slug = row[`${bout}_biome`];
+    const dedans = row[`${bout}_id`] == null || slug === biomeSlug;
+    cadree[`${bout}_in_scope`] = dedans ? 1 : 0;
+    cadree[`${bout}_elsewhere`] =
+      dedans || !slug ? [] : [{ id: slug, label: nomsBiomes.get(slug) || slug }];
+  }
+  return cadree;
 }
 
 async function loadEnrichedInteraction(id) {
@@ -128,10 +146,9 @@ router.get(
       ? "sf.statut = 'actif' AND (st.id IS NULL OR st.statut = 'actif')"
       : '1 = 1';
     if (biomeSlug) {
-      const biome = await queryOne('SELECT slug FROM gl_biomes WHERE slug = ? LIMIT 1', [
-        biomeSlug,
-      ]);
-      if (!biome) return res.status(404).json({ error: 'Biome introuvable' });
+      const biomes = await queryAll('SELECT slug, nom FROM gl_biomes');
+      const nomsBiomes = new Map(biomes.map((b) => [b.slug, b.nom]));
+      if (!nomsBiomes.has(biomeSlug)) return res.status(404).json({ error: 'Biome introuvable' });
       const items = await queryAll(
         `SELECT ${FOOD_WEB_SELECT}
            FROM gl_species_interactions si
@@ -141,7 +158,10 @@ router.get(
           ORDER BY si.interaction_type ASC, sf.nom_commun ASC, st.nom_commun ASC`,
         [biomeSlug, biomeSlug],
       );
-      return res.json({ biomeSlug, items: items.map(ligneServie) });
+      return res.json({
+        biomeSlug,
+        items: items.map((row) => cadrerSurBiome(ligneServie(row), biomeSlug, nomsBiomes)),
+      });
     }
 
     const items = await queryAll(
@@ -185,6 +205,10 @@ router.put(
   asyncHandler(async (req, res) => {
     const result = await foodWebStore.update(Number(req.params.id), req.body || {});
     if (result.ok) {
+      // Un lien retouché à la main n'appartient plus à la Trame : l'import n'y revient pas.
+      await execute('UPDATE gl_species_interactions SET trame_biome = NULL WHERE id = ?', [
+        Number(req.params.id),
+      ]);
       await logAudit(
         'gl_food_web_update',
         'gl_species_interaction',

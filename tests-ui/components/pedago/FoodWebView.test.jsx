@@ -94,7 +94,7 @@ describe('FoodWebView — détail de la relation sélectionnée', () => {
     );
     // Sens écologique : la flèche va de la proie vers le prédateur.
     const sentence = container.querySelector('.pedago-foodweb__selected-sentence');
-    expect(sentence.textContent).toMatch(/Lapin.*est mangée par.*Renard/);
+    expect(sentence.textContent).toMatch(/Lapin.*nourrit.*Renard/);
     expect(screen.getByText(/chasse au crépuscule/)).toBeTruthy();
 
     // Le panneau est dans la colonne du graphe, pas dans la colonne latérale défilante.

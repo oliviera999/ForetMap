@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FoodWebGraph } from '../../shared/food-web/FoodWebGraph.jsx';
-// Les 14 types communs, et non la liste ForetMap : l'ENUM de `gl_species_interactions`
+// Les 15 types communs, et non la liste ForetMap : l'ENUM de `gl_species_interactions`
 // ignore les cinq types de la migration 272, et l'API GL les refuse (isolement des produits).
 import { INTERACTION_TYPES_CORE, interactionTypeLabel } from '../../shared/foodWebTypes.js';
+import { interactionTypeLabelSimple } from '../../shared/enums/biodivEnums.js';
+import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
 import { emojiDuGroupe } from '../../shared/glGroupeEmoji.js';
 import { apiGL } from '../services/apiGL.js';
+import { GLFoodWebListe, phraseDuLien } from './GLFoodWebListe.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
 import { GLSelect } from './ui/GLSelect.jsx';
@@ -25,6 +28,24 @@ function avecEmojis(row) {
   };
 }
 
+/** Un verbe que l'élève de 6e comprend, le mot savant en second : « mange des animaux (prédation) ». */
+function libelleRelation(type) {
+  return interactionTypeLabelSimple(type, { fallback: interactionTypeLabel(type) });
+}
+
+const VUES = [
+  ['graphe', 'Graphe'],
+  ['liste', 'Liste'],
+];
+
+const FORMULAIRE_VIDE = Object.freeze({
+  from_id: '',
+  to_id: '',
+  interaction_type: 'predation',
+  description: '',
+  source_ref: '',
+});
+
 export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }) {
   // E18 — `null` = pas encore choisi, `''` = « Tous les biomes ». On n'initialise qu'une fois :
   // avant, l'effet remettait le premier biome dès que la valeur redevenait vide.
@@ -34,12 +55,10 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [selectedEdgeId, setSelectedEdgeId] = useState(null);
-  const [form, setForm] = useState({
-    from_id: '',
-    to_id: '',
-    interaction_type: 'predation',
-    description: '',
-  });
+  const [vue, setVue] = useState('graphe');
+  const [typeChoisi, setTypeChoisi] = useState('');
+  const [form, setForm] = useState(FORMULAIRE_VIDE);
+  const { confirm } = useAppDialogs();
 
   useEffect(() => {
     if (biomeSlug === null && biomes[0]?.slug) setBiomeSlug(biomes[0].slug);
@@ -99,18 +118,51 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
     loadSpecies();
   }, [loadSpecies]);
 
+  // « Tous les biomes » = ceux du chapitre : la route, sans biome, rend aussi ceux qui ne se jouent
+  // pas encore.
+  const lignes = useMemo(() => {
+    if (biomeSlug || !biomeSlugsKey) return items;
+    const connus = new Set(biomeSlugsKey.split('|'));
+    return items.filter(
+      (row) =>
+        row.from_biome === undefined || connus.has(row.from_biome) || connus.has(row.to_biome),
+    );
+  }, [items, biomeSlug, biomeSlugsKey]);
+  const types = useMemo(
+    () =>
+      [...new Set(lignes.map((row) => row.interaction_type).filter(Boolean))].sort((a, b) =>
+        libelleRelation(a).localeCompare(libelleRelation(b), 'fr'),
+      ),
+    [lignes],
+  );
+  const typeActif = types.includes(typeChoisi) ? typeChoisi : '';
+  const lignesListe = useMemo(
+    () => (typeActif ? lignes.filter((row) => row.interaction_type === typeActif) : lignes),
+    [lignes, typeActif],
+  );
+
+  const ouvrables = useMemo(() => new Set(species.map((item) => Number(item.id))), [species]);
+  const ouvrirFiche = (speciesId) => {
+    const row = species.find((item) => Number(item.id) === Number(speciesId));
+    if (row) onOpenSpecies?.(row);
+  };
+
   const selected = useMemo(
     () => items.find((row) => Number(row.id) === Number(selectedEdgeId)) || null,
     [items, selectedEdgeId],
   );
 
   useEffect(() => {
-    if (!selected) return;
+    if (!selected) {
+      setForm(FORMULAIRE_VIDE);
+      return;
+    }
     setForm({
       from_id: selected.from_id != null ? String(selected.from_id) : '',
       to_id: selected.to_id != null ? String(selected.to_id) : '',
       interaction_type: selected.interaction_type || 'predation',
       description: selected.description || '',
+      source_ref: selected.source_ref || '',
     });
   }, [selected]);
 
@@ -121,6 +173,7 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
       to_id: form.to_id ? Number(form.to_id) : null,
       interaction_type: form.interaction_type,
       description: form.description,
+      source_ref: form.source_ref,
     };
     try {
       if (selectedEdgeId) {
@@ -128,7 +181,7 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
       } else {
         await apiGL('/api/gl/food-web/interactions', 'POST', payload);
       }
-      setForm({ from_id: '', to_id: '', interaction_type: 'predation', description: '' });
+      setForm(FORMULAIRE_VIDE);
       setSelectedEdgeId(null);
       await loadWeb();
     } catch (err) {
@@ -138,9 +191,21 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
 
   const removeInteraction = async () => {
     if (!selectedEdgeId) return;
+    const ok = await confirm({
+      message: selected
+        ? `Supprimer le lien « ${phraseDuLien(selected)} » ?${
+            selected.trame_biome
+              ? ' Il vient de la Trame : il reviendra au prochain chargement du catalogue.'
+              : ''
+          }`
+        : 'Supprimer ce lien ?',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await apiGL(`/api/gl/food-web/interactions/${selectedEdgeId}`, 'DELETE');
       setSelectedEdgeId(null);
+      setForm(FORMULAIRE_VIDE);
       await loadWeb();
     } catch (err) {
       setError(err?.message || 'Suppression impossible');
@@ -151,7 +216,13 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
     <div className="gl-food-web-panel">
       <div className="gl-inline-actions">
         <GLField label="Biome">
-          <GLSelect value={biomeSlug ?? ''} onChange={(e) => setBiomeSlug(e.target.value)}>
+          <GLSelect
+            value={biomeSlug ?? ''}
+            onChange={(e) => {
+              setBiomeSlug(e.target.value);
+              setSelectedEdgeId(null);
+            }}
+          >
             <option value="">Tous les biomes</option>
             {biomes.map((biome) => (
               <option key={biome.slug} value={biome.slug}>
@@ -160,26 +231,65 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
             ))}
           </GLSelect>
         </GLField>
+        <div className="gl-subtabs" role="group" aria-label="Affichage du réseau">
+          {VUES.map(([cle, nom]) => (
+            <button
+              key={cle}
+              type="button"
+              className={vue === cle ? 'is-active' : ''}
+              aria-pressed={vue === cle}
+              onClick={() => setVue(cle)}
+            >
+              {nom}
+            </button>
+          ))}
+        </div>
+        {vue === 'liste' && types.length > 1 ? (
+          <GLField label="Relation">
+            <GLSelect
+              value={typeActif}
+              onChange={(e) => {
+                setTypeChoisi(e.target.value);
+                setSelectedEdgeId(null);
+              }}
+            >
+              <option value="">Toutes les relations</option>
+              {types.map((type) => (
+                <option key={type} value={type}>
+                  {libelleRelation(type)}
+                </option>
+              ))}
+            </GLSelect>
+          </GLField>
+        ) : null}
       </div>
       {error ? <p className="gl-hint">{error}</p> : null}
       {loading ? <p className="gl-hint">Chargement du réseau…</p> : null}
-      <FoodWebGraph
-        items={items}
-        variant="gl"
-        selectedEdgeId={selectedEdgeId}
-        onSelectEdge={setSelectedEdgeId}
-        onOpenPlant={(speciesId) => {
-          const row = species.find((item) => Number(item.id) === Number(speciesId));
-          if (row) onOpenSpecies?.(row);
-        }}
-        legendCompact
-      />
+      {vue === 'graphe' ? (
+        <FoodWebGraph
+          items={lignes}
+          variant="gl"
+          selectedEdgeId={selectedEdgeId}
+          onSelectEdge={setSelectedEdgeId}
+          onOpenPlant={ouvrirFiche}
+          typeLabel={libelleRelation}
+          legendCompact
+        />
+      ) : (
+        <GLFoodWebListe
+          items={lignesListe}
+          typeLabel={libelleRelation}
+          selectedEdgeId={selectedEdgeId}
+          onSelectEdge={setSelectedEdgeId}
+          onOpenPlant={ouvrirFiche}
+          ouvrables={ouvrables}
+        />
+      )}
       {selected ? (
-        <p className="gl-hint">
-          {interactionTypeLabel(selected.interaction_type)} : {selected.from_name}
-          {selected.to_name ? ` → ${selected.to_name}` : ' → milieu'}
-          {selected.description ? ` — ${selected.description}` : ''}
-        </p>
+        <div className="gl-hint" role="status">
+          {phraseDuLien(selected)}.{selected.description ? ` ${selected.description}` : ''}
+          {selected.source_ref ? <small> Source : {selected.source_ref}</small> : null}
+        </div>
       ) : null}
       {canManage ? (
         <form className="gl-form" onSubmit={saveInteraction}>
@@ -227,6 +337,13 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
             <GLInput
               value={form.description}
               onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
+            />
+          </GLField>
+          <GLField label="Source (facultatif)">
+            <GLInput
+              value={form.source_ref}
+              maxLength={255}
+              onChange={(e) => setForm((prev) => ({ ...prev, source_ref: e.target.value }))}
             />
           </GLField>
           <div className="gl-inline-actions">

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { INTERACTION_TYPES, interactionMatterFlow, interactionTypeLabel } from '../foodWebTypes.js';
-import { edgeEvidenceClass, edgeStyleClass, resolveEdgeRenderStyle } from '../foodWebEdgeStyle.js';
+import {
+  edgeEvidenceClass,
+  edgeStyleClass,
+  edgeStyleForType,
+  resolveEdgeRenderStyle,
+} from '../foodWebEdgeStyle.js';
 import { FoodWebEdgeLegend } from './FoodWebEdgeLegend.jsx';
 import {
   ENV_NODE_ID,
@@ -61,7 +66,7 @@ const CLICK_MOVE_THRESHOLD = 4;
 /**
  * Graphe SVG interactif du réseau trophique.
  *
- * Flèches orientées selon le sens écologique (« est mangée par »), zoom/pan,
+ * Flèches orientées selon le sens écologique (« nourrit »), zoom/pan,
  * nœuds déplaçables, mise en évidence au survol, mode focus (réseau simplifié
  * autour d'une espèce), disposition par niveau trophique et export image.
  */
@@ -841,7 +846,7 @@ export function FoodWebGraph({
   );
 
   /**
-   * Résumé texte de l'espèce isolée (« mange … · est mangée par … ») : la
+   * Résumé texte de l'espèce isolée (« mange … · nourrit … ») : la
    * phrase que l'élève doit produire, lisible par un lecteur d'écran et
    * recopiable dans un cahier, même quand la scène reste chargée.
    */
@@ -871,7 +876,7 @@ export function FoodWebGraph({
     };
   }, [soleFocusId, nodes, visibleEdges, nodeLabelById, trophicLevels]);
 
-  /** Phrase de l'arête : « Prédation : Lapin est mangée par Renard ». */
+  /** Phrase de l'arête : « Prédation : Lapin nourrit Renard ». */
   const edgeSentence = useCallback(
     (edge) => {
       const tail = nodeLabelById.get(edge.tailId) || 'Espèce';
@@ -1068,6 +1073,8 @@ export function FoodWebGraph({
               <path
                 d="M0,0 L8,3 L0,6 Z"
                 className={`pedago-foodweb-graph__arrowhead pedago-foodweb-graph__arrowhead--${type}`}
+                // La couleur du trait, pour tous les types : sans elle, une pointe reste noire.
+                fill={edgeStyleForType(type).color}
               />
             </marker>
           ))}
@@ -1310,8 +1317,7 @@ export function FoodWebGraph({
           <span>mange&nbsp;: {focusSummary.eats.length ? focusSummary.eats.join(', ') : '—'}</span>
           {' · '}
           <span>
-            est mangée par&nbsp;:{' '}
-            {focusSummary.eatenBy.length ? focusSummary.eatenBy.join(', ') : '—'}
+            nourrit&nbsp;: {focusSummary.eatenBy.length ? focusSummary.eatenBy.join(', ') : '—'}
           </span>
           {focusSummary.others.length
             ? ` · autres relations : ${focusSummary.others.join(', ')}`
