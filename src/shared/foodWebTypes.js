@@ -22,6 +22,7 @@ export const INTERACTION_TYPES_CORE = [
   'parasitisme',
   'excretion',
   'assimilation',
+  'necrophagie',
 ];
 
 /** Types ForetMap : le socle commun, plus les cinq de la migration 272. */
@@ -49,6 +50,7 @@ export const INTERACTION_TYPE_LABELS = {
   parasitisme: 'Parasitisme',
   excretion: 'Excrétion',
   assimilation: 'Assimilation',
+  necrophagie: 'Nécrophagie',
   mutualisme: 'Mutualisme',
   commensalisme: 'Commensalisme',
   mycophagie: 'Mycophagie',
@@ -97,7 +99,7 @@ export const INTERACTION_TYPE_META = {
   pollinisation: { orientation: 'directed', relation: 'pollinise', matterFlow: 'none' },
   herbivorie: { orientation: 'consumed', relation: 'est mangée par', matterFlow: 'to_from' },
   predation: { orientation: 'consumed', relation: 'est mangée par', matterFlow: 'to_from' },
-  plante_hote: { orientation: 'directed', relation: 'héberge', matterFlow: 'none' },
+  plante_hote: { orientation: 'directed', relation: 'se développe sur', matterFlow: 'none' },
   decomposition: { orientation: 'consumed', relation: 'est décomposée par', matterFlow: 'to_from' },
   nitrification: { orientation: 'directed', relation: 'enrichit', matterFlow: 'from_to' },
   symbiose: { orientation: 'mutual', relation: 'en symbiose avec', matterFlow: 'none' },
@@ -106,6 +108,13 @@ export const INTERACTION_TYPE_META = {
   frugivorie: { orientation: 'consumed', relation: 'est mangée par', matterFlow: 'to_from' },
   granivorie: { orientation: 'consumed', relation: 'est mangée par', matterFlow: 'to_from' },
   parasitisme: { orientation: 'consumed', relation: 'est parasitée par', matterFlow: 'to_from' },
+  // Migration 427 : un charognard mange un animal mort. C'est un consommateur, ni un prédateur
+  // (il ne tue pas) ni un décomposeur (il ne minéralise rien).
+  necrophagie: {
+    orientation: 'consumed',
+    relation: 'est mangée, une fois morte, par',
+    matterFlow: 'to_from',
+  },
   excretion: {
     orientation: 'directed',
     relation: 'enrichit par ses déjections',

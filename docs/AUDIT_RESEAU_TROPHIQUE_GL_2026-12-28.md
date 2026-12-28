@@ -15,6 +15,20 @@ fiches et 1 279 liens ForetMap ; exécution du cœur `cascade()` sur les 24 scé
 altérée » ; montage du panneau G&L avec des données d'essai ; recherche web sur les liens douteux.
 **Non fait** : vérification scientifique des 176 liens un par un, contrôle visuel en production.
 
+> **État au 28/12/2026 : corrigé dans la même PR** (migration `427`, `trame-reseaux.json`, panneau
+> G&L). Les constats ci-dessous décrivent la production **avant** cette correction.
+>
+> - **Fait** : lots 1 à 6 du § 4. Un défaut de plus, trouvé à la relecture : le lemming à collier
+>   mange surtout du saule, pas de la mousse. Le réseau de la toundra est corrigé.
+> - **Décisions** : type « nécrophagie » créé pour les deux produits ; la Succise entre dans le réseau
+>   des landes à la place de la bruyère cendrée ; « Retisser » reste comme il est (les liens d'un
+>   biome se lisent dans « La nature »).
+> - **Reste ouvert** : 31 espèces sans lien dans les huit biomes joués (leur proie, leur consommateur
+>   ou leur pollinisateur manque au catalogue, ou la source manque) ; les trois biomes non joués (51
+>   isolées) ; une vraie fiche de champignon décomposeur, choix de contenu à faire ; une fiche par
+>   biome pour une même espèce (N5) ; côté ForetMap, les liens en « hypothèse » et l'absence
+>   d'observation de terrain, qui demandent un travail au jardin.
+
 ---
 
 ## 1. De quoi parle-t-on ?
@@ -73,7 +87,8 @@ espèces des biomes joués.
 - Absents du graphe : éléphant de savane, guépard, lycaon, baobab, renard roux, blaireau, chouette
   hulotte, hêtre, loutre, ours polaire, lynx du Canada, bonobo…
 - Certaines fiches citent pourtant la proie, présente dans le même biome : pangolin → fourmi
-  magnan, lynx du Canada → lièvre.
+  magnan. _(Rectifié le jour même : « lynx du Canada → lièvre » était cité à tort. Sa fiche vise le
+  lièvre d'Amérique. Celui du catalogue est le lièvre variable, d'Eurasie.)_
 
 ### Important
 

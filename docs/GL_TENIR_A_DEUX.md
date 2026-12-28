@@ -105,6 +105,7 @@ chasse initialisées, les Héritages de la classe versés.
 | 398 | la Lumière venue de la Trame : `gl_game_lumiere.trame_total` (ce que les défis de la Trame ont apporté dans la partie, plafonné à `tenir_lumiere_palier` par `ajouterLumiereTx`) |
 | 410 | Olu dit la phrase qui correspond (plan du 14/12/2026, lot L1) : `gl_tenir_olu_lignes.quand_json` (conditions sur l'évènement, `NULL` = toujours) |
 | 419 | le récit en planches (chantier « pages », lot recit-1) : `gl_tenir_recit_planches` (catalogue `recit-planches.json` : `code`, `plateau`, `moment`, `ordre`, `scene` ou `feuillet_code`, `texte`, `actif`) et `gl_game_recit_moments` (`game_id`, `moment`, `ouvert_at`, `montre_at`, `demandes`) : les moments ouverts et montrés d'une partie, écrits par `lib/glRecit.js` |
+| 427 | réseau trophique (audit du 28/12/2026) : type `necrophagie` dans les deux ENUM ; `gl_species_interactions.source_ref` et `trame_biome` (la ligne versée par la Trame suit `trame-reseaux.json`, une saisie à la main ne bouge pas) ; liens faux retirés, espèces isolées reliées |
 
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;
@@ -426,7 +427,8 @@ premier geste.
 pas de la surface : un compte d'élève y joue à tout moment (mode `individuel`), le prof ou une
 tablette d'équipe **quand aucun tour n'est ouvert** (mode `equipe` ; 409 `DEFI_TOUR_OUVERT`
 sinon). Le serveur rejoue le peuple, le niveau ouvert et le porteur à chaque appel, classe les
-flèches avec le cœur pur et ne sert jamais une solution. Aucun défi n'attend un geste du prof :
+flèches avec le cœur pur et la route du défi ne sert jamais une solution (les liens d'un biome se
+lisent, eux, dans « La nature » → Réseau : c'est voulu). Aucun défi n'attend un geste du prof :
 rien n'entre dans la file « Demandes ». Détail : [`GL_DEFIS.md`](GL_DEFIS.md).
 
 **Sorts** (14 novembre 2026) : la permission de surface est rejouée à la création et au

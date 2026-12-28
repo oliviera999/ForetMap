@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { INTERACTION_TYPES, interactionMatterFlow, interactionTypeLabel } from '../foodWebTypes.js';
-import { edgeEvidenceClass, edgeStyleClass, resolveEdgeRenderStyle } from '../foodWebEdgeStyle.js';
+import {
+  edgeEvidenceClass,
+  edgeStyleClass,
+  edgeStyleForType,
+  resolveEdgeRenderStyle,
+} from '../foodWebEdgeStyle.js';
 import { FoodWebEdgeLegend } from './FoodWebEdgeLegend.jsx';
 import {
   ENV_NODE_ID,
@@ -1068,6 +1073,8 @@ export function FoodWebGraph({
               <path
                 d="M0,0 L8,3 L0,6 Z"
                 className={`pedago-foodweb-graph__arrowhead pedago-foodweb-graph__arrowhead--${type}`}
+                // La couleur du trait, pour tous les types : sans elle, une pointe reste noire.
+                fill={edgeStyleForType(type).color}
               />
             </marker>
           ))}

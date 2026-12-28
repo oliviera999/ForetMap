@@ -74,6 +74,14 @@ describe('FoodWebGraph', () => {
     }
   });
 
+  test('chaque pointe de flèche a la couleur de son trait, jamais noire par défaut', () => {
+    const { container } = render(<FoodWebGraph items={ITEMS} />);
+    for (const type of ['detritivorie', 'frugivorie', 'necrophagie']) {
+      const pointe = container.querySelector(`marker#fw-arrow-${type} path`);
+      expect(pointe.getAttribute('fill')).toBeTruthy();
+    }
+  });
+
   test('rend des têtes de flèche orientées (markers par type)', () => {
     const { container } = render(<FoodWebGraph items={ITEMS} />);
     expect(container.querySelector('marker#fw-arrow-predation')).toBeTruthy();

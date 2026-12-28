@@ -245,6 +245,62 @@ test('espèces : absentes de la base → avertissement (erreur en strict) ; pré
     ['herbivorie'],
     'le Bongo (from) mange la Marantacée (to), une seule fois',
   );
+  // La ligne versée suit le fichier : type, phrase, retrait. Une saisie à la main ne bouge pas.
+  const paire = [await id('SP0032'), await id('SP0045')];
+  const lignes = () =>
+    db.queryAll(
+      `SELECT id, interaction_type, description, trame_biome FROM gl_species_interactions
+        WHERE from_species_id = ? AND to_species_id = ? ORDER BY interaction_type`,
+      paire,
+    );
+  const variante = (retouche) => {
+    const copie = structuredClone(json);
+    const r = copie.reseaux.find((x) => x.biome === 'jungle_afc');
+    r.liens_acceptes = r.liens_acceptes.flatMap((l) =>
+      l.de === 'SP0045' && l.vers === 'SP0032' ? retouche(l) : [l],
+    );
+    return copie;
+  };
+  assert.equal((await lignes())[0].trame_biome, 'jungle_afc');
+  await db.execute(
+    `INSERT INTO gl_species_interactions
+       (from_species_id, to_species_id, interaction_type, trame_biome)
+     VALUES (?, ?, 'decomposition', 'jungle_afc')`,
+    paire,
+  );
+  await IMPORTERS['trame-reseaux'](
+    db,
+    variante((l) => [{ ...l, type: 'frugivorie', description: 'Une phrase.' }]),
+    {},
+  );
+  assert.deepEqual(
+    (await lignes()).map((l) => [l.interaction_type, l.description]),
+    [['frugivorie', 'Une phrase.']],
+    'une seule ligne par paire, au type du fichier',
+  );
+  const mauvaisType = await IMPORTERS['trame-reseaux'](
+    db,
+    variante((l) => [{ ...l, type: 'symbiose' }]),
+    { dryRun: true },
+  );
+  assert.ok(mauvaisType.errors.some((e) => /type « symbiose » inconnu/.test(e)));
+  await IMPORTERS['trame-reseaux'](
+    db,
+    variante(() => []),
+    {},
+  );
+  assert.deepEqual(await lignes(), [], 'un lien sorti du fichier quitte les fiches');
+  await db.execute(
+    `INSERT INTO gl_species_interactions (from_species_id, to_species_id, interaction_type, description)
+     VALUES (?, ?, 'frugivorie', 'Saisie à la main')`,
+    paire,
+  );
+  await IMPORTERS['trame-reseaux'](db, json, {});
+  assert.deepEqual(
+    (await lignes()).map((l) => [l.interaction_type, l.description, l.trame_biome]),
+    [['frugivorie', 'Saisie à la main', null]],
+    'la saisie à la main n’est ni changée ni doublée',
+  );
   // Une espèce d'un autre biome est une erreur de ligne, pas un simple avertissement.
   await db.execute("UPDATE gl_species SET biome_slug = 'taiga' WHERE species_code = 'SP0032'");
   const mauvaisBiome = await IMPORTERS['trame-reseaux'](db, json, { dryRun: true });
