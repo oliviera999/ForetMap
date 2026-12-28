@@ -6,7 +6,7 @@
  * plateau la piste joue. La piste se choisit donc **par biome**, le plateau ne fournissant
  * que la piste par défaut quand le biome est inconnu ou absent :
  *
- * | Plateau | Biomes                         | Pistes                                                    |
+ * | Plateau | Biomes                         | Première piste                                            |
  * | ------- | ------------------------------ | --------------------------------------------------------- |
  * | 1       | jungle_afc / savane            | plateau-1_jungle / plateau-2_savane                       |
  * | 2       | sahara / foret_mediterraneenne | plateau-1_desert-chaud / plateau-2_mediterranee           |
@@ -15,35 +15,43 @@
  *
  * La médiathèque de prod a importé les pistes sous leur **nom d'origine** (`jungle`,
  * `savane`, `desert`, `mediterranee (1)`…, constat du 24/11, lot G&L ecrans-5) : chaque biome
- * porte donc une **liste de clés candidates**, la clé `plateau-N_*` d'abord, puis le nom de la
+ * porte donc une **liste de morceaux** qui se relaient (deux par milieu, chacun son tour), et
+ * chaque morceau une **liste de clés candidates**, la clé `plateau-N_*` d'abord, puis le nom de la
  * médiathèque. Une clé n'est retenue que si c'est un son : quand l'index des clés est fourni,
  * son `relativePath` doit passer par `/audio/` (une image homonyme ne devient jamais une
  * musique).
  */
 import { resolveBiome, normalizeBiomeSlugKey } from '../data/biomes.registry.js';
 
-/** Biome canonique → clés candidates, dans l'ordre (`_toundra` : jour ou nuit selon la saison). */
+/**
+ * Biome canonique → morceaux, dans l'ordre où ils se relaient ; un morceau = ses clés candidates
+ * (`_toundra` : jour ou nuit selon la saison). Mesures et provenance de chaque clé :
+ * `glPistesAudio.js` et `data/gl/audio-pack/PISTES.json`.
+ */
 const AUDIO_BY_BIOME = {
-  jungle_afc: ['plateau-1_jungle', 'jungle'],
-  savane: ['plateau-2_savane', 'savane'],
-  sahara: ['plateau-1_desert-chaud', 'desert'],
+  jungle_afc: [['plateau-1_jungle', 'jungle'], ['jungle (1)']],
+  savane: [['plateau-2_savane', 'savane'], ['savane (1)']],
+  sahara: [['plateau-1_desert-chaud', 'desert'], ['desert (2)']],
   // La piste « (2) » passe avant la « (1) » (choix par défaut du lot ecrans-5).
-  foret_mediterraneenne: ['plateau-2_mediterranee', 'mediterranee (2)', 'mediterranee (1)'],
-  foret_caducifoliee: ['plateau-4_foret-caducifoliee', 'foret caducifolie'],
-  landes: ['plateau-3_landes', 'landes'],
-  taiga: ['plateau-5_taiga', 'taiga'],
+  foret_mediterraneenne: [['plateau-2_mediterranee', 'mediterranee (2)'], ['mediterranee (1)']],
+  foret_caducifoliee: [
+    ['plateau-4_foret-caducifoliee', 'foret caducifolie'],
+    ['foret caducifolie (2)'],
+  ],
+  landes: [['plateau-3_landes', 'landes'], ['landes (2)']],
+  taiga: [['plateau-5_taiga', 'taiga'], ['taiga (2)']],
   toundra: '_toundra',
   // Hors trajet : pistes historiques conservées (clé unique) pour un chapitre qui les porterait
   // encore.
-  mangrove: ['plateau-1_jungle'],
-  prairie_steppe: ['plateau-4_foret-caducifoliee'],
-  desert_froid: ['plateau-4_desert-froid'],
+  mangrove: [['plateau-1_jungle']],
+  prairie_steppe: [['plateau-4_foret-caducifoliee']],
+  desert_froid: [['plateau-4_desert-froid']],
 };
 
-/** Toundra : clés candidates selon la saison (été → jour, hiver → nuit polaire). */
+/** Toundra : morceaux selon la saison (été → jour, hiver → nuit polaire). */
 const TOUNDRA_AUDIO = {
-  ete: ['plateau-5_toundra-jour', 'toundra jour'],
-  hiver: ['plateau-5_toundra-nuit', 'toundra nuit'],
+  ete: [['plateau-5_toundra-jour', 'toundra jour'], ['toundra jour (2)']],
+  hiver: [['plateau-5_toundra-nuit', 'toundra nuit'], ['toundra nuit (2)']],
 };
 
 /**
@@ -103,7 +111,21 @@ function pickExistingKey(candidates, set, isAudio) {
   return null;
 }
 
-function candidatesForBiome(canon, saison) {
+/** Toutes les clés que le jeu peut choisir (test de provenance). */
+export function toutesLesClesAudio() {
+  const morceaux = [
+    ...Object.values(AUDIO_BY_BIOME).filter(Array.isArray).flat(),
+    ...Object.values(TOUNDRA_AUDIO).flat(),
+  ];
+  return [...new Set(morceaux.flat())];
+}
+
+/** Un morceau = une clé, la première connue ; un morceau absent de la médiathèque est sauté. */
+function clesDesMorceaux(morceaux, set, isAudio) {
+  return morceaux.map((candidates) => pickExistingKey(candidates, set, isAudio)).filter(Boolean);
+}
+
+function morceauxDuBiome(canon, saison) {
   const mapped = canon ? AUDIO_BY_BIOME[canon] : null;
   if (mapped === '_toundra') {
     return saison === 'hiver' ? TOUNDRA_AUDIO.hiver : TOUNDRA_AUDIO.ete;
@@ -112,7 +134,7 @@ function candidatesForBiome(canon, saison) {
 }
 
 /**
- * Clé audio de la musique de plateau.
+ * Clés audio de la musique de plateau, dans l'ordre où les morceaux se relaient (vide : aucune).
  *
  * @param {number} plateauNumber plateau du chapitre (1–5)
  * @param {string|null} biomeSlug biome (slug catalogue, alias ou sous-biome de case :
@@ -122,8 +144,9 @@ function candidatesForBiome(canon, saison) {
  * @param {Record<string, { relativePath?: string }>|null} keyIndex index des clés : quand il
  *   est fourni, seules des clés de fichiers audio sont retenues (une image de plateau
  *   `plateau-N_fond`, ou une image homonyme d'une piste, ne doit jamais devenir une musique)
+ * @returns {string[]}
  */
-export function resolvePlateauAudioSlug(
+export function resolvePlateauAudioSlugs(
   plateauNumber,
   biomeSlug = null,
   saison = null,
@@ -131,7 +154,7 @@ export function resolvePlateauAudioSlug(
   keyIndex = null,
 ) {
   const n = Number(plateauNumber);
-  if (!Number.isFinite(n) || n < 1 || n > 5) return null;
+  if (!Number.isFinite(n) || n < 1 || n > 5) return [];
 
   const set = toSet(knownSlugs);
   const isAudio = (slug) => isAudioMediaKey(slug, keyIndex);
@@ -140,21 +163,23 @@ export function resolvePlateauAudioSlug(
   const canon = biome?.slugCanonique || normalizeBiomeSlugKey(biomeSlug);
   const effectiveSaison = saison || inferSaisonFromBiomeSlug(biomeSlug);
 
-  const hit = pickExistingKey(
-    [
-      ...candidatesForBiome(canon, effectiveSaison),
-      ...candidatesForBiome(DEFAULT_BIOME_BY_PLATEAU[n] || null, null),
-    ],
+  const duBiome = clesDesMorceaux(morceauxDuBiome(canon, effectiveSaison), set, isAudio);
+  if (duBiome.length) return duBiome;
+  const parDefaut = clesDesMorceaux(
+    morceauxDuBiome(DEFAULT_BIOME_BY_PLATEAU[n] || null, null),
     set,
     isAudio,
   );
-  if (hit) return hit;
+  if (parDefaut.length) return parDefaut;
 
   const prefix = `plateau-${n}_`;
   const prefixMatches = [...set].filter((slug) => slug.startsWith(prefix) && isAudio(slug)).sort();
-  if (prefixMatches.length > 0) return prefixMatches[0];
+  return prefixMatches.slice(0, 1);
+}
 
-  return null;
+/** La première clé de `resolvePlateauAudioSlugs`, ou `null`. */
+export function resolvePlateauAudioSlug(...args) {
+  return resolvePlateauAudioSlugs(...args)[0] || null;
 }
 
 /**

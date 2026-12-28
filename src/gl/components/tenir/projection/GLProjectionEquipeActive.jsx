@@ -19,6 +19,7 @@ import { actionDeLEquipeActive, sablierDEquipe } from '../../../utils/glProjecti
  * @param {string|null} [p.surface] `tour.surface`
  * @param {boolean} [p.questionPosee] une question de case est posée à l'équipe active
  * @param {number} [p.pagesALire] pages de l'autre peuple qu'elle peut lire (« lisez une page »)
+ * @param {((fin: { decompte: boolean }) => void)|null} [p.onSablierFini] son sablier est à zéro
  */
 export function GLProjectionEquipeActive({
   round = null,
@@ -28,6 +29,7 @@ export function GLProjectionEquipeActive({
   surface = null,
   questionPosee = false,
   pagesALire = 0,
+  onSablierFini = null,
 }) {
   const active =
     round?.equipeActiveId != null
@@ -59,6 +61,7 @@ export function GLProjectionEquipeActive({
           doneHint="le sablier a sonné"
           className="gl-projection__sablier-equipe"
           testId="gl-projection-sablier-equipe"
+          onDone={onSablierFini}
         />
       ) : null}
     </>

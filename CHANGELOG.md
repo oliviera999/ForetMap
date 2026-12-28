@@ -9,10 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
-### Documentation — G&L : audit des bruitages et des musiques
+### Modifié — G&L : les sons et la musique remis d'aplomb
 
-- `docs/AUDIT_SONS_GL_2026-12-28.md` : inventaire, volumes mesurés, provenance des pistes, sept défauts ouverts et pistes de
-  développement (paysage sonore, voix des espèces). Aucun code ne change.
+- **On entend les sons du tour** : musiques et sons sont calés au même niveau, Gnomes et Licornes à égalité, et la musique
+  baisse un instant sous chaque son.
+- **Deux morceaux par milieu** se relaient sans silence (onze pistes sur vingt ne jouaient jamais).
+- **Un son, un écran** : une tablette ne joue que les sons de son équipe ; la projection, ceux de toute la caravane.
+- **« Volumes »** à la projection : deux curseurs, « Musique » et « Sons », gardés sur le poste.
+- **Nouveaux sons** : ouverture du tour, sort, défi relevé, carnet complet ; la fin du sablier sonne aussi au tableau.
+- **Corrigé** : sonnerie du sablier trop forte ; sons perdus quand l'écran se relisait ; oiseau muet sur la tablette qui
+  fouille ; sons empilés joués tous ensemble au premier toucher ; silence définitif à la fin de l'intro.
+- **Intro sans son** sur les appareils des élèves (♪ l'allume) ; ses 9 Mo de musique ne se téléchargent que si on les joue.
+- `data/gl/audio-pack/PISTES.json` : provenance de chaque musique ; un test refuse une piste jouée sans l'être.
+  Audit : `docs/AUDIT_SONS_GL_2026-12-28.md`.
 
 ### Corrigé — Carte suivie après une coupure, et parcours G&L de la nuit
 

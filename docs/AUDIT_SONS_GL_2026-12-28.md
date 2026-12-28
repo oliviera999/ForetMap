@@ -8,6 +8,10 @@ Méthode : lecture du code (v1.294.11) ; lecture de la prod (réglages, évènem
 module livré ; défauts rejoués dans Chromium et Vitest. **Rien n'a été écouté en classe** : l'équilibre réel dépend des
 haut-parleurs de la salle.
 
+> **Suite, le même jour** : tout le § 7.1 est fait (S1 à S7 compris), avec les réponses recommandées aux questions 2 et 3
+> du § 8. Les § 2 à 6 décrivent l'état **d'avant**. Restent la question de l'abonnement Suno (§ 4), l'écoute en salle, et
+> les § 7.2 à 7.4. L'état actuel est dans `docs/GL_TABLE_DE_JEU.md`, « Les sons du tour ».
+
 ## 1. En bref
 
 La conception est bonne : la musique suit le milieu, sur la projection seule, et pâlit avec le voile ; les sons du tour
@@ -111,7 +115,7 @@ ne garantissent pas non plus qu'un droit d'auteur existe sur le morceau.
 
 ## 6. Les défauts
 
-Gravité : 🟠 gêne en classe · 🟡 mineur. Tous sont **ouverts**. « Rejoué » : reproduit avec le code livré.
+Gravité : 🟠 gêne en classe · 🟡 mineur. Tous sont **corrigés**, chacun avec son test (28/12/2026). « Rejoué » : reproduit avec le code livré.
 
 | N°     | Gravité | Constat                                                                                                                                                                                                                       | Preuve                                                      | Correction proposée                                                                     |
 | ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -137,7 +141,11 @@ Gravité : 🟠 gêne en classe · 🟡 mineur. Tous sont **ouverts**. « Rejou�
 
 Effort : **S** une demi-journée de session, **M** un lot, **L** plusieurs lots ou un vrai travail de contenu.
 
-### 7.1 Remettre l'existant d'aplomb
+### 7.1 Remettre l'existant d'aplomb (fait le 28/12/2026)
+
+Trois écarts avec le tableau : le registre est un fichier à part, `PISTES.json` (`MANIFEST.json` est réécrit par son
+script) ; il **déclare** la licence Suno « à confirmer » au lieu de refuser les pistes ; les MP3 de l'intro ne sont pas
+recompressés, ils ne se téléchargent plus que si on les joue.
 
 | Quoi                                                                                                                                                                                                            | Effort |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
@@ -204,8 +212,8 @@ tablettes ; un jingle qui compare les équipes ; un son qui porte seul une infor
 ## 8. Ce qu'il faut trancher
 
 1. **L'abonnement Suno** était-il actif les 6 et 7 juin 2026 ? (§ 4)
-2. **L'intro** : son coupé d'office sur les comptes et allumé à la projection (recommandé), ou inchangé ? (S5)
-3. **Les tablettes** : ne sonner que pour sa propre équipe (recommandé), ou garder les sons communs ?
+2. **L'intro** (tranché : recommandation suivie) : son coupé d'office sur les comptes et allumé à la projection (recommandé), ou inchangé ? (S5)
+3. **Les tablettes** (tranché : recommandation suivie) : ne sonner que pour sa propre équipe (recommandé), ou garder les sons communs ?
 4. **Le paysage sonore** : lancer un pilote sur la forêt caducifoliée ?
 
 Ordre conseillé : la question 1, puis le lot § 7.1 en entier (un seul lot, à écouter en salle), puis le pilote § 7.2. La

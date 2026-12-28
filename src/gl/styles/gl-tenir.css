@@ -2381,6 +2381,39 @@
   min-height: 44px;
   white-space: nowrap;
 }
+/* « Volumes » : deux curseurs juste au-dessus des boutons, sans rien pousser. `fixed` sans
+   coordonnées : la place reste celle du flux, mais la colonne de droite ne rogne plus (4:3). */
+.gl-projection .gl-plateau-music {
+  display: flex;
+  gap: 0.3em;
+}
+.gl-plateau-music__volumes {
+  position: fixed;
+  z-index: 5;
+  transform: translateY(calc(-100% - 0.4em));
+  display: grid;
+  gap: 0.3em;
+  box-sizing: border-box;
+  width: max-content;
+  padding: 0.5em 0.7em;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+  box-shadow: var(--gl-shadow-md);
+}
+.gl-plateau-music__curseur {
+  display: grid;
+  grid-template-columns: 4.6em 8em;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  font-size: 0.75em;
+}
+.gl-plateau-music__curseur input {
+  width: 100%;
+  min-height: 44px;
+}
 
 /* La carte plein écran : un parchemin centré (étape 9). « À la prochaine séance » à la clôture,
    la carte du camp, ou la page du jour à la demande. */
@@ -2605,11 +2638,11 @@
     height: 1.3em;
   }
   .gl-projection__outils > .gl-plateau-music {
-    flex: 0 0 4.2em;
+    flex: 0 0 auto;
     min-width: 0;
   }
   .gl-projection__outils > .gl-plateau-music .gl-btn {
-    width: 100%;
+    width: 4.6em;
     padding-inline: 0.3em;
     white-space: normal;
   }

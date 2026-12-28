@@ -5,9 +5,10 @@ import { biomeAssetSlug } from '../data/biomes.registry.js';
 import { resolvePlateauBoardSlug } from '../utils/resolvePlateauBoardSlug.js';
 import {
   isAudioMediaKey,
-  resolvePlateauAudioSlug,
+  resolvePlateauAudioSlugs,
   resolveIntroAudioSlug,
 } from '../utils/resolvePlateauAudioSlug.js';
+import { lectureDeLaPiste } from '../utils/glPistesAudio.js';
 import { normalizeGlMediaStableKey } from '../utils/glMediaStableKey.js';
 import { chapterRecitPrefix } from '../utils/glChapterRecitConvention.js';
 
@@ -138,24 +139,34 @@ export function audio(slug) {
   return audioByStableKey(stableKey, { loop: entry?.loop ?? true, gain: entry?.gain ?? 0.7 });
 }
 
-export function plateauAudio(plateauNumber, biomeSlug = null, saison = null) {
+/**
+ * Les pistes d'un milieu, dans l'ordre où elles se relaient : `{ url, loop, gain, debut, fin }`
+ * (niveau et bornes du son : `glPistesAudio.js`). Vide quand la médiathèque n'en a aucune.
+ */
+export function plateauPistes(plateauNumber, biomeSlug = null, saison = null) {
   const keysIndex = getKeysIndex();
-  const knownSlugs = Object.keys(keysIndex);
-  const stableKey = resolvePlateauAudioSlug(
+  const cles = resolvePlateauAudioSlugs(
     plateauNumber,
     biomeSlug,
     saison,
-    knownSlugs,
+    Object.keys(keysIndex),
     keysIndex,
   );
-  if (stableKey) return audioByStableKey(stableKey);
+  if (cles.length) {
+    return cles
+      .map((cle) => ({ ...audioByStableKey(cle), ...lectureDeLaPiste(cle) }))
+      .filter((piste) => piste.url);
+  }
   const slot = Number(plateauNumber);
   if (Number.isFinite(slot) && slot >= 1 && slot <= 5) {
     // Repli sur le manifeste audio : seulement si sa clé n'est pas une image de la médiathèque.
     const manifestKey = getAudioManifest()?.[`plateau-${slot}`]?.src || `plateau-${slot}`;
-    if (isAudioMediaKey(manifestKey, keysIndex)) return audio(`plateau-${slot}`);
+    if (isAudioMediaKey(manifestKey, keysIndex)) {
+      const piste = audio(`plateau-${slot}`);
+      if (piste.url) return [{ ...piste, ...lectureDeLaPiste(manifestKey) }];
+    }
   }
-  return audioByStableKey(null);
+  return [];
 }
 
 /**

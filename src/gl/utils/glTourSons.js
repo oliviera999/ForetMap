@@ -5,23 +5,32 @@
  *
  * | Son              | Né de                                                  | Projection | Tablette    |
  * | ---------------- | ------------------------------------------------------ | ---------- | ----------- |
+ * | Le tour s'ouvre  | évènement `tour_ouvert`                                 | oui        | non         |
  * | Dés révélés      | évènement `dice_roll` (peuple de son équipe)            | oui        | la sienne   |
- * | Bonne réponse    | évènement `qcm_answer`, `payload.correct === true`      | oui        | oui         |
- * | « Pas encore »   | évènement `pas_encore`                                  | oui        | oui         |
- * | L'oiseau se pose | `carnet.kraa.at` change (l'équipe : dernière `fouille`) | oui        | la sienne   |
- * | Page trouvée     | évènement `page_trouvee` (rang : pages du carnet)       | oui        | oui         |
- * | Page tenue       | évènement `page_tenue`                                  | oui        | oui         |
+ * | Bonne réponse    | évènement `qcm_answer`, `payload.correct === true`      | oui        | la sienne   |
+ * | « Pas encore »   | évènement `pas_encore`                                  | au tableau | la sienne   |
+ * | Coup de main     | évènement `coup_de_main` (l'un des deux sons du dessus) | oui        | les deux équipes |
+ * | L'oiseau se pose | évènements `fouille`, `chasse_sonde`, `page_reparee`    | oui        | la sienne   |
+ * | Page trouvée     | évènement `page_trouvee` (rang : `payload.rang`)        | oui        | la sienne   |
+ * | Page tenue       | évènement `page_tenue`                                  | oui        | les deux équipes |
+ * | Carnet complet   | évènement `carnet_complet`                              | oui        | non         |
+ * | Un sort part     | évènement `spell_cast`                                  | oui        | la sienne   |
+ * | Défi relevé      | évènements `defi_case_releve`, `defi_trame_reussi`      | oui        | la sienne   |
  * | Le voile avance  | évènement `voile_avance` : **aucun son**, la musique pâlit | oui     | non         |
  * | Palier de Lumière| évènement `lumiere_palier`                              | oui        | non         |
  * | Chapardeur       | évènement `chapardeur` (l'équipe : `teamId` ou membre)  | oui        | la sienne   |
  * | Camp             | `arrivee_camp` de la première équipe (`premiere`)       | oui        | non         |
  *
- * « La sienne » : la tablette ne joue ce son que pour un évènement de sa propre équipe. Le compte
- * d'un élève et la console du prof ne jouent rien (aucune surface).
+ * « Au tableau » : quand le tour se joue en surface « Tableau » ; sinon la projection ne montre pas
+ * les réponses, et ne les dit pas non plus au son.
+ *
+ * **Un son, un écran** : la projection sonne pour toute la caravane ; une tablette, pour sa propre
+ * équipe seulement (« les deux équipes » : un geste joué à deux sonne chez l'une et chez l'autre).
+ * Sans cela, le même son partait de chaque tablette, avec un léger décalage. Le compte d'un élève
+ * et la console du prof ne jouent rien (aucune surface) ; le sablier a son propre chemin
+ * (`sonnerLeSablier`).
  */
 
-/** Évènements qui posent l'oiseau, pour savoir quelle équipe l'a fait se poser. */
-const POSENT_L_OISEAU = new Set(['fouille', 'chasse_sonde', 'page_trouvee', 'page_reparee']);
 /** États d'une page déjà trouvée (le rang de la note du motif). */
 const PAGE_TROUVEE = new Set(['trouvee', 'tenue', 'reparee']);
 /** Pas plus de sons d'un coup : une rafale d'évènements ne fait pas un vacarme. */
@@ -43,9 +52,6 @@ export function instantaneDesSons({ pret = true, events = [], carnet = null, auC
   return {
     dernierId: liste.reduce((max, e) => Math.max(max, idDe(e)), 0),
     events: liste,
-    // L'oiseau ne se « pose » qu'entre deux lectures du carnet (jamais à son premier chargement).
-    carnetLu: !!carnet,
-    kraaAt: carnet?.kraa?.at || null,
     pagesTrouvees: pages.filter((p) => PAGE_TROUVEE.has(String(p?.etat || ''))).length,
     auCamp: !!auCamp,
   };
@@ -63,6 +69,8 @@ export function instantaneDesSons({ pret = true, events = [], carnet = null, auC
  * @param {Array<object>} [p.teams] équipes (peuple d'un jet)
  * @param {Array<object>} [p.roster] membres (`playerId`, `teamId`) : à qui appartient un chapardé
  * @param {number|null} [p.plateau] plateau du chapitre (le motif)
+ * @param {boolean} [p.verdictAuTableau] la projection montre les réponses (surface « Tableau ») ;
+ *   sinon elle ne dit pas non plus « Pas encore » au son
  */
 export function sonsDuTour({
   avant,
@@ -72,10 +80,14 @@ export function sonsDuTour({
   teams = [],
   roster = [],
   plateau = null,
+  verdictAuTableau = true,
 }) {
   if (!avant || !apres || (surface !== 'projection' && surface !== 'tablette')) return [];
   const projection = surface === 'projection';
-  const miens = (equipe) => projection || (equipe != null && Number(equipe) === Number(teamId));
+  const miens = (...equipes) =>
+    projection || equipes.some((equipe) => equipe != null && Number(equipe) === Number(teamId));
+  // En surface « Tablettes », la réponse à revoir d'une équipe reste entre elle et sa tablette.
+  const ditPasEncore = !projection || verdictAuTableau;
   const peupleDe = (equipe) =>
     (teams || []).find((t) => Number(t?.id) === Number(equipe))?.type || null;
   const membreDe = (playerId) =>
@@ -85,6 +97,8 @@ export function sonsDuTour({
     .filter((e) => idDe(e) > avant.dernierId)
     .sort((a, b) => idDe(a) - idDe(b));
   const trouveesDuLot = nouveaux.filter((e) => typeDe(e) === 'page_trouvee').length;
+  // Repli d'un évènement sans rang (partie commencée avant) : les pages du carnet, qui se relit à
+  // part et peut dater d'avant la page.
   let rangPage = Math.max(0, apres.pagesTrouvees - trouveesDuLot);
 
   const sons = [];
@@ -96,27 +110,56 @@ export function sonsDuTour({
   for (const e of nouveaux) {
     const equipe = equipeDe(e);
     switch (typeDe(e)) {
+      case 'tour_ouvert':
+        if (projection) sons.push({ kind: 'tour-ouvert', options: { plateau } });
+        break;
       case 'dice_roll':
         if (miens(equipe)) sons.push({ kind: 'des', options: { people: peupleDe(equipe) } });
         break;
       case 'qcm_answer':
-        if (e.payload?.correct === true) sons.push({ kind: 'bonne-reponse', options: {} });
+        if (e.payload?.correct === true && miens(equipe)) {
+          sons.push({ kind: 'bonne-reponse', options: {} });
+        }
         break;
       case 'coup_de_main':
-        sons.push({
-          kind: e.payload?.correct === true ? 'bonne-reponse' : 'pas-encore',
-          options: {},
-        });
+        if (miens(equipe, e.payload?.aideId) && (e.payload?.correct === true || ditPasEncore)) {
+          sons.push({
+            kind: e.payload?.correct === true ? 'bonne-reponse' : 'pas-encore',
+            options: {},
+          });
+        }
         break;
       case 'pas_encore':
-        sons.push({ kind: 'pas-encore', options: {} });
+        if (miens(equipe) && ditPasEncore) sons.push({ kind: 'pas-encore', options: {} });
         break;
-      case 'page_trouvee':
-        sons.push({ kind: 'page-trouvee', options: { plateau, index: rangPage } });
+      case 'fouille':
+      case 'chasse_sonde':
+      case 'page_reparee':
+        // L'oiseau se pose là où l'équipe vient de chercher ; un sort qui nomme ne le déplace pas.
+        if (miens(equipe) && e.payload?.via !== 'nommer')
+          sons.push({ kind: 'oiseau-pose', options: {} });
+        break;
+      case 'page_trouvee': {
+        const rang = Number(e.payload?.rang);
+        const index = rang >= 1 ? rang - 1 : rangPage;
         rangPage += 1;
+        if (miens(equipe)) sons.push({ kind: 'page-trouvee', options: { plateau, index } });
         break;
+      }
       case 'page_tenue':
-        sons.push({ kind: 'page-tenue', options: {} });
+        if (miens(equipe, e.payload?.tenanteTeamId, e.payload?.decouvreuseTeamId)) {
+          sons.push({ kind: 'page-tenue', options: {} });
+        }
+        break;
+      case 'carnet_complet':
+        if (projection) sons.push({ kind: 'carnet-complet', options: { plateau } });
+        break;
+      case 'spell_cast':
+        if (miens(equipe)) sons.push({ kind: 'sort-lance', options: {} });
+        break;
+      case 'defi_case_releve':
+      case 'defi_trame_reussi':
+        if (miens(equipe)) sons.push({ kind: 'defi-releve', options: {} });
         break;
       case 'voile_avance':
         if (projection) sons.push({ kind: 'palir', options: {} });
@@ -139,10 +182,6 @@ export function sonsDuTour({
       default:
         break;
     }
-  }
-  if (avant.carnetLu && apres.kraaAt && apres.kraaAt !== avant.kraaAt) {
-    const pose = [...nouveaux].reverse().find((e) => POSENT_L_OISEAU.has(typeDe(e)));
-    if (miens(pose ? equipeDe(pose) : null)) sons.push({ kind: 'oiseau-pose', options: {} });
   }
   // Le voile passe toujours (ce n'est pas un son) ; les sons, quatre au plus.
   const palir = sons.filter((s) => s.kind === 'palir');

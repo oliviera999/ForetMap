@@ -38,6 +38,7 @@ import { GLProjectionRolesDuJour } from './projection/GLProjectionRolesDuJour.js
 import { GLProjectionCarteCase } from './projection/GLProjectionCarteCase.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
+import { readProjectionSonActive, sonnerLeSablier } from '../../utils/glVoyageurSounds.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
 import { GLProjectionEquipeActive } from './projection/GLProjectionEquipeActive.jsx';
 import { GLProjectionOlu, OLU_QUI_LA_TROUVEE } from './projection/GLProjectionOlu.jsx';
@@ -617,6 +618,17 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       })
       .finally(relire);
   }, [sablierAuto, apiProf, clePhaseAuto, gameId, relire]);
+  // Un sablier finit sous les yeux de la classe : un son doux au tableau, après « Activer le son ».
+  const sonnerLaFin = useCallback((fin) => {
+    if (fin?.decompte && readProjectionSonActive()) sonnerLeSablier('projection');
+  }, []);
+  const sablierFini = useCallback(
+    (fin) => {
+      sonnerLaFin(fin);
+      sablierPhaseFini();
+    },
+    [sonnerLaFin, sablierPhaseFini],
+  );
   const oluCorrige = tourProf.oluCorrige;
   const designerOlu =
     profActif && erreurOlu?.etat === 'phrase'
@@ -721,6 +733,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     auCamp,
     teams,
     plateau: chapterPlateauNumber,
+    verdictAuTableau: tour?.surface === 'tableau',
     onPalir: () => setPalir((n) => n + 1),
   });
   // Le plateau a le rapport de sa peinture (lot projection-4, étape 1) : sa boîte ne change plus
@@ -820,6 +833,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               (questionPilotee && (!lecture || lecture.teamId === Number(equipeActiveId)))
             }
             pagesALire={pagesDeLActive.length}
+            onSablierFini={sonnerLaFin}
           />
           {voileNumero != null ? (
             <span className="gl-projection__voile" data-testid="gl-projection-voile">
@@ -844,7 +858,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               doneHint="le sablier a sonné"
               className="gl-projection__sablier-phase"
               testId="gl-sablier-phase"
-              onDone={sablierAuto ? sablierPhaseFini : null}
+              onDone={sablierFini}
             />
           ) : null}
           {error ? <p className="gl-error-banner gl-projection__erreur">{error}</p> : null}

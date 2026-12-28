@@ -105,6 +105,8 @@ le plateau de l'onglet du prof garde sa fenêtre de case.
 La musique suit la case la plus avancée jamais atteinte par une équipe, d'après le milieu de cette case : au plateau 4,
 elle passe de la taïga à l'été polaire, puis à la nuit polaire, et la nuit ne se lève plus. Elle se joue **sur la
 projection seule** (« Activer le son » au premier lancement, puis « Couper le son » / « Remettre le son ») et pâlit un instant quand le voile avance.
+Chaque milieu du voyage a deux morceaux, qui se relaient sans silence. « Volumes » règle à part la musique et les sons
+du jeu.
 
 ## Préparer un plateau (MJ, admin)
 

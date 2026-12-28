@@ -1,12 +1,15 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { useGLPlateauMusic } from '../hooks/useGLPlateauMusic.js';
 import { GLButton } from './ui/GLButton.jsx';
 import {
   GL_PROJECTION_SON_KEY,
   debloquerSons,
+  playTourSound,
   readProjectionSonActive,
   readProjectionSonCoupe,
+  readProjectionVolumes,
   writeProjectionSon,
+  writeProjectionVolumes,
 } from '../utils/glVoyageurSounds.js';
 
 // Le poste de projection retient « le son a été activé ici » (lot ecrans-5) ; la clé vit avec
@@ -24,6 +27,9 @@ export { GL_PROJECTION_SON_KEY, readProjectionSonActive };
  *
  * Une fois le son activé, « Couper le son » / « Remettre le son » reste là (corrections visuelles,
  * étape 13) : le choix est gardé sur ce poste et coupe aussi les sons du tour (`useGlTourSons`).
+ *
+ * Le son activé, « Volumes » ouvre deux curseurs, « Musique » et « Sons » (audit des sons du
+ * 28/12/2026) : gardés sur ce poste ; à zéro, l'un se tait sans couper l'autre.
  *
  * `attenue` : une question est montrée en projection, le volume baisse (× 0,4).
  * `palir` : compteur — chaque fois qu'il augmente, le voile avance et la musique pâlit (lot
@@ -43,6 +49,9 @@ export function MusicPlayer({
   const [memorise, setMemorise] = useState(readProjectionSonActive);
   const [bloque, setBloque] = useState(false);
   const [coupe, setCoupe] = useState(readProjectionSonCoupe);
+  const [volumes, setVolumes] = useState(readProjectionVolumes);
+  const [reglage, setReglage] = useState(false);
+  const panneauId = useId();
   const unlocked = memorise && !bloque;
   const onBlocked = useCallback(() => setBloque(true), []);
   const { primeAudio } = useGLPlateauMusic({
@@ -54,8 +63,15 @@ export function MusicPlayer({
     unlocked,
     attenue,
     palir,
+    volume: volumes.musique,
     onBlocked,
   });
+
+  const regler = (cle, valeur) => {
+    const suite = { ...volumes, [cle]: valeur };
+    writeProjectionVolumes(suite);
+    setVolumes(suite);
+  };
 
   const activer = () => {
     writeProjectionSon(true);
@@ -72,6 +88,7 @@ export function MusicPlayer({
     setMemorise(false);
     setCoupe(true);
     setBloque(false);
+    setReglage(false);
   };
 
   if (!enabled) return null;
@@ -94,6 +111,66 @@ export function MusicPlayer({
       >
         {unlocked ? 'Couper le son' : coupe ? 'Remettre le son' : 'Activer le son'}
       </GLButton>
+      {unlocked ? (
+        <GLButton
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="gl-plateau-music__activer"
+          data-testid="gl-projection-volumes"
+          aria-expanded={reglage}
+          aria-controls={panneauId}
+          onClick={() => setReglage((v) => !v)}
+        >
+          Volumes
+        </GLButton>
+      ) : null}
+      {unlocked && reglage ? (
+        <div
+          id={panneauId}
+          className="gl-plateau-music__volumes"
+          role="group"
+          aria-label="Volumes de ce poste"
+          data-testid="gl-projection-volumes-panneau"
+        >
+          <CurseurDeVolume
+            nom="Musique"
+            valeur={volumes.musique}
+            onRegler={(v) => regler('musique', v)}
+          />
+          <CurseurDeVolume
+            nom="Sons"
+            valeur={volumes.sons}
+            onRegler={(v) => regler('sons', v)}
+            // On règle ce qu'on entend : un son d'essai quand le curseur est lâché. Un son neutre,
+            // qui n'annonce rien à la classe.
+            onLache={() => playTourSound('tour-ouvert', { surface: 'projection' })}
+          />
+        </div>
+      ) : null}
     </div>
+  );
+}
+
+/** Les touches qui déplacent un curseur (Tab n'en est pas une). */
+const TOUCHES_DU_CURSEUR = /^(Arrow|Page|Home|End)/;
+
+function CurseurDeVolume({ nom, valeur, onRegler, onLache = null }) {
+  const pourCent = Math.round(valeur * 100);
+  return (
+    <label className="gl-plateau-music__curseur">
+      <span>{nom}</span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step="5"
+        value={pourCent}
+        aria-valuetext={pourCent === 0 ? 'coupé' : `${pourCent} %`}
+        onChange={(e) => onRegler(Number(e.target.value) / 100)}
+        onPointerUp={onLache || undefined}
+        onKeyUp={onLache ? (e) => TOUCHES_DU_CURSEUR.test(e.key) && onLache() : undefined}
+      />
+    </label>
   );
 }

@@ -11,13 +11,13 @@ const pistes = vi.hoisted(() => ({
   plateau: { url: '/uploads/media-library/audio/2026/11/jungle.mp3', loop: true, gain: 0.7 },
   intro: { url: null, loop: true, gain: 0.7 },
 }));
-const plateauAudioMock = vi.fn(() => pistes.plateau);
+const plateauPistesMock = vi.fn(() => [pistes.plateau]);
 const introAudioMock = vi.fn(() => pistes.intro);
 
 vi.mock('../../src/gl/assets/index.js', async (importOriginal) => ({
   ...(await importOriginal()),
   loadGlAssetRuntime: () => Promise.resolve({ keys: {}, images: {}, audio: {} }),
-  plateauAudio: (...args) => plateauAudioMock(...args),
+  plateauPistes: (...args) => plateauPistesMock(...args),
   introAudio: (...args) => introAudioMock(...args),
 }));
 
@@ -29,7 +29,13 @@ import {
 import {
   GL_MUSIQUE_ATTENUATION,
   GL_MUSIQUE_ATTENUATION_FADE_MS,
+  GL_MUSIQUE_SOUS_UN_SON,
 } from '../../src/gl/hooks/useGLPlateauMusic.js';
+import {
+  playTourSound,
+  readProjectionVolumes,
+  resetGlAudioContext,
+} from '../../src/gl/utils/glVoyageurSounds.js';
 import { GLBoardChrome } from '../../src/gl/components/GLBoardChrome.jsx';
 
 /** Faux lecteur audio : `play()` résout (ou refuse, comme un navigateur sans geste). */
@@ -51,12 +57,47 @@ class FauxAudio {
     });
     this.pause = vi.fn();
     this.load = vi.fn();
+    this.currentTime = 0;
+    this.duration = Number.NaN;
+    this.ecoutes = {};
     lecteurs.push(this);
+  }
+
+  addEventListener(nom, fn) {
+    this.ecoutes[nom] = fn;
+  }
+
+  /** La lecture en est à `s` secondes. */
+  aller(s) {
+    this.currentTime = s;
+    this.ecoutes.timeupdate?.();
   }
 
   removeAttribute(nom) {
     if (nom === 'src') this.src = '';
   }
+}
+
+/** Un contexte audio qui tourne et ne joue rien. */
+function contexteMuet() {
+  const param = () => ({
+    value: 0,
+    setValueAtTime: vi.fn(),
+    exponentialRampToValueAtTime: vi.fn(),
+  });
+  return class {
+    constructor() {
+      this.state = 'running';
+      this.currentTime = 0;
+      this.destination = {};
+    }
+    createGain() {
+      return { gain: param(), connect: vi.fn() };
+    }
+    createOscillator() {
+      return { frequency: param(), connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+    }
+  };
 }
 
 /** Horloge des fondus pilotée à la main (requestAnimationFrame + performance.now). */
@@ -80,9 +121,9 @@ describe('MusicPlayer (projection)', () => {
     refusLecture = false;
     horloge = 0;
     images = [];
-    plateauAudioMock.mockClear();
+    plateauPistesMock.mockClear();
     // Implémentation remise à chaque test : un test qui la change ne déborde pas sur le suivant.
-    plateauAudioMock.mockImplementation(() => pistes.plateau);
+    plateauPistesMock.mockImplementation(() => [pistes.plateau]);
     introAudioMock.mockClear();
     vi.stubGlobal('Audio', FauxAudio);
     vi.stubGlobal('requestAnimationFrame', (cb) => {
@@ -106,7 +147,7 @@ describe('MusicPlayer (projection)', () => {
     fireEvent.click(bouton);
     expect(screen.queryByRole('button', { name: 'Activer le son' })).toBeNull();
     expect(localStorage.getItem(GL_PROJECTION_SON_KEY)).toBe('1');
-    expect(plateauAudioMock).toHaveBeenCalledWith(1, 'jungle_afc', null);
+    expect(plateauPistesMock).toHaveBeenCalledWith(1, 'jungle_afc', null);
     // La piste part dans le geste même (la pile du clic).
     const lecteur = lecteurActif();
     expect(lecteur.src).toBe(pistes.plateau.url);
@@ -187,7 +228,7 @@ describe('MusicPlayer (projection)', () => {
     await waitFor(() => expect(lecteurActif()).toBeTruthy());
     const premier = lecteurActif();
     act(() => finirLesFondus());
-    // La piste dépend du biome, pas du rang de l'appel : `plateauAudio` est rappelé quand l'index
+    // La piste dépend du biome, pas du rang de l'appel : `plateauPistes` est rappelé quand l'index
     // de la médiathèque finit de charger (`assetsPrets`), parfois après le changement de biome. Un
     // `mockReturnValueOnce` était alors consommé par ce premier appel et le second rendait la
     // jungle, qui remplaçait la toundra (échec intermittent, audit 01/12 T1).
@@ -196,8 +237,8 @@ describe('MusicPlayer (projection)', () => {
       loop: true,
       gain: 0.7,
     };
-    plateauAudioMock.mockImplementation((_plateau, biome) =>
-      biome === 'toundra_hiver' ? toundra : pistes.plateau,
+    plateauPistesMock.mockImplementation((_plateau, biome) =>
+      biome === 'toundra_hiver' ? [toundra] : [pistes.plateau],
     );
     rerender(<MusicPlayer plateauNumber={4} biomeSlug="toundra_hiver" />);
     act(() => finirLesFondus());
@@ -215,7 +256,117 @@ describe('MusicPlayer (projection)', () => {
     expect(introAudioMock).toHaveBeenCalled();
     expect(lecteurs).toHaveLength(0);
     // Le bouton reste : il commande aussi les sons du tour.
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Couper le son']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Couper le son',
+      'Volumes',
+    ]);
+  });
+
+  describe('deux pistes se relaient (audit des sons, 28/12/2026)', () => {
+    const une = { url: '/a.mp3', loop: true, gain: 0.4, debut: 1.8, fin: 100 };
+    const deux = { url: '/b.mp3', loop: true, gain: 0.5, debut: 0, fin: 50 };
+    async function lancer(liste) {
+      plateauPistesMock.mockImplementation(() => liste);
+      localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
+      const vue = render(<MusicPlayer plateauNumber={1} biomeSlug="jungle_afc" />);
+      await waitFor(() => expect(lecteurActif()).toBeTruthy());
+      act(() => finirLesFondus());
+      return vue;
+    }
+
+    test('la première part au début du son ; avant sa fin, la seconde prend le relais, puis la première revient', async () => {
+      await lancer([une, deux]);
+      const [a, b] = lecteurs;
+      expect(a.currentTime).toBe(1.8);
+      expect(a.volume).toBeCloseTo(0.4);
+      act(() => a.aller(94));
+      expect(b.src).toBe('');
+      await act(async () => a.aller(95.2));
+      expect(b.src).toBe('/b.mp3');
+      // À mi-fondu, les deux s'entendent : aucun silence au raccord.
+      act(() => avancer(0));
+      act(() => avancer(2500));
+      expect(a.volume).toBeGreaterThan(0.1);
+      expect(b.volume).toBeGreaterThan(0.1);
+      act(() => finirLesFondus());
+      expect(b.volume).toBeCloseTo(0.5);
+      expect(a.src).toBe('');
+      await act(async () => b.aller(46));
+      act(() => finirLesFondus());
+      expect(a.src).toBe('/a.mp3');
+      expect(a.volume).toBeCloseTo(0.4);
+    });
+
+    test('la seconde ne vient pas : la première continue, sans insister', async () => {
+      await lancer([une, deux]);
+      const [a, b] = lecteurs;
+      b.play.mockImplementation(() => Promise.reject(new Error('réseau')));
+      await act(async () => a.aller(96));
+      await act(async () => a.aller(97));
+      act(() => finirLesFondus());
+      expect(b.play).toHaveBeenCalledTimes(1);
+      expect(a.src).toBe('/a.mp3');
+      expect(a.volume).toBeCloseTo(0.4);
+    });
+
+    test('le son coupé pendant que la suivante arrive : tout se tait', async () => {
+      await lancer([une, deux]);
+      const [a, b] = lecteurs;
+      let arriver;
+      b.play.mockImplementation(() => new Promise((ok) => (arriver = ok)));
+      act(() => a.aller(96));
+      fireEvent.click(screen.getByRole('button', { name: 'Couper le son' }));
+      await act(async () => arriver());
+      act(() => finirLesFondus());
+      expect(a.src).toBe('');
+      expect(b.src).toBe('');
+    });
+  });
+
+  test('sous un son du tour, la musique s’abaisse, puis remonte ; pendant une question, non', async () => {
+    window.AudioContext = contexteMuet();
+    localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
+    const { rerender } = render(<MusicPlayer plateauNumber={1} biomeSlug="jungle_afc" />);
+    await waitFor(() => expect(lecteurActif()).toBeTruthy());
+    const lecteur = lecteurActif();
+    act(() => finirLesFondus());
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      expect(playTourSound('bonne-reponse', { surface: 'projection' })).toBe(true);
+      act(() => avancer(200));
+      expect(lecteur.volume).toBeCloseTo(0.7 * GL_MUSIQUE_SOUS_UN_SON.volume);
+      act(() => vi.advanceTimersByTime(500));
+      act(() => finirLesFondus());
+      expect(lecteur.volume).toBeCloseTo(0.7);
+      rerender(<MusicPlayer plateauNumber={1} biomeSlug="jungle_afc" attenue />);
+      act(() => finirLesFondus());
+      playTourSound('bonne-reponse', { surface: 'projection' });
+      act(() => avancer(200));
+      expect(lecteur.volume).toBeCloseTo(0.7 * GL_MUSIQUE_ATTENUATION);
+    } finally {
+      vi.useRealTimers();
+      delete window.AudioContext;
+      resetGlAudioContext();
+    }
+  });
+
+  test('« Volumes » : deux curseurs gardés sur ce poste ; « Sons » à zéro, la musique continue', async () => {
+    window.AudioContext = contexteMuet();
+    localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
+    render(<MusicPlayer plateauNumber={1} biomeSlug="jungle_afc" />);
+    await waitFor(() => expect(lecteurActif()).toBeTruthy());
+    const lecteur = lecteurActif();
+    act(() => finirLesFondus());
+    fireEvent.click(screen.getByRole('button', { name: 'Volumes' }));
+    fireEvent.change(screen.getByRole('slider', { name: 'Musique' }), { target: { value: '50' } });
+    expect(lecteur.volume).toBeCloseTo(0.35);
+    fireEvent.change(screen.getByRole('slider', { name: 'Sons' }), { target: { value: '0' } });
+    expect(readProjectionVolumes()).toEqual({ musique: 0.5, sons: 0 });
+    expect(playTourSound('des', { surface: 'projection' })).toBe(false);
+    expect(playTourSound('des', { surface: 'tablette' })).toBe(true);
+    expect(lecteur.volume).toBeCloseTo(0.35);
+    delete window.AudioContext;
+    resetGlAudioContext();
   });
 
   test('désactivé (partie pas encore lue) : rien ne se monte', () => {

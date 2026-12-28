@@ -152,7 +152,7 @@ ou « un seul dé »), la Lumière, et
 les pages de la caravane en jetons (pointillé : elle dort ; vert : trouvée ; bleu : tenue ; gris : pâlie ; le liseré
 dit l'équipe qui l'a trouvée ; un trait blanc marque une page tenue, un pointillé doré une page révélée par une piste ; la
 légende est sur « À la prochaine séance » et au camp). « Activer le son » (puis « Couper le son »), l'interrupteur et le bouton de la page du jour sont en petit, tout
-en bas. Plus de titre du monde au bandeau, plus de faits marquants pendant le tour : au camp, la carte du camp montre
+en bas ; le son activé, « Volumes » règle la musique et les sons. Plus de titre du monde au bandeau, plus de faits marquants pendant le tour : au camp, la carte du camp montre
 le monde, la page du jour et « Ce qui change ». **Jamais une bourse.** Au voile, « La page du jour » ouvre la page de
 route du Passeur ; tour clos, « À la prochaine séance » montre, sur un parchemin, la page du jour (sans page : « La
 caravane se repose. À la prochaine séance ! ») et les défis à préparer, jamais un indice de page (« Voir le plateau »
@@ -205,8 +205,14 @@ minutes, et se remet à jour seul dès qu'il est accepté de nouveau (élève re
 tablette dont la session est close revient au code de la classe, comme avant.
 
 **La musique du monde se joue sur la projection seule.** Au premier lancement sur un poste, touchez « Activer le
-son ». Les sons du tour (dés, bonne réponse, « pas encore », page trouvée, l'oiseau) sonnent en projection, et plus
-bas sur la tablette de l'équipe concernée ; au voile, la musique pâlit un instant.
+son ». Deux morceaux par milieu se relaient. Les sons du tour (ouverture du tour, dés, bonne réponse, « pas encore »,
+l'oiseau, page trouvée, page tenue, sort, défi relevé, carnet complet, fin du sablier) sonnent en projection ; la
+musique baisse un instant pour les laisser entendre, et pâlit au voile. La tablette d'une équipe joue, plus bas, les
+sons de cette équipe seulement. Quand le tour se joue sur tablettes, « pas encore » reste entre l'équipe et sa
+tablette : la projection ne le montre pas et ne le sonne pas.
+
+Le son activé, « Volumes » ouvre deux curseurs, « Musique » et « Sons » : baissez la musique sans perdre les sons, ou
+l'inverse. Le poste garde votre réglage.
 
 ## Les cinq rôles et leurs gestes
 

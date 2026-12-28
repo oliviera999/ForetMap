@@ -39,11 +39,11 @@ vi.mock('../../src/gl/components/GLGameBoard.jsx', () => ({
   },
 }));
 // Musique (lot ecrans-5) : la médiathèque est simulée — la piste résolue est notée, rien ne joue.
-const plateauAudioMock = vi.fn(() => ({ url: null, loop: true, gain: 0.7 }));
+const plateauPistesMock = vi.fn(() => []);
 vi.mock('../../src/gl/assets/index.js', async (importOriginal) => ({
   ...(await importOriginal()),
   loadGlAssetRuntime: () => Promise.resolve({ keys: {}, images: {}, audio: {} }),
-  plateauAudio: (...args) => plateauAudioMock(...args),
+  plateauPistes: (...args) => plateauPistesMock(...args),
   introAudio: () => ({ url: null, loop: true, gain: 0.7 }),
 }));
 // Sons du tour (lot ecrans-11) : on note ce qui serait joué, rien ne sonne.
@@ -120,7 +120,7 @@ describe('GLProjectionView', () => {
     apiGlMock.mockReset();
     boardMock.mockReset();
     journalMock.mockReset();
-    plateauAudioMock.mockClear();
+    plateauPistesMock.mockClear();
     socketEcouteurs.clear();
     abonnements.length = 0;
     optionsAbonnement.current = null;
@@ -344,12 +344,12 @@ describe('GLProjectionView', () => {
       expect(lecteur.closest('.gl-projection__outils')).toBeTruthy();
       expect(lecteur).toHaveAttribute('data-son', 'a-activer');
       // Aucune lecture avant le geste : la piste n'est même pas cherchée.
-      expect(plateauAudioMock).not.toHaveBeenCalled();
+      expect(plateauPistesMock).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole('button', { name: 'Activer le son' }));
       expect(screen.getByRole('button', { name: 'Couper le son' })).toBeInTheDocument();
       expect(localStorage.getItem(GL_PROJECTION_SON_KEY)).toBe('1');
       // Plateau du chapitre, biome du chapitre (premier biome rattaché) : même règle qu'avant.
-      expect(plateauAudioMock).toHaveBeenCalledWith(1, 'savane', null);
+      expect(plateauPistesMock).toHaveBeenCalledWith(1, 'savane', null);
       expect(findForbiddenString(document.body.textContent)).toBeNull();
     });
 
@@ -361,7 +361,7 @@ describe('GLProjectionView', () => {
         expect(screen.getByTestId('gl-plateau-music')).toHaveAttribute('data-son', 'actif'),
       );
       expect(screen.queryByRole('button', { name: 'Activer le son' })).toBeNull();
-      await waitFor(() => expect(plateauAudioMock).toHaveBeenCalledWith(1, 'savane', null));
+      await waitFor(() => expect(plateauPistesMock).toHaveBeenCalledWith(1, 'savane', null));
     });
 
     test('la musique suit la case la plus avancée (sous-biome), puis l’intro sans plateau', async () => {
@@ -383,7 +383,7 @@ describe('GLProjectionView', () => {
         return Promise.resolve(null);
       });
       render(<GLProjectionView gameId={9} token="t" />);
-      await waitFor(() => expect(plateauAudioMock).toHaveBeenCalledWith(4, 'toundra_hiver', null));
+      await waitFor(() => expect(plateauPistesMock).toHaveBeenCalledWith(4, 'toundra_hiver', null));
     });
 
     test('lien fermé (403) : ni lecteur ni bouton', async () => {
