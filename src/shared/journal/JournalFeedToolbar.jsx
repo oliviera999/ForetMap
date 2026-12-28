@@ -1,7 +1,7 @@
 /**
  * Barre du fil du carnet : recherche plein texte, filtre par type, ordre chronologique.
  * Même balisage et mêmes libellés d'accessibilité pour ForetMap et G&L ; le produit ne
- * fournit que ses classes et le libellé de recherche.
+ * fournit que son habillage (classes, libellé de recherche).
  *
  * @param {object} props
  * @param {ReturnType<import('./useJournalFeed.js').useJournalFeed>} props.feed
@@ -10,10 +10,11 @@
  * @param {string} [props.ui.hintClassName]
  * @param {string} [props.ui.inputClassName]
  * @param {string} [props.ui.toolbarClassName]
- * @param {string} [props.searchLabel='Rechercher dans mon carnet']
+ * @param {{ search: string }} props.ui.words mots du produit
  */
-export function JournalFeedToolbar({ feed, ui, searchLabel = 'Rechercher dans mon carnet' }) {
+export function JournalFeedToolbar({ feed, ui }) {
   const p = ui.classPrefix;
+  const searchLabel = ui.words.search;
   return (
     <div className={`${p}__toolbar ${ui.toolbarClassName || ''}`.trim()}>
       <input

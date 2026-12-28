@@ -1,6 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { emitAppStatus } from '../appStatusEvents.js';
 import { useLatestRequest } from '../hooks/useLatestRequest.js';
 import { DEFAULT_JOURNAL_LIMITS, buildJournalTimeline } from './journalFeed.js';
+
+/** Entrée du fil sur la pastille d'état (`AppStatusSticky`). */
+const FEED_STATUS_ID = 'journal-feed';
+
+/** Épingler ou désépingler, article ou élément. */
+const PIN_FALLBACK = 'L’épingle n’a pas pu être changée. Réessaie dans un moment.';
 
 /**
  * État et actions du fil du carnet, communs aux deux produits : chargement, création,
@@ -33,10 +40,46 @@ export function useJournalFeed(adapter, { onError } = {}) {
     [onError],
   );
 
+  const clearError = useCallback(() => {
+    setError('');
+    emitAppStatus({ id: FEED_STATUS_ID, kind: 'clear' });
+  }, []);
+  // Vue quittée : la pastille s'efface, et un refus arrivé ensuite ne la rallume pas.
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      emitAppStatus({ id: FEED_STATUS_ID, kind: 'clear' });
+    };
+  }, []);
+
+  /**
+   * Action sur une entrée du fil : `apply` ne touche au fil que si le serveur a accepté. Le refus
+   * est aussi publié sur la pastille d'état : la carte touchée peut être loin sous le message
+   * affiché en haut de la vue. Ne rejette jamais (les boutons se réactivent).
+   */
+  const runAction = useCallback(
+    async (request, apply, fallback) => {
+      try {
+        await request();
+      } catch (err) {
+        fail(err, fallback);
+        if (mountedRef.current) {
+          emitAppStatus({ id: FEED_STATUS_ID, kind: 'error', message: err?.message || fallback });
+        }
+        return;
+      }
+      clearError();
+      apply();
+    },
+    [fail, clearError],
+  );
+
   const reload = useCallback(async () => {
     const isCurrent = latest();
     setLoading(true);
-    setError('');
+    clearError();
     try {
       const data = await adapter.fetchJournal();
       if (!isCurrent()) return;
@@ -48,7 +91,7 @@ export function useJournalFeed(adapter, { onError } = {}) {
     } finally {
       if (isCurrent()) setLoading(false);
     }
-  }, [adapter, fail, latest]);
+  }, [adapter, fail, clearError, latest]);
 
   useEffect(() => {
     reload();
@@ -57,7 +100,7 @@ export function useJournalFeed(adapter, { onError } = {}) {
   const createArticle = useCallback(async () => {
     if (creating) return;
     setCreating(true);
-    setError('');
+    clearError();
     try {
       const data = await adapter.createArticle();
       if (data?.article) {
@@ -69,15 +112,19 @@ export function useJournalFeed(adapter, { onError } = {}) {
     } finally {
       setCreating(false);
     }
-  }, [adapter, creating, fail]);
+  }, [adapter, creating, fail, clearError]);
 
   const deleteArticle = useCallback(
-    async (articleId) => {
-      await adapter.deleteArticle(articleId);
-      setArticles((prev) => prev.filter((a) => a.id !== articleId));
-      setEditingId((cur) => (String(cur) === String(articleId) ? null : cur));
-    },
-    [adapter],
+    (articleId) =>
+      runAction(
+        () => adapter.deleteArticle(articleId),
+        () => {
+          setArticles((prev) => prev.filter((a) => a.id !== articleId));
+          setEditingId((cur) => (String(cur) === String(articleId) ? null : cur));
+        },
+        'L’article n’a pas été supprimé. Réessaie dans un moment.',
+      ),
+    [adapter, runAction],
   );
 
   /**
@@ -97,27 +144,33 @@ export function useJournalFeed(adapter, { onError } = {}) {
   }, []);
 
   const deleteImport = useCallback(
-    async (importId) => {
-      await adapter.deleteImport(importId);
-      setImports((prev) => prev.filter((i) => i.id !== importId));
-    },
-    [adapter],
+    (importId) =>
+      runAction(
+        () => adapter.deleteImport(importId),
+        () => setImports((prev) => prev.filter((i) => i.id !== importId)),
+        'L’élément n’a pas été retiré. Réessaie dans un moment.',
+      ),
+    [adapter, runAction],
   );
 
   const pinArticle = useCallback(
-    async (articleId, pinned) => {
-      await adapter.pinArticle(articleId, pinned);
-      setArticles((prev) => prev.map((a) => (a.id === articleId ? { ...a, pinned } : a)));
-    },
-    [adapter],
+    (articleId, pinned) =>
+      runAction(
+        () => adapter.pinArticle(articleId, pinned),
+        () => setArticles((prev) => prev.map((a) => (a.id === articleId ? { ...a, pinned } : a))),
+        PIN_FALLBACK,
+      ),
+    [adapter, runAction],
   );
 
   const pinImport = useCallback(
-    async (importId, pinned) => {
-      await adapter.pinImport(importId, pinned);
-      setImports((prev) => prev.map((i) => (i.id === importId ? { ...i, pinned } : i)));
-    },
-    [adapter],
+    (importId, pinned) =>
+      runAction(
+        () => adapter.pinImport(importId, pinned),
+        () => setImports((prev) => prev.map((i) => (i.id === importId ? { ...i, pinned } : i))),
+        PIN_FALLBACK,
+      ),
+    [adapter, runAction],
   );
 
   const timeline = useMemo(

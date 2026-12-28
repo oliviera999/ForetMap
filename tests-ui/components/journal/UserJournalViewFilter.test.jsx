@@ -10,8 +10,13 @@ vi.mock('../../../src/services/api', () => ({
   isLikelyNetworkTransportFailure: (err) => err?.code === 'NETWORK_UNREACHABLE',
 }));
 vi.mock('../../../src/components/journal/UserJournalArticleCard.jsx', () => ({
-  UserJournalArticleCard: ({ article }) => (
-    <div data-testid="article">{article.title || 'article'}</div>
+  UserJournalArticleCard: ({ article, onDelete }) => (
+    <div>
+      <div data-testid="article">{article.title || 'article'}</div>
+      <button type="button" onClick={() => onDelete(article.id)}>
+        supprimer l’article
+      </button>
+    </div>
   ),
 }));
 
@@ -94,5 +99,34 @@ describe('UserJournalView — filtre / recherche / tri sur le fil partagé', () 
     apiMock.mockResolvedValue(DATA);
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     await waitFor(() => expect(screen.getByTestId('article')).toBeInTheDocument());
+  });
+
+  test('refus du serveur : message visible, rien ne quitte le fil, boutons réactivés', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    let refuse = true;
+    apiMock.mockImplementation(async (_path, method) => {
+      if (!method) return DATA;
+      if (refuse) throw new Error('Serveur occupé');
+      return { ok: true };
+    });
+    render(<UserJournalView onNavigateTab={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId('article')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer « Humus »' }));
+    expect(await screen.findByText('Serveur occupé')).toBeInTheDocument();
+    expect(confirm).toHaveBeenLastCalledWith('Retirer « Humus » du carnet ?');
+    expect(screen.getByText('Humus')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retirer « Humus »' })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Épingler « Humus »' }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Épingler « Humus »' })).toBeEnabled(),
+    );
+    expect(screen.getByText('Serveur occupé')).toBeInTheDocument();
+
+    refuse = false;
+    fireEvent.click(screen.getByRole('button', { name: 'supprimer l’article' }));
+    await waitFor(() => expect(screen.queryByTestId('article')).not.toBeInTheDocument());
+    expect(screen.queryByText('Serveur occupé')).not.toBeInTheDocument();
   });
 });

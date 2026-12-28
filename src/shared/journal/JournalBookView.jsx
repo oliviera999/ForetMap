@@ -73,9 +73,9 @@ function BookArticlePage({
  * @param {object[]} props.articles
  * @param {object[]} props.imports
  * @param {import('./journalAdapter.js').JournalAdapter} props.adapter
- * @param {object} props.ui
+ * @param {object} props.ui habillage produit ; ses mots (`ui.words`) nomment le livre
  * @param {string} props.ownerLabel
- * @param {string} [props.productLabel='Carnet']
+ * @param {string} [props.productLabel] défaut : `ui.words.name`
  * @param {string} [props.orgName] Établissement mentionné au colophon ; marque du build par défaut.
  * @param {boolean} [props.yearbook=false] options livre de l’année (période + épinglés)
  * @param {() => void} [props.onClose]
@@ -90,7 +90,7 @@ export function JournalBookView({
   adapter,
   ui,
   ownerLabel,
-  productLabel = 'Carnet',
+  productLabel = ui.words.name,
   orgName = getBrandOrgName(),
   yearbook = false,
   onClose = null,
@@ -162,7 +162,7 @@ export function JournalBookView({
       <div className={`${p}-book__toolbar fm-journal-book__toolbar fm-journal-book__no-print`}>
         {onClose ? (
           <Btn {...btnProps} onClick={onClose}>
-            Retour au carnet
+            {ui.words.back}
           </Btn>
         ) : null}
         <Btn {...primaryProps} onClick={handlePrint}>
@@ -212,7 +212,7 @@ export function JournalBookView({
 
       <header className={`${p}-book__cover fm-journal-book__cover`}>
         <p className={ui.hintClassName || ''}>{productLabel}</p>
-        <h1>Carnet de {ownerLabel}</h1>
+        <h1>{ui.words.titleOf(ownerLabel)}</h1>
         <p>Année scolaire {schoolYear}</p>
         {preface.trim() ? (
           <p
@@ -286,7 +286,7 @@ export function JournalBookView({
 
       <footer className={`${p}-book__colophon fm-journal-book__colophon`}>
         <p className={ui.hintClassName || ''}>
-          {[productLabel, orgName, 'Carnet personnel'].filter(Boolean).join(' · ')} ·{' '}
+          {[productLabel, orgName, ui.words.personal].filter(Boolean).join(' · ')} ·{' '}
           {formatDateTime(new Date().toISOString())}
         </p>
       </footer>

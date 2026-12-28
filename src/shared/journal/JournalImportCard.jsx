@@ -20,6 +20,7 @@ import { formatDateTime } from '../utils/formatDateTime.js';
  * @param {string} [props.ui.cardClassName] classe de surface du produit (`card`, `gl-panel`)
  * @param {string} [props.ui.hintClassName] classe de texte secondaire (`hint`, `gl-hint`)
  * @param {string} [props.ui.actionsClassName] classe additionnelle du bloc d'actions
+ * @param {{ removeImport: (label: string) => string }} props.ui.words mots du produit
  * @param {import('react').ElementType} [props.ui.Button] composant bouton (défaut : `Button` partagé)
  * @param {object} [props.ui.buttonProps] props communes aux boutons (variante, classes du thème)
  */
@@ -45,7 +46,7 @@ export function JournalImportCard({
 
   async function handleRemove() {
     if (removing) return;
-    if (!(await confirm({ message: `Retirer « ${label} » du carnet ?`, danger: true }))) {
+    if (!(await confirm({ message: ui.words.removeImport(label), danger: true }))) {
       return;
     }
     setRemoving(true);

@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { buildJournalExport } from '../../../src/shared/journal/journalExport.js';
+import { FM_JOURNAL_UI } from '../../../src/components/journal/journalUi.js';
 
 const importTypeMeta = (t) => ({ label: t === 'plant' ? 'Espèce' : 'Ressource' });
 
 describe('buildJournalExport (export Markdown du carnet, commun ForetMap / G&L)', () => {
   test('en-tête, comptages, articles datés, imports datés', () => {
     const md = buildJournalExport({
-      subjectLabel: 'Éva Test',
+      title: FM_JOURNAL_UI.words.titleOf('Éva Test'),
       articles: [
         {
           id: 1,
@@ -35,7 +36,7 @@ describe('buildJournalExport (export Markdown du carnet, commun ForetMap / G&L)'
   });
 
   test('carnet vide : en-tête et comptages seulement', () => {
-    const md = buildJournalExport({ subjectLabel: 'X', importTypeMeta });
+    const md = buildJournalExport({ title: FM_JOURNAL_UI.words.titleOf('X'), importTypeMeta });
     expect(md.trim().split('\n')).toEqual(['# Carnet de X', '', '_0 article(s) · 0 import(s)_']);
   });
 });

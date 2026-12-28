@@ -16,8 +16,8 @@ function playerLabel(player, playerId) {
 
 const TEXTS = {
   subjectLabel: playerLabel,
-  fileName: (player) => `carnet-${player?.pseudo || player?.id || 'joueur'}.md`,
-  empty: 'Ce joueur n’a pas encore rédigé d’article dans son carnet.',
+  fileName: (player) => `journal-${player?.pseudo || player?.id || 'joueur'}.md`,
+  empty: 'Ce joueur n’a pas encore rédigé d’article dans son journal.',
   productLabel: getBuildBrand().glName,
 };
 

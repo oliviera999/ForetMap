@@ -22,8 +22,9 @@ const JOURNAL_AJOUT =
 
 /**
  * « Mon journal » G&L : lecture-first, édition ciblée, impression livre.
+ * `auth` : session en cours ; `displayName` est le pseudo du joueur connecté.
  */
-export function GLPlayerJournalView({ gameState, onNavigateTab }) {
+export function GLPlayerJournalView({ gameState, auth = null, onNavigateTab }) {
   const feed = useJournalFeed(playerJournalAdapter);
   const { title: helpTitle, body: helpBody } = useGlHelpContent('tab:my-journal');
   const [bookOpen, setBookOpen] = useState(false);
@@ -35,12 +36,6 @@ export function GLPlayerJournalView({ gameState, onNavigateTab }) {
     return rows.map((r) => String(r.spell_code || r.spellCode || '').trim()).filter(Boolean);
   }, [gameState?.game?.chapter_spells]);
 
-  const ownerLabel =
-    gameState?.player?.display_name ||
-    gameState?.player?.pseudo ||
-    gameState?.me?.pseudo ||
-    'Mon journal';
-
   if (bookOpen) {
     return (
       <JournalBookView
@@ -48,7 +43,7 @@ export function GLPlayerJournalView({ gameState, onNavigateTab }) {
         imports={feed.imports}
         adapter={playerJournalAdapter}
         ui={GL_JOURNAL_UI}
-        ownerLabel={ownerLabel}
+        ownerLabel={String(auth?.displayName || '').trim()}
         productLabel={getBuildBrand().glName}
         yearbook
         onClose={() => setBookOpen(false)}
@@ -88,11 +83,7 @@ export function GLPlayerJournalView({ gameState, onNavigateTab }) {
       </div>
 
       {!feed.loading && feed.totalCount > 0 ? (
-        <JournalFeedToolbar
-          feed={feed}
-          ui={GL_JOURNAL_UI}
-          searchLabel="Rechercher dans mon journal"
-        />
+        <JournalFeedToolbar feed={feed} ui={GL_JOURNAL_UI} />
       ) : null}
 
       {feed.error ? <p className="gl-error">{feed.error}</p> : null}

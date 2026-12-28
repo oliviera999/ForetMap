@@ -3,11 +3,11 @@ import { formatDateTime } from '../utils/formatDateTime.js';
 /**
  * Export Markdown d'un carnet lu par un professeur / MJ (accompagnement pédagogique,
  * lecture seule). N'inclut pas les illustrations (binaire). Commun ForetMap / G&L : le
- * produit ne fournit que le libellé du propriétaire, ses métadonnées d'imports et, au
+ * produit ne fournit que le titre (`ui.words.titleOf`), ses métadonnées d'imports et, au
  * besoin, une ligne d'information par article (la zone côté ForetMap).
  *
  * @param {object} params
- * @param {string} params.subjectLabel « Éva Test », « eleve7 (Éva Test) »…
+ * @param {string} params.title « Carnet de Éva Test », « Journal de lea »…
  * @param {object[]} [params.articles]
  * @param {object[]} [params.imports]
  * @param {(resourceType: string) => { label: string }} params.importTypeMeta
@@ -15,7 +15,7 @@ import { formatDateTime } from '../utils/formatDateTime.js';
  * @returns {string}
  */
 export function buildJournalExport({
-  subjectLabel,
+  title,
   articles = [],
   imports = [],
   importTypeMeta,
@@ -23,7 +23,7 @@ export function buildJournalExport({
 }) {
   const rows = Array.isArray(articles) ? articles : [];
   const items = Array.isArray(imports) ? imports : [];
-  const lines = [`# Carnet de ${subjectLabel || 'Carnet'}`, ''];
+  const lines = [`# ${title}`, ''];
   lines.push(`_${rows.length} article(s) · ${items.length} import(s)_`, '');
   if (rows.length) {
     lines.push('## Articles', '');

@@ -1,9 +1,14 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 
 const apiGLMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGLMock(...args),
+}));
+
+const downloadMock = vi.fn();
+vi.mock('../../src/shared/utils/downloadTextFile.js', () => ({
+  downloadTextFile: (...args) => downloadMock(...args),
 }));
 
 import { GLPlayerJournalReadModal } from '../../src/gl/components/GLPlayerJournalReadModal.jsx';
@@ -62,5 +67,32 @@ describe('GLPlayerJournalReadModal (vue MJ enrichie)', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Exporter/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Imprimer \/ PDF/i })).toBeInTheDocument();
+  });
+
+  test('« journal », jamais « carnet » (DEC-113) : titre, export, livre, journal vide', async () => {
+    downloadMock.mockReset();
+    const { unmount } = render(<GLPlayerJournalReadModal playerId={7} open onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByText('Mon premier article')).toBeInTheDocument());
+    expect(
+      screen.getByRole('heading', { name: 'Journal d’eleve7 (Éva Test)' }),
+    ).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/carnet/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /Exporter/i }));
+    const [fileName, content] = downloadMock.mock.calls[0];
+    expect(fileName).toBe('journal-eleve7.md');
+    expect(content).toMatch(/^# Journal d’eleve7 \(Éva Test\)/);
+
+    fireEvent.click(screen.getByRole('button', { name: /Imprimer \/ PDF/i }));
+    expect(screen.getByRole('button', { name: 'Retour au journal' })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/carnet/i);
+    unmount();
+
+    apiGLMock.mockResolvedValue({ player: { id: 8, pseudo: 'lea' }, articles: [], imports: [] });
+    render(<GLPlayerJournalReadModal playerId={8} open onClose={() => {}} />);
+    await waitFor(() =>
+      expect(screen.getByText(/n’a pas encore rédigé d’article/)).toBeInTheDocument(),
+    );
+    expect(document.body.textContent).not.toMatch(/carnet/i);
   });
 });

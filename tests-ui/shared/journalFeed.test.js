@@ -52,6 +52,54 @@ describe('buildJournalTimeline (fil du carnet, commun ForetMap / G&L)', () => {
     expect(buildJournalTimeline({ articles, imports, search: 'zzz' })).toEqual([]);
   });
 
+  test('recherche insensible aux accents et aux ligatures', () => {
+    const rows = [
+      { id: 10, title: 'La Forêt', bodyMarkdown: '' },
+      { id: 11, title: '', bodyMarkdown: 'Le cœur du chêne' },
+      { id: 12, title: 'ex æquo', bodyMarkdown: '' },
+    ];
+    const ids = (search) =>
+      buildJournalTimeline({ articles: rows, imports, search }).map((it) => it.data.id);
+    expect(ids('foret')).toEqual([10]);
+    expect(ids('forêt')).toEqual([10]);
+    expect(ids('COEUR')).toEqual([11]);
+    expect(ids('cœur du chene')).toEqual([11]);
+    expect(ids('aequo')).toEqual([12]);
+    expect(ids('photosynthese')).toEqual([3]);
+  });
+
+  test('recherche sur le texte lisible : ni balises, ni attributs, ni adresses', () => {
+    const rows = [
+      {
+        id: 20,
+        title: 'Mare',
+        bodyMarkdown:
+          'Un **têtard** noir &amp; blanc, 3 < 5.\n\n' +
+          '<img src="/uploads/gl-player-journal/7/x.jpg?sig=abc" alt="Illustration" class="gl-content-image" data-gl-frame=\'{"zoom":1}\' loading="lazy" />\n\n' +
+          '![dessin](/uploads/secret.png)\n\n' +
+          '[le site](https://exemple.org/page)\n\n' +
+          '<aside class="gl-journal-embed" data-gl-embed-type="species" data-gl-ref="SP9"></aside>\n\nFin',
+      },
+    ];
+    const found = (search) => buildJournalTimeline({ articles: rows, search }).length === 1;
+    for (const q of ['tetard noir', 'noir & blanc', '3 < 5', 'le site', 'fin']) {
+      expect(found(q), `« ${q} » est lisible`).toBe(true);
+    }
+    for (const q of [
+      'img',
+      'uploads',
+      'lazy',
+      'zoom',
+      'secret',
+      'exemple.org',
+      'aside',
+      'SP9',
+      '**',
+    ]) {
+      expect(found(q), `« ${q} » n’est pas lisible`).toBe(false);
+    }
+  });
+
   test('timeValue tolère les dates absentes ou invalides', () => {
     expect(timeValue(null)).toBe(0);
     expect(timeValue('pas une date')).toBe(0);

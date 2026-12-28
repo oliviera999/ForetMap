@@ -1,3 +1,13 @@
+/** Les mots de l'habillage : côté ForetMap, l'élève tient un « carnet ». */
+const WORDS = Object.freeze({
+  name: 'Carnet',
+  titleOf: (owner) => `Carnet de ${owner}`,
+  personal: 'Carnet personnel',
+  back: 'Retour au carnet',
+  search: 'Rechercher dans mon carnet',
+  removeImport: (label) => `Retirer « ${label} » du carnet ?`,
+});
+
 /**
  * Habillage ForetMap du carnet partagé (`src/shared/journal/`) : préfixe de classes
  * `.fm-journal`, surface `.card`, boutons du thème `.btn`, champs `.fm-journal-field`,
@@ -5,6 +15,7 @@
  * pour pouvoir moquer ceux-ci en test sans perdre l'habillage.
  */
 export const FM_JOURNAL_UI = Object.freeze({
+  words: WORDS,
   classPrefix: 'fm-journal',
   cardClassName: 'card',
   hintClassName: 'hint',

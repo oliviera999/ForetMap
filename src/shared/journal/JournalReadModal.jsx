@@ -189,12 +189,13 @@ export function JournalReadModal({
     [articles, imports, importFilter],
   );
   const subjectLabel = texts.subjectLabel(subject, subjectId);
+  const title = ui.words.titleOf(subjectLabel);
 
   function handleExport() {
     downloadTextFile(
       texts.fileName(subject, subjectId),
       buildJournalExport({
-        subjectLabel,
+        title,
         articles,
         imports,
         importTypeMeta: meta.importTypeMeta,
@@ -219,7 +220,7 @@ export function JournalReadModal({
           adapter={adapter}
           ui={ui}
           ownerLabel={subjectLabel}
-          productLabel={texts.productLabel || 'Carnet'}
+          productLabel={texts.productLabel || undefined}
           yearbook
           onClose={() => setBookOpen(false)}
           importTypeMeta={meta.importTypeMeta}
@@ -240,7 +241,7 @@ export function JournalReadModal({
       ariaLabelledBy={`${p}-read-title`}
     >
       <header className={ui.modalHeadClassName || ''}>
-        <h2 id={`${p}-read-title`}>Carnet de {subjectLabel}</h2>
+        <h2 id={`${p}-read-title`}>{title}</h2>
         <Btn {...btnProps} onClick={onClose} aria-label="Fermer">
           ✕
         </Btn>
