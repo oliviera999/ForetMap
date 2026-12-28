@@ -3,14 +3,25 @@
 const express = require('express');
 const crypto = require('node:crypto');
 const { queryOne, queryAll, execute, withTransaction } = require('../../database');
-const { requireGlAuth, requireGlPermission } = require('../../middleware/requireGlAuth');
-const { writeBufferToDisk, deleteFile } = require('../../lib/uploads');
+const {
+  requireGlAuth,
+  requireGlPermission,
+  hasGlPermission,
+} = require('../../middleware/requireGlAuth');
+const { getAbsolutePath, writeBufferToDisk, deleteFile } = require('../../lib/uploads');
+const { sendFilePrivateImageOptions } = require('../../lib/httpImageCache');
 const { decodeUserContentImageBuffer } = require('../../lib/userContentImages');
-const { signUploadUrl } = require('../../lib/uploadsSignedUrls');
 const { getGlModulesSettings } = require('../../lib/glSettings');
 const { loadJournalCount, voyageurGainFor } = require('../../lib/glVoyageur');
 const {
+  loadStaffJournalScope,
+  journalClassWhere,
+  canReadPlayerJournal,
+} = require('../../lib/glJournalAccess');
+const {
   getArticlesForPlayer,
+  getJournalFeed,
+  mapAsset,
   getArticleDto,
   getArticleOwned,
   validateArticleBody,
@@ -25,7 +36,6 @@ const {
   resolveJournalEmbedCards,
   searchJournalEmbeds,
   hasLearnedResource,
-  canStaffAccessPlayer,
 } = require('../../lib/glPlayerJournal');
 const { parseArticleId, parsePinned } = require('../../lib/shared/journalCore');
 const {
@@ -73,9 +83,49 @@ async function journalGain(req, playerId, countBefore) {
 
 router.use(requireGlAuth);
 
+/**
+ * Prise de contrôle d'un joueur par un membre du personnel : son journal ne s'ouvre que si ce
+ * prof peut le lire (`lib/glJournalAccess.js`). Posé sur les routes qui rendent du texte
+ * (`PUT` compris : il renvoie l'article enregistré) ; le reste du jeu n'est pas concerné.
+ */
+const requireReadableJournal = asyncHandler(async (req, res, next) => {
+  if (!req.glAuth.impersonating || (await canReadPlayerJournal(req.glAuth, req.glAuth.userId))) {
+    return next();
+  }
+  return res.status(403).json({
+    error: 'Tu ne peux pas lire ce journal : ce joueur n’est pas dans une de tes classes.',
+    code: 'JOURNAL_OUT_OF_SCOPE',
+  });
+});
+router.use('/me/articles', requireReadableJournal);
+
+// Image d'un article : le joueur propriétaire, ou le prof dont le périmètre couvre ce journal.
+router.get(
+  '/assets/:assetId/file',
+  asyncHandler(async (req, res) => {
+    if (!(await ensurePlayerJournalModuleEnabled(res))) return;
+    const assetId = Number(req.params.assetId);
+    if (!Number.isFinite(assetId)) return res.status(400).json({ error: 'Identifiant invalide' });
+    const asset = await queryOne(
+      'SELECT player_id, asset_path FROM gl_player_journal_article_assets WHERE id = ? LIMIT 1',
+      [assetId],
+    );
+    const isPlayer = req.glAuth.userType === 'gl_player';
+    const readable =
+      !!asset?.asset_path &&
+      (isPlayer || hasGlPermission(req.glAuth, 'gl.players.manage')) &&
+      (await canReadPlayerJournal(req.glAuth, asset.player_id));
+    if (!readable) return res.status(404).json({ error: 'Illustration introuvable' });
+    res.sendFile(getAbsolutePath(asset.asset_path), sendFilePrivateImageOptions(), (err) => {
+      if (err && !res.headersSent) res.status(404).json({ error: 'Fichier introuvable' });
+    });
+  }),
+);
+
 // Liste des articles du carnet du joueur courant.
 router.get(
   '/me',
+  requireReadableJournal,
   asyncHandler(async (req, res) => {
     if (!(await ensurePlayerJournalModuleEnabled(res))) return;
     if (!requireGlPlayer(req, res)) return;
@@ -306,17 +356,11 @@ router.post(
       });
     }
     const asset = await queryOne(
-      'SELECT id, asset_path, mime_type, byte_size, created_at FROM gl_player_journal_article_assets WHERE id = ? LIMIT 1',
+      'SELECT id, mime_type, byte_size, created_at FROM gl_player_journal_article_assets WHERE id = ? LIMIT 1',
       [outcome.insertId],
     );
     return res.status(201).json({
-      asset: {
-        id: Number(asset.id),
-        url: signUploadUrl(`/uploads/${asset.asset_path}`),
-        mimeType: asset.mime_type,
-        byteSize: Number(asset.byte_size) || 0,
-        createdAt: asset.created_at,
-      },
+      asset: mapAsset(asset),
       usage: {
         assetCount: outcome.assetCount,
         maxAssets: limits.maxAssets,
@@ -449,7 +493,35 @@ router.put(
   }),
 );
 
-// Lecture (MJ) des articles du carnet d'un joueur.
+// Vue d'ensemble du prof : les 100 derniers articles des classes dont il peut lire les journaux.
+router.get(
+  '/feed',
+  requireGlPermission('gl.players.manage'),
+  asyncHandler(async (req, res) => {
+    if (!(await ensurePlayerJournalModuleEnabled(res))) return;
+    const requested = String(req.query?.class_id || '').trim();
+    const classId = requested ? Number(requested) : null;
+    if (requested && !Number.isInteger(classId)) {
+      return res.status(400).json({ error: 'Identifiant de classe invalide' });
+    }
+    const where = journalClassWhere(await loadStaffJournalScope(req.glAuth));
+    const classes = await queryAll(
+      `SELECT c.id, c.name FROM gl_classes c
+        WHERE c.is_active = 1 AND ${where.sql}
+        ORDER BY c.name ASC, c.id ASC`,
+      where.params,
+    );
+    if (classId != null && !classes.some((c) => Number(c.id) === classId)) {
+      return res.status(403).json({ error: 'Classe hors périmètre' });
+    }
+    return res.json({
+      articles: await getJournalFeed(where, classId),
+      classes: classes.map((c) => ({ id: Number(c.id), name: c.name })),
+    });
+  }),
+);
+
+// Lecture (prof) des articles du journal d'un joueur de son périmètre.
 router.get(
   '/players/:playerId',
   requireGlPermission('gl.players.manage'),
@@ -458,7 +530,7 @@ router.get(
     const targetId = Number(req.params.playerId);
     if (!Number.isFinite(targetId))
       return res.status(400).json({ error: 'Identifiant joueur invalide' });
-    if (!(await canStaffAccessPlayer(req.glAuth, targetId))) {
+    if (!(await canReadPlayerJournal(req.glAuth, targetId))) {
       return res.status(404).json({ error: 'Joueur introuvable' });
     }
     const data = await getArticlesForPlayer(targetId);

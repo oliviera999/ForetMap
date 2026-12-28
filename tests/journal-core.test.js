@@ -40,6 +40,17 @@ test('truncatePlainText : balises et entités retirées, coupe en points de code
   assert.equal([...core.truncatePlainText('a'.repeat(300), -1)].length, 161);
 });
 
+test('journalExcerpt : texte écrit seul, sans signes de mise en forme, coupé', () => {
+  const body =
+    '## Ma mare\n\nVu **trois** têtards &amp; un [triton](https://ex.org/t).\n\n' +
+    '<img src="/uploads/a.jpg" alt="a > b" />\n\n![x](/uploads/b.jpg)\n\n' +
+    '<aside class="gl-journal-embed" data-gl-ref="SP1"></aside>';
+  assert.equal(core.journalExcerpt(body, 400), 'Ma mare Vu trois têtards & un triton.');
+  assert.equal(core.journalExcerpt(body, 7), 'Ma mare…');
+  assert.equal(core.journalExcerpt('![x](/uploads/b.jpg)', 400), '');
+  assert.equal(core.journalExcerpt(null, 400), '');
+});
+
 test('pickImageUrl : première adresse affichable', () => {
   assert.equal(
     core.pickImageUrl(null, ' ', 'data:image/png;base64,x', '/uploads/a.jpg'),

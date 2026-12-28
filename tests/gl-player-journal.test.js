@@ -145,11 +145,13 @@ test('POST /me/articles/:id/assets — upload illustration', async () => {
     .set('Authorization', `Bearer ${playerToken}`)
     .send({ imageData: PNG_BASE64 })
     .expect(201);
-  assert.ok(res.body.asset?.url?.startsWith('/uploads/gl-player-journal/'));
-  // Illustration lisible par URL signée seulement (constat RG4 : noms prévisibles).
-  assert.match(res.body.asset.url, /\?exp=\d+&sig=[\w-]+$/);
-  await request(app).get(res.body.asset.url).expect(200);
-  await request(app).get(res.body.asset.url.split('?')[0]).expect(404);
+  assert.strictEqual(res.body.asset.url, `/api/gl/player-journal/assets/${res.body.asset.id}/file`);
+  // Illustration servie avec le jeton du joueur ; aucun lien lisible sans connexion.
+  await request(app).get(res.body.asset.url).expect(401);
+  await request(app)
+    .get(res.body.asset.url)
+    .set('Authorization', `Bearer ${playerToken}`)
+    .expect(200);
   assert.strictEqual(res.body.usage.assetCount, 1);
 });
 

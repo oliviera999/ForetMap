@@ -6,6 +6,7 @@ const { requireGlAuth, requireGlPermission } = require('../../middleware/require
 const { getGameplaySettings, getGlModulesSettings } = require('../../lib/glSettings');
 const { loadVoyageurCountsForPlayers, summarizeVoyageur } = require('../../lib/glVoyageur');
 const { buildClassStats, buildPlayerStats } = require('../../lib/glPlayerStats');
+const { canStaffReadClassJournals } = require('../../lib/glJournalAccess');
 const { getOnlineUserIdSet } = require('../../lib/realtime');
 const { attachPresenceStatus } = require('../../lib/shared/presenceCore');
 const { isModuleEnabled } = require('../../lib/shared/moduleGate');
@@ -91,6 +92,9 @@ router.get(
     }
     const vitalityEnabled = await resolveVitalityEnabled();
     const data = await buildClassStats(db, classId, { vitalityEnabled });
+    // Le bouton « Journal » n'est proposé que pour un journal que la route rendra.
+    const journalReadable = await canStaffReadClassJournals(req.glAuth, classId);
+    data.players = data.players.map((p) => ({ ...p, journal_readable: journalReadable }));
     // Le Seuil (S5) : stade et penchant de chaque élève, pour l'accompagner — lus par le MJ,
     // jamais montrés aux autres élèves (pas de classement côté joueur).
     const modules = await getGlModulesSettings();
