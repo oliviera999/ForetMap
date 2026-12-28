@@ -9,13 +9,14 @@ module livré ; défauts rejoués dans Chromium et Vitest. **Rien n'a été éco
 haut-parleurs de la salle.
 
 > **Suite, le même jour** : tout le § 7.1 est fait (S1 à S7 compris), avec les réponses recommandées aux questions 2 et 3
-> du § 8. Les § 2 à 6 décrivent l'état **d'avant**. Restent la question de l'abonnement Suno (§ 4), l'écoute en salle, et
-> les § 7.3 et 7.4. L'état actuel est dans `docs/GL_TABLE_DE_JEU.md`, « Les sons du tour ».
+> du § 8. Les § 2 à 6 décrivent l'état **d'avant**. L'abonnement Suno était actif (§ 4, confirmé par
+> Oliv). Restent l'écoute en salle, et les § 7.3 et 7.4. L'état actuel est dans `docs/GL_TABLE_DE_JEU.md`, « Les sons du tour ».
 >
 > **Pilote du § 7.2, le même jour** : la forêt caducifoliée s'entend (vent, pic épeiche, merle noir, crapaud commun,
 > chouette hulotte). Deux écarts avec la fiche : au camp, la forêt joue **sur** la musique, qui baisse ; la Trame n'a pas
-> de moment à elle à la projection, donc pas de musique propre. **À trancher** : la planche d'ouverture du plateau 3 dit
-> « Un matin, la forêt ne chante plus », alors que les quatre sons s'entendent tant que le voile n'a pas avancé.
+> de moment à elle à la projection, donc pas de musique propre. La planche d'ouverture du plateau 3 disait
+> « Un matin, la forêt ne chante plus » alors que les quatre sons s'entendent au départ ; elle dit désormais « Ici, la
+> forêt chante encore. », et rend ce matin de silence à la page de Sélène, dont l'histoire du chapitre ne change pas.
 
 ## 1. En bref
 
@@ -91,8 +92,7 @@ Les [conditions de Suno](https://suno.com/terms) sont plus strictes que son aide
 « lawful, personal and non-commercial ». Un jeu servi à des classes n'est pas à coup sûr un usage « personnel ». Elles
 ne garantissent pas non plus qu'un droit d'auteur existe sur le morceau.
 
-- **À vérifier par Oliv : l'abonnement était-il actif les 6 et 7 juin 2026 ?** Si oui, garder la facture suffit. Si non,
-  refaire les pistes sous abonnement, ou les remplacer par des pistes CC0 / CC BY.
+- **L'abonnement était actif les 6 et 7 juin 2026** (confirmé par Oliv) : garder la facture suffit.
 - Les fichiers servis portent aussi le nom du compte Suno et une adresse publique, lisibles sans connexion. Les retirer
   à l'import ne coûte rien, **après** les avoir recopiés dans un registre de provenance.
 
@@ -149,7 +149,7 @@ Effort : **S** une demi-journée de session, **M** un lot, **L** plusieurs lots 
 ### 7.1 Remettre l'existant d'aplomb (fait le 28/12/2026)
 
 Trois écarts avec le tableau : le registre est un fichier à part, `PISTES.json` (`MANIFEST.json` est réécrit par son
-script) ; il **déclare** la licence Suno « à confirmer » au lieu de refuser les pistes ; les MP3 de l'intro ne sont pas
+script) ; il **déclare** la licence Suno au lieu de refuser les pistes ; les MP3 de l'intro ne sont pas
 recompressés, ils ne se téléchargent plus que si on les joue.
 
 | Quoi                                                                                                                                                                                                            | Effort |
@@ -216,7 +216,7 @@ tablettes ; un jingle qui compare les équipes ; un son qui porte seul une infor
 
 ## 8. Ce qu'il faut trancher
 
-1. **L'abonnement Suno** était-il actif les 6 et 7 juin 2026 ? (§ 4)
+1. **L'abonnement Suno** (tranché : oui) était-il actif les 6 et 7 juin 2026 ? (§ 4)
 2. **L'intro** (tranché : recommandation suivie) : son coupé d'office sur les comptes et allumé à la projection (recommandé), ou inchangé ? (S5)
 3. **Les tablettes** (tranché : recommandation suivie) : ne sonner que pour sa propre équipe (recommandé), ou garder les sons communs ?
 4. **Le paysage sonore** (pilote lancé) : lancer un pilote sur la forêt caducifoliée ?

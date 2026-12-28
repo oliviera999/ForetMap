@@ -1,7 +1,6 @@
 {
-  "aLire": "Provenance de chaque musique de Gnomes & Licornes. « suno-a-confirmer » : créée avec Suno, l'abonnement à la date de création reste à vérifier (docs/AUDIT_SONS_GL_2026-12-28.md, § 4). Une piste nouvelle s'ajoute ici avant d'être jouée (test tests/gl-pistes-audio.test.js). Les clés « paysage:… » sont les enregistrements du paysage sonore (forêt caducifoliée) : « modifications » dit ce qui a été fait au fichier d'origine. Aucun corvidé : l'oiseau du jeu reste muet.",
+  "aLire": "Provenance de chaque musique de Gnomes & Licornes. « suno-abonnement » : créée avec Suno sous un abonnement actif ce jour-là, confirmé par Oliv (docs/AUDIT_SONS_GL_2026-12-28.md, § 4). Une piste nouvelle s'ajoute ici avant d'être jouée (test tests/gl-pistes-audio.test.js). Les clés « paysage:… » sont les enregistrements du paysage sonore (forêt caducifoliée) : « modifications » dit ce qui a été fait au fichier d'origine. Aucun corvidé : l'oiseau du jeu reste muet.",
   "licences": {
-    "suno-a-confirmer": "Suno ; abonnement du jour de création à vérifier. Gratuit : Suno propriétaire, usage non commercial seulement.",
     "suno-abonnement": "Suno sous abonnement Pro ou Premier le jour de la création : piste à son auteur ; garder la facture.",
     "cc0": "Domaine public (CC0 1.0).",
     "cc-by": "Creative Commons BY : le champ « credit » est obligatoire.",
@@ -18,7 +17,7 @@
       "creeLe": "2026-06-06",
       "dureeSecondes": 477.0,
       "lufs": -11.9,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -29,7 +28,7 @@
       "creeLe": "2026-06-06",
       "dureeSecondes": 480.0,
       "lufs": -13.0,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -41,7 +40,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 339.2,
       "lufs": -13.7,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -52,7 +51,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 339.2,
       "lufs": -13.7,
-      "licence": "suno-a-confirmer",
+      "licence": "suno-abonnement",
       "note": "Fichier identique à « desert froid »."
     },
     {
@@ -65,7 +64,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 235.0,
       "lufs": -13.0,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -76,7 +75,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 277.9,
       "lufs": -13.5,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -88,7 +87,7 @@
       "creeLe": "2026-06-06",
       "dureeSecondes": 453.0,
       "lufs": -12.6,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -99,7 +98,7 @@
       "creeLe": "2026-06-06",
       "dureeSecondes": 171.9,
       "lufs": -13.4,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -111,7 +110,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 248.1,
       "lufs": -12.9,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -122,7 +121,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 368.2,
       "lufs": -13.3,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -133,7 +132,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 194.5,
       "lufs": -14.1,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -145,7 +144,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 293.2,
       "lufs": -15.6,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -157,7 +156,7 @@
       "creeLe": "2026-06-06",
       "dureeSecondes": 454.1,
       "lufs": -14.3,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -168,7 +167,7 @@
       "creeLe": "2026-06-06",
       "dureeSecondes": 362.8,
       "lufs": -13.9,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -180,7 +179,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 434.2,
       "lufs": -13.7,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -191,7 +190,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 480.0,
       "lufs": -13.4,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -203,7 +202,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 200.9,
       "lufs": -13.6,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -214,7 +213,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 129.0,
       "lufs": -13.4,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -226,7 +225,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 336.9,
       "lufs": -12.7,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -237,7 +236,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 333.6,
       "lufs": -13.6,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -249,7 +248,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 157.4,
       "lufs": -13.3,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [
@@ -261,7 +260,7 @@
       "creeLe": "2026-06-07",
       "dureeSecondes": 232.5,
       "lufs": -13.8,
-      "licence": "suno-a-confirmer"
+      "licence": "suno-abonnement"
     },
     {
       "cles": [

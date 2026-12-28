@@ -17,6 +17,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Cela se voit aussi** : « Les sons de la forêt », sous les pages tenues, même son coupé.
 - Curseur **« Nature »** sous « Volumes » ; à zéro, la musique revient et la ligne disparaît.
 - Vrais enregistrements d'espèces du jeu, licences et auteurs dans `data/gl/audio-pack/PISTES.json`.
+- **Le récit du plateau 3 s'ouvre sur une forêt qui chante encore** : le matin sans oiseau est celui que Sélène raconte.
 
 ### Modifié — G&L : les sons et la musique remis d'aplomb
 
