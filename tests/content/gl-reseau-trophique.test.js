@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Migration 427 : le réseau trophique des fiches G&L. Sur une base neuve, seules quelques espèces
+ * Migrations 427 et 430 : le réseau trophique des fiches G&L. Sur une base neuve, seules quelques espèces
  * existent : les contrôles portent alors sur les liens présents, et la part « corpus » est sautée
  * (elle tourne sur la base du banc, `npm run gl:sim:db`).
  *
@@ -84,6 +84,17 @@ test('fiches et Trame disent la même chose : tout lien entre deux cartes d’un
   }
 });
 
+test('430 : l’amadouvier est une fiche complète, décomposeur, avec une photo créditée', async () => {
+  const [fiche] = await queryAll("SELECT * FROM gl_species WHERE species_code = 'SP0278'");
+  assert.ok(fiche, 'la fiche SP0278 existe');
+  assert.equal(fiche.groupe, 'Champignons');
+  assert.match(fiche.role_ecologique, /décompos/i);
+  for (const champ of ['photo_url', 'photo_licence_url']) assert.match(fiche[champ], /^https:/);
+  assert.ok(fiche.photo_credit && fiche.photo_licence);
+  for (const champ of ['description_courte', 'anecdote', 'observation_terrain', 'adaptations_cles'])
+    assert.equal(findForbiddenString(fiche[champ] || ''), null, champ);
+});
+
 test('corpus : dans les biomes joués, la plupart des espèces tiennent au réseau', async (t) => {
   // Les tests serveur sèment des espèces et des liens dans leur base : aucun décompte n'y distingue
   // le vrai corpus. Ce contrôle n'a de sens que sur la base du banc, nommée `…_sim`.
@@ -102,6 +113,6 @@ test('corpus : dans les biomes joués, la plupart des espèces tiennent au rése
   for (const biome of JOUES) {
     const du = especes.filter((e) => e.biome === biome);
     const isolees = du.filter((e) => !Number(e.reliee)).map((e) => e.nom);
-    assert.ok(isolees.length <= du.length / 3, `${biome} : isolées ${isolees.join(', ')}`);
+    assert.ok(isolees.length <= du.length / 5, `${biome} : isolées ${isolees.join(', ')}`);
   }
 });

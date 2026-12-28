@@ -106,6 +106,7 @@ chasse initialisées, les Héritages de la classe versés.
 | 410 | Olu dit la phrase qui correspond (plan du 14/12/2026, lot L1) : `gl_tenir_olu_lignes.quand_json` (conditions sur l'évènement, `NULL` = toujours) |
 | 419 | le récit en planches (chantier « pages », lot recit-1) : `gl_tenir_recit_planches` (catalogue `recit-planches.json` : `code`, `plateau`, `moment`, `ordre`, `scene` ou `feuillet_code`, `texte`, `actif`) et `gl_game_recit_moments` (`game_id`, `moment`, `ouvert_at`, `montre_at`, `demandes`) : les moments ouverts et montrés d'une partie, écrits par `lib/glRecit.js` |
 | 427 | réseau trophique (audit du 28/12/2026) : type `necrophagie` dans les deux ENUM ; `gl_species_interactions.source_ref` et `trame_biome` (la ligne versée par la Trame suit `trame-reseaux.json`, une saisie à la main ne bouge pas) ; liens faux retirés, espèces isolées reliées |
+| 430 | suite de l'audit du réseau trophique : photo du lemming, fiche `SP0278` (amadouvier, décomposeur), noms des palétuviers noir et blanc remis à l'endroit, espèces isolées reliées avec leur source |
 
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;

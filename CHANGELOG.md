@@ -9,6 +9,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Réseau trophique : les constats restants de l'audit
+
+- **Lemming** (toundra, G&L) : sa photo était un dessin du lemming de Norvège, une autre espèce. Elle montre maintenant
+  un lemming à collier.
+- **Amadouvier** (`SP0278`, forêt caducifoliée, G&L) : premier vrai champignon décomposeur du jeu, relié au hêtre et au
+  bouleau.
+- **Espèces isolées** (G&L) : 69 liens nouveaux, chacun avec sa phrase et sa source. Il reste 21 espèces sans lien avec
+  une autre, contre 86 : rien de sûr ne les relie aux espèces du jeu.
+- **Palétuviers** (G&L) : le noir et le blanc avaient échangé leurs noms, dans les fiches et dans dix questions.
+- **Hypothèses** (ForêtMap) : 21 liens « Hypothèse » passent à « Documenté », avec leur référence. Deux liens douteux
+  partent (pléco et élodée, évanie et blatte germanique) ; la cétoine mange la fleur de vigne, elle ne la pollinise pas.
+  Les 345 autres restent des hypothèses à vérifier sur le terrain.
+- **Base** : l'index de `visit_tutorials` en production prend la définition du dépôt. Migrations `429` et `430`.
+- **Après le déploiement** : copier les deux nouvelles photos (`node scripts/gl-rapatrier-photos.js --apply`).
+
 ### Corrigé — Réseau trophique de G&L, et le mot « nécrophagie » dans les deux jeux
 
 - **« La trame altérée », landes** : la chenille du damier mange la succise, pas la callune. La succise entre dans le

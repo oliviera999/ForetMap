@@ -162,7 +162,8 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   d'un autre biome porte la mention « vit ailleurs ». « Tous les biomes » montre ceux du chapitre. Le MJ qui gère les
   contenus peut noter la **source** d'un lien ; en supprimer un demande confirmation.
   Une espèce y porte sa photo si le site en garde une copie, sinon l'emoji de son groupe (🐦 un oiseau, 🍄 un champignon
-  ou un lichen). Un champignon n'a jamais le rôle de producteur : celui des mycorhizes reçoit ses sucres de la plante. Un
+  ou un lichen). Un champignon n'a jamais le rôle de producteur : celui des mycorhizes reçoit ses sucres de la plante,
+  l'**amadouvier** de la forêt caducifoliée décompose le bois du hêtre et du bouleau. Un
   lichen garde ce rôle : il abrite une algue qui fabrique sa matière avec la lumière. Les mangeurs de
   matière morte (lombric, termite, larve de lucane) sont montrés comme « détritivores », à côté des décomposeurs ; la
   Trame, elle, les range avec les décomposeurs. Un animal dont la nourriture n'est pas dessinée est rangé avec les
