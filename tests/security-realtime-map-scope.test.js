@@ -24,7 +24,12 @@ const crypto = require('node:crypto');
 const { io: clientIo } = require('socket.io-client');
 
 const { initSchema, queryOne, execute } = require('../database');
-const { initRealtime, emitTasksChanged, shutdownRealtime } = require('../lib/realtime');
+const {
+  initRealtime,
+  emitTasksChanged,
+  shutdownRealtime,
+  revalidateAllForetSockets,
+} = require('../lib/realtime');
 const { signAuthToken } = require('../middleware/requireTeacher');
 const { clearMapAccessCache } = require('../lib/mapAccess');
 const { ensureAdminTeacherAuthToken } = require('./helpers/adminAuth');
@@ -34,6 +39,13 @@ const SOCKET_CONNECT_OPTS = {
   transports: ['polling'],
   upgrade: false,
   timeout: 8000,
+};
+
+const SOCKET_RECOVERY_OPTS = {
+  ...SOCKET_CONNECT_OPTS,
+  reconnection: true,
+  reconnectionDelay: 50,
+  reconnectionDelayMax: 100,
 };
 
 const stamp = Date.now();
@@ -222,6 +234,109 @@ test('un compte non borné garde l’accès à toutes les cartes', async () => {
     (await collectAfterEmit(socket, MAP_OUT)).length,
     1,
     'un compte de gestion ne doit pas être borné par le périmètre de groupe',
+  );
+
+  await stopRealtimeServer(server, [socket]);
+});
+
+/** Coupe le transport et attend la reprise de session (`socket.recovered`). */
+async function recoverSocket(socket) {
+  const recovered = new Promise((resolve, reject) => {
+    const to = setTimeout(() => reject(new Error('timeout reprise Socket.IO')), 10000);
+    socket.once('connect', () => {
+      clearTimeout(to);
+      resolve(socket.recovered);
+    });
+  });
+  socket.io.engine.close();
+  const flag = await recovered;
+  // join / revérification asynchrones après la reprise.
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  return flag;
+}
+
+test('reprise de session : une carte devenue hors périmètre quitte le salon restauré', async () => {
+  const { server, port } = await startRealtimeServer();
+  const socket = clientIo(`http://127.0.0.1:${port}`, {
+    ...SOCKET_RECOVERY_OPTS,
+    auth: { token: studentToken, mapId: MAP_IN },
+  });
+  await waitConnect(socket);
+  assert.equal((await collectAfterEmit(socket, MAP_IN)).length, 1);
+
+  await execute('UPDATE group_scopes SET map_id = ? WHERE group_id = ?', [MAP_OUT, GROUP_ID]);
+  clearMapAccessCache();
+  try {
+    assert.equal(await recoverSocket(socket), true, 'la session doit être reprise');
+    assert.equal(
+      (await collectAfterEmit(socket, MAP_IN)).length,
+      0,
+      'après reprise, une carte hors périmètre ne doit plus rien envoyer',
+    );
+  } finally {
+    await execute('UPDATE group_scopes SET map_id = ? WHERE group_id = ?', [MAP_IN, GROUP_ID]);
+    clearMapAccessCache();
+    await stopRealtimeServer(server, [socket]);
+  }
+});
+
+test('reprise de session : subscribe:map sans carte au handshake reste révocable', async () => {
+  const { server, port } = await startRealtimeServer();
+  const socket = clientIo(`http://127.0.0.1:${port}`, {
+    ...SOCKET_RECOVERY_OPTS,
+    auth: { token: studentToken },
+  });
+  await waitConnect(socket);
+  socket.emit('subscribe:map', { mapId: MAP_IN });
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  assert.equal((await collectAfterEmit(socket, MAP_IN)).length, 1);
+
+  assert.equal(await recoverSocket(socket), true);
+  assert.equal(
+    (await collectAfterEmit(socket, MAP_IN)).length,
+    1,
+    'la carte encore autorisée reste servie après reprise',
+  );
+
+  await execute('UPDATE group_scopes SET map_id = ? WHERE group_id = ?', [MAP_OUT, GROUP_ID]);
+  clearMapAccessCache();
+  try {
+    await revalidateAllForetSockets();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    assert.equal(
+      (await collectAfterEmit(socket, MAP_IN)).length,
+      0,
+      'la revérification doit quitter une salle restaurée même sans mapRoom au handshake',
+    );
+  } finally {
+    await execute('UPDATE group_scopes SET map_id = ? WHERE group_id = ?', [MAP_IN, GROUP_ID]);
+    clearMapAccessCache();
+    await stopRealtimeServer(server, [socket]);
+  }
+});
+
+test('reprise de session : le handshake ne réabonne pas à la carte quittée', async () => {
+  const { server, port } = await startRealtimeServer();
+  const socket = clientIo(`http://127.0.0.1:${port}`, {
+    ...SOCKET_RECOVERY_OPTS,
+    auth: { token: adminToken, mapId: MAP_IN },
+  });
+  await waitConnect(socket);
+  socket.emit('subscribe:map', { mapId: MAP_OUT });
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  assert.equal((await collectAfterEmit(socket, MAP_IN)).length, 0);
+  assert.equal((await collectAfterEmit(socket, MAP_OUT)).length, 1);
+
+  assert.equal(await recoverSocket(socket), true);
+  assert.equal(
+    (await collectAfterEmit(socket, MAP_OUT)).length,
+    1,
+    'la carte courante reste servie après reprise',
+  );
+  assert.equal(
+    (await collectAfterEmit(socket, MAP_IN)).length,
+    0,
+    'la carte du handshake initial ne doit pas être rejointe après un changement',
   );
 
   await stopRealtimeServer(server, [socket]);

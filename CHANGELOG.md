@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Temps réel : reprise de session et périmètre des cartes
+
+- Après une micro-coupure, une connexion ForêtMap reprise gardait le flux d’une carte même si le compte n’y avait plus
+  droit : le suivi interne de la salle était effacé, donc la revérification ne pouvait plus l’en sortir. Le handshake
+  pouvait aussi réabonner à la carte d’ouverture après un changement de carte.
+
 ### Corrigé — Règles recopiées : les derniers écarts de l'audit
 
 **ForêtMap, qui voit quoi**
