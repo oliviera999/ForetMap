@@ -1,7 +1,7 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- =====================================================================
--- 427 — « Mon journal » (G&L) : écrire sans réseau, et le monde retenu par l'article.
+-- 428 — « Mon journal » (G&L) : écrire sans réseau, et le monde retenu par l'article.
 --
 -- `client_uuid` : clé d'idempotence tirée par l'appareil, même modèle que le carnet ForêtMap
 -- (migration 299). Un article écrit sans réseau part au retour du réseau avec sa clé ; renvoyé
@@ -20,14 +20,14 @@ SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 ALTER TABLE gl_player_journal_articles
   ADD COLUMN client_uuid VARCHAR(64) NULL DEFAULT NULL
-    COMMENT 'Clé d''idempotence tirée par le client (migration 427) ; NULL pour les anciens clients';
+    COMMENT 'Clé d''idempotence tirée par le client (migration 428) ; NULL pour les anciens clients';
 
 ALTER TABLE gl_player_journal_articles
   ADD UNIQUE KEY uq_gl_pja_player_client (player_id, client_uuid);
 
 ALTER TABLE gl_player_journal_articles
   ADD COLUMN chapter_id INT UNSIGNED NULL DEFAULT NULL
-    COMMENT 'Monde de la caravane au début de l''article (migration 427) ; NULL hors partie';
+    COMMENT 'Monde de la caravane au début de l''article (migration 428) ; NULL hors partie';
 
 ALTER TABLE gl_player_journal_articles
   ADD CONSTRAINT fk_gl_pja_chapter

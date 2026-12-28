@@ -329,7 +329,7 @@ liste des imports ; sans les illustrations). Tout reste **en lecture seule**.
 | `gl_learning_acknowledgements`     | État « appris » par joueur (partagé avec le système d'apprentissage).                                               |
 
 Migrations : `155_gl_player_journal_articles.sql` (articles + assets), `156_gl_player_journal_imports.sql`
-(imports), `427_gl_journal_hors_ligne_et_monde.sql` (clé d'envoi, monde). Le corps d'article est en `MEDIUMTEXT` (pas de limite de stockage pratique).
+(imports), `428_gl_journal_hors_ligne_et_monde.sql` (clé d'envoi, monde). Le corps d'article est en `MEDIUMTEXT` (pas de limite de stockage pratique).
 
 ---
 
@@ -424,6 +424,6 @@ Les contrôles `GLLearnAndImport` / `GLJournalImportButton` sont câblés sur : 
 - Ajout de l'**import d'éléments appris** (fil chronologique, vrai titre + lien) sur 7 types de
   contenus.
 
-- Écriture sans réseau, monde des articles, lecture par groupes et images derrière jeton (migration `427`).
+- Écriture sans réseau, monde des articles, lecture par groupes et images derrière jeton (migration `428`).
 
 Voir `CHANGELOG.md` pour le détail versionné.

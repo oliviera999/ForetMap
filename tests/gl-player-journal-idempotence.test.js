@@ -1,6 +1,6 @@
 'use strict';
 
-// « Mon journal » (G&L) écrit sans réseau, et monde retenu par l'article (migration 427).
+// « Mon journal » (G&L) écrit sans réseau, et monde retenu par l'article (migration 428).
 //
 // Un article écrit sans réseau part au retour du réseau, en un seul `POST /me/articles` portant
 // son contenu et sa clé `client_uuid`. Une réponse perdue fait renvoyer la même clé : l'article

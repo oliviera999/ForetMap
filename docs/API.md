@@ -1965,7 +1965,7 @@ compris, et ceux des classes qu'il a créées. Pendant une prise de contrôle, l
 hors de ses classes, `/me` et `/me/articles*` répondent **403** `JOURNAL_OUT_OF_SCOPE`.
 `GET /api/gl/stats/class` porte `journal_readable` pour chaque joueur.
 
-**Article écrit sans réseau** (migration `427`) : `client_uuid` facultatif (8 à 64 caractères
+**Article écrit sans réseau** (migration `428`) : `client_uuid` facultatif (8 à 64 caractères
 `[A-Za-z0-9-]`, sinon **400**), clé propre au joueur. Un renvoi rejoue la réponse en **200**
 `{ article, replayed: true }`, sans second article ni second `voyageurGain`. `chapterId`, lu seulement avec
 `client_uuid`, est le monde connu au moment d'écrire (`null` : hors partie) ; il n'est retenu que si le
