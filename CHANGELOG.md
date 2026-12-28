@@ -16,6 +16,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Parcours G&L de la nuit et E2E complet** : la base d'essai charge les catalogues « Tenir à deux » (`GL_TENIR_SYNC=1`).
   Sans eux, cinq scénarios échouaient chaque nuit, faute de défi du soir et de phrases d'Olu.
 
+### Documentation — G&L : audit de « Découvrir sans compte »
+
+- `docs/AUDIT_GL_DECOUVRIR_SANS_COMPTE_2026-12-28.md` : second passage, droits du visiteur, parcours joué jusqu'au bout,
+  vitrine des parents et borne ; quinze constats, quatre lots proposés, trois décisions à prendre. Aucun code ne change.
+
 ### Modifié — Trois choix de l'audit, et ce que des essais étendus ont trouvé
 
 - **Plan public** : un lieu éteint dans la Visite y reste, sans ses textes de visite.
