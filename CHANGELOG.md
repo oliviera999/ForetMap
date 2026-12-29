@@ -9,13 +9,6 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
-### Corrigé — Carnet : la prise de contrôle respecte le périmètre du professeur
-
-- Un compte qui peut « voir comme » un élève ne lit plus, par ce biais, le texte ni les photos d’un
-  carnet hors de ses groupes. La lecture directe était déjà refusée ; la session empruntée ne
-  contourne plus cette règle. L’administrateur, et le professeur pour un élève de son périmètre,
-  continuent d’ouvrir le carnet pendant l’assistance.
-
 ### Modifié — G&L : l'écriture de Sélène et celle du copiste, comme sur les papiers de la boîte
 
 - **L'intro** : les phrases de Sélène sont dans son écriture du papier (`DEC-201`).
@@ -32,6 +25,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   deux en été**. Toute la base est maintenant en UTC, et chaque écran montre l'heure de l'appareil.
 - Les anciennes dates sont **converties une seule fois** au déploiement (migration `441`, registre `schema_dates_utc`).
   À déployer **hors séance**, sauvegarde faite : `docs/DATES_UTC.md`.
+
+### Corrigé — Carnet : la prise de contrôle respecte le périmètre du professeur
+
+- Un compte qui peut « voir comme » un élève ne lit plus, par ce biais, le texte ni les photos d’un
+  carnet hors de ses groupes. La lecture directe était déjà refusée ; la session empruntée ne
+  contourne plus cette règle. L’administrateur, et le professeur pour un élève de son périmètre,
+  continuent d’ouvrir le carnet pendant l’assistance.
 
 ### Corrigé — G&L : le premier monde, espèces, faits et images
 
