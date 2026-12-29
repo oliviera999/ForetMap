@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { PASSWORD_CHANGE_REQUIRED_EVENT } from '../utils/passwordChangeRequired.js';
+import { PASSWORD_CHANGE_REQUIRED_EVENT } from '../shared/passwordChangeRequired.js';
 
 /**
  * Mot de passe provisoire ou compromis à changer : conduit l'utilisateur à « Mon profil ».

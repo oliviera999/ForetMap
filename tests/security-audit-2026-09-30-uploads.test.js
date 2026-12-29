@@ -15,7 +15,6 @@ const { writeBufferToDisk, deleteFile, deleteDirectory } = require('../lib/uploa
 const {
   signUploadRelativePath,
   signUploadUrl,
-  signUploadUrlsInText,
   stripUploadSignaturesInText,
   verifySignedUploadRequest,
   BUCKET_SECONDS,
@@ -42,7 +41,6 @@ const SIGNED_FAMILY_FILES = [
   `gl-forum-posts/${RUN}/0.png`,
   `context-comments/${RUN}/0.png`,
   `tasks/${RUN}.png`,
-  `gl-player-journal/${RUN}/12-1790000000000-0.png`,
 ];
 const TASK_THUMB = `tasks/${RUN}.thumb.jpg`;
 /** Familles de contenu pédagogique : restent publiques. */
@@ -230,18 +228,9 @@ describe('RG4 — émission des URL signées', () => {
     assert.match(row.image_urls[0], /^\/uploads\/forum-posts\/9\/0\.png\?exp=\d+&sig=/);
   });
 
-  it('carnet G&L : seules les illustrations du joueur sont signées dans le texte', () => {
-    const body =
-      '![a](/uploads/gl-player-journal/3/1-1-0.png) ' +
-      '<img src="/uploads/gl-player-journal/4/9-9-0.png">';
-    const out = signUploadUrlsInText(body, 'gl-player-journal/3');
-    assert.match(out, /gl-player-journal\/3\/1-1-0\.png\?exp=\d+&sig=/);
-    // L'illustration d'un autre joueur, citée dans le texte, n'obtient aucune signature.
-    assert.ok(out.includes('"/uploads/gl-player-journal/4/9-9-0.png"'));
-  });
-
   it('carnet G&L : un corps renvoyé avec des URL signées est enregistré sans signature', () => {
-    const signed = signUploadUrl('/uploads/gl-player-journal/3/1-1-0.png');
+    // Forme émise avant le passage des illustrations par la route authentifiée.
+    const signed = '/uploads/gl-player-journal/3/1-1-0.png?exp=1790000000&sig=abc-_1';
     const stored = stripDisallowedImageUrls(`![a](${signed})`, 3);
     assert.strictEqual(stored, '![a](/uploads/gl-player-journal/3/1-1-0.png)');
     assert.strictEqual(

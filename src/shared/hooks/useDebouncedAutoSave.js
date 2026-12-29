@@ -404,9 +404,12 @@ export function useDebouncedAutoSave({
   }, [executeSave]);
 
   useEffect(() => {
-    if (!enabled) return undefined;
     if (baselineRef.current === null) return undefined;
-    if (equalsBaseline(value)) return undefined;
+    if (!enabled || equalsBaseline(value)) {
+      // Saisie annulée avant l'envoi : plus rien n'attend, « Enregistrement… » s'efface.
+      setStatus((prev) => (prev === 'pending' ? 'idle' : prev));
+      return undefined;
+    }
 
     setStatus((prev) => (prev === 'saving' ? 'saving' : 'pending'));
 

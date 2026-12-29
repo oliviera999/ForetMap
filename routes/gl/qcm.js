@@ -41,12 +41,18 @@ const { parseBiomeSlugsFromQuery, loadBiomesForChapterIds } = require('../../lib
 const { previewQuestionPool } = require('../../lib/glMarkerQuestionPool');
 const { normalizeQuestionPool } = require('../../lib/glMarkerEventConfig');
 const { handleQuestionDraw } = require('../../lib/gl/questionDrawShared');
+const { pick } = require('../../lib/glRandom');
 const asyncHandler = require('../../lib/asyncHandler');
 const {
   isGlDiscoveryGuest,
   bodyHasResourceContext,
   GL_LOGIN_REQUIRED_BODY,
 } = require('../../lib/gl/discoveryGuest');
+const {
+  GUEST_BLOCKED_BODY,
+  listGuestQuizCodes,
+  isGuestQuizQuestion,
+} = require('../../lib/gl/guestShowcase');
 const normalizeBiomeSlug = normalizeOptionalString;
 
 const router = express.Router();
@@ -112,6 +118,8 @@ router.get(
   '/qcm/questions',
   requireGlPermission('gl.read'),
   asyncHandler(async (req, res) => {
+    // D6 (audit du 28/12/2026) : la liste entière n'a pas d'usage dans la vitrine.
+    if (isGlDiscoveryGuest(req.glAuth)) return res.status(403).json({ ...GUEST_BLOCKED_BODY });
     const biomeSlug = normalizeBiomeSlug(req.query?.biomeSlug);
     const categorieSlug = normalizeOptionalString(req.query?.categorieSlug);
     const q = normalizeOptionalString(req.query?.q);
@@ -210,11 +218,19 @@ router.get(
   }),
 );
 
-/** GET /api/gl/qcm/draw — tirage aléatoire dans un pool biome(s)/catégorie. */
+/**
+ * GET /api/gl/qcm/draw — tirage aléatoire dans un pool biome(s)/catégorie. Un visiteur sans
+ * compte tire dans le lot d'essai, quels que soient les biomes demandés (D3, audit 28/12/2026).
+ */
 router.get(
   '/qcm/draw',
   requireGlPermission('gl.read'),
   asyncHandler(async (req, res) => {
+    if (isGlDiscoveryGuest(req.glAuth)) {
+      const codes = await listGuestQuizCodes({ queryAll, queryOne });
+      if (codes.length === 0) return res.status(404).json({ error: 'Aucune question disponible' });
+      return res.json({ question_code: pick(codes) });
+    }
     const biomeSlugs = parseBiomeSlugsFromQuery(req.query);
     return handleQuestionDraw({ queryAll }, req, res, {
       table: 'gl_qcm_questions',
@@ -240,8 +256,14 @@ router.get(
     // O2 (audit « Découvrir sans compte », 14/12/2026) : la validation d'une ressource se fait
     // avec un compte. Un invité de découverte change de jeton à volonté : il remettait le délai
     // après erreur à zéro et laissait un verrou en base à chaque essai.
-    if (isGlDiscoveryGuest(req.glAuth) && bodyHasResourceContext(req.query)) {
-      return res.status(401).json({ ...GL_LOGIN_REQUIRED_BODY });
+    if (isGlDiscoveryGuest(req.glAuth)) {
+      if (bodyHasResourceContext(req.query)) {
+        return res.status(401).json({ ...GL_LOGIN_REQUIRED_BODY });
+      }
+      // D3 : hors du lot d'essai, un visiteur retrouvait la réponse de n'importe quelle question.
+      if (!(await isGuestQuizQuestion({ queryAll, queryOne }, code))) {
+        return res.status(403).json({ ...GUEST_BLOCKED_BODY });
+      }
     }
 
     // Contexte de validation gravé dans le jeton ; question réservée (`strict`) refusée hors flux.
@@ -309,8 +331,14 @@ router.post(
       );
       // O2 : contexte de ressource (jeton ou corps) sans compte → refus AVANT de consommer le
       // jeton, sans rien écrire (même contrat que ForêtMap).
-      if (isGlDiscoveryGuest(req.glAuth) && (result.resource || bodyHasResourceContext(req.body))) {
-        return res.status(401).json({ ...GL_LOGIN_REQUIRED_BODY });
+      if (isGlDiscoveryGuest(req.glAuth)) {
+        if (result.resource || bodyHasResourceContext(req.body)) {
+          return res.status(401).json({ ...GL_LOGIN_REQUIRED_BODY });
+        }
+        // D3 : une présentation obtenue avec un compte ne se corrige pas avec un jeton anonyme.
+        if (!(await isGuestQuizQuestion({ queryAll, queryOne }, code))) {
+          return res.status(403).json({ ...GUEST_BLOCKED_BODY });
+        }
       }
       // Question verrouillée entre-temps : refus AVANT de consommer le jeton et d'enregistrer.
       if (result.resource) {

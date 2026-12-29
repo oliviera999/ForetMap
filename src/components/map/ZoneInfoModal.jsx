@@ -50,6 +50,7 @@ import {
   withExpectedRevision,
 } from '../../utils/editRevision.js';
 import { LocationObservationSlot } from '../observations/LocationObservationSlot.jsx';
+import { FmLearnAndImportSlot } from '../journal/FmLearnAndImportSlot.jsx';
 import { LivingBeingsCatalogPanel } from './LivingBeingsCatalogPanel.jsx';
 import { MarkerVisitImageBuilder } from './MarkerFormSections.jsx';
 import { PhotoGallery } from './PhotoGallery.jsx';
@@ -419,6 +420,13 @@ function ZoneInfoModal({
               <LocationEmptyInfo>Zone vide — aucune information pour l'instant.</LocationEmptyInfo>
             )}
           <LocationObservationSlot kind="zone" location={zone} />
+          <FmLearnAndImportSlot
+            key={zone.id}
+            resourceType="zone"
+            resourceRef={zone.id}
+            title={zone.name}
+            learned
+          />
           <LocationCommentsSection
             enabled={contextCommentsEnabled}
             commentsRef={commentsRef}

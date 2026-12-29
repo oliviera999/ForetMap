@@ -41,6 +41,7 @@ export const GL_SPECIES_FIELD_LABELS_ELEVE = Object.freeze({
   description_courte: 'En bref',
   role_ecologique: 'Son rôle',
   adaptations_cles: 'Ses astuces pour vivre là',
+  photo_licence_url: 'Licence de la photo',
 });
 
 /** Le crédit et la licence de la photo passent en petit sous l'image : hors de la liste. */
@@ -199,11 +200,23 @@ export function formatGlSpeciesFieldValue(key, value, ctx = {}) {
     return raw;
   }
 
+  // Titre d'article tel que Wikipédia l'écrit dans ses adresses : « Bongo_(animal) ».
+  if (key === 'wikipedia_title') return raw.replace(/_+/g, ' ');
+
   if (key === 'biome_slug' && ctx.biomeNom) {
     return `${ctx.biomeNom} (${raw})`;
   }
 
   return raw;
+}
+
+/** Ce qu'un lien de la fiche affiche, à la place de son adresse complète. */
+const TEXTES_DES_LIENS = Object.freeze({
+  photo_licence_url: 'Lire la licence',
+  taxon_source_url: 'Voir la source',
+});
+export function texteDuLienGlSpecies(key) {
+  return TEXTES_DES_LIENS[key] || 'Ouvrir le lien';
 }
 
 export function isGlSpeciesUrlField(key) {

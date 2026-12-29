@@ -1,16 +1,24 @@
-import { playerJournalAdapter } from '../services/playerJournalAdapter.js';
 import { useJournalArticleEditor } from '../../shared/journal/useJournalArticleEditor.js';
 import { AutoSaveStatus } from '../../shared/components/AutoSaveStatus.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLPlayerJournalEmbedPicker } from './GLPlayerJournalEmbedPicker.jsx';
 import { useGlJournalEmbedTitles } from '../hooks/useGlJournalEmbedTitles.js';
-import { buildEditorMetaParts } from '../../shared/journal/journalArticleMeta.js';
+import {
+  buildEditorMetaParts,
+  draftStatusLine,
+  isArticleOnServer,
+} from '../../shared/journal/journalArticleMeta.js';
 import { JournalArticleReadCard } from '../../shared/journal/JournalArticleReadCard.jsx';
+import { GLJournalImage, useGlJournalHtmlImages } from '../services/glJournalImages.js';
 import { GL_JOURNAL_UI } from './journalUi.js';
 
 /**
  * Article du carnet G&L : lecture par défaut, édition sur demande.
- * Champ propre — sorts du chapitre pour l’insertion.
+ * Champs propres — sorts du chapitre pour l’insertion, et le monde, affiché mais jamais demandé.
+ * Un brouillon écrit sans réseau (`article.local`) le dit, et ne s'épingle qu'une fois envoyé.
+ *
+ * @param {import('../../shared/journal/journalAdapter.js').JournalAdapter} props.adapter
+ *   adaptateur du fil (`GLPlayerJournalView`), qui tolère l'absence de réseau
  */
 export function GLPlayerJournalArticleCard({
   article,
@@ -20,18 +28,22 @@ export function GLPlayerJournalArticleCard({
   onStartEdit = null,
   onStopEdit = null,
   onArticleChange = null,
+  onLateError = null,
   onDelete,
   onTogglePin,
+  adapter,
 }) {
   if (!editing) {
     return (
       <JournalArticleReadCard
         article={article}
-        adapter={playerJournalAdapter}
+        adapter={adapter}
         ui={GL_JOURNAL_UI}
         onEdit={onStartEdit}
         onDelete={onDelete}
         onTogglePin={onTogglePin}
+        ImageComponent={GLJournalImage}
+        useHtmlImages={useGlJournalHtmlImages}
       />
     );
   }
@@ -45,6 +57,8 @@ export function GLPlayerJournalArticleCard({
       onTogglePin={onTogglePin}
       onStopEdit={onStopEdit}
       onArticleChange={onArticleChange}
+      onLateError={onLateError}
+      adapter={adapter}
     />
   );
 }
@@ -57,21 +71,26 @@ function GLPlayerJournalArticleEditor({
   onTogglePin,
   onStopEdit = null,
   onArticleChange = null,
+  onLateError = null,
+  adapter,
 }) {
   const ed = useJournalArticleEditor({
     article,
     limits,
-    adapter: playerJournalAdapter,
+    adapter,
     onArticleChange,
+    onLateError,
     onDelete,
     onTogglePin,
   });
   const hydratedPreview = useGlJournalEmbedTitles(ed.previewHtml);
+  const previewWithImages = useGlJournalHtmlImages(hydratedPreview);
   const metaParts = buildEditorMetaParts({
     updatedAt: ed.updatedAt,
     createdAt: article.createdAt,
     maxChars: ed.maxChars,
     charCount: ed.charCount,
+    placeLabel: GL_JOURNAL_UI.placeOf(article)?.label,
   });
 
   return (
@@ -99,7 +118,7 @@ function GLPlayerJournalArticleEditor({
             Terminer
           </GLButton>
         ) : null}
-        {onTogglePin ? (
+        {onTogglePin && isArticleOnServer(article) ? (
           <GLButton
             type="button"
             variant="secondary"
@@ -133,6 +152,12 @@ function GLPlayerJournalArticleEditor({
           </>
         )}
       </p>
+
+      {article.local ? (
+        <p className="gl-hint" role="status">
+          {draftStatusLine(article)}
+        </p>
+      ) : null}
 
       {ed.saveError || ed.autoSaveError ? (
         <p className="gl-error">{ed.saveError || ed.autoSaveError}</p>
@@ -177,7 +202,7 @@ function GLPlayerJournalArticleEditor({
       {ed.showPreview && ed.previewHtml ? (
         <div className="gl-player-journal__preview">
           <h3>Aperçu</h3>
-          <div className="gl-markdown" dangerouslySetInnerHTML={{ __html: hydratedPreview }} />
+          <div className="gl-markdown" dangerouslySetInnerHTML={{ __html: previewWithImages }} />
         </div>
       ) : null}
 
@@ -187,7 +212,7 @@ function GLPlayerJournalArticleEditor({
           <ul>
             {ed.assets.map((asset) => (
               <li key={asset.id}>
-                <img
+                <GLJournalImage
                   src={asset.url}
                   alt=""
                   loading="lazy"

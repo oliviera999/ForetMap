@@ -247,7 +247,7 @@ export function GLTopBar({
       <div
         className={`gl-topbar${isScrolled ? ' is-scrolled' : ''}${compactNav ? ' gl-topbar--compact' : ''}${
           table && !isGuestMode ? ' gl-topbar--table' : ''
-        }`}
+        }${compactNav && isGuestMode ? ' gl-topbar--visiteur' : ''}`}
         role="banner"
       >
         <div className="gl-brand">

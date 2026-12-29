@@ -32,6 +32,49 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Intro sans son** sur les appareils des élèves (♪ l'allume) ; ses 9 Mo de musique ne se téléchargent que si on les joue.
 - `data/gl/audio-pack/PISTES.json` : provenance de chaque musique ; un test refuse une piste jouée sans l'être.
   Audit : `docs/AUDIT_SONS_GL_2026-12-28.md`.
+
+### Ajouté — « Mon journal » (G&L) et « Mon carnet » (ForetMap) partagent le meilleur des deux
+
+**Dans les deux**
+
+- « + Nouvel article » ouvre l'éditeur sans rien créer : l'article naît à la première saisie, plus d'article vide.
+- La recherche ignore les accents. L'export .md ne montre plus d'adresse d'image ni de balise.
+- « Imprimer » attend que les images soient chargées (15 secondes au plus).
+
+**« Mon journal » (G&L)**
+
+- Sans réseau, un nouvel article reste sur l'appareil et part au retour du réseau, sans doublon. À la déconnexion,
+  un article pas encore parti n'est effacé qu'après confirmation (réglage `privacy.clear_local_data_on_logout`).
+- Chaque article garde le monde où il a été écrit ; le fil se filtre par monde (migration `428`).
+- Lecture par le prof : chaque prof ne lit que les journaux de ses classes, celles reliées à un groupe ForetMap dont il
+  est membre et celles qu'il a créées. L'administrateur du jeu les lit tous. Nouveau volet « Derniers articles des journaux » dans les statistiques.
+- Les images ne sont plus servies par une adresse signée mais avec le jeton, au joueur et au prof autorisé.
+
+**« Mon carnet » (ForetMap)**
+
+- On peut y ajouter une zone de la carte, une de ses observations d'espèce ou une clé de détermination.
+- Le badge « Plume verte » compte les caractères écrits par l'élève (images, éléments insérés et adresses exclus) et
+  s'annonce dès l'enregistrement. Les autres badges s'annoncent aussi dès qu'ils sont gagnés.
+
+### Corrigé — Texte perdu et échecs muets dans les deux journaux
+
+- Le texte tapé pendant l'envoi d'une image est gardé, et la balise d'une image supprimée part avec elle.
+- Un échec (épingler, retirer, supprimer, envoyer une image) s'affiche.
+- Un élément disparu du site ne bloque plus l'article qui le citait, et n'affiche plus son code interne (G&L).
+- Avec un Wi-Fi qui ne répond plus, l'article gardé part dès que le serveur répond ; « Réessayer » le demande aussitôt.
+- « Insérer un élément » (G&L) ne propose plus que les mondes déjà atteints par l'élève, sous le nom « Premier monde · … »
+  au lieu de « Chapitre 1 — … ». L'encart d'un monde pas encore atteint ne montre ni son titre ni son récit.
+- Le « +1 » du journal G&L compte 40 caractères écrits par l'élève. La couverture du livre G&L porte son nom, et les
+  textes disent « journal ».
+### Modifié — G&L : des totaux à la mesure des plateaux visités
+
+- **« Ma bourse et mes progrès »** (en touchant ses gemmes) : espèces et mots se comptent sur les mondes des parties de
+  l'élève, et non sur tout le catalogue du site (« 3 / 49 » au lieu de « 3 / 275 »). Sans partie jouée, le nombre seul.
+- **Statistiques de la classe** : chaque élève a son propre total ; celui de la classe les additionne. Avant, la somme
+  de tous les élèves se comparait à un seul catalogue.
+- **Tutoriels** : la carte disparaît tant qu'aucun n'est publié ; les brouillons ne comptent plus.
+- **« Les espèces »** : l'élève rouvre le catalogue des mondes qu'il a déjà visités et peut finir de les étudier. Une
+  fiche d'un monde quitté compte comme les autres.
 ### Corrigé — Réseau trophique de G&L, et le mot « nécrophagie » dans les deux jeux
 
 - **« La trame altérée », landes** : la chenille du damier mange la succise, pas la callune. La succise entre dans le
@@ -59,6 +102,29 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   abonné à celle de l'ouverture : les changements de la carte affichée n'arrivaient plus qu'au rafraîchissement périodique.
 - **Parcours G&L de la nuit et E2E complet** : la base d'essai charge les catalogues « Tenir à deux » (`GL_TENIR_SYNC=1`).
   Sans eux, cinq scénarios échouaient chaque nuit, faute de défi du soir et de phrases d'Olu.
+
+### Documentation — G&L : audit de « Découvrir sans compte »
+
+- `docs/AUDIT_GL_DECOUVRIR_SANS_COMPTE_2026-12-28.md` : second passage, droits du visiteur, parcours joué jusqu'au bout,
+  vitrine des parents et borne ; quinze constats, tous traités dans la même livraison (ci-dessous).
+
+### Corrigé — G&L : « Découvrir sans compte », les quinze constats de l'audit du 28/12
+
+- **Fin de visite** : « Le journal s'interrompt ici » s'affiche à la place de la carte du moment, là où l'on vient de
+  toucher ; « Recommencer » relance la visite partout, plus seulement sur la borne. Une page refermée avant d'être ouverte
+  reste à lire ; une page lue se relit.
+- **Refus évités** : plus de « J'ai lu » pour un visiteur. Une visite arrêtée seule le dit et se rouvre d'un geste.
+- **Serveur** : un visiteur ne joue qu'un lot de 24 questions d'essai du premier monde ; hors du lot, et pour le quiz du
+  récit, `403 guestBlocked`. Il pouvait se faire donner la réponse de n'importe quelle question. Il ne reçoit plus que le
+  chapitre du premier monde, ni les listes de questions.
+- **Téléphone** : « Lancer les dés » se voit dès l'arrivée, et le geste suivant est amené à l'écran.
+- **Borne** : aucun lien ne fait plus sortir du jeu.
+- **Usage** : visites sans compte comptées à part (`guest_open`), une fois par visite, par porte d'entrée. Les ouvertures
+  et onglets de G&L ne comptent plus que les comptes et les tablettes d'équipe.
+- **Finitions** : aide et textes à jour, accord d'Olu, libellés des liens d'une fiche, titre de niveau 1, repère de
+  navigation, contraste des mots expliqués, chapitres lus une seule fois.
+- **Poids** : les styles de la visite et de la page des parents ont leurs feuilles (`gl-decouverte.css`,
+  `gl-parents.css`), chargées avec ces écrans ; les tablettes ne les reçoivent plus (340,8 Ko de CSS, plafond 342).
 
 ### Modifié — Trois choix de l'audit, et ce que des essais étendus ont trouvé
 

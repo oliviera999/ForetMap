@@ -11,6 +11,7 @@ import { GLRichTextEditor } from './ui/GLRichTextEditor.jsx';
 import { GLImageFrameHelp } from './GLImageFrameHelp.jsx';
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
 import { GLLearnAndImport } from './GLLearnAndImport.jsx';
+import { isGlGuest } from '../utils/glGuestMode.js';
 import { ScrollProgressBar } from '../../shared/components/ScrollProgressBar.jsx';
 import { useScrollReveal } from '../../shared/hooks/useScrollReveal.js';
 
@@ -242,8 +243,12 @@ export function GLContentPage({
         />
       </div>
 
-      {/* DEC-118 : « J'ai lu » sur une page de contenu ; « Le monde » ne se marque plus. */}
-      {!editing && hasExistingContent(content) && !PAGES_SANS_VALIDATION.has(slug) ? (
+      {/* DEC-118 : « J'ai lu » sur une page de contenu ; « Le monde » ne se marque plus. Un
+          visiteur sans compte n'a rien à valider. */}
+      {!editing &&
+      hasExistingContent(content) &&
+      !PAGES_SANS_VALIDATION.has(slug) &&
+      !isGlGuest(auth) ? (
         <GLLearnAndImport resourceType="content_page" resourceRef={slug} title={displayTitle} />
       ) : null}
     </article>

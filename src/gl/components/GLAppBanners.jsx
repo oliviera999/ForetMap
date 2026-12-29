@@ -77,7 +77,7 @@ export function GLAppBanners({
           <div className="role-preview-banner__text" style={{ flex: '1 1 200px' }}>
             <strong>Borne de démonstration</strong>
             <span>
-              Touchez, lancez le dé, ouvrez les fiches : rien n’est enregistré.
+              Touchez, lancez les dés, ouvrez les fiches : rien n’est enregistré.
               {kioskIdleSeconds > 0
                 ? ` L’écran revient à l’accueil après ${kioskIdleSeconds} s sans geste.`
                 : ''}
@@ -107,7 +107,6 @@ export function GLAppBanners({
             <div className="impersonation-banner-actions">
               <GLButton
                 type="button"
-                size="sm"
                 variant="primary"
                 onClick={sortieInvite}
                 data-testid="gl-guest-banner-exit"

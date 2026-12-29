@@ -111,11 +111,12 @@ moment, Olu en dessous. Le visiteur joue le tour comme une équipe :
 1. « Lancer les dés » : deux dés ; la carte dit de combien l'équipe avance, et la figurine marche de case en case ;
 2. « Fouiller » : deux fouilles par tour ; la lanterne suit le doigt, et chaque toucher répond « froid », « tiède »
    ou « chaud », ou trouve une page (l'oiseau se pose là où l'on a touché) ;
-3. « Lire » : la page trouvée s'ouvre, avec le texte du carnet de Sélène ;
+3. « Lire » : la page trouvée s'ouvre, avec le texte du carnet de Sélène. Refermée avant d'avoir dénoué sa ficelle,
+   elle reste à lire ; une page lue se rouvre d'un toucher, sous « Relire une page » ;
 4. le tour fini, le voile avance, puis le tour suivant s'ouvre tout seul.
 
-Quand les quatre pages du début sont lues, « Le journal s’interrompt ici » : le visiteur apprend que son compte,
-c'est le prof qui le donne, avec « Retour à la connexion » (et « J’ai le code de la classe » quand l'écran sait
+Quand les quatre pages du début sont lues, « Le journal s’interrompt ici » remplace la carte du moment : le visiteur apprend que son compte,
+c'est le prof qui le donne, avec « Retour à la connexion », « Recommencer » (et « J’ai le code de la classe » quand l'écran sait
 l'ouvrir). La vitrine des parents renvoie à sa page, la borne propose de recommencer.
 
 **Rien n'est enregistré**, et la vitrine simplifie : les dés sont tirés sur l'appareil, les cases ne jouent pas (ni
@@ -159,7 +160,7 @@ et leurs droits. Elle se lit sans compte : lien sous la carte de connexion, et d
 Le jeu s'installe sur l'écran d'accueil d'une tablette ou d'un téléphone, comme une application
 (menu du navigateur → « Ajouter à l'écran d'accueil » ou « Installer »). Il garde alors son
 habillage sur l'appareil : il s'ouvre vite, et sans réseau il affiche une page qui le dit au
-lieu d'une erreur du navigateur. **Le jeu lui-même a besoin du réseau** : les parties, les
+lieu d'une erreur du navigateur. **Le jeu lui-même a besoin du réseau** (sauf pour écrire un nouvel article dans « Mon journal », qui part plus tard) : les parties, les
 fiches et le marché passent par le serveur ; seuls l'aide et la liste des chapitres restent
 lisibles un moment sans connexion.
 

@@ -33,6 +33,9 @@ describe('UserJournalEmbedPicker — sélecteur d’encarts partagé, habillage 
       'plant',
       'glossary',
       'tutorial',
+      'zone',
+      'species_observation',
+      'id_key',
       'module_stub',
     ]);
 

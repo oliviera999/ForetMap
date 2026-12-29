@@ -55,6 +55,13 @@ describe('GLParentsDemoView', () => {
     await screen.findByText(/Quel animal disperse/);
   });
 
+  test('borne : « Vos données » se lit sans être un lien (D5)', async () => {
+    render(<GLParentsDemoView onNavigate={() => {}} biomeSlugs={['tropiques']} kioskMode />);
+    await screen.findByText(/Quel animal disperse/);
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
+    expect(document.body).toHaveTextContent('« Vos données »');
+  });
+
   test('quiz d’essai : tirage, réponse, retour — sans partie ni score', async () => {
     render(<GLParentsDemoView onNavigate={() => {}} biomeSlugs={['tropiques', 'savane']} />);
     await screen.findByText(/Quel animal disperse/);

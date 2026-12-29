@@ -11,6 +11,7 @@ import {
   getGlSpeciesFieldLabel,
   hasGlSpeciesFieldValue,
   isGlSpeciesUrlField,
+  texteDuLienGlSpecies,
 } from '../utils/glSpeciesFieldLabels.js';
 import { mergeGlossaryLinkItems } from '../utils/glGlossaryAutolink.js';
 import { GLButton } from './ui/GLButton.jsx';
@@ -19,6 +20,7 @@ import { GLJournalImportButton } from './GLJournalImportButton.jsx';
 import { GLFeuilletDiscoveryPopover } from './GLFeuilletDiscoveryPopover.jsx';
 import { GLTracePassage } from './GLTracePassage.jsx';
 import { apiGL } from '../services/apiGL.js';
+import { readGlDemoModeFromUrl } from '../utils/glDemoMode.js';
 
 function SpeciesFieldValue({
   fieldKey,
@@ -44,7 +46,7 @@ function SpeciesFieldValue({
   if (isGlSpeciesUrlField(fieldKey)) {
     return (
       <a href={formatted} target="_blank" rel="noopener noreferrer">
-        {formatted}
+        {texteDuLienGlSpecies(fieldKey)}
       </a>
     );
   }
@@ -246,6 +248,8 @@ export function GLSpeciesDetailModal({
   const nomCommun = String(species.nom_commun || '').trim() || 'Espèce';
   const typeLabel = GL_SPECIES_TYPE_LABELS[species.type === 'flore' ? 'flore' : 'faune'] || '';
   const speciesCode = String(species.species_code || '').trim();
+  // Borne : aucun lien vers l'extérieur, comme sur la tablette d'équipe (audit du 28/12/2026, D5).
+  const surUneBorne = readGlDemoModeFromUrl().kiosk;
   const isLearned = learningProgress?.isSpeciesLearned?.(speciesCode) || !!species.learned;
 
   return (
@@ -367,7 +371,7 @@ export function GLSpeciesDetailModal({
               biomeNom={biomeNom}
               glossaryLinkItems={mergedGlossaryLinkItems}
               onOpenGlossaryTerm={lectureSeule ? undefined : onOpenGlossaryTerm}
-              lectureSeule={lectureSeule}
+              lectureSeule={lectureSeule || surUneBorne}
               eleve={!staff}
             />
           ))}

@@ -31,3 +31,15 @@ export function resolveSessionDisplayName(
 ) {
   return String(sessionDisplayName || roleDisplayName || fallback).trim();
 }
+
+/**
+ * Nom sur la couverture du carnet : celui de l'élève, sinon celui de la session. Chaîne vide s'il
+ * n'y en a pas (« Mon carnet ») — jamais un nom de rôle, que porte la fiche simulée de l'aperçu
+ * « vue élève » (`preview_mode`).
+ * @param {object|null|undefined} student
+ * @param {string|null|undefined} sessionDisplayName
+ */
+export function resolveNotebookOwnerName(student, sessionDisplayName) {
+  const studentName = student?.preview_mode ? '' : formatFullName(student);
+  return studentName || String(sessionDisplayName || '').trim();
+}

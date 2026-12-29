@@ -67,6 +67,24 @@ describe('useDebouncedAutoSave — événements de statut globaux', () => {
   });
 });
 
+describe('useDebouncedAutoSave — saisie annulée avant l’envoi', () => {
+  test('« Enregistrement… » s’efface quand plus rien n’est à envoyer', () => {
+    const onSave = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ value, enabled }) => useDebouncedAutoSave({ value, enabled, debounceMs: 60_000, onSave }),
+      { initialProps: { value: 'a', enabled: true } },
+    );
+    rerender({ value: 'ab', enabled: true });
+    expect(result.current.status).toBe('pending');
+    rerender({ value: 'a', enabled: true });
+    expect(result.current.status).toBe('idle');
+    rerender({ value: 'ab', enabled: true });
+    rerender({ value: ' ', enabled: false });
+    expect(result.current.status).toBe('idle');
+    expect(onSave).not.toHaveBeenCalled();
+  });
+});
+
 describe('useDebouncedAutoSave — enregistrement sauté pendant un envoi', () => {
   test('relance la valeur posée pendant qu’un enregistrement était en cours', async () => {
     const saved = [];

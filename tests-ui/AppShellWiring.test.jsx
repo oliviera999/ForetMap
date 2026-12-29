@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { act, cleanup, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 /**
  * Gardes de rendu et de câblage du shell `App` — les deux branches (authentifiée et
@@ -22,6 +22,7 @@ const probes = vi.hoisted(() => ({
   unauthenticated: [],
   header: [],
   rewardsHost: [],
+  notebook: [],
 }));
 const session = vi.hoisted(() => ({ stored: null, claims: null }));
 const dataSyncCalls = vi.hoisted(() => []);
@@ -51,6 +52,13 @@ vi.mock('../src/components/rewards/RewardsCelebrationHost.jsx', () => ({
   RewardsCelebrationHost: (props) => {
     probes.rewardsHost.push(props);
     return <div data-testid="rewards-celebration-host" />;
+  },
+}));
+vi.mock('../src/components/app/appLazyViews.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  ObservationNotebookLazy: (props) => {
+    probes.notebook.push(props);
+    return <div data-testid="notebook" />;
   },
 }));
 vi.mock('../src/components/app/UnauthenticatedShell.jsx', () => ({
@@ -171,6 +179,7 @@ beforeEach(() => {
   probes.unauthenticated.length = 0;
   probes.header.length = 0;
   probes.rewardsHost.length = 0;
+  probes.notebook.length = 0;
   dataSyncCalls.length = 0;
   tokenRenewalCalls.length = 0;
   apiMock.mockClear();
@@ -562,5 +571,32 @@ describe('App — montage des navigations', () => {
     const nav = document.querySelector('nav.teacher-nav');
     expect(nav).not.toBeNull();
     expect(nav.querySelector('[aria-current="true"]')).not.toBeNull();
+  });
+});
+
+/** « Mon carnet » : le nom de la couverture et l'ouverture des fiches viennent du shell. */
+describe('App — câblage du carnet', () => {
+  async function openNotebook(sessionToUse, pole) {
+    await renderAppWith(sessionToUse);
+    fireEvent.click(screen.getByRole('button', { name: pole }));
+    fireEvent.click(await screen.findByRole('button', { name: /carnet/i }));
+    await waitFor(() => expect(probes.notebook.length).toBeGreaterThan(0));
+    return probes.notebook.at(-1);
+  }
+
+  test('élève : son nom, une zone ouvre sa fiche sur le plan, une clé son onglet', async () => {
+    const notebook = await openNotebook(STUDENT_SESSION, 'Moi');
+    expect(notebook.bookOwnerLabel).toBe('Ada L');
+    act(() => notebook.onNavigateTab({ focusType: 'zone', focusRef: 'mare', mapId: 'm1' }));
+    await waitFor(() =>
+      expect(probes.mapTasks.at(-1).mapPlaceRequest).toMatchObject({ kind: 'zone', id: 'mare' }),
+    );
+    act(() => notebook.onNavigateTab({ focusType: 'id_key', focusRef: '7' }));
+    await waitFor(() => expect(probes.pedago.at(-1).idKeysInitialKey).toBe('7'));
+    expect(probes.pedago.at(-1).tab).toBe('id-keys');
+  });
+
+  test('prof : le nom de sa session', async () => {
+    expect((await openNotebook(TEACHER_SESSION, /^Suivi/)).bookOwnerLabel).toBe('Prof Martin');
   });
 });

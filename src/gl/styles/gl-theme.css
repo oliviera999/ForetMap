@@ -372,9 +372,32 @@ body.gl-body {
   display: none;
 }
 
+/* Écran de connexion, après une visite arrêtée seule : la phrase et son bouton, sur une ligne. */
+.gl-auth-visite-finie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-1) var(--gl-space-3);
+  margin-bottom: var(--gl-space-2);
+}
+.gl-auth-visite-finie p {
+  margin: 0;
+}
+
+/* Visiteur sans compte : la marque et l'aide tiennent sur une ligne (rien d'autre à y loger). */
+.gl-topbar--compact.gl-topbar--visiteur {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
 .gl-topbar--compact .gl-logout {
   padding: 6px 10px;
   font-size: var(--text-sm);
+}
+
+/* Repère `<nav>` de la barre du bas : aucune boîte à lui (la liste d'onglets est fixée). */
+.gl-bottom-nav-repere {
+  display: contents;
 }
 
 .gl-bottom-nav {
@@ -1360,9 +1383,20 @@ button.gl-brand-hub__card:focus-visible {
   text-underline-offset: 2px;
 }
 
+/* Borne : un lien vers un autre site, écrit dans une page, se lit comme du texte (il est retenu). */
+.gl-app--kiosque .gl-markdown a[href^='http'] {
+  color: inherit;
+  text-decoration: none;
+  pointer-events: none;
+}
+.gl-app--kiosque .gl-markdown a[href^='http']::after {
+  content: none;
+}
+
 a.gl-glossary-inline-link,
 .gl-markdown a.gl-glossary-inline-link {
-  color: var(--gl-color-accent);
+  /* L'accent, un peu foncé : 4,5:1 au moins sur le fond gris bleuté des biomes (il donnait 4,25). */
+  color: color-mix(in srgb, var(--gl-color-accent) 85%, black);
   font-weight: var(--fw-semibold);
   text-decoration: underline;
   text-decoration-style: dotted;
@@ -3935,6 +3969,13 @@ img.gl-picto {
   margin: 8px 0 16px;
 }
 
+/* Barre du fil : cibles tactiles, et un nom de monde long ne déborde pas. */
+.gl-player-journal__toolbar select,
+.gl-player-journal__toolbar input {
+  min-height: 44px;
+  max-width: 100%;
+}
+
 .gl-player-journal__empty {
   padding: 16px;
   border: 1px dashed #93c5fd;
@@ -4007,14 +4048,14 @@ img.gl-picto {
 }
 
 .gl-journal-embed::before {
-  content: '📎 Élément du site · ' attr(data-gl-embed-type) ' · ' attr(data-gl-ref);
+  content: '📎 Élément du site';
   display: block;
   font-weight: var(--fw-semibold);
   color: var(--gl-color-primary);
 }
 
 /* Encart hydraté : affiche le vrai titre de l'élément (résolu côté client) au
-   lieu du code brut « type · ref ». Retombe sur la règle ci-dessus si non hydraté. */
+   lieu du libellé général. Retombe sur la règle ci-dessus si non hydraté. */
 .gl-journal-embed[data-gl-title]::before {
   content: '📎 ' attr(data-gl-title);
 }
@@ -7332,117 +7373,6 @@ fieldset .media-library-menu__gallery {
   .gl-kiosk-attract__cta {
     animation: none;
   }
-}
-
-/* Vitrine parents : une page longue, lisible sur un téléphone, cinq sections. */
-.gl-parents-demo {
-  display: grid;
-  gap: 18px;
-}
-
-.gl-parents-demo__eyebrow {
-  margin: 0;
-  font-size: var(--text-sm);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--gl-color-primary);
-  font-weight: var(--fw-semibold, 600);
-}
-
-.gl-parents-demo__head h2 {
-  margin: 4px 0 6px;
-}
-
-.gl-parents-demo__section {
-  padding-top: 14px;
-  border-top: 1px solid var(--gl-border);
-}
-
-.gl-parents-demo__section h3 {
-  margin-top: 0;
-}
-
-.gl-parents-demo__steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.gl-parents-demo__step {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.gl-parents-demo__step-num {
-  flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--gl-color-accent-soft);
-  color: var(--gl-color-primary);
-  font-weight: var(--fw-bold, 700);
-}
-
-.gl-parents-demo__step-body {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-}
-
-.gl-parents-demo__step-body p {
-  margin: 0;
-}
-
-.gl-parents-demo__learnings,
-.gl-parents-demo__data {
-  margin: 0 0 12px;
-  padding-left: 1.2em;
-  display: grid;
-  gap: 8px;
-}
-
-.gl-parents-demo__learnings p {
-  margin: 2px 0 0;
-}
-
-.gl-parents-quiz {
-  display: grid;
-  gap: 12px;
-}
-
-.gl-parents-quiz__question {
-  margin: 0;
-  font-weight: var(--fw-semibold, 600);
-  font-size: var(--text-md);
-}
-
-.gl-parents-quiz__result {
-  padding: 10px 12px;
-  border-radius: var(--gl-radius-md, 10px);
-  border: 1px solid var(--gl-border);
-}
-
-.gl-parents-quiz__result.is-correct {
-  background: var(--tint-success);
-}
-
-.gl-parents-quiz__result.is-wrong {
-  background: var(--tint-warning-strong);
-}
-
-.gl-parents-quiz__result p {
-  margin: 6px 0 0;
-}
-
-.gl-parents-quiz__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 /* Borne : pas de commandes flottantes (aide, musique), l'écran reste au plateau. */

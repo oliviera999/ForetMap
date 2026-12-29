@@ -11,7 +11,7 @@ vi.mock('../../../src/services/api', () => ({
 
 import { UserJournalView } from '../../../src/components/journal/UserJournalView.jsx';
 
-/** Serveur factice : un article créé vide, puis enregistré par `PUT`. */
+/** Serveur factice : l'article est créé par `POST` avec la première saisie, puis `PUT`. */
 function fakeServer() {
   const store = new Map();
   let nextId = 40;
@@ -22,10 +22,10 @@ function fakeServer() {
     if (path === '/api/user-journal/me/articles' && method === 'POST') {
       const article = {
         id: nextId++,
-        title: '',
-        bodyMarkdown: '',
+        title: String(body.title || '').trim(),
+        bodyMarkdown: body.bodyMarkdown,
         assets: [],
-        usage: { charCount: 0, assetCount: 0 },
+        usage: { charCount: [...body.bodyMarkdown].length, assetCount: 0 },
         createdAt: '2026-11-19T10:00:00Z',
         updatedAt: '2026-11-19T10:00:00Z',
       };
@@ -115,12 +115,12 @@ describe('UserJournalView — publication d’un article', () => {
   });
 
   test('la frappe pendant un enregistrement en vol n’est pas écrasée, ni l’espace final du titre', async () => {
-    let releasePut = null;
+    let release = null;
     apiMock.mockImplementation(async (path, method, body) => {
-      if (method === 'PUT' && !releasePut) {
-        // Premier enregistrement : retenu jusqu'à ce que le test le libère.
+      if (path.endsWith('/me/articles') && !release) {
+        // Première saisie (création) : retenue jusqu'à ce que le test la libère.
         await new Promise((resolve) => {
-          releasePut = resolve;
+          release = resolve;
         });
       }
       return server.handler(path, method, body);
@@ -134,12 +134,12 @@ describe('UserJournalView — publication d’un article', () => {
     const bodyInput = screen.getByLabelText('Contenu de l’article');
     fireEvent.change(titleInput, { target: { value: 'La mare ' } });
     fireEvent.change(bodyInput, { target: { value: 'Des têtards' } });
-    await waitFor(() => expect(releasePut).not.toBeNull(), { timeout: 3000 });
+    await waitFor(() => expect(release).not.toBeNull(), { timeout: 3000 });
 
     // L'élève continue d'écrire pendant que l'enregistrement est en vol.
     fireEvent.change(bodyInput, { target: { value: 'Des têtards et une grenouille.' } });
     await act(async () => {
-      releasePut();
+      release();
     });
 
     expect(titleInput).toHaveValue('La mare ');
@@ -150,5 +150,48 @@ describe('UserJournalView — publication d’un article', () => {
       { timeout: 3000 },
     );
     expect(server.store.get(40).title).toBe('La mare');
+    // Même champ, jamais remonté : le curseur ne bouge pas quand l'article arrive au serveur.
+    expect(screen.getByLabelText('Contenu de l’article')).toBe(bodyInput);
+    expect(server.store.size).toBe(1);
+  });
+
+  test('« Terminer » sans avoir rien écrit : aucune trace, ni dans le fil ni au serveur', async () => {
+    render(<UserJournalView />);
+    await screen.findByText(/Ton carnet est encore vide/);
+    fireEvent.click(screen.getByRole('button', { name: '+ Nouvel article' }));
+    await screen.findByTestId('journal-article-edit');
+    fireEvent.change(screen.getByLabelText('Contenu de l’article'), { target: { value: '  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Terminer l’édition' }));
+    await screen.findByText(/Ton carnet est encore vide/);
+    expect(screen.queryByTestId('journal-article-read')).toBeNull();
+    expect(apiMock.mock.calls.some(([, method]) => method === 'POST')).toBe(false);
+  });
+
+  test('supprimer pendant la création : l’article n’existe plus nulle part', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<UserJournalView />);
+    await screen.findByText(/Ton carnet est encore vide/);
+    fireEvent.click(screen.getByRole('button', { name: '+ Nouvel article' }));
+    await screen.findByTestId('journal-article-edit');
+    let release;
+    const held = new Promise((resolve) => {
+      release = resolve;
+    });
+    apiMock.mockImplementation(async (path, method, body) => {
+      if (path.endsWith('/me/articles') && method === 'POST') await held;
+      const m = path.match(/articles\/(\d+)$/);
+      if (m && method === 'DELETE') return server.store.delete(Number(m[1])) && { ok: true };
+      return server.handler(path, method, body);
+    });
+    fireEvent.change(screen.getByLabelText('Contenu de l’article'), { target: { value: 'Oups' } });
+    await waitFor(
+      () => expect(apiMock.mock.calls.some(([, method]) => method === 'POST')).toBe(true),
+      { timeout: 3000 },
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Supprimer/ }));
+    await act(async () => release());
+    await screen.findByText(/Ton carnet est encore vide/);
+    await waitFor(() => expect(server.store.size).toBe(0));
+    expect(apiMock.mock.calls.filter(([, method]) => method === 'POST')).toHaveLength(1);
   });
 });

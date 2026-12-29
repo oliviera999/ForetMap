@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useAppDialogs } from '../components/AppDialogsProvider.jsx';
 import { useDebouncedAutoSave } from '../hooks/useDebouncedAutoSave.js';
 import {
@@ -7,6 +8,10 @@ import {
   renderMarkdownToSafeHtml,
 } from '../platform/markdown.js';
 import { compressImageWithPreset, isLikelyImageFile } from '../platform/image.js';
+import { isEmptyJournalContent } from './journalDraftQueue.js';
+import { removeImageFromBody } from './journalImages.js';
+
+const IMAGE_FALLBACK = 'Import image impossible';
 
 /**
  * Éditeur d'un article de carnet — toute la logique, aucun rendu : titre et corps auto-
@@ -25,6 +30,8 @@ import { compressImageWithPreset, isLikelyImageFile } from '../platform/image.js
  *   l'article dans le fil (`useJournalFeed().applyArticle`) : à chaque enregistrement, et à la
  *   fermeture de l'éditeur avec la saisie du moment (la carte de lecture qui prend le relais
  *   montre ce qui vient d'être écrit, même si le dernier enregistrement est encore en vol)
+ * @param {(err: Error, fallback: string) => void} [params.onLateError] échec d'une image arrivé une
+ *   fois l'éditeur fermé (`useJournalFeed().reportError`)
  * @param {(err: Error) => void} [params.onApiError] hook d'erreur produit (compte supprimé…)
  * @param {object} [params.embedOptions] options d'`applyJournalEmbed` (ex. `{ variant: 'fm' }`)
  * @param {(articleId: string|number) => Promise<unknown>} [params.onDelete]
@@ -37,6 +44,7 @@ export function useJournalArticleEditor({
   extraValue = null,
   onSaved,
   onArticleChange,
+  onLateError,
   onApiError,
   embedOptions,
   onDelete,
@@ -72,11 +80,24 @@ export function useJournalArticleEditor({
   const extraKey = JSON.stringify(extraValue ?? null);
   const extraFields = useMemo(() => (extraValue ? { ...extraValue } : {}), [extraKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Dernière saisie connue, lue à la réponse du serveur et à la fermeture de l'éditeur.
+  // Dernière saisie connue, lue à la réponse du serveur, à l'arrivée d'une image et à la
+  // fermeture de l'éditeur.
   const latestRef = useRef({ title, body, assets, usage, updatedAt, extraFields });
   latestRef.current = { title, body, assets, usage, updatedAt, extraFields };
+  /** Écrit le corps, et le rend lisible tout de suite, avant même le rendu suivant. */
+  const writeBody = useCallback((next) => {
+    latestRef.current.body = next;
+    setBody(next);
+  }, []);
   const onArticleChangeRef = useRef(onArticleChange);
   onArticleChangeRef.current = onArticleChange;
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const persist = useCallback(async () => {
     const sentTitle = title;
@@ -95,7 +116,7 @@ export function useJournalArticleEditor({
       const bodyUnchanged = latestRef.current.body === sentBody;
       const nextBody =
         bodyUnchanged && typeof saved?.bodyMarkdown === 'string' ? saved.bodyMarkdown : sentBody;
-      if (bodyUnchanged && nextBody !== sentBody) setBody(nextBody);
+      if (bodyUnchanged && nextBody !== sentBody) writeBody(nextBody);
       if (saved?.usage) setUsage(saved.usage);
       if (Array.isArray(saved?.assets)) setAssets(saved.assets);
       if (saved?.updatedAt) setUpdatedAt(saved.updatedAt);
@@ -115,7 +136,7 @@ export function useJournalArticleEditor({
       onApiError?.(err);
       throw err;
     }
-  }, [adapter, article.id, title, body, extraFields, onSaved, onApiError]);
+  }, [adapter, article.id, title, body, extraFields, onSaved, onApiError, writeBody]);
 
   // Fermeture de l'éditeur (« Terminer », autre article ouvert) : la carte de lecture affiche
   // la saisie du moment ; la réponse de l'enregistrement de sortie la remplacera ensuite.
@@ -142,6 +163,8 @@ export function useJournalArticleEditor({
   const { status: saveStatus, error: autoSaveError } = useDebouncedAutoSave({
     value: autoSaveValue,
     resetKey: article.id,
+    // Article ouvert et encore vide : rien à enregistrer, nulle part.
+    enabled: !article.unsaved || !isEmptyJournalContent({ title, bodyMarkdown: body }),
     canSave: () => {
       if (charsOver) return `Texte trop long (${charCount} / ${maxChars} caractères)`;
       return true;
@@ -151,27 +174,35 @@ export function useJournalArticleEditor({
 
   const handleBodyChange = useCallback(
     (next) => {
-      setBody(next);
+      writeBody(next);
       if (autoSaveError) setSaveError('');
     },
-    [autoSaveError],
+    [autoSaveError, writeBody],
   );
 
-  /** Remplace la sélection courante du textarea et y ramène le curseur. */
+  /**
+   * Transforme la dernière saisie à la sélection courante du textarea et y ramène le curseur.
+   * `keepFocus` (résultat arrivé après une attente) : le curseur reste où l'élève écrit.
+   */
   const applyAtSelection = useCallback(
-    (transform) => {
+    (transform, { keepFocus = false } = {}) => {
       const el = textareaRef.current;
-      const start = el?.selectionStart ?? body.length;
+      const current = latestRef.current.body;
+      const start = el?.selectionStart ?? current.length;
       const end = el?.selectionEnd ?? start;
-      const result = transform(body, start, end);
-      handleBodyChange(result.value);
+      const result = transform(current, start, end);
+      // Rendu tout de suite : sinon une lettre tapée avant le rendu repartait de l'ancien texte
+      // du champ (l'insertion était perdue), et le curseur se plaçait dans ce même ancien texte.
+      flushSync(() => handleBodyChange(result.value));
       requestAnimationFrame(() => {
         if (!el) return;
+        const active = document.activeElement;
+        if (keepFocus && active && active !== el && active !== document.body) return;
         el.focus();
         el.setSelectionRange(result.selectionStart, result.selectionEnd);
       });
     },
-    [body, handleBodyChange],
+    [handleBodyChange],
   );
 
   const handleImageUpload = useCallback(
@@ -188,25 +219,46 @@ export function useJournalArticleEditor({
       setSaveError('');
       try {
         const mediaData = await compressImageWithPreset(file, 'glInline');
-        const saved = await adapter.addArticleAsset(article.id, mediaData);
+        const typed = latestRef.current;
+        const saved = await adapter.addArticleAsset(article.id, mediaData, {
+          title: typed.title,
+          bodyMarkdown: typed.body,
+          ...typed.extraFields,
+        });
         const url = String(saved?.asset?.url || '').trim();
         if (!url) throw new Error('URL illustration manquante');
-        applyAtSelection((value, start, end) =>
-          applyMarkdownHtmlImage(value, start, end, url, file.name || 'Illustration', null),
+        const { assets: knownAssets, usage: knownUsage } = latestRef.current;
+        const nextAssets = [...knownAssets, saved.asset];
+        const nextUsage = {
+          ...knownUsage,
+          assetCount: saved.usage?.assetCount ?? (knownUsage.assetCount || 0) + 1,
+        };
+        // L'article existe désormais, et le fil connaît l'image même si l'éditeur est déjà fermé.
+        onArticleChangeRef.current?.(article.id, {
+          assets: nextAssets,
+          usage: nextUsage,
+          unsaved: false,
+          local: false,
+          offlineError: '',
+        });
+        if (!mountedRef.current) return;
+        // Après la sélection, jamais à sa place : un passage sélectionné n'est pas effacé.
+        applyAtSelection(
+          (value, _start, end) =>
+            applyMarkdownHtmlImage(value, end, end, url, file.name || 'Illustration', null),
+          { keepFocus: true },
         );
-        setUsage((u) => ({
-          ...u,
-          assetCount: saved?.usage?.assetCount ?? (u.assetCount || 0) + 1,
-        }));
-        if (saved?.asset) setAssets((prev) => [...prev, saved.asset]);
+        setUsage(nextUsage);
+        setAssets(nextAssets);
       } catch (err) {
         onApiError?.(err);
-        setSaveError(err.message || 'Import image impossible');
+        if (mountedRef.current) setSaveError(err.message || IMAGE_FALLBACK);
+        else onLateError?.(err, IMAGE_FALLBACK);
       } finally {
         setUploading(false);
       }
     },
-    [adapter, article.id, assetsFull, maxAssets, applyAtSelection, onApiError],
+    [adapter, article.id, assetsFull, maxAssets, applyAtSelection, onApiError, onLateError],
   );
 
   const insertEmbed = useCallback(
@@ -225,6 +277,9 @@ export function useJournalArticleEditor({
       }
       try {
         const res = await adapter.removeArticleAsset(article.id, assetId);
+        setSaveError('');
+        const removed = latestRef.current.assets.find((a) => a.id === assetId);
+        if (removed) writeBody(removeImageFromBody(latestRef.current.body, removed));
         setAssets((prev) => prev.filter((a) => a.id !== assetId));
         setUsage((u) => ({
           ...u,
@@ -235,7 +290,7 @@ export function useJournalArticleEditor({
         setSaveError(err.message || 'Suppression impossible');
       }
     },
-    [adapter, article.id, onApiError, confirm],
+    [adapter, article.id, onApiError, confirm, writeBody],
   );
 
   const handleDelete = useCallback(async () => {

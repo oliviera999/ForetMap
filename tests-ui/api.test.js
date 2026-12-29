@@ -16,7 +16,7 @@ import {
   saveStoredSession,
 } from '../src/services/api.js';
 import { PUBLIC_SERVER_RESTART_MESSAGE } from '../src/shared/apiTransport.js';
-import { isPasswordChangeRequiredError } from '../src/utils/passwordChangeRequired.js';
+import { isPasswordChangeRequiredError } from '../src/shared/passwordChangeRequired.js';
 
 /** Réponse 401 JSON telle que la renvoie `middleware/requireTeacher.js`. */
 function mock401(body) {

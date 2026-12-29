@@ -350,15 +350,34 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
   (CSV) ». La classe de démonstration n'y figure jamais.
 - **Les missions secrètes** se jouent sur papier ; une mission réussie se saisit dans le même bloc (« Mission
   réussie ») et donne un sceau et un titre.
+- **Revenir à un plateau terminé** : ce n'est pas possible, ni pour l'élève, ni pour vous (une partie terminée ne se
+  relance pas). L'écran suit la partie en cours : le plateau et le récit sont ceux de son monde. Les espèces des
+  mondes déjà visités, elles, se relisent dans « La nature », « Les espèces ». L'élève garde ses pages, rangées par
+  monde (« Mes pages »), son journal, ses badges, « Mes traversées », ses gemmes et ses espèces déjà étudiées.
 - **Les badges** tombent seuls, au fil du jeu, sans classement (voir [Chapitres et
   progression](chapitres-et-progression.md)).
+- **Les totaux** d'« Espèces étudiées » et de « Termes du glossaire », dans les statistiques, sont propres à chaque
+  élève : ce qu'on trouve sur les plateaux de ses parties, celle en cours comprise (pas les parties en brouillon). Un
+  élève arrivé au plateau 2 n'a donc pas le plateau 1 dans son total. Le total de la classe additionne ceux des
+  élèves. L'élève lit le même total en touchant ses gemmes ; il grandit à chaque nouveau plateau. Les tutoriels
+  n'apparaissent que s'il y en a.
 - **Les statistiques** : la progression de chaque élève et de la classe. Chaque élève porte une pastille de niveau du
   voyageur, que les élèves ne voient pas entre eux : il n'y a pas de classement. « Gemmes gagnées » et « Gemmes
   dépensées » comptent tout ce qui est passé par la bourse de l'élève (pages tenues, Trame, carnet complet, dons,
   parures, sorts…), à la valeur réellement reçue : un gain arrêté par le plafond ne compte que pour ce qui est entré.
   La bourse de départ et la réserve de la caravane n'y figurent pas, et un sort remboursé n'est pas compté comme
   dépensé.
-- **Les carnets personnels** (« Mon journal ») se consultent en lecture, s'exportent et s'impriment en livre.
+- **Les journaux des élèves** (« Mon journal ») se lisent dans les statistiques, s'exportent et s'impriment en livre.
+  « Derniers articles des journaux » montre les 100 plus récents, avec un filtre par classe. Un prof ne
+  lit que les journaux de ses classes : celles reliées à un groupe ForetMap dont il est membre, et celles qu'il a
+  créées. Pour ouvrir une classe à un prof, il faut donc l'ajouter au groupe ForetMap de cette classe. Seul
+  l'administrateur du jeu lit tous les journaux. Quand un journal n'est pas lisible, son bouton « Journal »
+  n'apparaît pas.
+- **Ce que l'élève retrouve dans son journal** : chaque article garde le monde où il a été écrit, et la liste se filtre
+  par monde. Sans réseau, un nouvel article reste sur l'appareil et part au retour du réseau ; les images et
+  l'épinglage attendent le réseau.
+- **Tablette partagée** : à la déconnexion, si un article n'est pas parti, l'écran demande avant de l'effacer de
+  l'appareil. Si la session se ferme toute seule, l'article attend la prochaine connexion de son auteur.
 - **Le journal de la partie** garde la trace des faits du tour.
 
 ## Le camp

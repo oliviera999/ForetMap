@@ -116,6 +116,32 @@ describe('GLAuthView — découverte', () => {
     );
   });
 
+  test('D7 : visite finie toute seule — le dire, et en rouvrir une d’un geste', async () => {
+    apiGlMock.mockImplementation((path) => {
+      if (path === '/api/gl/auth/config') {
+        return Promise.resolve({ title: 'G&L', guestModeEnabled: true });
+      }
+      if (path === '/api/gl/auth/guest') return Promise.resolve({ ok: true, ...GUEST_SESSION });
+      return Promise.resolve(null);
+    });
+    const onLogin = vi.fn();
+    render(<GLAuthView onLogin={onLogin} visiteFinie />);
+    expect(screen.getByTestId('gl-auth-visite-finie')).toHaveTextContent(
+      'Ta visite sans compte est finie.',
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Rouvrir la visite' }));
+    await waitFor(() => expect(onLogin).toHaveBeenCalledTimes(1));
+  });
+
+  test('D7 : découverte fermée entre-temps — la phrase reste, sans bouton', async () => {
+    apiGlMock.mockResolvedValue({ title: 'G&L', guestModeEnabled: false });
+    render(<GLAuthView onLogin={() => {}} visiteFinie />);
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Rouvrir la visite' })).toBeNull(),
+    );
+    expect(screen.getByTestId('gl-auth-visite-finie')).toBeInTheDocument();
+  });
+
   test('un refus s’affiche sans quitter l’écran', async () => {
     apiGlMock.mockImplementation((path) => {
       if (path === '/api/gl/auth/config') {

@@ -84,6 +84,18 @@ const REGISTRE_ELEVE = [
   ...lister('src/gl/components/defis', ['GLDefisConsolePanel.jsx']),
   ...lister('src/gl/components/spell-cast', []),
   'src/gl/constants/tempsReel.js',
+  // « Mon journal » : son éditeur et ses mots (avis sans réseau, filtre par monde).
+  'src/gl/components/GLPlayerJournalArticleCard.jsx',
+  'src/gl/components/journalUi.js',
+  'src/gl/components/GLPlayerJournalView.jsx',
+  'src/shared/journal/offlineJournalAdapter.js',
+  'src/shared/journal/journalArticleMeta.js',
+  'src/shared/journal/JournalFeedToolbar.jsx',
+  'src/shared/journal/JournalArticleReadCard.jsx',
+  'src/shared/journal/JournalBookView.jsx',
+  'src/shared/glMondeCore.js',
+  // Déconnexion avec des articles pas encore envoyés.
+  'src/gl/hooks/useGlLogout.js',
   // Les deux listes de mots (corrections visuelles, étape 12).
   'src/gl/components/GLListeDeMots.jsx',
   'src/gl/components/GLGlossaryView.jsx',
@@ -236,6 +248,11 @@ const LISTE_BLANCHE = [
     debut,
     'le Carnet de Sélène (DEC-183)',
   ]),
+  [
+    'src/gl/components/GLPlayerJournalView.jsx',
+    'Feuillette ton journal',
+    'le verbe feuilleter, pas une page de Sélène',
+  ],
   // — Prof : écrans ou branches que seul le prof voit ————————————————————————
   [
     'src/gl/constants/app-runtime.js',
@@ -290,6 +307,21 @@ const LISTE_BLANCHE = [
     'vue « classe » : « n joueurs actifs dans cette classe »',
   ],
   ['src/gl/components/GLStatsView.jsx', 'dans cette classe.', 'vue « classe », réservée au prof'],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Total : ce que contiennent les plateaux des parties de chaque élève, additionné pour la classe.',
+    'vue « classe », réservée au prof (explication du total)',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Espèces étudiées, sur celles de ses plateaux',
+    'vue « classe », réservée au prof (infobulle du tableau)',
+  ],
+  [
+    'src/gl/components/GLStatsView.jsx',
+    'Termes du glossaire scientifique, sur ceux de ses plateaux',
+    'vue « classe », réservée au prof (infobulle du tableau)',
+  ],
   ['src/gl/components/GLStatsView.jsx', 'Cœurs (total classe)', 'vue « classe », réservée au prof'],
   [
     'src/gl/components/GLStatsView.jsx',
@@ -389,11 +421,6 @@ const LISTE_BLANCHE = [
     'à réécrire : ce sont les élèves d’un peuple, pas une équipe (proposition au rapport)',
   ],
   // — Récit : le nom commun garde sa place ————————————————————————————————————
-  [
-    'src/gl/utils/glPlayerJournalEmbed.js',
-    'ex. Seuil',
-    'exemple de recherche d’un chapitre ou d’une scène du récit (nom commun) : à relire par Oliv',
-  ],
 ];
 
 /** Exceptions des catalogues : [fichier, chemin du champ, raison]. */

@@ -25,6 +25,9 @@ const {
   emptyVitalityFlows,
   buildPlayerStats,
   applyLedgerRows,
+  computePlayerCatalogTotals,
+  sumCatalogTotals,
+  buildClassStats,
 } = require('../lib/glPlayerStats');
 
 const stamp = Date.now();
@@ -309,4 +312,130 @@ test('M22 : repli — une partie sans grand livre garde l’ancien calcul (évè
   assert.equal(stats.stats.hearts_lost, 1);
   assert.equal(stats.stats.gems_gained, 1);
   assert.equal(stats.stats.gems_lost, 2);
+});
+
+test('totaux d’un élève : mondes visités, plus ce qu’il a étudié ailleurs', () => {
+  const catalog = {
+    species: [
+      { code: 'A', biomes: ['savane'] },
+      { code: 'B', biomes: ['savane'] },
+      { code: 'C', biomes: ['sahara'] },
+      { code: 'D', biomes: ['mangrove'] },
+    ],
+    glossary: [
+      { code: 'G1', partout: true, biomes: [] },
+      { code: 'G2', partout: false, biomes: ['savane', 'sahara'] },
+      { code: 'G3', partout: false, biomes: ['mangrove'] },
+    ],
+    tutorials: [
+      { code: '1', chapterId: null },
+      { code: '2', chapterId: 7 },
+      { code: '3', chapterId: 8 },
+    ],
+  };
+  const worlds = (chapters, biomes) => ({
+    chapterIds: new Set(chapters),
+    biomeSlugs: new Set(biomes),
+  });
+
+  assert.deepStrictEqual(computePlayerCatalogTotals(catalog, worlds([7], ['savane']), {}), {
+    species_total: 2,
+    glossary_total: 2,
+    tutorials_total: 2,
+  });
+  // Un mot de deux mondes visités ne compte qu'une fois.
+  assert.deepStrictEqual(
+    computePlayerCatalogTotals(catalog, worlds([7, 8], ['savane', 'sahara']), {}),
+    { species_total: 3, glossary_total: 2, tutorials_total: 3 },
+  );
+  // Étudié hors des mondes visités, ou archivé depuis : jamais « 3 / 2 ».
+  assert.strictEqual(
+    computePlayerCatalogTotals(catalog, worlds([7], ['savane']), {
+      species: new Set(['A', 'D', 'ARCHIVE']),
+    }).species_total,
+    4,
+  );
+  // Aucun monde visité : pas de total.
+  assert.deepStrictEqual(computePlayerCatalogTotals(catalog, undefined, {}), {
+    species_total: null,
+    glossary_total: null,
+    tutorials_total: 1,
+  });
+});
+
+test('totaux de la classe : somme des totaux des élèves', () => {
+  const row = (total, learned) => ({
+    stats: { species_learned: learned, glossary_learned: 0, tutorials_read: 0 },
+    catalogTotals: { species_total: total, glossary_total: null, tutorials_total: 0 },
+  });
+  assert.deepStrictEqual(sumCatalogTotals([row(49, 3), row(98, 1), row(null, 2)]), {
+    species_total: 149,
+    glossary_total: null,
+    tutorials_total: 0,
+  });
+});
+
+test('stats : les totaux suivent les parties jouées par chaque élève, brouillon exclu', async () => {
+  const admin = await createGlAdmin({
+    email: `stats.mondes.${stamp}@ecole.local`,
+    displayName: 'MJ Mondes',
+  });
+  const cls = await createGlClass({ name: `Classe Mondes ${stamp}`, adminId: admin.id });
+  const cid = Number(cls.id);
+  const joueurs = [];
+  for (const lettre of ['a', 'b', 'c']) {
+    const p = await createGlPlayer({ classId: cid, pseudo: `joueur-${lettre}-${stamp}` });
+    joueurs.push(Number(p.id));
+  }
+  const [ancien, arrive, sansPartie] = joueurs;
+
+  // Trois mondes : 2, 3 et 4 espèces ; le troisième n'est joué qu'en brouillon.
+  const mondes = [];
+  for (const [i, nbEspeces] of [2, 3, 4].entries()) {
+    const slug = `st${i}_${stamp}`;
+    await execute('INSERT INTO gl_biomes (slug, nom, order_index) VALUES (?, ?, 999)', [
+      slug,
+      `Biome ${slug}`,
+    ]);
+    for (let n = 0; n < nbEspeces; n += 1) {
+      await execute(
+        `INSERT INTO gl_species (species_code, biome_slug, type, nom_commun, statut)
+         VALUES (?, ?, 'flore', ?, 'actif')`,
+        [`T${stamp}${i}${n}`, slug, `Plante ${i}${n}`],
+      );
+    }
+    const { chapter } = await createGlChapterWithMarker({
+      slug: `stats-monde-${i}-${stamp}`,
+      biomeSlugs: [slug],
+    });
+    const { game, teams } = await createGlGameWithTeams({
+      classId: cid,
+      chapterId: chapter.id,
+      createdBy: admin.id,
+      name: `Partie monde ${i} ${stamp}`,
+      status: ['ended', 'live', 'draft'][i],
+      teams: [{ name: 'Equipe' }],
+    });
+    mondes.push({ gameId: game.id, teamId: teams[0].id });
+  }
+  for (const monde of mondes) await assignPlayerToGameTeam({ ...monde, playerId: ancien });
+  await assignPlayerToGameTeam({ ...mondes[1], playerId: arrive });
+  await execute(
+    `INSERT INTO gl_learning_acknowledgements
+      (reader_user_type, reader_user_id, target_type, target_code, acknowledged_at)
+     VALUES ('gl_player', ?, 'species', ?, NOW())`,
+    [String(ancien), `T${stamp}00`],
+  );
+
+  const total = async (id) => (await buildPlayerStats(db, id)).catalogTotals;
+  assert.strictEqual((await total(ancien)).species_total, 5);
+  assert.strictEqual((await total(arrive)).species_total, 3);
+  assert.strictEqual((await total(sansPartie)).species_total, null);
+  assert.strictEqual((await total(sansPartie)).glossary_total, null);
+
+  const classe = await buildClassStats(db, cid);
+  assert.strictEqual(classe.classTotals.species_learned, 1);
+  assert.strictEqual(classe.classTotals.catalog.species_total, 8);
+  const ligne = classe.players.find((p) => p.id === arrive);
+  assert.strictEqual(ligne.catalogTotals.species_total, 3);
 });

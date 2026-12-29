@@ -2,9 +2,10 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/react';
 
 const apiMock = vi.fn();
+let token = '';
 vi.mock('../../../src/services/api', () => ({
   api: (...args) => apiMock(...args),
-  getAuthToken: () => '',
+  getAuthToken: () => token,
   AccountDeletedError: class AccountDeletedError extends Error {},
 }));
 
@@ -57,6 +58,7 @@ const KEY = {
 
 beforeEach(() => {
   apiMock.mockReset();
+  token = '';
   window.localStorage.clear();
   apiMock.mockImplementation(async (url) => {
     if (url.startsWith('/api/id-keys/')) return KEY;
@@ -332,5 +334,38 @@ describe('IdKeysView — crédit des images, tutoriels liés, chemins multiples'
       ([url, method]) => url === '/api/id-keys/4' && method === 'PUT',
     );
     expect(call[2]).toMatchObject({ allows_multiple_paths: false, tutorial_ids: [12, 9] });
+  });
+});
+
+describe('IdKeysView — ajouter la clé à son carnet', () => {
+  const ADD = 'Ajouter « Arbres » à mon carnet';
+
+  test('clé publiée : bouton pendant les questions et à l’arrivée', async () => {
+    token = 'jwt';
+    await openReader();
+    expect(screen.getByRole('button', { name: ADD })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Feuilles alternes/ }));
+    expect(screen.getByText('Espèce identifiée')).toBeInTheDocument();
+    apiMock.mockResolvedValueOnce({ import: { id: 3 } });
+    fireEvent.click(screen.getByRole('button', { name: ADD }));
+    await screen.findByText('✓ Dans mon carnet');
+    expect(apiMock).toHaveBeenCalledWith(
+      '/api/user-journal/me/imports',
+      'POST',
+      expect.objectContaining({ resourceType: 'id_key', resourceRef: '1' }),
+    );
+  });
+
+  test('brouillon ouvert par un gestionnaire, ou sans session : pas de bouton', async () => {
+    const { unmount } = render(<IdKeysView initialKey="arbres" />);
+    await screen.findByRole('heading', { name: /Arbres/ });
+    expect(screen.queryByRole('button', { name: ADD })).not.toBeInTheDocument();
+    unmount();
+    token = 'jwt';
+    apiMock.mockImplementation(async (url) =>
+      url.startsWith('/api/id-keys/') ? { ...KEY, is_published: false } : { items: [] },
+    );
+    await openReader({ canManage: true });
+    expect(screen.queryByRole('button', { name: ADD })).not.toBeInTheDocument();
   });
 });

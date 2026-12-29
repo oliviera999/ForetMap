@@ -543,6 +543,10 @@ router.get(
     const allowPlayerLinkForetmap = await isForetmapLinkEnabled();
     const guestModeEnabled = await isGlGuestModeEnabled();
     const externalAssetsMode = await getSettingValue('privacy.external_assets_mode', 'local');
+    const clearLocalDataOnLogout = await getSettingValue(
+      'privacy.clear_local_data_on_logout',
+      true,
+    );
     const googleReady = !!clientId && Boolean(await isGoogleLoginEnabled());
     const { getSocketIoRealtimePublicConfig } = require('../../lib/socketIoTransport');
     return res.json({
@@ -554,6 +558,7 @@ router.get(
       allowPlayerLinkForetmap,
       guestModeEnabled,
       externalAssetsMode: externalAssetsMode === 'external' ? 'external' : 'local',
+      clearLocalDataOnLogout: clearLocalDataOnLogout !== false,
       modules,
       realtime: getSocketIoRealtimePublicConfig(),
     });
