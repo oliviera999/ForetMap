@@ -170,7 +170,7 @@ test.describe('G&L — le récit, « J’ai lu » (DEC-118)', () => {
       timeout: 20000,
     });
     await expect(article.locator('figcaption').first()).toHaveText(
-      "Le point d'eau tari, au cœur de la jungle.",
+      "La savane d'or, au sortir de la jungle.",
     );
     const warning = page.getByTestId('learning-gating-warning');
     await expect(warning).toHaveText(

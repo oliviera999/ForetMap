@@ -22,13 +22,14 @@ function migrationFile(suffixe) {
   assert.strictEqual(found.length, 1, `une seule migration *_${suffixe}`);
   return path.join(MIGRATIONS_DIR, found[0]);
 }
-// Le fichier JSON est l'état après les trois : la deuxième (mig-recit-tiers-secret) retire
+// Le fichier JSON est l’état après les quatre : la deuxième (mig-recit-tiers-secret) retire
 // « tiédeur » et « grondement » de ce que la première a posé, la troisième (432) remet la savane
-// après la jungle.
+// après la jungle, la quatrième (433) tarit le point d'eau en savane.
 const MIGRATION_FILES = [
   'gl_histoire_chapitres.sql',
   'gl_recit_tiers_secret.sql',
   'gl_monde_1_ordre_du_voyage.sql',
+  'gl_monde_1_faits_et_especes.sql',
 ].map(migrationFile);
 const DATA = JSON.parse(
   fs.readFileSync(

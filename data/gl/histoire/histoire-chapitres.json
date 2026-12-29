@@ -6,7 +6,7 @@
       "plateau": 1,
       "chapter_id_prod": 3,
       "garde_ancien_texte": "votre première arme contre l'Effacement",
-      "story_markdown": "![Le point d'eau tari, au cœur de la jungle.](scene:point-d-eau-tari)\n\n## Chapitre 1 — Tropiques africains\n\n### *Premiers signes du Souffle*\n\n> Page de Sélène, ouverte au seuil du voyage.\n\nDe l'autre côté du miroir, la Trame s'ouvre dans toute son abondance : d'abord la jungle équatoriale, où le jour s'éteint sous la canopée, puis la savane d'or, sous un ciel sans hiver. C'est ici que Sélène a commencé son voyage, et c'est ici que vous reprenez le sien.\n\n![La savane d'or, au sortir de la jungle.](scene:savane-emerveillement)\n\n**Votre enjeu.** Retrouver vos marques, apprendre à *voir*. Les pages du carnet de Sélène se sont dispersées dans le paysage. Un peuple les trouve, l'autre les tient : c'est ainsi que le carnet se reconstruit.\n\n![Une page reprend ses couleurs.](scene:page-se-recolore)\n\n**Le rebondissement.** Au cœur de la jungle, un point d'eau s'est tari sans raison. La matriarche des éléphants vous conduit à la première page intacte de Sélène. Puis, sous vos yeux, une page pâlit et s'efface. Il faudra faire vite, et ensemble.\n\n![Penchés sur le carnet, à la nuit tombée.](scene:lecture-du-carnet-nuit)",
+      "story_markdown": "## Chapitre 1 — Tropiques africains\n\n### *Premiers signes du Souffle*\n\n> Page de Sélène, ouverte au seuil du voyage.\n\nDe l'autre côté du miroir, la Trame s'ouvre dans toute son abondance : d'abord la jungle équatoriale, où le jour s'éteint sous la canopée, puis la savane d'or, sous un ciel sans hiver. C'est ici que Sélène a commencé son voyage, et c'est ici que vous reprenez le sien.\n\n![La savane d'or, au sortir de la jungle.](scene:savane-emerveillement)\n\n**Votre enjeu.** Retrouver vos marques, apprendre à *voir*. Les pages du carnet de Sélène se sont dispersées dans le paysage. Un peuple les trouve, l'autre les tient : c'est ainsi que le carnet se reconstruit.\n\n![Une page reprend ses couleurs.](scene:page-se-recolore)\n\n![Le point d'eau tari, dans la savane.](scene:point-d-eau-tari)\n\n**Le rebondissement.** Dans la savane, un point d'eau s'est tari sans raison, bien avant la saison sèche. La matriarche des éléphants vous conduit à la première page intacte de Sélène. Puis, sous vos yeux, une page pâlit et s'efface. Il faudra faire vite, et ensemble.\n\n![Penchés sur le carnet, à la nuit tombée.](scene:lecture-du-carnet-nuit)",
       "changements": [
         "Scène d'ouverture : la bonne image (point-d-eau-tari) au lieu de scene:1 = carnet-dans-la-savane ; forme markdown au lieu de <img src=\"scene:1\">, que la page élève ne résout pas",
         "Légende en double (ligne en italique sous l'image) retirée : la légende devient celle de la figure",
@@ -16,7 +16,8 @@
         "Ligne d'auteur « *Tonalité : …* » retirée (note pour le prof, servie aux élèves)",
         "Selene → Sélène ; trois scènes de plus placées dans le texte",
         "« Le Souffle s'annonce » (verbe d'agent) → « Premiers signes du Souffle » ; légendes sans affirmation de règle",
-        "« une tiédeur étrange flotte, venue de nulle part » retiré (tiédeur : tiers secret du lexique) ; les retours de LQCM0358 suivent (22/12)"
+        "« une tiédeur étrange flotte, venue de nulle part » retiré (tiédeur : tiers secret du lexique) ; les retours de LQCM0358 suivent (22/12)",
+        "Le point d'eau tarit en savane (décision du 29/12) : la scène descend devant « Le rebondissement » ; LQCM0358 suit"
       ]
     },
     {
@@ -65,18 +66,18 @@
       "question_code": "LQCM0358",
       "plateau": 1,
       "chapitre_slug": "ch1",
-      "question": "Dans l'histoire, qu'est-ce qui montre que quelque chose ne va pas au cœur de la jungle ?",
+      "question": "Dans l'histoire, qu'est-ce qui montre que quelque chose ne va pas dans la savane ?",
       "choix_a": "Les éléphants quittent la savane pour la mer.",
-      "choix_b": "Il neige sur la canopée pour la première fois.",
+      "choix_b": "Il neige sur la plaine pour la première fois.",
       "choix_c": "Un point d'eau s'est tari sans raison.",
       "choix_d": "La rivière déborde après un orage.",
-      "choix_e": "Les arbres perdent leurs feuilles en une nuit.",
+      "choix_e": "Les acacias perdent leurs feuilles en une nuit.",
       "reponse_correcte": "C",
-      "feedback_correct": "Oui : un point d'eau qui se vide sans raison. Dans une forêt où il pleut presque tous les jours, c'est un signe que quelque chose cloche.",
+      "feedback_correct": "Oui : un point d'eau qui se vide sans raison, bien avant la saison sèche. Dans la savane, tous les animaux du coin en dépendent.",
       "feedback_a": "Les éléphants restent là : la matriarche guide même les voyageurs. Relis le paragraphe « Le rebondissement ».",
-      "feedback_b": "Il ne neige pas sous l'équateur. Relis ce qui arrive à l'eau, au cœur de la jungle.",
-      "feedback_d": "Ce qui se passe au cœur de la jungle est bien plus discret. Relis le début du rebondissement.",
-      "feedback_e": "Les arbres de la forêt équatoriale gardent leurs feuilles toute l'année. Relis le rebondissement : qu'est-ce qui a changé ?"
+      "feedback_b": "Il ne neige pas dans la savane : il y fait chaud toute l'année. Relis ce qui arrive à l'eau.",
+      "feedback_d": "Dans l'histoire, personne ne parle d'orage. Relis le début du rebondissement.",
+      "feedback_e": "Les arbres de la savane perdent leurs feuilles peu à peu, pendant la saison sèche. Relis le rebondissement : qu'est-ce qui a changé ?"
     },
     {
       "question_code": "LQCM0359",

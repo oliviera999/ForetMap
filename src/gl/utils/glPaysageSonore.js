@@ -91,13 +91,9 @@ export const PAYSAGES = Object.freeze(
         'Les sons de la jungle',
         ['vent-feuilles', 'Le vent', 0.46],
         [
-          [
-            'calao-a-casque-jaune',
-            'Calao à casque jaune',
-            0.56,
-            [3.5, 11],
-            `Hans Lütgens, ${MUSEE}`,
-          ],
+          // Enregistrement d'un calao à casque jaune, cousin d'Afrique de l'Ouest de celui de la
+          // jungle (à casque noir) : l'écran dit « Calao », la mention d'origine garde l'espèce.
+          ['calao-a-casque-jaune', 'Calao', 0.56, [3.5, 11], `Hans Lütgens, ${MUSEE}`],
           ['chimpanze-commun', 'Chimpanzé commun', 0.63, [8.5, 16.1]],
           ['elephant-de-foret', 'Éléphant de forêt', 0.63, [5.8, 9.2], `Günter Tembrock, ${MUSEE}`],
         ],

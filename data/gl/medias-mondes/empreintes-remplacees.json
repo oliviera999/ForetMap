@@ -1,0 +1,13 @@
+{
+  "note": "SHA-256 des octets servis en prod le 29/12/2026 pour les images à remplacer : l'image servie (bande blanche ôtée), puis l'originale de juin 2026. Une image d'une autre empreinte n'est jamais touchée.",
+  "images": {
+    "biome-realiste_jungle": [
+      "7c025ce559e93c2ddc872a93719a98cb399200bda4523190608960fd4c33ee25",
+      "c6a5374cc109be0aa46c3d28aeea753d516f7921ba243675a2aff3869e625430"
+    ],
+    "biocenose_jungle": [
+      "a82f2fc1a42e7081c4445bea694221ebd885f0fe5ad4e6daefcb9e283876d561",
+      "af2e1f153f56b36ab55231da89bd3f779219589885e0db3336f30bcb25974df7"
+    ]
+  }
+}
