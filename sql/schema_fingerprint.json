@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables gl_* et tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "431_gl_otocyon.sql",
+  "migration": "433_gl_monde_1_faits_et_especes.sql",
   "tables": {
     "app_settings": {
       "columns": {

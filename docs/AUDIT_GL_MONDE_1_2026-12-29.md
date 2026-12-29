@@ -13,6 +13,13 @@ regardées ; adresses des images testées. Questions et fiches relues par deux r
 > (fichiers `data/gl/tenir` et migration `432`). Les constats ci-dessous décrivent l'état **d'avant**. Les images de jungle
 > de l'ouverture ont encore les défauts du § 3.2 (I5) : elles sont provisoires.
 
+> **Décisions prises le 29/12/2026** : le point d'eau tarit en savane ; le potamochère roux remplace l'hippopotame pygmée ;
+> le calao à casque noir remplace le calao à casque jaune.
+>
+> **Traité** : § 2 par la migration `432` ; § 4, § 5, § 7 et le tirage du § 6 par la migration `433`, avec leurs catalogues ;
+> § 3.1 et trois des neuf images du § 3.2 par `data/gl/medias-mondes/`. **Reste ouvert** : six images à refaire, la réécriture
+> des questions du § 6, les cases qui se répètent. Les autres mondes : [audit des images](AUDIT_GL_IMAGES_2026-12-29.md).
+
 ## 1. La réponse : oui, la jungle d'abord, puis la savane
 
 | Cases   | Milieu                             |

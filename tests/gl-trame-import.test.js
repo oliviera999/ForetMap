@@ -86,7 +86,7 @@ test('jeu d’exemple : à blanc sans écriture, puis réel et idempotent', asyn
   assert.deepEqual(premier, {
     reseaux: 2,
     cartes: 24,
-    liens: 33,
+    liens: 31,
     filsCartes: 9,
     filsLiens: 8,
     mesures: 11,

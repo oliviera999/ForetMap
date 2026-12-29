@@ -9,6 +9,25 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : le premier monde, espèces, faits et images
+
+- **Deux espèces remplacées** : le potamochère roux (`SP0030`) et le calao à casque noir (`SP0033`), qui vivent dans le bassin
+  du Congo. Fiches, questions, page « Le cri de la locomotive » et Trame suivent ; le raphia entre dans la Trame de la jungle.
+- **Le point d'eau tarit en savane**, bien avant la saison sèche. La page `ep-I-03` s'appelle « Une seule cause », et
+  `ep-I-01` « Premier matin dans l'herbe » : deux pages portaient le même titre.
+- **Des faits corrigés** dans les fiches, les questions et les pages des deux milieux (migration `433`). Seize questions trop
+  difficiles ou en double sortent du tirage.
+- **L'équipe avance, la caravane est toute la classe** : cases de question, effets des cases et une ligne d'Olu le disent.
+- **Trois illustrations de la jungle refaites**, posées au déploiement (`data/gl/medias-mondes/`), et une coupe de la jungle
+  dans la biocénose. Quatre pages dont l'image avait disparu la retrouvent.
+- **39 images de la table allégées** : la prod servait encore les PNG (5,3 Mo) ; leurs WebP (0,36 Mo) les remplaceront.
+- **Après le déploiement** : `node scripts/gl-rapatrier-photos.js --apply`.
+
+### Documentation — G&L : audit des images
+
+- `docs/AUDIT_GL_IMAGES_2026-12-29.md` : les images des autres mondes, de l'intro, des cartes et des fiches d'espèces, une par
+  une. Quatre images servies sont à reprendre en premier. Constat seul.
+
 ### Corrigé — G&L : le premier monde se raconte dans l'ordre, jungle puis savane
 
 - **Les planches projetées** : trois images de jungle à l'ouverture, la savane de nuit au camp. Avant, c'était l'inverse.
