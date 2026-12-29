@@ -18,6 +18,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **« Allez »** (`ep-IV-08`) : son résumé « Lire en plus simple » dit « sauve les pages », et non plus « les feuillets »
   (migration `449`).
 
+### Corrigé — G&L : l'origine de la griffe de sorcière
+
+- La question `QCM0653` disait cette plante des landes côtières venue d'Amérique : elle vient d'**Afrique du Sud**. La bonne
+  réponse, bien plus longue que les autres, se devinait : elle ne garde que le nom de la plante (migration `448`).
+- Deux questions rejoignent une notion du programme plus juste : le « carbone bleu » (`QCM0337`, `C4-TERRE` au lieu de
+  `C3-MATORG`) et le lombric (`GQCM9256`, `C3-MATORG` en plus de `C4-VIV`).
+
 ### Modifié — G&L : l'écriture de Sélène et celle du copiste, comme sur les papiers de la boîte
 
 - **L'intro** : les phrases de Sélène sont dans son écriture du papier (`DEC-201`).
@@ -34,6 +41,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   deux en été**. Toute la base est maintenant en UTC, et chaque écran montre l'heure de l'appareil.
 - Les anciennes dates sont **converties une seule fois** au déploiement (migration `441`, registre `schema_dates_utc`).
   À déployer **hors séance**, sauvegarde faite : `docs/DATES_UTC.md`.
+
+### Corrigé — Carnet : la prise de contrôle respecte le périmètre du professeur
+
+- Un compte qui peut « voir comme » un élève ne lit plus, par ce biais, le texte ni les photos d’un
+  carnet hors de ses groupes. La lecture directe était déjà refusée ; la session empruntée ne
+  contourne plus cette règle. L’administrateur, et le professeur pour un élève de son périmètre,
+  continuent d’ouvrir le carnet pendant l’assistance.
 
 ### Corrigé — G&L : le premier monde, espèces, faits et images
 
