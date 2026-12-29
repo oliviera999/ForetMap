@@ -1,9 +1,10 @@
 {
-  "aLire": "Provenance de chaque musique de Gnomes & Licornes. « suno-abonnement » : créée avec Suno sous un abonnement actif ce jour-là, confirmé par Oliv (docs/AUDIT_SONS_GL_2026-12-28.md, § 4). Une piste nouvelle s'ajoute ici avant d'être jouée (test tests/gl-pistes-audio.test.js). Les clés « paysage:… » sont les enregistrements du paysage sonore (forêt caducifoliée) : « modifications » dit ce qui a été fait au fichier d'origine. Aucun corvidé : l'oiseau du jeu reste muet.",
+  "aLire": "Provenance de chaque musique de Gnomes & Licornes. « suno-abonnement » : créée avec Suno sous un abonnement actif ce jour-là, confirmé par Oliv (docs/AUDIT_SONS_GL_2026-12-28.md, § 4). Une piste nouvelle s'ajoute ici avant d'être jouée (test tests/gl-pistes-audio.test.js). Les clés « paysage:… » sont les enregistrements du paysage sonore, milieu par milieu : « modifications » dit ce qui a été fait au fichier d'origine. Aucun corvidé : l'oiseau du jeu reste muet.",
   "licences": {
     "suno-abonnement": "Suno sous abonnement Pro ou Premier le jour de la création : piste à son auteur ; garder la facture.",
     "cc0": "Domaine public (CC0 1.0).",
     "cc-by": "Creative Commons BY : le champ « credit » est obligatoire.",
+    "cc-by-sa": "Creative Commons BY-SA : le champ « credit » est obligatoire, et le fichier modifié reste sous la même licence (notre extrait est donc lui-même sous CC BY-SA 3.0).",
     "maison": "Enregistrée ou composée pour le jeu."
   },
   "pistes": [
@@ -331,6 +332,487 @@
       "licence": "cc0",
       "source": "https://www.inaturalist.org/observations/41780280",
       "modifications": "Extrait, filtre passe-bande, bruit de fond réduit, un clic retiré, mis en boucle."
+    },
+    {
+      "cles": [
+        "paysage:vent-feuilles"
+      ],
+      "fichier": "public/gl/paysage/jungle_afc/vent-feuilles.mp3",
+      "outil": "Synthèse (bruit filtré)",
+      "identifiant": "vent-feuilles-de-synthese-20261229",
+      "creeLe": "2026-12-29",
+      "dureeSecondes": 21.0,
+      "lufs": -22.3,
+      "licence": "maison"
+    },
+    {
+      "cles": [
+        "paysage:calao-a-casque-jaune"
+      ],
+      "fichier": "public/gl/paysage/jungle_afc/calao-a-casque-jaune.mp3",
+      "outil": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+      "identifiant": "TSA:Ceratogymna_elata_Lue_70_1_1",
+      "creeLe": "inconnue",
+      "dureeSecondes": 31.0,
+      "lufs": -20.0,
+      "licence": "cc-by-sa",
+      "source": "https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Ceratogymna_elata_Lue_70_1_1",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "Hans Lütgens, Tierstimmenarchiv, Museum für Naturkunde Berlin, CC BY-SA 3.0"
+    },
+    {
+      "cles": [
+        "paysage:chimpanze-commun"
+      ],
+      "fichier": "public/gl/paysage/jungle_afc/chimpanze-commun.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1686746",
+      "creeLe": "2025-11-05",
+      "dureeSecondes": 43.0,
+      "lufs": -20.0,
+      "licence": "cc0",
+      "source": "https://www.inaturalist.org/observations/325001961",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle."
+    },
+    {
+      "cles": [
+        "paysage:elephant-de-foret"
+      ],
+      "fichier": "public/gl/paysage/jungle_afc/elephant-de-foret.mp3",
+      "outil": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+      "identifiant": "TSA:Loxodonta_africana_S_496_3_1",
+      "creeLe": "1960-12-26",
+      "dureeSecondes": 37.0,
+      "lufs": -20.0,
+      "licence": "cc-by-sa",
+      "source": "https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Loxodonta_africana_S_496_3_1",
+      "modifications": "Extrait, filtre passe-bande, bruit de fond réduit, le même cri posé deux fois, mis en boucle. Éléphant de forêt selon la fiche (« L. a. cyclotis »), sans doute dans un zoo.",
+      "credit": "Günter Tembrock, Tierstimmenarchiv, Museum für Naturkunde Berlin, CC BY-SA 3.0"
+    },
+    {
+      "cles": [
+        "paysage:vent-herbes"
+      ],
+      "fichier": "public/gl/paysage/savane/vent-herbes.mp3",
+      "outil": "Synthèse (bruit filtré)",
+      "identifiant": "vent-herbes-de-synthese-20261229",
+      "creeLe": "2026-12-29",
+      "dureeSecondes": 21.0,
+      "lufs": -22.5,
+      "licence": "maison"
+    },
+    {
+      "cles": [
+        "paysage:zebre-des-plaines"
+      ],
+      "fichier": "public/gl/paysage/savane/zebre-des-plaines.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1547380",
+      "creeLe": "2025-06-29",
+      "dureeSecondes": 29.0,
+      "lufs": -20.0,
+      "licence": "cc0",
+      "source": "https://www.inaturalist.org/observations/293825875",
+      "modifications": "Extrait, filtre passe-bande, crêtes arrondies, le même cri posé deux fois, mis en boucle."
+    },
+    {
+      "cles": [
+        "paysage:gnou-bleu"
+      ],
+      "fichier": "public/gl/paysage/savane/gnou-bleu.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 2118158",
+      "creeLe": "2026-08-14",
+      "dureeSecondes": 31.0,
+      "lufs": -20.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/391056098",
+      "modifications": "Extrait, filtre passe-bande, le même cri posé deux fois, mis en boucle.",
+      "credit": "Jono, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:lion-d-afrique"
+      ],
+      "fichier": "public/gl/paysage/savane/lion-d-afrique.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1590301",
+      "creeLe": "2025-07-25",
+      "dureeSecondes": 43.0,
+      "lufs": -20.0,
+      "licence": "cc0",
+      "source": "https://www.inaturalist.org/observations/303066452",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle."
+    },
+    {
+      "cles": [
+        "paysage:hyene-tachetee"
+      ],
+      "fichier": "public/gl/paysage/savane/hyene-tachetee.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1557042",
+      "creeLe": "2025-06-10",
+      "dureeSecondes": 37.0,
+      "lufs": -20.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/295627373",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "i_c_riddell, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:vent-sable"
+      ],
+      "fichier": "public/gl/paysage/sahara/vent-sable.mp3",
+      "outil": "Synthèse (bruit filtré)",
+      "identifiant": "vent-sable-de-synthese-20261229",
+      "creeLe": "2026-12-29",
+      "dureeSecondes": 21.0,
+      "lufs": -26.0,
+      "licence": "maison"
+    },
+    {
+      "cles": [
+        "paysage:sirli-du-desert"
+      ],
+      "fichier": "public/gl/paysage/sahara/sirli-du-desert.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1794187",
+      "creeLe": "2026-02-12",
+      "dureeSecondes": 29.0,
+      "lufs": -20.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/341193680",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "avocat, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:dromadaire"
+      ],
+      "fichier": "public/gl/paysage/sahara/dromadaire.mp3",
+      "outil": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+      "identifiant": "TSA:Camelus_dromedarius_S_225_3_1",
+      "creeLe": "1959-03-04",
+      "dureeSecondes": 43.0,
+      "lufs": -20.0,
+      "licence": "cc-by-sa",
+      "source": "https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Camelus_dromedarius_S_225_3_1",
+      "modifications": "Extrait, filtre passe-bande, bruit de fond réduit, mis en boucle.",
+      "credit": "Günter Tembrock, Tierstimmenarchiv, Museum für Naturkunde Berlin, CC BY-SA 3.0"
+    },
+    {
+      "cles": [
+        "paysage:fennec"
+      ],
+      "fichier": "public/gl/paysage/sahara/fennec.mp3",
+      "outil": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+      "identifiant": "TSA:Vulpes_zerda_S_1181_3_1",
+      "creeLe": "1967-12-16",
+      "dureeSecondes": 37.0,
+      "lufs": -20.0,
+      "licence": "cc-by-sa",
+      "source": "https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Vulpes_zerda_S_1181_3_1",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "Günter Tembrock, Tierstimmenarchiv, Museum für Naturkunde Berlin, CC BY-SA 3.0"
+    },
+    {
+      "cles": [
+        "paysage:vent-pins"
+      ],
+      "fichier": "public/gl/paysage/foret_mediterraneenne/vent-pins.mp3",
+      "outil": "Synthèse (bruit filtré)",
+      "identifiant": "vent-pins-de-synthese-20261229",
+      "creeLe": "2026-12-29",
+      "dureeSecondes": 21.0,
+      "lufs": -24.3,
+      "licence": "maison"
+    },
+    {
+      "cles": [
+        "paysage:cigale-plebeienne"
+      ],
+      "fichier": "public/gl/paysage/foret_mediterraneenne/cigale-plebeienne.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1116705",
+      "creeLe": "2024-07-01",
+      "dureeSecondes": 37.0,
+      "lufs": -22.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/226458958",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "Daniela Costa, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:cerf-elaphe"
+      ],
+      "fichier": "public/gl/paysage/foret_mediterraneenne/cerf-elaphe.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 2198428",
+      "creeLe": "2026-10-16",
+      "dureeSecondes": 43.0,
+      "lufs": -20.3,
+      "licence": "cc0",
+      "source": "https://www.inaturalist.org/observations/408681506",
+      "modifications": "Extrait, filtre passe-bande, le même cri posé deux fois, mis en boucle."
+    },
+    {
+      "cles": [
+        "paysage:sanglier"
+      ],
+      "fichier": "public/gl/paysage/foret_mediterraneenne/sanglier.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 887940",
+      "creeLe": "2024-01-23",
+      "dureeSecondes": 31.0,
+      "lufs": -20.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/198139417",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "Yves Bas, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:grand-duc-d-europe"
+      ],
+      "fichier": "public/gl/paysage/foret_mediterraneenne/grand-duc-d-europe.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 2240748",
+      "creeLe": "2026-06-09",
+      "dureeSecondes": 29.0,
+      "lufs": -20.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/416919712",
+      "modifications": "Extrait, filtre passe-bande, bruit de fond réduit, mis en boucle.",
+      "credit": "Yves Bas, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:vent-lande"
+      ],
+      "fichier": "public/gl/paysage/landes/vent-lande.mp3",
+      "outil": "Synthèse (bruit filtré)",
+      "identifiant": "vent-lande-de-synthese-20261229",
+      "creeLe": "2026-12-29",
+      "dureeSecondes": 21.0,
+      "lufs": -25.8,
+      "licence": "maison"
+    },
+    {
+      "cles": [
+        "paysage:fauvette-pitchou"
+      ],
+      "fichier": "public/gl/paysage/landes/fauvette-pitchou.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1340936",
+      "creeLe": "2025-02-16",
+      "dureeSecondes": 37.0,
+      "lufs": -20.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/266015834",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "Yves Bas, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:traquet-patre"
+      ],
+      "fichier": "public/gl/paysage/landes/traquet-patre.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1776152",
+      "creeLe": "2026-02-21",
+      "dureeSecondes": 29.0,
+      "lufs": -20.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/339900677",
+      "modifications": "Extrait, filtre passe-bande, bruit de fond réduit, crêtes arrondies, mis en boucle.",
+      "credit": "Yves Bas, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:grouse-rouge"
+      ],
+      "fichier": "public/gl/paysage/landes/grouse-rouge.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 365247",
+      "creeLe": "2022-03-04",
+      "dureeSecondes": 31.0,
+      "lufs": -20.1,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/107880012",
+      "modifications": "Extrait, filtre passe-bande, le même cri posé deux fois, mis en boucle.",
+      "credit": "Richard Littauer, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:engoulevent-d-europe"
+      ],
+      "fichier": "public/gl/paysage/landes/engoulevent-d-europe.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1977430",
+      "creeLe": "2026-05-24",
+      "dureeSecondes": 43.0,
+      "lufs": -20.0,
+      "licence": "cc0",
+      "source": "https://www.inaturalist.org/observations/364963395",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle."
+    },
+    {
+      "cles": [
+        "paysage:vent-epiceas"
+      ],
+      "fichier": "public/gl/paysage/taiga/vent-epiceas.mp3",
+      "outil": "Synthèse (bruit filtré)",
+      "identifiant": "vent-epiceas-de-synthese-20261229",
+      "creeLe": "2026-12-29",
+      "dureeSecondes": 21.0,
+      "lufs": -25.2,
+      "licence": "maison"
+    },
+    {
+      "cles": [
+        "paysage:grand-tetras"
+      ],
+      "fichier": "public/gl/paysage/taiga/grand-tetras.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 197120",
+      "creeLe": "2021-04-23",
+      "dureeSecondes": 37.0,
+      "lufs": -20.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/75515488",
+      "modifications": "Extrait, filtre passe-bande, crêtes arrondies, mis en boucle.",
+      "credit": "Christoph Moning, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:elan"
+      ],
+      "fichier": "public/gl/paysage/taiga/elan.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1125768",
+      "creeLe": "2024-06-09",
+      "dureeSecondes": 31.0,
+      "lufs": -20.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/228107348",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "Linda Lötjönen, iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:loup-gris"
+      ],
+      "fichier": "public/gl/paysage/taiga/loup-gris.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1717871",
+      "creeLe": "2025-06-04",
+      "dureeSecondes": 43.0,
+      "lufs": -20.0,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/331024486",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "Zoe O., iNaturalist, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:vent-ete"
+      ],
+      "fichier": "public/gl/paysage/toundra/vent-ete.mp3",
+      "outil": "Synthèse (bruit filtré)",
+      "identifiant": "vent-ete-de-synthese-20261229",
+      "creeLe": "2026-12-29",
+      "dureeSecondes": 21.0,
+      "lufs": -25.5,
+      "licence": "maison"
+    },
+    {
+      "cles": [
+        "paysage:renne"
+      ],
+      "fichier": "public/gl/paysage/toundra/renne.mp3",
+      "outil": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+      "identifiant": "TSA:Rangifer_tarandus_V_1829_5_1",
+      "creeLe": "1991-09-09",
+      "dureeSecondes": 29.0,
+      "lufs": -20.0,
+      "licence": "cc-by-sa",
+      "source": "https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Rangifer_tarandus_V_1829_5_1",
+      "modifications": "Cliquetis des pattes en marche. Extrait, filtre passe-bande, bruit de fond réduit, crêtes arrondies, mis en boucle.",
+      "credit": "Günter Tembrock, Tierstimmenarchiv, Museum für Naturkunde Berlin, CC BY-SA 3.0"
+    },
+    {
+      "cles": [
+        "paysage:lagopede-alpin"
+      ],
+      "fichier": "public/gl/paysage/toundra/lagopede-alpin.mp3",
+      "outil": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+      "identifiant": "TSA:Lagopus_mutus_DIG_31_17_0",
+      "creeLe": "1999-07-08",
+      "dureeSecondes": 31.0,
+      "lufs": -20.1,
+      "licence": "cc-by-sa",
+      "source": "https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Lagopus_mutus_DIG_31_17_0",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "Karl-Heinz Frommolt, Tierstimmenarchiv, Museum für Naturkunde Berlin, CC BY-SA 3.0"
+    },
+    {
+      "cles": [
+        "paysage:renard-polaire"
+      ],
+      "fichier": "public/gl/paysage/toundra/renard-polaire.mp3",
+      "outil": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+      "identifiant": "TSA:Alopex_lagopus_DIG_23_7_0",
+      "creeLe": "1999-08-25",
+      "dureeSecondes": 43.0,
+      "lufs": -20.0,
+      "licence": "cc-by-sa",
+      "source": "https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Alopex_lagopus_DIG_23_7_0",
+      "modifications": "Extrait, filtre passe-bande, bruit de fond réduit, mis en boucle.",
+      "credit": "Karl-Heinz Frommolt, Tierstimmenarchiv, Museum für Naturkunde Berlin, CC BY-SA 3.0"
+    },
+    {
+      "cles": [
+        "paysage:harfang-des-neiges"
+      ],
+      "fichier": "public/gl/paysage/toundra/harfang-des-neiges.mp3",
+      "outil": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+      "identifiant": "TSA:Bubo_scandiacus_Lue_57_6_1",
+      "creeLe": "1981-03-24",
+      "dureeSecondes": 37.0,
+      "lufs": -20.0,
+      "licence": "cc-by-sa",
+      "source": "https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Bubo_scandiacus_Lue_57_6_1",
+      "modifications": "Extrait, filtre passe-bande, crêtes arrondies, mis en boucle.",
+      "credit": "Hans Lütgens, Tierstimmenarchiv, Museum für Naturkunde Berlin, CC BY-SA 3.0"
+    },
+    {
+      "cles": [
+        "paysage:vent-neige"
+      ],
+      "fichier": "public/gl/paysage/toundra/vent-neige.mp3",
+      "outil": "Synthèse (bruit filtré)",
+      "identifiant": "vent-neige-de-synthese-20261229",
+      "creeLe": "2026-12-29",
+      "dureeSecondes": 21.0,
+      "lufs": -25.8,
+      "licence": "maison"
+    },
+    {
+      "cles": [
+        "paysage:boeuf-musque"
+      ],
+      "fichier": "public/gl/paysage/toundra/boeuf-musque.mp3",
+      "outil": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+      "identifiant": "TSA:Ovibos_moschatus_S_1294_1_1",
+      "creeLe": "1972-08-12",
+      "dureeSecondes": 37.0,
+      "lufs": -20.0,
+      "licence": "cc-by-sa",
+      "source": "https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Ovibos_moschatus_S_1294_1_1",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "Günter Tembrock, Tierstimmenarchiv, Museum für Naturkunde Berlin, CC BY-SA 3.0"
     }
   ]
 }

@@ -708,9 +708,9 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       ),
     [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
   );
-  // Le paysage sonore du milieu, quand il en a un (pilote : la forêt caducifoliée) : le voile fait
-  // taire un son, une page tenue en ramène un. Il se voit autant qu'il s'entend, son coupé compris ;
-  // le curseur « Nature » à zéro le retire de ce poste.
+  // Le paysage sonore du milieu, quand il en a un : le voile fait taire un son, une page
+  // tenue en ramène un. Il se voit autant qu'il s'entend, son coupé compris ; le curseur « Nature »
+  // à zéro le retire de ce poste.
   const [nature, setNature] = useState(() => readProjectionVolumes().nature > 0);
   const paysage = useMemo(
     () =>

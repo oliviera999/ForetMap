@@ -80,24 +80,31 @@ export function useGlPaysageSonore({
     const ctx = milieu ? glAudioContext() : null;
     if (!ctx) return undefined;
     let encore = true;
-    chargerPaysage(ctx, paysageRef.current)
+    const aCharger = paysageRef.current;
+    chargerPaysage(ctx, aCharger)
       .then((tampons) => {
         // Déjà chargé : on garde le même objet, sinon le moteur se relancerait.
-        if (encore) setCharge((c) => (c?.milieu === milieu ? c : { milieu, tampons }));
+        if (encore)
+          setCharge((c) => (c?.milieu === milieu ? c : { milieu, paysage: aCharger, tampons }));
       })
-      .catch(() => {});
+      // Un fichier manque : la musique, jamais les sons du milieu d'avant.
+      .catch(() => encore && setCharge(null));
     return () => {
       encore = false;
     };
     // `sEntend` : un chargement manqué se retente au tour suivant.
   }, [milieu, sEntend]);
 
-  const joue = Boolean(milieu && sEntend && enMarche && charge?.milieu === milieu);
+  // La caravane change de milieu : celui d'avant joue jusqu'à ce que le nouveau soit chargé, puis
+  // l'un fond dans l'autre. La musique ne revient pas entre les deux.
+  const joue = Boolean(milieu && sEntend && enMarche && charge);
 
   useEffect(() => {
     const ctx = joue ? glAudioContext({ creer: false }) : null;
     if (!ctx) return undefined;
-    const moteur = lancerPaysage(ctx, paysageRef.current, charge.tampons);
+    const aJouer =
+      paysageRef.current?.milieu === charge.milieu ? paysageRef.current : charge.paysage;
+    const moteur = lancerPaysage(ctx, aJouer, charge.tampons);
     moteurRef.current = moteur;
     moteur.niveau(niveauRef.current, GL_PAYSAGE_FONDU_S);
     return () => {

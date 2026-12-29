@@ -83,6 +83,8 @@
     gap: 0.15em 0.25em;
     align-items: baseline;
     margin-top: 0.15em;
+    /* « Fauvette, Traquet, Grouse, Engoulevent » : la ligne la plus longue tient à 1024 px. */
+    font-size: 0.74em;
     line-height: 1.15;
   }
   .gl-projection__etat .gl-projection__paysage ul {

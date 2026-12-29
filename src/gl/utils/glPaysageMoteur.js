@@ -1,5 +1,5 @@
 /**
- * Le moteur du paysage sonore (pilote du 28/12/2026) : des fichiers courts chargés en mémoire, un
+ * Le moteur du paysage sonore (28/12/2026) : des fichiers courts chargés en mémoire, un
  * lecteur en boucle par son, tous lancés ensemble ; faire taire un son, c'est descendre son volume.
  * Il joue dans le contexte audio des sons du tour (`glAudioContext`) et n'en crée pas d'autre.
  */
