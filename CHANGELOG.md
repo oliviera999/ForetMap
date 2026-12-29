@@ -184,6 +184,10 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
   s'ouvrent sur ce niveau ; « Tous niveaux » et la recherche donnent toute la liste.
 - **Installer le jeu** : une invitation discrète, que l'on peut masquer pour de bon, avec la marche à suivre sur iPhone et
   iPad. Jamais pendant une partie, en projection, en découverte ou à la borne.
+- **Notions du programme** : les questions de science sont reliées aux notions de cycle 3 et 4 quand le lien est clair
+  (411 sur 1 027, migration `433`). L'administration des QCM les affiche et permet de filtrer par notion. Le bilan du MJ
+  « Ce que la partie a fait travailler » donne les notions des questions posées, pour la partie entière : rien par élève
+  ni par équipe, aucun taux. Le tirage ne change pas.
 - **Éditeurs de contenus** : si une espèce, un sort, un terme du glossaire, un feuillet ou une question a été modifié
   ailleurs (collègue, import, connecteur Claude) pendant que la fiche est ouverte, l'enregistrement ne l'écrase plus en
   silence. La fenêtre « Fiche modifiée entre-temps », la même que dans ForetMap, propose d'écraser ou de ne pas
@@ -194,6 +198,9 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
 **Technique**
 
 - Imports de questions : un seul cœur pour trois fichiers (`lib/shared/questionImportCore.js`). Rien ne change à l'usage.
+- Premier chargement allégé : le mode borne de ForetMap, l'invitation à installer G&L et le tiroir « L'équipe » ne partent
+  plus d'emblée. L'écran de connexion de ForetMap est plus léger de 6 Ko qu'avant ce lot, celui de G&L de 4 Ko et l'écran
+  de jeu de 20 Ko.
 
 ### Documentation — G&L : audit de « Découvrir sans compte »
 
