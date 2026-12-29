@@ -34,6 +34,8 @@ const compteurs = () =>
   );
 
 let questionRow;
+/** Case du chapitre commun aux tests « Tenir », réglée ici puis remise en état. */
+let caseReglee = null;
 
 before(async () => {
   await db.initSchema();
@@ -54,6 +56,12 @@ before(async () => {
 });
 
 after(async () => {
+  if (caseReglee) {
+    await db.execute('UPDATE gl_chapter_markers SET event_config_json = ? WHERE id = ?', [
+      caseReglee.event_config_json,
+      caseReglee.id,
+    ]);
+  }
   await db.execute('DELETE FROM gl_qcm_team_answers WHERE question_code = ?', [CODE]);
   await db.execute('DELETE FROM gl_qcm_attempts WHERE question_code = ?', [CODE]);
   await db.execute('DELETE FROM gl_qcm_questions WHERE question_code = ?', [CODE]);
@@ -79,6 +87,10 @@ test('en partie : la réponse d’une tablette entre dans les statistiques, pas 
   await ouvrirTourEnJeu(request, app, ctx);
   const team = ctx.teams[0];
   const quiz = ctx.markers.find((m) => m.event_type === 'quiz');
+  caseReglee = await db.queryOne(
+    'SELECT id, event_config_json FROM gl_chapter_markers WHERE id = ?',
+    [quiz.id],
+  );
   await db.execute('UPDATE gl_chapter_markers SET event_config_json = ? WHERE id = ?', [
     serializeEventConfig({
       version: 1,
