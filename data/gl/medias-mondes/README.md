@@ -7,7 +7,7 @@ image qui remplace garde donc sa clé, et l'application l'affiche aux mêmes end
 | Clé                             | Où elle s'affiche                                                     |
 | ------------------------------- | --------------------------------------------------------------------- |
 | `biome-realiste_jungle`         | Page de la jungle, biotope du chapitre 1, planche d'ouverture         |
-| `biocenose_jungle`              | Coupe de la jungle, dans la biocénose du chapitre 1 (migration `438`) |
+| `biocenose_jungle`              | Coupe de la jungle, dans la biocénose du chapitre 1 (migration `440`) |
 | `biome-realiste_jungle-riviere` | Nouvelle clé : page « Les petits riens. » (`ep-quot-1`)               |
 | `biome_jungle`                  | Carte illustrée de la jungle, avec son titre                          |
 | `recit_01-chap1_point-d-eau-tari` | Récit du chapitre 1 : le rebondissement, en savane                  |

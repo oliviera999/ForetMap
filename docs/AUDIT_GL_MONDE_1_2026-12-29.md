@@ -10,13 +10,13 @@ regardées ; adresses des images testées. Questions et fiches relues par deux r
 **à sourcer** (connaissance générale : à confirmer avant de corriger).
 
 > **Suite, le même jour** : O1 à O5, la liane à eau, la page de la savane (termites) et l'étoile d'`ep-IV-08` sont corrigés
-> (fichiers `data/gl/tenir` et migration `437`). Les constats ci-dessous décrivent l'état **d'avant**. Les images de jungle
+> (fichiers `data/gl/tenir` et migration `439`). Les constats ci-dessous décrivent l'état **d'avant**. Les images de jungle
 > de l'ouverture ont encore les défauts du § 3.2 (I5) : elles sont provisoires.
 
 > **Décisions prises le 29/12/2026** : le point d'eau tarit en savane ; le potamochère roux remplace l'hippopotame pygmée ;
 > le calao à casque noir remplace le calao à casque jaune.
 >
-> **Traité** : § 2 par la migration `437` ; § 4, § 5, § 7 et le tirage du § 6 par la migration `438`, avec leurs catalogues ;
+> **Traité** : § 2 par la migration `439` ; § 4, § 5, § 7 et le tirage du § 6 par la migration `440`, avec leurs catalogues ;
 > § 3.1 et les images du § 3.2 par `data/gl/medias-mondes/`. **Reste ouvert** : la réécriture
 > des questions du § 6, les cases qui se répètent. Les autres mondes : [audit des images](AUDIT_GL_IMAGES_2026-12-29.md).
 

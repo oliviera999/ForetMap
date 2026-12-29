@@ -23,8 +23,8 @@ function migrationFile(suffixe) {
   return path.join(MIGRATIONS_DIR, found[0]);
 }
 // Le fichier JSON est l’état après les quatre : la deuxième (mig-recit-tiers-secret) retire
-// « tiédeur » et « grondement » de ce que la première a posé, la troisième (437) remet la savane
-// après la jungle, la quatrième (438) tarit le point d'eau en savane.
+// « tiédeur » et « grondement » de ce que la première a posé, la troisième (439) remet la savane
+// après la jungle, la quatrième (440) tarit le point d'eau en savane.
 const MIGRATION_FILES = [
   'gl_histoire_chapitres.sql',
   'gl_recit_tiers_secret.sql',

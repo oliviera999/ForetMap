@@ -1,7 +1,7 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- =====================================================================
--- 437 — G&L : le premier monde dans l'ordre du voyage (jungle, puis savane), et trois faits.
+-- 439 — G&L : le premier monde dans l'ordre du voyage (jungle, puis savane), et trois faits.
 --
 -- Suite de l'audit `docs/AUDIT_GL_MONDE_1_2026-12-29.md` (§ 2, 4 et 5). Les planches du récit et
 -- l'ordre du Passeur passent par leurs fichiers (`data/gl/tenir`), synchronisés par empreinte.

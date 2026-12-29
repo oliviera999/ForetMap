@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Migration 437 (le premier monde dans l'ordre du voyage, et trois faits) : chaque ancien texte
+ * Migration 439 (le premier monde dans l'ordre du voyage, et trois faits) : chaque ancien texte
  * devient le nouveau ; un second passage ne change rien ; une retouche faite à la main reste. Tout
  * se joue dans une transaction annulée : la base partagée ne garde rien.
  */
@@ -15,7 +15,7 @@ const { initSchema, withTransaction, splitSqlStatements } = require('../database
 const { findForbiddenString } = require('../lib/shared/glGardeFousCore');
 
 const SQL = fs.readFileSync(
-  path.join(__dirname, '..', 'migrations', '437_gl_monde_1_ordre_du_voyage.sql'),
+  path.join(__dirname, '..', 'migrations', '439_gl_monde_1_ordre_du_voyage.sql'),
   'utf8',
 );
 const INSTRUCTIONS = splitSqlStatements(SQL).filter((s) => !/^SET NAMES/i.test(s.trim()));
@@ -58,7 +58,7 @@ async function poser(tx, { fiche, pages, recit, biotope }) {
   }
   await tx.execute(
     `INSERT INTO gl_chapters (slug, title, plateau_number, story_markdown, biotope_markdown, order_index, created_at, updated_at)
-     VALUES ('mig-437', 'mig-437', 1, ?, ?, 1, NOW(), NOW())`,
+     VALUES ('mig-439', 'mig-439', 1, ?, ?, 1, NOW(), NOW())`,
     [recit, biotope],
   );
 }
@@ -71,7 +71,7 @@ async function lire(tx) {
     "SELECT feuillet_code, texte FROM gl_lore_feuillets WHERE feuillet_code IN ('ep-IV-08', 'page-savane') ORDER BY feuillet_code",
   );
   const chapitre = await tx.queryOne(
-    "SELECT story_markdown, biotope_markdown FROM gl_chapters WHERE slug = 'mig-437'",
+    "SELECT story_markdown, biotope_markdown FROM gl_chapters WHERE slug = 'mig-439'",
   );
   return {
     fiche: { ...fiche },
@@ -94,7 +94,7 @@ async function dansUneTransactionAnnulee(faire) {
   );
 }
 
-test('437 : les anciens textes deviennent les nouveaux, et rien de plus au second passage', async () => {
+test('439 : les anciens textes deviennent les nouveaux, et rien de plus au second passage', async () => {
   await dansUneTransactionAnnulee(async (tx, rejouer) => {
     await poser(tx, {
       fiche: FICHE_AVANT,
@@ -127,7 +127,7 @@ test('437 : les anciens textes deviennent les nouveaux, et rien de plus au secon
   });
 });
 
-test('437 : une retouche faite à la main reste', async () => {
+test('439 : une retouche faite à la main reste', async () => {
   await dansUneTransactionAnnulee(async (tx, rejouer) => {
     const retouche = {
       fiche: {

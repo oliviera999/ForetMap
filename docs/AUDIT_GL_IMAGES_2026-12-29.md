@@ -24,7 +24,7 @@ jamais une créature.
 
 - **Neuf illustrations du premier monde refaites** (`data/gl/medias-mondes/`), jungle et savane.
 - **Les légendes de trois coupes** (Sahara, toundra d'hiver et d'été) : textes repris, dessin inchangé.
-- **83 photos de fiches** (migration `438`) : huit de la jungle et de la savane, 75 des autres milieux. Toutes celles que les
+- **83 photos de fiches** (migration `440`) : huit de la jungle et de la savane, 75 des autres milieux. Toutes celles que les
   lots E et F signalent comme fausses, peu lisibles ou à changer sont remplacées, avec auteur et licence (iNaturalist).
 - **Quatre pages sans image** retrouvent la leur : `ep-quot-1`, `ep-I-04`, `page-jungle` et `ep-I-15`
   (`src/gl/utils/glLegacyMediaUrl.js`).

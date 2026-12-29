@@ -15,7 +15,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   du Congo. Fiches, questions, page « Le cri de la locomotive » et Trame suivent ; le raphia entre dans la Trame de la jungle.
 - **Le point d'eau tarit en savane**, bien avant la saison sèche. La page `ep-I-03` s'appelle « Une seule cause », et
   `ep-I-01` « Premier matin dans l'herbe » : deux pages portaient le même titre.
-- **Des faits corrigés** dans les fiches, les questions et les pages des deux milieux (migration `438`). Seize questions trop
+- **Des faits corrigés** dans les fiches, les questions et les pages des deux milieux (migration `440`). Seize questions trop
   difficiles ou en double sortent du tirage.
 - **83 photos de fiches remplacées**, dans tous les milieux : mauvaise espèce, planche ancienne, zoo, animal mort ou pris au
   piège laissent la place à l'espèce vivante, avec l'auteur et la licence. Le yack au harnais à croix gammées en fait partie.
@@ -39,12 +39,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Deux textes du chapitre** : la savane vient « au sortir de la jungle » et « plus au nord ».
 - **Trois faits** : l'étoile fixe est « encore basse » près de l'équateur (`ep-IV-08`) ; les termites emportent l'herbe morte
   et ne mangent plus les carcasses (`page-savane`) ; la liane à eau n'est plus dite « buvable » (`SP0043`, `GQCM0703`).
-- Migration `437`. Les planches et le Passeur suivent leurs fichiers, à la synchronisation du déploiement.
+- Migration `439`. Les planches et le Passeur suivent leurs fichiers, à la synchronisation du déploiement.
 
 ### Documentation — G&L : audit du premier monde
 
 - `docs/AUDIT_GL_MONDE_1_2026-12-29.md` : textes, images, questions et fiches de la jungle et de la savane. La jungle vient
   bien d'abord ; le récit projeté montre l'inverse. Constat seul, rien n'est corrigé.
+### Corrigé — G&L : cinq tournures sur les oreilles, l'otocyon et le fennec
+
+- **L'otocyon** : son anecdote ne le dit plus « cousin éloigné » des renards, son lien avec les termites et un retour de
+  sa question sont plus clairs. Migration `432` ; un texte déjà retouché à la main reste.
+- **Défi « La loi des oreilles »** (lu par le prof) : entendre s'accepte en plus de la chaleur, pas à sa place.
+- **La Trame, « Le bon pays »** : l'indice du fennec ne convient plus aussi à l'otocyon, qui vit dans la savane.
+
 ### Ajouté — connecteur Claude : préparer, conduire et clore une séance G&L
 
 - **`gl_preparation`** : créer une partie, proposer des équipes sans rien écrire, puis les appliquer.

@@ -1,7 +1,7 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- =====================================================================
--- 438 — G&L : le premier monde, deux espèces remplacées et les faits à corriger.
+-- 440 — G&L : le premier monde, deux espèces remplacées et les faits à corriger.
 --
 -- Suite de l'audit `docs/AUDIT_GL_MONDE_1_2026-12-29.md` (§ 3 à 7) et des trois décisions du
 -- 29/12 : point d'eau tari en savane, potamochère roux, calao à casque noir. Les catalogues
