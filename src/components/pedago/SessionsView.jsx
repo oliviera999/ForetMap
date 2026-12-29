@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { api } from '../../services/api.js';
 import { Button } from '../../shared/ui/Button.jsx';
+import { sessionProjectionHref } from '../../utils/projectionLink.js';
 import { SessionRunsPanel, SessionSharePanel } from './SessionTeacherPanels.jsx';
 import { SessionTimerPanel } from './SessionTimerPanel.jsx';
 import { SessionStepEditor, newStep } from './SessionStepEditor.jsx';
@@ -145,6 +146,17 @@ function SessionCard({
         ) : null}
         {canManage && (
           <>
+            {session.steps?.length ? (
+              <a
+                className="shared-btn shared-btn--ghost"
+                href={sessionProjectionHref(session)}
+                target="_blank"
+                rel="noopener"
+                title="Ouvre un onglet à déplacer sur le vidéoprojecteur"
+              >
+                Projeter
+              </a>
+            ) : null}
             <Button type="button" variant="ghost" onClick={() => onConfigure(session)}>
               Configurer
             </Button>

@@ -166,6 +166,10 @@ d'observation** pour l'écriture naturaliste libre.
 - **L'aperçu « Présenter »** montre la question telle que l'élève la verra —
   **illustration comprise**, avec sa légende et son crédit — et permet de répondre pour
   vérifier le retour pédagogique.
+- **« Projeter »** ouvre la question en grand dans un nouvel onglet, pour le tableau. La réponse
+  et l'explication n'apparaissent qu'avec « Montrer la réponse », et rien n'est enregistré. Une
+  question réservée à la validation d'une fiche ne se projette pas. Détail :
+  [Guide du prof](guide-du-prof.md#projeter-une-séance-ou-un-quiz).
 - **Changer la photo d'une question** : l'adresse doit commencer par `https://` ou par `/uploads/`
   (une photo déposée sur le site), ou rester vide pour retirer la photo. Sinon, un message
   s'affiche sous le champ et la question ne s'enregistre pas. Quand on remplace l'adresse, le

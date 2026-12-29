@@ -34,11 +34,22 @@ const AppBorne = lazyScreen(() =>
 );
 const borneDemandee = /[?&]kios(que|k)=/.test(window.location.search);
 
+// Projection au tableau (`/?projeter=…`, `utils/projectionLink.js`) : montée à la place de
+// l'application, pour ne montrer à la classe ni menu, ni nom, ni outil du professeur.
+const showProjection = new URLSearchParams(window.location.search).has('projeter');
+const ProjectionPage = lazyScreen(() =>
+  import('./components/pedago/ProjectionPage.jsx').then((m) => ({ default: m.ProjectionPage })),
+);
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <ErrorBoundary>
     {showPrivacyNotice ? (
       <Suspense fallback={null}>
         <PrivacyNoticePage product="foret" />
+      </Suspense>
+    ) : showProjection ? (
+      <Suspense fallback={null}>
+        <ProjectionPage />
       </Suspense>
     ) : (
       <ImageLightboxProvider>

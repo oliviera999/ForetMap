@@ -169,6 +169,9 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
   à l'élève le nom du fichier d'origine, qui nommait souvent l'espèce.
 - **Mode borne** pour la Visite et le Plan : avec `?kiosque=1`, l'écran attend un visiteur et revient à l'accueil après
   deux minutes sans geste ; le suivant ne retrouve rien du précédent. Aucun effet si un compte est connecté.
+- **Projeter une séance ou un quiz au tableau** : un bouton « Projeter » (onglets Séances et Quiz, côté professeur) ouvre
+  un écran à part, en grand, sans menu ni nom d'élève. On avance au clavier ou avec les boutons. La réponse et son
+  explication n'apparaissent qu'avec « Montrer la réponse », et rien n'est enregistré.
 - **Sablier du professeur** dans l'onglet Séances : 1, 2, 5 ou 10 minutes, pause, remise à zéro, plein écran à projeter.
 - **iPad récents** : la consigne d'installation s'y affiche aussi.
 

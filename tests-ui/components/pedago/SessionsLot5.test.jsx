@@ -119,6 +119,19 @@ describe('SessionsView — lot 5', () => {
     expect(screen.getByTestId('session-timer')).toBeInTheDocument();
   });
 
+  it('« Projeter » : un onglet à part, au professeur seulement', async () => {
+    mockApi();
+    const { unmount } = render(<SessionsView isAuthenticated onStartSession={vi.fn()} />);
+    await screen.findByText('Séance A');
+    expect(screen.queryByRole('link', { name: 'Projeter' })).toBeNull();
+    unmount();
+    render(<SessionsView canManage isAuthenticated onStartSession={vi.fn()} />);
+    await screen.findByText('Séance A');
+    const lien = screen.getAllByRole('link', { name: 'Projeter' })[0];
+    expect(lien.getAttribute('href')).toContain('/?projeter=seance&id=seance-a');
+    expect(lien).toHaveAttribute('target', '_blank');
+  });
+
   it('récompenses éteintes (`rewardsEnabled=false`) : ni appel /api/rewards, ni « Mes badges »', async () => {
     mockApi({
       rewards: [{ key: 'session_first', emoji: '🌱', title: 'Première séance' }],

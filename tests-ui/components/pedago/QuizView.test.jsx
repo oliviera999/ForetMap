@@ -113,6 +113,20 @@ describe('QuizView — montage et parcours élève', () => {
     expect(paths()).toContain('/api/quiz/me/progress');
   });
 
+  it('« Projeter » : au professeur seulement, avec les filtres et la question tirée', async () => {
+    const { unmount } = render(<QuizView />);
+    await screen.findByRole('option', { name: '🌱 Le vivant (4)' });
+    expect(screen.queryByRole('link', { name: 'Projeter' })).toBeNull();
+    unmount();
+    render(<QuizView canProject />);
+    await screen.findByRole('option', { name: '🌱 Le vivant (4)' });
+    fireEvent.change(screen.getByLabelText('Difficulté'), { target: { value: '2' } });
+    await drawAndPresent();
+    expect(screen.getByRole('link', { name: 'Projeter' }).getAttribute('href')).toContain(
+      '/?projeter=quiz&difficulte=2&question=QF0042',
+    );
+  });
+
   it('tirage : URL des filtres, présentation, photo et glossaire masqué avant réponse', async () => {
     render(<QuizView />);
     await screen.findByRole('option', { name: '🌱 Le vivant (4)' });

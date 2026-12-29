@@ -179,6 +179,24 @@ router.post(
   ),
 );
 
+/**
+ * GET /api/quiz/questions/:code/projection — question à projeter au tableau, sans sa réponse ;
+ * `?reponse=1` l'ajoute. Réservé à qui voit les réponses du catalogue ; n'enregistre rien.
+ */
+router.get(
+  '/questions/:code/projection',
+  requirePermission(quizService.QUIZ_MANAGE_PERMISSION),
+  validate({ params: questionCodeParamsSchema }),
+  quizHandler(async (req, res) =>
+    res.json(
+      await quizService.projectQuizQuestion({
+        code: req.validatedParams.code,
+        withAnswer: req.query.reponse === '1',
+      }),
+    ),
+  ),
+);
+
 /** GET /api/quiz/me/progress */
 router.get(
   '/me/progress',
