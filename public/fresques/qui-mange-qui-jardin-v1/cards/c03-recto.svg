@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1719" height="1168" viewBox="0 0 1719 1168" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" role="img">
+<title>Moineau domestique</title>
+<rect width="1719" height="1168" fill="#fdf0dc"/>
+<g transform="translate(319.5 45) scale(1.2)"><path d="M150 485H760" fill="none" stroke="#8a6a48" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M430 420L420 478M490 420L490 478" fill="none" stroke="#b5765a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 330C200 345 120 380 70 425L95 455C180 440 260 425 330 400Z" fill="#6b4a30"/><path d="M270 340C270 210 400 160 520 190C640 215 660 330 590 400C510 465 350 455 270 340Z" fill="#cdbfa9"/><path d="M265 335C300 235 410 205 500 245C500 330 420 400 300 385Z" fill="#8f5d38"/><path d="M300 335C350 290 410 270 465 270M318 365C375 325 430 305 482 300" fill="none" stroke="#4a3222" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M330 300C370 275 410 262 445 258" fill="none" stroke="#f3e7d2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="600" cy="185" r="92" fill="#d8ccb8"/><path d="M512 165C530 85 640 70 685 145C640 130 560 135 512 165Z" fill="#8b8880"/><path d="M512 165C530 140 560 130 590 135C570 170 555 205 552 250C520 230 508 200 512 165Z" fill="#8f5d38"/><path d="M640 200C680 210 690 230 660 280C630 310 590 300 580 270C590 235 610 210 640 200Z" fill="#2b2622"/><path d="M682 165L755 190L684 212Z" fill="#3a332c"/><circle cx="645" cy="168" r="12" fill="#1b1814"/><circle cx="649.2" cy="163.8" r="3.5999999999999996" fill="#fff"/></g>
+<text x="859.5" y="815" font-size="122" font-weight="700" text-anchor="middle" fill="#2a2620">Moineau</text>
+<text x="859.5" y="952" font-size="122" font-weight="700" text-anchor="middle" fill="#2a2620">domestique</text>
+<rect y="1000" width="1719" height="168" fill="#9a4a12"/>
+<text x="859.5" y="1106" font-size="74" font-weight="700" text-anchor="middle" fill="#fff">Consommateur omnivore</text>
+<rect x="9" y="9" width="1701" height="1150" rx="30" fill="none" stroke="#9a4a12" stroke-width="18"/>
+</svg>

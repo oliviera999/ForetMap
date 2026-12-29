@@ -326,10 +326,10 @@ const DISCOVERY_TOURS = {
       {
         key: 'intro',
         target: ACTIVE_NAV,
-        title: 'La Fresque du Climat',
-        body: 'Ici, on reconstruit la Fresque du Climat : 21 cartes à relier de la cause à l’effet. Au bout des flèches, il y a la banquise, l’océan et nous. On part de nos gestes du quotidien — c’est aussi là que sont nos leviers.',
+        title: 'Les fresques',
+        body: 'Ici, on relie des cartes : La Fresque du Climat va de la cause à l’effet, jusqu’à la banquise, l’océan et nous. « Qui mange qui au jardin ? » suit la nourriture, de la plante jusqu’au rapace.',
         bodyTeacher:
-          'Ici, tes n3beurs reconstruisent la Fresque du Climat, seuls ou en équipe, chacun à son rythme. Si ton rôle suit les élèves, « Suivi des élèves » montre leurs plateaux en lecture seule.',
+          'Ici, tes n3beurs relient des cartes, seuls ou en équipe, chacun à son rythme. Deux jeux les attendent : La Fresque du Climat, et le réseau alimentaire du jardin. Si ton rôle suit les élèves, « Suivi des élèves » montre leurs plateaux en lecture seule.',
         placement: 'auto',
         expression: 'grave',
       },
@@ -353,7 +353,7 @@ const DISCOVERY_TOURS = {
         key: 'relier',
         target: null,
         title: 'Tracer les flèches',
-        body: 'Pour tracer une flèche, touche « Relier à… » puis la carte que la première provoque. Une flèche se retire d’un toucher si tu changes d’avis.',
+        body: 'Pour tracer une flèche, touche « Relier à… » puis la carte où elle arrive : l’effet, ou celui qui mange. Une flèche se retire d’un toucher si tu changes d’avis.',
         placement: 'center',
         expression: 'cherche',
       },

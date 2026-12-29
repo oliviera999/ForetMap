@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1719" height="1168" viewBox="0 0 1719 1168" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" role="img">
+<title>Coccinelle à sept points</title>
+<rect width="1719" height="1168" fill="#fdf0dc"/>
+<g transform="translate(319.5 45) scale(1.2)"><path d="M60 540C200 400 640 380 850 450C760 540 330 575 60 540Z" fill="#79b05a"/><path d="M90 535C300 480 560 455 820 455" fill="none" stroke="#cfe6b8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 400L245 470M430 425L425 490M560 405L605 468" fill="none" stroke="#1f1b18" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M640 385C610 260 690 215 750 260C800 300 790 380 740 405Z" fill="#1f1b18"/><path d="M665 285C690 265 712 268 720 285C705 300 685 306 668 304Z" fill="#fff"/><path d="M755 268C780 235 800 225 825 228M768 290C800 272 820 270 845 280" fill="none" stroke="#1f1b18" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M190 405C190 230 310 110 440 110C580 110 670 230 670 405C520 440 330 440 190 405Z" fill="#d8342b" stroke="#8f1d17" stroke-width="8"/><path d="M212 330C330 270 520 262 662 330" fill="none" stroke="#8f1d17" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="330" cy="215" r="34" fill="#1f1b18"/><circle cx="500" cy="190" r="32" fill="#1f1b18"/><circle cx="300" cy="358" r="36" fill="#1f1b18"/><circle cx="430" cy="340" r="36" fill="#1f1b18"/><circle cx="570" cy="350" r="34" fill="#1f1b18"/><circle cx="756" cy="330" r="10" fill="#1b1814"/><circle cx="759.5" cy="326.5" r="3" fill="#fff"/></g>
+<text x="859.5" y="815" font-size="122" font-weight="700" text-anchor="middle" fill="#2a2620">Coccinelle</text>
+<text x="859.5" y="952" font-size="122" font-weight="700" text-anchor="middle" fill="#2a2620">à sept points</text>
+<rect y="1000" width="1719" height="168" fill="#9a4a12"/>
+<text x="859.5" y="1106" font-size="67" font-weight="700" text-anchor="middle" fill="#fff">Consommateur : mange des animaux</text>
+<rect x="9" y="9" width="1701" height="1150" rx="30" fill="none" stroke="#9a4a12" stroke-width="18"/>
+</svg>

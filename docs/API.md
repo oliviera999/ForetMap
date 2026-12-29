@@ -5954,9 +5954,10 @@ besoin, le slug est gardé en `sessionStorage`).
 ### Fresques (`/api/fresques`)
 
 Migration `321`, tables `fresque_boards` / `fresque_board_events`. Moteur générique « cartes +
-flèches cause → effet + correction », alimenté par les jeux de `public/fresques/<deckId>/`
-(registre `lib/fresqueDecks.js`, premier jeu `climat-junior-fr-v7-5` : **La Fresque du Climat –
-version Enfant**, CC BY-NC-ND — crédit obligatoire `attribution.creditLine`). Logique métier dans
+flèches + correction », alimenté par les jeux de `public/fresques/<deckId>/`
+(registre `lib/fresqueDecks.js`) : `climat-junior-fr-v7-5` (`kind: cause_effect`, **La Fresque du
+Climat – version Enfant**, CC BY-NC-ND — crédit obligatoire `attribution.creditLine`) et
+`qui-mange-qui-jardin-v1` (`kind: eaten_by`, « Qui mange qui au jardin ? », contenu original). Logique métier dans
 le cœur partagé `lib/shared/fresqueCore.js` (validation de l'état, classement des flèches, fin,
 journal) ; persistance et droits dans `lib/fresqueBoards.js`. Détail : `docs/FRESQUE_ARCHITECTURE.md`.
 
@@ -5967,7 +5968,7 @@ registre → 404 (aucun chemin n'est construit depuis la saisie).
 | Méthode | URL | Auth | Description |
 | ------- | --- | ---- | ----------- |
 | GET | `/api/fresques/decks` | connecté | `{ decks: [{ id, kind, title, shortTitle, audience, edition, cardCount, lotCount, expectedLinks, attribution, publicBase, titleImage }] }` |
-| GET | `/api/fresques/decks/:deckId` | connecté | `{ id, publicBase, deck, correction, hints }` — le front n'a pas à deviner les chemins d'images (`publicBase` + `cards/…`) |
+| GET | `/api/fresques/decks/:deckId` | connecté | `{ id, publicBase, deck, correction, hints }` — le front n'a pas à deviner les chemins d'images (`publicBase` + `cards/…`). Champs facultatifs : `deck.linkVerb` et `card.linkVerb` (« provoque » par défaut), `hints.ui` (textes d'écran du jeu), `correction.links[].source` (obligatoire pour `eaten_by`), `attribution.website` et `attribution.licence.url` |
 | GET | `/api/fresques/boards/mine?deckId=` | connecté | `{ boards, teams }` : plateaux **actifs** du compte (le sien et ceux de ses équipes, groupes `kind = 'team'`) et ses équipes |
 | POST | `/api/fresques/boards` | connecté | `{ deckId, ownerType: 'user'\|'team', groupId?, level? }` : crée (201) ou renvoie (200) le plateau actif — `{ board (+ state), created }` ; équipe → appartenance contrôlée (403) |
 | GET | `/api/fresques/boards/:id` | propriétaire, membre de l'équipe, prof dans son périmètre | `{ board }` avec `state` et `readOnly` (vrai pour le prof) ; hors périmètre → 403 |
@@ -5988,8 +5989,8 @@ Après `POST …/restart`, le même signal est émis sur l'ancien plateau avec `
 (`{ x, y, flipped, placedAt }` en % de la table), `links` (`{ id, from, to, color, revealed, by }`),
 `notes` (post-it élève et indices, ≤ 40, texte ≤ 280), `hints.log`, `checks`, `correction`
 (`viewedAt`, `revealedMissing`), `creative` (titre ≤ 60, couleur, carte marquante), `viewport`,
-`clientSeq`. Fin = 21 cartes posées **et** correction ouverte (niveau et score indifférents) →
-badge `fresque_climat_junior`. Conservation : journal 12 mois, plateaux archivés 12 mois sans
+`clientSeq`. Fin = toutes les cartes posées **et** correction ouverte (niveau et score indifférents) →
+badge `fresque_climat_junior` pour le jeu climat, aucun badge pour les autres. Conservation : journal 12 mois, plateaux archivés 12 mois sans
 modification (`docs/reference/exploitation/durees-de-conservation.md`).
 
 ### Badges (`/api/rewards`)

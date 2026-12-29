@@ -162,6 +162,15 @@ test('GET /decks et /decks/:deckId : jeu livré, crédit, refus hors registre', 
   assert.equal(detail.body.correction.links.length, 30);
   assert.ok(detail.body.hints.readingHints.c21);
 
+  // Deuxième jeu : le climat reste en tête de liste (jeu présélectionné à l'écran).
+  assert.equal(list.body.decks[0].id, DECK);
+  const garden = await request(app)
+    .get('/api/fresques/decks/qui-mange-qui-jardin-v1')
+    .set(students.a.auth)
+    .expect(200);
+  assert.equal(garden.body.deck.linkVerb, 'est mangé par');
+  assert.ok(garden.body.correction.links.every((l) => l.source));
+
   await request(app).get('/api/fresques/decks/inconnu-v1-0').set(students.a.auth).expect(404);
   await request(app)
     .get('/api/fresques/decks/..%2F..%2Fpackage')

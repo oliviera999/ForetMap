@@ -389,7 +389,7 @@ export const KEY_META = {
   },
   'ui.modules.fresque_enabled': {
     label:
-      'Fresques — onglet « Fresque » (Fresque du Climat, version Enfant) et enregistrement des plateaux (éteint : masqué aux élèves ; les profs gardent le suivi, avec un bandeau)',
+      'Fresques — onglet « Fresque » (Fresque du Climat version Enfant, « Qui mange qui au jardin ? ») et enregistrement des plateaux (éteint : masqué aux élèves ; les profs gardent le suivi, avec un bandeau)',
     section: 'modules',
     order: 42.25,
   },

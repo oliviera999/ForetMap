@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1719" height="1168" viewBox="0 0 1719 1168" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" role="img">
+<title>Collembole</title>
+<rect width="1719" height="1168" fill="#f1e6d8"/>
+<g transform="translate(319.5 45) scale(1.2)"><path d="M40 540C180 470 720 470 860 540Z" fill="#8a6a48" opacity=".6"/><path d="M320 385L290 470M420 400L415 482M520 385L550 470" fill="none" stroke="#5a6a86" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M215 365C190 420 220 465 300 478M215 365C180 425 200 485 285 500" fill="none" stroke="#3f4c66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 320C160 230 290 195 430 200C560 205 640 250 640 310C640 380 520 410 400 408C270 406 145 390 150 320Z" fill="#8fa3c7"/><path d="M250 218C235 270 238 340 262 392M340 203C328 270 330 345 350 405M435 200C428 270 432 345 445 407M530 215C526 275 528 335 535 392" fill="none" stroke="#5a6a86" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="680" cy="275" rx="82" ry="70" fill="#7c91b8"/><path d="M715 215C745 150 780 120 835 105M695 208C705 140 730 95 775 65" fill="none" stroke="#3f4c66" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="715" cy="262" r="12" fill="#1b1814"/><circle cx="719.2" cy="257.8" r="3.5999999999999996" fill="#fff"/><path d="M560 95C600 70 640 70 668 92M560 95L580 72M560 95L588 104" fill="none" stroke="#b0a48f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="859.5" y="885" font-size="150" font-weight="700" text-anchor="middle" fill="#2a2620">Collembole</text>
+<rect y="1000" width="1719" height="168" fill="#6b4423"/>
+<text x="859.5" y="1106" font-size="59" font-weight="700" text-anchor="middle" fill="#fff">Détritivore : mange la matière morte</text>
+<rect x="9" y="9" width="1701" height="1150" rx="30" fill="none" stroke="#6b4423" stroke-width="18"/>
+</svg>

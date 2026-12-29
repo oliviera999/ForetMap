@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { DialogShell } from '../components/DialogShell.jsx';
-import { FRESQUE_LIMITS, NOTE_COLORS } from './fresqueCore.js';
+import { FRESQUE_LIMITS, FRESQUE_UI_TEXTS, NOTE_COLORS } from './fresqueCore.js';
 
 export const NOTE_COLOR_LABELS = Object.freeze({
   yellow: 'Jaune',
@@ -22,6 +22,7 @@ export function FresqueNoteDialog({
   onDelete = null,
   onClose,
   prompt = '',
+  placeholder = FRESQUE_UI_TEXTS.notePlaceholder,
 }) {
   const [text, setText] = useState(note?.text || '');
   const [color, setColor] = useState(note?.color || NOTE_COLORS[0]);
@@ -48,7 +49,7 @@ export function FresqueNoteDialog({
           maxLength={FRESQUE_LIMITS.maxNoteText}
           rows={4}
           onChange={(e) => setText(e.target.value.slice(0, FRESQUE_LIMITS.maxNoteText))}
-          placeholder="Une idée d’action, une question…"
+          placeholder={placeholder}
           data-testid="fm-fresque-note-text"
         />
       </label>
