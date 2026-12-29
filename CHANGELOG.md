@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : l'origine de la griffe de sorcière
+
+- La question `QCM0653` disait cette plante des landes côtières venue d'Amérique : elle vient d'**Afrique du Sud**. La bonne
+  réponse, bien plus longue que les autres, se devinait : elle ne garde que le nom de la plante (migration `448`).
+- Deux questions rejoignent une notion du programme plus juste : le « carbone bleu » (`QCM0337`, `C4-TERRE` au lieu de
+  `C3-MATORG`) et le lombric (`GQCM9256`, `C3-MATORG` en plus de `C4-VIV`).
+
 ### Modifié — G&L : l'écriture de Sélène et celle du copiste, comme sur les papiers de la boîte
 
 - **L'intro** : les phrases de Sélène sont dans son écriture du papier (`DEC-201`).
