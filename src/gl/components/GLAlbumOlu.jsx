@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import '../styles/gl-seuil.css';
 import { apiGL, getGlSession } from '../services/apiGL.js';
+import { formatDateFr } from '../../shared/utils/dateFr.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { useIconePeinte } from './GLIconePeinte.jsx';
 
@@ -81,12 +82,6 @@ export function useAlbumOlu({ gameId = null, actif = true } = {}) {
   return { album, loading, error, failed, reload };
 }
 
-function formaterDate(value) {
-  const d = new Date(value || '');
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-}
-
 /** Le portrait collé dans l'album ; sans image, sa description en texte. */
 function Portrait({ cle, alt }) {
   const url = useIconePeinte(cle);
@@ -139,7 +134,7 @@ function PageDuMonde({ page }) {
 
 /** La dernière page : vide tant que la classe n'y a rien mis. */
 function DernierePage({ page }) {
-  const date = formaterDate(page.at);
+  const date = formatDateFr(page.at, 'dateLongue');
   return (
     <>
       <p className="gl-album-olu__olu">{page.olu}</p>

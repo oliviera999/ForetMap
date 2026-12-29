@@ -66,6 +66,17 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('PlantBiodiversityCatalogPreviewCard', () => {
+  test('propose « Écouter » quand l’espèce a un enregistrement, et seulement alors', () => {
+    const { rerender } = render(
+      <PlantBiodiversityCatalogPreviewCard
+        plant={{ ...PLANT, name: 'Merle noir', scientific_name: 'Turdus merula' }}
+      />,
+    );
+    expect(screen.getByRole('button', { name: /^Écouter : Merle noir/ })).toBeInTheDocument();
+    rerender(<PlantBiodiversityCatalogPreviewCard plant={{ ...PLANT, id: 8 }} />);
+    expect(screen.queryByRole('button', { name: /^Écouter/ })).not.toBeInTheDocument();
+  });
+
   test('rend nom, repli nom scientifique, repli description, sans chip `group_2`', () => {
     render(<PlantBiodiversityCatalogPreviewCard plant={PLANT} />);
     expect(screen.getByText('Tomate')).toBeInTheDocument();

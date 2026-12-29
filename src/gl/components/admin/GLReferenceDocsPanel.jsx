@@ -5,6 +5,7 @@ import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
 import { brandText } from '../../../shared/brand/brandText.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { useDebouncedAutoSave } from '../../../shared/hooks/useDebouncedAutoSave.js';
+import { formatDateFr } from '../../../shared/utils/dateFr.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';
@@ -12,13 +13,6 @@ import { GLMarkdownEditor } from '../ui/GLMarkdownEditor.jsx';
 import { GLGlossaryMarkdown } from '../GLGlossaryMarkdown.jsx';
 
 const API_BASE = '/api/gl/admin/reference-docs';
-
-function formatDate(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
-}
 
 /** Télécharge le Markdown affiché, pour le reverser dans `docs/reference/gl/` (dépôt Git). */
 function downloadMarkdown(slug, bodyMarkdown) {
@@ -243,7 +237,7 @@ export function GLReferenceDocsPanel({ glossaryLinkItems = [], onOpenGlossaryTer
           <p className="gl-hint">
             <code>docs/reference/gl/{doc.slug}.md</code>
             {doc.edited
-              ? ` — modifié dans l’application${doc.updatedAt ? ` le ${formatDate(doc.updatedAt)}` : ''}`
+              ? ` — modifié dans l’application${doc.updatedAt ? ` le ${formatDateFr(doc.updatedAt, 'dateHeureLongue')}` : ''}`
               : ' — version du dépôt'}
             {!doc.fileAvailable ? ' (fichier absent du serveur)' : ''}
           </p>

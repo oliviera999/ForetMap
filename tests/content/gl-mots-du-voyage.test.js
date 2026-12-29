@@ -94,6 +94,7 @@ const REGISTRE_ELEVE = [
   'src/shared/journal/journalArticleMeta.js',
   'src/shared/journal/JournalFeedToolbar.jsx',
   'src/shared/journal/JournalArticleReadCard.jsx',
+  'src/shared/journal/JournalArticleEditCard.jsx',
   'src/shared/journal/JournalBookView.jsx',
   'src/shared/glMondeCore.js',
   // Déconnexion avec des articles pas encore envoyés.

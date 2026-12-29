@@ -11,7 +11,7 @@ import {
   armNativeFilePickerGuard,
   disarmNativeFilePickerGuard,
 } from '../../shared/platform/overlayHistory';
-import { formatDateTimeFr } from '../../shared/platform/datetime-fr';
+import { formatDateTimeFr } from '../../shared/utils/dateFr.js';
 import { readTaskLogCommentDraft, writeTaskLogCommentDraft } from '../../utils/taskLogDraft.js';
 import {
   TASK_DONE_COMMENT_MAX,

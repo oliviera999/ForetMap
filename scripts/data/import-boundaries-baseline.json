@@ -1,6 +1,4 @@
 {
   "description": "Violations de frontière d’import recensées (règle foretmap/import-boundaries-baseline, en avertissement). Ne retirer que des entrées résorbées : node scripts/import-boundaries-baseline.js --write",
-  "violations": [
-    "src/gl/components/app/GLAppShell -> src/hooks/useAppVersion"
-  ]
+  "violations": []
 }

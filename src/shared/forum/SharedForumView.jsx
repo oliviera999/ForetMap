@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppInlineToast } from '../components/AppInlineToast.jsx';
 import { useAppDialogs } from '../components/AppDialogsProvider.jsx';
 import { DeepLinkShareFooter } from '../components/CopyDeepLinkButton.jsx';
-import { formatDateTimeFr } from '../platform/datetime-fr';
+import { formatDateTimeFr } from '../utils/dateFr.js';
 import { IconLock } from '../icons.jsx';
 import { ForumPostCard } from './ForumPostCard.jsx';
 import { ForumNewThreadForm, ForumReplyForm } from './ForumComposer.jsx';

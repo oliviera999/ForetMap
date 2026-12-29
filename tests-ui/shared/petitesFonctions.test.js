@@ -3,6 +3,7 @@ import { normalizeHexInput } from '../../src/shared/brand/hexColorInput.js';
 import { canUseClipboard } from '../../src/shared/platform/clipboardText.js';
 import { estimateDataUrlBytes } from '../../src/shared/platform/dataUrlBytes.js';
 import { isLoreQcmCode } from '../../src/shared/qcm/loreQcmCode.js';
+import { accordFr, compteFr } from '../../src/shared/utils/pluralFr.js';
 
 // Petites fonctions réunies (audit du 20/12/2026, E8).
 
@@ -51,5 +52,33 @@ describe('normalizeHexInput', () => {
     expect(normalizeHexInput(' 013a40 ')).toBe('#013a40');
     expect(normalizeHexInput('#013a40ff')).toBe('#013a40');
     expect(normalizeHexInput(null)).toBe('');
+  });
+});
+
+// Accord au pluriel (audit du 29/12/2026, T20) : six copies avaient ce contrat.
+describe('accordFr et compteFr', () => {
+  test('pluriel au-delà de 1 seulement, décimales comprises', () => {
+    expect([0, 1, 1.5, 2].map((n) => accordFr(n, 'zone'))).toEqual([
+      'zone',
+      'zone',
+      'zones',
+      'zones',
+    ]);
+  });
+
+  test('forme irrégulière, et suffixe seul', () => {
+    expect(accordFr(2, 'lieu', 'lieux')).toBe('lieux');
+    expect(accordFr(1, '')).toBe('');
+    expect(accordFr(2, '')).toBe('s');
+  });
+
+  test('nombre et mot', () => {
+    expect(compteFr(1, 'fouille')).toBe('1 fouille');
+    expect(compteFr(3, 'fouille')).toBe('3 fouilles');
+    expect(compteFr(2, 'type d’espace', 'types d’espace')).toBe('2 types d’espace');
+  });
+
+  test('un nombre négatif ne s’accorde pas : la case de Gnomes & Licornes garde sa fonction', () => {
+    expect(accordFr(-3, 'gemme')).toBe('gemme');
   });
 });

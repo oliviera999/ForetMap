@@ -77,6 +77,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'pedagoVisibilityCore.js',
     'placeStatus.js',
     'platformEnums.js',
+    'pluralFrCore.js',
     'presenceLabels.js',
     'pseudo.js',
     'questionPhotoCore.js',

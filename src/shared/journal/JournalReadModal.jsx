@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DialogShell } from '../components/DialogShell.jsx';
 import { Button } from '../ui/Button.jsx';
 import { renderMarkdownToSafeHtml } from '../platform/markdown.js';
-import { formatDateTime } from '../utils/formatDateTime.js';
+import { formatDateTime } from '../utils/dateFr.js';
 import { downloadTextFile } from '../utils/downloadTextFile.js';
 import { buildJournalExport, resolveExportEmbeds } from './journalExport.js';
 import { buildJournalTimeline } from './journalFeed.js';

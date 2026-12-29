@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useAppDialogs } from '../components/AppDialogsProvider.jsx';
 import { Button } from '../ui/Button.jsx';
 import { renderMarkdownToSafeHtml } from '../platform/markdown.js';
-import { formatDateTime } from '../utils/formatDateTime.js';
+import { formatDateTime } from '../utils/dateFr.js';
 import { useJournalEmbedTitles } from './useJournalEmbedTitles.js';
 import { useHtmlAsIs, assetsNotInBody } from './journalImages.js';
 import { draftStatusLine, isArticleOnServer } from './journalArticleMeta.js';

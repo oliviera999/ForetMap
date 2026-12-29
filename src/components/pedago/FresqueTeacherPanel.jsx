@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { api, getAuthToken } from '../../services/api.js';
 import { FresqueBoard } from '../../shared/fresque/FresqueBoard.jsx';
+import { formatDateFr } from '../../shared/utils/dateFr.js';
 
 const STATUS_LABELS = Object.freeze({
   in_progress: 'En cours',
@@ -18,15 +19,6 @@ function stepLabel(step) {
   if (STEP_LABELS[step]) return STEP_LABELS[step];
   const m = /^lot(\d+)$/.exec(String(step || ''));
   return m ? `Lot ${m[1]}` : step || '—';
-}
-
-function formatDate(iso) {
-  if (!iso) return '—';
-  try {
-    return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-  } catch {
-    return iso;
-  }
 }
 
 /**
@@ -186,7 +178,9 @@ export function FresqueTeacherPanel({ deckId, model, publicBase, levels = null }
                     {b.linksFound} / {totalLinks}
                   </td>
                   <td>{b.hintsUsed}</td>
-                  <td>{formatDate(b.updatedAt)}</td>
+                  <td>
+                    {formatDateFr(b.updatedAt, 'dateHeureCourte', { vide: '—', illisible: String })}
+                  </td>
                   <td>{STATUS_LABELS[b.status] || b.status}</td>
                   <td>
                     <button

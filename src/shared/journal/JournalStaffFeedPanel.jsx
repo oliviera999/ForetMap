@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Button } from '../ui/Button.jsx';
-import { formatDateTime } from '../utils/formatDateTime.js';
+import { formatDateTime } from '../utils/dateFr.js';
 
 /**
  * Vue d'ensemble du professeur : derniers articles, un bloc par élève (son article le plus récent)

@@ -146,7 +146,7 @@ import { GlMapOverlaySettingsProvider } from '../../context/GlMapOverlaySettings
 import { loadGlAssetRuntime } from '../../assets/index.js';
 import { useGlFeuilletZones } from '../../hooks/useGlFeuilletZones.js';
 import { isFeuilletZoneEditMode } from '../../utils/glFeuilletZoneEditMode.js';
-import { useAppVersion } from '../../../hooks/useAppVersion.js';
+import { useAppVersion } from '../../../shared/hooks/useAppVersion.js';
 import { useGlLearningProgress } from '../../hooks/useGlLearningProgress.js';
 import { useGlGlossaryLinkIndex } from '../../hooks/useGlGlossaryLinkIndex.js';
 import { glGlossaryDepthMax } from '../../utils/glGlossaryDepth.js';
@@ -302,7 +302,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   const [glViewMode, setGlViewMode] = useState('native'); // native | player
 
   const isAdmin = isGlAdminRole(auth);
-  const appVersion = useAppVersion();
+  const appVersion = useAppVersion(apiGL);
   const isImpersonating = !!auth?.impersonating;
   const isStaff = isGlStaffAuth(auth);
   const isStaffPlayerPreview = isStaff && glViewMode === 'player';

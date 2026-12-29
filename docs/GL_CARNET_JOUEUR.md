@@ -382,17 +382,17 @@ Toutes les routes sont préfixées `/api/gl` et exigent une auth GL. Détail exh
 
 ## 9. Frontend (composants clés)
 
-| Composant / fichier                                          | Rôle                                                                                      |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `GLPlayerJournalView`                                        | Onglet « Mon journal » : fil fusionné articles + imports, bouton « Nouvel article ».      |
-| `GLPlayerJournalArticleCard`                                 | Éditeur d'un article (titre, texte, images, encarts, aperçu, auto-save).                  |
-| `GLPlayerJournalImportCard`                                  | Carte d'un élément importé (titre, type, lien « Voir », retrait).                         |
-| `GLPlayerJournalEmbedPicker`                                 | Sélecteur d'encart à insérer dans un article.                                             |
-| `GLPlayerJournalReadModal`                                   | Lecture MJ (articles + imports).                                                          |
-| `GLLearnAndImport`                                           | Contrôle réutilisable « marquer appris » + « importer », déposé sur les pages d'éléments. |
-| `GLJournalImportButton`                                      | Bouton « Ajouter à mon journal » (masqué hors joueur).                                    |
-| `useGlLearningProgress`                                      | Progression « appris » du joueur (`isLearned(type, ref)`).                                |
-| `utils/glJournalImportMeta.js` · `utils/glLearningFields.js` | Métadonnées d'affichage des imports ; mapping des champs d'apprentissage.                 |
+| Composant / fichier                                          | Rôle                                                                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `GLPlayerJournalView`                                        | Onglet « Mon journal » : fil fusionné articles + imports, bouton « Nouvel article ».                    |
+| `GLPlayerJournalArticleCard`                                 | Article en lecture ou en édition : habillage G&L de `src/shared/journal/JournalArticle{Read,Edit}Card`. |
+| `GLPlayerJournalImportCard`                                  | Carte d'un élément importé (titre, type, lien « Voir », retrait).                                       |
+| `GLPlayerJournalEmbedPicker`                                 | Sélecteur d'encart à insérer dans un article.                                                           |
+| `GLPlayerJournalReadModal`                                   | Lecture MJ (articles + imports).                                                                        |
+| `GLLearnAndImport`                                           | Contrôle réutilisable « marquer appris » + « importer », déposé sur les pages d'éléments.               |
+| `GLJournalImportButton`                                      | Bouton « Ajouter à mon journal » (masqué hors joueur).                                                  |
+| `useGlLearningProgress`                                      | Progression « appris » du joueur (`isLearned(type, ref)`).                                              |
+| `utils/glJournalImportMeta.js` · `utils/glLearningFields.js` | Métadonnées d'affichage des imports ; mapping des champs d'apprentissage.                               |
 
 Les contrôles `GLLearnAndImport` / `GLJournalImportButton` sont câblés sur : **écosystèmes**
 (`GLEcosystemsView`), **biodiversité** (`GLSpeciesDetailModal`), **glossaire écologie**

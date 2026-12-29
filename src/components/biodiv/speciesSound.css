@@ -1,0 +1,44 @@
+/* « Écouter » sur la fiche espèce (`SpeciesSound.jsx`) : le bouton, et sa mention à côté. */
+.species-sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 10px 0;
+}
+
+.species-sound__btn {
+  flex: 0 0 auto;
+  min-width: 8.5em;
+  min-height: 44px;
+}
+
+.species-sound__text {
+  flex: 1 1 14em;
+  min-width: 0;
+}
+
+.species-sound__text p {
+  margin: 0;
+}
+
+.species-sound__what {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.species-sound__what::first-letter {
+  text-transform: uppercase;
+}
+
+.species-sound__credit,
+.species-sound__status {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.species-sound__credit a {
+  color: inherit;
+  text-decoration: underline;
+}

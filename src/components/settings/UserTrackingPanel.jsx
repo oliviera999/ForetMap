@@ -4,6 +4,7 @@ import { useLatestRequest } from '../../shared/hooks/useLatestRequest.js';
 import { api } from '../../services/api';
 import { Button } from '../../shared/ui/Button.jsx';
 import { DataList } from '../../shared/ui/DataList.jsx';
+import { formatDateFr } from '../../shared/utils/dateFr.js';
 import { UsagePanel } from './UsagePanel.jsx';
 import { localDateInput } from '../../utils/localDateInput.js';
 import { brandText } from '../../shared/brand/brandText.js';
@@ -33,10 +34,7 @@ function dayInput(offsetDays = 0) {
 }
 
 function formatWhen(value) {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleString('fr-FR');
+  return formatDateFr(value, 'dateHeureSecondes', { vide: '—', illisible: String });
 }
 
 /**
