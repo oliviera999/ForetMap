@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
+import { useEditConflictConfirm } from '../../../shared/hooks/useEditConflictConfirm.js';
+import { createEditRevisionSession, withExpectedRevision } from '../../../shared/editRevision.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLBadge } from '../ui/GLBadge.jsx';
 import { DialogShell } from '../../../shared/components/DialogShell.jsx';
@@ -48,6 +50,12 @@ export function GLFeuilletEditorDialog({
   onSaved,
 }) {
   const { confirm } = useAppDialogs();
+  // Révision du feuillet à l'ouverture, avancée par nos propres enregistrements : si quelqu'un
+  // d'autre l'a modifié entre-temps, le prof choisit (`src/shared/editRevision.js`).
+  const confirmOverwrite = useEditConflictConfirm();
+  const confirmOverwriteRef = useRef(confirmOverwrite);
+  confirmOverwriteRef.current = confirmOverwrite;
+  const revisionSessionRef = useRef(null);
   const [mode, setMode] = useState(initialMode === 'preview' ? 'preview' : 'edit');
   const [form, setForm] = useState(EMPTY_FORM);
   const [biomes, setBiomes] = useState([]);
@@ -94,6 +102,9 @@ export function GLFeuilletEditorDialog({
           return;
         }
         setForm(feuilletToForm(data.feuillet));
+        revisionSessionRef.current = createEditRevisionSession(data.edit_revision, {
+          confirmOverwrite: () => confirmOverwriteRef.current(),
+        });
         const zoneRaw =
           data.feuillet.kingdomZoneId ??
           allItemsRef.current.find((r) => r.feuillet_code === code)?.kingdom_zone_id;
@@ -135,12 +146,19 @@ export function GLFeuilletEditorDialog({
     return allItems.filter((row) => String(row.liasse || '').trim() === liasse);
   }, [allItems, form.liasse]);
 
+  /** Écriture sur le feuillet ouvert, contrôlée par sa révision. */
+  function envoyer(path, method, body) {
+    return revisionSessionRef.current.save((expected) =>
+      apiGL(path, method, withExpectedRevision(body, expected)),
+    );
+  }
+
   async function save() {
     if (!code || !loadReady) return;
     setSaving(true);
     setNotices(EMPTY_NOTICES);
     try {
-      const data = await apiGL(
+      const data = await envoyer(
         `/api/gl/lore/admin/feuillets/${encodeURIComponent(code)}`,
         'PUT',
         formToPayload(form),
@@ -174,7 +192,7 @@ export function GLFeuilletEditorDialog({
     setSaving(true);
     notify({ error: '' });
     try {
-      const data = await apiGL(
+      const data = await envoyer(
         `/api/gl/lore/admin/feuillets/${encodeURIComponent(code)}`,
         'PATCH',
         {
@@ -198,7 +216,7 @@ export function GLFeuilletEditorDialog({
   /** Persiste le nouvel ordre d'une liasse (endpoint groupé) puis prévient le parent. */
   async function persistLiasseOrder(orderedCodes) {
     const updates = orderedCodes.map((c, index) => ({ code: c, ordreLiasse: index + 1 }));
-    await apiGL('/api/gl/lore/admin/feuillets/reorder', 'PUT', { updates });
+    await envoyer('/api/gl/lore/admin/feuillets/reorder', 'PUT', { updates, open_code: code });
     // E9 (b) : le formulaire suit le nouveau rang du feuillet ouvert, sinon l'enregistrement
     // suivant renverrait l'ancien `ordre_liasse` et annulerait le réordonnancement.
     const index = orderedCodes.indexOf(code);
