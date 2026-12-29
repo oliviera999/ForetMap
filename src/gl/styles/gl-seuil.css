@@ -1000,7 +1000,24 @@
 
 .gl-copiste-marges__note-titre {
   margin: 0 0 2px;
-  font-weight: var(--fw-semibold);
+}
+
+/*
+ * De sa main (`DEC-203`, `gl-mains.css`), sur le papier réglé comme dans la fenêtre du prof. Ce trait
+ * est fin et petit : 1,75 fois le texte voisin, à peine épaissi. L'interligne reste celui du texte
+ * (`--gl-copiste-ligne` se lit dans la taille du titre, d'où la division) : le titre tient sa ligne.
+ */
+.gl-copiste-marges .gl-main-copiste {
+  --gl-copiste-titre: 1.75;
+  font-family: var(--gl-main-copiste);
+  font-size: calc(var(--gl-copiste-titre) * 1em);
+  line-height: calc(var(--gl-copiste-ligne, 1.7em) / var(--gl-copiste-titre));
+  -webkit-text-stroke: 0.3px currentColor;
+}
+
+/* Le dessin de l'enveloppe n'est pas de l'écriture. */
+.gl-copiste-marges .gl-main-copiste .foretmap-emoji-text-mixed {
+  -webkit-text-stroke: 0;
 }
 
 .gl-copiste-marges__texte {
@@ -1033,10 +1050,6 @@
 .gl-copiste-marges__enveloppe-titre,
 .gl-copiste-marges__legende {
   margin: 0;
-}
-
-.gl-copiste-marges__enveloppe-titre {
-  font-weight: var(--fw-semibold);
 }
 
 /*
@@ -1072,9 +1085,7 @@
   box-shadow: none;
 }
 
-.gl-table .gl-copiste-marges :is(h3, h4),
-.gl-table .gl-copiste-marges__note-titre,
-.gl-table .gl-copiste-marges__enveloppe-titre {
+.gl-table .gl-copiste-marges :is(h3, h4) {
   color: var(--gl-copiste-graphite);
   font-family: var(--gl-font-body, var(--font-serif, serif));
   font-style: italic;
@@ -1127,10 +1138,13 @@
   font-size: var(--text-2xl);
 }
 
-.gl-copiste-marges--grand-texte h4,
-.gl-copiste-marges--grand-texte .gl-copiste-marges__note-titre,
-.gl-copiste-marges--grand-texte .gl-copiste-marges__enveloppe-titre {
+.gl-copiste-marges--grand-texte h4 {
   font-size: var(--text-xl);
+}
+
+.gl-copiste-marges--grand-texte .gl-main-copiste {
+  font-size: clamp(2.4rem, 3.4vw, 3.6rem);
+  line-height: 1.1;
 }
 
 .gl-copiste-marges--grand-texte .gl-copiste-marges__texte,

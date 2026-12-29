@@ -13,7 +13,12 @@ const path = require('node:path');
 const SRC = path.join(__dirname, '..', 'src');
 
 /** Littéraux rem tolérés en CSS (tailles « display » uniques, hors échelle). */
-const CSS_REM_ALLOWLIST = new Set(['2.5rem', '3rem']);
+const CSS_REM_ALLOWLIST = new Set([
+  '2.5rem',
+  '3rem',
+  // La signature de Sélène au bas d'une page (`gl-mains.css`, `DEC-202`) : une écriture au trait fin.
+  '1.9rem',
+]);
 
 const REQUIRED_TOKENS = [
   '--text-2xs',

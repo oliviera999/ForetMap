@@ -484,7 +484,64 @@ describe('Au clavier seul, de bout en bout', () => {
   });
 });
 
+describe('De la main de Sélène (`DEC-202`)', () => {
+  const SIGNEE = { feuilletCode: 'ep-IV-08', titre: 'Allez', signature: '— S.' };
+  const titre = () => screen.getByRole('heading', { name: 'Allez' });
+  const signature = () => screen.queryByTestId('gl-page-signature');
+
+  test('le titre d’emblée ; la signature une fois la page déroulée, sous l’encre', () => {
+    ouvrir({ feuillet: page(SIGNEE) });
+    denouer();
+    expect(titre()).toHaveClass('gl-main-selene');
+    expect(signature()).toBeNull();
+    toutDerouler();
+    expect(signature()).toHaveTextContent('— S.');
+    expect(signature()).toHaveClass('gl-main-selene');
+    // Le texte, lui, se lit dans la police du texte.
+    expect(document.querySelector('.gl-page-feuille__encre .gl-main-selene')).toBeNull();
+  });
+
+  test('elle ne se choisit pas comme « ma phrase »', () => {
+    ouvrir({ feuillet: page({ ...SIGNEE, luParMoi: true }) });
+    expect(phrases().length).toBeGreaterThan(0);
+    expect(screen.getByTestId('gl-page-encre')).not.toContainElement(signature());
+    expect(signature().closest('[data-phrase], button, [tabindex]')).not.toBe(signature());
+    expect(phrases().some((p) => p.textContent.includes('— S.'))).toBe(false);
+    fireEvent.click(signature());
+    expect(etat.appels.filter((a) => a.methode === 'PUT')).toEqual([]);
+  });
+
+  test('« Lire en plus simple » n’est pas de sa main : ni écriture, ni signature', () => {
+    ouvrir({ feuillet: page({ ...SIGNEE, luParMoi: true, texteAccessible: 'Sélène part.' }) });
+    fireEvent.click(bouton('Lire en plus simple'));
+    expect(titre()).not.toHaveClass('gl-main-selene');
+    expect(signature()).toBeNull();
+    fireEvent.click(bouton('Lire la page de Sélène'));
+    expect(titre()).toHaveClass('gl-main-selene');
+    expect(signature()).toBeTruthy();
+  });
+
+  test.each([
+    ['GL2P-02', 'Sélène, forme gnome', true],
+    ['ep-IV-01', null, true],
+    ['plume-12', '— S.', false],
+  ])('%s, signée « %s » : pas de signature', (feuilletCode, valeur, deSaMain) => {
+    ouvrir({ feuillet: page({ ...SIGNEE, feuilletCode, signature: valeur, luParMoi: true }) });
+    expect(signature()).toBeNull();
+    expect(titre().classList.contains('gl-main-selene')).toBe(deSaMain);
+  });
+});
+
 describe('Une page arrivée d’ailleurs (chasse, fiche)', () => {
+  test('la signature manquante est complétée', async () => {
+    etat.reponses['GET /api/gl/lore/feuillets/ep-test'] = {
+      feuillet: page({ luParMoi: true, signature: '— S.' }),
+    };
+    const { luParMoi: _lu, ...arrivee } = page();
+    render(<GLPageFeuille feuillet={arrivee} gameId={9} onClose={() => {}} />);
+    expect(await screen.findByTestId('gl-page-signature')).toHaveTextContent('— S.');
+  });
+
   test('la feuille demande ce qui est propre à l’élève avant de choisir son ouverture', async () => {
     etat.reponses['GET /api/gl/lore/feuillets/ep-test'] = {
       offreGameId: 9,

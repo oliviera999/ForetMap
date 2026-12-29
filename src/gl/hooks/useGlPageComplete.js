@@ -11,6 +11,7 @@ const A_COMPLETER = [
   'imageCoupeUrl',
   'ancrageScientifique',
   'maPhrase',
+  'signature',
 ];
 /** Ce que le serveur sait mieux que l'écran : d'où vient la page. */
 const PROVENANCE = ['discoveredSource', 'discoveredByPlayerId', 'apporteePar'];

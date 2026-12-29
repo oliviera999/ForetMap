@@ -162,6 +162,30 @@ describe('les marges du copiste — l’écriture au crayon', () => {
     expect(crayon).toMatch(/linear-gradient\(\s*90deg/);
   });
 
+  test('les deux titres sont de sa main, le texte non (`DEC-203`)', () => {
+    const sansCommentaires = FEUILLE.replace(/\/\*[\s\S]*?\*\//g, '');
+    const regles = [...sansCommentaires.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+      selecteur: m[1].trim(),
+      corps: m[2],
+    }));
+    const deSaMain = regles.filter((r) => r.corps.includes('--gl-main-copiste'));
+    expect(deSaMain.map((r) => r.selecteur)).toEqual(['.gl-copiste-marges .gl-main-copiste']);
+    expect(deSaMain[0].corps).toContain('--gl-copiste-ligne');
+    // La classe n'est portée que par les deux titres.
+    const ecran = fs.readFileSync('src/gl/components/GLCopisteMarges.jsx', 'utf8');
+    const porteurs = [...ecran.matchAll(/className="([^"]*gl-main-copiste[^"]*)"/g)].map((m) =>
+      m[1].replace(' gl-main-copiste', ''),
+    );
+    expect(porteurs.sort()).toEqual([
+      'gl-copiste-marges__enveloppe-titre',
+      'gl-copiste-marges__note-titre',
+    ]);
+    // Rien d'autre, dans la feuille, ne rend à ces titres l'italique ou une autre police.
+    for (const r of regles.filter((x) => /__(note|enveloppe)-titre/.test(x.selecteur))) {
+      expect(r.corps, r.selecteur).not.toMatch(/font-(family|style|weight)/);
+    }
+  });
+
   test('ni laiton ni Cinzel dans ce bloc', () => {
     const regles = crayon.replace(/\/\*[\s\S]*?\*\//g, '');
     expect(regles).not.toContain('laiton');

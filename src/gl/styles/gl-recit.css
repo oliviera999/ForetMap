@@ -110,6 +110,14 @@
   line-height: 1.15;
   text-align: center;
 }
+/* De la main de Sélène (`DEC-202`) : plus grand, son écriture est fine ; la signature a sa ligne. */
+.gl-recit__page .gl-recit__page-titre.gl-main-selene--titre {
+  font-size: clamp(32px, 3.6vw, 68px);
+}
+.gl-recit__page .gl-main-selene.gl-main-selene--signature {
+  padding-right: 1.5em;
+  font-size: clamp(30px, 3vw, 56px);
+}
 .gl-recit__page-texte {
   min-height: 0;
   overflow: auto;

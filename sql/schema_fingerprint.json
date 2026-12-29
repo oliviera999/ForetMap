@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "446_gl_qcm_attempts_choix.sql",
+  "migration": "447_gl_signature_pacte_du_seuil.sql",
   "tables": {
     "app_settings": {
       "columns": {
