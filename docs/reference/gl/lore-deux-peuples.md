@@ -69,13 +69,15 @@ peuple »_.
 
 ## 3. Feuillets prêts à coller (Carnet de Sélène)
 
-### Feuillet « Le pacte du seuil » _(voix : le passeur)_
+### Feuillet « Le pacte du seuil » _(voix : Sélène, signé « — S. »)_
 
 > Le premier seuil est le plus étrange. On y entre avec ses habitudes, on en sort
 > avec une forme. Ne la choisissez pas — elle vous choisit, selon ce que le prochain
 > territoire demandera. Un désert veut des gnomes qui savent lire l'ombre des
 > pierres. Une savane veut des licornes qui savent où courent les troupeaux depuis
 > mille ans. Le seuil sait. Passez.
+
+Depuis le 29/12/2026, cette page est signée de Sélène, et non plus du Passeur.
 
 ### Feuillet « Ce que voit un gnome » _(voix : Sélène, forme gnome)_
 
