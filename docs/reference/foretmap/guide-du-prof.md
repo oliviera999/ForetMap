@@ -161,6 +161,13 @@ Les élèves voient les tâches sur la carte et dans leur liste. Sur une tâche,
 La tâche passe alors dans la section **« ⏳ En attente de validation »** de votre côté. Les
 tâches dont l'échéance approche s'affichent dans l'encart **« 🚨 Urgent ! »**.
 
+### Faire des équipes
+
+Dans « n3boss & utilisateurs » → **Groupes**, le bouton **« Équipes »** de la classe répartit les
+élèves présents en équipes de même taille. On peut décocher les absents, demander que deux élèves
+soient ensemble ou séparés, refaire un tirage, puis copier ou imprimer la feuille. Rien n'est
+enregistré. Détail : [Composer des équipes](comptes-roles-et-groupes.md#composer-des-équipes).
+
 ### Donner un temps de travail
 
 En haut de l'onglet **Séances**, le **Sablier** compte 1, 2, 5 ou 10 minutes : « Départ »,

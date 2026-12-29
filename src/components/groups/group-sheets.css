@@ -1,0 +1,188 @@
+/*
+ * Fenêtres « Composer des équipes » et « Feuille de QR codes » d'un groupe, et leurs feuilles
+ * imprimées (`PrintSheet.jsx`). Chargé à la demande avec l'administration des groupes.
+ */
+
+.group-sheet-dialog h4 {
+  margin: 16px 0 8px;
+  font-size: var(--text-base);
+}
+.group-sheet-dialog fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.group-sheet-dialog legend {
+  padding: 0;
+  margin: 16px 0 8px;
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+}
+.group-sheet-hint {
+  margin: 4px 0 8px;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+.group-sheet-warning {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--ink-warning);
+  border-radius: 8px;
+  color: var(--ink-warning);
+  font-size: var(--text-sm);
+}
+.group-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Cases et boutons radio : toute la ligne se touche. */
+.group-sheet-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.group-sheet-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.group-sheet-check span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.compose-teams__split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+.compose-teams__split input[type='number'] {
+  width: 88px;
+  min-height: 44px;
+}
+.compose-teams__students {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 0 12px;
+  max-height: 268px;
+  overflow-y: auto;
+  padding: 0 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+}
+.compose-teams__pair-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.compose-teams__pair-form select {
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: 44px;
+}
+.compose-teams__pairs {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.compose-teams__pairs li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+.compose-teams__pairs li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Équipes : même grille à l'écran et sur le papier. */
+.group-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group-teams > li {
+  padding: 10px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  break-inside: avoid;
+}
+.group-teams__name {
+  display: block;
+  margin-bottom: 4px;
+}
+.group-teams__members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group-teams__members li {
+  overflow-wrap: anywhere;
+}
+
+.fm-print-sheet {
+  display: none;
+}
+
+@page fm-sheet {
+  size: A4 portrait;
+  margin: 15mm;
+}
+@media print {
+  body:has(> .fm-print-sheet) {
+    display: block;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: #fff;
+  }
+  html:has(> body > .fm-print-sheet) {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  body:has(> .fm-print-sheet) > :not(.fm-print-sheet) {
+    display: none !important;
+  }
+  .fm-print-sheet {
+    page: fm-sheet;
+    display: block;
+    color: #000;
+    background: #fff;
+    font-family: var(--font-sans);
+    font-size: 13pt;
+    line-height: 1.4;
+  }
+  .fm-print-sheet h1 {
+    margin: 0 0 8mm;
+    color: #000;
+    font-size: 24pt;
+    overflow-wrap: anywhere;
+  }
+  .fm-print-sheet .group-teams {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6mm;
+  }
+  .fm-print-sheet .group-teams > li {
+    border-color: #000;
+  }
+  .fm-print-sheet .group-teams__name {
+    font-size: 15pt;
+  }
+}
