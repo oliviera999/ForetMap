@@ -26,6 +26,28 @@ before(async () => {
   ctx = await createTenirGame({ stamp: Date.now() });
 });
 
+test('summarizeRounds : un tour laissé ouvert plusieurs jours ne fausse pas la moyenne', () => {
+  const out = summarizeRounds([
+    {
+      round_number: 1,
+      phase: 'clos',
+      started_at: '2026-12-01T09:00:00Z',
+      ended_at: '2026-12-01T09:40:00Z',
+    },
+    {
+      round_number: 2,
+      phase: 'clos',
+      started_at: '2026-12-01T09:40:00Z',
+      ended_at: '2026-12-08T09:40:00Z',
+    },
+  ]);
+  assert.equal(out.dureeMoyenneMinutes, 40);
+  assert.equal(out.dureeMaxMinutes, 40);
+  assert.equal(out.toursSurPlusieursSeances, 1);
+  assert.match(out.items[1].note, /au-delà d’une séance/);
+  assert.equal(out.items[1].dureeMinutes, 7 * 24 * 60, 'la durée brute reste lisible');
+});
+
 test('summarizeRounds : une durée négative sort `null` avec la note « horodatage incohérent »', () => {
   const out = summarizeRounds([
     {

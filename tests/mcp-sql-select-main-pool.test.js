@@ -62,6 +62,58 @@ test('lecture sur le pool principal, pagination', async () => {
   }
 });
 
+test('le tri demandé est gardé, y compris décroissant et page par page', async () => {
+  const sql = 'SELECT id FROM permissions_tri ORDER BY id DESC';
+  await execute('CREATE TABLE IF NOT EXISTS permissions_tri (id INT PRIMARY KEY)');
+  try {
+    await execute('INSERT IGNORE INTO permissions_tri (id) VALUES (3),(1),(7),(5),(2),(6),(4)');
+    const read = async (extra) => {
+      const r = await fx.callTool(app, adminToken, 'foretmap_sql_select', { sql, ...extra });
+      assert.equal(r.isError, false, r.text);
+      return r.data;
+    };
+    const one = await read({ limit: 3 });
+    assert.deepEqual(
+      one.rows.map((r) => r.id),
+      [7, 6, 5],
+    );
+    const two = await read({ limit: 3, offset: one.next_offset });
+    assert.deepEqual(
+      two.rows.map((r) => r.id),
+      [4, 3, 2],
+    );
+    const own = await read({ sql: `${sql} LIMIT 2`, limit: 100 });
+    assert.deepEqual(
+      own.rows.map((r) => r.id),
+      [7, 6],
+    );
+    assert.equal(own.next_offset, undefined);
+    const bound = await read({
+      sql: 'SELECT id, ? AS note FROM permissions_tri WHERE id IN (?, ?) ORDER BY id DESC',
+      params: ['« été »', 2, 6],
+    });
+    assert.deepEqual(bound.rows, [
+      { id: 6, note: '« été »' },
+      { id: 2, note: '« été »' },
+    ]);
+  } finally {
+    await execute('DROP TABLE IF EXISTS permissions_tri');
+  }
+});
+
+test('erreurs qui aident : mot réservé, colonnes de même nom', async () => {
+  const reserved = await fx.callTool(app, adminToken, 'foretmap_sql_select', {
+    sql: 'SELECT status FROM tasks',
+  });
+  assert.equal(reserved.isError, true);
+  assert.match(reserved.text, /mot réservé.*`status`/);
+  const twice = await fx.callTool(app, adminToken, 'foretmap_sql_select', {
+    sql: 'SELECT a.id, b.id FROM plants a JOIN plants b ON a.id = b.id',
+  });
+  assert.equal(twice.isError, true);
+  assert.match(twice.text, /alias/);
+});
+
 test('écriture déguisée : refusée par l’analyse, et par READ ONLY (1792) en dernier recours', async () => {
   for (const sql of [
     "UPDATE plants SET name = 'x' WHERE id = 1",

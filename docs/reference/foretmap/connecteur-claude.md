@@ -125,6 +125,27 @@ glossaire. Rien d'autre : ni comptes, ni réglages, ni suppression de fiches.
 > cela, une future mise à jour pourrait remettre l'ancienne version. Pour une correction qui
 > peut attendre, on peut aussi ne demander **que** ce fichier, sans rien modifier sur le site.
 
+## Écrire directement dans la base (administrateurs)
+
+Pour une correction de données que le site ne propose pas, l'assistant peut écrire dans la base.
+C'est immédiat, et cela **contourne les règles du site** : pour les tâches, les inscriptions ou une
+partie de Gnomes & Licornes, demandez-lui plutôt de passer par le site.
+
+- **Essayer d'abord** : l'assistant peut faire l'écriture à blanc et montrer les lignes avant et
+  après. Rien n'est gardé.
+- **Tout ou rien** : plusieurs écritures liées passent ensemble ; si l'une échoue, aucune n'est
+  gardée.
+- **Revenir en arrière** : l'assistant reçoit de quoi annuler son écriture. Quand ce n'est pas
+  possible (trop de lignes, par exemple), il le sait et peut vous le dire. Une annulation écrase ce
+  qui a été modifié entre-temps.
+
+Les mots de passe et les secrets restent hors d'atteinte, et chaque écriture va au **journal
+d'audit**.
+
+Pour **Gnomes & Licornes**, l'assistant peut aussi faire tout ce que vous faites dans la console du
+jeu, avec les mêmes règles, sauf ouvrir une session, changer un mot de passe ou donner le code
+d'une classe.
+
 ## Surveiller le site (administrateurs)
 
 - **Rapport de santé** : demandez « comment va le site ? ». L'assistant répond par un statut

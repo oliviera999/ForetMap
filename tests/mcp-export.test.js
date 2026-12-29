@@ -59,6 +59,40 @@ for (const format of ['csv', 'xlsx', 'json']) {
   });
 }
 
+test('export : toutes les lignes une fois, dans l’ordre demandé', async () => {
+  const { execute, queryOne } = require('../database');
+  await execute('CREATE TABLE IF NOT EXISTS mcp_tmp_export (id INT PRIMARY KEY, g INT)');
+  try {
+    // Plus d'une ancienne page (5 000) : le tri et l'unicité se vérifient au-delà.
+    await execute(`INSERT INTO mcp_tmp_export (id, g)
+      SELECT a.n * 1000 + b.n * 100 + c.n * 10 + d.n, d.n FROM
+        ${['a', 'b', 'c', 'd']
+          .map(
+            (x) =>
+              `(SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
+                UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) ${x}`,
+          )
+          .join(', ')}`);
+    assert.equal(Number((await queryOne('SELECT COUNT(*) AS n FROM mcp_tmp_export')).n), 10000);
+    const r = await fx.callTool(app, adminToken, 'foretmap_export', {
+      sql: 'SELECT id FROM mcp_tmp_export WHERE id >= ? ORDER BY g, id DESC',
+      params: [1000],
+      format: 'json',
+    });
+    assert.equal(r.isError, false, r.text);
+    written.push(r.data.file);
+    const rows = JSON.parse(fs.readFileSync(path.join(EXPORT_DIR, r.data.file), 'utf8'));
+    const ids = (Array.isArray(rows) ? rows : rows.rows).map((x) => x.id);
+    assert.equal(ids.length, 9000);
+    assert.deepEqual(
+      ids,
+      [...ids].sort((x, y) => (x % 10) - (y % 10) || y - x),
+    );
+  } finally {
+    await execute('DROP TABLE IF EXISTS mcp_tmp_export');
+  }
+});
+
 test('table entière : colonnes secrètes retirées', async () => {
   const r = await fx.callTool(app, adminToken, 'foretmap_export', {
     table: 'users',

@@ -45,6 +45,8 @@ const GL_TOOLS = [
   'gl_seance',
   'gl_sim_reports',
   'gl_rewards',
+  'gl_api',
+  'gl_api_catalog',
 ];
 const RANKING_RE = /"(?:rank|rang|classement|position|score|podium)"\s*:/i;
 
@@ -502,6 +504,97 @@ test('gl_game_diagnostic : invariants, grand livre, réserves, durées, compteur
   assert.equal(d.data.compteurs.fouilles, 0);
   assert.ok(d.data.compteurs.evenements.tour_ouvert >= 1);
   assert.ok(!('snapshot' in d.data), 'l’instantané par joueur ne sort pas');
+});
+
+test('gl_game_journal : un évènement sans numéro prend le tour ouvert à son heure', async () => {
+  const gameId = Number(ctx.game.id);
+  const insert = (sqlDate) =>
+    execute(
+      `INSERT INTO gl_game_events (game_id, actor_type, event_type, payload_json, created_at)
+       SELECT ?, 'system', 'de_essai_mcp', '{}', ${sqlDate} FROM gl_game_rounds WHERE game_id = ? AND round_number = 1`,
+      [gameId, gameId],
+    );
+  await insert('started_at');
+  await insert('started_at - INTERVAL 2 DAY');
+  try {
+    const list = (extra) =>
+      call('gl_game_journal', { action: 'list', game_id: gameId, type: 'de_essai_mcp', ...extra });
+    const tous = await list({});
+    assert.deepEqual(
+      tous.data.items.map((e) => e.roundNumber),
+      [null, 1],
+    );
+    const tour = await list({ round: 1 });
+    assert.equal(tour.data.items.length, 1, tour.text);
+    assert.equal(tour.data.items[0].roundInferred, true);
+  } finally {
+    await execute("DELETE FROM gl_game_events WHERE event_type = 'de_essai_mcp'");
+  }
+});
+
+test('gl_game_diagnostic : une bourse commune à deux parties n’est pas un écart', async () => {
+  const gameId = Number(ctx.game.id);
+  const pid = Number(ctx.players[0].id);
+  const avant = await queryOne(
+    'SELECT health_points h, power_points g FROM gl_players WHERE id = ?',
+    [pid],
+  );
+  const ligne = (game, dg, solde) =>
+    execute(
+      `INSERT INTO gl_resource_ledger (game_id, player_id, delta_health, delta_power, solde_health_apres, solde_power_apres, cause)
+       VALUES (?, ?, 0, ?, ?, ?, 'geste_prof')`,
+      [game, pid, dg, avant.h, solde],
+    );
+  const soldes = async () => {
+    const d = await call('gl_game_diagnostic', { action: 'get', game_id: gameId });
+    assert.equal(d.isError, false, d.text);
+    return d.data.invariants.violations.filter((v) => v.code === 'LIVRE_SOLDE');
+  };
+  try {
+    await ligne(gameId, 1, 6);
+    await ligne(null, -1, 5);
+    await execute('UPDATE gl_players SET power_points = 5 WHERE id = ?', [pid]);
+    assert.deepEqual(await soldes(), [], 'le dernier mouvement, hors de cette partie, tombe juste');
+    await execute('UPDATE gl_players SET power_points = 4 WHERE id = ?', [pid]);
+    assert.equal((await soldes()).length, 1, 'un vrai écart reste vu');
+  } finally {
+    await execute('DELETE FROM gl_resource_ledger WHERE player_id = ? AND id > 0', [pid]);
+    await execute('UPDATE gl_players SET power_points = ? WHERE id = ?', [avant.g, pid]);
+  }
+});
+
+test('gl_api : toute route du jeu, avec ses règles ; sessions et codes refusés', async () => {
+  const gameId = Number(ctx.game.id);
+  const lu = await call('gl_api', { method: 'GET', path: `/api/gl/games/${gameId}` });
+  assert.equal(lu.isError, false, lu.text);
+  assert.equal(lu.data.status, 200, lu.text);
+  const absent = await call('gl_api', { method: 'GET', path: '/api/gl/games/99999999' });
+  assert.equal(absent.isError, false);
+  assert.equal(absent.data.status, 404, 'le refus de la route est rendu tel quel');
+  for (const path of [
+    '/api/gl/auth/staff/login',
+    '/api/gl/auth/admin/impersonate',
+    '/api/gl/AUTH/change-password',
+    '/api/gl/class-link/session',
+    `/api/gl/classes/${Number(ctx.cls.id)}/lien`,
+    `/api/gl/admin/players/${Number(ctx.players[0].id)}/reset-password`,
+  ]) {
+    const r = await call('gl_api', { method: 'POST', path, body: {} });
+    assert.equal(r.isError, true, path);
+    assert.match(r.text, /refusée par le pont/, path);
+  }
+  const me = await call('gl_api', { method: 'GET', path: '/api/gl/auth/me' });
+  assert.equal(me.data.status, 200, me.text);
+  const ailleurs = await call('gl_api', { method: 'GET', path: '/api/tasks' });
+  assert.equal(ailleurs.isError, true);
+  const lecteur = await call(
+    'gl_api',
+    { method: 'POST', path: `/api/gl/games/${gameId}/start`, body: {} },
+    readToken,
+  );
+  assert.match(lecteur.text, /foretmap\.write/);
+  const prof = await call('gl_api', { method: 'GET', path: '/api/gl/games' }, profToken);
+  assert.match(prof.text, /maître du jeu|MCP_GL_FORBIDDEN/);
 });
 
 test('gl_settings : lecture par la route (source, métadonnées), écriture validée, gl_settings reste refusée en SQL', async () => {
