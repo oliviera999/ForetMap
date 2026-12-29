@@ -273,6 +273,9 @@ T1 à T19 : traités le 29/12/2026, détail dans `CHANGELOG.md`. Ce que le trava
   de la base, a été sourcé et ajouté (migration `434`).
 - **T12.** L'invitation se tait tant qu'une partie est ouverte ; dans une classe où la partie dure des semaines, elle
   se verra peu.
+- **T16.** Encore sans protection dans G&L : chapitres et plateau, zones du royaume, pages de contenu, tutoriels, réseau
+  trophique, comptes, réglages, packs mascotte. Dans ForetMap : l'éditeur de quiz, et une plante modifiée par le
+  connecteur, qui n'avance pas `edit_revision`.
 - **T18.** Défauts anciens des imports de G&L, gardés tels quels : une question importée sur un emplacement déjà pris
   (biome, catégorie, numéro) remplace l'autre sans prévenir ; un statut vide réactive une question désactivée ; le
   réimport d'un export du lore remet l'ordre des chapitres à 0.

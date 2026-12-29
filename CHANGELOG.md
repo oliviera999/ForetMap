@@ -184,6 +184,10 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
   s'ouvrent sur ce niveau ; « Tous niveaux » et la recherche donnent toute la liste.
 - **Installer le jeu** : une invitation discrète, que l'on peut masquer pour de bon, avec la marche à suivre sur iPhone et
   iPad. Jamais pendant une partie, en projection, en découverte ou à la borne.
+- **Éditeurs de contenus** : si une espèce, un sort, un terme du glossaire, un feuillet ou une question a été modifié
+  ailleurs (collègue, import, connecteur Claude) pendant que la fiche est ouverte, l'enregistrement ne l'écrase plus en
+  silence. La fenêtre « Fiche modifiée entre-temps », la même que dans ForetMap, propose d'écraser ou de ne pas
+  enregistrer ; la saisie reste à l'écran.
 - **Commentaires de contexte**, qu'aucun écran n'utilisait : route et interrupteur retirés. Rien n'est supprimé en base ;
   l'export et l'effacement des comptes les couvrent toujours.
 
