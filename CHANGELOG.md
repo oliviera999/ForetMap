@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — audit du connecteur MCP, outils G&L
+
+- [`docs/AUDIT_MCP_GL_2026-12-29.md`](docs/AUDIT_MCP_GL_2026-12-29.md) : réponses fausses ou incomplètes relevées, dont le
+  tri perdu par `foretmap_sql_select`, et six lots de correction proposés. Aucun changement de code.
+
 ### Modifié — G&L : les animaux passent de temps à autre, avec la musique
 
 - **Un seul animal à la fois**, quelques secondes, discrètement ; puis deux à quatre minutes de musique seule. Avant, tous
