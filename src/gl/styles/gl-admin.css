@@ -1907,3 +1907,9 @@ details.admin-section > summary::after {
   height: 130px;
   object-fit: contain;
 }
+
+.gl-species-prefill .species-prefill__sources-grid,
+.gl-species-prefill .species-prefill__plantnet-body {
+  margin-top: 0;
+  padding: 0 10px 10px;
+}

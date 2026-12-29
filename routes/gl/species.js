@@ -31,6 +31,8 @@ const { glEditRevision, withGlEditRevision } = require('../../lib/glEditRevision
 const { normalizeOptionalString } = require('../../lib/shared/httpHelpers');
 const speciesService = require('../../lib/biodiv/speciesService');
 const { logRouteError } = require('../../lib/routeLog');
+const { cladePath, COLLAPSE_PROFILE_COLLEGE } = require('../../lib/clades');
+const { loadAllClades } = require('../../lib/biodiv/cladesRead');
 /** Filtres de requête optionnels (`?q=`, `?categorie=`…) : chaîne rognée ou `null`. */
 const normalizeOptionalFilter = normalizeOptionalString;
 const normalizeBiomeSlug = normalizeOptionalString;
@@ -118,7 +120,7 @@ router.get(
             statut_iucn, endemique, role_ecologique, adaptations_cles, taille_adulte, poids_adulte,
             regime_alimentaire, longevite, reproduction, observation_terrain, description_courte,
             anecdote, present_dans_qcm, mots_cles, wikipedia_title, wikipedia_url, photo_url, photo_locale, photo_credit,
-            photo_licence, photo_licence_url, statut
+            photo_licence, photo_licence_url, statut, clade_id
        FROM gl_species
       WHERE biome_slug = ? AND statut = 'actif'
       ORDER BY type ASC, groupe ASC, nom_commun ASC`,
@@ -203,6 +205,29 @@ router.get(
   }),
 );
 
+/**
+ * GET /api/gl/species/:code/clade-path — fil « Êtres vivants › … » de l'espèce, avec le caractère
+ * partagé de chaque groupe. Arbre réduit du collège ; `?profile=complet` : tous les groupes.
+ * `path: []` pour une espèce sans groupe : la fiche n'affiche alors rien.
+ */
+router.get(
+  '/species/:code/clade-path',
+  requireGlPermission('gl.read'),
+  asyncHandler(async (req, res) => {
+    const code = String(req.params.code || '').trim();
+    const row = await queryOne(
+      'SELECT clade_id, statut FROM gl_species WHERE species_code = ? LIMIT 1',
+      [code],
+    );
+    if (!row || (row.statut !== 'actif' && !hasGlPermission(req.glAuth, 'gl.content.manage'))) {
+      return res.status(404).json({ error: 'Espèce introuvable' });
+    }
+    if (!row.clade_id) return res.json({ path: [], collapsed: false });
+    const profile = req.query?.profile === 'complet' ? null : COLLAPSE_PROFILE_COLLEGE;
+    return res.json(cladePath(await loadAllClades(), row.clade_id, profile));
+  }),
+);
+
 const ADMIN_SPECIES_LIST_LIMIT = 500;
 
 function handleSpeciesCrudError(res, err) {
@@ -222,7 +247,7 @@ async function loadAdminSpeciesDetail(code) {
             statut_iucn, endemique, role_ecologique, adaptations_cles, taille_adulte, poids_adulte,
             regime_alimentaire, longevite, reproduction, observation_terrain, description_courte,
             anecdote, present_dans_qcm, mots_cles, wikipedia_title, wikipedia_url, photo_url, photo_locale, photo_credit,
-            photo_licence, photo_licence_url, statut
+            photo_licence, photo_licence_url, statut, clade_id
        FROM gl_species
       WHERE species_code = ?
       LIMIT 1`,

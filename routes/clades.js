@@ -18,14 +18,15 @@ const { normalizeOptionalString } = require('../lib/shared/httpHelpers');
 const { mapPresenceSubquery } = require('../lib/biodiv/presenceService');
 const {
   indexClades,
-  ancestorChain,
   wouldCreateCycle,
   buildNestedActivityTree,
   gradePlantPlacement,
   isCollegeTreeProfile,
   collapseForProfile,
   collapsedCladeIdFor,
+  cladePath,
 } = require('../lib/clades');
+const { CLADE_READ_COLUMNS, loadAllClades } = require('../lib/biodiv/cladesRead');
 
 const router = express.Router();
 const manageClades = requirePermission('plants.manage');
@@ -49,21 +50,6 @@ function normalizeCladePayload(body) {
     ? Math.trunc(Number(body.sort_order ?? body.sortOrder))
     : 0;
   return { id, name, sharedAttribute, description, parentId, sortOrder };
-}
-
-/**
- * Colonnes lues d'une boîte. `label_simple`, `attribute_simple` et `visible_college` (socle
- * collège, migration `college_socle`) sont exposées en lecture seule.
- */
-const CLADE_READ_COLUMNS =
-  'id, parent_id, name, label_simple, shared_attribute, attribute_simple, description, sort_order, visible_college';
-
-async function loadAllClades() {
-  return queryAll(
-    `SELECT ${CLADE_READ_COLUMNS}
-       FROM clades
-      ORDER BY sort_order ASC, name ASC`,
-  );
 }
 
 /**
@@ -294,36 +280,9 @@ router.get(
     const id = normalizeCladeId(req.params?.id);
     if (!id) return res.status(400).json({ error: 'Identifiant de groupe invalide' });
     const items = await loadAllClades();
-    const byId = indexClades(items);
-    if (!byId.has(id)) return res.status(404).json({ error: 'Groupe introuvable' });
-    const profile = readTreeProfile(req);
-    if (profile) {
-      const reduced = collapseForProfile(items, profile);
-      if (reduced.collapsed) {
-        const target = collapsedCladeIdFor(reduced, id);
-        const reducedById = indexClades(reduced.items);
-        const path = target
-          ? ancestorChain(reducedById, target).map((n) => ({
-              id: n.id,
-              name: n.name,
-              shared_attribute: n.shared_attribute,
-              full_name: n.full_name,
-              full_shared_attribute: n.full_shared_attribute,
-              visible_college: 1,
-            }))
-          : [];
-        return res.json({ path, collapsed: true });
-      }
-    }
-    const path = ancestorChain(byId, id).map((n) => ({
-      id: n.id,
-      name: n.name,
-      shared_attribute: n.shared_attribute,
-      label_simple: n.label_simple ?? null,
-      attribute_simple: n.attribute_simple ?? null,
-      visible_college: Number(n.visible_college) === 1 ? 1 : 0,
-    }));
-    return res.json({ path });
+    if (!indexClades(items).has(id)) return res.status(404).json({ error: 'Groupe introuvable' });
+    const { path, collapsed } = cladePath(items, id, readTreeProfile(req));
+    return res.json(collapsed ? { path, collapsed } : { path });
   }),
 );
 

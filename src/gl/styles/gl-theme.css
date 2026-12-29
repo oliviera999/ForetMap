@@ -5213,6 +5213,61 @@ img.gl-picto {
   }
 }
 
+/* Groupes emboîtés de l'espèce : un bouton par groupe, son caractère partagé écrit dessous. */
+.gl-clade-fil {
+  margin-top: 0.5rem;
+}
+
+.gl-clade-fil > .gl-hint {
+  margin: 0 0 6px;
+}
+
+.gl-clade-fil__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-clade-fil__item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gl-clade-fil__name {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  font: inherit;
+  text-align: left;
+  border: 1px solid var(--gl-border, rgba(1, 58, 64, 0.18));
+  border-radius: var(--gl-radius-control);
+  background: var(--gl-surface, var(--surface-plain));
+  color: var(--gl-color-text);
+}
+
+button.gl-clade-fil__name {
+  cursor: pointer;
+}
+
+.gl-clade-fil__name[aria-expanded='true'] {
+  border-color: var(--gl-color-primary);
+  background: color-mix(in srgb, var(--gl-color-primary) 10%, var(--surface-plain));
+}
+
+.gl-clade-fil__name:focus-visible {
+  outline: 2px solid var(--gl-color-primary);
+  outline-offset: 2px;
+}
+
+.gl-clade-fil__caractere {
+  margin: 6px 0 0;
+}
+
 .gl-species-detail-modal__section {
   margin-top: 1rem;
 }
@@ -5221,6 +5276,7 @@ img.gl-picto {
   margin-top: 0.5rem;
 }
 
+.gl-clade-fil h3,
 .gl-species-detail-modal__section h3 {
   margin: 0 0 0.5rem;
   font-size: var(--text-sm);
