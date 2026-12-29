@@ -27,6 +27,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Rapport de santé : les connexions du connecteur sur 24 h sont enfin comptées ; l'écart de schéma couvre les tables
   `gl_*`.
 - Deux contrôles du corpus G&L moins bruyants (niveaux hors 6ᵉ, liens glossaire ↔ questions).
+
 ### Ajouté — G&L : l'album d'Olu
 
 - **Au camp de chaque monde**, une page de l'album arrive : un portrait, ce qu'Olu en dit, et la classe lui répond.
