@@ -110,6 +110,9 @@ test('aucun index supprimé par une migration ne reste déclaré dans le schéma
     for (const m of clean.matchAll(/DROP INDEX (?:IF EXISTS )?`?(\w+)`?/gi)) {
       const index = m[1];
       if (!new RegExp(`(?:INDEX|KEY)\\s+\`?${index}\`?\\s*\\(`, 'i').test(schemaSql)) continue;
+      // Remplacé, pas supprimé : la même instruction repose l'index sous ce nom (migration 429).
+      const suite = clean.slice(m.index + m[0].length).split(/[;']/)[0];
+      if (new RegExp(`ADD (?:INDEX|KEY)\\s+\`?${index}\`?\\s*\\(`, 'i').test(suite)) continue;
       offenders.push(`${index} (supprimé par ${file}, toujours déclaré dans schema_foretmap.sql)`);
     }
   }

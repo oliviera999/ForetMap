@@ -24,11 +24,14 @@ altérée » ; montage du panneau G&L avec des données d'essai ; recherche web 
 > - **Décisions** : type « nécrophagie » créé pour les deux produits ; la Succise entre dans le réseau
 >   des landes à la place de la bruyère cendrée ; « Retisser » reste comme il est (les liens d'un
 >   biome se lisent dans « La nature »).
-> - **Reste ouvert** : 31 espèces sans lien dans les huit biomes joués (leur proie, leur consommateur
->   ou leur pollinisateur manque au catalogue, ou la source manque) ; les trois biomes non joués (51
->   isolées) ; une vraie fiche de champignon décomposeur, choix de contenu à faire ; une fiche par
->   biome pour une même espèce (N5) ; côté ForetMap, les liens en « hypothèse » et l'absence
->   d'observation de terrain, qui demandent un travail au jardin.
+> - **Constats restants, traités ensuite** (migrations `429` et `430`) : photo du lemming ; fiche de
+>   l'amadouvier (`SP0278`), champignon décomposeur ; 69 liens sourcés pour des espèces isolées ; 21
+>   hypothèses de ForetMap documentées, 2 liens retirés ; index de `visit_tutorials` aligné. En plus :
+>   les noms des palétuviers noir et blanc étaient inversés.
+> - **Reste ouvert** : 21 espèces sans lien avec une autre (10 dans les biomes joués, 11 dans les
+>   autres), faute de source ou de partenaire au catalogue. Côté ForetMap, 345 hypothèses : 285
+>   notées « à vérifier sur le terrain » n'ont pas été recherchées, 60 l'ont été sans résultat sûr.
+>   Aucune observation de terrain n'existe encore : c'est un travail à faire au jardin.
 
 ---
 
