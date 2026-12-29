@@ -13,10 +13,8 @@
  * écoulé = (instant de lecture, ou instant de la pause) − départ − pauses cumulées.
  */
 
-/** Durées proposées d'un clic, en minutes. */
-export const SABLIER_DUREES_MINUTES = Object.freeze([1, 2, 3, 5, 8, 10]);
-export const SABLIER_SECONDES_MIN = 10;
-export const SABLIER_SECONDES_MAX = 3600;
+import { SABLIER_SECONDES_MAX, SABLIER_SECONDES_MIN } from './glSablierFormatCore.js';
+
 export const SABLIER_ACTIONS = Object.freeze(['pause', 'reprise', 'zero']);
 
 function entierPositif(value) {
@@ -97,10 +95,4 @@ export function restantSablier({ secondes, etat, nowMs }) {
     enPause: current.pausedAtMs != null,
     termine: total > 0 && restantSecondes === 0,
   };
-}
-
-/** « 3:00 », « 0:07 » : minutes et secondes sur deux chiffres. */
-export function formatSablier(secondes) {
-  const total = Math.max(0, Math.round(Number(secondes) || 0));
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }

@@ -57,6 +57,15 @@ describe('usePwaInstall', () => {
     expect(onToast).toHaveBeenCalledWith('Application installée sur cet appareil.');
   });
 
+  it('reprend une proposition du navigateur reçue avant son montage', async () => {
+    const event = { prompt: vi.fn(async () => {}), userChoice: Promise.resolve({}) };
+    const { result } = renderHook(() => usePwaInstall({ initialPrompt: event }));
+    expect(result.current.deferredInstallPrompt).toBe(event);
+    await act(() => result.current.handleInstallClick());
+    expect(event.prompt).toHaveBeenCalledTimes(1);
+    expect(result.current.deferredInstallPrompt).toBeNull();
+  });
+
   it('affiche le hint iOS si appareil iOS, non standalone et non rejeté', () => {
     detectIosDeviceMock.mockReturnValue(true);
     const { result } = renderHook(() => usePwaInstall({ onToast: vi.fn() }));

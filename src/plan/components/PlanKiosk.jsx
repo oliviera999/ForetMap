@@ -1,11 +1,8 @@
 import { useState } from 'react';
 
 import { KioskAttractScreen } from '../../shared/kiosk/KioskAttractScreen.jsx';
-import {
-  readKioskModeFromSearch,
-  restaurerAccueilBorne,
-  retirerClesLocales,
-} from '../../shared/kiosk/kioskMode.js';
+import { readKioskModeFromSearch } from '../../shared/kiosk/kioskMode.js';
+import { restaurerAccueilBorne, retirerClesLocales } from '../../shared/kiosk/kioskReset.js';
 import { useKioskScreen } from '../../shared/kiosk/useKioskScreen.js';
 import { LINK_CODE_PARAM } from '../utils/planAccessLink.js';
 import { PLAN_VARIANT } from '../utils/planVariants.js';

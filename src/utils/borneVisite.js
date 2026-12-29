@@ -9,7 +9,7 @@ import {
   safeLocalStorageWriteJson,
   safeSessionStorageRemoveItem,
 } from '../shared/platform/browserStorage.js';
-import { retirerClesLocales } from '../shared/kiosk/kioskMode.js';
+import { retirerClesLocales } from '../shared/kiosk/kioskReset.js';
 import { MAP_TEXT_SIZE_STORAGE_KEY } from '../shared/typographyTokens.js';
 import { GUEST_VISIT_MASCOT_CONFIRMED_KEY } from '../constants/app-runtime';
 import { LAST_VIEWED_MAP_STORAGE_KEY } from './lastViewedMap.js';

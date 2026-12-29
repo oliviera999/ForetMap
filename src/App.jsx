@@ -27,7 +27,6 @@ import { useStudentSessionRef } from './hooks/useStudentSessionRef';
 import { usePasswordChangeRequired } from './hooks/usePasswordChangeRequired';
 import { useShellDialogs } from './hooks/useShellDialogs';
 import { useGuestVisit } from './hooks/useGuestVisit';
-import { useBorneVisite } from './hooks/useBorneVisite.js';
 import { useAppTabNavigation } from './hooks/useAppTabNavigation';
 import { useForetBrandTheme } from './hooks/useForetBrandTheme';
 import { useAppAccess } from './hooks/useAppAccess';
@@ -58,6 +57,10 @@ const StudentMainContent = lazyScreen(fromShell('StudentMainContent'));
 const LtiArrivee = lazyScreen(() =>
   import('./components/lti/LtiArrivee.jsx').then((m) => ({ default: m.LtiArrivee })),
 );
+
+/** Hors du mode borne, presque toujours. */
+const SANS_BORNE = Object.freeze({ active: false });
+const useSansBorne = () => SANS_BORNE;
 
 /**
  * Précharge le shell connecté sans rien bloquer, quand le navigateur est inactif après
@@ -104,9 +107,12 @@ function scheduleIdlePreload() {
  * - surcouches, bandeaux, modales globales .. `components/app/App{PedagoOverlays,NoticeBanners,GlobalModals}`
  * - table de rendu par onglet ............... `components/app/{Teacher,Student}MainContent`
  *
+ * `useBorne` : mode borne (`?kiosque=1`), fourni par `components/app/AppBorne.jsx` ; il ne change
+ * jamais au cours de la vie du composant.
+ *
  * L'ordre des hooks à effets est celui d'avant le découpage : ne pas le permuter.
  */
-function App() {
+function App({ useBorne = useSansBorne }) {
   const initialSession = useMemo(() => getStoredSession(), []);
   const [student, setStudent] = useState(() => initialSession?.student || null);
   const studentRef = useStudentSessionRef(initialSession?.student || null, student);
@@ -196,7 +202,7 @@ function App() {
   const hasAuthenticatedShell = !!(student || isTeacherAccount);
 
   // Mode borne (`?kiosque=1`) : avant les données, qui lisent la dernière carte vue.
-  const borne = useBorneVisite({
+  const borne = useBorne({
     connecte: hasAuthenticatedShell,
     showPublicVisit,
     ouvrirVisite: guestVisit.handleVisitAsGuest,

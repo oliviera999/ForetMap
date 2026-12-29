@@ -92,7 +92,7 @@ export function canShowBiodivFeature(feature, levelOrLearner) {
 }
 
 /** Types d'interaction montrés dans le réseau trophique (règle commune avec G&L). */
-export { foodWebTypesForPedagoLevel } from '../shared/food-web/foodWebProfileModel.js';
+export { foodWebTypesForPedagoLevel } from '../shared/food-web/foodWebTypesForLevel.js';
 
 /**
  * Niveaux programme visibles en filtre, ou `null` pour tous. Règle portée par

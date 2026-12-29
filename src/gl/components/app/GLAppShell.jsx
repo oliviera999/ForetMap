@@ -62,6 +62,7 @@ import {
   GLComprendrePagesADemande as GLComprendrePages,
   GLGlossaryPopoverADemande as GLGlossaryPopover,
   GLGuestDemoBoardADemande as GLGuestDemoBoard,
+  GLInstallInviteADemande as GLInstallInvite,
   GLIntroOverlayADemande as GLIntroOverlay,
   GLLoreGlossaryPopoverADemande as GLLoreGlossaryPopover,
   GLNatureViewADemande as GLNatureView,
@@ -114,16 +115,15 @@ import { GLVoyageurGainToast } from '../GLVoyageurGainToast.jsx';
 import { setVoyageurSoundsAllowed } from '../../utils/glVoyageurSounds.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLAppBanners } from '../GLAppBanners.jsx';
-import { GLInstallInvite } from '../GLInstallInvite.jsx';
 import { installInviteAllowed } from '../../utils/glInstallInvite.js';
 import { GLKioskAttractOverlay } from '../GLKioskAttractOverlay.jsx';
+import { retenirLienDeSortie } from '../../../shared/kiosk/kioskLinks.js';
 import { useKioskIdleReset } from '../../../shared/kiosk/useKioskIdleReset.js';
 import {
   GL_DEMO_TOUR_SEEN_STORAGE_KEY,
   glDemoLandingTab,
   isGlDemoRequested,
   readGlDemoModeFromUrl,
-  retenirLienDeSortie,
 } from '../../utils/glDemoMode.js';
 import { getBuildBrand } from '../../../shared/brand/brandNames.js';
 import { useGlDemoAutoEntry } from '../../hooks/useGlDemoAutoEntry.js';
@@ -201,7 +201,7 @@ export function GLConnectedApp(props) {
  * @param {(notice?: string) => void} props.onOpenClassLink
  * @param {string|null} [props.initialTab]
  */
-export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, pwa = null }) {
+export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, installPromptRef }) {
   const { session, auth, token, updateSession, logout } = sessionApi;
   const isGuest = isGlGuest(auth);
   const isProjection = isGlProjection(auth);
@@ -1325,7 +1325,9 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, pwa
               activeGameId,
               game: gameState?.game,
             }) ? (
-              <GLInstallInvite pwa={pwa} />
+              <Suspense fallback={null}>
+                <GLInstallInvite installPromptRef={installPromptRef} />
+              </Suspense>
             ) : null}
 
             <main className="gl-main" id="gl-main-content">

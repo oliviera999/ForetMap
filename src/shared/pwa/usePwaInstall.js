@@ -18,9 +18,10 @@ import { detectIosDevice } from './iosDevice.js';
  * @param {object} [options]
  * @param {(msg: string) => void} [options.onToast]
  * @param {string} [options.iosHintDismissedKey] clé locale où le refus de l'astuce iOS est retenu
+ * @param {Event|null} [options.initialPrompt] `beforeinstallprompt` déjà reçu et mis de côté
  */
-export function usePwaInstall({ onToast, iosHintDismissedKey = '' } = {}) {
-  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
+export function usePwaInstall({ onToast, iosHintDismissedKey = '', initialPrompt = null } = {}) {
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(initialPrompt);
   const [showIosInstallHint, setShowIosInstallHint] = useState(false);
   const [isStandaloneMode, setIsStandaloneMode] = useState(() => {
     const displayStandalone =

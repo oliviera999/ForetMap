@@ -12,6 +12,7 @@ vi.mock('../src/services/api', async (importOriginal) => ({
 }));
 
 import { useBorneVisite } from '../src/hooks/useBorneVisite.js';
+import { KioskAttractScreen } from '../src/shared/kiosk/KioskAttractScreen.jsx';
 import { UnauthenticatedShell } from '../src/components/app/UnauthenticatedShell.jsx';
 import {
   BORNE_VISITE_KEYS,
@@ -194,7 +195,13 @@ describe('UnauthenticatedShell en mode borne', () => {
     render(
       <UnauthenticatedShell
         {...props}
-        borne={{ active: true, fermee: false, depart: false, demarrer }}
+        borne={{
+          active: true,
+          fermee: false,
+          depart: false,
+          demarrer,
+          Attente: KioskAttractScreen,
+        }}
       />,
     );
     fireEvent.click(await screen.findByRole('button', { name: /Touche l’écran pour commencer/ }));
@@ -206,7 +213,13 @@ describe('UnauthenticatedShell en mode borne', () => {
     render(
       <UnauthenticatedShell
         {...props}
-        borne={{ active: true, fermee: true, depart: false, demarrer: () => {} }}
+        borne={{
+          active: true,
+          fermee: true,
+          depart: false,
+          demarrer: () => {},
+          Attente: KioskAttractScreen,
+        }}
       />,
     );
     await waitFor(() => expect(screen.getByText(/La visite est fermée/)).toBeTruthy());

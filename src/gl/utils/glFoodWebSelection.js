@@ -1,8 +1,6 @@
 import { INTERACTION_TYPES_CORE } from '../../shared/foodWebTypes.js';
-import {
-  filterItemsForProfile,
-  foodWebTypesForPedagoLevel,
-} from '../../shared/food-web/foodWebProfileModel.js';
+import { filterItemsForProfile } from '../../shared/food-web/foodWebProfileModel.js';
+import { foodWebTypesForPedagoLevel } from '../../shared/food-web/foodWebTypesForLevel.js';
 
 /**
  * Réseau trophique de G&L : ce qu'un joueur voit, et l'habillage du choix d'espèces commun avec

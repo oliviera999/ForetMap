@@ -6,8 +6,8 @@ import {
   glDemoLandingTab,
   isGlDemoRequested,
   readGlDemoModeFromSearch,
-  retenirLienDeSortie,
 } from '../../src/gl/utils/glDemoMode.js';
+import { retenirLienDeSortie } from '../../src/shared/kiosk/kioskLinks.js';
 import { filterGlTabs } from '../../src/gl/utils/glAppShellHelpers.js';
 
 describe('glDemoMode — lecture de l’URL', () => {

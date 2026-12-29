@@ -4,8 +4,10 @@ import {
   safeLocalStorageGetItem,
   safeLocalStorageSetItem,
 } from '../../shared/platform/browserStorage.js';
+import { usePwaInstall } from '../../shared/pwa/usePwaInstall.js';
 import { GL_INSTALL_INVITE_DISMISSED_KEY } from '../utils/glInstallInvite.js';
 import { GLButton } from './ui/GLButton.jsx';
+import '../styles/gl-install-invite.css';
 
 /**
  * Invitation discrète à poser le jeu sur l'écran d'accueil (équivalent G&L du bandeau de
@@ -13,14 +15,16 @@ import { GLButton } from './ui/GLButton.jsx';
  * l'appareil peut installer : bouton là où le navigateur le propose, consigne sur iPhone et iPad.
  *
  * @param {object} props
- * @param {ReturnType<typeof import('../../shared/pwa/usePwaInstall.js').usePwaInstall>} props.pwa
+ * @param {{ current: Event|null }} props.installPromptRef proposition du navigateur, mise de
+ *   côté par `AppGL` avant le chargement du jeu
  */
-export function GLInstallInvite({ pwa }) {
+export function GLInstallInvite({ installPromptRef }) {
+  const pwa = usePwaInstall({ initialPrompt: installPromptRef.current });
   const [refusee, setRefusee] = useState(
     () => safeLocalStorageGetItem(GL_INSTALL_INVITE_DISMISSED_KEY, null) === '1',
   );
-  const peutInstaller = !!pwa?.deferredInstallPrompt;
-  if (refusee || !pwa || pwa.isStandaloneMode) return null;
+  const peutInstaller = !!pwa.deferredInstallPrompt;
+  if (refusee || pwa.isStandaloneMode) return null;
   if (!peutInstaller && !pwa.showIosInstallHint) return null;
 
   const refermer = () => {
@@ -46,6 +50,7 @@ export function GLInstallInvite({ pwa }) {
             size="sm"
             onClick={async () => {
               // Quelle que soit la réponse donnée au navigateur, elle est retenue.
+              installPromptRef.current = null; // une proposition ne sert qu'une fois
               await pwa.handleInstallClick();
               refermer();
             }}

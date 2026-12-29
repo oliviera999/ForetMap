@@ -14,13 +14,6 @@ const VisitViewLazy = lazyScreen(() =>
   import('../visit-views').then((m) => ({ default: m.VisitView })),
 );
 
-/** Écran d'attente du mode borne : hors du premier chargement, presque personne ne le voit. */
-const KioskAttractScreenLazy = lazyScreen(() =>
-  import('../../shared/kiosk/KioskAttractScreen.jsx').then((m) => ({
-    default: m.KioskAttractScreen,
-  })),
-);
-
 /** Visite invitée : aucun tutoriel proposé (constante de module — évite un tableau recréé à chaque rendu). */
 const GUEST_VISIT_TUTORIALS = [];
 
@@ -99,14 +92,12 @@ export function UnauthenticatedShell({
               <AppFooter versionPrefix={footerVersionPrefix} appVersion={appVersion} />
             </div>
           ) : borne?.active ? (
-            <TabSuspense>
-              <KioskAttractScreenLazy
-                title={getContentText(publicSettings, 'auth.title', getBuildBrand().appName)}
-                notice={borne.fermee ? 'La visite est fermée pour le moment.' : ''}
-                busy={borne.depart}
-                onStart={borne.demarrer}
-              />
-            </TabSuspense>
+            <borne.Attente
+              title={getContentText(publicSettings, 'auth.title', getBuildBrand().appName)}
+              notice={borne.fermee ? 'La visite est fermée pour le moment.' : ''}
+              busy={borne.depart}
+              onStart={borne.demarrer}
+            />
           ) : (
             <AuthScreen
               onLogin={onLogin}

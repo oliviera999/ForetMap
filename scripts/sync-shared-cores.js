@@ -79,6 +79,7 @@ const PAIRS = Object.freeze([
   ['src/shared/glSortMomentsCore.js', 'glSortMomentsCore.js'],
   // « Tenir à deux » : sabliers (durée, pause, temps restant), même calcul serveur et client.
   ['src/shared/glSablierCore.js', 'glSablierCore.js'],
+  ['src/shared/glSablierFormatCore.js', 'glSablierFormatCore.js'],
   // « Tenir à deux » : Olu dit la phrase qui correspond à l'évènement (`quand` d'une ligne, lot L1).
   ['src/shared/glOluQuandCore.js', 'glOluQuandCore.js'],
   // « Tenir à deux » : les rôles du jour, distribués par l'app (chantier projection, roles-1).

@@ -15,14 +15,13 @@ const { app } = require('../server');
 const db = require('../database');
 const { createTenirGame } = require('./helpers/glTenirFixtures');
 const {
-  SABLIER_DUREES_MINUTES,
   appliquerActionSablier,
   demarrerSablier,
-  formatSablier,
   normaliserEtatSablier,
   normaliserSecondesSablier,
   restantSablier,
 } = require('../lib/shared/glSablierCore');
+const { SABLIER_DUREES_MINUTES, formatSablier } = require('../lib/shared/glSablierFormatCore');
 const { buildSablierView, lireReglage } = require('../lib/glSablier');
 const { OVERRIDABLE_KEYS, validateOverrides } = require('../lib/glTenir');
 const { presentTenirJournalEvent } = require('../lib/glJournalPresentTenir');

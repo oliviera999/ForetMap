@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react';
 
-import { retenirLienDeSortie } from './kioskMode.js';
+import { retenirLienDeSortie } from './kioskLinks.js';
 import { reloadKiosk } from './reloadKiosk.js';
 import { useKioskIdleReset } from './useKioskIdleReset.js';
 

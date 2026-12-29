@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api, getStoredSession } from '../services/api';
-import { readKioskModeFromSearch, restaurerAccueilBorne } from '../shared/kiosk/kioskMode.js';
+import { KioskAttractScreen } from '../shared/kiosk/KioskAttractScreen.jsx';
+import { readKioskModeFromSearch } from '../shared/kiosk/kioskMode.js';
+import { restaurerAccueilBorne } from '../shared/kiosk/kioskReset.js';
 import { useKioskScreen } from '../shared/kiosk/useKioskScreen.js';
 import { effacerTracesVisite } from '../utils/borneVisite.js';
 
@@ -15,6 +17,7 @@ const personneNEstConnecte = () => !getStoredSession();
  * connexion, retour à l'accueil après inactivité, visite vierge pour le suivant. Inactif dès
  * qu'une session existe sur l'appareil : l'adresse ne déconnecte personne et n'efface rien.
  *
+ * Chargé seulement quand l'adresse demande la borne (`components/app/AppBorne.jsx`).
  * À appeler avant `useShellMapData`, qui lit la dernière carte vue dans le stockage local.
  *
  * @param {object} params
@@ -23,7 +26,8 @@ const personneNEstConnecte = () => !getStoredSession();
  * @param {() => void} params.ouvrirVisite
  * @param {object|null} params.publicSettings
  * @param {boolean} params.publicSettingsReady
- * @returns {{ active: boolean, fermee: boolean, depart: boolean, demarrer: () => void }}
+ * @returns {{ active: boolean, fermee: boolean, depart: boolean, demarrer: () => void,
+ *   Attente: import('react').ComponentType<any> }} `Attente` : écran d'attente, rendu par le shell
  */
 export function useBorneVisite({
   connecte,
@@ -74,5 +78,5 @@ export function useBorneVisite({
     else if (active && ouverteRef.current) revenirALAccueil();
   }, [active, showPublicVisit, revenirALAccueil]);
 
-  return { active, fermee, depart, demarrer };
+  return { active, fermee, depart, demarrer, Attente: KioskAttractScreen };
 }
