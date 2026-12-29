@@ -16,6 +16,7 @@ import {
   buildGlAckWarning,
   buildGlLockedPageMessage,
   cooldownDeadline,
+  momentDeReprise,
   GATING_VOICE_GL,
 } from '../utils/learningGatingChallengeClient.js';
 import { oluAcknowledgeAside, oluAsideKindForResource } from '../utils/oluLearningVoice.js';
@@ -31,7 +32,7 @@ import { oluAcknowledgeAside, oluAsideKindForResource } from '../utils/oluLearni
  * `summary.announce === false` (réglage prof « Annoncer le contrôle sur le bouton »,
  * résolu côté serveur) éteint l'annonce sans rien changer au conditionnement lui-même.
  */
-export function buildButtonAnnounce(summary, itemTitle = '') {
+export function buildButtonAnnounce(summary, itemTitle = '', { voix = '' } = {}) {
   const none = { announceBadge: '', announceTitle: '' };
   if (!summary || summary.announce === false) return none;
 
@@ -42,6 +43,12 @@ export function buildButtonAnnounce(summary, itemTitle = '') {
 
   const label = itemTitle ? `« ${itemTitle} »` : 'ce contenu';
   if (state.kind === 'locked') {
+    if (voix !== GATING_VOICE_GL) {
+      return {
+        announceBadge: '🔒',
+        announceTitle: `Pas encore : tu pourras réessayer de valider ${label} ${momentDeReprise(summary)}.`,
+      };
+    }
     const remaining = cooldownRemainingLabel(summary) || 'quelques minutes';
     return {
       announceBadge: '🔒',
@@ -112,6 +119,8 @@ export function LearningAcknowledgeButton({
    * la lecture est alors gardée sur l'appareil).
    */
   confirmWhenChallengeUnavailable = null,
+  /** ForetMap : temps de réflexion avant de valider une réponse (secondes ; 0 = aucun). */
+  delaiReflexionSecondes = 0,
   /**
    * Voix des textes du conditionnement : `'gl'` (Gnomes & Licornes) dit le délai en clair sous
    * le bouton et après une erreur, et remplace le bouton par l'heure de réessai pendant le
@@ -409,7 +418,9 @@ export function LearningAcknowledgeButton({
 
   // Annonce portée par le bouton : sans elle, l'élève ne découvrait le contrôle
   // qu'une fois la fenêtre ouverte — il s'engageait sans savoir ce qui l'attendait.
-  const { announceBadge, announceTitle } = buildButtonAnnounce(gatingSummary, itemTitle);
+  const { announceBadge, announceTitle } = buildButtonAnnounce(gatingSummary, itemTitle, {
+    voix: voice,
+  });
 
   const currentQuestion = pendingQuestions[questionIndex] || null;
   const gatingRules = buildGatingRules(challenge, { voix: voice });
@@ -466,7 +477,7 @@ export function LearningAcknowledgeButton({
           // Pas d'annonce à faire : reste la pastille d'état, qui dit le « déjà acquis »
           // (que l'annonce ne dit jamais) et prend le relais si l'annonce est éteinte.
           // Les afficher toutes les deux ferait doublon sur le même bouton.
-          <LearningGatingStateIcon summary={gatingSummary} done={isDone} />
+          <LearningGatingStateIcon summary={gatingSummary} done={isDone} voix={voice} />
         )}
       </button>
       {announceTitle ? <span className="sr-only">{announceTitle}</span> : null}
@@ -521,9 +532,12 @@ export function LearningAcknowledgeButton({
 
           {flowPhase === 'locked' ? (
             <>
-              <h3 id="learning-ack-title">{glVoice ? 'Pas encore' : 'Réessaie plus tard'}</h3>
+              <h3 id="learning-ack-title">Pas encore</h3>
               <p className="tuto-read-ack-intro learning-gating-quiz__cooldown" role="alert">
-                {buildCooldownLockMessage(cooldown, itemTitle, { voix: voice })}
+                {buildCooldownLockMessage(cooldown, itemTitle, {
+                  voix: voice,
+                  resourceType: gatingResource?.resourceType,
+                })}
               </p>
               <div className="tuto-read-ack-actions">
                 <button
@@ -594,6 +608,7 @@ export function LearningAcknowledgeButton({
                 choiceAid={choiceAid}
                 voix={voice}
                 onCooldownLocked={handleCooldownLocked}
+                delaiReflexionSecondes={delaiReflexionSecondes}
               />
             </>
           ) : null}

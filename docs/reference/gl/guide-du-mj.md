@@ -114,6 +114,11 @@ en bas :
   enregistrement du bilan de la séance, la projection montre six secondes les cartes gardées par la classe (« La
   caravane garde 18 cartes : la Lumière grandit. »), jamais le compte d'une équipe ; une correction du bilan ne le
   rejoue pas.
+- **Ce que la partie a fait travailler** (au voile ou tour clos, sous le bilan Team Spirit) : les notions du programme
+  des questions de science posées depuis le début de la partie, avec leur nombre. C'est un bilan de la partie
+  entière : rien par élève, rien par équipe, aucun taux de réussite. Une question peut compter pour plusieurs
+  notions, et certaines n'en ont pas : l'écran dit combien. Les questions du récit et de lecture ne comptent pas.
+  Le bloc n'est que dans votre console. Si vous projetez la console elle-même, la classe le voit aussi.
 
 ### La tablette d'équipe, en trois choses
 
@@ -214,23 +219,46 @@ tablette : la projection ne le montre pas et ne le sonne pas.
 Le son activé, « Volumes » ouvre deux curseurs, « Musique » et « Sons » : baissez la musique sans perdre les sons, ou
 l'inverse. Le poste garde votre réglage.
 
-**Dans la forêt caducifoliée, on entend la forêt.** Pendant le tour, la musique laisse la place au vent et à quatre sons
-du printemps : le tambourinage du pic épeiche (des coups de bec très rapides sur le bois, qui lui servent de chant), le
-chant du merle noir, les appels du crapaud commun au bord d'une mare, le chant de la chouette hulotte. Un son se tait dès
-que le voile entame un nouveau quart de la forêt ; quand une page tient, un son revient. Une réponse à revoir n'en fait
-taire aucun. Au camp, la classe entend les sons qui restent et ceux que ses pages ont ramenés.
+**On entend le milieu que la caravane traverse.** Pendant le tour, la musique continue et, de temps à autre, un animal
+du milieu se fait entendre : un seul à la fois, quelques secondes, avec un souffle de vent. Comptez deux à quatre
+minutes entre deux animaux ; le premier attend au moins une minute après le début du tour, et un son ramené par une
+page peut passer plus tôt. Aucun ne commence pendant une question. La musique baisse un peu pour le laisser entendre.
+Le chemin d'un milieu est découpé en autant de parts qu'il a de sons : dès que le voile entame une nouvelle part, un
+son se tait ; quand une page tient, un son revient. Toutes les pages tenues du chapitre comptent : si la caravane en a
+beaucoup, le voile ne fait plus rien taire. Une réponse à revoir n'en fait taire aucun.
 
-- « Les sons de la forêt », sous les pages tenues, montre lesquels s'entendent (♪) et lesquels se sont tus (pointillé),
-  même quand le son du poste est coupé : une ou un élève qui n'entend pas suit la même chose que les autres. Chaque animal
-  fait des pauses : c'est cette ligne qui dit s'il s'est tu.
-- « Volumes » a un curseur de plus, « Nature ». À zéro, la musique revient et la ligne disparaît de l'écran.
+| Milieu                | Ce qu'on entend, dans l'ordre où cela se tait                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Jungle                | calao, chimpanzé commun, éléphant de forêt                                                                  |
+| Savane                | zèbre des plaines, gnou bleu, lion d'Afrique, hyène tachetée                                                |
+| Sahara                | sirli du désert (une alouette), dromadaire, fennec                                                          |
+| Forêt méditerranéenne | cigale plébéienne, cerf élaphe (le brame), sanglier, grand-duc d'Europe                                     |
+| Forêt caducifoliée    | pic épeiche (son tambourinage), merle noir, crapaud commun, chouette hulotte                                |
+| Landes                | fauvette pitchou, traquet pâtre, grouse rouge (le lagopède d'Écosse), engoulevent d'Europe (un long ronron) |
+| Taïga                 | grand tétras, élan, loup gris                                                                               |
+| Toundra, l'été        | renne (le cliquetis de ses pattes), lagopède alpin, renard polaire, harfang des neiges                      |
+| Toundra, l'hiver      | bœuf musqué, renard polaire : deux sons seulement, beaucoup d'oiseaux sont partis vers le sud               |
+
+- « Les sons de la forêt », « Les sons de la savane »…, sous les pages tenues, montre lesquels s'entendent (♪) et lesquels
+  se sont tus (pointillé), même quand le son du poste est coupé : une ou un élève qui n'entend pas suit la même chose que
+  les autres. Les animaux passent rarement : c'est cette ligne qui dit si l'un d'eux s'est tu.
+- Cette ligne nomme les animaux. Quelques-uns sont aussi la réponse d'un indice de fouille (calao, fennec, engoulevent,
+  harfang, bœuf musqué) : tendre l'oreille aide à chercher, mais il reste à trouver le bon endroit sur le dessin.
+- « Volumes » a un curseur de plus, « Nature ». À zéro, plus aucun animal ne passe et la ligne disparaît de l'écran ;
+  la musique, elle, continue. Les auteurs
+  des enregistrements sont nommés au même endroit.
 - **À dire à la classe** : un son qui se tait, c'est une règle du jeu, l'animal est toujours là. Dans la nature aussi, un
-  oiseau silencieux n'a pas disparu : beaucoup chantent peu en plein été.
-- Les quatre sons sont de vrais enregistrements, faits au printemps en différents lieux d'Europe, puis mis ensemble. En
-  vrai, on ne les entend pas tous à la même heure : le pic tambourine le jour, le merle chante surtout à l'aube et au
-  soir, le crapaud appelle surtout la nuit, comme la chouette hulotte. Le vent est fabriqué. Seule cette forêt a son
-  paysage sonore pour l'instant.
-- Dès qu'une équipe sort de la forêt, la musique du milieu suivant reprend. La forêt se réentend au camp.
+  animal silencieux n'a pas forcément disparu : beaucoup ne se font entendre qu'à certaines heures ou à certaines saisons.
+- **Ce que ces sons ne disent pas** : ce sont de vrais enregistrements, mis ensemble pour le jeu. En vrai, on ne les
+  entendrait pas tous à la même heure, ni à la même saison : la cigale chante l'été en pleine chaleur, le cerf brame à
+  l'automne, la chouette hulotte et l'engoulevent se font entendre du crépuscule à la nuit. Certains ont été enregistrés
+  dans un autre milieu : la fauvette pitchou et le traquet pâtre dans l'Hérault, le grand tétras en Bavière. D'autres
+  viennent d'archives anciennes, sans lieu noté, sans doute d'animaux de zoo (calao, éléphant de forêt, dromadaire,
+  fennec, renne, bœuf musqué, harfang). Le vent est fabriqué.
+- **À faire deviner** : ce cliquetis, c'est le renne qui marche. À chaque pas, un tendon glisse sur un os de son pied. Il a
+  aussi une voix : il grogne, surtout à l'automne.
+- Quand une équipe entre dans le milieu suivant, ses sons remplacent les précédents. Au camp, la classe entend le dernier
+  milieu atteint : les sons qui restent, et ceux que ses pages ont ramenés.
 
 ## Les cinq rôles et leurs gestes
 
@@ -341,6 +369,7 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
 
 ## Après la séance
 
+- **Ce que la partie a fait travailler** se relit dans le « Journal de partie » : ouvrez le volet en haut du journal.
 - **L'aperçu des honneurs** : tant que le chapitre n'est pas clos, le bloc « Tenir à deux — honneurs, missions,
   exports » (onglet « Jeu en direct ») dit « Si le chapitre se fermait maintenant » : pour chaque honneur et chaque sceau,
   l'équipe en tête et sa valeur (« Avant-garde : Licornes A (arrivée au tour 3) », « Gardiens du carnet : Gnomes B
@@ -388,12 +417,16 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
   avez fixée : honneurs, sceaux, titres et badges s'attribuent seuls ; un défi de case resté sans décision s'annule.
   La clôture **ferme le lien de projection**, et l'écran projeté cesse aussitôt de suivre la partie : créez-en un nouveau pour montrer « Ce qui change » (le peuple de
   chacun, ses nouveaux sorts, ce que le plateau suivant apporte).
+- **L'album d'Olu, puis l'enveloppe.** Une fois le chapitre clos, ouvrez « L'album d'Olu » dans la liste des parties. Laissez la classe répondre, fiches à l'appui, puis touchez « Répondre à Olu ». Si un élève objecte que Sélène, elle, change de forme : « Nous, on a passé le miroir. Les animaux d'ici, non. » Ouvrez ensuite l'enveloppe du copiste, seule.
 - **Les marges du copiste** : dans la liste des parties, « Marges du copiste » ouvre en grand texte les notes au crayon
   qui ont reparu (une par page de Sélène tenue par la caravane). Lisez-les, puis touchez « Ouvrir l'enveloppe » (avec
   le dessin du monde) au moment où la classe ouvre la vraie : le reste du monde reparaît, chez vous et sur les
   comptes des élèves. Rien ne s'ouvre seul, ni à la clôture, ni sur une tablette, ni en projection.
 - **Au camp du plateau 4** : faire souffler sur la plaque de la boîte.
 - **En juin** : « Ouvrir le double fond » (depuis la partie du quatrième monde, enveloppe ouverte), et lire la lettre.
+  La dernière page de « L'album d'Olu » s'ouvre alors, vide : la classe choisit ce qu'elle montre à Olu, vous
+  l'écrivez, signé de la classe (jamais du nom d'un élève), et touchez « Coller dans l'album ». Pour l'effacer,
+  videz le texte et collez.
 - **Poser vous-même une équipe au camp** : quand votre geste pose une équipe sur la dernière case, l'app demande
   **« Compter comme arrivée au camp ? »**. « Oui, compter l'arrivée » : l'équipe arrive au camp comme par les dés —
   l'Avant-garde si elle est la première, « un seul dé » effacé ; la case du camp ne se joue pas, et l'app vous dit ce
@@ -448,7 +481,7 @@ démonstration **sans compte** (parents sur leur téléphone, borne), voir les
 **Olu**, le renard explorateur de ForetMap, est le narrateur de G&L. Pendant le tour, il commente sur l'écran
 d'équipe : il dit le geste, jamais de morale, et la première fois qu'un geste arrive, il le dit une fois. Il glisse
 l'erreur du jour. Il ne nomme jamais l'oiseau et ne prend jamais parti entre Gnomes et Licornes. Sur la table de jeu,
-son médaillon change avec le monde du chapitre : otocyon (plateau 1), fennec (2), renard roux (3), renard polaire (4).
+c'est toujours le même renard roux, dans les quatre mondes.
 Son portrait de repli, son nom et son interrupteur se règlent une seule fois, côté ForetMap (Paramètres, Narrateur
 OLU) ; un MJ qui n'est pas administrateur ForetMap passe par un administrateur.
 
@@ -465,6 +498,21 @@ désigne à l'écran reste fixé.
 
 Les commandes en pictogramme (dés, plein écran, cloche) montrent leur libellé au survol, au clavier ou à l'appui long.
 À la première connexion, Olu se présente en trois bulles, puis s'efface ; il ne raconte pas l'histoire.
+
+## Deux personnes sur la même fiche
+
+Un collègue, un import ou l'assistant connecté au site peut modifier une fiche pendant qu'elle est ouverte chez vous.
+Votre enregistrement ne remplace alors pas son travail en silence. Une fenêtre « Fiche modifiée entre-temps » vous
+laisse choisir :
+
+- **Écraser sa version** : la vôtre remplace la sienne.
+- **Ne pas enregistrer** : votre saisie reste à l'écran, mais plus rien ne part. Copiez ce que vous voulez garder, puis
+  fermez et rouvrez la fiche pour repartir de la version à jour. Pour un sort du grimoire, le bouton « Recharger la
+  version à jour » fait la même chose.
+
+Cette protection vaut pour les espèces, les sorts, le glossaire, les feuillets et les questions (science et récit). Elle
+ne vaut pas pour les chapitres et leur plateau, les zones du royaume, les pages de contenu, les tutoriels et les
+documents de référence : là, le dernier enregistrement l'emporte.
 
 ## Lire et amender cette documentation depuis le jeu
 

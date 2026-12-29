@@ -34,6 +34,12 @@ description: Centralise les conventions BDD ForetMap (schéma MySQL, migrations,
 - Les fonctions d'accès à la BDD sont **async** ; toujours `await`.
 - UUIDs générés via `uuid.v4()` côté Node pour les identifiants métier.
 
+## Dates : tout en UTC
+
+- `NOW()`, `CURRENT_TIMESTAMP` et un `Date` JavaScript donnent le même instant (`lib/dbUtcSession.js`) : ils se comparent
+  sans précaution. Une connexion de plus qui écrit des dates passe par `imposerSessionUtc`.
+- Une date rendue en texte par SQL porte son `Z`. Ne jamais vider `schema_dates_utc`. Détail : `docs/DATES_UTC.md`.
+
 ## Migrations
 
 ### Situation actuelle

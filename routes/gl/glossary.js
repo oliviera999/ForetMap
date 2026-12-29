@@ -33,6 +33,7 @@ const { z, validate } = require('../../lib/validate');
 const { glossaryTermMatchesQuery } = require('../../lib/glossarySearch');
 const asyncHandler = require('../../lib/asyncHandler');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
+const { glEditRevision, withGlEditRevision } = require('../../lib/glEditRevision');
 const { normalizeOptionalString } = require('../../lib/shared/httpHelpers');
 /** Filtres de requête optionnels (`?q=`, `?categorie=`…) : chaîne rognée ou `null`. */
 const normalizeOptionalFilter = normalizeOptionalString;
@@ -340,9 +341,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const code = String(req.params.code || '').trim();
     if (!code) return res.status(400).json({ error: 'Code invalide' });
+    const edit_revision = await glEditRevision('gl_glossary_terms', code);
     const term = await loadAdminGlossaryTermDetail(code);
     if (!term) return res.status(404).json({ error: 'Terme introuvable' });
-    return res.json({ term });
+    return res.json({ term, edit_revision });
   }),
 );
 
@@ -356,8 +358,10 @@ router.post(
       const result = await upsertGlossaryTerm({ queryAll, execute }, req.body || {}, {
         requireNew: Boolean(explicitCode),
       });
-      const term = await loadAdminGlossaryTermDetail(result.payload.glossary_code);
-      return res.status(201).json({ ok: true, created: result.created, term });
+      const code = result.payload.glossary_code;
+      const edit_revision = await glEditRevision('gl_glossary_terms', code);
+      const term = await loadAdminGlossaryTermDetail(code);
+      return res.status(201).json({ ok: true, created: result.created, term, edit_revision });
     } catch (err) {
       return handleGlossaryCrudError(res, err);
     }
@@ -373,12 +377,12 @@ router.put(
     const code = String(req.params.code || '').trim();
     if (!code) return res.status(400).json({ error: 'Code invalide' });
     try {
-      const result = await upsertGlossaryTerm({ queryAll, execute }, req.body || {}, {
-        glossary_code: code,
-        requireExisting: true,
-      });
-      const term = await loadAdminGlossaryTermDetail(result.payload.glossary_code);
-      return res.json({ ok: true, created: false, term });
+      const saved = await withGlEditRevision('gl_glossary_terms', code, req.body, (body, tx) =>
+        upsertGlossaryTerm(tx, body, { glossary_code: code, requireExisting: true }),
+      );
+      if (saved.error) return res.status(saved.error.status).json(saved.error.body);
+      const term = await loadAdminGlossaryTermDetail(code);
+      return res.json({ ok: true, created: false, term, edit_revision: saved.edit_revision });
     } catch (err) {
       return handleGlossaryCrudError(res, err);
     }
@@ -399,12 +403,15 @@ router.patch(
     );
     if (!existing) return res.status(404).json({ error: 'Terme introuvable' });
     const statut = normalizeOptionalFilter(req.body?.statut) || 'inactif';
-    await execute(
-      'UPDATE gl_glossary_terms SET statut = ?, updated_at = NOW() WHERE glossary_code = ?',
-      [statut, code],
+    const saved = await withGlEditRevision('gl_glossary_terms', code, req.body, (_body, tx) =>
+      tx.execute(
+        'UPDATE gl_glossary_terms SET statut = ?, updated_at = NOW() WHERE glossary_code = ?',
+        [statut, code],
+      ),
     );
+    if (saved.error) return res.status(saved.error.status).json(saved.error.body);
     const term = await loadAdminGlossaryTermDetail(code);
-    return res.json({ ok: true, term });
+    return res.json({ ok: true, term, edit_revision: saved.edit_revision });
   }),
 );
 

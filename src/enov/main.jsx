@@ -25,6 +25,7 @@ import '../plan/styles/plan.css';
 import './styles/enov-plan.css';
 import './print/enov-print.css';
 import { AppPlan } from '../plan/AppPlan.jsx';
+import { PlanKiosk } from '../plan/components/PlanKiosk.jsx';
 import { ENOV_PLAN_VARIANT } from '../plan/utils/planVariants.js';
 import { ErrorBoundary } from '../shared/components/ErrorBoundary.jsx';
 import { AppDialogsProvider } from '../shared/components/AppDialogsProvider.jsx';
@@ -55,7 +56,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <EnovPrintPage />
     ) : (
       <AppDialogsProvider>
-        <AppPlan variant={ENOV_PLAN_VARIANT} />
+        <PlanKiosk variant={ENOV_PLAN_VARIANT}>
+          <AppPlan variant={ENOV_PLAN_VARIANT} />
+        </PlanKiosk>
       </AppDialogsProvider>
     )}
   </ErrorBoundary>,

@@ -67,7 +67,7 @@ const perteNeutre = {
   id: 52,
   label: 'Déshydratation',
   event_type: 'behavior',
-  effet_mecanique: 'Le biome éprouve la caravane : on s’abrite, puis on repart.',
+  effet_mecanique: 'Le biome éprouve l’équipe : on s’abrite, puis on repart.',
   event_config_json: cfg(
     { neutral: { label: null, deltaPv: -1 } },
     { tonalite: 'negatif', rarete: 'commun' },
@@ -153,7 +153,7 @@ test('cases positives (M3) : leur mouvement, sans ressource ; brut → plateau ;
       { h: effet.healthDelta, p: effet.powerDelta, n: effet.neutralise, t: effet.tonalite },
       { h: 0, p: 0, n: 'gain', t: 'positif' },
     );
-    assert.equal(formatTenirCaseEffet(effet), 'Belle rencontre : la caravane repart.');
+    assert.equal(formatTenirCaseEffet(effet), 'Belle rencontre : l’équipe repart.');
     const mouvement = resolveTenirCaseEffet(avance, teamType);
     assert.deepEqual({ h: mouvement.healthDelta, m: mouvement.moveDelta }, { h: 0, m: 2 });
     assert.equal(formatTenirCaseEffet(mouvement), 'L’équipe avance de 2 cases.');
@@ -168,7 +168,7 @@ test('cases positives (M3) : leur mouvement, sans ressource ; brut → plateau ;
     { h: brut.healthDelta, n: brut.neutralise, a: brut.applique },
     { h: 0, n: 'gain', a: false },
   );
-  assert.equal(formatTenirCaseEffet(brut), 'Belle rencontre : la caravane repart.');
+  assert.equal(formatTenirCaseEffet(brut), 'Belle rencontre : l’équipe repart.');
   const brutPerte = resolveTenirCaseEffet(perteNeutre, 'gnome', { casesPositives: 'brut' });
   assert.equal(brutPerte.healthDelta, 0);
   const brutMouvement = resolveTenirCaseEffet(avance, 'unicorn', { casesPositives: 'brut' });
@@ -193,7 +193,7 @@ test('cases positives (M3) : leur mouvement, sans ressource ; brut → plateau ;
   );
   assert.equal(
     formatTenirCaseEffet(perte),
-    'Le biome éprouve la caravane : rien n’est retiré, on s’abrite puis on repart.',
+    'Le biome éprouve l’équipe : rien n’est retiré, on s’abrite puis on repart.',
   );
   const recul = resolveTenirCaseEffet(
     {
@@ -235,7 +235,7 @@ test('sans effet : texte vide ; péripétie annoncée ; jamais de chaîne interd
 test('formatMarkerEffectSummary : calculé en mode tenir, texte d’auteur hors tenir', () => {
   assert.equal(
     formatMarkerEffectSummary(positive, 'gnome', { tenir: true }),
-    'Belle rencontre : la caravane repart.',
+    'Belle rencontre : l’équipe repart.',
   );
   assert.equal(formatMarkerEffectSummary(positive, 'gnome'), '+2 cœurs');
   assert.equal(

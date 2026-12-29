@@ -1352,6 +1352,9 @@ router.delete(
 //   POST /games/:id/end
 router.use(require('./games/status'));
 
+// Bilan du prof : notions du programme travaillées par la partie.
+router.use(require('./games/notions'));
+
 // O10 — sous-domaine spell-casts extrait en sous-routeur dédié (chemins inchangés).
 router.use(require('./games/spell-casts'));
 

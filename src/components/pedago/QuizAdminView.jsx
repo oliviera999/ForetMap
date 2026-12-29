@@ -78,6 +78,7 @@ export function QuizAdminView({
           initialQuestionCode={playQuestionCode}
           initialNotionId={initialNotionId}
           initialNotionNiveau={initialNotionNiveau}
+          canProject={canManageQuiz}
         />
       </section>
     </div>

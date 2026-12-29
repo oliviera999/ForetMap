@@ -1,9 +1,9 @@
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { lazyScreen } from '../shared/lazyScreen.jsx';
 import { consumeOauthHash } from '../shared/platform/oauthHash.js';
 import { useGLSession } from './hooks/useGLSession.js';
 import { apiGL } from './services/apiGL.js';
-import { defaultTabForGlAuth, readGlOauthReturn } from './utils/glAppShellHelpers.js';
+import { defaultTabForGlAuth, readGlOauthReturn } from './utils/glAuthReturn.js';
 import { buildProjectionSession, readProjectionTokenFromUrl } from './utils/glGuestMode.js';
 import { readClassLinkTokenFromUrl, removeClassLinkTokenFromUrl } from './utils/glTeamSession.js';
 import { isGlDemoRequested, readGlDemoModeFromUrl } from './utils/glDemoMode.js';
@@ -72,6 +72,21 @@ const inLoginFrame = (content) => <GLLoginFrame>{content}</GLLoginFrame>;
 export function AppGL() {
   const sessionApi = useGLSession();
   const { session, updateSession, visiteFinie } = sessionApi;
+  // Le navigateur propose l'installation une seule fois, souvent avant que le jeu soit chargé :
+  // sa proposition est mise de côté pour l'invitation du shell (`GLInstallInvite`).
+  const installPromptRef = useRef(null);
+  useEffect(() => {
+    const noter = (event) => {
+      event.preventDefault();
+      installPromptRef.current = event.type === 'appinstalled' ? null : event;
+    };
+    window.addEventListener('beforeinstallprompt', noter);
+    window.addEventListener('appinstalled', noter);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', noter);
+      window.removeEventListener('appinstalled', noter);
+    };
+  }, []);
   // Lien de classe (« Tenir à deux », lot 2) : `gl.html?classe=<jeton>` (QR) ou le bouton
   // « J'ai le code de la classe » ouvrent l'entrée d'une tablette d'équipe. Le jeton est lu une
   // fois puis retiré de l'adresse.
@@ -199,6 +214,7 @@ export function AppGL() {
           sessionApi={sessionApi}
           onOpenClassLink={openClassLink}
           initialTab={initialTab}
+          installPromptRef={installPromptRef}
         />
       </Suspense>
     </GLShellLoadBoundary>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
+import { withExpectedRevision } from '../../../shared/editRevision.js';
 import { useGlAdminCrud } from '../../hooks/useGlAdminCrud.js';
 import { invalidateGlGlossaryLinkIndex } from '../../hooks/useGlGlossaryLinkIndex.js';
 import { mergeAutoSaveForm } from '../../utils/mergeAutoSaveForm.js';
@@ -45,6 +46,7 @@ export function GLGlossaryEditorPanel() {
     loadItem,
     startNew,
     runAction,
+    saveWithRevision,
   } = useGlAdminCrud({
     listPath,
     basePath: '/api/gl/admin/glossary/terms',
@@ -100,7 +102,13 @@ export function GLGlossaryEditorPanel() {
     )
       return;
     await runAction(async () => {
-      await apiGL(itemPath(selectedCode), 'PATCH', { statut: 'inactif' });
+      await saveWithRevision((expected) =>
+        apiGL(
+          itemPath(selectedCode),
+          'PATCH',
+          withExpectedRevision({ statut: 'inactif' }, expected),
+        ),
+      );
       invalidateGlGlossaryLinkIndex();
       setInfo('Terme archivé.');
       await loadList();

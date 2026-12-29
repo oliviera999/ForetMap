@@ -62,6 +62,7 @@ import {
   GLComprendrePagesADemande as GLComprendrePages,
   GLGlossaryPopoverADemande as GLGlossaryPopover,
   GLGuestDemoBoardADemande as GLGuestDemoBoard,
+  GLInstallInviteADemande as GLInstallInvite,
   GLIntroOverlayADemande as GLIntroOverlay,
   GLLoreGlossaryPopoverADemande as GLLoreGlossaryPopover,
   GLNatureViewADemande as GLNatureView,
@@ -114,14 +115,15 @@ import { GLVoyageurGainToast } from '../GLVoyageurGainToast.jsx';
 import { setVoyageurSoundsAllowed } from '../../utils/glVoyageurSounds.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLAppBanners } from '../GLAppBanners.jsx';
+import { installInviteAllowed } from '../../utils/glInstallInvite.js';
 import { GLKioskAttractOverlay } from '../GLKioskAttractOverlay.jsx';
-import { useGlKioskIdleReset } from '../../hooks/useGlKioskIdleReset.js';
+import { retenirLienDeSortie } from '../../../shared/kiosk/kioskLinks.js';
+import { useKioskIdleReset } from '../../../shared/kiosk/useKioskIdleReset.js';
 import {
   GL_DEMO_TOUR_SEEN_STORAGE_KEY,
   glDemoLandingTab,
   isGlDemoRequested,
   readGlDemoModeFromUrl,
-  retenirLienDeSortie,
 } from '../../utils/glDemoMode.js';
 import { getBuildBrand } from '../../../shared/brand/brandNames.js';
 import { useGlDemoAutoEntry } from '../../hooks/useGlDemoAutoEntry.js';
@@ -150,6 +152,7 @@ import { isFeuilletZoneEditMode } from '../../utils/glFeuilletZoneEditMode.js';
 import { useAppVersion } from '../../../hooks/useAppVersion.js';
 import { useGlLearningProgress } from '../../hooks/useGlLearningProgress.js';
 import { useGlGlossaryLinkIndex } from '../../hooks/useGlGlossaryLinkIndex.js';
+import { glGlossaryDepthMax } from '../../utils/glGlossaryDepth.js';
 import { useGlLoreGlossaryLinkIndex } from '../../hooks/useGlLoreGlossaryLinkIndex.js';
 import {
   isGlStaffAuth,
@@ -198,7 +201,7 @@ export function GLConnectedApp(props) {
  * @param {(notice?: string) => void} props.onOpenClassLink
  * @param {string|null} [props.initialTab]
  */
-export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
+export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, installPromptRef }) {
   const { session, auth, token, updateSession, logout } = sessionApi;
   const isGuest = isGlGuest(auth);
   const isProjection = isGlProjection(auth);
@@ -279,7 +282,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
 
   // Borne : la remise à zéro est un rechargement — l'URL garde `?kiosque=1`, la session
   // invitée est réutilisée, et le plateau (état local) repart du départ.
-  useGlKioskIdleReset({
+  useKioskIdleReset({
     enabled: kioskMode && !kioskAttract,
     idleMs: demoMode.idleSeconds * 1000,
     onIdle: () => window.location.reload(),
@@ -421,7 +424,11 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     return biomes.map((b) => b.slug).filter(Boolean);
   }, [gameState?.game?.chapter_biomes]);
 
-  const glossaryLinkItems = useGlGlossaryLinkIndex(token, chapterBiomeSlugs);
+  const glossaryLinkItems = useGlGlossaryLinkIndex(
+    token,
+    chapterBiomeSlugs,
+    glGlossaryDepthMax(showStaffAdminUi),
+  );
   const loreGlossaryLinkItems = useGlLoreGlossaryLinkIndex(isGuest ? null : token);
 
   const openGlossaryPopover = useCallback((code) => {
@@ -1311,6 +1318,22 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
               }
               onGoToTour={() => navigateTab('maps')}
             />
+            {/* « Mon profil » porte la même proposition : jamais les deux à la fois. */}
+            {!showProfile &&
+            installInviteAllowed({
+              sansCompte: isGuest,
+              demoDemandee: isGlDemoRequested(demoMode),
+              profilCharge: !!glProfile || isStaff,
+              activeGameId,
+              game: gameState?.game,
+            }) ? (
+              <Suspense fallback={null}>
+                <GLInstallInvite
+                  installPromptRef={installPromptRef}
+                  staff={isStaff && !isStaffPlayerPreview}
+                />
+              </Suspense>
+            ) : null}
 
             <main className="gl-main" id="gl-main-content">
               {/* Titre de niveau 1 de la visite : les écrans commencent au niveau 2 (D11). */}
@@ -1587,6 +1610,8 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
                 auth={auth}
                 profile={glProfile}
                 config={glConfig}
+                installPromptRef={installPromptRef}
+                staff={isStaff && !isStaffPlayerPreview}
                 onReloadProfile={reloadProfile}
                 onOpenStats={
                   showsPlayerChrome

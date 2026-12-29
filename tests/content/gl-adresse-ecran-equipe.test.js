@@ -113,6 +113,7 @@ const SOURCES_COMPTE = [
     'GLMarketView.jsx',
     'GLMarketPlacePanels.jsx',
     'GLRewardsPanel.jsx',
+    'GLAlbumOlu.jsx',
   ].map((f) => path.join('src', 'gl', 'components', f)),
   // « Mes pages », « pages neuves » et la page du soir (chantier « pages », lot carnets-1).
   path.join('src', 'gl', 'constants', 'mesPagesTextes.js'),
@@ -262,6 +263,9 @@ const SOURCES_GARDE_FOUS = [
   path.join('src', 'gl', 'components', 'GLSeleneCarnetView.jsx'),
   path.join('src', 'shared', 'glPageEtats.js'),
   path.join('src', 'shared', 'glRecitCore.js'),
+  // L'album d'Olu (`DEC-198`) : le bloc des élèves, et l'écran du prof, qui peut être projeté.
+  path.join('src', 'gl', 'components', 'GLAlbumOlu.jsx'),
+  path.join('src', 'gl', 'components', 'mj', 'GLAlbumOluProf.jsx'),
 ];
 
 test('écrans de séance et connexion : aucun mot interdit dans les sources', () => {

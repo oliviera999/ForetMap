@@ -75,3 +75,155 @@
 .gl-food-web-liste li .gl-hint {
   margin: 0;
 }
+
+/* Le choix d'espèces (`FoodWebSelectionPicker`, commun avec ForetMap), à l'habit de G&L. */
+.gl-food-web-choix {
+  margin-block: var(--gl-space-3);
+  padding: 0 var(--gl-space-3);
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-card);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+}
+
+.gl-food-web-choix > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gl-color-primary);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+
+.gl-food-web-choix > summary::before {
+  content: '▸';
+  margin-right: var(--gl-space-2);
+}
+
+.gl-food-web-choix[open] > summary::before {
+  content: '▾';
+}
+
+.gl-food-web-choix__corps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gl-space-2);
+  padding-block: var(--gl-space-2) var(--gl-space-3);
+}
+
+.gl-food-web-choix__titre {
+  margin: 0;
+  color: var(--gl-color-primary);
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+}
+
+.gl-food-web-choix__liste,
+.gl-food-web-choix__rang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-food-web-choix__puce,
+.gl-food-web-choix__espece {
+  min-height: 44px;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+  font: inherit;
+}
+
+.gl-food-web-choix__puce {
+  padding: 0.25rem 0.875rem;
+  cursor: pointer;
+}
+
+.gl-food-web-choix__puce.est-ailleurs {
+  border-style: dashed;
+}
+
+.gl-food-web-choix__puce.est-choisie {
+  border-color: var(--gl-color-primary);
+  background: var(--gl-color-primary);
+  color: var(--gl-color-on-dark);
+}
+
+.gl-food-web-choix__note {
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.gl-food-web-choix__espece {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-left: 0.875rem;
+}
+
+.gl-food-web-choix__retirer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--gl-radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.gl-food-web-choix__recherche {
+  max-width: 24rem;
+}
+
+.gl-food-web-choix :is(summary, button):focus-visible {
+  outline: 2px solid var(--gl-border-focus);
+  outline-offset: 2px;
+}
+
+/* Le panneau d'une espèce du graphe : ses boutons (`.btn` du noyau commun) n'ont pas de style ici. */
+.gl-food-web-panel .pedago-foodweb__node-panel {
+  padding: var(--gl-space-3);
+  border-color: var(--gl-border);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+}
+
+.gl-food-web-panel .pedago-foodweb__node-panel-actions .btn {
+  min-height: 44px;
+  padding: var(--gl-space-2) var(--gl-space-3);
+  border: 1px solid var(--gl-color-primary);
+  border-radius: var(--gl-radius-control);
+  background: var(--gl-surface);
+  color: var(--gl-color-primary);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+
+.gl-food-web-panel .pedago-foodweb__node-panel-actions .btn-primary {
+  background: var(--gl-color-primary);
+  color: var(--gl-color-on-dark);
+}
+
+/* Sur téléphone, le panneau reste dans le graphe, en bas. La feuille `fixed` du noyau commun se
+   caserait ici sur `.gl-main-inner` (son animation d'entrée garde un `transform`), donc hors de
+   l'écran, ou sous la barre du bas. La marge de défilement la garde au-dessus de cette barre
+   quand le panneau prend le focus. */
+@media (max-width: 640px) {
+  .gl-food-web-panel :is(.pedago-foodweb__node-panel, .pedago-foodweb__node-panel--anchored) {
+    position: absolute;
+    bottom: 0;
+  }
+
+  .gl-food-web-panel .pedago-foodweb__node-panel button {
+    scroll-margin-block: 7.5rem calc(var(--fm-safe-bottom-nav, 0px) + 7.5rem);
+  }
+}

@@ -45,6 +45,13 @@ vi.mock('../../src/gl/components/GLCopisteMarges.jsx', () => ({
   ),
 }));
 
+// Même raison pour l'album d'Olu (GLAlbumOlu.test.jsx).
+const useAlbumOlu = vi.fn(() => ({ album: { pages: [{ page: 1 }] } }));
+vi.mock('../../src/gl/components/GLAlbumOlu.jsx', () => ({
+  useAlbumOlu: (...args) => useAlbumOlu(...args),
+  GLAlbumOlu: ({ album }) => <div data-testid="stub-album-olu" data-pages={album?.pages?.length} />,
+}));
+
 import {
   GLSeuilView,
   buildSeuilSuggestions,
@@ -136,6 +143,7 @@ function makeView(overrides = {}) {
 beforeEach(() => {
   apiGL.mockReset();
   useCopisteMarges.mockClear();
+  useAlbumOlu.mockClear();
   localStorage.clear();
   glSession = { auth: { userId: 42 } };
 });
@@ -261,6 +269,8 @@ describe('GLSeuilView — deux états, un seul écran (lot ecrans-8)', () => {
     expect(document.querySelector('.is-locked')).toBeNull();
     // Les marges ne se lisent pas pendant le tour.
     expect(useCopisteMarges).toHaveBeenLastCalledWith({ actif: false });
+    expect(useAlbumOlu).toHaveBeenLastCalledWith({ actif: false });
+    expect(screen.queryByTestId('stub-album-olu')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Rejoindre le chemin' }));
     expect(onNavigateTab).toHaveBeenCalledWith('maps');
@@ -586,6 +596,12 @@ describe('GLSeuilView', () => {
     // Lues une fois le sac ouvert, pas avant.
     expect(useCopisteMarges.mock.calls[0][0]).toEqual({ actif: false });
     expect(useCopisteMarges).toHaveBeenLastCalledWith({ actif: true });
+    // L'album d'Olu, juste après les marges, lu dans les mêmes conditions.
+    const album = screen.getByTestId('stub-album-olu');
+    expect(bloc.nextElementSibling).toBe(album);
+    expect(album.dataset.pages).toBe('1');
+    expect(useAlbumOlu.mock.calls[0][0]).toEqual({ actif: false });
+    expect(useAlbumOlu).toHaveBeenLastCalledWith({ actif: true });
   });
 
   test('sans équipe : la face expédition le dit franchement', async () => {

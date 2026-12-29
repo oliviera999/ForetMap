@@ -79,6 +79,7 @@ casser les liens existants.
 | [`AUDIT_GL_DECOUVRIR_SANS_COMPTE_2026-12-28.md`](../AUDIT_GL_DECOUVRIR_SANS_COMPTE_2026-12-28.md)               | **G&L, « Découvrir sans compte »**, second passage : droits du visiteur vérifiés, fin de visite hors écran, « J'ai lu » refusé, réponses des questions accessibles ; **traité** le jour même                                                                                                                                                                                                                                                                                                                                      |
 | [`AUDIT_BUGS_GL_2026-12-03.md`](../AUDIT_BUGS_GL_2026-12-03.md)                                                 | **Bugs de G&L, cinquième passe** : code de #840 (11 lots du 01/12), zones non relues, restes de #840 ; six relectures puis vérification des constats ; 28 constats dont 1 important (photo de QCM0195 qui montre une autre plante, vérifiée en prod) ; nid laissé en place au Seuil, reste de S25, synchronisation des catalogues, causes de trois e2e instables, marge du job CI `test`                                                                                                                                          | 3 déc. 2026 — revue avant correction le 2 déc. (§ 13) : décisions du prof appliquées, huit lots définitifs ; contenus C35 à C37 laissés au prof (prod)                                                              |
 | [`AUDIT_GL_TABLEAU_TABLETTE_2026-12-14.md`](../AUDIT_GL_TABLEAU_TABLETTE_2026-12-14.md)                         | **G&L, ce qui s'affiche au tableau et sur tablette** : trois écrans (projection, poste du prof, écran d'équipe), droits et interactions par surface, matrice moment par moment ; au tableau, aucun écran projetable n'est jouable et péripétie, verdict, dés, sablier d'équipe ne sont pas projetés ; 12 constats ; revue complémentaire (écran étendu, infos de la console, dés, pictogrammes, Olu commentateur — tirage de ligne sans rapport avec l'évènement —, plumes) ; pistes A (projection pilotable depuis le poste) à D | 14 déc. 2026 — **cadrage**, aucun code changé ; neuf décisions à prendre (§ 7) avant le plan                                                                                                                        |
+| [`AUDIT_MCP_GL_2026-12-29.md`](../AUDIT_MCP_GL_2026-12-29.md)                                                   | **Connecteur MCP, outils G&L** : tri SQL perdu, diagnostic rouge à tort, journal incomplet par tour, heures décalées ; traces, couverture, six lots proposés                                                                                                                                                                                                                                                                                                                                                                      |
 | [`AUDIT_RESEAU_TROPHIQUE_GL_2026-12-28.md`](../AUDIT_RESEAU_TROPHIQUE_GL_2026-12-28.md)                         | **Réseau trophique G&L, comparé à ForetMap** : lien faux dans « La trame altérée », types des charognards, espèces isolées, affichage — constats, puis lots 1 à 6 corrigés le jour même (migration `427`), constats restants (`429`, `430`)                                                                                                                                                                                                                                                                                       |
 
 ## Chantiers / specs encore utiles comme consigne
@@ -122,12 +123,16 @@ décision passée.
 | [`AUDIT_REFACTORING_APP_2026-08.md`](../AUDIT_REFACTORING_APP_2026-08.md)                                                     |
 | [`AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md`](../AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md)                                       |
 | [`AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`](../AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md) |
+| [`AUDIT_TRANSFERTS_FM_GL_2026-12-29.md`](../AUDIT_TRANSFERTS_FM_GL_2026-12-29.md)                                             |
 | [`AUDIT_APP_ET_JEU_2026-08.md`](../AUDIT_APP_ET_JEU_2026-08.md)                                                               |
 
 `AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md` : **Traité** (PR #885 à #899, #910, #911, #912 ; v1.289.7), sauf les points
 hors plan listés à son § 8.
 
 `AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md` : **Ouvert**, sept lots proposés à son § 6 ; lots 1, 2, 3, 4 et 6 traités.
+
+`AUDIT_TRANSFERTS_FM_GL_2026-12-29.md` : **Ouvert**, 28 éléments à partager ou transférer entre ForetMap et G&L,
+classés par pertinence et difficulté ; T1 à T19 traités, T20 à T28 (pertinence faible) ouverts.
 
 ### ForetMap — domaines
 
@@ -161,6 +166,8 @@ hors plan listés à son § 8.
 | [`AUDIT_MECANIQUES_GL_2026-08.md`](../AUDIT_MECANIQUES_GL_2026-08.md)               |
 | [`AUDIT_UI_BOUTONS_GL_2026-08.md`](../AUDIT_UI_BOUTONS_GL_2026-08.md)               |
 | [`AUDIT_SONS_GL_2026-12-28.md`](../AUDIT_SONS_GL_2026-12-28.md)                     |
+| [`AUDIT_GL_MONDE_1_2026-12-29.md`](../AUDIT_GL_MONDE_1_2026-12-29.md)               |
+| [`AUDIT_GL_IMAGES_2026-12-29.md`](../AUDIT_GL_IMAGES_2026-12-29.md)                 |
 
 ## Archivage physique (optionnel, plus tard)
 

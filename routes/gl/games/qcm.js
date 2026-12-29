@@ -547,6 +547,8 @@ router.post('/games/:id/qcm/answer', requireGlAuthOrTeam, gardeReponse, async (r
       isCorrect: verification.correct,
       gameId,
       teamId: teamIdForGame,
+      choixLettre: verification.selectedLetter,
+      questionRow,
     },
   );
 

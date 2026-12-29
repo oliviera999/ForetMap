@@ -44,13 +44,26 @@ describe('LearningGatingStateIcon', () => {
     expect(screen.getByText('2 questions')).toBeInTheDocument();
   });
 
-  it('montre le cadenas et l’échéance quand la ressource est bloquée', () => {
+  it('montre le cadenas et l’échéance quand la ressource attend le délai, sans dire « bloqué »', () => {
     const { container } = render(
       <LearningGatingStateIcon summary={{ required: true, locked: true, remaining_days: 3 }} />,
     );
     expect(container.querySelector('.learning-gating-state--locked svg')).not.toBeNull();
-    expect(screen.getByText(/3 jours/)).toBeInTheDocument();
+    expect(
+      screen.getByText('Pas encore validé. Tu pourras réessayer dans 3 jours.'),
+    ).toBeInTheDocument();
     // La classe porte l'état : la couleur ne fait que renforcer la forme.
     expect(container.querySelector('.learning-gating-state--locked')).not.toBeNull();
+  });
+  it('G&L garde sa phrase', () => {
+    render(
+      <LearningGatingStateIcon
+        summary={{ required: true, locked: true, remaining_days: 3 }}
+        voix="gl"
+      />,
+    );
+    expect(
+      screen.getByText('Validation bloquée encore 3 jours après une erreur.'),
+    ).toBeInTheDocument();
   });
 });

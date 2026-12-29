@@ -35,23 +35,58 @@ describe('le paysage sonore d’un milieu', () => {
     expect(entendus({ voile: 0, tenues: 9 })).toHaveLength(4);
   });
 
-  test('un milieu sans paysage n’en a pas ; au camp, la classe entend la forêt traversée', () => {
-    expect(paysageDuMoment({ biomeSlug: 'landes', markers: cases, voile: 3 })).toBeNull();
-    expect(paysageDuMoment({ biomeSlug: null })).toBeNull();
-    const auCamp = paysageDuMoment({
-      biomeSlug: 'landes',
-      markers: cases,
-      voile: 25,
-      tenues: 3,
-      auCamp: true,
-    });
-    expect(auCamp.milieu).toBe('foret_caducifoliee');
-    expect(auCamp.sons.filter((s) => s.sEntend)).toHaveLength(3);
-    const ailleurs = cases.map((c) => ({ ...c, sous_biome_slug: 'savane' }));
-    expect(paysageDuMoment({ biomeSlug: 'savane', markers: ailleurs, auCamp: true })).toBeNull();
+  test('le second milieu du plateau a ses propres parts : le voile de la forêt n’y fait rien taire', () => {
+    const lande = (voile, tenues = 0) =>
+      paysageDuMoment({ biomeSlug: 'landes', markers: cases, voile, tenues })
+        .sons.filter((s) => s.sEntend)
+        .map((s) => s.cle);
+    expect(lande(21)).toEqual([
+      'fauvette-pitchou',
+      'traquet-patre',
+      'grouse-rouge',
+      'engoulevent-d-europe',
+    ]);
+    expect(lande(22)).toEqual(['traquet-patre', 'grouse-rouge', 'engoulevent-d-europe']);
+    expect(lande(31)).toEqual([]);
+    expect(lande(31, 1)).toEqual(['engoulevent-d-europe']);
   });
 
-  test('il s’entend pendant le jeu, le souffle et au camp ; la musique garde le reste', () => {
+  test('trois sons : un par tiers ; deux sons : un par moitié', () => {
+    const retires = (total) =>
+      [-1, 0, 2, 3, 5].map((voile) =>
+        sonsRetiresParLeVoile(
+          Array.from({ length: 6 }, (_, i) => ({ id: i, order_index: i, sous_biome_slug: 'x' })),
+          'x',
+          voile,
+          total,
+        ),
+      );
+    expect(retires(3)).toEqual([0, 1, 2, 2, 3]);
+    expect(retires(2)).toEqual([0, 1, 1, 2, 2]);
+  });
+
+  test('au camp, le milieu atteint ; sinon, le premier du chapitre qui a un paysage', () => {
+    const auCamp = (biomeSlug, markers = cases) =>
+      paysageDuMoment({ biomeSlug, markers, auCamp: true })?.milieu ?? null;
+    expect(auCamp('landes')).toBe('landes');
+    expect(auCamp('mangrove')).toBe('foret_caducifoliee');
+    expect(auCamp('mangrove', [])).toBeNull();
+    expect(paysageDuMoment({ biomeSlug: 'mangrove', markers: cases, voile: 3 })).toBeNull();
+    expect(paysageDuMoment({ biomeSlug: null })).toBeNull();
+  });
+
+  test('chaque milieu : de deux à quatre sons, un nom abrégé qui ne se répète pas', () => {
+    for (const [slug, p] of Object.entries(PAYSAGES)) {
+      expect(p.milieu).toBe(slug);
+      expect(p.titre).toMatch(/^Les sons /);
+      expect(p.sons.length).toBeGreaterThanOrEqual(2);
+      expect(p.sons.length).toBeLessThanOrEqual(4);
+      const abreges = p.sons.map((s) => s.nom.split(' ').slice(0, s.mots).join(' '));
+      expect(new Set(abreges).size).toBe(p.sons.length);
+    }
+  });
+
+  test('il s’entend pendant le jeu, le souffle et au camp ; ailleurs, la musique seule', () => {
     expect(paysageSEntend({ phase: 'jeu' })).toBe(true);
     expect(paysageSEntend({ phase: 'souffle' })).toBe(true);
     expect(paysageSEntend({ phase: 'clos', auCamp: true })).toBe(true);

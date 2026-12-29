@@ -89,12 +89,6 @@ export function readStoredTab(options = {}) {
   return raw;
 }
 
-/** Vrai sur iPhone / iPad / iPod (bannière d'installation iOS). */
-export function detectIosDevice() {
-  const ua = String(window.navigator.userAgent || '').toLowerCase();
-  return ua.includes('iphone') || ua.includes('ipad') || ua.includes('ipod');
-}
-
 /** Carte préférée si visible, sinon première carte visible, sinon ''. */
 export function pickVisibleMapId(visibleMaps, preferredMapId = '') {
   const preferred = String(preferredMapId || '').trim();

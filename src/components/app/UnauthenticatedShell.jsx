@@ -7,6 +7,8 @@ import { oauthFeedbackDurationMs } from '../../utils/appShellHelpers';
 import { TabSuspense } from '../TabSuspense.jsx';
 import { AuthScreen } from '../auth-views';
 import { AppFooter } from './AppFooter.jsx';
+import { getContentText } from '../../utils/content';
+import { getBuildBrand } from '../../shared/brand/brandNames.js';
 
 const VisitViewLazy = lazyScreen(() =>
   import('../visit-views').then((m) => ({ default: m.VisitView })),
@@ -29,6 +31,8 @@ const GUEST_VISIT_TUTORIALS = [];
  * @param {object|null} [props.mfaChallenge] Étape « second facteur » transmise par un retour
  *   Google / Moodle (double authentification d'un compte administrateur ou n3boss).
  * @param {() => void} [props.onMfaChallengeConsumed] L'écran de connexion a repris l'étape.
+ * @param {object|null} [props.borne] Mode borne (`useBorneVisite`) : écran d'attente à la place
+ *   de l'écran de connexion.
  * @param {boolean} props.showPublicVisit Visite invitée active (sinon écran de connexion).
  * @param {string} props.visitInitialMapId Carte initiale de la visite invitée.
  * @param {boolean} props.guestVisitNeedsMascotChoice Onboarding mascotte invité en attente.
@@ -48,6 +52,7 @@ export function UnauthenticatedShell({
   onOauthFeedbackDismiss,
   mfaChallenge = null,
   onMfaChallengeConsumed,
+  borne = null,
   showPublicVisit,
   visitInitialMapId,
   guestVisitNeedsMascotChoice,
@@ -74,6 +79,7 @@ export function UnauthenticatedShell({
                 <TabSuspense>
                   <VisitViewLazy
                     student={null}
+                    borne={!!borne?.active}
                     isTeacher={false}
                     initialMapId={visitInitialMapId}
                     onBackToAuth={onGuestBackToAuth}
@@ -85,6 +91,13 @@ export function UnauthenticatedShell({
               </main>
               <AppFooter versionPrefix={footerVersionPrefix} appVersion={appVersion} />
             </div>
+          ) : borne?.active ? (
+            <borne.Attente
+              title={getContentText(publicSettings, 'auth.title', getBuildBrand().appName)}
+              notice={borne.fermee ? 'La visite est fermée pour le moment.' : ''}
+              busy={borne.depart}
+              onStart={borne.demarrer}
+            />
           ) : (
             <AuthScreen
               onLogin={onLogin}

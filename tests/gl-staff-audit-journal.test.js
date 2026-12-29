@@ -230,22 +230,6 @@ test('un élève qui retire son propre message n’est pas journalisé comme mod
   assert.ok(!(await auditRow('gl_forum_post_delete', postId)));
 });
 
-test('modération d’un commentaire de contexte', async () => {
-  const chapter = await queryOne('SELECT id FROM gl_chapters LIMIT 1');
-  const id = `d8-${stamp}`;
-  await execute(
-    `INSERT INTO context_comments (id, context_type, context_id, author_user_type, author_user_id, body, created_at, updated_at)
-     VALUES (?, 'gl_chapter', ?, 'gl_player', ?, 'Texte de l’élève', NOW(), NOW())`,
-    [id, String(chapter.id), String(player.id)],
-  );
-  await staff('delete', `/context-comments/${id}`).expect(200);
-  await assertAudited('gl_context_comment_delete', id, {
-    context_type: 'gl_chapter',
-    context_id: String(chapter.id),
-    moderator_action: true,
-  });
-});
-
 test('connexion du personnel : réussite au nom du compte, sur les deux portes', async () => {
   for (const login of [staffLogin, commonLogin]) {
     const since = await lastEventId();

@@ -29,17 +29,19 @@ const STATE_ICON_COMPONENTS = {
  * @param {boolean} [done]       la ressource est déjà validée par le lecteur.
  * @param {boolean} [withLabel]  ajoute le libellé court en clair à côté de l'icône.
  * @param {string}  [className]  classe supplémentaire.
+ * @param {string}  [voix]       `'gl'` : phrases de G&L.
  */
 export function LearningGatingStateIcon({
   summary,
   done = false,
   withLabel = false,
   className = '',
+  voix = '',
 }) {
   // `show_icon` vient du réglage prof « Afficher les pastilles d'état », résolu côté
   // serveur et recopié sur chaque ligne de résumé (le front ne lit pas les réglages prof).
   if (summary?.show_icon === false) return null;
-  const state = gatingState(summary, { done });
+  const state = gatingState(summary, { done, voix });
   if (state.kind === 'none') return null;
 
   const classes = ['learning-gating-state', `learning-gating-state--${state.kind}`, className]

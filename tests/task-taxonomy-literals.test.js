@@ -46,6 +46,7 @@ const HOMONYMS = {
   'src/utils/learnerLevel.js': ['seance'],
   'lib/pedago/learnerLevel.js': ['seance'],
   'src/utils/pedagoSessionLink.js': ['seance'],
+  'src/utils/projectionLink.js': ['seance'],
 };
 
 /** Gnomes & Licornes, hors périmètre : dossiers `gl/`, `gl-pack/`, fichiers `gl*.js`. */

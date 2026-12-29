@@ -12,6 +12,12 @@ description: Conventions base de données ForetMap (schéma MySQL, migrations id
 - **Paramètres `?` uniquement** (jamais d'interpolation de chaînes). `result.insertId` après INSERT.
 - UUIDs métier via `uuid.v4()`. Helpers métier par domaine (`lib/tasks/taskQueries.js`, `lib/*RouteHelpers.js`).
 
+## Dates : tout en UTC
+
+- `NOW()`, `CURRENT_TIMESTAMP` et un `Date` JavaScript donnent le même instant (`lib/dbUtcSession.js`) : ils se comparent
+  sans précaution. Une connexion de plus qui écrit des dates passe par `imposerSessionUtc`.
+- Une date rendue en texte par SQL porte son `Z`. Ne jamais vider `schema_dates_utc`. Détail : `docs/DATES_UTC.md`.
+
 ## Migrations
 
 - Schéma appliqué au démarrage via `initDatabase()` ; DDL dans `sql/schema_foretmap.sql` et

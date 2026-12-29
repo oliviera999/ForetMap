@@ -79,14 +79,14 @@ un oubli : ne confier le rôle MJ qu'à des enseignants à qui l'on confierait l
 élèves y sont visibles d'une classe à l'autre (d'où l'intérêt de pseudos qui ne révèlent pas
 l'identité). Les limites qui, elles, existent bien : un MJ ne peut ni poser de mot de passe
 sur le compte ForetMap d'un élève, ni en changer l'e-mail (voir
-[Importer des joueurs en masse](#importer-des-joueurs-en-masse)) ; il ne modère que les
-commentaires **du jeu**, jamais ceux de ForetMap.
+[Importer des joueurs en masse](#importer-des-joueurs-en-masse)) ; il ne modère que le forum
+**du jeu**, jamais les messages de ForetMap.
 
 **Les gestes du staff laissent une trace.** Les connexions des MJ et des Admins du jeu
 (réussies ou refusées), les changements de réglages, les modifications du réseau trophique et la
-modération (signalement traité, sujet verrouillé ou épinglé, message ou commentaire d'un élève
-retiré) sont inscrits au journal d'audit de ForetMap, au nom de l'enseignant. Il se lit dans
-ForetMap seulement, par les personnes qui en ont le droit : voir
+modération (signalement traité, sujet verrouillé ou épinglé, message d'un élève retiré) sont
+inscrits au journal d'audit de ForetMap, au nom de l'enseignant. Il se lit dans ForetMap
+seulement, par les personnes qui en ont le droit : voir
 [stats-forum-et-suivi.md](../foretmap/stats-forum-et-suivi.md#laudit-et-la-médiathèque). Les
 connexions des joueurs n'y sont pas ajoutées.
 
@@ -568,7 +568,7 @@ lui-même dans la minute, sans rechargement.
 La musique du monde se joue **sur la projection seule** (jamais sur une tablette) : au premier
 lancement sur un poste, touchez « Activer le son » ; ensuite, « Couper le son » et « Remettre le
 son » restent au même endroit, et le poste garde votre choix. « Volumes » règle à part la musique,
-les sons et, dans la forêt caducifoliée, « Nature » (les sons de la forêt). Les sons du tour (dés, page trouvée, oiseau) sonnent aussi en projection, et, plus bas,
+les sons et « Nature » (les sons du milieu traversé). Les sons du tour (dés, page trouvée, oiseau) sonnent aussi en projection, et, plus bas,
 sur la tablette de l'équipe concernée, qui n'entend que les siens.
 
 L'intro s'ouvre **sans son** sur les appareils des élèves : la note de musique, en haut à gauche de

@@ -30,3 +30,9 @@ export function FmSelect({ children, ...props }) {
     </select>
   );
 }
+
+/** Filtre « Photo » du catalogue et de l'éditeur (paramètre `photo` de la liste admin). */
+export const PHOTO_FILTER_OPTIONS = [
+  { value: '', label: 'Toutes' },
+  { value: 'disponible', label: 'Sans photo, photo disponible' },
+];

@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useBiodivPedago } from '../contexts/BiodivPedagoContext.jsx';
 import { INTERACTION_TYPES, interactionTypeLabel } from '../shared/foodWebTypes.js';
 import { interactionTypeLabelSimple } from '../shared/enums/biodivEnums.js';
-import { foodWebProfile } from '../components/pedago/foodWebProfileModel.js';
+import { foodWebProfile } from '../shared/food-web/foodWebProfileModel.js';
 import { GRAPH_PRESETS } from '../shared/food-web/foodWebGraphModel.js';
 
 /**

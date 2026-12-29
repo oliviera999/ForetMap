@@ -707,6 +707,7 @@ quelqu'un parle.
 | Annonce du contrôle (`buildGatingQuizIntroMessage`) — **la première phrase seulement**      | La conséquence d'une erreur, dans la même phrase : c'est un avertissement |
 | En-tête du panneau de question (`LearningGatingQuestionPanel`)                              | Le décompte « question 2 sur 3 » : de l'information, pas de la voix       |
 | Défauts de retour d'une réponse (`qcmFeedback.js`)                                          | Le retour **écrit par le professeur** : il gagne toujours                 |
+| Même défaut au contrôle ForetMap, accordé à la ressource (`OLU_WRONG_FEEDBACK_GATING`)      | Le « Pas encore. » qui le précède et la consigne « Relis la fiche… »      |
 | Progression après une bonne réponse, série réussie, contrôle satisfait                      | `buildGatingRules` : c'est le règlement du contrôle, il se lit à plat     |
 | Pointe sous l'engagement des accusés (`LearningAcknowledgeButton`), par nature de ressource | La phrase d'engagement elle-même, et la case à cocher : l'élève la dit    |
 | Sous-titre du Quiz libre (`QuizView`)                                                       | Verrou et essais restants (`buildCooldownLockMessage`, `…WrongAnswer…`)   |
@@ -827,7 +828,7 @@ pose que « personne ne traverse tel quel » : quiconque passe le miroir pour ai
 forme. Un renard qui garde la sienne serait donc une anomalie — et une anomalie sans statut abîme
 la règle. Le statut est simple : **OLU ne traverse pas pour aider Sélène.** Il passe, il regarde,
 il note dans **son** carnet d'explorateur — pas dans le Carnet. Le seuil ne lui donne pas de forme
-parce qu'il ne demande rien au royaume.
+parce qu'il ne demande rien au royaume. C'est un seul renard, roux, dans tous les mondes (`DEC-196`).
 
 Ce que ce statut achète :
 
@@ -848,6 +849,9 @@ Ce que ce statut achète :
 
 **La règle d'écriture, en une ligne : OLU parle _du_ jeu, jamais _dans_ le jeu.** Il dit comment
 on ouvre un feuillet ; il ne dit jamais ce que le feuillet raconte.
+
+**Une seule exception, l'album d'Olu** (`DEC-198`, `DEC-199`) : au camp de chaque monde, il y parle de
+lui et des animaux, jamais du récit. Règle complète : `docs/GL_TENIR_A_DEUX_REGLES.md`, garde-fou 15.
 
 **Conséquence sur la mise en scène, appliquée au lot 6b.** Le texte affiché dans
 `GLFeuilletPopover` est du contenu MJ : la bulle **ne porte pas d'étiquette de locuteur**. La

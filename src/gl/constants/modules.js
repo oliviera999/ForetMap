@@ -1,6 +1,5 @@
 export const GL_MODULE_DEFAULTS = {
   mascotPacksEnabled: true,
-  contextCommentsEnabled: true,
   forumEnabled: true,
   notificationsEnabled: true,
   tutorialsEnabled: true,

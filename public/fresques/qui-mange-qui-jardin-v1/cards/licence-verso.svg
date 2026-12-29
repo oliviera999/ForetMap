@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1719" height="1168" viewBox="0 0 1719 1168" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" role="img">
+<title>Correction</title>
+<rect width="1719" height="1168" fill="#fbf8ef"/>
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#15803d"/></marker></defs>
+<text x="70" y="105" font-size="68" font-weight="700" fill="#1f5c3a">Correction</text>
+<text x="1650" y="100" font-size="42" text-anchor="end" fill="#2a2620">la flèche se lit « est mangé par »</text>
+<path d="M336 345L408 345" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M656 345L1047 345" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M1295 315L1367 298" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M336 218L408 218" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M656 225L1367 261" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M336 429L408 399" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M336 482L408 482" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M656 482L1047 482" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M336 834L671 781" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M336 868L799 919" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M336 808L727 665" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M336 896L727 1027" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M845 828L874 866" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M976 1069L1047 1069" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<path d="M1198 1003L1465 334" stroke="#15803d" stroke-width="7" marker-end="url(#f)"/>
+<rect x="96" y="287" width="232" height="117" rx="14" fill="#fff" stroke="#2f6b34" stroke-width="6"/>
+<text x="212" y="355" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Chou</text>
+<rect x="416" y="287" width="232" height="117" rx="14" fill="#fff" stroke="#9a4a12" stroke-width="6"/>
+<text x="532" y="338" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Piéride</text>
+<text x="532" y="373" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">de la rave</text>
+<rect x="1055" y="287" width="232" height="117" rx="14" fill="#fff" stroke="#9a4a12" stroke-width="6"/>
+<text x="1171" y="338" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Moineau</text>
+<text x="1171" y="373" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">domestique</text>
+<rect x="1375" y="209" width="232" height="117" rx="14" fill="#fff" stroke="#9a4a12" stroke-width="6"/>
+<text x="1491" y="260" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Épervier</text>
+<text x="1491" y="294" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">d’Europe</text>
+<rect x="96" y="160" width="232" height="117" rx="14" fill="#fff" stroke="#2f6b34" stroke-width="6"/>
+<text x="212" y="228" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Cosmos</text>
+<rect x="416" y="160" width="232" height="117" rx="14" fill="#fff" stroke="#9a4a12" stroke-width="6"/>
+<text x="532" y="211" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Chardonneret</text>
+<text x="532" y="245" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">élégant</text>
+<rect x="96" y="424" width="232" height="117" rx="14" fill="#fff" stroke="#2f6b34" stroke-width="6"/>
+<text x="212" y="492" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Capucine</text>
+<rect x="416" y="424" width="232" height="117" rx="14" fill="#fff" stroke="#9a4a12" stroke-width="6"/>
+<text x="532" y="492" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Pucerons</text>
+<rect x="1055" y="424" width="232" height="117" rx="14" fill="#fff" stroke="#9a4a12" stroke-width="6"/>
+<text x="1171" y="475" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Coccinelle</text>
+<text x="1171" y="509" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">à sept points</text>
+<rect x="96" y="795" width="232" height="117" rx="14" fill="#fff" stroke="#55524a" stroke-width="6"/>
+<text x="212" y="847" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Feuilles</text>
+<text x="212" y="881" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">mortes</text>
+<rect x="679" y="703" width="232" height="117" rx="14" fill="#fff" stroke="#5b3f86" stroke-width="6"/>
+<text x="796" y="754" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Champignons</text>
+<text x="796" y="788" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">de litière</text>
+<rect x="807" y="874" width="232" height="117" rx="14" fill="#fff" stroke="#6b4423" stroke-width="6"/>
+<text x="923" y="942" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Collembole</text>
+<rect x="735" y="561" width="232" height="117" rx="14" fill="#fff" stroke="#6b4423" stroke-width="6"/>
+<text x="852" y="629" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Cloporte</text>
+<rect x="735" y="1011" width="232" height="117" rx="14" fill="#fff" stroke="#6b4423" stroke-width="6"/>
+<text x="852" y="1079" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Ver de terre</text>
+<rect x="1055" y="1011" width="232" height="117" rx="14" fill="#fff" stroke="#9a4a12" stroke-width="6"/>
+<text x="1171" y="1079" font-size="28" font-weight="700" text-anchor="middle" fill="#2a2620">Merle noir</text>
+<rect x="9" y="9" width="1701" height="1150" rx="30" fill="none" stroke="#1f5c3a" stroke-width="18"/>
+</svg>

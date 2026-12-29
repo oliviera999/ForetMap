@@ -361,6 +361,15 @@ test('catalogue : routes documentées, filtres, G&L exclu', async () => {
   assert.ok(all.data.items.some((r) => r.method === 'POST' && r.path === '/api/tasks'));
   const gl = await fx.callTool(app, adminToken, 'foretmap_api_catalog', { prefix: '/api/gl/' });
   assert.equal(gl.data.total, 0);
+  const jeu = await fx.callTool(app, adminToken, 'gl_api_catalog', {
+    prefix: '/api/gl/games',
+    limit: 500,
+  });
+  assert.equal(jeu.isError, false, jeu.text);
+  assert.ok(jeu.data.total > 20);
+  assert.ok(jeu.data.items.every((r) => r.path.startsWith('/api/gl/games')));
+  const horsJeu = await fx.callTool(app, adminToken, 'gl_api_catalog', { prefix: '/api/tasks' });
+  assert.equal(horsJeu.data.total, 0);
   // `/api/glossary` reste au catalogue (ce n'est pas G&L).
   const glossary = await fx.callTool(app, adminToken, 'foretmap_api_catalog', {
     prefix: '/api/glossary',

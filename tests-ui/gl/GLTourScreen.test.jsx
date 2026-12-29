@@ -98,6 +98,47 @@ describe('GLTourScreen', () => {
     });
   });
 
+  test('fin de séance : « Ce que la partie a fait travailler », pas pendant le jeu', async () => {
+    let phase = 'jeu';
+    apiGlMock.mockImplementation(async (path) => {
+      if (path.endsWith('/tenir/tour')) return tourView({ round: { ...tourView().round, phase } });
+      if (path.includes('/journal/')) return { events: [], teams: [] };
+      if (path === '/api/gl/games/7/notions-travaillees') {
+        return {
+          questions: 2,
+          sans_notion: 0,
+          notions: [
+            {
+              id: 'C3-ENV',
+              niveau_label: 'Cycle 3',
+              notion: 'Peuplement des milieux',
+              questions: 2,
+            },
+          ],
+        };
+      }
+      return { ok: true };
+    });
+    const ecran = (
+      <GLTourScreen
+        game={{ id: 7 }}
+        teams={teams}
+        roster={[]}
+        tenir={tenir}
+        token="tok"
+        onReloadGame={vi.fn()}
+      />
+    );
+    const { unmount } = render(ecran);
+    await screen.findAllByText(/Gnomes A/);
+    expect(screen.queryByText('Ce que la partie a fait travailler')).toBe(null);
+    unmount();
+    phase = 'clos';
+    render(ecran);
+    expect(await screen.findByText('Ce que la partie a fait travailler')).toBeInTheDocument();
+    expect(await screen.findByText(/Peuplement des milieux/)).toBeInTheDocument();
+  });
+
   test('« Le récit » : un « Montrer » par moment ouvert ; aucun moment, aucune ligne', async () => {
     const ecran = (
       <GLTourScreen

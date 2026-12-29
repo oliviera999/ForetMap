@@ -58,6 +58,40 @@ test('GET /api/food-web — liste publique', async () => {
   assert.strictEqual(Number(row.to_id), plantToId);
 });
 
+/** Photos des nœuds (transfert T3) : la photo de la fiche, en vignette, avec son crédit. */
+test('GET /api/food-web — vignette et crédit de chaque espèce, sinon null', async () => {
+  const original = 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Abeille.jpg';
+  const poser = (kind, url, confirmed, ordre) =>
+    execute(
+      `INSERT INTO plant_photos (plant_id, kind, url, credit, licence, sort_order, confirmed)
+       VALUES (?, ?, ?, 'Une photographe', 'CC BY 4.0', ?, ?)`,
+      [plantToId, kind, url, ordre, confirmed],
+    );
+  const ligne = async () => {
+    const res = await request(app).get('/api/food-web').expect(200);
+    return res.body.items.find((item) => Number(item.id) === interactionId);
+  };
+  const sans = await ligne();
+  for (const champ of ['from_photo', 'from_photo_credit', 'to_photo', 'to_photo_credit']) {
+    assert.strictEqual(sans[champ], null, champ);
+  }
+
+  await poser('photo_species', original, 1, 0);
+  // Colonnes miroir, comme à l'enregistrement d'une fiche.
+  await execute('UPDATE plants SET photo_species = ? WHERE id = ?', [original, plantToId]);
+  const avec = await ligne();
+  assert.strictEqual(
+    avec.to_photo,
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Abeille.jpg/120px-Abeille.jpg',
+  );
+  assert.strictEqual(avec.to_photo_credit, 'Une photographe · CC BY 4.0');
+  assert.strictEqual(avec.from_photo, null);
+
+  // Une photo proposée, pas encore validée, ne se montre pas sur le graphe.
+  await execute('UPDATE plant_photos SET confirmed = 0 WHERE plant_id = ?', [plantToId]);
+  assert.strictEqual((await ligne()).to_photo, null);
+});
+
 test('GET /api/food-web?zoneId= — zone inconnue 404', async () => {
   await request(app).get('/api/food-web?zoneId=zone-inexistante').expect(404);
 });

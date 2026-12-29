@@ -1,0 +1,485 @@
+{
+  "schema": "foretmap.fresque.deck/1",
+  "id": "qui-mange-qui-jardin-v1",
+  "kind": "eaten_by",
+  "linkVerb": "est mangé par",
+  "title": "Qui mange qui au jardin ?",
+  "shortTitle": "Qui mange qui ?",
+  "language": "fr-FR",
+  "audience": "6e (11-12 ans)",
+  "edition": {
+    "name": "Qui mange qui au jardin ?",
+    "version": "1",
+    "date": "2026-12-29"
+  },
+  "attribution": {
+    "author": "Équipe pédagogique de l’établissement",
+    "publisher": "Établissement scolaire",
+    "licence": {
+      "id": "tous-droits-reserves",
+      "label": "Contenu original, tous droits réservés"
+    },
+    "creditLine": "Qui mange qui au jardin ? — Textes et dessins originaux de l’établissement — Tous droits réservés",
+    "noticeImage": "cards/licence-recto.svg"
+  },
+  "image": {
+    "width": 1719,
+    "height": 1168,
+    "format": "svg",
+    "smallMaxSide": 640
+  },
+  "specialCards": {
+    "titre": {
+      "recto": "cards/titre-recto.svg",
+      "verso": "cards/titre-verso.svg",
+      "versoRole": "regle",
+      "alt": "Carte titre « Qui mange qui au jardin ? » ; au verso, la règle du jeu"
+    },
+    "licence": {
+      "recto": "cards/licence-recto.svg",
+      "verso": "cards/licence-verso.svg",
+      "versoRole": "correction",
+      "alt": "Carte des crédits et des sources ; au verso, la correction"
+    }
+  },
+  "rules": [
+    "Chaque carte montre un être vivant du jardin, ou des feuilles mortes.",
+    "Relie deux cartes quand l’une est mangée par l’autre. Boire la sève, c’est aussi manger.",
+    "La flèche part de celui qui est mangé et va vers celui qui mange. Elle se lit « est mangé par ».",
+    "Elle suit la matière : une partie de ce qui est mangé sert à construire le corps de celui qui mange.",
+    "Le verso de chaque carte explique : lis-le avant de tracer.",
+    "Dehors, on observe avec les yeux : on ne cueille pas, on ne touche pas, on ne goûte pas."
+  ],
+  "lots": [
+    {
+      "number": 1,
+      "cards": [
+        "c01",
+        "c02",
+        "c03",
+        "c04"
+      ]
+    },
+    {
+      "number": 2,
+      "cards": [
+        "c05",
+        "c06",
+        "c07",
+        "c08",
+        "c09"
+      ]
+    },
+    {
+      "number": 3,
+      "cards": [
+        "c10",
+        "c11",
+        "c12",
+        "c13",
+        "c14",
+        "c15"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "c01",
+      "number": 1,
+      "title": "Chou",
+      "lot": 1,
+      "recto": "cards/c01-recto.svg",
+      "verso": "cards/c01-verso.svg",
+      "rectoSmall": "cards/c01-recto.svg",
+      "versoSmall": "cards/c01-verso.svg",
+      "alt": {
+        "recto": "Carte 1 « Chou » (recto, dessin) — Producteur",
+        "verso": "Carte 1 « Chou » (verso) : Le chou est une plante : c’est un producteur. Grâce à la lumière, il fabrique sa matière. Il utilise de l’eau, des sels minéraux du sol et le dioxyde de carbone de l’air. Des chenilles de papillon mangent ses feuilles."
+      },
+      "guideBand": "plantes",
+      "trophicRole": "producteur",
+      "roleLabel": "Producteur",
+      "drawing": "chou",
+      "plantId": 74,
+      "text": [
+        "Le chou est une plante : c’est un producteur.",
+        "Grâce à la lumière, il fabrique sa matière.",
+        "Il utilise de l’eau, des sels minéraux du sol et le dioxyde de carbone de l’air.",
+        "Des chenilles de papillon mangent ses feuilles."
+      ]
+    },
+    {
+      "id": "c02",
+      "number": 2,
+      "title": "Piéride de la rave",
+      "lot": 1,
+      "recto": "cards/c02-recto.svg",
+      "verso": "cards/c02-verso.svg",
+      "rectoSmall": "cards/c02-recto.svg",
+      "versoSmall": "cards/c02-verso.svg",
+      "alt": {
+        "recto": "Carte 2 « Piéride de la rave » (recto, dessin) — Consommateur : mange des plantes",
+        "verso": "Carte 2 « Piéride de la rave » (verso) : C’est un papillon blanc. Sa chenille verte mange des feuilles : celles du chou, et aussi celles de la capucine. L’adulte boit le nectar des fleurs. Des oiseaux mangent ses chenilles."
+      },
+      "guideBand": "herbivores",
+      "linkVerb": "est mangée par",
+      "trophicRole": "consommateur",
+      "roleLabel": "Consommateur : mange des plantes",
+      "drawing": "pieride",
+      "plantId": 656,
+      "text": [
+        "C’est un papillon blanc.",
+        "Sa chenille verte mange des feuilles : celles du chou, et aussi celles de la capucine.",
+        "L’adulte boit le nectar des fleurs.",
+        "Des oiseaux mangent ses chenilles."
+      ]
+    },
+    {
+      "id": "c03",
+      "number": 3,
+      "title": "Moineau domestique",
+      "lot": 1,
+      "recto": "cards/c03-recto.svg",
+      "verso": "cards/c03-verso.svg",
+      "rectoSmall": "cards/c03-recto.svg",
+      "versoSmall": "cards/c03-verso.svg",
+      "alt": {
+        "recto": "Carte 3 « Moineau domestique » (recto, dessin) — Omnivore : mange plantes et animaux",
+        "verso": "Carte 3 « Moineau domestique » (verso) : Cet oiseau mange surtout des graines. Au printemps, il chasse aussi des chenilles et d’autres insectes. Il les donne à ses petits. Un rapace le chasse."
+      },
+      "guideBand": "predateurs",
+      "trophicRole": "consommateur",
+      "roleLabel": "Omnivore : mange plantes et animaux",
+      "drawing": "moineau",
+      "plantId": 303,
+      "text": [
+        "Cet oiseau mange surtout des graines.",
+        "Au printemps, il chasse aussi des chenilles et d’autres insectes. Il les donne à ses petits.",
+        "Un rapace le chasse."
+      ]
+    },
+    {
+      "id": "c04",
+      "number": 4,
+      "title": "Épervier d’Europe",
+      "lot": 1,
+      "recto": "cards/c04-recto.svg",
+      "verso": "cards/c04-verso.svg",
+      "rectoSmall": "cards/c04-recto.svg",
+      "versoSmall": "cards/c04-verso.svg",
+      "alt": {
+        "recto": "Carte 4 « Épervier d’Europe » (recto, dessin) — Consommateur : mange des animaux",
+        "verso": "Carte 4 « Épervier d’Europe » (verso) : Ce rapace chasse surtout des petits oiseaux, qu’il attrape en vol. Dans ce jeu, il est au bout de la chaîne : aucune carte ne le mange. Dans la nature, un rapace plus grand peut le chasser."
+      },
+      "guideBand": "sommet",
+      "trophicRole": "consommateur",
+      "roleLabel": "Consommateur : mange des animaux",
+      "drawing": "epervier",
+      "plantId": 318,
+      "text": [
+        "Ce rapace chasse surtout des petits oiseaux, qu’il attrape en vol.",
+        "Dans ce jeu, il est au bout de la chaîne : aucune carte ne le mange.",
+        "Dans la nature, un rapace plus grand peut le chasser."
+      ]
+    },
+    {
+      "id": "c05",
+      "number": 5,
+      "title": "Cosmos",
+      "lot": 2,
+      "recto": "cards/c05-recto.svg",
+      "verso": "cards/c05-verso.svg",
+      "rectoSmall": "cards/c05-recto.svg",
+      "versoSmall": "cards/c05-verso.svg",
+      "alt": {
+        "recto": "Carte 5 « Cosmos » (recto, dessin) — Producteur",
+        "verso": "Carte 5 « Cosmos » (verso) : Le cosmos est une plante à fleurs : c’est un producteur. Quand la fleur est fanée, il reste des graines sombres et allongées. Un petit oiseau coloré vient les manger."
+      },
+      "guideBand": "plantes",
+      "trophicRole": "producteur",
+      "roleLabel": "Producteur",
+      "drawing": "cosmos",
+      "plantId": 216,
+      "text": [
+        "Le cosmos est une plante à fleurs : c’est un producteur.",
+        "Quand la fleur est fanée, il reste des graines sombres et allongées.",
+        "Un petit oiseau coloré vient les manger."
+      ]
+    },
+    {
+      "id": "c06",
+      "number": 6,
+      "title": "Chardonneret élégant",
+      "lot": 2,
+      "recto": "cards/c06-recto.svg",
+      "verso": "cards/c06-verso.svg",
+      "rectoSmall": "cards/c06-recto.svg",
+      "versoSmall": "cards/c06-verso.svg",
+      "alt": {
+        "recto": "Carte 6 « Chardonneret élégant » (recto, dessin) — Consommateur : mange des plantes",
+        "verso": "Carte 6 « Chardonneret élégant » (verso) : Ce petit oiseau a la face rouge et une bande jaune sur l’aile. Son bec pointu attrape les graines des fleurs fanées. L’épervier le chasse."
+      },
+      "guideBand": "herbivores",
+      "trophicRole": "consommateur",
+      "roleLabel": "Consommateur : mange des plantes",
+      "drawing": "chardonneret",
+      "plantId": 308,
+      "text": [
+        "Ce petit oiseau a la face rouge et une bande jaune sur l’aile.",
+        "Son bec pointu attrape les graines des fleurs fanées.",
+        "L’épervier le chasse."
+      ]
+    },
+    {
+      "id": "c07",
+      "number": 7,
+      "title": "Capucine",
+      "lot": 2,
+      "recto": "cards/c07-recto.svg",
+      "verso": "cards/c07-verso.svg",
+      "rectoSmall": "cards/c07-recto.svg",
+      "versoSmall": "cards/c07-verso.svg",
+      "alt": {
+        "recto": "Carte 7 « Capucine » (recto, dessin) — Producteur",
+        "verso": "Carte 7 « Capucine » (verso) : La capucine est une plante aux feuilles rondes : c’est un producteur. Des chenilles mangent ses feuilles. De tout petits insectes boivent sa sève, le liquide sucré qui circule dans la plante."
+      },
+      "guideBand": "plantes",
+      "linkVerb": "est mangée par",
+      "trophicRole": "producteur",
+      "roleLabel": "Producteur",
+      "drawing": "capucine",
+      "plantId": 126,
+      "text": [
+        "La capucine est une plante aux feuilles rondes : c’est un producteur.",
+        "Des chenilles mangent ses feuilles.",
+        "De tout petits insectes boivent sa sève, le liquide sucré qui circule dans la plante."
+      ]
+    },
+    {
+      "id": "c08",
+      "number": 8,
+      "title": "Pucerons",
+      "lot": 2,
+      "recto": "cards/c08-recto.svg",
+      "verso": "cards/c08-verso.svg",
+      "rectoSmall": "cards/c08-recto.svg",
+      "versoSmall": "cards/c08-verso.svg",
+      "alt": {
+        "recto": "Carte 8 « Pucerons » (recto, dessin) — Consommateurs : mangent des plantes",
+        "verso": "Carte 8 « Pucerons » (verso) : Ces insectes mesurent quelques millimètres. Ils piquent la plante et boivent sa sève. Ils vivent souvent en groupe sur les jeunes tiges. Une bête à points les chasse."
+      },
+      "guideBand": "herbivores",
+      "linkVerb": "sont mangés par",
+      "trophicRole": "consommateur",
+      "roleLabel": "Consommateurs : mangent des plantes",
+      "drawing": "pucerons",
+      "plantId": 59,
+      "text": [
+        "Ces insectes mesurent quelques millimètres.",
+        "Ils piquent la plante et boivent sa sève.",
+        "Ils vivent souvent en groupe sur les jeunes tiges.",
+        "Une bête à points les chasse."
+      ]
+    },
+    {
+      "id": "c09",
+      "number": 9,
+      "title": "Coccinelle à sept points",
+      "lot": 2,
+      "recto": "cards/c09-recto.svg",
+      "verso": "cards/c09-verso.svg",
+      "rectoSmall": "cards/c09-recto.svg",
+      "versoSmall": "cards/c09-verso.svg",
+      "alt": {
+        "recto": "Carte 9 « Coccinelle à sept points » (recto, dessin) — Consommateur : mange des animaux",
+        "verso": "Carte 9 « Coccinelle à sept points » (verso) : Cet insecte rouge à sept points noirs est un prédateur : il chasse d’autres animaux. L’adulte et la larve (le petit) mangent des pucerons."
+      },
+      "guideBand": "predateurs",
+      "linkVerb": "est mangée par",
+      "trophicRole": "consommateur",
+      "roleLabel": "Consommateur : mange des animaux",
+      "drawing": "coccinelle",
+      "plantId": 82,
+      "text": [
+        "Cet insecte rouge à sept points noirs est un prédateur : il chasse d’autres animaux.",
+        "L’adulte et la larve (le petit) mangent des pucerons."
+      ]
+    },
+    {
+      "id": "c10",
+      "number": 10,
+      "title": "Feuilles mortes",
+      "lot": 3,
+      "recto": "cards/c10-recto.svg",
+      "verso": "cards/c10-verso.svg",
+      "rectoSmall": "cards/c10-recto.svg",
+      "versoSmall": "cards/c10-verso.svg",
+      "alt": {
+        "recto": "Carte 10 « Feuilles mortes » (recto, dessin) — Matière morte",
+        "verso": "Carte 10 « Feuilles mortes » (verso) : Les feuilles tombées forment la litière, une couche posée sur le sol. Elles ne sont plus vivantes : c’est de la matière morte, venue des plantes. Beaucoup d’êtres vivants du sol s’en nourrissent."
+      },
+      "guideBand": "plantes",
+      "linkVerb": "sont mangées par",
+      "trophicRole": "matiere",
+      "roleLabel": "Matière morte",
+      "drawing": "feuilles",
+      "plantId": 90,
+      "text": [
+        "Les feuilles tombées forment la litière, une couche posée sur le sol.",
+        "Elles ne sont plus vivantes : c’est de la matière morte, venue des plantes.",
+        "Beaucoup d’êtres vivants du sol s’en nourrissent."
+      ]
+    },
+    {
+      "id": "c11",
+      "number": 11,
+      "title": "Champignons de litière",
+      "lot": 3,
+      "recto": "cards/c11-recto.svg",
+      "verso": "cards/c11-verso.svg",
+      "rectoSmall": "cards/c11-recto.svg",
+      "versoSmall": "cards/c11-verso.svg",
+      "alt": {
+        "recto": "Carte 11 « Champignons de litière » (recto, dessin) — Décomposeurs",
+        "verso": "Carte 11 « Champignons de litière » (verso) : Leurs filaments très fins poussent dans les feuilles mortes et s’en nourrissent. Ce sont des décomposeurs : ils transforment la matière morte. Les sels minéraux libérés servent ensuite aux plantes."
+      },
+      "guideBand": "sol",
+      "linkVerb": "sont mangés par",
+      "trophicRole": "decomposeur",
+      "roleLabel": "Décomposeurs",
+      "drawing": "champignons",
+      "plantId": 85,
+      "text": [
+        "Leurs filaments très fins poussent dans les feuilles mortes et s’en nourrissent.",
+        "Ce sont des décomposeurs : ils transforment la matière morte.",
+        "Les sels minéraux libérés servent ensuite aux plantes."
+      ]
+    },
+    {
+      "id": "c12",
+      "number": 12,
+      "title": "Collembole",
+      "lot": 3,
+      "recto": "cards/c12-recto.svg",
+      "verso": "cards/c12-verso.svg",
+      "rectoSmall": "cards/c12-recto.svg",
+      "versoSmall": "cards/c12-verso.svg",
+      "alt": {
+        "recto": "Carte 12 « Collembole » (recto, dessin) — Détritivore : mange la matière morte",
+        "verso": "Carte 12 « Collembole » (verso) : Ce très petit animal du sol est un cousin des insectes. Une petite fourche, sous son corps, lui permet de sauter. Il mange des débris de feuilles mortes et des filaments de champignons."
+      },
+      "guideBand": "sol",
+      "trophicRole": "detritivore",
+      "roleLabel": "Détritivore : mange la matière morte",
+      "drawing": "collembole",
+      "plantId": 88,
+      "text": [
+        "Ce très petit animal du sol est un cousin des insectes.",
+        "Une petite fourche, sous son corps, lui permet de sauter.",
+        "Il mange des débris de feuilles mortes et des filaments de champignons."
+      ]
+    },
+    {
+      "id": "c13",
+      "number": 13,
+      "title": "Cloporte",
+      "lot": 3,
+      "recto": "cards/c13-recto.svg",
+      "verso": "cards/c13-verso.svg",
+      "rectoSmall": "cards/c13-recto.svg",
+      "versoSmall": "cards/c13-verso.svg",
+      "alt": {
+        "recto": "Carte 13 « Cloporte » (recto, dessin) — Détritivore : mange la matière morte",
+        "verso": "Carte 13 « Cloporte » (verso) : Le cloporte n’est pas un insecte : c’est un crustacé, comme le crabe. Il a quatorze pattes et vit dans les endroits humides. Il mange des feuilles mortes."
+      },
+      "guideBand": "sol",
+      "trophicRole": "detritivore",
+      "roleLabel": "Détritivore : mange la matière morte",
+      "drawing": "cloporte",
+      "plantId": 58,
+      "text": [
+        "Le cloporte n’est pas un insecte : c’est un crustacé, comme le crabe.",
+        "Il a quatorze pattes et vit dans les endroits humides.",
+        "Il mange des feuilles mortes."
+      ]
+    },
+    {
+      "id": "c14",
+      "number": 14,
+      "title": "Ver de terre",
+      "lot": 3,
+      "recto": "cards/c14-recto.svg",
+      "verso": "cards/c14-verso.svg",
+      "rectoSmall": "cards/c14-recto.svg",
+      "versoSmall": "cards/c14-verso.svg",
+      "alt": {
+        "recto": "Carte 14 « Ver de terre » (recto, dessin) — Détritivore : mange la matière morte",
+        "verso": "Carte 14 « Ver de terre » (verso) : Il avale de la terre et des débris de feuilles mortes. Ses galeries laissent passer l’air et l’eau dans le sol. Un oiseau noir le cherche dans la pelouse."
+      },
+      "guideBand": "sol",
+      "trophicRole": "detritivore",
+      "roleLabel": "Détritivore : mange la matière morte",
+      "drawing": "ver",
+      "plantId": 151,
+      "text": [
+        "Il avale de la terre et des débris de feuilles mortes.",
+        "Ses galeries laissent passer l’air et l’eau dans le sol.",
+        "Un oiseau noir le cherche dans la pelouse."
+      ]
+    },
+    {
+      "id": "c15",
+      "number": 15,
+      "title": "Merle noir",
+      "lot": 3,
+      "recto": "cards/c15-recto.svg",
+      "verso": "cards/c15-verso.svg",
+      "rectoSmall": "cards/c15-recto.svg",
+      "versoSmall": "cards/c15-verso.svg",
+      "alt": {
+        "recto": "Carte 15 « Merle noir » (recto, dessin) — Omnivore : mange plantes et animaux",
+        "verso": "Carte 15 « Merle noir » (verso) : Le mâle est noir avec un bec jaune orangé. Il cherche dans l’herbe et tire des vers de terre du sol. Il mange aussi des insectes et des fruits. L’épervier le chasse."
+      },
+      "guideBand": "predateurs",
+      "trophicRole": "consommateur",
+      "roleLabel": "Omnivore : mange plantes et animaux",
+      "drawing": "merle",
+      "plantId": 145,
+      "text": [
+        "Le mâle est noir avec un bec jaune orangé.",
+        "Il cherche dans l’herbe et tire des vers de terre du sol.",
+        "Il mange aussi des insectes et des fruits.",
+        "L’épervier le chasse."
+      ]
+    }
+  ],
+  "guideBands": [
+    {
+      "id": "plantes",
+      "label": "Plantes et matière morte",
+      "order": 1
+    },
+    {
+      "id": "herbivores",
+      "label": "Mangent des plantes",
+      "order": 2
+    },
+    {
+      "id": "sol",
+      "label": "Se nourrissent de matière morte",
+      "order": 3
+    },
+    {
+      "id": "predateurs",
+      "label": "Mangent des animaux",
+      "order": 4
+    },
+    {
+      "id": "sommet",
+      "label": "Au bout de la chaîne",
+      "order": 5
+    }
+  ],
+  "correction": "correction.json",
+  "hints": "hints.json"
+}

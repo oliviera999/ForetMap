@@ -19,9 +19,11 @@ test('chaque piste déclarée dit d’où elle vient et sous quelle licence', ()
     const nom = p.cles[0];
     assert.ok(p.outil, `${nom} : outil`);
     assert.ok(p.identifiant, `${nom} : identifiant`);
-    assert.match(p.creeLe, /^\d{4}-\d{2}-\d{2}$/, `${nom} : date`);
+    // Une archive de musée n'a pas toujours de date : on l'écrit, et sa fiche (`source`) en répond.
+    if (p.creeLe === 'inconnue') assert.ok(p.source, `${nom} : ni date ni fiche`);
+    else assert.match(p.creeLe, /^\d{4}-\d{2}-\d{2}$/, `${nom} : date`);
     assert.ok(registre.licences[p.licence], `${nom} : licence « ${p.licence} » inconnue`);
-    if (p.licence === 'cc-by') assert.ok(p.credit, `${nom} : crédit obligatoire`);
+    if (p.licence.startsWith('cc-by')) assert.ok(p.credit, `${nom} : crédit obligatoire`);
     if (p.fichier) assert.ok(existsSync(join(__dirname, '..', p.fichier)), p.fichier);
   }
   assert.equal(
@@ -72,8 +74,19 @@ test('deux pistes par milieu du voyage, la même jamais deux fois', async () => 
   assert.deepEqual(resolvePlateauAudioSlugs(1, 'savane', null, []), []);
 });
 
-test('paysage sonore : chaque fichier est là, léger, déclaré, et sa mention se voit', async () => {
+test('paysage sonore : chaque milieu joué a le sien, léger, déclaré, et ses mentions se voient', async () => {
   const { PAYSAGES } = await import('../src/gl/utils/glPaysageSonore.js');
+  assert.deepEqual(Object.keys(PAYSAGES).sort(), [
+    'foret_caducifoliee',
+    'foret_mediterraneenne',
+    'jungle_afc',
+    'landes',
+    'sahara',
+    'savane',
+    'taiga',
+    'toundra_ete',
+    'toundra_hiver',
+  ]);
   for (const paysage of Object.values(PAYSAGES)) {
     for (const son of [paysage.fond, ...paysage.sons]) {
       const p = declarees.get(`paysage:${son.cle}`);
@@ -84,7 +97,18 @@ test('paysage sonore : chaque fichier est là, léger, déclaré, et sa mention 
       assert.ok(p.dureeSecondes < 60, `${son.cle} : durée`);
       assert.ok(son.gain > 0 && son.gain <= 1, `${son.cle} : gain`);
       if (son.boucle) assert.ok(son.boucle.fin < p.dureeSecondes, `${son.cle} : boucle`);
-      if (p.licence === 'cc-by') assert.match(son.credit || '', /CC BY/, `${son.cle} : mention`);
+      // Discret : un animal ne passe que quelques secondes, fondu de fin compris dans le fichier.
+      if (son.passage) {
+        const { debut, fin } = son.passage;
+        assert.ok(fin - debut >= 2 && fin - debut <= 9, `${son.cle} : passage`);
+        assert.ok(debut >= 0 && fin + 1.5 <= p.dureeSecondes, `${son.cle} : passage hors fichier`);
+      }
+      if (p.licence.startsWith('cc-by')) {
+        // La mention montrée nomme la même licence, et l'auteur déclaré.
+        const nom = p.licence === 'cc-by-sa' ? /, CC BY-SA 3\.0,/ : /, CC BY 4\.0,/;
+        assert.match(son.credit || '', nom, `${son.cle} : mention`);
+        assert.ok(son.credit.includes(` : ${p.credit.split(',')[0]},`), `${son.cle} : auteur`);
+      } else assert.equal(son.credit || null, null, `${son.cle} : mention de trop`);
       if (p.licence !== 'maison')
         assert.match(p.source || '', /^https:\/\//, `${son.cle} : source`);
     }

@@ -5,6 +5,7 @@ import { LearningQuizPopover } from '../../shared/components/LearningQuizPopover
 import { createFmGatingHandlers } from '../../shared/utils/learningGatingChallengeClient.js';
 import { IconCheck } from '../../shared/icons.jsx';
 import { FmLearnAndImportSlot } from '../journal/FmLearnAndImportSlot.jsx';
+import { useDelaiReflexion } from '../../hooks/useDelaiReflexion.js';
 import { withPedagoSessionScope } from '../../utils/pedagoSessionScope.js';
 
 /** Épreuve et validation annoncent la séance en cours : elle impose son niveau. */
@@ -31,6 +32,7 @@ export function GlossaryTermLearnedAcknowledgeButton({
   gatingSummary = null,
 }) {
   const hasToken = typeof getAuthToken === 'function' && !!getAuthToken();
+  const delaiReflexionSecondes = useDelaiReflexion();
   const gatingHandlers = useMemo(() => createFmGatingHandlers(gatingApi), []);
   const gatingResource = useMemo(
     () => ({ resourceType: 'glossary', resourceRef: String(glossaryCode || '') }),
@@ -79,6 +81,7 @@ export function GlossaryTermLearnedAcknowledgeButton({
         gatingHandlers={gatingHandlers}
         gatingResource={gatingResource}
         gatingSummary={gatingSummary}
+        delaiReflexionSecondes={delaiReflexionSecondes}
         enableGating={!isLearned}
         Shell={LearningQuizPopover}
         overlayClassName="fm-quiz-popover fm-quiz-popover--ack"

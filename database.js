@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const logger = require('./lib/logger');
 const { nowDbTimestamp } = require('./lib/shared/isoTimestamp');
+const { imposerSessionUtc } = require('./lib/dbUtcSession');
 const { inlineLegacyTutorialHtmlToDb } = require('./lib/inlineLegacyTutorialHtml');
 const { dropLegacyScaffolding } = require('./lib/legacySchemaCleanup');
 
@@ -184,6 +185,11 @@ const pool = mysql.createPool({
   // en `2026-04-23T00:00:00.000Z` — et les champs `<input type="date">` du formulaire de
   // tâche cesseraient de se remplir.
   dateStrings: ['DATE'],
+});
+
+// `NOW()` et `CURRENT_TIMESTAMP` suivent la session MySQL : elle aussi en UTC (voir le module).
+imposerSessionUtc(pool, {
+  onError: (err) => logger.error({ err }, 'Session MySQL non mise en UTC : connexion fermée'),
 });
 
 // Empêche les erreurs de connexion idle de devenir des uncaughtException
@@ -839,6 +845,8 @@ async function initSchema() {
   const conn = await pool.getConnection();
   try {
     await assertSupportedSqlEngine(conn);
+    // Avant le schéma et les migrations, dont les écritures sont déjà en UTC (une seule fois).
+    await require('./lib/datesUtc').convertirDatesEnUtc(conn, { logger });
     for (const stmt of statements) {
       if (stmt) await conn.query(stmt);
     }

@@ -238,7 +238,7 @@ lien** dans le presse-papiers : plus besoin de le reconstruire à la main.
     leur compte enseignant, dans la catégorie « Gnomes & Licornes » — liens du réseau trophique,
     réglages du jeu (le nom du réglage, et sa valeur si c'est un interrupteur ou un nombre),
     introduction, textes d'aide et visites guidées, modération (signalement traité, sujet
-    verrouillé ou épinglé, message ou commentaire d'un élève retiré, sans en recopier le texte).
+    verrouillé ou épinglé, message d'un élève retiré, sans en recopier le texte).
   - **Chaque ligne se lit d'un coup d'œil** : ce qui s'est passé en clair (« Suppression
     tâche », « Attribution d'un profil »…), **le nom de la personne** et son type de compte,
     **ce qui a été touché** (nom de la tâche, de la zone, du compte…), l'heure et la

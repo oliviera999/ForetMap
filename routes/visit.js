@@ -772,6 +772,20 @@ router.get(
   }),
 );
 
+/**
+ * Nouveau visiteur sur le même écran (mode borne, `?kiosque=1`) : le navigateur oublie son
+ * cookie de progression, la visite suivante repart à zéro. Rien n'est supprimé en base ; les
+ * lignes du visiteur précédent s'effacent seules au bout de 24 h. Un compte connecté n'a pas de
+ * cookie à oublier : refus.
+ */
+router.post('/progress/new-visitor', authenticate, (req, res) => {
+  if (req.auth) {
+    return res.status(403).json({ error: 'Réservé à la visite sans compte.' });
+  }
+  anonVisitGate.clear(res);
+  return res.json({ ok: true });
+});
+
 router.post(
   '/seen',
   authenticate,

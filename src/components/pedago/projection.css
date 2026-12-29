@@ -1,0 +1,176 @@
+/* Écran projeté au tableau (`ProjectionPage`) : gros texte, fond blanc, encre forêt. */
+.projection {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-plain);
+  color: var(--forest);
+  font-size: clamp(1.25rem, 2.6vw, 2.75rem);
+  line-height: 1.35;
+}
+
+/* Question : un peu plus petit, pour garder tous les choix à l'écran. */
+.projection--quiz {
+  font-size: clamp(1.25rem, min(2.2vw, 3.9vh), 2.5rem);
+}
+
+.projection--message {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+}
+
+.projection__entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 2rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--forest);
+  color: var(--surface-plain);
+  font-size: 0.7em;
+  font-weight: 650;
+}
+
+.projection__etape {
+  white-space: nowrap;
+}
+
+.projection__contenu {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 1.5rem;
+}
+
+.projection__titre {
+  margin: 0 0 0.4em;
+  font-size: 1.35em;
+  line-height: 1.2;
+}
+
+.projection__consigne {
+  max-width: 45em;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* Au-dessus d'une question, titre et consigne laissent la place à l'énoncé. */
+.projection--quiz .projection__titre {
+  margin: 0;
+  font-size: 0.8em;
+}
+
+.projection--quiz .projection__consigne {
+  margin-bottom: 0.6em;
+  font-size: 0.7em;
+}
+
+.projection__enonce {
+  margin: 0 0 0.6em;
+  font-size: 1.1em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.projection__corps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+}
+
+.projection__photo {
+  flex: 1 1 14rem;
+  max-width: 42%;
+  margin: 0;
+  font-size: max(0.4em, 0.8rem);
+}
+
+.projection__photo img {
+  display: block;
+  width: 100%;
+  max-height: 48vh;
+  object-fit: contain;
+}
+
+.projection__choix {
+  flex: 2 1 18rem;
+  display: grid;
+  gap: 0.4em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projection__choix li {
+  display: flex;
+  gap: 0.6em;
+  padding: 0.3em 0.6em;
+  border: 3px solid var(--line-cool);
+  border-radius: 12px;
+}
+
+.projection__choix .projection__juste {
+  border-color: var(--accent-success-deep);
+  background: var(--tint-success-strong);
+}
+
+.projection__juste em {
+  display: block;
+  font-size: 0.7em;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.projection__explication {
+  margin: 0.6em 0 0;
+  padding: 0.4em 0.7em;
+  border-left: 6px solid var(--accent-success-deep);
+  background: var(--tint-success);
+}
+
+.projection__gestes,
+.projection__sablier {
+  padding: 0.5rem 1.5rem;
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--text-base);
+}
+
+.projection__gestes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.projection__gestes .shared-btn {
+  min-height: 48px;
+}
+
+.projection__espace {
+  flex: 1;
+}
+
+/* Sablier sur une ligne, sous la consigne. */
+.projection__sablier .session-timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.projection__sablier .session-timer h2,
+.projection__sablier .session-timer p {
+  margin: 0;
+}
+
+.projection__sablier .session-timer__etat:empty {
+  display: none;
+}

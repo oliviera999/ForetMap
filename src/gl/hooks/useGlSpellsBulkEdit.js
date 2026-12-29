@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
+import { withExpectedRevision } from '../../shared/editRevision.js';
 import {
   GL_SPELL_APPROVAL_MODE_LABELS,
   GL_SPELL_CASTER_KIND_LABELS,
@@ -45,6 +46,8 @@ export const SPELL_BULK_FIELD_OPTIONS = [
  *   — reçoit aussi le réglage appliqué et les codes visés, pour que l'appelant aligne une fiche
  *   ouverte (audit 2026-11-30, E11)
  * @param {(message: string) => void} options.onApplyError
+ * @param {string|null} [options.openCode] — sort ouvert dans l'éditeur
+ * @param {Function} [options.saveWithRevision] — envoi contrôlé du sort ouvert (`useAdminCrud`)
  */
 export function useGlSpellsBulkEdit({
   visibleCodes,
@@ -52,6 +55,8 @@ export function useGlSpellsBulkEdit({
   onApplyStart,
   onApplySuccess,
   onApplyError,
+  openCode = null,
+  saveWithRevision,
 }) {
   const [checked, setChecked] = useState(() => new Set());
   const [bulkField, setBulkField] = useState('');
@@ -100,10 +105,17 @@ export function useGlSpellsBulkEdit({
     const field = bulkField;
     const value = bulkValue;
     try {
-      const res = await apiGL('/api/gl/admin/spells/bulk', 'POST', {
-        codes,
-        patch: { [field]: value },
-      });
+      const body = { codes, patch: { [field]: value } };
+      const res =
+        saveWithRevision && openCode && codes.includes(openCode)
+          ? await saveWithRevision((expected) =>
+              apiGL(
+                '/api/gl/admin/spells/bulk',
+                'POST',
+                withExpectedRevision({ ...body, open_code: openCode }, expected),
+              ),
+            )
+          : await apiGL('/api/gl/admin/spells/bulk', 'POST', body);
       const updated = res?.updated ?? 0;
       const requested = res?.requested ?? checked.size;
       onApplySuccess(

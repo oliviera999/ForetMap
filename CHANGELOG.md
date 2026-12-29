@@ -15,6 +15,139 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   carnet hors de ses groupes. La lecture directe était déjà refusée ; la session empruntée ne
   contourne plus cette règle. L’administrateur, et le professeur pour un élève de son périmètre,
   continuent d’ouvrir le carnet pendant l’assistance.
+### Corrigé — les heures affichées sont justes partout
+
+- Une partie des dates (forum, journal, tours de jeu, connexions, historique…) s'affichait **une heure trop tard en hiver,
+  deux en été**. Toute la base est maintenant en UTC, et chaque écran montre l'heure de l'appareil.
+- Les anciennes dates sont **converties une seule fois** au déploiement (migration `441`, registre `schema_dates_utc`).
+  À déployer **hors séance**, sauvegarde faite : `docs/DATES_UTC.md`.
+
+### Corrigé — G&L : le premier monde, espèces, faits et images
+
+- **Deux espèces remplacées** : le potamochère roux (`SP0030`) et le calao à casque noir (`SP0033`), qui vivent dans le bassin
+  du Congo. Fiches, questions, page « Le cri de la locomotive » et Trame suivent ; le raphia entre dans la Trame de la jungle.
+- **Le point d'eau tarit en savane**, bien avant la saison sèche. La page `ep-I-03` s'appelle « Une seule cause », et
+  `ep-I-01` « Premier matin dans l'herbe » : deux pages portaient le même titre.
+- **Des faits corrigés** dans les fiches, les questions et les pages des deux milieux (migration `440`). Seize questions trop
+  difficiles ou en double sortent du tirage.
+- **83 photos de fiches remplacées**, dans tous les milieux : mauvaise espèce, planche ancienne, zoo, animal mort ou pris au
+  piège laissent la place à l'espèce vivante, avec l'auteur et la licence. Le yack au harnais à croix gammées en fait partie.
+- **L'équipe avance, la caravane est toute la classe** : cases de question, effets des cases et une ligne d'Olu le disent.
+- **Neuf illustrations du premier monde refaites** (jungle et savane, sans espèce d'ailleurs), posées au déploiement (`data/gl/medias-mondes/`), et une coupe de la jungle
+  dans la biocénose. Quatre pages dont l'image avait disparu la retrouvent.
+- **Légendes corrigées sur trois coupes** : Sahara (« fernec », « Satiara », oryx nommé), toundra d'hiver et d'été (mots
+  anglais ou sans sens). Le dessin ne change pas.
+- **39 images de la table allégées** : la prod servait encore les PNG (5,3 Mo) ; leurs WebP (0,36 Mo) les remplaceront.
+- **Après le déploiement** : `node scripts/gl-rapatrier-photos.js --apply`.
+
+### Documentation — G&L : audit des images
+
+- `docs/AUDIT_GL_IMAGES_2026-12-29.md` : les images des autres mondes, de l'intro, des cartes et des fiches d'espèces, une par
+  une. Légendes et photos de fiches sont reprises ; une scène de toundra est à refaire en premier, le reste est un constat.
+
+### Corrigé — G&L : le premier monde se raconte dans l'ordre, jungle puis savane
+
+- **Les planches projetées** : trois images de jungle à l'ouverture, la savane de nuit au camp. Avant, c'était l'inverse.
+- **Le mot du Passeur** lit les deux pages de la jungle avant celles de la savane.
+- **Deux textes du chapitre** : la savane vient « au sortir de la jungle » et « plus au nord ».
+- **Trois faits** : l'étoile fixe est « encore basse » près de l'équateur (`ep-IV-08`) ; les termites emportent l'herbe morte
+  et ne mangent plus les carcasses (`page-savane`) ; la liane à eau n'est plus dite « buvable » (`SP0043`, `GQCM0703`).
+- Migration `439`. Les planches et le Passeur suivent leurs fichiers, à la synchronisation du déploiement.
+
+### Documentation — G&L : audit du premier monde
+
+- `docs/AUDIT_GL_MONDE_1_2026-12-29.md` : textes, images, questions et fiches de la jungle et de la savane. La jungle vient
+  bien d'abord ; le récit projeté montre l'inverse. Constat seul, rien n'est corrigé.
+### Corrigé — G&L : cinq tournures sur les oreilles, l'otocyon et le fennec
+
+- **L'otocyon** : son anecdote ne le dit plus « cousin éloigné » des renards, son lien avec les termites et un retour de
+  sa question sont plus clairs. Migration `432` ; un texte déjà retouché à la main reste.
+- **Défi « La loi des oreilles »** (lu par le prof) : entendre s'accepte en plus de la chaleur, pas à sa place.
+- **La Trame, « Le bon pays »** : l'indice du fennec ne convient plus aussi à l'otocyon, qui vit dans la savane.
+
+### Ajouté — connecteur Claude : préparer, conduire et clore une séance G&L
+
+- **`gl_preparation`** : créer une partie, proposer des équipes sans rien écrire, puis les appliquer.
+- **`gl_tour`** : démarrer, mettre en pause, régler le sablier, répondre à une demande de la file du prof
+  (`gl_seance action=demandes` les liste).
+- **Clore une partie** montre d'abord ce qui va se fermer ; rien n'est écrit sans `confirmer: true`.
+- Deux parcours guidés : `preparer_seance_gl` et `clore_seance_gl`.
+
+### Corrigé — connecteur Claude : données d'élèves, dates et messages G&L
+
+- `gl_game_journal` et `gl_rewards` : la lecture de données privées est **tracée**, et `sans_donnees_privees: true` permet
+  de s'en passer. Les bourses d'une équipe de moins de trois élèves ne montrent plus celle de chacun.
+- Une lecture ratée est nommée (`lectures_ratees`) au lieu de passer pour une liste vide.
+- `gl_content_snapshot` ne rend que le contenu en jeu et compte le reste ; `inactifs: true` le montre.
+- Rapport de santé : les connexions du connecteur sur 24 h sont enfin comptées ; l'écart de schéma couvre les tables
+  `gl_*`.
+- Deux contrôles du corpus G&L moins bruyants (niveaux hors 6ᵉ, liens glossaire ↔ questions).
+
+### Ajouté — G&L : l'album d'Olu
+
+- **Au camp de chaque monde**, une page de l'album arrive : un portrait, ce qu'Olu en dit, et la classe lui répond.
+- **Sur le compte de l'élève**, dans « Mon sac », à la veillée : une ligne repliée, qui s'ouvre seule une fois quand une
+  page est arrivée. Rien pendant un tour, rien sur une tablette d'équipe ni en projection.
+- **Chez le prof**, « L'album d'Olu » dans la liste des parties : le même album en grand texte, pour le vidéoprojecteur.
+- **La dernière page est vide.** En juin, une fois le double fond ouvert, le prof y colle ce que la classe montre à Olu.
+- Une classe qui a déjà une partie terminée voit tout de suite la page de ce monde.
+
+### Ajouté — connecteur Claude : écritures directes en base plus sûres, toutes les routes G&L
+
+- **`foretmap_sql_batch`** : jusqu'à 200 écritures en une fois, tout ou rien. **`foretmap_rows`** : créer, modifier ou
+  supprimer des lignes par table et clé, sans écrire de SQL.
+- `foretmap_sql_execute` accepte des **paramètres** (`params`) et un nombre de lignes attendu (`expect_rows`), et rend
+  de quoi **revenir en arrière** (`undo`) quand l'inverse est exact ; sinon il dit pourquoi.
+- **`gl_api`** et **`gl_api_catalog`** : toute route du jeu, avec ses règles. Sessions, mots de passe et codes de classe
+  restent refusés. Mêmes droits qu'avant pour tous ces outils ; aucun réglage ne change.
+- `foretmap_describe_schema` montre les tables `gl_*` et signale une table inconnue.
+
+### Corrigé — connecteur Claude : tri, export, diagnostic et journal G&L
+
+- `foretmap_sql_select` et `foretmap_export` **gardent le tri demandé** ; l'export ne peut plus répéter ou sauter une ligne.
+- `gl_game_journal` : le filtre par tour retrouve les évènements sans numéro (jets, réponses, dons…).
+- `gl_game_diagnostic` : plus de faux écart de bourse quand un élève joue deux parties ; les durées moyennes ignorent
+  un tour laissé ouvert entre deux séances.
+- `gl_seance` : `apres` prend le dernier tour joué, `avant` signale deux parties ouvertes dans la même classe.
+
+### Documentation — audit du connecteur MCP, outils G&L
+
+- [`docs/AUDIT_MCP_GL_2026-12-29.md`](docs/AUDIT_MCP_GL_2026-12-29.md) : réponses fausses ou incomplètes relevées, dont le
+  tri perdu par `foretmap_sql_select`, et six lots de correction proposés. Aucun changement de code.
+
+### Modifié — G&L : un seul Olu, et l'otocyon
+
+- **Olu est le même renard roux dans les quatre mondes** (`DEC-196`) : son médaillon ne change plus avec le chapitre.
+- **L'otocyon** (`SP0279`) entre au bestiaire de la savane (`DEC-197`), avec sa question et son lien avec les termites.
+  Migration `431`.
+- **Deux textes** : la correction de la bêtise sur les oreilles du fennec, et le critère du défi « La loi des oreilles »,
+  disent aussi que de grandes oreilles servent à entendre.
+- **Après le déploiement** : copier la photo de l'otocyon (`node scripts/gl-rapatrier-photos.js --apply`).
+
+### Modifié — G&L : les animaux passent de temps à autre, avec la musique
+
+- **Un seul animal à la fois**, quelques secondes, discrètement ; puis deux à quatre minutes de musique seule. Avant, tous
+  les sons du milieu tournaient en boucle.
+- **La musique ne s'arrête plus** pendant le tour : elle baisse un peu le temps du passage.
+- Aucun animal ne commence pendant une question, et l'écart est gardé d'un tour ou d'un milieu à l'autre.
+- Le voile fait toujours taire un son, une page tenue en ramène un, qui passe alors le prochain.
+
+### Corrigé — essai de nuit G&L : le parcours « Découvrir sans compte », et la suite entière
+
+- La suite a 20 minutes au lieu de 12 : elle était coupée avant la fin, et 23 scénarios sur 134 ne tournaient pas.
+- Le scénario pose lui-même les quatre pages de la vitrine quand la base est neuve, puis les retire ; il attendait
+  « Relire une page » alors qu'aucun texte n'était servi. Aucun changement dans le jeu.
+
+### Ajouté — G&L : chaque milieu s'entend
+
+- **Les huit autres milieux** ont leur paysage sonore, comme la forêt caducifoliée : vent et deux à quatre animaux du jeu
+  (lion et hyène dans la savane, cigale et brame du cerf en Méditerranée, engoulevent sur la lande, loup dans la taïga,
+  cliquetis du renne dans la toundra…).
+- **Un milieu a autant de parts que de sons** : le voile en tait un par part, une page tenue en ramène un.
+- **D'un milieu à l'autre**, les sons se fondent, sans retour de la musique. Au camp, la classe entend le dernier milieu
+  atteint.
+- Vrais enregistrements, auteurs et licences dans `data/gl/audio-pack/PISTES.json` ; licence nouvelle : CC BY-SA 3.0
+  (archives sonores du Museum für Naturkunde de Berlin).
 
 ### Ajouté — G&L : la forêt s'entend (pilote du paysage sonore)
 
@@ -123,6 +256,71 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   abonné à celle de l'ouverture : les changements de la carte affichée n'arrivaient plus qu'au rafraîchissement périodique.
 - **Parcours G&L de la nuit et E2E complet** : la base d'essai charge les catalogues « Tenir à deux » (`GL_TENIR_SYNC=1`).
   Sans eux, cinq scénarios échouaient chaque nuit, faute de défi du soir et de phrases d'Olu.
+
+### Ajouté — Ce que ForetMap et G&L s'échangent (audit du 29/12, T1 à T19)
+
+Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12-29.md`. Les dix-neuf premiers sont faits.
+
+**Contenus**
+
+- **Glossaire** : les 96 termes communs ont la même définition, la plus simple, et le même niveau dans les deux
+  applications (`data/glossaire-commun/termes.json`, migration `445`). Deux doublons de G&L retirés.
+- **Statuts UICN** : ramenés au statut mondial, avec les fiches périmées de G&L (même migration).
+- **Liens trophiques** : six liens ajoutés à ForetMap, un à G&L, chacun avec sa source ; quatre sources manquantes de
+  G&L remplies (migration `443`).
+
+**ForetMap**
+
+- **Fresque : un deuxième jeu, « Qui mange qui au jardin ? »** (6e). Quinze cartes dessinées et quinze flèches « est
+  mangé par », chacune avec sa source. L'élève et le prof choisissent le jeu en haut de l'onglet ; dans une séance,
+  l'étape « Fresque » propose la liste. Les cartes et les textes de jeu de La Fresque du Climat ne changent pas.
+- **Réseau trophique** : chaque espèce porte la photo de sa fiche, avec les crédits sous le graphe et dans l'image
+  exportée. Sans photo, ou au-delà de 80 espèces, l'emoji reste.
+- **Contrôle de compréhension** : après une erreur, l'écran dit « Pas encore », donne la piste, puis quoi relire et quand
+  réessayer (« à 14 h 30 »). Le délai ne change pas. Le bouton « Valider ma réponse » s'allume après 3 secondes, durée
+  réglable de 0 à 30 s dans Validation des lectures ; le Quiz libre n'est pas concerné.
+- **Quiz** : l'éditeur propose de reprendre la photo d'une fiche liée, avec son crédit et sa licence, et prévient quand
+  elle risque de donner la réponse. Nouveau filtre « Sans photo, photo disponible ». L'adresse de la photo ne montre plus
+  à l'élève le nom du fichier d'origine, qui nommait souvent l'espèce.
+- **Mode borne** pour la Visite et le Plan : avec `?kiosque=1`, l'écran attend un visiteur et revient à l'accueil après
+  deux minutes sans geste ; le suivant ne retrouve rien du précédent. Aucun effet si un compte est connecté.
+- **Projeter une séance ou un quiz au tableau** : un bouton « Projeter » (onglets Séances et Quiz, côté professeur) ouvre
+  un écran à part, en grand, sans menu ni nom d'élève. On avance au clavier ou avec les boutons. La réponse et son
+  explication n'apparaissent qu'avec « Montrer la réponse », et rien n'est enregistré.
+- **Sablier du professeur** dans l'onglet Séances : 1, 2, 5 ou 10 minutes, pause, remise à zéro, plein écran à projeter.
+- **iPad récents** : la consigne d'installation s'y affiche aussi.
+
+**G&L**
+
+- **Statistiques par question** : le prof voit le nombre de réponses, le taux de réussite et la part de chaque choix, les
+  questions à relire en tête, à partir de cinq réponses ; aucun chiffre par élève ni par équipe. Une réponse faite avec un
+  compte garde désormais le choix retenu et la version de la question (migration `446`) ; les anciennes ne comptent que
+  dans le taux. La notice « Vos données » le dit aux élèves. Les réponses des tablettes d'équipe comptent aussi, dans un
+  compteur anonyme : ni partie, ni équipe, ni date (migration `444`).
+- **Réseau trophique** : on peut choisir une ou plusieurs espèces ; le graphe et la liste ne montrent plus que leurs
+  voisins ou leur chaîne. Un joueur ne voit que les relations du programme de 6e ; le MJ et l'admin voient tout.
+- **Mots de science** : dans les textes, un élève ne voit soulignés que ceux du niveau « Base ». « Les mots de la nature »
+  s'ouvrent sur ce niveau ; « Tous niveaux » et la recherche donnent toute la liste.
+- **Installer le jeu** : une invitation discrète, que l'on peut masquer pour de bon, avec la marche à suivre sur iPhone et
+  iPad. Jamais pendant une partie, même en pause, ni en projection, en découverte ou à la borne. « Mon profil » garde la
+  proposition, même après « Masquer », dès que l'appareil peut installer.
+- **Notions du programme** : les questions de science sont reliées aux notions de cycle 3 et 4 quand le lien est clair
+  (425 sur 1 027, migration `442`). L'administration des QCM les affiche et permet de filtrer par notion. Le bilan du MJ
+  « Ce que la partie a fait travailler » donne les notions des questions posées, pour la partie entière : rien par élève
+  ni par équipe, aucun taux. Le tirage ne change pas.
+- **Éditeurs de contenus** : si une espèce, un sort, un terme du glossaire, un feuillet ou une question a été modifié
+  ailleurs (collègue, import, connecteur Claude) pendant que la fiche est ouverte, l'enregistrement ne l'écrase plus en
+  silence. La fenêtre « Fiche modifiée entre-temps », la même que dans ForetMap, propose d'écraser ou de ne pas
+  enregistrer ; la saisie reste à l'écran.
+- **Commentaires de contexte**, qu'aucun écran n'utilisait : route et interrupteur retirés. Rien n'est supprimé en base ;
+  l'export et l'effacement des comptes les couvrent toujours.
+
+**Technique**
+
+- Imports de questions : un seul cœur pour trois fichiers (`lib/shared/questionImportCore.js`). Rien ne change à l'usage.
+- Premier chargement allégé : le mode borne de ForetMap, l'invitation à installer G&L et le tiroir « L'équipe » ne partent
+  plus d'emblée. L'écran de connexion de ForetMap est plus léger de 6 Ko qu'avant ce lot, celui de G&L de 4 Ko et l'écran
+  de jeu de 20 Ko.
 
 ### Documentation — G&L : audit de « Découvrir sans compte »
 

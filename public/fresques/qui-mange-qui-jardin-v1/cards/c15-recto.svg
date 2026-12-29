@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1719" height="1168" viewBox="0 0 1719 1168" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" role="img">
+<title>Merle noir</title>
+<rect width="1719" height="1168" fill="#fdf0dc"/>
+<g transform="translate(319.5 45) scale(1.2)"><path d="M40 545C240 480 660 480 860 545Z" fill="#79b05a"/><path d="M430 420L415 505M490 420L500 505" fill="none" stroke="#a8742a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M385 510L415 502L445 512M470 512L500 502L532 512" fill="none" stroke="#a8742a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 320C200 330 110 330 45 300L35 340C120 400 230 410 330 395Z" fill="#1d1c20"/><path d="M270 330C280 200 410 160 520 185C640 215 650 335 580 400C500 460 340 455 270 330Z" fill="#2a282d"/><path d="M262 330C310 240 410 220 500 255C490 335 420 390 290 385Z" fill="#17161a"/><path d="M318 335C370 300 420 290 470 292M330 362C380 332 420 320 460 318" fill="none" stroke="#45424b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="600" cy="185" r="88" fill="#2a282d"/><path d="M676 160L785 200L672 216Z" fill="#f2a51d"/><circle cx="636" cy="166" r="21" fill="#f2a51d"/><circle cx="637" cy="166" r="13" fill="#1b1814"/><circle cx="641.55" cy="161.45" r="3.9" fill="#fff"/><path d="M765 205C790 250 740 290 775 330C805 365 770 400 785 430" fill="none" stroke="#d98f86" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="859.5" y="885" font-size="150" font-weight="700" text-anchor="middle" fill="#2a2620">Merle noir</text>
+<rect y="1000" width="1719" height="168" fill="#9a4a12"/>
+<text x="859.5" y="1106" font-size="61" font-weight="700" text-anchor="middle" fill="#fff">Omnivore : mange plantes et animaux</text>
+<rect x="9" y="9" width="1701" height="1150" rx="30" fill="none" stroke="#9a4a12" stroke-width="18"/>
+</svg>

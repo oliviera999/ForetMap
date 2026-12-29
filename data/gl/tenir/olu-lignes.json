@@ -615,7 +615,7 @@
       "expression": "explique",
       "texte": "Le renard des sables a de petites oreilles pour avoir moins chaud.",
       "variables": [],
-      "correction": "Le fennec a de grandes oreilles, qui évacuent la chaleur.",
+      "correction": "Le fennec a de grandes oreilles : elles évacuent la chaleur et entendent les proies sous le sable.",
       "plateaux": [
         2
       ]
@@ -992,7 +992,7 @@
       "cle": "avancer",
       "seance_escalier": 1,
       "expression": "joie",
-      "texte": "Deux dés, et la caravane avance. Une bonne réponse, et elle avance encore d'une case.",
+      "texte": "Deux dés, et l'équipe avance. Une bonne réponse, et elle avance encore d'une case.",
       "variables": []
     },
     {

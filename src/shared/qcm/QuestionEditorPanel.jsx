@@ -27,6 +27,7 @@ import { questionFieldLabel } from './questionFieldLabels.js';
 // - newQuestionDefaults(ctx)          champs pré-remplis à la création
 // - categorieOptions(ctx)             options du select « Catégorie » de la fiche
 // - fieldRenderers                    { [champ]: (ctx) => JSX } — rendus spécifiques
+// - renderFormIntro(question)         tête de fiche, d'après la question du serveur (facultatif)
 // - itemMeta(item)                    méta affichée dans la liste (hors suffixe « / inactif »)
 // - ui                                { Button, Field, Input, Select, Textarea }
 // - classes                           { section, hint, error, grid, listPane, filters,
@@ -53,6 +54,7 @@ export function QuestionEditorPanel({ config, initialQuestionCode = null, onQues
   const [filterQ, setFilterQ] = useState('');
   const [sortBy, setSortBy] = useState(config.sort.initial);
   const [savedQuestion, setSavedQuestion] = useState(null);
+  const [serverQuestion, setServerQuestion] = useState(null);
 
   function setFilterValue(key, value) {
     // Conserve l'identité de l'objet quand la valeur ne change pas (évite un rechargement
@@ -82,11 +84,15 @@ export function QuestionEditorPanel({ config, initialQuestionCode = null, onQues
     toPayload: formToPayload,
     newFormExtra: config.newQuestionDefaults({ filters, refs }),
     onItemLoaded: (question) => {
+      setServerQuestion(question);
       if (!config.scopeFilter) return;
       const scopeValue = question?.[config.scopeFilter.questionField];
       if (scopeValue) setFilterValue(config.scopeFilter.filterKey, scopeValue);
     },
-    onSaved: setSavedQuestion,
+    onSaved: (question) => {
+      setSavedQuestion(question);
+      setServerQuestion(question);
+    },
     isAutoSaveReady: (current) => isAutoSave && String(current.question || '').trim().length > 0,
     // En mode autosauvegarde, la réponse serveur ne doit pas écraser les frappes
     // saisies pendant la requête en vol (elles seraient rebaselinées comme
@@ -150,6 +156,8 @@ export function QuestionEditorPanel({ config, initialQuestionCode = null, onQues
   }
 
   const fieldCtx = { form, setField, refs, filters, selectedCode, savedQuestion };
+  // Dernière version lue ou enregistrée de la fiche ouverte (`null` sur une fiche neuve).
+  const openQuestion = serverQuestion?.question_code === selectedCode ? serverQuestion : null;
 
   function renderField(key) {
     const custom = config.fieldRenderers[key];
@@ -215,7 +223,12 @@ export function QuestionEditorPanel({ config, initialQuestionCode = null, onQues
   }
 
   const formTitle = selectedCode ? `Modifier ${selectedCode}` : 'Nouvelle question';
-  const fields = <div className={classes.fields}>{FORM_FIELDS.map((key) => renderField(key))}</div>;
+  const fields = (
+    <>
+      {config.renderFormIntro?.(openQuestion)}
+      <div className={classes.fields}>{FORM_FIELDS.map((key) => renderField(key))}</div>
+    </>
+  );
 
   return (
     <section className={classes.section}>
