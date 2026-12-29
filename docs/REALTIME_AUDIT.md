@@ -61,3 +61,32 @@ Le canal Socket.IO reste un **signal** ; la donnée à jour passe par refetch RE
 - **Observations** : `observations:changed` (B5 traité).
 - **Diagnostics** : `runtimeProcess.realtime.{enabled,clients}`.
 - **Hors code** : 1 instance Passenger, éventuellement HTTP/1.1 vhost (cPanel).
+
+## Addendum 2026-12 (reprise de session et périmètre carte)
+
+Socket.IO garde maintenant une courte reprise de session (`connectionStateRecovery`, 2 min) pour
+traverser une micro-coupure sans perdre les salons déjà rejoints. Cette reprise est volontairement
+traitée comme un cas de sécurité, pas comme une simple optimisation :
+
+- les middlewares sont rejoués (`skipMiddlewares: false`) pour réhydrater le JWT et refuser un
+  compte supprimé, révoqué ou expiré ;
+- les salons carte restaurés (`map:<id>`) sont retrouvés dans `socket.rooms`, recollés dans
+  `socket.data.mapRoom`, puis revérifiés contre `canAccessMapId` ;
+- `subscribe:map` quitte toutes les autres salles carte avant de rejoindre la nouvelle, y compris
+  une salle restaurée dont le suivi mémoire aurait été perdu ;
+- une reprise ne réapplique pas la carte du handshake initial : après un changement de carte côté
+  client, l’écran courant reste la source de vérité.
+
+Le client ForetMap (`useForetmapRealtime`) garde le même principe : le socket ne transporte que le
+signal. Sur reconnexion il :
+
+1. oublie l’abonnement carte mémorisé dès la déconnexion ;
+2. réémet `subscribe:map` pour la carte actuellement affichée ;
+3. relance `fetchAll()` après l’événement `reconnect`.
+
+Cela évite deux pièges observés en décembre : revenir sur l’ancienne carte portée par le handshake
+après un redémarrage serveur, ou rester abonné à une carte devenue hors périmètre après reprise.
+La couverture dédiée est :
+
+- `tests/security-realtime-map-scope.test.js` : périmètre carte serveur, y compris après reprise ;
+- `tests-ui/hooks/useForetmapRealtime.test.jsx` : réabonnement de la carte active après reconnexion.
