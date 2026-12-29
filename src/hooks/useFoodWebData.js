@@ -1,9 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../services/api';
+import { resolveExternalImageUrl } from '../shared/privacy/externalAssets.js';
 
 function normalizeMapId(value) {
   if (value == null || value === '') return '';
   return String(value);
+}
+
+/** Une vignette tierce passe par le relais du site, comme partout (`external_assets_mode`). */
+function withRelayedPhotos(row) {
+  if (!row?.from_photo && !row?.to_photo) return row;
+  return {
+    ...row,
+    from_photo: resolveExternalImageUrl(row.from_photo) || null,
+    to_photo: resolveExternalImageUrl(row.to_photo) || null,
+  };
 }
 
 /**
@@ -42,7 +53,7 @@ export function useFoodWebData({ initialMapId = null, requestKey = null } = {}) 
       const qs = params.toString() ? `?${params}` : '';
       const data = await api(`/api/food-web${qs}`);
       if (seq !== seqRef.current) return;
-      setItems(Array.isArray(data?.items) ? data.items : []);
+      setItems(Array.isArray(data?.items) ? data.items.map(withRelayedPhotos) : []);
     } catch (err) {
       if (seq !== seqRef.current) return;
       setError(err.message || 'Chargement impossible');

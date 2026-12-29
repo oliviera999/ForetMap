@@ -11,6 +11,7 @@ const {
   POLLINATION_EFFICACIES,
   makeFoodWebStore,
 } = require('../lib/shared/foodWebCore');
+const { loadPlantThumbs } = require('../lib/biodiv/plantThumbs');
 const { mapPresenceSubquery, zonePresenceSubquery } = require('../lib/biodiv/presenceService');
 const { FOODWEB_ALWAYS_IN_SCOPE_ENTITY_KINDS } = require('../lib/shared/biodivEnums');
 const { logAudit } = require('../lib/auditLog');
@@ -211,6 +212,25 @@ async function attachElsewhere(items, allowedMapIds = null) {
   }));
 }
 
+/**
+ * Ajoute la vignette de chaque espèce et son crédit (`from_photo`, `from_photo_credit`, `to_*`) :
+ * même contrat que `GET /api/gl/food-web`, `null` sans photo — le graphe garde alors l'emoji.
+ */
+async function attachPhotos(items) {
+  const vignettes = await loadPlantThumbs(items.flatMap((row) => [row.from_id, row.to_id]));
+  return items.map((row) => {
+    const from = vignettes.get(Number(row.from_id));
+    const to = vignettes.get(Number(row.to_id));
+    return {
+      ...row,
+      from_photo: from?.photo ?? null,
+      from_photo_credit: from?.credit ?? null,
+      to_photo: to?.photo ?? null,
+      to_photo_credit: to?.credit ?? null,
+    };
+  });
+}
+
 /** GET /api/food-web?mapId=&zoneId= */
 router.get(
   '/',
@@ -235,7 +255,10 @@ router.get(
       // identique à la vue historique `v_zone_inventory`.
       const inv = zonePresenceSubquery(zoneId);
       const rows = await queryAll(scopedFoodWebQuery(inv.sql), scopedFoodWebParams(inv));
-      return res.json({ zoneId, items: await attachElsewhere(rows, allowedMapIds) });
+      return res.json({
+        zoneId,
+        items: await attachPhotos(await attachElsewhere(rows, allowedMapIds)),
+      });
     }
 
     if (mapId) {
@@ -247,7 +270,10 @@ router.get(
       // `lib/biodiv/presenceService.js`), la même que le catalogue et les groupes emboîtés.
       const inv = mapPresenceSubquery(mapId);
       const rows = await queryAll(scopedFoodWebQuery(inv.sql), scopedFoodWebParams(inv));
-      return res.json({ mapId, items: await attachElsewhere(rows, allowedMapIds) });
+      return res.json({
+        mapId,
+        items: await attachPhotos(await attachElsewhere(rows, allowedMapIds)),
+      });
     }
 
     const items = await queryAll(
@@ -257,7 +283,7 @@ router.get(
          FROM v_food_web
         ORDER BY interaction_type ASC, from_name ASC, to_name ASC`,
     );
-    return res.json({ items });
+    return res.json({ items: await attachPhotos(items) });
   }),
 );
 

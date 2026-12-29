@@ -5712,6 +5712,13 @@ et la parité entre les deux fichiers, sont tenues par `tests/food-web-matter-fl
 > de la ressource vers le consommateur) pour les types trophiques ; voir
 > `lib/shared/foodWebCore.js` (`orientInteraction`).
 >
+> **Photos** : `from_photo` / `to_photo`, la photo de la fiche (`photo`, sinon `photo_species`) en
+> **vignette** — jamais l'image d'origine — ou `null`, et `from_photo_credit` / `to_photo_credit`,
+> « auteur · licence » ou `null` : même contrat que `GET /api/gl/food-web`. Une photo non validée, ou
+> d'une source dont la vignette ne se déduit pas, est rendue `null` ; le graphe montre alors l'emoji.
+> L'adresse peut être celle d'un tiers (Wikimedia, iNaturalist) : le client la passe par
+> `GET /api/media/remote` (`resolveExternalImageUrl`).
+>
 > **Périmètre `?zoneId=` / `?mapId=`** : une interaction est retenue dès qu'**une** de ses deux
 > extrémités appartient au périmètre. Exiger les deux — comportement antérieur — faisait
 > disparaître toute relation franchissant la limite (une espèce de la zone mangée par un prédateur
