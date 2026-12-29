@@ -11,6 +11,7 @@ import { apiGL } from '../../services/apiGL.js';
 import { estPlanteGlSpecies } from '../../utils/glSpeciesFieldLabels.js';
 import {
   glSpeciesPlantnetPropositions,
+  glSpeciesPrefillAvertissements,
   glSpeciesPrefillPhotos,
   glSpeciesPrefillPropositions,
   reprendreDansLeFormulaire,
@@ -88,7 +89,7 @@ export function GLSpeciesPrefillPanel({ form, setForm }) {
     );
   }
 
-  const avertissements = Array.isArray(resultat?.warnings) ? resultat.warnings.slice(0, 3) : [];
+  const avertissements = glSpeciesPrefillAvertissements(resultat);
 
   return (
     <section className="gl-species-prefill" aria-label="Pré-saisie de la fiche">

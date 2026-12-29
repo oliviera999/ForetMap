@@ -88,7 +88,7 @@ function rattachements() {
     .replace(/^--.*$/gm, '');
   return sql
     .split(';')
-    .filter((s) => /UPDATE gl_species/.test(s))
+    .filter((s) => /SET clade_id/.test(s))
     .map((s) => {
       assert.match(s, /WHERE clade_id IS NULL/, 'chaque UPDATE respecte un groupe déjà posé');
       return {

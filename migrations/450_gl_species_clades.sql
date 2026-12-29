@@ -7,6 +7,7 @@ SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 --    sans groupe.
 -- 2) Rattachement du corpus, par code d'espèce. Classe, ordre et famille vérifiés un par un sur
 --    GBIF (https://api.gbif.org/v1/species/match) à partir du nom scientifique.
+-- 3) Quatre textes de groupes et une anecdote corrigés, seulement s'ils n'ont pas été retouchés.
 --
 -- Une espèce déjà rattachée n'est pas touchée ; une espèce absente de la base est ignorée. Quand
 -- le groupe précis manque (une base neuve n'a pas les familles ni les ordres ajoutés en
@@ -454,3 +455,43 @@ UPDATE gl_species
      'SP0175', 'SP0176', 'SP0177', 'SP0181', 'SP0185', 'SP0186', 'SP0187', 'SP0206', 'SP0223',
      'SP0224', 'SP0227', 'SP0229', 'SP0243', 'SP0244', 'SP0245', 'SP0251', 'SP0253', 'SP0254',
      'SP0263', 'SP0265', 'SP0266');
+
+-- ---- Textes des groupes ----
+
+-- Quatre caractères simples de l'arbre du collège, faux ou trompeurs pour une partie du groupe
+-- (serpents, poissons hors de l'eau, lichens verts, amphibiens sans têtard aquatique).
+-- `clades` est commun aux deux produits : le texte change aussi dans ForetMap. Seul le texte posé
+-- par les migrations 381 et 388 est remplacé, avec ou sans espace insécable (C2A0) ; un texte
+-- retouché à la main reste.
+
+UPDATE clades
+   SET attribute_simple = 'Quatre membres : pattes, ailes ou nageoires. Les serpents n''en ont plus, mais leurs ancêtres en avaient'
+ WHERE id = 'tetrapodes'
+   AND REPLACE(attribute_simple, CHAR(0xC2A0 USING utf8mb4), ' ') COLLATE utf8mb4_bin =
+       'Squelette à l''intérieur du corps et quatre membres : pattes, ailes ou nageoires charnues';
+
+UPDATE clades
+   SET attribute_simple = 'Des nageoires et des branchies ; presque tous vivent dans l''eau'
+ WHERE id = 'actinopterygiens'
+   AND REPLACE(attribute_simple, CHAR(0xC2A0 USING utf8mb4), ' ') COLLATE utf8mb4_bin =
+       'Ils vivent dans l''eau et nagent avec des nageoires ; corps souvent couvert d''écailles';
+
+UPDATE clades
+   SET attribute_simple = 'Ni plantes ni animaux : ils absorbent leur nourriture là où ils poussent. Un lichen est un champignon qui vit avec une algue, qui le nourrit'
+ WHERE id = 'champignons'
+   AND REPLACE(attribute_simple, CHAR(0xC2A0 USING utf8mb4), ' ') COLLATE utf8mb4_bin =
+       'Ni plantes ni animaux : jamais verts, ils absorbent leur nourriture là où ils poussent';
+
+UPDATE clades
+   SET attribute_simple = 'Peau nue, sans écailles ; les petits vivent le plus souvent dans l''eau'
+ WHERE id = 'amphibiens'
+   AND REPLACE(attribute_simple, CHAR(0xC2A0 USING utf8mb4), ' ') COLLATE utf8mb4_bin =
+       'Peau nue et humide ; les petits, les têtards, vivent dans l''eau';
+
+-- ---- Dryade à huit pétales : date du Dryas ----
+
+UPDATE gl_species
+   SET anecdote = 'Elle a donné son nom au Dryas, un retour du froid à la fin de la dernière glaciation, il y a environ 12 000 ans.'
+ WHERE species_code = 'SP0064'
+   AND anecdote COLLATE utf8mb4_bin =
+       'Elle a donné son nom au Dryas, période climatique froide du début de notre ère.';

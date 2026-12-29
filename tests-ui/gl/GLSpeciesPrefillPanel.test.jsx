@@ -14,11 +14,15 @@ const REPONSE = {
     name: 'Fennec',
     scientific_name: 'Vulpes zerda (Zimmermann, 1780)',
     size: '35 cm',
+    description: 'Petit renard du Sahara.',
+    taxon_family: 'Canidae',
   },
   field_sources: {
     name: { source: 'wikipedia', confidence: 0.8 },
     scientific_name: { source: 'gbif', confidence: 0.98 },
     size: { source: 'openai', confidence: 0.4 },
+    description: { source: 'wikipedia', confidence: 0.58 },
+    taxon_family: { source: 'gbif', confidence: 0.98 },
   },
   photos: [
     { url: 'https://a.test/fennec.jpg', credit: 'Mina', license: 'CC BY 4.0', source: 'gbif' },
@@ -39,6 +43,8 @@ const fiche = (plus = {}) => ({
   nom_commun: 'Renard des sables',
   nom_scientifique: '',
   taille_adulte: '',
+  famille: '',
+  description_courte: '',
   photo_url: '',
   photo_credit: '',
   photo_licence: '',
@@ -68,7 +74,7 @@ describe('GLSpeciesPrefillPanel', () => {
     expect(screen.getByRole('button', { name: 'Reprendre la sélection (0)' })).toBeDisabled();
     expect(formulaire).toEqual(fiche());
     expect(screen.getByText('trefle: indisponible')).toBeInTheDocument();
-    expect(screen.getByText('gbif', { selector: 'label strong ~ span' })).toBeInTheDocument();
+    expect(screen.getAllByText('gbif', { selector: 'label strong ~ span' })).toHaveLength(2);
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Nom scientifique/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Reprendre la sélection (1)' }));
@@ -76,14 +82,26 @@ describe('GLSpeciesPrefillPanel', () => {
     expect(screen.getByRole('status')).toHaveTextContent('1 proposition reprise');
   });
 
-  test('« Cocher les champs encore vides » laisse de côté un champ rempli, montré avec sa valeur', async () => {
+  test('« Cocher les champs encore vides » laisse de côté un champ rempli et un texte à relire', async () => {
     render(<Banc depart={fiche()} />);
     await preSaisir();
     expect(screen.getByText('Renard des sables')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cocher les champs encore vides' }));
     expect(screen.getByRole('checkbox', { name: /Nom commun/ })).not.toBeChecked();
-    fireEvent.click(screen.getByRole('button', { name: 'Reprendre la sélection (2)' }));
-    expect(formulaire).toEqual(fiche({ nom_scientifique: 'Vulpes zerda', taille_adulte: '35 cm' }));
+    expect(screen.getByRole('checkbox', { name: /Description/ })).not.toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre la sélection (3)' }));
+    expect(formulaire).toEqual(
+      fiche({ nom_scientifique: 'Vulpes zerda', taille_adulte: '35 cm', famille: 'Canidés' }),
+    );
+  });
+
+  test('un synonyme signalé par GBIF passe devant les autres avertissements', async () => {
+    const synonyme = 'GBIF : statut « SYNONYM » — vérifier le nom accepté.';
+    apiGlMock.mockResolvedValue({ ...REPONSE, warnings: ['un', 'deux', 'trois', synonyme] });
+    render(<Banc depart={fiche()} />);
+    await preSaisir();
+    const lignes = screen.getByText(synonyme).closest('ul').querySelectorAll('li');
+    expect([...lignes].map((l) => l.textContent)).toEqual([synonyme, 'un', 'deux']);
   });
 
   test('la photo choisie vient avec son crédit et sa licence', async () => {

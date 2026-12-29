@@ -23,6 +23,13 @@ test('extractTraitsFromWikipediaExtract détecte taille en cm', () => {
   assert.match(fields.size, /80/);
 });
 
+test('extractTraitsFromWikipediaExtract garde les décimales d’une taille', () => {
+  const taille = (texte) => extractTraitsFromWikipediaExtract(texte).fields.size;
+  assert.equal(taille('Petit insecte long de 1,5 à 2 cm environ.'), '1,5 à 2 cm');
+  assert.equal(taille('Petit insecte long de 1 à 2,5 cm environ.'), '1 à 2,5 cm');
+  assert.equal(taille('Port buissonnant, 30-80 cm de haut.'), '30 à 80 cm');
+});
+
 test('buildWikipediaHeuristicSource retourne null si rien à extraire', () => {
   assert.equal(buildWikipediaHeuristicSource('Courte.'), null);
   assert.equal(buildWikipediaHeuristicSource(''), null);
