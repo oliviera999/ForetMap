@@ -107,6 +107,11 @@ const { resoudreRetour } = require('../../lib/glRetourQcm');
 const { consumeFreePresentationJti } = require('../../lib/qcmPresentationUse');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
 const {
+  glEditRevision,
+  withGlEditRevision,
+  withOpenGlEditRevision,
+} = require('../../lib/glEditRevision');
+const {
   resolvePresentContext,
   assertPresentAllowed,
   resolveAnswerContext,
@@ -1307,7 +1312,8 @@ router.post(
 // PUT /admin/feuillets/reorder — réordonne une liasse (mise à jour groupée de
 // `ordre_liasse`, champ déjà éditable unitairement). N'altère que l'ordre
 // d'affichage, pas le comportement de jeu. Déclarée AVANT `/admin/feuillets/:code`
-// pour ne pas être capturée par le paramètre.
+// pour ne pas être capturée par le paramètre. `open_code` + `expected_revision` : feuillet
+// ouvert dans l'éditeur, dont la révision est contrôlée et rendue à jour.
 router.put(
   '/admin/feuillets/reorder',
   requireGlPermission('gl.content.manage'),
@@ -1326,14 +1332,28 @@ router.put(
       clean.push({ code, ordre });
     }
     let updated = 0;
-    for (const { code, ordre } of clean) {
-      const result = await execute(
-        'UPDATE gl_lore_feuillets SET ordre_liasse = ?, updated_at = NOW() WHERE feuillet_code = ?',
-        [ordre, code],
-      );
-      updated += result?.affectedRows ?? 0;
-    }
-    return res.json({ ok: true, requested: clean.length, updated });
+    const saved = await withOpenGlEditRevision(
+      'gl_lore_feuillets',
+      req.body,
+      { execute },
+      async (dbx) => {
+        updated = 0;
+        for (const { code, ordre } of clean) {
+          const result = await dbx.execute(
+            'UPDATE gl_lore_feuillets SET ordre_liasse = ?, updated_at = NOW() WHERE feuillet_code = ?',
+            [ordre, code],
+          );
+          updated += result?.affectedRows ?? 0;
+        }
+      },
+    );
+    if (saved.error) return res.status(saved.error.status).json(saved.error.body);
+    return res.json({
+      ok: true,
+      requested: clean.length,
+      updated,
+      edit_revision: saved.edit_revision,
+    });
   }),
 );
 
@@ -1394,12 +1414,13 @@ router.get(
   '/admin/feuillets/:code',
   requireGlPermission('gl.content.manage'),
   asyncHandler(async (req, res) => {
+    const edit_revision = await glEditRevision('gl_lore_feuillets', req.params.code);
     const row = await queryOne(
       `SELECT ${FEUILLET_SELECT} FROM gl_lore_feuillets f WHERE f.feuillet_code = ? LIMIT 1`,
       [req.params.code],
     );
     if (!row) return res.status(404).json({ error: 'Feuillet introuvable' });
-    return res.json({ feuillet: formatFeuilletRow(row, { isMj: true }) });
+    return res.json({ feuillet: formatFeuilletRow(row, { isMj: true }), edit_revision });
   }),
 );
 
@@ -1469,12 +1490,20 @@ router.put(
       }
     }
 
-    await updateFeuilletFields({ execute }, code, payload);
+    const saved = await withGlEditRevision('gl_lore_feuillets', code, req.body, (_body, tx) =>
+      updateFeuilletFields(tx, code, payload),
+    );
+    if (saved.error) return res.status(saved.error.status).json(saved.error.body);
     const row = await queryOne(
       `SELECT ${FEUILLET_SELECT} FROM gl_lore_feuillets f WHERE f.feuillet_code = ? LIMIT 1`,
       [code],
     );
-    return res.json({ ok: true, feuillet: formatFeuilletRow(row, { isMj: true }), warning });
+    return res.json({
+      ok: true,
+      feuillet: formatFeuilletRow(row, { isMj: true }),
+      edit_revision: saved.edit_revision,
+      warning,
+    });
   }),
 );
 
@@ -1491,15 +1520,22 @@ router.patch(
     );
     if (!existing) return res.status(404).json({ error: 'Feuillet introuvable' });
     const statut = String(req.body?.statut || '').toLowerCase() === 'actif' ? 'actif' : 'inactif';
-    await execute(
-      'UPDATE gl_lore_feuillets SET statut = ?, updated_at = NOW() WHERE feuillet_code = ?',
-      [statut, code],
+    const saved = await withGlEditRevision('gl_lore_feuillets', code, req.body, (_body, tx) =>
+      tx.execute(
+        'UPDATE gl_lore_feuillets SET statut = ?, updated_at = NOW() WHERE feuillet_code = ?',
+        [statut, code],
+      ),
     );
+    if (saved.error) return res.status(saved.error.status).json(saved.error.body);
     const row = await queryOne(
       `SELECT ${FEUILLET_SELECT} FROM gl_lore_feuillets f WHERE f.feuillet_code = ? LIMIT 1`,
       [code],
     );
-    return res.json({ ok: true, feuillet: formatFeuilletRow(row, { isMj: true }) });
+    return res.json({
+      ok: true,
+      feuillet: formatFeuilletRow(row, { isMj: true }),
+      edit_revision: saved.edit_revision,
+    });
   }),
 );
 
@@ -2117,9 +2153,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const code = normalizeLoreQuestionCode(req.params.code);
     if (!code) return res.status(400).json({ error: 'Code invalide' });
+    const edit_revision = await glEditRevision('gl_qcm_lore_questions', code);
     const question = await loadAdminLoreQuestionDetail({ queryOne }, code);
     if (!question) return res.status(404).json({ error: 'Question introuvable' });
-    return res.json({ question });
+    return res.json({ question, edit_revision });
   }),
 );
 
@@ -2134,7 +2171,9 @@ router.post(
         req.body || {},
         { requireNew: true },
       );
-      return res.status(201).json({ ok: true, created: true, question: result.question });
+      const { question } = result;
+      const edit_revision = await glEditRevision('gl_qcm_lore_questions', question.question_code);
+      return res.status(201).json({ ok: true, created: true, question, edit_revision });
     } catch (err) {
       return sendSafeError(res, err, {
         fallbackMessage: 'Création impossible',
@@ -2153,12 +2192,12 @@ router.put(
     const code = normalizeLoreQuestionCode(req.params.code);
     if (!code) return res.status(400).json({ error: 'Code invalide' });
     try {
-      const result = await upsertGlQcmLoreQuestion(
-        { queryAll, queryOne, execute },
-        req.body || {},
-        { question_code: code, requireExisting: true },
+      const saved = await withGlEditRevision('gl_qcm_lore_questions', code, req.body, (body, tx) =>
+        upsertGlQcmLoreQuestion(tx, body, { question_code: code, requireExisting: true }),
       );
-      return res.json({ ok: true, created: false, question: result.question });
+      if (saved.error) return res.status(saved.error.status).json(saved.error.body);
+      const { question } = saved.result;
+      return res.json({ ok: true, created: false, question, edit_revision: saved.edit_revision });
     } catch (err) {
       return sendSafeError(res, err, {
         fallbackMessage: 'Mise à jour impossible',

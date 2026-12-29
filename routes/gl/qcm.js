@@ -26,6 +26,7 @@ const { resoudreRetour } = require('../../lib/glRetourQcm');
 const { listGlQuestionStats } = require('../../lib/gl/qcmQuestionStats');
 const { consumeFreePresentationJti } = require('../../lib/qcmPresentationUse');
 const { sendSafeError } = require('../../lib/safeErrorResponse');
+const { glEditRevision, withGlEditRevision } = require('../../lib/glEditRevision');
 const {
   resolvePresentContext,
   assertPresentAllowed,
@@ -579,9 +580,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const code = normalizeQuestionCode(req.params.code);
     if (!code) return res.status(400).json({ error: 'Code invalide' });
+    const edit_revision = await glEditRevision('gl_qcm_questions', code);
     const question = await loadAdminQuestionDetail({ queryOne }, code);
     if (!question) return res.status(404).json({ error: 'Question introuvable' });
-    return res.json({ question });
+    return res.json({ question, edit_revision });
   }),
 );
 
@@ -594,7 +596,9 @@ router.post(
       const result = await upsertGlQcmQuestion({ queryAll, queryOne, execute }, req.body || {}, {
         requireNew: true,
       });
-      return res.status(201).json({ ok: true, created: true, question: result.question });
+      const { question } = result;
+      const edit_revision = await glEditRevision('gl_qcm_questions', question.question_code);
+      return res.status(201).json({ ok: true, created: true, question, edit_revision });
     } catch (err) {
       return sendSafeError(res, err, {
         fallbackMessage: 'Création impossible',
@@ -613,11 +617,12 @@ router.put(
     const code = normalizeQuestionCode(req.params.code);
     if (!code) return res.status(400).json({ error: 'Code invalide' });
     try {
-      const result = await upsertGlQcmQuestion({ queryAll, queryOne, execute }, req.body || {}, {
-        question_code: code,
-        requireExisting: true,
-      });
-      return res.json({ ok: true, created: false, question: result.question });
+      const saved = await withGlEditRevision('gl_qcm_questions', code, req.body, (body, tx) =>
+        upsertGlQcmQuestion(tx, body, { question_code: code, requireExisting: true }),
+      );
+      if (saved.error) return res.status(saved.error.status).json(saved.error.body);
+      const { question } = saved.result;
+      return res.json({ ok: true, created: false, question, edit_revision: saved.edit_revision });
     } catch (err) {
       return sendSafeError(res, err, {
         fallbackMessage: 'Mise à jour impossible',
