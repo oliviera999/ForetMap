@@ -27,6 +27,23 @@ describe('GLFeuilletReaderPreview', () => {
     expect(screen.queryByText('Version accessible du récit.')).not.toBeInTheDocument();
   });
 
+  test('titre et signature de la main de Sélène, comme sur la feuille (`DEC-202`)', () => {
+    const form = { feuillet_code: 'ep-IV-08', titre: 'Allez', texte: 'Voilà.', signature: '— S.' };
+    const { rerender } = render(<GLFeuilletReaderPreview form={form} />);
+    expect(screen.getByRole('heading', { name: 'Allez' })).toHaveClass('gl-main-selene');
+    expect(screen.getByTestId('gl-page-signature')).toHaveTextContent('— S.');
+    rerender(<GLFeuilletReaderPreview form={{ ...form, signature: 'Sélène, forme gnome' }} />);
+    expect(screen.queryByTestId('gl-page-signature')).toBeNull();
+    rerender(
+      <GLFeuilletReaderPreview form={{ ...form, texte: '', texte_accessible: 'Résumé.' }} />,
+    );
+    expect(screen.getByRole('heading', { name: 'Allez' })).not.toHaveClass('gl-main-selene');
+    expect(screen.queryByTestId('gl-page-signature')).toBeNull();
+    rerender(<GLFeuilletReaderPreview form={{ ...form, feuillet_code: 'plume-12' }} />);
+    expect(screen.getByRole('heading', { name: 'Allez' })).not.toHaveClass('gl-main-selene');
+    expect(screen.queryByTestId('gl-page-signature')).toBeNull();
+  });
+
   test('affiche le message d’aperçu vide quand form est vide', () => {
     render(<GLFeuilletReaderPreview form={{}} />);
     expect(screen.getByText('Aperçu vide — renseignez le contenu.')).toBeInTheDocument();

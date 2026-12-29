@@ -419,7 +419,8 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
   chacun, ses nouveaux sorts, ce que le plateau suivant apporte).
 - **L'album d'Olu, puis l'enveloppe.** Une fois le chapitre clos, ouvrez « L'album d'Olu » dans la liste des parties. Laissez la classe répondre, fiches à l'appui, puis touchez « Répondre à Olu ». Si un élève objecte que Sélène, elle, change de forme : « Nous, on a passé le miroir. Les animaux d'ici, non. » Ouvrez ensuite l'enveloppe du copiste, seule.
 - **Les marges du copiste** : dans la liste des parties, « Marges du copiste » ouvre en grand texte les notes au crayon
-  qui ont reparu (une par page de Sélène tenue par la caravane). Lisez-les, puis touchez « Ouvrir l'enveloppe » (avec
+  qui ont reparu (une par page de Sélène tenue par la caravane). Leurs titres sont dans l'écriture du copiste, celle des
+  papiers de la boîte. Lisez-les, puis touchez « Ouvrir l'enveloppe » (avec
   le dessin du monde) au moment où la classe ouvre la vraie : le reste du monde reparaît, chez vous et sur les
   comptes des élèves. Rien ne s'ouvre seul, ni à la clôture, ni sur une tablette, ni en projection.
 - **Au camp du plateau 4** : faire souffler sur la plaque de la boîte.

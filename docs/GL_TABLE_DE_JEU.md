@@ -123,6 +123,16 @@ table une seconde fois.
   titres en gras. Planchers : 15 px pour les petits textes et 16 px de corps au compte d'un élève,
   17 px sur la tablette ; boutons de 48 px au moins. Les jetons `--text-*` de la plateforme ne se
   redéclarent pas : la table pose `--gl-table-corps` et `--gl-table-petit` en `max()`.
+- **Les deux écritures de la boîte** (`DEC-202`, `DEC-203`, `src/gl/styles/gl-mains.css`) :
+  **l'écriture dit qui parle, Caudex se lit.** La Belle Aurore pour le titre et la signature
+  « — S. » d'une page de Sélène, Reenie Beanie pour les titres du copiste ; jamais un texte entier,
+  jamais un mot de l'app. Une page d'élève (`plume-…`, `vierge-…`) et « Lire en plus simple » n'y ont
+  pas droit (`src/gl/utils/glMainDeLaPage.js`). Les polices partent avec les écrans qui les montrent,
+  jamais avec la connexion ni avec ForêtMap ; repli : Caudex. Ce n'est pas un réglage de marque.
+  Écrans : la feuille de lecture, le récit (projeté et relu) et l'aperçu de l'éditeur ; la page du jour
+  et « Tenir la page » en projection restent en Caudex.
+  L'intro (`public/gl/intro/`, `DEC-201`) a sa propre copie de La Belle Aurore ; son échelle est
+  `--selene-scale`, 1.25 par défaut.
 - **Barre d'un élève** (`GLTopBar`, `table`) : en une ligne — les onglets défilent plutôt que de
   passer à la ligne ; le médaillon rond de la mascotte et le nom ouvrent « Mon profil » et
   « Déconnexion » ; la bourse en jeton de verre. Le « ? » reste dans le dock. Le staff garde sa
@@ -260,7 +270,10 @@ soit la surface) et sa bourse (celle de la barre). Sans partie « Tenir à deux 
   états de contenu.
 - **Les marges du copiste** gardent leur écriture au crayon : gris graphite `#4a4a4a` sur papier
   clair, italique à empattement, minuscules telles quelles, papier réglé et marge de gauche
-  tirée ; ni laiton ni Cinzel. Elles reçoivent l'état du tour (`tourOuvert`) : à la veillée
+  tirée ; ni laiton ni Cinzel. Les titres de ses notes et de ses enveloppes sont **de sa main**
+  (Reenie Beanie, 1,75 fois le texte, posés sur la même ligne du cahier, `DEC-203`), dans « Mon sac »
+  comme dans la fenêtre du prof ; le titre du bloc et ceux des mondes, qui sont de l'app, restent en
+  Caudex. L'écriture dit qui parle, Caudex se lit. Elles reçoivent l'état du tour (`tourOuvert`) : à la veillée
   seulement.
 
 ## 10. Surcouches : une à la fois (lot ecrans-8)

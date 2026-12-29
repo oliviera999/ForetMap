@@ -62,8 +62,9 @@ async function setSetting(key, value) {
 async function insertFeuillet(code, titre) {
   await execute(
     `INSERT INTO gl_lore_feuillets (feuillet_code, type, titre, incipit, texte, texte_accessible,
-        contexte, biome_slug, mode_apparition, ordre_voyage, statut, created_at, updated_at)
-     VALUES (?, 'feuillet', ?, 'La neige écoute.', ?, ?, 'Contexte réservé', ?, 'ancre_biome', 9000,
+        contexte, signature, biome_slug, mode_apparition, ordre_voyage, statut, created_at,
+        updated_at)
+     VALUES (?, 'feuillet', ?, 'La neige écoute.', ?, ?, 'Contexte réservé', '— S.', ?, 'ancre_biome', 9000,
         'actif', NOW(), NOW())`,
     [code, titre, TEXTE_SECRET, TEXTE_SECRET, BIOME],
   );
@@ -191,7 +192,7 @@ function zoneFeuillets(zoneId, token) {
 function assertMasque(item) {
   assert.ok(item, 'le candidat reste listé (code et titre)');
   assert.ok(item.titre);
-  for (const champ of ['displayText', 'texteAccessible', 'contexte']) {
+  for (const champ of ['displayText', 'texteAccessible', 'contexte', 'signature']) {
     assert.strictEqual(item[champ], null, `${champ} masqué tant que la page n'est pas trouvée`);
   }
   assert.strictEqual(item.texte, undefined);
@@ -267,6 +268,7 @@ test('C2 — partie en pause puis en cours : le joueur fait apparaître la page 
   const apres = await zoneFeuillets(zoneLieeId, playerToken);
   const item = apres.body.items.find((it) => it.feuilletCode === F_LIE);
   assert.strictEqual(item.displayText, TEXTE_SECRET, 'page trouvée : texte servi');
+  assert.strictEqual(item.signature, '— S.', 'et signée');
 });
 
 // --- C3 ---------------------------------------------------------------------------------

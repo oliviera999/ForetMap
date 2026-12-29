@@ -65,6 +65,10 @@ const FORBIDDEN_MODULES = [
   'src/gl/components/GLNatureView.jsx',
   'src/gl/components/GLComprendrePanel.jsx',
   'src/gl/components/GLStatsView.jsx',
+  // Les deux écritures de la boîte (`DEC-202`, `DEC-203`) : elles partent avec leurs écrans.
+  'src/shared/fonts/glMainSelene.js',
+  'src/shared/fonts/glMainCopiste.js',
+  'src/gl/styles/gl-mains.css',
 ];
 
 /** Ce que le premier écran de la tablette d'équipe garde (garde contre un parcours vide). */
