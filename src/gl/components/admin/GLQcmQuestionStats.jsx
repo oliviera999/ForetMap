@@ -116,8 +116,8 @@ export function GLQcmQuestionStats({ adminBasePath, sectionId }) {
     <AdminSection id={sectionId} title={<h3>Réponses par question</h3>}>
       <p className="gl-hint">
         Une question que presque tout le monde rate est souvent mal formulée. Les réponses comptées
-        sont celles données depuis un compte d’élève, ou par le prof pour une équipe. Celles des
-        tablettes d’équipe et les questions de zone et de lecture ne sont pas enregistrées ici.
+        sont celles des comptes d’élèves, des tablettes d’équipe, et celles que le prof valide pour
+        une équipe. Les questions de zone et de lecture ne sont pas enregistrées ici.
       </p>
       {error ? <p className="gl-error">{error}</p> : null}
       {bilan ? <p>{bilan}</p> : null}

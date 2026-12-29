@@ -267,12 +267,13 @@ seuls les mots changent (T4) ; les commentaires de contexte sont retirés (T6). 
 
 T1 à T19 : traités le 29/12/2026, détail dans `CHANGELOG.md`. Ce que le travail a corrigé dans l'audit, ou laissé ouvert :
 
-- **T7.** Les réponses données sur la tablette d'une équipe n'entrent pas dans les statistiques.
+- **T7.** Les réponses des tablettes d'équipe comptent aussi, dans un compteur anonyme (migration `436`) ; celles d'avant
+  ne sont pas récupérées.
 - **T9.** 436 questions sont sans photo alors qu'une fiche liée en a une, et non 510.
 - **T10.** Deux flèches écartées, faute de source : pucerons → moineau, champignons → cloporte. Merle → épervier, absent
   de la base, a été sourcé et ajouté (migration `435`).
-- **T12.** L'invitation se tait tant qu'une partie est ouverte ; dans une classe où la partie dure des semaines, elle
-  se verra peu.
+- **T12.** L'invitation se tait tant qu'une partie est en cours ou en pause. Comme une partie dure des semaines, « Mon
+  profil » porte la même proposition, en permanence.
 - **T16.** Encore sans protection dans G&L : chapitres et plateau, zones du royaume, pages de contenu, tutoriels, réseau
   trophique, comptes, réglages, packs mascotte. Dans ForetMap : l'éditeur de quiz, et une plante modifiée par le
   connecteur, qui n'avance pas `edit_revision`.

@@ -43,6 +43,24 @@ describe('GLProfileModal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('propose d’installer le jeu quand le navigateur le permet', () => {
+    const props = {
+      open: true,
+      onClose: vi.fn(),
+      auth: { userType: 'gl_player' },
+      profile: {},
+      config: {},
+      onSessionUpdated: vi.fn(),
+      onReloadProfile: vi.fn(),
+    };
+    const { unmount } = render(<GLProfileModal {...props} installPromptRef={{ current: null }} />);
+    expect(screen.queryByRole('heading', { name: 'Installer le jeu' })).toBeNull();
+    unmount();
+    render(<GLProfileModal {...props} installPromptRef={{ current: { prompt: vi.fn() } }} />);
+    expect(screen.getByRole('button', { name: 'Installer' })).toBeTruthy();
+    expect(screen.getByText(/^Tu peux poser le jeu/)).toBeTruthy();
+  });
+
   it('ne rend rien quand open=false', () => {
     render(
       <GLProfileModal

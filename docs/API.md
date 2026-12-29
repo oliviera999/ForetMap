@@ -6354,8 +6354,11 @@ aucune réponse servie à un joueur ne change.
   `repartition: []`).
 - Une tentative sans lettre compte dans `success_rate`, pas dans `repartition`, qui porte sur la
   version actuelle de la question (`choix_connus` réponses ; vide sous le même seuil).
-- Les essais du prof hors partie sont écartés. Les tablettes d'équipe (invités), les questions de
-  zone et de lecture n'écrivent pas dans `gl_qcm_attempts`.
+- Les essais du prof hors partie sont écartés. Les questions de zone et de lecture n'y entrent pas.
+- Une tablette d'équipe n'écrit pas dans `gl_qcm_attempts` : sa réponse ajoute 1 à
+  `gl_qcm_team_answers` (migration `436`), compteur par question, version et choix, sans partie,
+  équipe ni date. Il s'ajoute à `attempts`, `success_rate` et `repartition`, pas à la
+  discrimination (aucun auteur). La partie de démonstration est écartée.
 - Aucun chiffre par élève ni par équipe.
 
 ### Notions du programme (G&L)

@@ -58,6 +58,18 @@ describe('GLInstallInvite', () => {
     await waitFor(() => expect(screen.queryByTestId('gl-install-invite')).toBeNull());
     expect(localStorage.getItem(GL_INSTALL_INVITE_DISMISSED_KEY)).toBe('1');
   });
+
+  test('« Mon profil » : toujours proposée, même après « Masquer », et sans ce bouton', () => {
+    localStorage.setItem(GL_INSTALL_INVITE_DISMISSED_KEY, '1');
+    usePwaInstall.mockReturnValue(pwa({ deferredInstallPrompt: {} }));
+    const { container, rerender } = render(<GLInstallInvite installPromptRef={ref} permanente />);
+    expect(screen.getByRole('heading', { name: 'Installer le jeu' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Installer' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Masquer' })).toBeNull();
+    usePwaInstall.mockReturnValue(pwa({ deferredInstallPrompt: {}, isStandaloneMode: true }));
+    rerender(<GLInstallInvite installPromptRef={ref} permanente />);
+    expect(container).toBeEmptyDOMElement();
+  });
 });
 
 describe('installInviteAllowed', () => {
@@ -66,6 +78,7 @@ describe('installInviteAllowed', () => {
     ['compte sans partie', {}, true],
     ['partie terminée', { activeGameId: 5, game: { status: 'ended' } }, true],
     ['partie en cours', { activeGameId: 5, game: { status: 'live' } }, false],
+    ['partie en pause', { activeGameId: 5, game: { status: 'paused' } }, false],
     ['partie pas encore chargée', { activeGameId: 5, game: null }, false],
     ['profil pas encore chargé', { profilCharge: false }, false],
     ['sans compte', { sansCompte: true }, false],

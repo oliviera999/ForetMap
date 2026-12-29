@@ -1318,7 +1318,9 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
               }
               onGoToTour={() => navigateTab('maps')}
             />
-            {installInviteAllowed({
+            {/* « Mon profil » porte la même proposition : jamais les deux à la fois. */}
+            {!showProfile &&
+            installInviteAllowed({
               sansCompte: isGuest,
               demoDemandee: isGlDemoRequested(demoMode),
               profilCharge: !!glProfile || isStaff,
@@ -1608,6 +1610,8 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
                 auth={auth}
                 profile={glProfile}
                 config={glConfig}
+                installPromptRef={installPromptRef}
+                staff={isStaff && !isStaffPlayerPreview}
                 onReloadProfile={reloadProfile}
                 onOpenStats={
                   showsPlayerChrome

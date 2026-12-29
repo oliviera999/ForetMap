@@ -3,8 +3,9 @@ export const GL_INSTALL_INVITE_DISMISSED_KEY = 'gl_install_invite_dismissed_v1';
 
 /**
  * Peut-on montrer l'invitation à installer le jeu ? Jamais sans compte (découverte, tablette
- * d'équipe, projection), jamais quand l'adresse demande une démo ou la borne, jamais pendant une
- * partie en cours. Tant qu'on ne sait pas s'il y en a une, on se tait.
+ * d'équipe, projection), jamais quand l'adresse demande une démo ou la borne, jamais tant qu'une
+ * partie est en cours **ou en pause** : une pause arrive souvent en pleine séance. « Mon profil »
+ * garde l'entrée permanente (`GLInstallInvite permanente`). Tant qu'on ne sait pas s'il y en a une, on se tait.
  *
  * @param {object} p
  * @param {boolean} p.sansCompte session invitée, d'équipe ou de projection
@@ -22,5 +23,5 @@ export function installInviteAllowed({
 }) {
   if (sansCompte || demoDemandee || !profilCharge) return false;
   if (activeGameId && !game) return false;
-  return String(game?.status || '') !== 'live';
+  return !['live', 'paused'].includes(String(game?.status || ''));
 }

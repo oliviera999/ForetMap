@@ -212,13 +212,15 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
 - **Statistiques par question** : le prof voit le nombre de réponses, le taux de réussite et la part de chaque choix, les
   questions à relire en tête, à partir de cinq réponses ; aucun chiffre par élève ni par équipe. Une réponse faite avec un
   compte garde désormais le choix retenu et la version de la question (migration `433`) ; les anciennes ne comptent que
-  dans le taux. La notice « Vos données » le dit aux élèves.
+  dans le taux. La notice « Vos données » le dit aux élèves. Les réponses des tablettes d'équipe comptent aussi, dans un
+  compteur anonyme : ni partie, ni équipe, ni date (migration `436`).
 - **Réseau trophique** : on peut choisir une ou plusieurs espèces ; le graphe et la liste ne montrent plus que leurs
   voisins ou leur chaîne. Un joueur ne voit que les relations du programme de 6e ; le MJ et l'admin voient tout.
 - **Mots de science** : dans les textes, un élève ne voit soulignés que ceux du niveau « Base ». « Les mots de la nature »
   s'ouvrent sur ce niveau ; « Tous niveaux » et la recherche donnent toute la liste.
 - **Installer le jeu** : une invitation discrète, que l'on peut masquer pour de bon, avec la marche à suivre sur iPhone et
-  iPad. Jamais pendant une partie, en projection, en découverte ou à la borne.
+  iPad. Jamais pendant une partie, même en pause, ni en projection, en découverte ou à la borne. « Mon profil » garde la
+  proposition en permanence.
 - **Notions du programme** : les questions de science sont reliées aux notions de cycle 3 et 4 quand le lien est clair
   (425 sur 1 027, migration `434`). L'administration des QCM les affiche et permet de filtrer par notion. Le bilan du MJ
   « Ce que la partie a fait travailler » donne les notions des questions posées, pour la partie entière : rien par élève
