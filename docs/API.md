@@ -1720,6 +1720,7 @@ défaut).
 Centre de notifications gardé par le serveur (`lib/glNotifications.js`, table `gl_notifications`,
 migration 449). **Joueur connecté seulement** (`gl_player`) : tablette d'équipe, projection, invité et
 staff reçoivent `403` ; un jeton ForetMap est refusé. Le compte vient du jeton, jamais de la requête.
+Pendant « Voir comme », la lecture seule est permise (`403` sur les deux écritures).
 Module `modules.notifications_enabled` (sinon `503`, et rien ne s'écrit).
 
 | Méthode | Route                                       | Réponse                                                                                                                                                                                                |

@@ -151,6 +151,24 @@ test('isolement : jeton ForetMap, staff, tablette, projection, invité, sans jet
   );
 });
 
+test('« Voir comme » : l’adulte lit la cloche de l’élève sans rien y changer', async () => {
+  const joueur = ctx.players[2];
+  await vider();
+  await notifs.notifyGlPlayers({ playerIds: [joueur.id], kind: 'badge', title: 'Un badge' });
+  const { authToken: token } = (
+    await request(app)
+      .post('/api/gl/auth/admin/impersonate')
+      .set(auth(ctx.adminToken))
+      .send({ userType: 'gl_player', userId: joueur.id })
+      .expect(200)
+  ).body;
+  assert.equal((await request(app).get(ROUTE).set(auth(token)).expect(200)).body.items.length, 1);
+  await request(app).post(`${ROUTE}/read-all`).set(auth(token)).expect(403);
+  await request(app).delete(ROUTE).set(auth(token)).expect(403);
+  const [ligne] = await lignes(joueur.id);
+  assert.equal(ligne.read_at, null);
+});
+
 test('un jeton G&L ne lit pas les notifications ForetMap', async () => {
   const res = await request(app).get('/api/notifications').set(auth(ctx.players[0].token));
   assert.ok([401, 403].includes(res.status), String(res.status));

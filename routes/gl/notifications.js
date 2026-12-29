@@ -10,7 +10,8 @@
  *
  * Le compte vient toujours du jeton, jamais de la requête. Réservé aux joueurs : une tablette
  * d'équipe, la projection, un invité et le staff n'ont rien ici (403). Un jeton ForetMap est
- * refusé par `requireGlAuth`.
+ * refusé par `requireGlAuth`. « Voir comme » : l'adulte lit la cloche de l'élève, sans pouvoir la
+ * marquer lue ni la vider.
  */
 
 const express = require('express');
@@ -31,6 +32,9 @@ router.use((req, res, next) => {
   const id = Number(req.glAuth?.userId);
   if (req.glAuth?.userType !== 'gl_player' || !Number.isInteger(id) || id <= 0) {
     return res.status(403).json({ error: 'Réservé aux joueurs' });
+  }
+  if (req.glAuth.impersonating && req.method !== 'GET') {
+    return res.status(403).json({ error: 'Lecture seule pendant « Voir comme »' });
   }
   req.glPlayerId = id;
   return next();
