@@ -1,6 +1,6 @@
 /**
  * Barrière de vocabulaire **douce**, commune à ForetMap et à G&L : un terme est « dans le palier »
- * si sa profondeur (`GLOSSARY_NIVEAU_ENUM`, du plus simple au plus avancé) ne dépasse pas la
+ * si sa profondeur (`GLOSSARY_DEPTHS`) ne dépasse pas la
  * profondeur maximale `depthMax`, lue dans la table de visibilité (règle `glossary_depth_max` de
  * `pedagoVisibilityCore.js`).
  *
@@ -9,7 +9,12 @@
  *
  * Module pur ; miroir CJS `lib/shared/glossaryDepthCore.js` (`npm run sync:shared-cores`).
  */
-import { GLOSSARY_NIVEAU_ENUM } from '../enums/pedagoEnums.js';
+/**
+ * Profondeurs, de la plus simple à la plus avancée. Écrites ici plutôt que lues dans
+ * `GLOSSARY_NIVEAU_ENUM` : ce module part avec le premier écran de G&L, les énumérations non.
+ * `tests/glossary-depth-core.test.js` vérifie l'égalité.
+ */
+export const GLOSSARY_DEPTHS = Object.freeze(['base', 'approfondissement', 'avance']);
 
 /** Rang d'une profondeur (`base` → 0 … `avance` → 2), ou -1. */
 function depthRank(niveau) {
@@ -18,7 +23,7 @@ function depthRank(niveau) {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '');
-  return GLOSSARY_NIVEAU_ENUM.values.indexOf(key);
+  return GLOSSARY_DEPTHS.indexOf(key);
 }
 
 /**
