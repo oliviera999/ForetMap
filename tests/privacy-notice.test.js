@@ -127,8 +127,11 @@ test('notice ForêtMap : choix fait au quiz et temps de réponse (finalité, agr
   assert.match(line, /servent à améliorer les questions/);
   assert.match(line, /aucun nom d’élève/);
   assert.doesNotMatch(line, /\bvous\b/i, 'texte élève tutoyé');
-  // Le quiz ForêtMap seulement : ni G&L ni les plans.
-  for (const product of ['gl', 'plan', 'staff']) {
+  // G&L garde le choix du joueur (migration 432), jamais le temps mis à répondre.
+  const gl = JSON.stringify(buildPrivacyNotice({ product: 'gl' }).sections);
+  assert.match(gl, /à chaque réponse à un QCM, le choix que tu as fait/);
+  assert.ok(!gl.includes('temps mis à répondre'));
+  for (const product of ['plan', 'staff']) {
     const text = JSON.stringify(buildPrivacyNotice({ product }).sections);
     assert.ok(!text.includes('le choix que tu as fait'), `${product} : phrase absente`);
   }

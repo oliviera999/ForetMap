@@ -212,3 +212,18 @@
   background: var(--gl-color-primary);
   color: var(--gl-color-on-dark);
 }
+
+/* Sur téléphone, le panneau reste dans le graphe, en bas. La feuille `fixed` du noyau commun se
+   caserait ici sur `.gl-main-inner` (son animation d'entrée garde un `transform`), donc hors de
+   l'écran, ou sous la barre du bas. La marge de défilement la garde au-dessus de cette barre
+   quand le panneau prend le focus. */
+@media (max-width: 640px) {
+  .gl-food-web-panel :is(.pedago-foodweb__node-panel, .pedago-foodweb__node-panel--anchored) {
+    position: absolute;
+    bottom: 0;
+  }
+
+  .gl-food-web-panel .pedago-foodweb__node-panel button {
+    scroll-margin-block: 7.5rem calc(var(--fm-safe-bottom-nav, 0px) + 7.5rem);
+  }
+}

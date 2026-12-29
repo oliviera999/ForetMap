@@ -118,7 +118,7 @@ en bas :
   des questions de science posées depuis le début de la partie, avec leur nombre. C'est un bilan de la partie
   entière : rien par élève, rien par équipe, aucun taux de réussite. Une question peut compter pour plusieurs
   notions, et certaines n'en ont pas : l'écran dit combien. Les questions du récit et de lecture ne comptent pas.
-  Vous seul le voyez.
+  Le bloc n'est que dans votre console. Si vous projetez la console elle-même, la classe le voit aussi.
 
 ### La tablette d'équipe, en trois choses
 

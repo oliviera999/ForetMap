@@ -1326,7 +1326,10 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
               game: gameState?.game,
             }) ? (
               <Suspense fallback={null}>
-                <GLInstallInvite installPromptRef={installPromptRef} />
+                <GLInstallInvite
+                  installPromptRef={installPromptRef}
+                  staff={isStaff && !isStaffPlayerPreview}
+                />
               </Suspense>
             ) : null}
 

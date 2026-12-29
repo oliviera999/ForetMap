@@ -602,7 +602,16 @@ export function GLTenirEcranEquipe({
             questionAuTableau={questionAuTableau}
           />
         </div>
-        <GLMonteQuandOuvert ouvert={tiroir.ouvert}>
+        <GLMonteQuandOuvert
+          ouvert={tiroir.ouvert}
+          repli={
+            tiroir.ouvert ? (
+              <p className="gl-tenir-tiroir" role="status">
+                Un instant…
+              </p>
+            ) : null
+          }
+        >
           <GLTenirTiroirADemande
             ouvert={tiroir.ouvert}
             section={tiroir.section}

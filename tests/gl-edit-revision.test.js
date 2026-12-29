@@ -133,7 +133,7 @@ const RESOURCES = [
     field: 'question',
     slots: [
       'SELECT categorie_slug AS slug FROM gl_qcm_lore_questions LIMIT 1',
-      { chapitre_slug: 'tous' },
+      { chapitre_slug: 'ch1' },
     ],
     body: {
       question: 'Révision ?',

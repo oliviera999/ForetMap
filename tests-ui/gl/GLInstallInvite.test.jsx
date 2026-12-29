@@ -43,6 +43,12 @@ describe('GLInstallInvite', () => {
     expect(localStorage.getItem(GL_INSTALL_INVITE_DISMISSED_KEY)).toBe('1');
   });
 
+  test('le prof est vouvoyé', () => {
+    usePwaInstall.mockReturnValue(pwa({ showIosInstallHint: true }));
+    render(<GLInstallInvite installPromptRef={ref} staff />);
+    expect(screen.getByText(/votre écran d’accueil : ouvrez Safari/)).toBeInTheDocument();
+  });
+
   test('« Installer » ouvre la demande du navigateur, puis l’invitation se retire', async () => {
     const etat = pwa({ deferredInstallPrompt: {} });
     usePwaInstall.mockReturnValue(etat);

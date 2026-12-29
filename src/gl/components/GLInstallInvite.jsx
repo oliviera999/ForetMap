@@ -9,6 +9,17 @@ import { GL_INSTALL_INVITE_DISMISSED_KEY } from '../utils/glInstallInvite.js';
 import { GLButton } from './ui/GLButton.jsx';
 import '../styles/gl-install-invite.css';
 
+function texteInvitation(peutInstaller, staff) {
+  if (peutInstaller) {
+    return staff
+      ? 'Vous pouvez poser le jeu sur votre écran d’accueil : il s’ouvrira plus vite.'
+      : 'Tu peux poser le jeu sur ton écran d’accueil : il s’ouvrira plus vite.';
+  }
+  return staff
+    ? 'Pour poser le jeu sur votre écran d’accueil : ouvrez Safari, touchez Partager, puis « Sur l’écran d’accueil ».'
+    : 'Pour poser le jeu sur ton écran d’accueil : ouvre Safari, touche Partager, puis « Sur l’écran d’accueil ».';
+}
+
 /**
  * Invitation discrète à poser le jeu sur l'écran d'accueil (équivalent G&L du bandeau de
  * ForêtMap). Le shell décide **quand** la montrer (`installInviteAllowed`) ; ici, seulement si
@@ -17,8 +28,9 @@ import '../styles/gl-install-invite.css';
  * @param {object} props
  * @param {{ current: Event|null }} props.installPromptRef proposition du navigateur, mise de
  *   côté par `AppGL` avant le chargement du jeu
+ * @param {boolean} [props.staff] compte du prof : on le vouvoie
  */
-export function GLInstallInvite({ installPromptRef }) {
+export function GLInstallInvite({ installPromptRef, staff = false }) {
   const pwa = usePwaInstall({ initialPrompt: installPromptRef.current });
   const [refusee, setRefusee] = useState(
     () => safeLocalStorageGetItem(GL_INSTALL_INVITE_DISMISSED_KEY, null) === '1',
@@ -38,11 +50,7 @@ export function GLInstallInvite({ installPromptRef }) {
       aria-label="Installer le jeu"
       data-testid="gl-install-invite"
     >
-      <p className="gl-install-invite__texte">
-        {peutInstaller
-          ? 'Tu peux poser le jeu sur ton écran d’accueil : il s’ouvrira plus vite.'
-          : 'Pour poser le jeu sur ton écran d’accueil : ouvre Safari, touche Partager, puis « Sur l’écran d’accueil ».'}
-      </p>
+      <p className="gl-install-invite__texte">{texteInvitation(peutInstaller, staff)}</p>
       <div className="gl-install-invite__gestes">
         {peutInstaller ? (
           <GLButton
