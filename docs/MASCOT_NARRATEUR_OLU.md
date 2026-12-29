@@ -850,6 +850,9 @@ Ce que ce statut achète :
 **La règle d'écriture, en une ligne : OLU parle _du_ jeu, jamais _dans_ le jeu.** Il dit comment
 on ouvre un feuillet ; il ne dit jamais ce que le feuillet raconte.
 
+**Une seule exception, l'album d'Olu** (`DEC-198`, `DEC-199`) : au camp de chaque monde, il y parle de
+lui et des animaux, jamais du récit. Règle complète : `docs/GL_TENIR_A_DEUX_REGLES.md`, garde-fou 15.
+
 **Conséquence sur la mise en scène, appliquée au lot 6b.** Le texte affiché dans
 `GLFeuilletPopover` est du contenu MJ : la bulle **ne porte pas d'étiquette de locuteur**. La
 signer « OLU » lui attribuerait des mots qui ne sont pas les siens. Il garde le portrait — il

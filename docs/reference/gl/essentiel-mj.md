@@ -166,6 +166,8 @@ passe pas : la carte propose « Passer la question ». Les tablettes des élève
 parties de la console), lire les notes en grand texte, puis « Ouvrir l'enveloppe » au moment où la classe ouvre la
 vraie. En juin : « Ouvrir le double fond ». Rien ne s'ouvre seul.
 
+Juste avant les marges, au camp : « L'album d'Olu » (même liste), la classe répond, puis « Répondre à Olu ».
+
 ## La table de jeu
 
 Le plateau gravé, les plumes de l'oiseau (couchée : froid ; penchée : tiède ; droite : chaud ; dorée : une page dort

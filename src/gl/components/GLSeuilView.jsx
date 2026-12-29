@@ -15,6 +15,7 @@ import { GLSeuilLettre, GLSeuilMentorat } from './GLSeuilPagesVoyageur.jsx';
 import { GLSeuilPages } from './GLSeuilPages.jsx';
 import { GLSeuilGardeRobe } from './GLSeuilGardeRobe.jsx';
 import { GLCopisteMarges, GLCopisteNouvelleNote, useCopisteMarges } from './GLCopisteMarges.jsx';
+import { GLAlbumOlu, useAlbumOlu } from './GLAlbumOlu.jsx';
 import { GLVitalityCounts } from './GLVitalityDisplay.jsx';
 import { GLIconePeinte } from './GLIconePeinte.jsx';
 import { GLPicto, GLPictoSort, GL_PICTOS, cleIconeSort } from './GLPicto.jsx';
@@ -452,6 +453,8 @@ export function GLSeuilView({
   }, [gemmes, ferme, reload]);
   // Les marges du copiste (lot contenu-6) : lues à la veillée seulement.
   const copiste = useCopisteMarges({ actif: !!data && !ferme });
+  // L'album d'Olu (`DEC-198`) : de même, à la veillée seulement.
+  const { album } = useAlbumOlu({ actif: !!data && !ferme });
   const table = useGlTableDeJeu(tableDeJeuActive(modules), plateau);
   const [levelUp, setLevelUp] = useState(null);
   const [gesture, setGesture] = useState(null);
@@ -796,6 +799,9 @@ export function GLSeuilView({
 
       {/* Les marges du copiste : une note au crayon reparaît à chaque page tenue par la caravane. */}
       <GLCopisteMarges marges={copiste.marges} tourOuvert={ferme} />
+
+      {/* L'album d'Olu : une page au camp de chaque monde, sur une ligne repliée. */}
+      <GLAlbumOlu album={album} tourOuvert={ferme} />
 
       {/* Mes défis : ceux de la Trame (à son rythme), puis le défi de case à préparer. */}
       {exp?.gameId && exp.tenir ? (

@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : l'album d'Olu
+
+- **Au camp de chaque monde**, une page de l'album arrive : un portrait, ce qu'Olu en dit, et la classe lui répond.
+- **Sur le compte de l'élève**, dans « Mon sac », à la veillée : une ligne repliée, qui s'ouvre seule une fois quand une
+  page est arrivée. Rien pendant un tour, rien sur une tablette d'équipe ni en projection.
+- **Chez le prof**, « L'album d'Olu » dans la liste des parties : le même album en grand texte, pour le vidéoprojecteur.
+- **La dernière page est vide.** En juin, une fois le double fond ouvert, le prof y colle ce que la classe montre à Olu.
+- Une classe qui a déjà une partie terminée voit tout de suite la page de ce monde.
+
 ### Ajouté — connecteur Claude : écritures directes en base plus sûres, toutes les routes G&L
 
 - **`foretmap_sql_batch`** : jusqu'à 200 écritures en une fois, tout ou rien. **`foretmap_rows`** : créer, modifier ou
