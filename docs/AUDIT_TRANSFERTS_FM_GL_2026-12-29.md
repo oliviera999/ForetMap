@@ -192,9 +192,11 @@ Sens : **G→F** de G&L vers ForetMap, **F→G** l'inverse, **↔** à harmonise
   `duree_ms`, déjà enregistrée par ForetMap.
 - **T14. Sablier.** Le cœur (`src/shared/glSablierCore.js`) est pur ; seul l'habillage est à refaire.
 - **T15. Liens trophiques.** Aucune contradiction sur les 15 liens G&L entre espèces communes : 8
-  existent des deux côtés, **7 manquent à ForetMap** (hirondelle → puceron, renard → merle,
-  merle → lierre, mycorhizes avec quatre plantes). À sourcer avant ajout. Dans l'autre sens, ForetMap
-  reste une réserve de liens pour les 21 espèces isolées de G&L.
+  existent des deux côtés, **7 manquaient à ForetMap**. Cinq ont une source et sont ajoutés
+  (hirondelle → puceron, renard → merle, merle → lierre, mycorhizes avec le thym et le plantain) ;
+  mycorhizes avec la pâquerette et la violette : aucune source trouvée, laissés de côté.
+  _Rectifié :_ ForetMap n'aide pas les 22 espèces isolées de G&L, aucune n'est à son catalogue. Un seul
+  lien passe dans l'autre sens (puceron → plantain).
 - **T16. Édition concurrente.** `lib/editRevision.js` protège sept écrans et routes de ForetMap, aucun
   dans G&L (espèces, sorts, glossaire, feuillets). Utile surtout parce que le connecteur Claude peut
   écrire pendant qu'une fiche est ouverte.
