@@ -578,6 +578,33 @@ test('revoke : jeton révoqué, jeton inconnu → 200', async () => {
   assert.equal(unknown.status, 200);
 });
 
+test('usage du jeton noté une fois, et compté par le rapport de santé (F10)', async () => {
+  const jeton = (await fx.obtainTokens(app, admin)).access_token;
+  const hashToken = (v) => crypto.createHash('sha256').update(v).digest('hex');
+  const lire = () =>
+    queryOne('SELECT last_used_at, family_id FROM mcp_oauth_tokens WHERE token_hash = ?', [
+      hashToken(jeton),
+    ]);
+  assert.equal((await lire()).last_used_at, null);
+  await fx.rpc(app, jeton, 'tools/list');
+  const premier = (await lire()).last_used_at;
+  assert.ok(premier, 'usage noté');
+  // Dix minutes au moins entre deux écritures : l'appel suivant n'écrit rien.
+  await execute('UPDATE mcp_oauth_tokens SET last_used_at = NULL WHERE token_hash = ?', [
+    hashToken(jeton),
+  ]);
+  await fx.rpc(app, jeton, 'tools/list');
+  assert.equal((await lire()).last_used_at, null);
+
+  // Un jeton utilisé puis expiré dans la journée compte toujours.
+  await execute(
+    'UPDATE mcp_oauth_tokens SET last_used_at = NOW(), expires_at = NOW() - INTERVAL 1 HOUR WHERE token_hash = ?',
+    [hashToken(jeton)],
+  );
+  const { mcpConnectionsSection } = require('../lib/mcp/health/collect');
+  assert.ok((await mcpConnectionsSection()).usedLast24h >= 1);
+});
+
 test('isolation : jeton MCP refusé sur /api/* et /api/gl/*, JWT applicatif refusé sur /mcp', async () => {
   const tokens = await fx.obtainTokens(app, admin);
   const api = await request(app)

@@ -83,8 +83,8 @@ Hors `--quiet`, le même contrôle compare aussi la structure réelle à
 `sql/schema_fingerprint.json`. Ce signalement d'**écart de schéma** est informatif : il ne
 change pas le code de sortie et ne lance jamais de migration. Si la sortie indique que la base
 est « en retard » (`stale`), appliquez d'abord les migrations ; les autres écarts sont à
-reprendre par une migration idempotente dans une PR. Les tables `gl_*` et les tables étrangères
-connues sont exclues de cette empreinte.
+reprendre par une migration idempotente dans une PR. L'empreinte couvre aussi les tables `gl_*` ;
+seules les tables étrangères connues en sont exclues.
 
 Quand vous ajoutez une migration qui modifie tables, colonnes, index, clés étrangères, vues ou
 valeurs `ENUM` / `SET`, régénérez l'empreinte depuis une base fraîche et à jour, puis commitez
