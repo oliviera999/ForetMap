@@ -1,7 +1,7 @@
 # Audit — ce qui peut être partagé ou transféré entre ForetMap et Gnomes & Licornes — 29 décembre 2026
 
-Instantané daté, code en v1.299.0, production lue le 29/12/2026. **Lecture seule : aucun code, aucune
-donnée modifiés.** Cet audit prolonge [`PARTAGE_FM_GL.md`](./PARTAGE_FM_GL.md) (grille de décision,
+Instantané daté, code en v1.299.0, production lue le 29/12/2026. **Suites : T1 à T19 traités dans la même
+livraison** (§ 9) ; T20 à T28 restent ouverts. Cet audit prolonge [`PARTAGE_FM_GL.md`](./PARTAGE_FM_GL.md) (grille de décision,
 lots A et B livrés) et [`AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md`](./AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md) ;
 il ne les remplace pas.
 
@@ -247,7 +247,8 @@ besoin existe ; utile aux élèves dyslexiques ou allophones.
 | **5** | T9, T10            | contenu à relire, au rythme voulu                                   |
 | **6** | T11 à T14 au choix | indépendants les uns des autres                                     |
 
-Décisions attendues :
+Décisions prises le 29/12/2026 : la définition la plus simple partout (T1) ; le délai d'une heure est gardé,
+seuls les mots changent (T4) ; les commentaires de contexte sont retirés (T6). Les questions étaient :
 
 1. **T1** : quand les définitions diffèrent, retenir la plus simple partout (proposé), ou garder un ton
    propre à chaque application ?
@@ -262,6 +263,19 @@ Décisions attendues :
 - Les définitions du glossaire et les liens trophiques n'ont pas été vérifiés un par un.
 - Aucun retour d'élève ou de collègue n'a été recueilli.
 
-## 9. Sources
+## 9. Suites
+
+T1 à T19 : traités le 29/12/2026, détail dans `CHANGELOG.md`. Ce que le travail a corrigé dans l'audit, ou laissé ouvert :
+
+- **T7.** Les réponses données sur la tablette d'une équipe n'entrent pas dans les statistiques.
+- **T9.** 436 questions sont sans photo alors qu'une fiche liée en a une, et non 510.
+- **T10.** Trois flèches écartées, faute de source en base : pucerons → moineau, champignons → cloporte, merle → épervier.
+- **T12.** L'invitation se tait tant qu'une partie est ouverte ; dans une classe où la partie dure des semaines, elle
+  se verra peu.
+- **T18.** Défauts anciens des imports de G&L, gardés tels quels : une question importée sur un emplacement déjà pris
+  (biome, catégorie, numéro) remplace l'autre sans prévenir ; un statut vide réactive une question désactivée ; le
+  réimport d'un export du lore remet l'ordre des chapitres à 0.
+
+## 10. Sources
 
 1. [Liste rouge de l'UICN, version du 28/07/2026, copie publiée par GBIF](https://doi.org/10.48580/d4775)

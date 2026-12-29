@@ -142,10 +142,54 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Parcours G&L de la nuit et E2E complet** : la base d'essai charge les catalogues « Tenir à deux » (`GL_TENIR_SYNC=1`).
   Sans eux, cinq scénarios échouaient chaque nuit, faute de défi du soir et de phrases d'Olu.
 
-### Documentation — Ce que ForetMap et G&L peuvent encore s'échanger
+### Ajouté — Ce que ForetMap et G&L s'échangent (audit du 29/12, T1 à T19)
 
-- **Audit classé** de 28 fonctions et contenus à partager ou transférer, par pertinence et difficulté, avec un ordre
-  conseillé : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12-29.md`. Aucun code ni aucune donnée modifiés.
+Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12-29.md`. Les dix-neuf premiers sont faits.
+
+**Contenus**
+
+- **Glossaire** : les 96 termes communs ont la même définition, la plus simple, et le même niveau dans les deux
+  applications (`data/glossaire-commun/termes.json`, migration `431`). Deux doublons de G&L retirés.
+- **Statuts UICN** : ramenés au statut mondial, avec les fiches périmées de G&L (même migration).
+- **Liens trophiques** : cinq liens ajoutés à ForetMap, un à G&L, chacun avec sa source ; quatre sources manquantes de
+  G&L remplies (migration `434`).
+
+**ForetMap**
+
+- **Fresque : un deuxième jeu, « Qui mange qui au jardin ? »** (6e). Quinze cartes dessinées et quatorze flèches « est
+  mangé par », chacune avec sa source. L'élève et le prof choisissent le jeu en haut de l'onglet ; dans une séance,
+  l'étape « Fresque » propose la liste. Les cartes et les textes de jeu de La Fresque du Climat ne changent pas.
+- **Réseau trophique** : chaque espèce porte la photo de sa fiche, avec les crédits sous le graphe et dans l'image
+  exportée. Sans photo, ou au-delà de 80 espèces, l'emoji reste.
+- **Contrôle de compréhension** : après une erreur, l'écran dit « Pas encore », donne la piste, puis quoi relire et quand
+  réessayer (« à 14 h 30 »). Le délai ne change pas. Le bouton « Valider ma réponse » s'allume après 3 secondes, durée
+  réglable de 0 à 30 s dans Validation des lectures ; le Quiz libre n'est pas concerné.
+- **Quiz** : l'éditeur propose de reprendre la photo d'une fiche liée, avec son crédit et sa licence, et prévient quand
+  elle risque de donner la réponse. Nouveau filtre « Sans photo, photo disponible ». L'adresse de la photo ne montre plus
+  à l'élève le nom du fichier d'origine, qui nommait souvent l'espèce.
+- **Mode borne** pour la Visite et le Plan : avec `?kiosque=1`, l'écran attend un visiteur et revient à l'accueil après
+  deux minutes sans geste ; le suivant ne retrouve rien du précédent. Aucun effet si un compte est connecté.
+- **Sablier du professeur** dans l'onglet Séances : 1, 2, 5 ou 10 minutes, pause, remise à zéro, plein écran à projeter.
+- **iPad récents** : la consigne d'installation s'y affiche aussi.
+
+**G&L**
+
+- **Statistiques par question** : le prof voit le nombre de réponses, le taux de réussite et la part de chaque choix, les
+  questions à relire en tête, à partir de cinq réponses ; aucun chiffre par élève ni par équipe. Une réponse faite avec un
+  compte garde désormais le choix retenu et la version de la question (migration `432`) ; les anciennes ne comptent que
+  dans le taux.
+- **Réseau trophique** : on peut choisir une ou plusieurs espèces ; le graphe et la liste ne montrent plus que leurs
+  voisins ou leur chaîne. Un joueur ne voit que les relations du programme de 6e ; le MJ et l'admin voient tout.
+- **Mots de science** : dans les textes, un élève ne voit soulignés que ceux du niveau « Base ». « Les mots de la nature »
+  s'ouvrent sur ce niveau ; « Tous niveaux » et la recherche donnent toute la liste.
+- **Installer le jeu** : une invitation discrète, que l'on peut masquer pour de bon, avec la marche à suivre sur iPhone et
+  iPad. Jamais pendant une partie, en projection, en découverte ou à la borne.
+- **Commentaires de contexte**, qu'aucun écran n'utilisait : route et interrupteur retirés. Rien n'est supprimé en base ;
+  l'export et l'effacement des comptes les couvrent toujours.
+
+**Technique**
+
+- Imports de questions : un seul cœur pour trois fichiers (`lib/shared/questionImportCore.js`). Rien ne change à l'usage.
 
 ### Documentation — G&L : audit de « Découvrir sans compte »
 

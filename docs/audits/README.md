@@ -131,7 +131,7 @@ hors plan listés à son § 8.
 `AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md` : **Ouvert**, sept lots proposés à son § 6 ; lots 1, 2, 3, 4 et 6 traités.
 
 `AUDIT_TRANSFERTS_FM_GL_2026-12-29.md` : **Ouvert**, 28 éléments à partager ou transférer entre ForetMap et G&L,
-classés par pertinence et difficulté ; six lots proposés à son § 7, aucun traité.
+classés par pertinence et difficulté ; T1 à T19 traités, T20 à T28 (pertinence faible) ouverts.
 
 ### ForetMap — domaines
 
