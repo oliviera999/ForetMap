@@ -2,7 +2,7 @@
 
 /**
  * Gnomes & Licornes — centre de notifications gardé par le serveur (`lib/glNotifications.js`,
- * migration 449). Monté sous `/api/gl/notifications` (server.js).
+ * migration 450). Monté sous `/api/gl/notifications` (server.js).
  *
  *  - `GET    /`          les notifications du joueur connecté, les plus récentes d'abord ;
  *  - `POST   /read-all`  « Tout marquer lu » ;

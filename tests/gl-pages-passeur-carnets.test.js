@@ -47,6 +47,9 @@ before(async () => {
       [120 + i, code, i === 0 ? 'titre gardé pour le prof' : null],
     );
   }
+  await db.execute("UPDATE gl_lore_feuillets SET signature = '— S.' WHERE feuillet_code = ?", [
+    PAGES[1],
+  ]);
   ctx = await createTenirGame({ stamp });
 });
 
@@ -76,6 +79,7 @@ test('la page du souffle entre dans tous les carnets, absent compris, sans rien 
     'La forêt respire. Le sable chante. La neige écoute. La rivière compte.',
     'le texte de Sélène, pas son résumé',
   );
+  assert.equal(passeur.signature, null);
   const etats = await db.queryAll(
     'SELECT team_id, status, discovered_source AS s FROM gl_game_feuillet_states WHERE game_id = ? AND feuillet_code = ?',
     [ctx.game.id, PAGES[0]],
@@ -126,6 +130,7 @@ test('au tour suivant, une équipe qui tenait déjà la page ne recule pas', asy
   const { passeur } = await phase({ phase: 'souffle', dort: true });
   assert.equal(passeur.feuilletCode, PAGES[1]);
   assert.equal(passeur.titre, 'Page de route');
+  assert.equal(passeur.signature, '— S.', 'servie avec la page (`DEC-202`)');
   const etats = await db.queryAll(
     'SELECT team_id, status, discovered_source AS s FROM gl_game_feuillet_states WHERE game_id = ? AND feuillet_code = ?',
     [ctx.game.id, PAGES[1]],

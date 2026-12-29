@@ -27,9 +27,9 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - **La cloche garde ce qui t'est adressé** : un badge, un cadeau du Marché, une page offerte à la caravane ou une réponse du
   prof se retrouvent sur tous tes appareils, même après la séance, pendant 60 jours. Rien sur une tablette d'équipe ni en
-  découverte ; « Voir comme » lit la cloche sans pouvoir la changer (migration `449`).
+  découverte ; « Voir comme » lit la cloche sans pouvoir la changer (migration `450`).
 - **Les groupes d'une espèce** : chaque fiche montre les groupes de l'espèce parmi les êtres vivants. L'élève touche un
-  groupe et lit ce que ses membres ont en commun (migration `450`).
+  groupe et lit ce que ses membres ont en commun (migration `451`).
 - **Éditeur d'espèces** : un bloc « Pré-saisie » cherche l'espèce dans des sources publiques, et Pl@ntNet reconnaît une
   plante sur des photos. Le prof coche ce qu'il reprend ; rien ne s'écrit sans ce choix et la source reste visible.
 
@@ -37,7 +37,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - **ForetMap et G&L, collège** : quatre groupes ont un texte qui ne contredit plus l'animal de la fiche. Les serpents
   n'ont plus de membres mais leurs ancêtres en avaient ; presque tous les poissons, et non tous, vivent dans l'eau ; un
-  lichen est un champignon qui vit avec une algue ; la peau des amphibiens est « nue, sans écailles » (migration `450`).
+  lichen est un champignon qui vit avec une algue ; la peau des amphibiens est « nue, sans écailles » (migration `451`).
 - **Carnet** : ForetMap et G&L partagent la même carte d'écriture d'article. « Ajouter une image » s'utilise au clavier.
 - **Technique** : un seul module écrit les dates et accorde les pluriels, à la place d'une vingtaine de copies.
 
@@ -47,11 +47,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ### Corrigé — G&L : l'anecdote de la dryade
 
-- Elle plaçait le Dryas au « début de notre ère ». Ce retour du froid date d'environ 12 000 ans (migration `450`).
+- Elle plaçait le Dryas au « début de notre ère ». Ce retour du froid date d'environ 12 000 ans (migration `451`).
 
 ### Retiré — G&L : les tutoriels
 
 - L'onglet, la page et les réglages disparaissent du jeu, où le module était coupé et vide. ForetMap garde ses tutoriels.
+
+### Modifié — G&L : l'écriture de Sélène, aussi au tableau et dans la console
+
+- **À la projection**, le titre de la page du jour et celui de « Tenir la page » sont dans l'écriture de Sélène ; une page
+  signée y porte « — S. » (`DEC-202`, étendue). Le texte reste en Caudex.
+- **« À la prochaine séance »** : une page très longue se lit dans un corps un peu plus petit ; ses dernières lignes
+  étaient coupées sur un petit écran.
+- **La console du prof** : même titre et même signature sur la page du jour.
+- **Trois résumés « Lire en plus simple »** (`ep-III-06`, `ep-IV-04`, `ep-IV-08`) disent « les pages », et non plus « les
+  feuillets » (migration `449`).
 
 ### Corrigé — G&L : l'origine de la griffe de sorcière
 

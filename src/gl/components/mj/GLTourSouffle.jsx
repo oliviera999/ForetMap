@@ -1,5 +1,19 @@
 import { useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
+import { GLSignatureDeSelene, classeDuTitreDeSelene } from '../GLMainDeSelene.jsx';
+
+/** La page du jour, à lire à la classe : titre et signature de la main de Sélène (`DEC-202`). */
+function PageDuJour({ page }) {
+  return (
+    <blockquote className="gl-tour-passeur">
+      {page.titre ? (
+        <strong className={classeDuTitreDeSelene(page) || undefined}>{page.titre}</strong>
+      ) : null}
+      <p>{page.texte}</p>
+      <GLSignatureDeSelene page={page} />
+    </blockquote>
+  );
+}
 
 /**
  * Phase « souffle » : le prof lance le dé gris (face saisie ou serveur) ou laisse le voile
@@ -29,12 +43,7 @@ export function GLTourSouffle({
             Passer à la suite
           </GLButton>
         ) : null}
-        {done && round?.passeur ? (
-          <blockquote className="gl-tour-passeur">
-            {round.passeur.titre ? <strong>{round.passeur.titre}</strong> : null}
-            <p>{round.passeur.texte}</p>
-          </blockquote>
-        ) : null}
+        {done && round?.passeur ? <PageDuJour page={round.passeur} /> : null}
       </section>
     );
   }
@@ -85,12 +94,7 @@ export function GLTourSouffle({
             : `Dé gris ${round?.souffle?.faces?.[0] ?? '?'} + ${round?.souffle?.bonus ?? 0} = ${round?.souffle?.total ?? '?'} : le voile avance.`}
         </p>
       )}
-      {done && round?.passeur ? (
-        <blockquote className="gl-tour-passeur">
-          {round.passeur.titre ? <strong>{round.passeur.titre}</strong> : null}
-          <p>{round.passeur.texte}</p>
-        </blockquote>
-      ) : null}
+      {done && round?.passeur ? <PageDuJour page={round.passeur} /> : null}
     </section>
   );
 }

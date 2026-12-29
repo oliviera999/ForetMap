@@ -450,7 +450,7 @@ Le centre de notifications GL est monté par `GLAppShell` seulement si le module
 `modules.notifications_enabled` est actif et si l'utilisateur n'est pas un invité. Il réunit deux
 sources, triées par date.
 
-**Serveur** (`gl_notifications`, migration 449 ; `lib/glNotifications.js`, `GET /api/gl/notifications`,
+**Serveur** (`gl_notifications`, migration 450 ; `lib/glNotifications.js`, `GET /api/gl/notifications`,
 `useGLServerNotifications`) : ce qui est adressé à **un joueur** et reste utile hors séance.
 
 | Gardé (`kind`)                                                 | Pourquoi                                                                                  |

@@ -293,10 +293,10 @@ T20 à T28 : traités le 29/12/2026, dans une seconde livraison.
 - **T24.** Une seule carte d'édition ; ses deux habillages gardent leurs mots et leurs classes.
 - **T25.** Rien n'est enregistré et aucun chiffre d'élève n'est montré : ForetMap n'a toujours qu'une équipe.
 - **T26.** Deux adresses publiques, sans jeton : la connexion et la Visite. Pas de vitrine comme dans G&L.
-- **T27.** Les 279 espèces de G&L sont rattachées aux groupes emboîtés (migration `450`). **Clés de détermination non
+- **T27.** Les 279 espèces de G&L sont rattachées aux groupes emboîtés (migration `451`). **Clés de détermination non
   reprises** : 37 clés dans ForetMap et aucun parcours enregistré, l'usage est à voir d'abord. Une espèce ajoutée dans
   l'éditeur de G&L reste sans groupe, faute de champ de saisie.
-- **T28.** Les avis adressés à un élève sont gardés 60 jours (migration `449`). Un avis ne s'ouvre pas encore sur l'écran
+- **T28.** Les avis adressés à un élève sont gardés 60 jours (migration `450`). Un avis ne s'ouvre pas encore sur l'écran
   qu'il annonce.
 
 ## 10. Sources

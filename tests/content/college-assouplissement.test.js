@@ -174,7 +174,7 @@ test('base : clade « Animaux à quatre membres » visible au collège, rangemen
   if (!tetra) return; // arbre absent de cette base
   assert.equal(Number(tetra.visible_college), 1);
   assert.equal(tetra.label_simple, meta.clade.label_simple);
-  // La migration 450 a remplacé le texte posé par la 388 (les serpents n'ont plus de membres).
+  // La migration 451 a remplacé le texte posé par la 388 (les serpents n'ont plus de membres).
   assert.notEqual(tetra.attribute_simple, frenchSpaces(meta.clade.attribute_simple));
   assert.match(tetra.attribute_simple, /^Quatre membres.*serpents/);
   const collapsed = collapseForProfile(rows, 'college');

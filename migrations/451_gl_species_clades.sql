@@ -1,6 +1,6 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- Migration 450 : les espèces de G&L rejoignent les groupes emboîtés.
+-- Migration 451 : les espèces de G&L rejoignent les groupes emboîtés.
 --
 -- 1) `gl_species.clade_id` : le groupe le plus précis (`clades`, référentiel commun, en lecture
 --    seule côté G&L), comme `plants.clade_id` (migration 274). Un groupe supprimé laisse la fiche

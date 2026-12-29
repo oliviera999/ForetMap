@@ -1,6 +1,6 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- Migration 449 : notifications de Gnomes & Licornes gardées par le serveur.
+-- Migration 450 : notifications de Gnomes & Licornes gardées par le serveur.
 --
 -- Une ligne = un avis adressé à UN joueur (badge, don reçu, page offerte à la caravane, réponse du
 -- prof), qu'il retrouve sur un autre appareil ou après la séance. Rien pour une tablette d'équipe,

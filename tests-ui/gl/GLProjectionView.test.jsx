@@ -659,6 +659,37 @@ describe('GLProjectionView', () => {
       expect(screen.queryByTestId('gl-projection-lumiere')).toBeNull();
     });
 
+    test('la page du jour : son titre de la main de Sélène, signée ; le titre de la carte, non (`DEC-202`)', async () => {
+      const signee = { ...PAGE, feuilletCode: 'ep-I-sem', signature: '— S.' };
+      partie({ phase: 'clos', passeur: signee });
+      const { unmount } = render(<GLProjectionView gameId={9} token="t" />);
+      const carte = await screen.findByTestId('gl-projection-accroche');
+      expect(within(carte).getByRole('heading', { level: 2 }).className).toBe('');
+      expect(within(carte).getByText(PAGE.titre)).toHaveClass('gl-main-selene--titre');
+      expect(within(carte).getByTestId('gl-page-signature').textContent).toBe('— S.');
+      expect(within(carte).getByText(PAGE.texte)).not.toHaveClass('gl-main-selene');
+      unmount();
+
+      // À la demande, le titre de la carte est celui de la page. Sans signature, rien n'est ajouté.
+      partie({ phase: 'souffle', passeur: { ...signee, signature: null } });
+      render(<GLProjectionView gameId={9} token="t" />);
+      fireEvent.click(await screen.findByRole('button', { name: 'La page du jour' }));
+      const page = screen.getByTestId('gl-projection-page');
+      const titre = within(page).getByRole('heading', { level: 2 });
+      expect(titre.textContent).toBe(PAGE.titre);
+      expect(titre).toHaveClass('gl-main-selene--titre');
+      expect(within(page).queryByTestId('gl-page-signature')).toBeNull();
+    });
+
+    test('une page servie sans titre : « La page du jour » reste en Caudex (`DEC-202`)', async () => {
+      partie({ phase: 'souffle', passeur: { ...PAGE, feuilletCode: 'ep-VI-01', titre: null } });
+      render(<GLProjectionView gameId={9} token="t" />);
+      fireEvent.click(await screen.findByRole('button', { name: 'La page du jour' }));
+      const carte = screen.getByTestId('gl-projection-page');
+      expect(within(carte).getByRole('heading', { level: 2 }).className).toBe('');
+      expect(carte.querySelector('.gl-main-selene')).toBeNull();
+    });
+
     test('à la clôture : la carte « À la prochaine séance » remplace l’écran ; « Voir le plateau » y ramène', async () => {
       partie({ phase: 'clos', passeur: PAGE });
       render(<GLProjectionView gameId={9} token="t" />);

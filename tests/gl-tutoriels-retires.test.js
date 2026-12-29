@@ -117,7 +117,7 @@ test('ancien accusé, ancien verrou, ancien import : les écrans de l’élève 
 });
 
 test('ancien lien et ancien verrou : l’écran du prof les liste et peut les ôter', async () => {
-  const liste = await get(`/api/gl/learning-links?resourceRef=${REF}`).expect(200);
+  const liste = await get(`/api/gl/learning-links?questionCode=${QUESTION}`).expect(200);
   const lien = liste.body.links.find((l) => l.resource_ref === REF);
   assert.equal(lien?.resource_type, 'tutorial');
   await get('/api/gl/learning-links/locks').expect(200);

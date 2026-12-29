@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Groupes emboîtés sur les espèces de G&L (T27) : colonne et rattachement de la migration 450, et
+ * Groupes emboîtés sur les espèces de G&L (T27) : colonne et rattachement de la migration 451, et
  * `GET /api/gl/species/:code/clade-path`.
  */
 
@@ -24,12 +24,12 @@ const { signAuthToken } = require('../middleware/requireTeacher');
 const { findForbiddenString } = require('../lib/shared/glGardeFousCore');
 
 const MIGRATION = splitSqlStatements(
-  fs.readFileSync(path.join(__dirname, '../migrations/450_gl_species_clades.sql'), 'utf8'),
+  fs.readFileSync(path.join(__dirname, '../migrations/451_gl_species_clades.sql'), 'utf8'),
 );
 const RATTACHER = MIGRATION.filter((s) => /SET clade_id/.test(s));
 const CORRIGER = MIGRATION.filter((s) => /SET (attribute_simple|anecdote)/.test(s));
 
-/** Textes que la migration 450 remplace : `[groupe, texte des migrations 381 et 388, début du nouveau]`. */
+/** Textes que la migration 451 remplace : `[groupe, texte des migrations 381 et 388, début du nouveau]`. */
 const TEXTES = [
   [
     'tetrapodes',
@@ -178,7 +178,7 @@ test('la fiche et la liste disent le groupe ; une modification de la fiche le ga
   assert.deepEqual({ ...apres }, { nom_commun: 'Essai renommé', clade_id: 'insectes' });
 });
 
-test('migration 450 : rejouée, elle ne change rien et garde un groupe posé à la main', async () => {
+test('migration 451 : rejouée, elle ne change rien et garde un groupe posé à la main', async () => {
   const annuler = new Error('annuler');
   const lire = (tx) =>
     tx.queryAll('SELECT species_code, clade_id FROM gl_species ORDER BY species_code');
@@ -209,7 +209,7 @@ test('migration 450 : rejouée, elle ne change rien et garde un groupe posé à 
   );
 });
 
-test('migration 450 : textes corrigés, avec ou sans insécable ; une retouche à la main reste', async () => {
+test('migration 451 : textes corrigés, avec ou sans insécable ; une retouche à la main reste', async () => {
   assert.equal(CORRIGER.length, TEXTES.length + 1);
   const annuler = new Error('annuler');
   const lire = async (tx, id) =>

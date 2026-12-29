@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * G&L — notifications gardées par le serveur (migration 449, `lib/glNotifications.js`,
+ * G&L — notifications gardées par le serveur (migration 450, `lib/glNotifications.js`,
  * `routes/gl/notifications.js`) : qui en reçoit, à quelle occasion, avec quels mots ; isolement
  * par compte et par produit ; purge et cascade. Fixtures anonymes.
  */
@@ -74,9 +74,9 @@ before(async () => {
   for (const code of [PAGE, PAGE_DON]) await ensureFeuillet(code, 4, 'toundra');
 });
 
-test('migration 449 : rejouable', async () => {
+test('migration 450 : rejouable', async () => {
   const sql = require('node:fs').readFileSync(
-    require('node:path').join(__dirname, '../migrations/449_gl_notifications.sql'),
+    require('node:path').join(__dirname, '../migrations/450_gl_notifications.sql'),
     'utf8',
   );
   const create = sql.slice(sql.indexOf('CREATE TABLE')).replace(/;\s*$/, '');
@@ -217,7 +217,8 @@ test('page offerte à la caravane : ceux qui la reçoivent, une fois, pas l’é
   await offrir();
   await laisserPasser();
   assert.equal((await lignes(voisin.id)).length, 1, 'un second appel ne prévient pas deux fois');
-  assert.equal((await lignes(donneur.id)).length, 0);
+  // Le badge du don précédent peut encore arriver : seule la page offerte compte ici.
+  assert.equal((await lignes(donneur.id)).filter((n) => n.kind === 'page_offerte').length, 0);
   await vider();
 });
 

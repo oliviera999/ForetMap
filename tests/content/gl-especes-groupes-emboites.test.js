@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Groupes emboîtés des espèces de G&L (T27, migration 450). Le rattachement se vérifie sur tout le
+ * Groupes emboîtés des espèces de G&L (T27, migration 451). Le rattachement se vérifie sur tout le
  * corpus sans dépendre des espèces présentes en base : la migration est relue, puis jouée sur le
  * papier avec les deux arbres (celui des migrations et celui de la production, plus riche).
  */
@@ -84,7 +84,7 @@ function corpus() {
 /** `[{ codes, groupes }]` : les espèces de chaque UPDATE et ses groupes, du précis au général. */
 function rattachements() {
   const sql = fs
-    .readFileSync(path.join(RACINE, 'migrations/450_gl_species_clades.sql'), 'utf8')
+    .readFileSync(path.join(RACINE, 'migrations/451_gl_species_clades.sql'), 'utf8')
     .replace(/^--.*$/gm, '');
   return sql
     .split(';')
