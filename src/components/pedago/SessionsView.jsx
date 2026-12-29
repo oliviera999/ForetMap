@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../services/api.js';
 import { Button } from '../../shared/ui/Button.jsx';
 import { SessionRunsPanel, SessionSharePanel } from './SessionTeacherPanels.jsx';
+import { SessionTimerPanel } from './SessionTimerPanel.jsx';
 import { SessionStepEditor, newStep } from './SessionStepEditor.jsx';
 import { ModuleLearnerOffBanner } from './ModuleLearnerOffBanner.jsx';
 import { MyRewardsPanel } from '../rewards/MyRewardsPanel.jsx';
@@ -422,6 +423,8 @@ export function SessionsView({
           )}
         </article>
       )}
+
+      {canManage ? <SessionTimerPanel /> : null}
 
       {loading && <p className="section-sub">Chargement…</p>}
       {error && (

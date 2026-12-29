@@ -160,6 +160,15 @@ Les élèves voient les tâches sur la carte et dans leur liste. Sur une tâche,
 La tâche passe alors dans la section **« ⏳ En attente de validation »** de votre côté. Les
 tâches dont l'échéance approche s'affichent dans l'encart **« 🚨 Urgent ! »**.
 
+### Donner un temps de travail
+
+En haut de l'onglet **Séances**, le **Sablier** compte 1, 2, 5 ou 10 minutes : « Départ »,
+« Pause », « Remise à zéro ». **« Plein écran »** affiche le temps en très grand, à projeter
+(touche Échap pour en sortir). À la fin, l'écran dit « Temps écoulé », sans son.
+
+Le sablier est sur votre écran seulement : les élèves ne le voient pas sur le leur, et rien ne
+s'arrête chez eux à la fin. Il reste juste si vous changez d'onglet pendant ce temps.
+
 ### Suivre en direct
 
 - L'onglet **Stats** montre la **présence en ligne** des élèves et l'avancement de chacun.

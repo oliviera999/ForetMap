@@ -108,6 +108,17 @@ describe('SessionsView — lot 5', () => {
     await waitFor(() => expect(screen.getByTestId('pedago-rewards').textContent).toContain('1/2'));
   });
 
+  it('sablier : au professeur, pas à l’élève', async () => {
+    mockApi();
+    const { unmount } = render(<SessionsView isAuthenticated onStartSession={vi.fn()} />);
+    await screen.findByText('Séance A');
+    expect(screen.queryByTestId('session-timer')).toBeNull();
+    unmount();
+    render(<SessionsView canManage isAuthenticated onStartSession={vi.fn()} />);
+    await screen.findByText('Séance A');
+    expect(screen.getByTestId('session-timer')).toBeInTheDocument();
+  });
+
   it('récompenses éteintes (`rewardsEnabled=false`) : ni appel /api/rewards, ni « Mes badges »', async () => {
     mockApi({
       rewards: [{ key: 'session_first', emoji: '🌱', title: 'Première séance' }],
