@@ -1,0 +1,1959 @@
+{
+  "biomes / constantes": {
+    "MAX_IMPORT_FILE_BYTES": 8388608,
+    "MAX_IMPORT_ROWS": 800,
+    "CATEGORIES_SHEET": "categories",
+    "QUESTIONS_SHEET": "questions",
+    "CATEGORY_TEMPLATE_HEADERS": [
+      "categorie_slug",
+      "categorie_nom",
+      "emoji",
+      "description",
+      "ordre"
+    ],
+    "QUESTION_TEMPLATE_HEADERS": [
+      "id",
+      "biome_slug",
+      "categorie_slug",
+      "numero_dans_categorie",
+      "question",
+      "choix_a",
+      "choix_b",
+      "choix_c",
+      "choix_d",
+      "choix_e",
+      "reponse_correcte",
+      "reponse_texte",
+      "niveau",
+      "difficulte",
+      "difficulte_label",
+      "notes_pedagogiques",
+      "tags",
+      "mots_cles",
+      "photo_url",
+      "photo_url_hd",
+      "photo_description_url",
+      "photo_filename",
+      "photo_credit",
+      "photo_licence",
+      "photo_licence_url",
+      "photo_legende",
+      "photo_sujet",
+      "wikipedia_title",
+      "wikipedia_url",
+      "photo_method",
+      "statut",
+      "feedback_correct",
+      "feedback_a",
+      "feedback_b",
+      "feedback_c",
+      "feedback_d",
+      "feedback_e"
+    ],
+    "QUESTION_FIELD_KEYS": [
+      "question_code",
+      "biome_slug",
+      "categorie_slug",
+      "numero_dans_categorie",
+      "question",
+      "choix_a",
+      "choix_b",
+      "choix_c",
+      "choix_d",
+      "choix_e",
+      "reponse_correcte",
+      "reponse_texte",
+      "niveau",
+      "difficulte",
+      "difficulte_label",
+      "notes_pedagogiques",
+      "tags",
+      "mots_cles",
+      "photo_url",
+      "photo_url_hd",
+      "photo_description_url",
+      "photo_filename",
+      "photo_credit",
+      "photo_licence",
+      "photo_licence_url",
+      "photo_legende",
+      "photo_sujet",
+      "wikipedia_title",
+      "wikipedia_url",
+      "photo_method",
+      "statut",
+      "feedback_correct",
+      "feedback_a",
+      "feedback_b",
+      "feedback_c",
+      "feedback_d",
+      "feedback_e"
+    ],
+    "QUESTION_UPSERT_SQL": "INSERT INTO gl_qcm_questions (question_code, biome_slug, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, mots_cles, photo_url, photo_url_hd, photo_description_url, photo_filename, photo_credit, photo_licence, photo_licence_url, photo_legende, photo_sujet, wikipedia_title, wikipedia_url, photo_method, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE biome_slug = VALUES(biome_slug), categorie_slug = VALUES(categorie_slug), numero_dans_categorie = VALUES(numero_dans_categorie), question = VALUES(question), choix_a = VALUES(choix_a), choix_b = VALUES(choix_b), choix_c = VALUES(choix_c), choix_d = VALUES(choix_d), choix_e = VALUES(choix_e), reponse_correcte = VALUES(reponse_correcte), reponse_texte = VALUES(reponse_texte), niveau = VALUES(niveau), difficulte = VALUES(difficulte), difficulte_label = VALUES(difficulte_label), notes_pedagogiques = VALUES(notes_pedagogiques), tags = VALUES(tags), mots_cles = VALUES(mots_cles), photo_url = VALUES(photo_url), photo_url_hd = VALUES(photo_url_hd), photo_description_url = VALUES(photo_description_url), photo_filename = VALUES(photo_filename), photo_credit = VALUES(photo_credit), photo_licence = VALUES(photo_licence), photo_licence_url = VALUES(photo_licence_url), photo_legende = VALUES(photo_legende), photo_sujet = VALUES(photo_sujet), wikipedia_title = VALUES(wikipedia_title), wikipedia_url = VALUES(wikipedia_url), photo_method = VALUES(photo_method), statut = VALUES(statut), feedback_correct = COALESCE(NULLIF(VALUES(feedback_correct), ''), feedback_correct), feedback_a = COALESCE(NULLIF(VALUES(feedback_a), ''), feedback_a), feedback_b = COALESCE(NULLIF(VALUES(feedback_b), ''), feedback_b), feedback_c = COALESCE(NULLIF(VALUES(feedback_c), ''), feedback_c), feedback_d = COALESCE(NULLIF(VALUES(feedback_d), ''), feedback_d), feedback_e = COALESCE(NULLIF(VALUES(feedback_e), ''), feedback_e), updated_at = NOW()",
+    "QUESTION_UPSERT_SQL_FORM": "INSERT INTO gl_qcm_questions (question_code, biome_slug, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, mots_cles, photo_url, photo_url_hd, photo_description_url, photo_filename, photo_credit, photo_licence, photo_licence_url, photo_legende, photo_sujet, wikipedia_title, wikipedia_url, photo_method, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE biome_slug = VALUES(biome_slug), categorie_slug = VALUES(categorie_slug), numero_dans_categorie = VALUES(numero_dans_categorie), question = VALUES(question), choix_a = VALUES(choix_a), choix_b = VALUES(choix_b), choix_c = VALUES(choix_c), choix_d = VALUES(choix_d), choix_e = VALUES(choix_e), reponse_correcte = VALUES(reponse_correcte), reponse_texte = VALUES(reponse_texte), niveau = VALUES(niveau), difficulte = VALUES(difficulte), difficulte_label = VALUES(difficulte_label), notes_pedagogiques = VALUES(notes_pedagogiques), tags = VALUES(tags), mots_cles = VALUES(mots_cles), photo_url = VALUES(photo_url), photo_url_hd = VALUES(photo_url_hd), photo_description_url = VALUES(photo_description_url), photo_filename = VALUES(photo_filename), photo_credit = VALUES(photo_credit), photo_licence = VALUES(photo_licence), photo_licence_url = VALUES(photo_licence_url), photo_legende = VALUES(photo_legende), photo_sujet = VALUES(photo_sujet), wikipedia_title = VALUES(wikipedia_title), wikipedia_url = VALUES(wikipedia_url), photo_method = VALUES(photo_method), statut = VALUES(statut), feedback_correct = VALUES(feedback_correct), feedback_a = VALUES(feedback_a), feedback_b = VALUES(feedback_b), feedback_c = VALUES(feedback_c), feedback_d = VALUES(feedback_d), feedback_e = VALUES(feedback_e), updated_at = NOW()",
+    "QUESTIONS_REMPLACEES_PAR_ZONES": [
+      "QCM0213",
+      "QCM0612",
+      "QCM0618",
+      "QCM0605",
+      "QCM0451",
+      "QCM0092",
+      "QCM0278",
+      "QCM0272",
+      "QCM0663",
+      "QCM0431",
+      "QCM0439",
+      "QCM0192",
+      "QCM0611",
+      "QCM0619",
+      "QCM0135"
+    ]
+  },
+  "biomes / exports": [
+    "CATEGORIES_SHEET",
+    "CATEGORY_TEMPLATE_HEADERS",
+    "MAX_IMPORT_FILE_BYTES",
+    "MAX_IMPORT_ROWS",
+    "QUESTIONS_REMPLACEES_PAR_ZONES",
+    "QUESTIONS_SHEET",
+    "QUESTION_FIELD_KEYS",
+    "QUESTION_TEMPLATE_HEADERS",
+    "QUESTION_UPSERT_SQL",
+    "QUESTION_UPSERT_SQL_FORM",
+    "applyQcmImport",
+    "buildCategoryPayload",
+    "buildQcmExportWorkbook",
+    "buildQcmTemplateWorkbook",
+    "buildQuestionPayload",
+    "buildQuestionUpsertParams",
+    "combineKeywords",
+    "formatQuestionCode",
+    "loadQcmExportRows",
+    "parseQcmWorkbook",
+    "parseQuestionIdFromCode",
+    "replaceImportedGlossaryLinks",
+    "resolveImportRows",
+    "validateCategoryPayload",
+    "validateQuestionPayload"
+  ],
+  "biomes / question / complete": {
+    "question_code": "QCM0007",
+    "biome_slug": "sahara",
+    "categorie_slug": "faune",
+    "numero_dans_categorie": 3,
+    "question": "Que mange le fennec ?",
+    "choix_a": "Insectes",
+    "choix_b": "Cactus",
+    "choix_c": "Sable",
+    "choix_d": "Neige",
+    "choix_e": "Algues",
+    "reponse_correcte": "A",
+    "reponse_texte": "Insectes",
+    "niveau": "Lycee",
+    "difficulte": 2,
+    "difficulte_label": "moyen",
+    "notes_pedagogiques": "note",
+    "tags": "fennec, sable",
+    "mots_cles": "désert",
+    "photo_url": "https://exemple.test/p.jpg",
+    "photo_url_hd": "https://exemple.test/hd.jpg",
+    "photo_description_url": "https://exemple.test/d",
+    "photo_filename": "p.jpg",
+    "photo_credit": "Anonyme",
+    "photo_licence": "CC0",
+    "photo_licence_url": "https://exemple.test/l",
+    "photo_legende": "Un fennec",
+    "photo_sujet": "fennec",
+    "wikipedia_title": "Fennec",
+    "wikipedia_url": "https://exemple.test/w",
+    "photo_method": "manuel",
+    "statut": "Inactif",
+    "feedback_correct": "Bravo",
+    "feedback_a": "fa",
+    "feedback_b": "fb",
+    "feedback_c": "fc",
+    "feedback_d": "fd",
+    "feedback_e": "fe"
+  },
+  "biomes / erreurs / complete": [],
+  "biomes / mots-clés / complete": "fennec, sable, désert",
+  "biomes / question / vide": {
+    "question_code": "",
+    "biome_slug": "",
+    "categorie_slug": "",
+    "numero_dans_categorie": 0,
+    "question": "",
+    "choix_a": "",
+    "choix_b": "",
+    "choix_c": "",
+    "choix_d": "",
+    "choix_e": "",
+    "reponse_correcte": null,
+    "reponse_texte": null,
+    "niveau": null,
+    "difficulte": null,
+    "difficulte_label": null,
+    "notes_pedagogiques": null,
+    "tags": null,
+    "mots_cles": null,
+    "photo_url": null,
+    "photo_url_hd": null,
+    "photo_description_url": null,
+    "photo_filename": null,
+    "photo_credit": null,
+    "photo_licence": null,
+    "photo_licence_url": null,
+    "photo_legende": null,
+    "photo_sujet": null,
+    "wikipedia_title": null,
+    "wikipedia_url": null,
+    "photo_method": null,
+    "statut": "actif",
+    "feedback_correct": null,
+    "feedback_a": null,
+    "feedback_b": null,
+    "feedback_c": null,
+    "feedback_d": null,
+    "feedback_e": null
+  },
+  "biomes / erreurs / vide": [
+    "{\"row\":4,\"field\":\"id\",\"error\":\"Code question requis (id)\"}",
+    "{\"row\":4,\"field\":\"biome_slug\",\"error\":\"biome_slug requis\"}",
+    "{\"row\":4,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":4,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"choix_a\",\"error\":\"choix_a requis\"}",
+    "{\"row\":4,\"field\":\"choix_b\",\"error\":\"choix_b requis\"}",
+    "{\"row\":4,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}",
+    "{\"row\":4,\"field\":\"choix_d\",\"error\":\"choix_d requis\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "biomes / mots-clés / vide": "",
+  "biomes / question / code donné, id présent": {
+    "question_code": "XYZ12",
+    "biome_slug": "sahara",
+    "categorie_slug": "faune",
+    "numero_dans_categorie": 3,
+    "question": "Que mange le fennec ?",
+    "choix_a": "Insectes",
+    "choix_b": "Cactus",
+    "choix_c": "Sable",
+    "choix_d": "Neige",
+    "choix_e": "Algues",
+    "reponse_correcte": "A",
+    "reponse_texte": "Insectes",
+    "niveau": "Lycee",
+    "difficulte": 2,
+    "difficulte_label": "moyen",
+    "notes_pedagogiques": "note",
+    "tags": "fennec, sable",
+    "mots_cles": "désert",
+    "photo_url": "https://exemple.test/p.jpg",
+    "photo_url_hd": "https://exemple.test/hd.jpg",
+    "photo_description_url": "https://exemple.test/d",
+    "photo_filename": "p.jpg",
+    "photo_credit": "Anonyme",
+    "photo_licence": "CC0",
+    "photo_licence_url": "https://exemple.test/l",
+    "photo_legende": "Un fennec",
+    "photo_sujet": "fennec",
+    "wikipedia_title": "Fennec",
+    "wikipedia_url": "https://exemple.test/w",
+    "photo_method": "manuel",
+    "statut": "Inactif",
+    "feedback_correct": "Bravo",
+    "feedback_a": "fa",
+    "feedback_b": "fb",
+    "feedback_c": "fc",
+    "feedback_d": "fd",
+    "feedback_e": "fe"
+  },
+  "biomes / erreurs / code donné, id présent": [],
+  "biomes / mots-clés / code donné, id présent": "fennec, sable, désert",
+  "biomes / question / code donné seul, entêtes accentuées": {
+    "question_code": "ABC",
+    "biome_slug": "sahara",
+    "categorie_slug": "faune",
+    "numero_dans_categorie": 3,
+    "question": "Que mange le fennec ?",
+    "choix_a": "autre",
+    "choix_b": "Cactus",
+    "choix_c": "Sable",
+    "choix_d": "Neige",
+    "choix_e": "Algues",
+    "reponse_correcte": "E",
+    "reponse_texte": "Insectes",
+    "niveau": "Lycee",
+    "difficulte": 2,
+    "difficulte_label": "moyen",
+    "notes_pedagogiques": "note",
+    "tags": "fennec, sable",
+    "mots_cles": "désert",
+    "photo_url": "https://exemple.test/p.jpg",
+    "photo_url_hd": "https://exemple.test/hd.jpg",
+    "photo_description_url": "https://exemple.test/d",
+    "photo_filename": "p.jpg",
+    "photo_credit": "Anonyme",
+    "photo_licence": "CC0",
+    "photo_licence_url": "https://exemple.test/l",
+    "photo_legende": "Un fennec",
+    "photo_sujet": "fennec",
+    "wikipedia_title": "Fennec",
+    "wikipedia_url": "https://exemple.test/w",
+    "photo_method": "manuel",
+    "statut": "Inactif",
+    "feedback_correct": "Bravo",
+    "feedback_a": "fa",
+    "feedback_b": "fb",
+    "feedback_c": "fc",
+    "feedback_d": "fd",
+    "feedback_e": "fe"
+  },
+  "biomes / erreurs / code donné seul, entêtes accentuées": [],
+  "biomes / mots-clés / code donné seul, entêtes accentuées": "fennec, sable, désert",
+  "biomes / question / valeurs hors règle": {
+    "question_code": "",
+    "biome_slug": "",
+    "categorie_slug": "",
+    "numero_dans_categorie": 0,
+    "question": "",
+    "choix_a": "",
+    "choix_b": "",
+    "choix_c": "",
+    "choix_d": "",
+    "choix_e": "",
+    "reponse_correcte": null,
+    "reponse_texte": null,
+    "niveau": "cm2",
+    "difficulte": null,
+    "difficulte_label": null,
+    "notes_pedagogiques": null,
+    "tags": null,
+    "mots_cles": null,
+    "photo_url": "ftp://exemple.test/p.jpg",
+    "photo_url_hd": null,
+    "photo_description_url": null,
+    "photo_filename": null,
+    "photo_credit": null,
+    "photo_licence": null,
+    "photo_licence_url": null,
+    "photo_legende": null,
+    "photo_sujet": null,
+    "wikipedia_title": null,
+    "wikipedia_url": null,
+    "photo_method": null,
+    "statut": "brouillon",
+    "feedback_correct": null,
+    "feedback_a": null,
+    "feedback_b": null,
+    "feedback_c": null,
+    "feedback_d": null,
+    "feedback_e": null
+  },
+  "biomes / erreurs / valeurs hors règle": [
+    "{\"row\":4,\"field\":\"id\",\"error\":\"Code question requis (id)\"}",
+    "{\"row\":4,\"field\":\"biome_slug\",\"error\":\"biome_slug requis\"}",
+    "{\"row\":4,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":4,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"choix_a\",\"error\":\"choix_a requis\"}",
+    "{\"row\":4,\"field\":\"choix_b\",\"error\":\"choix_b requis\"}",
+    "{\"row\":4,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}",
+    "{\"row\":4,\"field\":\"choix_d\",\"error\":\"choix_d requis\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "biomes / mots-clés / valeurs hors règle": "",
+  "biomes / question / nombres": {
+    "question_code": "QCM0012",
+    "biome_slug": "",
+    "categorie_slug": "",
+    "numero_dans_categorie": 4,
+    "question": "5",
+    "choix_a": "0",
+    "choix_b": "",
+    "choix_c": "",
+    "choix_d": "",
+    "choix_e": "",
+    "reponse_correcte": null,
+    "reponse_texte": null,
+    "niveau": null,
+    "difficulte": 0,
+    "difficulte_label": null,
+    "notes_pedagogiques": null,
+    "tags": null,
+    "mots_cles": null,
+    "photo_url": null,
+    "photo_url_hd": null,
+    "photo_description_url": null,
+    "photo_filename": null,
+    "photo_credit": null,
+    "photo_licence": null,
+    "photo_licence_url": null,
+    "photo_legende": null,
+    "photo_sujet": null,
+    "wikipedia_title": null,
+    "wikipedia_url": null,
+    "photo_method": null,
+    "statut": "actif",
+    "feedback_correct": null,
+    "feedback_a": null,
+    "feedback_b": null,
+    "feedback_c": null,
+    "feedback_d": null,
+    "feedback_e": null
+  },
+  "biomes / erreurs / nombres": [
+    "{\"row\":4,\"field\":\"biome_slug\",\"error\":\"biome_slug requis\"}",
+    "{\"row\":4,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":4,\"field\":\"choix_b\",\"error\":\"choix_b requis\"}",
+    "{\"row\":4,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}",
+    "{\"row\":4,\"field\":\"choix_d\",\"error\":\"choix_d requis\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "biomes / mots-clés / nombres": "",
+  "biomes / paramètres": [
+    "[\"QCM0007\",\"sahara\",\"faune\",3,\"Que mange le fennec ?\",\"Insectes\",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\"A\",\"Insectes\",\"Lycee\",2,\"moyen\",\"note\",\"fennec, sable\",\"désert\",\"https://exemple.test/p.jpg\",\"https://exemple.test/hd.jpg\",\"https://exemple.test/d\",\"p.jpg\",\"Anonyme\",\"CC0\",\"https://exemple.test/l\",\"Un fennec\",\"fennec\",\"Fennec\",\"https://exemple.test/w\",\"manuel\",\"Inactif\",\"Bravo\",\"fa\",\"fb\",\"fc\",\"fd\",\"fe\"]"
+  ],
+  "biomes / paramètres / objet vide": [
+    "[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]"
+  ],
+  "biomes / contrôle / valable": [],
+  "biomes / contrôle / réponse E sans choix E": [
+    "{\"row\":9,\"field\":\"choix_e\",\"error\":\"choix_e requis\"}"
+  ],
+  "biomes / contrôle / réponse C sans choix C": [
+    "{\"row\":9,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}"
+  ],
+  "biomes / contrôle / un seul choix": [
+    "{\"row\":9,\"field\":\"choix_b\",\"error\":\"choix_b requis\"}",
+    "{\"row\":9,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}",
+    "{\"row\":9,\"field\":\"choix_d\",\"error\":\"choix_d requis\"}"
+  ],
+  "biomes / contrôle / réponse invalide": [
+    "{\"row\":9,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "biomes / contrôle / catégorie et lieu inconnus": [
+    "{\"row\":9,\"field\":\"biome_slug\",\"error\":\"biome_slug inconnu: lune\"}",
+    "{\"row\":9,\"field\":\"categorie_slug\",\"error\":\"categorie_slug inconnu: flore\"}"
+  ],
+  "biomes / contrôle / sans numéro ni énoncé": [
+    "{\"row\":9,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":9,\"field\":\"question\",\"error\":\"question requise\"}"
+  ],
+  "biomes / contrôle / statut hors liste": [],
+  "biomes / contrôle / objet vide": [
+    "{\"row\":0,\"field\":\"id\",\"error\":\"Code question requis (id)\"}",
+    "{\"row\":0,\"field\":\"biome_slug\",\"error\":\"biome_slug requis\"}",
+    "{\"row\":0,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":0,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":0,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":0,\"field\":\"choix_a\",\"error\":\"choix_a requis\"}",
+    "{\"row\":0,\"field\":\"choix_b\",\"error\":\"choix_b requis\"}",
+    "{\"row\":0,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}",
+    "{\"row\":0,\"field\":\"choix_d\",\"error\":\"choix_d requis\"}",
+    "{\"row\":0,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "biomes / categorie / complete": {
+    "slug": "faune",
+    "nom": "La faune",
+    "emoji": "🦊",
+    "description": "desc",
+    "order_index": 4
+  },
+  "biomes / categorie / complete / erreurs": [],
+  "biomes / categorie / entêtes courtes": {
+    "slug": "s",
+    "nom": "N",
+    "emoji": null,
+    "description": null,
+    "order_index": 2
+  },
+  "biomes / categorie / entêtes courtes / erreurs": [],
+  "biomes / categorie / vide": {
+    "slug": "",
+    "nom": "",
+    "emoji": null,
+    "description": null,
+    "order_index": 0
+  },
+  "biomes / categorie / vide / erreurs": [
+    "{\"row\":3,\"field\":\"categorie_slug\",\"error\":\"slug requis\"}",
+    "{\"row\":3,\"field\":\"categorie_nom\",\"error\":\"nom requis\"}"
+  ],
+  "biomes / modèle": [
+    {
+      "sheet": "categories",
+      "rows": [
+        "[\"categorie_slug\",\"categorie_nom\",\"emoji\",\"description\",\"ordre\"]",
+        "[\"ecologie\",\"Écologie\",\"🌿\",\"Questions sur les interactions et les écosystèmes.\",\"1\"]"
+      ]
+    },
+    {
+      "sheet": "questions",
+      "rows": [
+        "[\"id\",\"biome_slug\",\"categorie_slug\",\"numero_dans_categorie\",\"question\",\"choix_a\",\"choix_b\",\"choix_c\",\"choix_d\",\"choix_e\",\"reponse_correcte\",\"reponse_texte\",\"niveau\",\"difficulte\",\"difficulte_label\",\"notes_pedagogiques\",\"tags\",\"mots_cles\",\"photo_url\",\"photo_url_hd\",\"photo_description_url\",\"photo_filename\",\"photo_credit\",\"photo_licence\",\"photo_licence_url\",\"photo_legende\",\"photo_sujet\",\"wikipedia_title\",\"wikipedia_url\",\"photo_method\",\"statut\",\"feedback_correct\",\"feedback_a\",\"feedback_b\",\"feedback_c\",\"feedback_d\",\"feedback_e\"]",
+        "[\"1\",\"foret_temperee\",\"ecologie\",\"1\",\"Qu’est-ce qu’un biome ?\",\"Une grande région écologique homogène\",\"Un animal de la forêt\",\"Une plante comestible\",\"Un type de sol uniquement\",\"Une zone urbaine\",\"A\",\"\",\"base\",\"1\",\"facile\",\"\",\"biome, écologie\",\"biome\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"actif\",\"Exact ! Les grandes oreilles du fennec dissipent la chaleur.\",\"\",\"Non. Aucune couleur de fourrure ne repousse le soleil.\",\"\",\"\",\"\"]"
+      ]
+    }
+  ],
+  "biomes / modèle relu": {
+    "categoryRows": [
+      {
+        "categorie_slug": "ecologie",
+        "categorie_nom": "Écologie",
+        "emoji": "🌿",
+        "description": "Questions sur les interactions et les écosystèmes.",
+        "ordre": "1"
+      }
+    ],
+    "questionRows": [
+      {
+        "id": "1",
+        "biome_slug": "foret_temperee",
+        "categorie_slug": "ecologie",
+        "numero_dans_categorie": "1",
+        "question": "Qu’est-ce qu’un biome ?",
+        "choix_a": "Une grande région écologique homogène",
+        "choix_b": "Un animal de la forêt",
+        "choix_c": "Une plante comestible",
+        "choix_d": "Un type de sol uniquement",
+        "choix_e": "Une zone urbaine",
+        "reponse_correcte": "A",
+        "reponse_texte": "",
+        "niveau": "base",
+        "difficulte": "1",
+        "difficulte_label": "facile",
+        "notes_pedagogiques": "",
+        "tags": "biome, écologie",
+        "mots_cles": "biome",
+        "photo_url": "",
+        "photo_url_hd": "",
+        "photo_description_url": "",
+        "photo_filename": "",
+        "photo_credit": "",
+        "photo_licence": "",
+        "photo_licence_url": "",
+        "photo_legende": "",
+        "photo_sujet": "",
+        "wikipedia_title": "",
+        "wikipedia_url": "",
+        "photo_method": "actif",
+        "statut": "Exact ! Les grandes oreilles du fennec dissipent la chaleur.",
+        "feedback_correct": "",
+        "feedback_a": "Non. Aucune couleur de fourrure ne repousse le soleil.",
+        "feedback_b": "",
+        "feedback_c": "",
+        "feedback_d": "",
+        "feedback_e": ""
+      }
+    ]
+  },
+  "biomes / feuilles absentes": {
+    "categoryRows": [],
+    "questionRows": []
+  },
+  "biomes / refus": [
+    {
+      "message": "Fichier requis",
+      "statusCode": null
+    },
+    {
+      "message": "Fichier requis",
+      "statusCode": null
+    },
+    {
+      "message": "Fichier import vide",
+      "statusCode": null
+    },
+    {
+      "message": "Fichier import trop volumineux (max 1 Ko)",
+      "statusCode": null
+    },
+    {
+      "message": "Trop de lignes (max 800)",
+      "statusCode": null
+    }
+  ],
+  "biomes / essai / rapport": {
+    "dryRun": true,
+    "sourceType": "xlsx",
+    "totals": {
+      "received": 9,
+      "valid": 8,
+      "created": 7,
+      "updated": 1,
+      "skipped_invalid": 1,
+      "categories_synced": 2,
+      "glossary_links_synced": 2
+    }
+  },
+  "biomes / essai / aperçu et erreurs": [
+    "{\"question_code\":\"QCM0001\",\"biome_slug\":\"sahara\",\"categorie_slug\":\"faune\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"QCM0002\",\"biome_slug\":\"sahara\",\"categorie_slug\":\"faune\",\"question\":\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"}",
+    "{\"question_code\":\"QCM0004\",\"biome_slug\":\"sahara\",\"categorie_slug\":\"faune\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"QCM0004\",\"biome_slug\":\"sahara\",\"categorie_slug\":\"faune\",\"question\":\"Même code\"}",
+    "{\"question_code\":\"QCM0005\",\"biome_slug\":\"sahara\",\"categorie_slug\":\"faune\",\"question\":\"Emplacement déjà pris\"}",
+    "{\"row\":3,\"field\":\"categorie_nom\",\"error\":\"nom requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "biomes / essai / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug FROM gl_biomes\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code FROM gl_qcm_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT glossary_code, terme, variantes, categorie, definition_courte FROM gl_glossary_terms WHERE statut = 'actif'\",\"params\":\"__undefined__\"}"
+  ],
+  "biomes / import / rapport": {
+    "dryRun": false,
+    "sourceType": "xlsx",
+    "totals": {
+      "received": 9,
+      "valid": 8,
+      "created": 6,
+      "updated": 2,
+      "skipped_invalid": 1,
+      "categories_synced": 2,
+      "glossary_links_synced": 2,
+      "usage_tenir_retirees": 1,
+      "usage_tenir_remplacees": 1
+    }
+  },
+  "biomes / import / aperçu et erreurs": [
+    "{\"question_code\":\"QCM0001\",\"biome_slug\":\"sahara\",\"categorie_slug\":\"faune\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"QCM0002\",\"biome_slug\":\"sahara\",\"categorie_slug\":\"faune\",\"question\":\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"}",
+    "{\"question_code\":\"QCM0004\",\"biome_slug\":\"sahara\",\"categorie_slug\":\"faune\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"QCM0004\",\"biome_slug\":\"sahara\",\"categorie_slug\":\"faune\",\"question\":\"Même code\"}",
+    "{\"question_code\":\"QCM0005\",\"biome_slug\":\"sahara\",\"categorie_slug\":\"faune\",\"question\":\"Emplacement déjà pris\"}",
+    "{\"row\":3,\"field\":\"categorie_nom\",\"error\":\"nom requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "biomes / import / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug FROM gl_biomes\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"execute\",\"sql\":\"INSERT INTO gl_qcm_categories (slug, nom, emoji, description, order_index, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE nom = VALUES(nom), emoji = VALUES(emoji), description = VALUES(description), order_index = VALUES(order_index), updated_at = NOW()\",\"params\":[\"faune\",\"Faune\",\"🦊\",null,1,\"soin\",\"Soin\",null,\"d\",0]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code FROM gl_qcm_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"execute\",\"sql\":\"INSERT INTO gl_qcm_questions (question_code, biome_slug, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, mots_cles, photo_url, photo_url_hd, photo_description_url, photo_filename, photo_credit, photo_licence, photo_licence_url, photo_legende, photo_sujet, wikipedia_title, wikipedia_url, photo_method, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE biome_slug = VALUES(biome_slug), categorie_slug = VALUES(categorie_slug), numero_dans_categorie = VALUES(numero_dans_categorie), question = VALUES(question), choix_a = VALUES(choix_a), choix_b = VALUES(choix_b), choix_c = VALUES(choix_c), choix_d = VALUES(choix_d), choix_e = VALUES(choix_e), reponse_correcte = VALUES(reponse_correcte), reponse_texte = VALUES(reponse_texte), niveau = VALUES(niveau), difficulte = VALUES(difficulte), difficulte_label = VALUES(difficulte_label), notes_pedagogiques = VALUES(notes_pedagogiques), tags = VALUES(tags), mots_cles = VALUES(mots_cles), photo_url = VALUES(photo_url), photo_url_hd = VALUES(photo_url_hd), photo_description_url = VALUES(photo_description_url), photo_filename = VALUES(photo_filename), photo_credit = VALUES(photo_credit), photo_licence = VALUES(photo_licence), photo_licence_url = VALUES(photo_licence_url), photo_legende = VALUES(photo_legende), photo_sujet = VALUES(photo_sujet), wikipedia_title = VALUES(wikipedia_title), wikipedia_url = VALUES(wikipedia_url), photo_method = VALUES(photo_method), statut = VALUES(statut), feedback_correct = COALESCE(NULLIF(VALUES(feedback_correct), ''), feedback_correct), feedback_a = COALESCE(NULLIF(VALUES(feedback_a), ''), feedback_a), feedback_b = COALESCE(NULLIF(VALUES(feedback_b), ''), feedback_b), feedback_c = COALESCE(NULLIF(VALUES(feedback_c), ''), feedback_c), feedback_d = COALESCE(NULLIF(VALUES(feedback_d), ''), feedback_d), feedback_e = COALESCE(NULLIF(VALUES(feedback_e), ''), feedback_e), updated_at = NOW()\",\"params\":[\"QCM0001\",\"sahara\",\"faune\",1,\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,\"photosynthese\",null,null,null,null,null,null,null,null,null,null,null,null,null,\"actif\",null,\"fa\",null,null,null,null,\"QCM0002\",\"sahara\",\"faune\",2,\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"QCM0004\",\"sahara\",\"faune\",4,\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,\"photosynthese\",null,null,null,null,null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"QCM0004\",\"sahara\",\"faune\",4,\"Même code\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"QCM0005\",\"sahara\",\"faune\",1,\"Emplacement déjà pris\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"QCM0006\",\"sahara\",\"faune\",6,\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,\"ftp://exemple.test/p\",null,null,null,null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"QCM0007\",\"sahara\",\"faune\",7,\"Quel est le nom scientifique ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"QCM0092\",\"sahara\",\"soin\",8,\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null]}",
+    "{\"op\":\"execute\",\"sql\":\"UPDATE gl_qcm_questions SET usage_tenir = 0 WHERE question_code IN (?, ?)\",\"params\":[\"QCM0007\",\"QCM0092\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT glossary_code, terme, variantes, categorie, definition_courte FROM gl_glossary_terms WHERE statut = 'actif'\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT id, question_code, resource_ref FROM gl_resource_question_links WHERE question_dataset = ? AND resource_type = ? AND origin = 'import' AND is_gating = 0 AND question_code IN (?, ?, ?, ?, ?, ?, ?)\",\"params\":[\"qcm\",\"glossary\",\"QCM0001\",\"QCM0002\",\"QCM0004\",\"QCM0005\",\"QCM0006\",\"QCM0007\",\"QCM0092\"]}",
+    "{\"op\":\"execute\",\"sql\":\"DELETE FROM gl_resource_question_links WHERE id IN (?)\",\"params\":[12]}",
+    "{\"op\":\"execute\",\"sql\":\"INSERT IGNORE INTO gl_resource_question_links (question_dataset, question_code, resource_type, resource_ref, status, origin, is_gating) VALUES (?, ?, ?, ?, 'approved', 'import', 0)\",\"params\":[\"qcm\",\"QCM0001\",\"glossary\",\"G1\"]}"
+  ],
+  "biomes / import vide / rapport": {
+    "dryRun": false,
+    "sourceType": "xlsx",
+    "totals": {
+      "received": 0,
+      "valid": 0,
+      "created": 0,
+      "updated": 0,
+      "skipped_invalid": 0,
+      "categories_synced": 0,
+      "glossary_links_synced": 0,
+      "usage_tenir_retirees": 0,
+      "usage_tenir_remplacees": 0
+    },
+    "preview": [],
+    "errors": []
+  },
+  "biomes / import vide / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug FROM gl_biomes\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code FROM gl_qcm_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT glossary_code, terme, variantes, categorie, definition_courte FROM gl_glossary_terms WHERE statut = 'actif'\",\"params\":\"__undefined__\"}"
+  ],
+  "biomes / export / défaut / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, biome_slug, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, mots_cles, photo_url, photo_url_hd, photo_description_url, photo_filename, photo_credit, photo_licence, photo_licence_url, photo_legende, photo_sujet, wikipedia_title, wikipedia_url, photo_method, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_questions WHERE 1=1 AND statut = ? ORDER BY biome_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[\"actif\"]}"
+  ],
+  "biomes / export / lignes categories": [
+    "{\"categorie_slug\":\"faune\",\"categorie_nom\":\"Faune\",\"emoji\":\"\",\"description\":\"\",\"ordre\":0}",
+    "{\"categorie_slug\":\"soin\",\"categorie_nom\":\"Soin\",\"emoji\":\"🌱\",\"description\":\"d\",\"ordre\":3}"
+  ],
+  "biomes / export / lignes questions": [
+    "{\"id\":7,\"biome_slug\":\" Sahara \",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\" moyen \",\"notes_pedagogiques\":\" note \",\"tags\":\" fennec, sable \",\"mots_cles\":\" désert \",\"photo_url\":\" http://exemple.test/p.jpg \",\"photo_url_hd\":\"HTTP://exemple.test/hd.jpg\",\"photo_description_url\":\"https://exemple.test/d\",\"photo_filename\":\" p.jpg \",\"photo_credit\":\" Anonyme \",\"photo_licence\":\" CC0 \",\"photo_licence_url\":\"http://exemple.test/l\",\"photo_legende\":\" Un fennec \",\"photo_sujet\":\" fennec \",\"wikipedia_title\":\" Fennec \",\"wikipedia_url\":\"http://exemple.test/w\",\"photo_method\":\" manuel \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \"}",
+    "{\"id\":7,\"biome_slug\":null,\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":null,\"choix_e\":null,\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"\",\"notes_pedagogiques\":\"\",\"tags\":\"\",\"mots_cles\":\"\",\"photo_url\":\"\",\"photo_url_hd\":\"\",\"photo_description_url\":\"\",\"photo_filename\":\"\",\"photo_credit\":\"\",\"photo_licence\":\"\",\"photo_licence_url\":\"\",\"photo_legende\":\"\",\"photo_sujet\":\"\",\"wikipedia_title\":\"\",\"wikipedia_url\":\"\",\"photo_method\":\"\",\"statut\":\"actif\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\"}",
+    "{\"id\":\"\",\"biome_slug\":\" Sahara \",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\" moyen \",\"notes_pedagogiques\":\" note \",\"tags\":\" fennec, sable \",\"mots_cles\":\" désert \",\"photo_url\":\" http://exemple.test/p.jpg \",\"photo_url_hd\":\"HTTP://exemple.test/hd.jpg\",\"photo_description_url\":\"https://exemple.test/d\",\"photo_filename\":\" p.jpg \",\"photo_credit\":\" Anonyme \",\"photo_licence\":\" CC0 \",\"photo_licence_url\":\"http://exemple.test/l\",\"photo_legende\":\" Un fennec \",\"photo_sujet\":\" fennec \",\"wikipedia_title\":\" Fennec \",\"wikipedia_url\":\"http://exemple.test/w\",\"photo_method\":\" manuel \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \"}",
+    "{\"id\":\"\",\"biome_slug\":null,\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":null,\"choix_e\":null,\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"\",\"notes_pedagogiques\":\"\",\"tags\":\"\",\"mots_cles\":\"\",\"photo_url\":\"\",\"photo_url_hd\":\"\",\"photo_description_url\":\"\",\"photo_filename\":\"\",\"photo_credit\":\"\",\"photo_licence\":\"\",\"photo_licence_url\":\"\",\"photo_legende\":\"\",\"photo_sujet\":\"\",\"wikipedia_title\":\"\",\"wikipedia_url\":\"\",\"photo_method\":\"\",\"statut\":\"actif\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\"}",
+    "{\"id\":\"\",\"biome_slug\":\" Sahara \",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\" moyen \",\"notes_pedagogiques\":\" note \",\"tags\":\" fennec, sable \",\"mots_cles\":\" désert \",\"photo_url\":\" http://exemple.test/p.jpg \",\"photo_url_hd\":\"HTTP://exemple.test/hd.jpg\",\"photo_description_url\":\"https://exemple.test/d\",\"photo_filename\":\" p.jpg \",\"photo_credit\":\" Anonyme \",\"photo_licence\":\" CC0 \",\"photo_licence_url\":\"http://exemple.test/l\",\"photo_legende\":\" Un fennec \",\"photo_sujet\":\" fennec \",\"wikipedia_title\":\" Fennec \",\"wikipedia_url\":\"http://exemple.test/w\",\"photo_method\":\" manuel \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \"}",
+    "{\"id\":\"\",\"biome_slug\":null,\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":null,\"choix_e\":null,\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"\",\"notes_pedagogiques\":\"\",\"tags\":\"\",\"mots_cles\":\"\",\"photo_url\":\"\",\"photo_url_hd\":\"\",\"photo_description_url\":\"\",\"photo_filename\":\"\",\"photo_credit\":\"\",\"photo_licence\":\"\",\"photo_licence_url\":\"\",\"photo_legende\":\"\",\"photo_sujet\":\"\",\"wikipedia_title\":\"\",\"wikipedia_url\":\"\",\"photo_method\":\"\",\"statut\":\"actif\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\"}",
+    "{\"id\":\"\",\"biome_slug\":\" Sahara \",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\" moyen \",\"notes_pedagogiques\":\" note \",\"tags\":\" fennec, sable \",\"mots_cles\":\" désert \",\"photo_url\":\" http://exemple.test/p.jpg \",\"photo_url_hd\":\"HTTP://exemple.test/hd.jpg\",\"photo_description_url\":\"https://exemple.test/d\",\"photo_filename\":\" p.jpg \",\"photo_credit\":\" Anonyme \",\"photo_licence\":\" CC0 \",\"photo_licence_url\":\"http://exemple.test/l\",\"photo_legende\":\" Un fennec \",\"photo_sujet\":\" fennec \",\"wikipedia_title\":\" Fennec \",\"wikipedia_url\":\"http://exemple.test/w\",\"photo_method\":\" manuel \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \"}",
+    "{\"id\":\"\",\"biome_slug\":null,\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":null,\"choix_e\":null,\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"\",\"notes_pedagogiques\":\"\",\"tags\":\"\",\"mots_cles\":\"\",\"photo_url\":\"\",\"photo_url_hd\":\"\",\"photo_description_url\":\"\",\"photo_filename\":\"\",\"photo_credit\":\"\",\"photo_licence\":\"\",\"photo_licence_url\":\"\",\"photo_legende\":\"\",\"photo_sujet\":\"\",\"wikipedia_title\":\"\",\"wikipedia_url\":\"\",\"photo_method\":\"\",\"statut\":\"actif\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\"}"
+  ],
+  "biomes / export / classeur": [
+    {
+      "sheet": "categories",
+      "rows": [
+        "[\"categorie_slug\",\"categorie_nom\",\"emoji\",\"description\",\"ordre\"]",
+        "[\"faune\",\"Faune\",\"\",\"\",0]",
+        "[\"soin\",\"Soin\",\"🌱\",\"d\",3]"
+      ]
+    },
+    {
+      "sheet": "questions",
+      "rows": [
+        "[\"id\",\"biome_slug\",\"categorie_slug\",\"numero_dans_categorie\",\"question\",\"choix_a\",\"choix_b\",\"choix_c\",\"choix_d\",\"choix_e\",\"reponse_correcte\",\"reponse_texte\",\"niveau\",\"difficulte\",\"difficulte_label\",\"notes_pedagogiques\",\"tags\",\"mots_cles\",\"photo_url\",\"photo_url_hd\",\"photo_description_url\",\"photo_filename\",\"photo_credit\",\"photo_licence\",\"photo_licence_url\",\"photo_legende\",\"photo_sujet\",\"wikipedia_title\",\"wikipedia_url\",\"photo_method\",\"statut\",\"feedback_correct\",\"feedback_a\",\"feedback_b\",\"feedback_c\",\"feedback_d\",\"feedback_e\"]",
+        "[7,\" Sahara \",\" Faune \",\"3\",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\" moyen \",\" note \",\" fennec, sable \",\" désert \",\" http://exemple.test/p.jpg \",\"HTTP://exemple.test/hd.jpg\",\"https://exemple.test/d\",\" p.jpg \",\" Anonyme \",\" CC0 \",\"http://exemple.test/l\",\" Un fennec \",\" fennec \",\" Fennec \",\"http://exemple.test/w\",\" manuel \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[7,\"\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"actif\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+        "[\"\",\" Sahara \",\" Faune \",\"3\",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\" moyen \",\" note \",\" fennec, sable \",\" désert \",\" http://exemple.test/p.jpg \",\"HTTP://exemple.test/hd.jpg\",\"https://exemple.test/d\",\" p.jpg \",\" Anonyme \",\" CC0 \",\"http://exemple.test/l\",\" Un fennec \",\" fennec \",\" Fennec \",\"http://exemple.test/w\",\" manuel \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[\"\",\"\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"actif\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+        "[\"\",\" Sahara \",\" Faune \",\"3\",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\" moyen \",\" note \",\" fennec, sable \",\" désert \",\" http://exemple.test/p.jpg \",\"HTTP://exemple.test/hd.jpg\",\"https://exemple.test/d\",\" p.jpg \",\" Anonyme \",\" CC0 \",\"http://exemple.test/l\",\" Un fennec \",\" fennec \",\" Fennec \",\"http://exemple.test/w\",\" manuel \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[\"\",\"\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"actif\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+        "[\"\",\" Sahara \",\" Faune \",\"3\",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\" moyen \",\" note \",\" fennec, sable \",\" désert \",\" http://exemple.test/p.jpg \",\"HTTP://exemple.test/hd.jpg\",\"https://exemple.test/d\",\" p.jpg \",\" Anonyme \",\" CC0 \",\"http://exemple.test/l\",\" Un fennec \",\" fennec \",\" Fennec \",\"http://exemple.test/w\",\" manuel \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[\"\",\"\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"actif\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+      ]
+    }
+  ],
+  "biomes / export / tout statut / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, biome_slug, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, mots_cles, photo_url, photo_url_hd, photo_description_url, photo_filename, photo_credit, photo_licence, photo_licence_url, photo_legende, photo_sujet, wikipedia_title, wikipedia_url, photo_method, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_questions WHERE 1=1 ORDER BY biome_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[]}"
+  ],
+  "biomes / export / un statut / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, biome_slug, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, mots_cles, photo_url, photo_url_hd, photo_description_url, photo_filename, photo_credit, photo_licence, photo_licence_url, photo_legende, photo_sujet, wikipedia_title, wikipedia_url, photo_method, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_questions WHERE 1=1 AND statut = ? ORDER BY biome_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[\"inactif\"]}"
+  ],
+  "biomes / export / tous les filtres / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, biome_slug, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, mots_cles, photo_url, photo_url_hd, photo_description_url, photo_filename, photo_credit, photo_licence, photo_licence_url, photo_legende, photo_sujet, wikipedia_title, wikipedia_url, photo_method, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_questions WHERE 1=1 AND statut = ? AND biome_slug = ? AND categorie_slug = ? ORDER BY biome_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[\"actif\",\"sahara\",\"faune\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_categories WHERE slug IN (?,?) ORDER BY order_index ASC, slug ASC\",\"params\":[\" Faune \",\"soin\"]}"
+  ],
+  "biomes / export / filtre catégorie seul / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, biome_slug, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, mots_cles, photo_url, photo_url_hd, photo_description_url, photo_filename, photo_credit, photo_licence, photo_licence_url, photo_legende, photo_sujet, wikipedia_title, wikipedia_url, photo_method, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_questions WHERE 1=1 AND categorie_slug = ? ORDER BY biome_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[\"faune\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_categories WHERE slug IN (?,?) ORDER BY order_index ASC, slug ASC\",\"params\":[\" Faune \",\"soin\"]}"
+  ],
+  "biomes / export / sans question": [
+    "{\"categorie_slug\":\"faune\",\"categorie_nom\":\"Faune\",\"emoji\":\"\",\"description\":\"\",\"ordre\":0}",
+    "{\"categorie_slug\":\"soin\",\"categorie_nom\":\"Soin\",\"emoji\":\"🌱\",\"description\":\"d\",\"ordre\":3}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, biome_slug, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, mots_cles, photo_url, photo_url_hd, photo_description_url, photo_filename, photo_credit, photo_licence, photo_licence_url, photo_legende, photo_sujet, wikipedia_title, wikipedia_url, photo_method, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_questions WHERE 1=1 AND statut = ? AND biome_slug = ? AND categorie_slug = ? ORDER BY biome_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[\"actif\",\"sahara\",\"faune\"]}"
+  ],
+  "lore / constantes": {
+    "MAX_IMPORT_FILE_BYTES": 8388608,
+    "MAX_IMPORT_ROWS": 800,
+    "CATEGORIES_SHEET": "categories",
+    "SCOPES_SHEET": "chapitres",
+    "QUESTIONS_SHEET": "questions",
+    "LORE_TIER_VALUES": ["cle", "recit"],
+    "SCOPE_TEMPLATE_HEADERS": ["chapitre_slug", "chapitre_nom", "plateau", "description"],
+    "CATEGORY_TEMPLATE_HEADERS": [
+      "categorie_slug",
+      "categorie_nom",
+      "emoji",
+      "description",
+      "ordre"
+    ],
+    "QUESTION_TEMPLATE_HEADERS": [
+      "id",
+      "chapitre_slug",
+      "categorie_slug",
+      "numero_dans_categorie",
+      "tier_lore",
+      "question",
+      "choix_a",
+      "choix_b",
+      "choix_c",
+      "choix_d",
+      "choix_e",
+      "reponse_correcte",
+      "reponse_texte",
+      "niveau",
+      "difficulte",
+      "difficulte_label",
+      "notes_pedagogiques",
+      "source_lore",
+      "tags",
+      "mots_cles",
+      "statut",
+      "feedback_correct",
+      "feedback_a",
+      "feedback_b",
+      "feedback_c",
+      "feedback_d",
+      "feedback_e"
+    ],
+    "QUESTION_FIELD_KEYS": [
+      "question_code",
+      "chapitre_slug",
+      "categorie_slug",
+      "numero_dans_categorie",
+      "tier_lore",
+      "question",
+      "choix_a",
+      "choix_b",
+      "choix_c",
+      "choix_d",
+      "choix_e",
+      "reponse_correcte",
+      "reponse_texte",
+      "niveau",
+      "difficulte",
+      "difficulte_label",
+      "notes_pedagogiques",
+      "source_lore",
+      "tags",
+      "mots_cles",
+      "statut",
+      "feedback_correct",
+      "feedback_a",
+      "feedback_b",
+      "feedback_c",
+      "feedback_d",
+      "feedback_e"
+    ],
+    "QUESTION_UPSERT_SQL": "INSERT INTO gl_qcm_lore_questions (question_code, chapitre_slug, categorie_slug, numero_dans_categorie, tier_lore, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, source_lore, tags, mots_cles, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE chapitre_slug = VALUES(chapitre_slug), categorie_slug = VALUES(categorie_slug), numero_dans_categorie = VALUES(numero_dans_categorie), tier_lore = VALUES(tier_lore), question = VALUES(question), choix_a = VALUES(choix_a), choix_b = VALUES(choix_b), choix_c = VALUES(choix_c), choix_d = VALUES(choix_d), choix_e = VALUES(choix_e), reponse_correcte = VALUES(reponse_correcte), reponse_texte = VALUES(reponse_texte), niveau = VALUES(niveau), difficulte = VALUES(difficulte), difficulte_label = VALUES(difficulte_label), notes_pedagogiques = VALUES(notes_pedagogiques), source_lore = VALUES(source_lore), tags = VALUES(tags), mots_cles = VALUES(mots_cles), statut = VALUES(statut), feedback_correct = COALESCE(NULLIF(VALUES(feedback_correct), ''), feedback_correct), feedback_a = COALESCE(NULLIF(VALUES(feedback_a), ''), feedback_a), feedback_b = COALESCE(NULLIF(VALUES(feedback_b), ''), feedback_b), feedback_c = COALESCE(NULLIF(VALUES(feedback_c), ''), feedback_c), feedback_d = COALESCE(NULLIF(VALUES(feedback_d), ''), feedback_d), feedback_e = COALESCE(NULLIF(VALUES(feedback_e), ''), feedback_e), updated_at = NOW()",
+    "QUESTION_UPSERT_SQL_FORM": "INSERT INTO gl_qcm_lore_questions (question_code, chapitre_slug, categorie_slug, numero_dans_categorie, tier_lore, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, source_lore, tags, mots_cles, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE chapitre_slug = VALUES(chapitre_slug), categorie_slug = VALUES(categorie_slug), numero_dans_categorie = VALUES(numero_dans_categorie), tier_lore = VALUES(tier_lore), question = VALUES(question), choix_a = VALUES(choix_a), choix_b = VALUES(choix_b), choix_c = VALUES(choix_c), choix_d = VALUES(choix_d), choix_e = VALUES(choix_e), reponse_correcte = VALUES(reponse_correcte), reponse_texte = VALUES(reponse_texte), niveau = VALUES(niveau), difficulte = VALUES(difficulte), difficulte_label = VALUES(difficulte_label), notes_pedagogiques = VALUES(notes_pedagogiques), source_lore = VALUES(source_lore), tags = VALUES(tags), mots_cles = VALUES(mots_cles), statut = VALUES(statut), feedback_correct = VALUES(feedback_correct), feedback_a = VALUES(feedback_a), feedback_b = VALUES(feedback_b), feedback_c = VALUES(feedback_c), feedback_d = VALUES(feedback_d), feedback_e = VALUES(feedback_e), updated_at = NOW()"
+  },
+  "lore / exports": [
+    "CATEGORIES_SHEET",
+    "CATEGORY_TEMPLATE_HEADERS",
+    "LORE_TIER_VALUES",
+    "MAX_IMPORT_FILE_BYTES",
+    "MAX_IMPORT_ROWS",
+    "QUESTIONS_SHEET",
+    "QUESTION_FIELD_KEYS",
+    "QUESTION_TEMPLATE_HEADERS",
+    "QUESTION_UPSERT_SQL",
+    "QUESTION_UPSERT_SQL_FORM",
+    "SCOPES_SHEET",
+    "SCOPE_TEMPLATE_HEADERS",
+    "applyQcmLoreImport",
+    "buildCategoryPayload",
+    "buildQcmLoreExportWorkbook",
+    "buildQcmLoreTemplateWorkbook",
+    "buildQuestionPayload",
+    "buildQuestionUpsertParams",
+    "buildScopePayload",
+    "combineKeywords",
+    "formatLoreQuestionCode",
+    "loadQcmLoreExportRows",
+    "parseLoreQuestionIdFromCode",
+    "parseQcmLoreWorkbook",
+    "resolveImportRows",
+    "validateCategoryPayload",
+    "validateQuestionPayload",
+    "validateScopePayload"
+  ],
+  "lore / question / complete": {
+    "question_code": "LQCM0007",
+    "chapitre_slug": "tous",
+    "categorie_slug": "faune",
+    "numero_dans_categorie": 3,
+    "tier_lore": "cle",
+    "question": "Que mange le fennec ?",
+    "choix_a": "Insectes",
+    "choix_b": "Cactus",
+    "choix_c": "Sable",
+    "choix_d": "Neige",
+    "choix_e": "Algues",
+    "reponse_correcte": "A",
+    "reponse_texte": "Insectes",
+    "niveau": "Lycee",
+    "difficulte": 2,
+    "difficulte_label": "moyen",
+    "notes_pedagogiques": "note",
+    "source_lore": "Codex",
+    "tags": "fennec, sable",
+    "mots_cles": "désert",
+    "statut": "Inactif",
+    "feedback_correct": "Bravo",
+    "feedback_a": "fa",
+    "feedback_b": "fb",
+    "feedback_c": "fc",
+    "feedback_d": "fd",
+    "feedback_e": "fe"
+  },
+  "lore / erreurs / complete": [],
+  "lore / mots-clés / complete": "fennec, sable, désert",
+  "lore / question / vide": {
+    "question_code": "",
+    "chapitre_slug": "",
+    "categorie_slug": "",
+    "numero_dans_categorie": 0,
+    "tier_lore": "recit",
+    "question": "",
+    "choix_a": "",
+    "choix_b": "",
+    "choix_c": "",
+    "choix_d": "",
+    "choix_e": "",
+    "reponse_correcte": null,
+    "reponse_texte": null,
+    "niveau": null,
+    "difficulte": null,
+    "difficulte_label": null,
+    "notes_pedagogiques": null,
+    "source_lore": null,
+    "tags": null,
+    "mots_cles": null,
+    "statut": "actif",
+    "feedback_correct": null,
+    "feedback_a": null,
+    "feedback_b": null,
+    "feedback_c": null,
+    "feedback_d": null,
+    "feedback_e": null
+  },
+  "lore / erreurs / vide": [
+    "{\"row\":4,\"field\":\"id\",\"error\":\"Code question requis (id)\"}",
+    "{\"row\":4,\"field\":\"chapitre_slug\",\"error\":\"chapitre_slug requis\"}",
+    "{\"row\":4,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":4,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"choix_a\",\"error\":\"Au moins 2 choix non vides requis\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "lore / mots-clés / vide": "",
+  "lore / question / code donné, id présent": {
+    "question_code": "XYZ12",
+    "chapitre_slug": "tous",
+    "categorie_slug": "faune",
+    "numero_dans_categorie": 3,
+    "tier_lore": "cle",
+    "question": "Que mange le fennec ?",
+    "choix_a": "Insectes",
+    "choix_b": "Cactus",
+    "choix_c": "Sable",
+    "choix_d": "Neige",
+    "choix_e": "Algues",
+    "reponse_correcte": "A",
+    "reponse_texte": "Insectes",
+    "niveau": "Lycee",
+    "difficulte": 2,
+    "difficulte_label": "moyen",
+    "notes_pedagogiques": "note",
+    "source_lore": "Codex",
+    "tags": "fennec, sable",
+    "mots_cles": "désert",
+    "statut": "Inactif",
+    "feedback_correct": "Bravo",
+    "feedback_a": "fa",
+    "feedback_b": "fb",
+    "feedback_c": "fc",
+    "feedback_d": "fd",
+    "feedback_e": "fe"
+  },
+  "lore / erreurs / code donné, id présent": [],
+  "lore / mots-clés / code donné, id présent": "fennec, sable, désert",
+  "lore / question / code donné seul, entêtes accentuées": {
+    "question_code": "ABC",
+    "chapitre_slug": "tous",
+    "categorie_slug": "faune",
+    "numero_dans_categorie": 3,
+    "tier_lore": "cle",
+    "question": "Que mange le fennec ?",
+    "choix_a": "autre",
+    "choix_b": "Cactus",
+    "choix_c": "Sable",
+    "choix_d": "Neige",
+    "choix_e": "Algues",
+    "reponse_correcte": "E",
+    "reponse_texte": "Insectes",
+    "niveau": "Lycee",
+    "difficulte": 2,
+    "difficulte_label": "moyen",
+    "notes_pedagogiques": "note",
+    "source_lore": "Codex",
+    "tags": "fennec, sable",
+    "mots_cles": "désert",
+    "statut": "Inactif",
+    "feedback_correct": "Bravo",
+    "feedback_a": "fa",
+    "feedback_b": "fb",
+    "feedback_c": "fc",
+    "feedback_d": "fd",
+    "feedback_e": "fe"
+  },
+  "lore / erreurs / code donné seul, entêtes accentuées": [],
+  "lore / mots-clés / code donné seul, entêtes accentuées": "fennec, sable, désert",
+  "lore / question / valeurs hors règle": {
+    "question_code": "",
+    "chapitre_slug": "",
+    "categorie_slug": "",
+    "numero_dans_categorie": 0,
+    "tier_lore": "recit",
+    "question": "",
+    "choix_a": "",
+    "choix_b": "",
+    "choix_c": "",
+    "choix_d": "",
+    "choix_e": "",
+    "reponse_correcte": null,
+    "reponse_texte": null,
+    "niveau": "cm2",
+    "difficulte": null,
+    "difficulte_label": null,
+    "notes_pedagogiques": null,
+    "source_lore": null,
+    "tags": null,
+    "mots_cles": null,
+    "statut": "brouillon",
+    "feedback_correct": null,
+    "feedback_a": null,
+    "feedback_b": null,
+    "feedback_c": null,
+    "feedback_d": null,
+    "feedback_e": null
+  },
+  "lore / erreurs / valeurs hors règle": [
+    "{\"row\":4,\"field\":\"id\",\"error\":\"Code question requis (id)\"}",
+    "{\"row\":4,\"field\":\"chapitre_slug\",\"error\":\"chapitre_slug requis\"}",
+    "{\"row\":4,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":4,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"choix_a\",\"error\":\"Au moins 2 choix non vides requis\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "lore / mots-clés / valeurs hors règle": "",
+  "lore / question / nombres": {
+    "question_code": "LQCM0012",
+    "chapitre_slug": "",
+    "categorie_slug": "",
+    "numero_dans_categorie": 4,
+    "tier_lore": "recit",
+    "question": "5",
+    "choix_a": "0",
+    "choix_b": "",
+    "choix_c": "",
+    "choix_d": "",
+    "choix_e": "",
+    "reponse_correcte": null,
+    "reponse_texte": null,
+    "niveau": null,
+    "difficulte": 0,
+    "difficulte_label": null,
+    "notes_pedagogiques": null,
+    "source_lore": null,
+    "tags": null,
+    "mots_cles": null,
+    "statut": "actif",
+    "feedback_correct": null,
+    "feedback_a": null,
+    "feedback_b": null,
+    "feedback_c": null,
+    "feedback_d": null,
+    "feedback_e": null
+  },
+  "lore / erreurs / nombres": [
+    "{\"row\":4,\"field\":\"chapitre_slug\",\"error\":\"chapitre_slug requis\"}",
+    "{\"row\":4,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":4,\"field\":\"choix_a\",\"error\":\"Au moins 2 choix non vides requis\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "lore / mots-clés / nombres": "",
+  "lore / paramètres": [
+    "[\"LQCM0007\",\"tous\",\"faune\",3,\"cle\",\"Que mange le fennec ?\",\"Insectes\",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\"A\",\"Insectes\",\"Lycee\",2,\"moyen\",\"note\",\"Codex\",\"fennec, sable\",\"désert\",\"Inactif\",\"Bravo\",\"fa\",\"fb\",\"fc\",\"fd\",\"fe\"]"
+  ],
+  "lore / paramètres / objet vide": [
+    "[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]"
+  ],
+  "lore / contrôle / valable": [],
+  "lore / contrôle / réponse E sans choix E": [
+    "{\"row\":9,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte absente des choix non vides\"}"
+  ],
+  "lore / contrôle / réponse C sans choix C": [
+    "{\"row\":9,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte absente des choix non vides\"}"
+  ],
+  "lore / contrôle / un seul choix": [
+    "{\"row\":9,\"field\":\"choix_a\",\"error\":\"Au moins 2 choix non vides requis\"}"
+  ],
+  "lore / contrôle / réponse invalide": [
+    "{\"row\":9,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "lore / contrôle / catégorie et lieu inconnus": [
+    "{\"row\":9,\"field\":\"chapitre_slug\",\"error\":\"chapitre_slug inconnu: ch9\"}",
+    "{\"row\":9,\"field\":\"categorie_slug\",\"error\":\"categorie_slug inconnu: flore\"}"
+  ],
+  "lore / contrôle / sans numéro ni énoncé": [
+    "{\"row\":9,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":9,\"field\":\"question\",\"error\":\"question requise\"}"
+  ],
+  "lore / contrôle / statut hors liste": [],
+  "lore / contrôle / objet vide": [
+    "{\"row\":0,\"field\":\"id\",\"error\":\"Code question requis (id)\"}",
+    "{\"row\":0,\"field\":\"chapitre_slug\",\"error\":\"chapitre_slug requis\"}",
+    "{\"row\":0,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":0,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":0,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":0,\"field\":\"choix_a\",\"error\":\"Au moins 2 choix non vides requis\"}",
+    "{\"row\":0,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}",
+    "{\"row\":0,\"field\":\"tier_lore\",\"error\":\"tier_lore invalide (cle ou recit)\"}"
+  ],
+  "lore / chapitre / complete": {
+    "slug": "ch1",
+    "nom": "Chapitre 1",
+    "plateau": 1,
+    "description": "desc",
+    "order_index": 4
+  },
+  "lore / chapitre / complete / erreurs": [],
+  "lore / chapitre / entêtes courtes": {
+    "slug": "s",
+    "nom": "N",
+    "plateau": null,
+    "description": null,
+    "order_index": 2
+  },
+  "lore / chapitre / entêtes courtes / erreurs": [],
+  "lore / chapitre / vide": {
+    "slug": "",
+    "nom": "",
+    "plateau": null,
+    "description": null,
+    "order_index": 0
+  },
+  "lore / chapitre / vide / erreurs": [
+    "{\"row\":3,\"field\":\"chapitre_slug\",\"error\":\"slug requis\"}",
+    "{\"row\":3,\"field\":\"chapitre_nom\",\"error\":\"nom requis\"}"
+  ],
+  "lore / categorie / complete": {
+    "slug": "faune",
+    "nom": "La faune",
+    "emoji": "🦊",
+    "description": "desc",
+    "order_index": 4
+  },
+  "lore / categorie / complete / erreurs": [],
+  "lore / categorie / entêtes courtes": {
+    "slug": "s",
+    "nom": "N",
+    "emoji": null,
+    "description": null,
+    "order_index": 2
+  },
+  "lore / categorie / entêtes courtes / erreurs": [],
+  "lore / categorie / vide": {
+    "slug": "",
+    "nom": "",
+    "emoji": null,
+    "description": null,
+    "order_index": 0
+  },
+  "lore / categorie / vide / erreurs": [
+    "{\"row\":3,\"field\":\"categorie_slug\",\"error\":\"slug requis\"}",
+    "{\"row\":3,\"field\":\"categorie_nom\",\"error\":\"nom requis\"}"
+  ],
+  "lore / modèle": [
+    {
+      "sheet": "chapitres",
+      "rows": [
+        "[\"chapitre_slug\",\"chapitre_nom\",\"plateau\",\"description\"]",
+        "[\"tous\",\"Transversal\",\"\",\"Questions valables dans tous les chapitres.\"]"
+      ]
+    },
+    {
+      "sheet": "categories",
+      "rows": [
+        "[\"categorie_slug\",\"categorie_nom\",\"emoji\",\"description\",\"ordre\"]",
+        "[\"cosmologie\",\"La Trame & le monde-miroir\",\"🌌\",\"Le tissage du vivant, le miroir, le rôle de l'observateur.\",\"1\"]"
+      ]
+    },
+    {
+      "sheet": "questions",
+      "rows": [
+        "[\"id\",\"chapitre_slug\",\"categorie_slug\",\"numero_dans_categorie\",\"tier_lore\",\"question\",\"choix_a\",\"choix_b\",\"choix_c\",\"choix_d\",\"choix_e\",\"reponse_correcte\",\"reponse_texte\",\"niveau\",\"difficulte\",\"difficulte_label\",\"notes_pedagogiques\",\"source_lore\",\"tags\",\"mots_cles\",\"statut\",\"feedback_correct\",\"feedback_a\",\"feedback_b\",\"feedback_c\",\"feedback_d\",\"feedback_e\"]",
+        "[\"1\",\"tous\",\"cosmologie\",\"1\",\"cle\",\"Comment appelle-t-on le tissage vivant du monde ?\",\"La Trame\",\"La Grise\",\"Le Souffle\",\"Le miroir\",\"\",\"A\",\"La Trame\",\"6ème\",\"1\",\"⭐ Facile\",\"\",\"Codex, Livre I\",\"Trame, cosmologie\",\"trame, cosmologie\",\"actif\",\"Exactement ! La Trame, c'est le tissu du vivant.\",\"✅ Oui : la Trame.\",\"❌ La Grise est un visage du Souffle.\",\"❌ Le Souffle défait le tissu.\",\"❌ Le miroir est un passage, pas le monde.\",\"\"]"
+      ]
+    }
+  ],
+  "lore / modèle relu": {
+    "scopeRows": [
+      {
+        "chapitre_slug": "tous",
+        "chapitre_nom": "Transversal",
+        "plateau": "",
+        "description": "Questions valables dans tous les chapitres."
+      }
+    ],
+    "categoryRows": [
+      {
+        "categorie_slug": "cosmologie",
+        "categorie_nom": "La Trame & le monde-miroir",
+        "emoji": "🌌",
+        "description": "Le tissage du vivant, le miroir, le rôle de l'observateur.",
+        "ordre": "1"
+      }
+    ],
+    "questionRows": [
+      {
+        "id": "1",
+        "chapitre_slug": "tous",
+        "categorie_slug": "cosmologie",
+        "numero_dans_categorie": "1",
+        "tier_lore": "cle",
+        "question": "Comment appelle-t-on le tissage vivant du monde ?",
+        "choix_a": "La Trame",
+        "choix_b": "La Grise",
+        "choix_c": "Le Souffle",
+        "choix_d": "Le miroir",
+        "choix_e": "",
+        "reponse_correcte": "A",
+        "reponse_texte": "La Trame",
+        "niveau": "6ème",
+        "difficulte": "1",
+        "difficulte_label": "⭐ Facile",
+        "notes_pedagogiques": "",
+        "source_lore": "Codex, Livre I",
+        "tags": "Trame, cosmologie",
+        "mots_cles": "trame, cosmologie",
+        "statut": "actif",
+        "feedback_correct": "Exactement ! La Trame, c'est le tissu du vivant.",
+        "feedback_a": "✅ Oui : la Trame.",
+        "feedback_b": "❌ La Grise est un visage du Souffle.",
+        "feedback_c": "❌ Le Souffle défait le tissu.",
+        "feedback_d": "❌ Le miroir est un passage, pas le monde.",
+        "feedback_e": ""
+      }
+    ]
+  },
+  "lore / feuilles absentes": {
+    "scopeRows": [],
+    "categoryRows": [],
+    "questionRows": []
+  },
+  "lore / refus": [
+    {
+      "message": "Fichier requis",
+      "statusCode": null
+    },
+    {
+      "message": "Fichier requis",
+      "statusCode": null
+    },
+    {
+      "message": "Fichier import vide",
+      "statusCode": null
+    },
+    {
+      "message": "Fichier import trop volumineux (max 1 Ko)",
+      "statusCode": null
+    },
+    {
+      "message": "Trop de lignes (max 800)",
+      "statusCode": null
+    }
+  ],
+  "lore / essai / rapport": {
+    "dryRun": true,
+    "sourceType": "xlsx",
+    "totals": {
+      "received": 9,
+      "valid": 8,
+      "created": 7,
+      "updated": 1,
+      "skipped_invalid": 1,
+      "scopes_synced": 2,
+      "categories_synced": 2,
+      "glossary_links_synced": 2
+    }
+  },
+  "lore / essai / aperçu et erreurs": [
+    "{\"question_code\":\"LQCM0001\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"faune\",\"tier_lore\":\"cle\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"LQCM0002\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"faune\",\"tier_lore\":\"cle\",\"question\":\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"}",
+    "{\"question_code\":\"LQCM0004\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"faune\",\"tier_lore\":\"cle\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"LQCM0004\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"faune\",\"tier_lore\":\"cle\",\"question\":\"Même code\"}",
+    "{\"question_code\":\"LQCM0005\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"faune\",\"tier_lore\":\"cle\",\"question\":\"Emplacement déjà pris\"}",
+    "{\"row\":3,\"field\":\"chapitre_slug\",\"error\":\"slug requis\"}",
+    "{\"row\":3,\"field\":\"chapitre_nom\",\"error\":\"nom requis\"}",
+    "{\"row\":3,\"field\":\"categorie_nom\",\"error\":\"nom requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "lore / essai / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code FROM gl_qcm_lore_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT lore_code, terme, variantes, categorie, definition_courte, niveau FROM gl_lore_glossary_terms WHERE statut = 'actif'\",\"params\":\"__undefined__\"}"
+  ],
+  "lore / import / rapport": {
+    "dryRun": false,
+    "sourceType": "xlsx",
+    "totals": {
+      "received": 9,
+      "valid": 8,
+      "created": 6,
+      "updated": 2,
+      "skipped_invalid": 1,
+      "scopes_synced": 2,
+      "categories_synced": 2,
+      "glossary_links_synced": 2
+    }
+  },
+  "lore / import / aperçu et erreurs": [
+    "{\"question_code\":\"LQCM0001\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"faune\",\"tier_lore\":\"cle\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"LQCM0002\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"faune\",\"tier_lore\":\"cle\",\"question\":\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"}",
+    "{\"question_code\":\"LQCM0004\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"faune\",\"tier_lore\":\"cle\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"LQCM0004\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"faune\",\"tier_lore\":\"cle\",\"question\":\"Même code\"}",
+    "{\"question_code\":\"LQCM0005\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"faune\",\"tier_lore\":\"cle\",\"question\":\"Emplacement déjà pris\"}",
+    "{\"row\":3,\"field\":\"chapitre_slug\",\"error\":\"slug requis\"}",
+    "{\"row\":3,\"field\":\"chapitre_nom\",\"error\":\"nom requis\"}",
+    "{\"row\":3,\"field\":\"categorie_nom\",\"error\":\"nom requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "lore / import / requêtes": [
+    "{\"op\":\"execute\",\"sql\":\"INSERT INTO gl_qcm_lore_scopes (slug, nom, plateau, description, order_index, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE nom = VALUES(nom), plateau = VALUES(plateau), description = VALUES(description), order_index = VALUES(order_index), updated_at = NOW()\",\"params\":[\"tous\",\"Transversal\",null,null,0,\"ch1\",\"Un\",1,\"d\",2]}",
+    "{\"op\":\"execute\",\"sql\":\"INSERT INTO gl_qcm_lore_categories (slug, nom, emoji, description, order_index, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE nom = VALUES(nom), emoji = VALUES(emoji), description = VALUES(description), order_index = VALUES(order_index), updated_at = NOW()\",\"params\":[\"faune\",\"Faune\",\"🦊\",null,1,\"soin\",\"Soin\",null,\"d\",0]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code FROM gl_qcm_lore_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"execute\",\"sql\":\"INSERT INTO gl_qcm_lore_questions (question_code, chapitre_slug, categorie_slug, numero_dans_categorie, tier_lore, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, source_lore, tags, mots_cles, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE chapitre_slug = VALUES(chapitre_slug), categorie_slug = VALUES(categorie_slug), numero_dans_categorie = VALUES(numero_dans_categorie), tier_lore = VALUES(tier_lore), question = VALUES(question), choix_a = VALUES(choix_a), choix_b = VALUES(choix_b), choix_c = VALUES(choix_c), choix_d = VALUES(choix_d), choix_e = VALUES(choix_e), reponse_correcte = VALUES(reponse_correcte), reponse_texte = VALUES(reponse_texte), niveau = VALUES(niveau), difficulte = VALUES(difficulte), difficulte_label = VALUES(difficulte_label), notes_pedagogiques = VALUES(notes_pedagogiques), source_lore = VALUES(source_lore), tags = VALUES(tags), mots_cles = VALUES(mots_cles), statut = VALUES(statut), feedback_correct = COALESCE(NULLIF(VALUES(feedback_correct), ''), feedback_correct), feedback_a = COALESCE(NULLIF(VALUES(feedback_a), ''), feedback_a), feedback_b = COALESCE(NULLIF(VALUES(feedback_b), ''), feedback_b), feedback_c = COALESCE(NULLIF(VALUES(feedback_c), ''), feedback_c), feedback_d = COALESCE(NULLIF(VALUES(feedback_d), ''), feedback_d), feedback_e = COALESCE(NULLIF(VALUES(feedback_e), ''), feedback_e), updated_at = NOW()\",\"params\":[\"LQCM0001\",\"tous\",\"faune\",1,\"cle\",\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,\"photosynthese\",null,\"actif\",null,\"fa\",null,null,null,null,\"LQCM0002\",\"tous\",\"faune\",2,\"cle\",\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"LQCM0004\",\"tous\",\"faune\",4,\"cle\",\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,\"photosynthese\",\"actif\",null,null,null,null,null,null,\"LQCM0004\",\"tous\",\"faune\",4,\"cle\",\"Même code\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"LQCM0005\",\"tous\",\"faune\",1,\"cle\",\"Emplacement déjà pris\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"LQCM0006\",\"tous\",\"faune\",6,\"cle\",\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"LQCM0007\",\"tous\",\"faune\",7,\"cle\",\"Quel est le nom scientifique ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"LQCM0092\",\"tous\",\"soin\",8,\"cle\",\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT lore_code, terme, variantes, categorie, definition_courte, niveau FROM gl_lore_glossary_terms WHERE statut = 'actif'\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT id, question_code, resource_ref FROM gl_resource_question_links WHERE question_dataset = ? AND resource_type = ? AND origin = 'import' AND is_gating = 0 AND question_code IN (?, ?, ?, ?, ?, ?, ?)\",\"params\":[\"qcm_lore\",\"lore_glossary\",\"LQCM0001\",\"LQCM0002\",\"LQCM0004\",\"LQCM0005\",\"LQCM0006\",\"LQCM0007\",\"LQCM0092\"]}",
+    "{\"op\":\"execute\",\"sql\":\"DELETE FROM gl_resource_question_links WHERE id IN (?, ?)\",\"params\":[11,12]}",
+    "{\"op\":\"execute\",\"sql\":\"INSERT IGNORE INTO gl_resource_question_links (question_dataset, question_code, resource_type, resource_ref, status, origin, is_gating) VALUES (?, ?, ?, ?, 'approved', 'import', 0)\",\"params\":[\"qcm_lore\",\"LQCM0001\",\"lore_glossary\",\"G1\"]}"
+  ],
+  "lore / import vide / rapport": {
+    "dryRun": false,
+    "sourceType": "xlsx",
+    "totals": {
+      "received": 0,
+      "valid": 0,
+      "created": 0,
+      "updated": 0,
+      "skipped_invalid": 0,
+      "scopes_synced": 0,
+      "categories_synced": 0,
+      "glossary_links_synced": 0
+    },
+    "preview": [],
+    "errors": []
+  },
+  "lore / import vide / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code FROM gl_qcm_lore_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT lore_code, terme, variantes, categorie, definition_courte, niveau FROM gl_lore_glossary_terms WHERE statut = 'actif'\",\"params\":\"__undefined__\"}"
+  ],
+  "lore / export / défaut / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, plateau, description, order_index FROM gl_qcm_lore_scopes ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_lore_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, chapitre_slug, categorie_slug, numero_dans_categorie, tier_lore, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, source_lore, tags, mots_cles, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_lore_questions WHERE 1=1 AND statut = ? ORDER BY chapitre_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[\"actif\"]}"
+  ],
+  "lore / export / lignes scopes": [
+    "{\"chapitre_slug\":\"faune\",\"chapitre_nom\":\"Faune\",\"plateau\":0,\"description\":\"\"}",
+    "{\"chapitre_slug\":\"soin\",\"chapitre_nom\":\"Soin\",\"plateau\":\"\",\"description\":\"d\"}"
+  ],
+  "lore / export / lignes categories": [
+    "{\"categorie_slug\":\"faune\",\"categorie_nom\":\"Faune\",\"emoji\":\"\",\"description\":\"\",\"ordre\":0}",
+    "{\"categorie_slug\":\"soin\",\"categorie_nom\":\"Soin\",\"emoji\":\"🌱\",\"description\":\"d\",\"ordre\":3}"
+  ],
+  "lore / export / lignes questions": [
+    "{\"id\":\"\",\"chapitre_slug\":\" Tous \",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"tier_lore\":\" CLE \",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\" moyen \",\"notes_pedagogiques\":\" note \",\"source_lore\":\" Codex \",\"tags\":\" fennec, sable \",\"mots_cles\":\" désert \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \"}",
+    "{\"id\":\"\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"tier_lore\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":null,\"choix_e\":\"\",\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"\",\"notes_pedagogiques\":\"\",\"source_lore\":\"\",\"tags\":\"\",\"mots_cles\":\"\",\"statut\":\"actif\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\"}",
+    "{\"id\":7,\"chapitre_slug\":\" Tous \",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"tier_lore\":\" CLE \",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\" moyen \",\"notes_pedagogiques\":\" note \",\"source_lore\":\" Codex \",\"tags\":\" fennec, sable \",\"mots_cles\":\" désert \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \"}",
+    "{\"id\":7,\"chapitre_slug\":\"tous\",\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"tier_lore\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":null,\"choix_e\":\"\",\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"\",\"notes_pedagogiques\":\"\",\"source_lore\":\"\",\"tags\":\"\",\"mots_cles\":\"\",\"statut\":\"actif\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\"}",
+    "{\"id\":\"\",\"chapitre_slug\":\" Tous \",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"tier_lore\":\" CLE \",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\" moyen \",\"notes_pedagogiques\":\" note \",\"source_lore\":\" Codex \",\"tags\":\" fennec, sable \",\"mots_cles\":\" désert \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \"}",
+    "{\"id\":\"\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"tier_lore\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":null,\"choix_e\":\"\",\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"\",\"notes_pedagogiques\":\"\",\"source_lore\":\"\",\"tags\":\"\",\"mots_cles\":\"\",\"statut\":\"actif\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\"}",
+    "{\"id\":\"\",\"chapitre_slug\":\" Tous \",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"tier_lore\":\" CLE \",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\" moyen \",\"notes_pedagogiques\":\" note \",\"source_lore\":\" Codex \",\"tags\":\" fennec, sable \",\"mots_cles\":\" désert \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \"}",
+    "{\"id\":\"\",\"chapitre_slug\":\"tous\",\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"tier_lore\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":null,\"choix_e\":\"\",\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"\",\"notes_pedagogiques\":\"\",\"source_lore\":\"\",\"tags\":\"\",\"mots_cles\":\"\",\"statut\":\"actif\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\"}"
+  ],
+  "lore / export / classeur": [
+    {
+      "sheet": "chapitres",
+      "rows": [
+        "[\"chapitre_slug\",\"chapitre_nom\",\"plateau\",\"description\"]",
+        "[\"faune\",\"Faune\",0,\"\"]",
+        "[\"soin\",\"Soin\",\"\",\"d\"]"
+      ]
+    },
+    {
+      "sheet": "categories",
+      "rows": [
+        "[\"categorie_slug\",\"categorie_nom\",\"emoji\",\"description\",\"ordre\"]",
+        "[\"faune\",\"Faune\",\"\",\"\",0]",
+        "[\"soin\",\"Soin\",\"🌱\",\"d\",3]"
+      ]
+    },
+    {
+      "sheet": "questions",
+      "rows": [
+        "[\"id\",\"chapitre_slug\",\"categorie_slug\",\"numero_dans_categorie\",\"tier_lore\",\"question\",\"choix_a\",\"choix_b\",\"choix_c\",\"choix_d\",\"choix_e\",\"reponse_correcte\",\"reponse_texte\",\"niveau\",\"difficulte\",\"difficulte_label\",\"notes_pedagogiques\",\"source_lore\",\"tags\",\"mots_cles\",\"statut\",\"feedback_correct\",\"feedback_a\",\"feedback_b\",\"feedback_c\",\"feedback_d\",\"feedback_e\"]",
+        "[\"\",\" Tous \",\" Faune \",\"3\",\" CLE \",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\" moyen \",\" note \",\" Codex \",\" fennec, sable \",\" désert \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[\"\",\"tous\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"\",\"\",\"\",\"\",\"\",\"actif\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+        "[7,\" Tous \",\" Faune \",\"3\",\" CLE \",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\" moyen \",\" note \",\" Codex \",\" fennec, sable \",\" désert \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[7,\"tous\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"\",\"\",\"\",\"\",\"\",\"actif\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+        "[\"\",\" Tous \",\" Faune \",\"3\",\" CLE \",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\" moyen \",\" note \",\" Codex \",\" fennec, sable \",\" désert \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[\"\",\"tous\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"\",\"\",\"\",\"\",\"\",\"actif\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+        "[\"\",\" Tous \",\" Faune \",\"3\",\" CLE \",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\" moyen \",\" note \",\" Codex \",\" fennec, sable \",\" désert \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[\"\",\"tous\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"\",\"\",\"\",\"\",\"\",\"actif\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+      ]
+    }
+  ],
+  "lore / export / tout statut / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, plateau, description, order_index FROM gl_qcm_lore_scopes ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_lore_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, chapitre_slug, categorie_slug, numero_dans_categorie, tier_lore, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, source_lore, tags, mots_cles, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_lore_questions WHERE 1=1 ORDER BY chapitre_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[]}"
+  ],
+  "lore / export / un statut / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, plateau, description, order_index FROM gl_qcm_lore_scopes ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_lore_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, chapitre_slug, categorie_slug, numero_dans_categorie, tier_lore, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, source_lore, tags, mots_cles, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_lore_questions WHERE 1=1 AND statut = ? ORDER BY chapitre_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[\"inactif\"]}"
+  ],
+  "lore / export / tous les filtres / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, plateau, description, order_index FROM gl_qcm_lore_scopes ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_lore_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, chapitre_slug, categorie_slug, numero_dans_categorie, tier_lore, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, source_lore, tags, mots_cles, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_lore_questions WHERE 1=1 AND statut = ? AND chapitre_slug = ? AND categorie_slug = ? ORDER BY chapitre_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[\"actif\",\"tous\",\"faune\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_lore_categories WHERE slug IN (?,?) ORDER BY order_index ASC, slug ASC\",\"params\":[\" Faune \",\"soin\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, plateau, description, order_index FROM gl_qcm_lore_scopes WHERE slug IN (?,?) ORDER BY order_index ASC, slug ASC\",\"params\":[\" Tous \",\"tous\"]}"
+  ],
+  "lore / export / filtre catégorie seul / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, plateau, description, order_index FROM gl_qcm_lore_scopes ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_lore_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, chapitre_slug, categorie_slug, numero_dans_categorie, tier_lore, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, source_lore, tags, mots_cles, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_lore_questions WHERE 1=1 AND categorie_slug = ? ORDER BY chapitre_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[\"faune\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_lore_categories WHERE slug IN (?,?) ORDER BY order_index ASC, slug ASC\",\"params\":[\" Faune \",\"soin\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, plateau, description, order_index FROM gl_qcm_lore_scopes WHERE slug IN (?,?) ORDER BY order_index ASC, slug ASC\",\"params\":[\" Tous \",\"tous\"]}"
+  ],
+  "lore / export / sans question": [
+    "{\"chapitre_slug\":\"faune\",\"chapitre_nom\":\"Faune\",\"plateau\":0,\"description\":\"\"}",
+    "{\"chapitre_slug\":\"soin\",\"chapitre_nom\":\"Soin\",\"plateau\":\"\",\"description\":\"d\"}",
+    "{\"categorie_slug\":\"faune\",\"categorie_nom\":\"Faune\",\"emoji\":\"\",\"description\":\"\",\"ordre\":0}",
+    "{\"categorie_slug\":\"soin\",\"categorie_nom\":\"Soin\",\"emoji\":\"🌱\",\"description\":\"d\",\"ordre\":3}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, plateau, description, order_index FROM gl_qcm_lore_scopes ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, description, order_index FROM gl_qcm_lore_categories ORDER BY order_index ASC, slug ASC\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, chapitre_slug, categorie_slug, numero_dans_categorie, tier_lore, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, source_lore, tags, mots_cles, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e FROM gl_qcm_lore_questions WHERE 1=1 AND statut = ? AND chapitre_slug = ? AND categorie_slug = ? ORDER BY chapitre_slug ASC, categorie_slug ASC, numero_dans_categorie ASC\",\"params\":[\"actif\",\"tous\",\"faune\"]}"
+  ],
+  "quiz / constantes": {
+    "MAX_IMPORT_ROWS": 800,
+    "QUESTION_UPSERT_SQL": "INSERT INTO quiz_questions (question_code, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, photo_url, photo_credit, photo_licence, photo_legende, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE categorie_slug = VALUES(categorie_slug), numero_dans_categorie = VALUES(numero_dans_categorie), question = VALUES(question), choix_a = VALUES(choix_a), choix_b = VALUES(choix_b), choix_c = VALUES(choix_c), choix_d = VALUES(choix_d), choix_e = VALUES(choix_e), reponse_correcte = VALUES(reponse_correcte), reponse_texte = VALUES(reponse_texte), niveau = VALUES(niveau), difficulte = VALUES(difficulte), difficulte_label = VALUES(difficulte_label), notes_pedagogiques = VALUES(notes_pedagogiques), tags = VALUES(tags), photo_url = VALUES(photo_url), photo_credit = VALUES(photo_credit), photo_licence = VALUES(photo_licence), photo_legende = VALUES(photo_legende), statut = VALUES(statut), feedback_correct = COALESCE(NULLIF(VALUES(feedback_correct), ''), feedback_correct), feedback_a = COALESCE(NULLIF(VALUES(feedback_a), ''), feedback_a), feedback_b = COALESCE(NULLIF(VALUES(feedback_b), ''), feedback_b), feedback_c = COALESCE(NULLIF(VALUES(feedback_c), ''), feedback_c), feedback_d = COALESCE(NULLIF(VALUES(feedback_d), ''), feedback_d), feedback_e = COALESCE(NULLIF(VALUES(feedback_e), ''), feedback_e), updated_at = NOW()",
+    "QUESTION_UPSERT_SQL_FORM": "INSERT INTO quiz_questions (question_code, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, photo_url, photo_credit, photo_licence, photo_legende, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE categorie_slug = VALUES(categorie_slug), numero_dans_categorie = VALUES(numero_dans_categorie), question = VALUES(question), choix_a = VALUES(choix_a), choix_b = VALUES(choix_b), choix_c = VALUES(choix_c), choix_d = VALUES(choix_d), choix_e = VALUES(choix_e), reponse_correcte = VALUES(reponse_correcte), reponse_texte = VALUES(reponse_texte), niveau = VALUES(niveau), difficulte = VALUES(difficulte), difficulte_label = VALUES(difficulte_label), notes_pedagogiques = VALUES(notes_pedagogiques), tags = VALUES(tags), photo_url = VALUES(photo_url), photo_credit = VALUES(photo_credit), photo_licence = VALUES(photo_licence), photo_legende = VALUES(photo_legende), statut = VALUES(statut), feedback_correct = VALUES(feedback_correct), feedback_a = VALUES(feedback_a), feedback_b = VALUES(feedback_b), feedback_c = VALUES(feedback_c), feedback_d = VALUES(feedback_d), feedback_e = VALUES(feedback_e), updated_at = NOW()"
+  },
+  "quiz / exports": [
+    "MAX_IMPORT_ROWS",
+    "QUESTION_UPSERT_SQL",
+    "QUESTION_UPSERT_SQL_FORM",
+    "applyFmQuizImport",
+    "buildCategoryPayload",
+    "buildFmQuizExportWorkbook",
+    "buildFmQuizTemplateWorkbook",
+    "buildQuestionPayload",
+    "buildQuestionUpsertParams",
+    "combineKeywords",
+    "isQuestionPhotoUrlAccepted",
+    "loadFmQuizExportRows",
+    "parseFmQuizWorkbook",
+    "resolveImportRows",
+    "validateCategoryPayload",
+    "validateQuestionPayload"
+  ],
+  "quiz / question / complete": {
+    "question_code": "QF0007",
+    "categorie_slug": "faune",
+    "numero_dans_categorie": 3,
+    "question": "Que mange le fennec ?",
+    "choix_a": "Insectes",
+    "choix_b": "Cactus",
+    "choix_c": "Sable",
+    "choix_d": "Neige",
+    "choix_e": "Algues",
+    "reponse_correcte": "A",
+    "reponse_texte": "Insectes",
+    "niveau": "lycee",
+    "difficulte": 2,
+    "difficulte_label": "⭐⭐ Moyen",
+    "notes_pedagogiques": "note",
+    "tags": "fennec, sable",
+    "photo_url": "https://exemple.test/p.jpg",
+    "photo_credit": "Anonyme",
+    "photo_licence": "CC0",
+    "photo_legende": "Un fennec",
+    "statut": "inactif",
+    "feedback_correct": "Bravo",
+    "feedback_a": "fa",
+    "feedback_b": "fb",
+    "feedback_c": "fc",
+    "feedback_d": "fd",
+    "feedback_e": "fe"
+  },
+  "quiz / erreurs / complete": [],
+  "quiz / mots-clés / complete": "fennec, sable",
+  "quiz / question / vide": {
+    "question_code": "",
+    "categorie_slug": "",
+    "numero_dans_categorie": 0,
+    "question": "",
+    "choix_a": "",
+    "choix_b": "",
+    "choix_c": "",
+    "choix_d": "",
+    "choix_e": "",
+    "reponse_correcte": null,
+    "reponse_texte": null,
+    "niveau": "college",
+    "difficulte": null,
+    "difficulte_label": null,
+    "notes_pedagogiques": null,
+    "tags": null,
+    "photo_url": null,
+    "photo_credit": null,
+    "photo_licence": null,
+    "photo_legende": null,
+    "statut": null,
+    "feedback_correct": null,
+    "feedback_a": null,
+    "feedback_b": null,
+    "feedback_c": null,
+    "feedback_d": null,
+    "feedback_e": null
+  },
+  "quiz / erreurs / vide": [
+    "{\"row\":4,\"field\":\"id\",\"error\":\"Code question requis (id ou question_code)\"}",
+    "{\"row\":4,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":4,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"choix_a\",\"error\":\"choix_a requis\"}",
+    "{\"row\":4,\"field\":\"choix_b\",\"error\":\"choix_b requis\"}",
+    "{\"row\":4,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "quiz / mots-clés / vide": "",
+  "quiz / question / code donné, id présent": {
+    "question_code": "XYZ12",
+    "categorie_slug": "faune",
+    "numero_dans_categorie": 3,
+    "question": "Que mange le fennec ?",
+    "choix_a": "Insectes",
+    "choix_b": "Cactus",
+    "choix_c": "Sable",
+    "choix_d": "Neige",
+    "choix_e": "Algues",
+    "reponse_correcte": "A",
+    "reponse_texte": "Insectes",
+    "niveau": "lycee",
+    "difficulte": 2,
+    "difficulte_label": "⭐⭐ Moyen",
+    "notes_pedagogiques": "note",
+    "tags": "fennec, sable",
+    "photo_url": "https://exemple.test/p.jpg",
+    "photo_credit": "Anonyme",
+    "photo_licence": "CC0",
+    "photo_legende": "Un fennec",
+    "statut": "inactif",
+    "feedback_correct": "Bravo",
+    "feedback_a": "fa",
+    "feedback_b": "fb",
+    "feedback_c": "fc",
+    "feedback_d": "fd",
+    "feedback_e": "fe"
+  },
+  "quiz / erreurs / code donné, id présent": [],
+  "quiz / mots-clés / code donné, id présent": "fennec, sable",
+  "quiz / question / code donné seul, entêtes accentuées": {
+    "question_code": "ABC",
+    "categorie_slug": "faune",
+    "numero_dans_categorie": 3,
+    "question": "Que mange le fennec ?",
+    "choix_a": "autre",
+    "choix_b": "Cactus",
+    "choix_c": "Sable",
+    "choix_d": "Neige",
+    "choix_e": "Algues",
+    "reponse_correcte": "E",
+    "reponse_texte": "Insectes",
+    "niveau": "lycee",
+    "difficulte": 2,
+    "difficulte_label": "⭐⭐ Moyen",
+    "notes_pedagogiques": "note",
+    "tags": "fennec, sable",
+    "photo_url": "https://exemple.test/p.jpg",
+    "photo_credit": "Anonyme",
+    "photo_licence": "CC0",
+    "photo_legende": "Un fennec",
+    "statut": "inactif",
+    "feedback_correct": "Bravo",
+    "feedback_a": "fa",
+    "feedback_b": "fb",
+    "feedback_c": "fc",
+    "feedback_d": "fd",
+    "feedback_e": "fe"
+  },
+  "quiz / erreurs / code donné seul, entêtes accentuées": [],
+  "quiz / mots-clés / code donné seul, entêtes accentuées": "fennec, sable",
+  "quiz / question / valeurs hors règle": {
+    "question_code": "",
+    "categorie_slug": "",
+    "numero_dans_categorie": 0,
+    "question": "",
+    "choix_a": "",
+    "choix_b": "",
+    "choix_c": "",
+    "choix_d": "",
+    "choix_e": "",
+    "reponse_correcte": null,
+    "reponse_texte": null,
+    "niveau": "college",
+    "difficulte": null,
+    "difficulte_label": null,
+    "notes_pedagogiques": null,
+    "tags": null,
+    "photo_url": "ftp://exemple.test/p.jpg",
+    "photo_credit": null,
+    "photo_licence": null,
+    "photo_legende": null,
+    "statut": "brouillon",
+    "feedback_correct": null,
+    "feedback_a": null,
+    "feedback_b": null,
+    "feedback_c": null,
+    "feedback_d": null,
+    "feedback_e": null
+  },
+  "quiz / erreurs / valeurs hors règle": [
+    "{\"row\":4,\"field\":\"id\",\"error\":\"Code question requis (id ou question_code)\"}",
+    "{\"row\":4,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":4,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"choix_a\",\"error\":\"choix_a requis\"}",
+    "{\"row\":4,\"field\":\"choix_b\",\"error\":\"choix_b requis\"}",
+    "{\"row\":4,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}",
+    "{\"row\":4,\"field\":\"statut\",\"error\":\"statut invalide : brouillon (attendu : actif ou inactif)\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "quiz / mots-clés / valeurs hors règle": "",
+  "quiz / question / nombres": {
+    "question_code": "QF0012",
+    "categorie_slug": "",
+    "numero_dans_categorie": 4,
+    "question": "5",
+    "choix_a": "0",
+    "choix_b": "",
+    "choix_c": "",
+    "choix_d": "",
+    "choix_e": "",
+    "reponse_correcte": null,
+    "reponse_texte": null,
+    "niveau": "college",
+    "difficulte": 0,
+    "difficulte_label": null,
+    "notes_pedagogiques": null,
+    "tags": null,
+    "photo_url": null,
+    "photo_credit": null,
+    "photo_licence": null,
+    "photo_legende": null,
+    "statut": null,
+    "feedback_correct": null,
+    "feedback_a": null,
+    "feedback_b": null,
+    "feedback_c": null,
+    "feedback_d": null,
+    "feedback_e": null
+  },
+  "quiz / erreurs / nombres": [
+    "{\"row\":4,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":4,\"field\":\"choix_b\",\"error\":\"choix_b requis\"}",
+    "{\"row\":4,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "quiz / mots-clés / nombres": "",
+  "quiz / paramètres": [
+    "[\"QF0007\",\"faune\",3,\"Que mange le fennec ?\",\"Insectes\",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\"A\",\"Insectes\",\"lycee\",2,\"⭐⭐ Moyen\",\"note\",\"fennec, sable\",\"https://exemple.test/p.jpg\",\"Anonyme\",\"CC0\",\"Un fennec\",\"inactif\",\"Bravo\",\"fa\",\"fb\",\"fc\",\"fd\",\"fe\"]"
+  ],
+  "quiz / paramètres / objet vide": [
+    "[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]"
+  ],
+  "quiz / contrôle / valable": [],
+  "quiz / contrôle / réponse E sans choix E": [
+    "{\"row\":9,\"field\":\"reponse_correcte\",\"error\":\"choix E manquant pour la bonne réponse\"}"
+  ],
+  "quiz / contrôle / réponse C sans choix C": [
+    "{\"row\":9,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}",
+    "{\"row\":9,\"field\":\"reponse_correcte\",\"error\":\"choix C manquant pour la bonne réponse\"}"
+  ],
+  "quiz / contrôle / un seul choix": [
+    "{\"row\":9,\"field\":\"choix_b\",\"error\":\"choix_b requis\"}",
+    "{\"row\":9,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}"
+  ],
+  "quiz / contrôle / réponse invalide": [
+    "{\"row\":9,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "quiz / contrôle / catégorie et lieu inconnus": [
+    "{\"row\":9,\"field\":\"categorie_slug\",\"error\":\"categorie_slug inconnu: flore\"}"
+  ],
+  "quiz / contrôle / sans numéro ni énoncé": [
+    "{\"row\":9,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":9,\"field\":\"question\",\"error\":\"question requise\"}"
+  ],
+  "quiz / contrôle / statut hors liste": [
+    "{\"row\":9,\"field\":\"statut\",\"error\":\"statut invalide : brouillon (attendu : actif ou inactif)\"}"
+  ],
+  "quiz / contrôle / objet vide": [
+    "{\"row\":0,\"field\":\"id\",\"error\":\"Code question requis (id ou question_code)\"}",
+    "{\"row\":0,\"field\":\"categorie_slug\",\"error\":\"categorie_slug requis\"}",
+    "{\"row\":0,\"field\":\"numero_dans_categorie\",\"error\":\"numero_dans_categorie requis\"}",
+    "{\"row\":0,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":0,\"field\":\"choix_a\",\"error\":\"choix_a requis\"}",
+    "{\"row\":0,\"field\":\"choix_b\",\"error\":\"choix_b requis\"}",
+    "{\"row\":0,\"field\":\"choix_c\",\"error\":\"choix_c requis\"}",
+    "{\"row\":0,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}"
+  ],
+  "quiz / categorie / complete": {
+    "slug": "faune",
+    "nom": "La faune",
+    "emoji": "🦊",
+    "theme": "sciences",
+    "description": "desc",
+    "order_index": 4
+  },
+  "quiz / categorie / complete / erreurs": [],
+  "quiz / categorie / entêtes courtes": {
+    "slug": "s",
+    "nom": "N",
+    "emoji": null,
+    "theme": "cuisine",
+    "description": null,
+    "order_index": 2
+  },
+  "quiz / categorie / entêtes courtes / erreurs": [
+    "{\"row\":3,\"field\":\"theme\",\"error\":\"theme requis (sciences ou jardinage)\"}"
+  ],
+  "quiz / categorie / vide": {
+    "slug": "",
+    "nom": "",
+    "emoji": null,
+    "theme": "",
+    "description": null,
+    "order_index": 0
+  },
+  "quiz / categorie / vide / erreurs": [
+    "{\"row\":3,\"field\":\"categorie_slug\",\"error\":\"slug requis\"}",
+    "{\"row\":3,\"field\":\"categorie_nom\",\"error\":\"nom requis\"}",
+    "{\"row\":3,\"field\":\"theme\",\"error\":\"theme requis (sciences ou jardinage)\"}"
+  ],
+  "quiz / modèle": [
+    {
+      "sheet": "categories",
+      "rows": [
+        "[\"categorie_slug\",\"categorie_nom\",\"emoji\",\"theme\",\"description\",\"ordre\"]",
+        "[\"vivant_classification\",\"Le vivant et sa classification\",\"🔬\",\"sciences\",\"Reconnaître et classer les êtres vivants du jardin.\",\"1\"]"
+      ]
+    },
+    {
+      "sheet": "questions",
+      "rows": [
+        "[\"id\",\"question_code\",\"categorie_slug\",\"numero_dans_categorie\",\"question\",\"choix_a\",\"choix_b\",\"choix_c\",\"choix_d\",\"choix_e\",\"reponse_correcte\",\"reponse_texte\",\"niveau\",\"difficulte\",\"difficulte_label\",\"notes_pedagogiques\",\"tags\",\"photo_url\",\"photo_credit\",\"photo_licence\",\"photo_legende\",\"statut\",\"feedback_correct\",\"feedback_a\",\"feedback_b\",\"feedback_c\",\"feedback_d\",\"feedback_e\"]",
+        "[\"1\",\"\",\"vivant_classification\",\"1\",\"Combien de pattes possède un insecte adulte ?\",\"Six\",\"Huit\",\"Quatre\",\"Dix\",\"\",\"A\",\"Six\",\"college\",\"1\",\"⭐ Facile\",\"\",\"insecte, classification\",\"\",\"\",\"\",\"\",\"actif\",\"Exact !\",\"\",\"\",\"\",\"\",\"\"]"
+      ]
+    }
+  ],
+  "quiz / modèle relu": {
+    "categoryRows": [
+      {
+        "categorie_slug": "vivant_classification",
+        "categorie_nom": "Le vivant et sa classification",
+        "emoji": "🔬",
+        "theme": "sciences",
+        "description": "Reconnaître et classer les êtres vivants du jardin.",
+        "ordre": "1"
+      }
+    ],
+    "questionRows": [
+      {
+        "id": "1",
+        "question_code": "",
+        "categorie_slug": "vivant_classification",
+        "numero_dans_categorie": "1",
+        "question": "Combien de pattes possède un insecte adulte ?",
+        "choix_a": "Six",
+        "choix_b": "Huit",
+        "choix_c": "Quatre",
+        "choix_d": "Dix",
+        "choix_e": "",
+        "reponse_correcte": "A",
+        "reponse_texte": "Six",
+        "niveau": "college",
+        "difficulte": "1",
+        "difficulte_label": "⭐ Facile",
+        "notes_pedagogiques": "",
+        "tags": "insecte, classification",
+        "photo_url": "",
+        "photo_credit": "",
+        "photo_licence": "",
+        "photo_legende": "",
+        "statut": "actif",
+        "feedback_correct": "Exact !",
+        "feedback_a": "",
+        "feedback_b": "",
+        "feedback_c": "",
+        "feedback_d": "",
+        "feedback_e": ""
+      }
+    ]
+  },
+  "quiz / feuilles absentes": {
+    "categoryRows": [],
+    "questionRows": []
+  },
+  "quiz / refus": [
+    {
+      "message": "Fichier requis",
+      "statusCode": null
+    },
+    {
+      "message": "Fichier requis",
+      "statusCode": null
+    },
+    {
+      "message": "Fichier import vide",
+      "statusCode": null
+    },
+    {
+      "message": "Fichier import trop volumineux (max 1 Ko)",
+      "statusCode": null
+    },
+    {
+      "message": "Trop de lignes (max 800)",
+      "statusCode": null
+    }
+  ],
+  "quiz / essai / rapport": {
+    "dryRun": true,
+    "sourceType": "xlsx",
+    "totals": {
+      "received": 9,
+      "valid": 6,
+      "created": 5,
+      "updated": 1,
+      "skipped_invalid": 3,
+      "categories_synced": 2,
+      "glossary_links_synced": 1
+    }
+  },
+  "quiz / essai / aperçu et erreurs": [
+    "{\"question_code\":\"QF0001\",\"categorie_slug\":\"faune\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"QF0002\",\"categorie_slug\":\"faune\",\"question\":\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"}",
+    "{\"question_code\":\"QF0004\",\"categorie_slug\":\"faune\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"QF0004\",\"categorie_slug\":\"faune\",\"question\":\"Même code\"}",
+    "{\"question_code\":\"QF0007\",\"categorie_slug\":\"faune\",\"question\":\"Quel est le nom scientifique ?\"}",
+    "{\"row\":3,\"field\":\"categorie_nom\",\"error\":\"nom requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}",
+    "{\"row\":8,\"field\":\"photo_url\",\"error\":\"Adresse non enregistrée : elle doit commencer par https:// ou par /uploads/ (champ vide pour retirer la photo).\"}",
+    "{\"row\":7,\"field\":\"numero_dans_categorie\",\"error\":\"emplacement déjà utilisé par la ligne 2 (QF0001) : categorie_slug = faune, numero_dans_categorie = 1\"}"
+  ],
+  "quiz / essai / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT photo_url FROM quiz_questions WHERE question_code = ? LIMIT 1\",\"params\":[\"QF0006\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, categorie_slug, numero_dans_categorie FROM quiz_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code FROM quiz_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT glossary_code, terme, variantes, categorie, definition_courte FROM glossary_terms WHERE statut = 'actif'\",\"params\":\"__undefined__\"}"
+  ],
+  "quiz / import / rapport": {
+    "dryRun": false,
+    "sourceType": "xlsx",
+    "totals": {
+      "received": 9,
+      "valid": 6,
+      "created": 4,
+      "updated": 2,
+      "skipped_invalid": 3,
+      "categories_synced": 2,
+      "glossary_links_synced": 1
+    }
+  },
+  "quiz / import / aperçu et erreurs": [
+    "{\"question_code\":\"QF0001\",\"categorie_slug\":\"faune\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"QF0002\",\"categorie_slug\":\"faune\",\"question\":\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"}",
+    "{\"question_code\":\"QF0004\",\"categorie_slug\":\"faune\",\"question\":\"Q1 ?\"}",
+    "{\"question_code\":\"QF0004\",\"categorie_slug\":\"faune\",\"question\":\"Même code\"}",
+    "{\"question_code\":\"QF0007\",\"categorie_slug\":\"faune\",\"question\":\"Quel est le nom scientifique ?\"}",
+    "{\"row\":3,\"field\":\"categorie_nom\",\"error\":\"nom requis\"}",
+    "{\"row\":4,\"field\":\"question\",\"error\":\"question requise\"}",
+    "{\"row\":4,\"field\":\"reponse_correcte\",\"error\":\"reponse_correcte invalide (A-E)\"}",
+    "{\"row\":8,\"field\":\"photo_url\",\"error\":\"Adresse non enregistrée : elle doit commencer par https:// ou par /uploads/ (champ vide pour retirer la photo).\"}",
+    "{\"row\":7,\"field\":\"numero_dans_categorie\",\"error\":\"emplacement déjà utilisé par la ligne 2 (QF0001) : categorie_slug = faune, numero_dans_categorie = 1\"}"
+  ],
+  "quiz / import / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT photo_url FROM quiz_questions WHERE question_code = ? LIMIT 1\",\"params\":[\"QF0006\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, categorie_slug, numero_dans_categorie FROM quiz_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"execute\",\"sql\":\"INSERT INTO quiz_categories (slug, nom, emoji, theme, description, order_index, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW()), (?, ?, ?, ?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE nom = VALUES(nom), emoji = VALUES(emoji), theme = VALUES(theme), description = VALUES(description), order_index = VALUES(order_index)\",\"params\":[\"faune\",\"Faune\",\"🦊\",\"sciences\",null,1,\"soin\",\"Soin\",null,\"jardinage\",\"d\",0]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code FROM quiz_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, statut FROM quiz_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"execute\",\"sql\":\"INSERT INTO quiz_questions (question_code, categorie_slug, numero_dans_categorie, question, choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, niveau, difficulte, difficulte_label, notes_pedagogiques, tags, photo_url, photo_credit, photo_licence, photo_legende, statut, feedback_correct, feedback_a, feedback_b, feedback_c, feedback_d, feedback_e, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()), (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE categorie_slug = VALUES(categorie_slug), numero_dans_categorie = VALUES(numero_dans_categorie), question = VALUES(question), choix_a = VALUES(choix_a), choix_b = VALUES(choix_b), choix_c = VALUES(choix_c), choix_d = VALUES(choix_d), choix_e = VALUES(choix_e), reponse_correcte = VALUES(reponse_correcte), reponse_texte = VALUES(reponse_texte), niveau = VALUES(niveau), difficulte = VALUES(difficulte), difficulte_label = VALUES(difficulte_label), notes_pedagogiques = VALUES(notes_pedagogiques), tags = VALUES(tags), photo_url = VALUES(photo_url), photo_credit = VALUES(photo_credit), photo_licence = VALUES(photo_licence), photo_legende = VALUES(photo_legende), statut = VALUES(statut), feedback_correct = COALESCE(NULLIF(VALUES(feedback_correct), ''), feedback_correct), feedback_a = COALESCE(NULLIF(VALUES(feedback_a), ''), feedback_a), feedback_b = COALESCE(NULLIF(VALUES(feedback_b), ''), feedback_b), feedback_c = COALESCE(NULLIF(VALUES(feedback_c), ''), feedback_c), feedback_d = COALESCE(NULLIF(VALUES(feedback_d), ''), feedback_d), feedback_e = COALESCE(NULLIF(VALUES(feedback_e), ''), feedback_e), updated_at = NOW()\",\"params\":[\"QF0001\",\"faune\",1,\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,\"college\",null,null,null,\"photosynthese\",null,null,null,null,\"inactif\",null,\"fa\",null,null,null,null,\"QF0002\",\"faune\",2,\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,\"college\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"QF0004\",\"faune\",4,\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,\"college\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"QF0004\",\"faune\",4,\"Même code\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,\"college\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"QF0007\",\"faune\",7,\"Quel est le nom scientifique ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,\"college\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null,\"QF0092\",\"soin\",8,\"Q1 ?\",\"A1\",\"B1\",\"C1\",\"D1\",\"\",\"A\",null,\"college\",null,null,null,null,null,null,null,null,\"actif\",null,null,null,null,null,null]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT glossary_code, terme, variantes, categorie, definition_courte FROM glossary_terms WHERE statut = 'actif'\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"execute\",\"sql\":\"DELETE FROM resource_question_links WHERE resource_type = 'glossary' AND origin = 'keyword' AND is_gating = 0 AND question_code IN (?, ?, ?, ?, ?)\",\"params\":[\"QF0001\",\"QF0002\",\"QF0004\",\"QF0007\",\"QF0092\"]}",
+    "{\"op\":\"execute\",\"sql\":\"INSERT IGNORE INTO resource_question_links (resource_type, resource_ref, question_code, status, origin, is_gating) VALUES ('glossary', ?, ?, 'approved', 'keyword', 0)\",\"params\":[\"G1\",\"QF0001\"]}"
+  ],
+  "quiz / import vide / rapport": {
+    "dryRun": false,
+    "sourceType": "xlsx",
+    "totals": {
+      "received": 0,
+      "valid": 0,
+      "created": 0,
+      "updated": 0,
+      "skipped_invalid": 0,
+      "categories_synced": 0,
+      "glossary_links_synced": 0
+    },
+    "preview": [],
+    "errors": []
+  },
+  "quiz / import vide / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code, categorie_slug, numero_dans_categorie FROM quiz_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT question_code FROM quiz_questions\",\"params\":\"__undefined__\"}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT glossary_code, terme, variantes, categorie, definition_courte FROM glossary_terms WHERE statut = 'actif'\",\"params\":\"__undefined__\"}"
+  ],
+  "quiz / export / défaut / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, theme, description, order_index FROM quiz_categories WHERE 1=1 ORDER BY order_index ASC, slug ASC\",\"params\":[]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT q.question_code, q.categorie_slug, q.numero_dans_categorie, q.question, q.choix_a, q.choix_b, q.choix_c, q.choix_d, q.choix_e, q.reponse_correcte, q.reponse_texte, q.niveau, q.difficulte, q.notes_pedagogiques, q.tags, q.photo_url, q.photo_credit, q.photo_licence, q.photo_legende, q.statut, q.feedback_correct, q.feedback_a, q.feedback_b, q.feedback_c, q.feedback_d, q.feedback_e, c.theme FROM quiz_questions q JOIN quiz_categories c ON c.slug = q.categorie_slug WHERE 1=1 AND q.statut = ? ORDER BY c.theme ASC, q.categorie_slug ASC, q.numero_dans_categorie ASC\",\"params\":[\"actif\"]}"
+  ],
+  "quiz / export / lignes categories": [
+    "{\"categorie_slug\":\"faune\",\"categorie_nom\":\"Faune\",\"emoji\":\"\",\"theme\":\"sciences\",\"description\":\"\",\"ordre\":0}",
+    "{\"categorie_slug\":\"soin\",\"categorie_nom\":\"Soin\",\"emoji\":\"🌱\",\"theme\":\"\",\"description\":\"d\",\"ordre\":3}"
+  ],
+  "quiz / export / lignes questions": [
+    "{\"id\":\"\",\"question_code\":\"QCM0007\",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\"\",\"notes_pedagogiques\":\" note \",\"tags\":\" fennec, sable \",\"photo_url\":\" http://exemple.test/p.jpg \",\"photo_credit\":\" Anonyme \",\"photo_licence\":\" CC0 \",\"photo_legende\":\" Un fennec \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \",\"theme\":\"sciences\"}",
+    "{\"id\":\"\",\"question_code\":\"QCM0007\",\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":\"\",\"choix_e\":\"\",\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"⭐⭐ Moyen\",\"notes_pedagogiques\":\"\",\"tags\":\"\",\"photo_url\":\"\",\"photo_credit\":\"\",\"photo_licence\":\"\",\"photo_legende\":\"\",\"statut\":\"\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\",\"theme\":\"\"}",
+    "{\"id\":\"\",\"question_code\":\"LQCM0007\",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\"\",\"notes_pedagogiques\":\" note \",\"tags\":\" fennec, sable \",\"photo_url\":\" http://exemple.test/p.jpg \",\"photo_credit\":\" Anonyme \",\"photo_licence\":\" CC0 \",\"photo_legende\":\" Un fennec \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \",\"theme\":\"sciences\"}",
+    "{\"id\":\"\",\"question_code\":\"LQCM0007\",\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":\"\",\"choix_e\":\"\",\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"⭐⭐ Moyen\",\"notes_pedagogiques\":\"\",\"tags\":\"\",\"photo_url\":\"\",\"photo_credit\":\"\",\"photo_licence\":\"\",\"photo_legende\":\"\",\"statut\":\"\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\",\"theme\":\"\"}",
+    "{\"id\":7,\"question_code\":\"QF0007\",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\"\",\"notes_pedagogiques\":\" note \",\"tags\":\" fennec, sable \",\"photo_url\":\" http://exemple.test/p.jpg \",\"photo_credit\":\" Anonyme \",\"photo_licence\":\" CC0 \",\"photo_legende\":\" Un fennec \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \",\"theme\":\"sciences\"}",
+    "{\"id\":7,\"question_code\":\"QF0007\",\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":\"\",\"choix_e\":\"\",\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"⭐⭐ Moyen\",\"notes_pedagogiques\":\"\",\"tags\":\"\",\"photo_url\":\"\",\"photo_credit\":\"\",\"photo_licence\":\"\",\"photo_legende\":\"\",\"statut\":\"\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\",\"theme\":\"\"}",
+    "{\"id\":\"\",\"question_code\":\"VQCM01\",\"categorie_slug\":\" Faune \",\"numero_dans_categorie\":\"3\",\"question\":\"  Que mange le fennec ? \",\"choix_a\":\" Insectes \",\"choix_b\":\"Cactus\",\"choix_c\":\"Sable\",\"choix_d\":\"Neige\",\"choix_e\":\"Algues\",\"reponse_correcte\":\" a \",\"reponse_texte\":\" Insectes \",\"niveau\":\" Lycee \",\"difficulte\":0,\"difficulte_label\":\"\",\"notes_pedagogiques\":\" note \",\"tags\":\" fennec, sable \",\"photo_url\":\" http://exemple.test/p.jpg \",\"photo_credit\":\" Anonyme \",\"photo_licence\":\" CC0 \",\"photo_legende\":\" Un fennec \",\"statut\":\" Inactif \",\"feedback_correct\":\" Bravo \",\"feedback_a\":\" fa \",\"feedback_b\":\" fb \",\"feedback_c\":\" fc \",\"feedback_d\":\" fd \",\"feedback_e\":\" fe \",\"theme\":\"sciences\"}",
+    "{\"id\":\"\",\"question_code\":\"VQCM01\",\"categorie_slug\":\"soin\",\"numero_dans_categorie\":null,\"question\":null,\"choix_a\":null,\"choix_b\":null,\"choix_c\":null,\"choix_d\":\"\",\"choix_e\":\"\",\"reponse_correcte\":null,\"reponse_texte\":\"\",\"niveau\":\"\",\"difficulte\":2,\"difficulte_label\":\"⭐⭐ Moyen\",\"notes_pedagogiques\":\"\",\"tags\":\"\",\"photo_url\":\"\",\"photo_credit\":\"\",\"photo_licence\":\"\",\"photo_legende\":\"\",\"statut\":\"\",\"feedback_correct\":\"\",\"feedback_a\":\"\",\"feedback_b\":\"\",\"feedback_c\":\"\",\"feedback_d\":\"\",\"feedback_e\":\"\",\"theme\":\"\"}"
+  ],
+  "quiz / export / classeur": [
+    {
+      "sheet": "categories",
+      "rows": [
+        "[\"categorie_slug\",\"categorie_nom\",\"emoji\",\"theme\",\"description\",\"ordre\"]",
+        "[\"faune\",\"Faune\",\"\",\"sciences\",\"\",0]",
+        "[\"soin\",\"Soin\",\"🌱\",\"\",\"d\",3]"
+      ]
+    },
+    {
+      "sheet": "questions",
+      "rows": [
+        "[\"id\",\"question_code\",\"categorie_slug\",\"numero_dans_categorie\",\"question\",\"choix_a\",\"choix_b\",\"choix_c\",\"choix_d\",\"choix_e\",\"reponse_correcte\",\"reponse_texte\",\"niveau\",\"difficulte\",\"difficulte_label\",\"notes_pedagogiques\",\"tags\",\"photo_url\",\"photo_credit\",\"photo_licence\",\"photo_legende\",\"statut\",\"feedback_correct\",\"feedback_a\",\"feedback_b\",\"feedback_c\",\"feedback_d\",\"feedback_e\"]",
+        "[\"\",\"QCM0007\",\" Faune \",\"3\",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\"\",\" note \",\" fennec, sable \",\" http://exemple.test/p.jpg \",\" Anonyme \",\" CC0 \",\" Un fennec \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[\"\",\"QCM0007\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"⭐⭐ Moyen\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+        "[\"\",\"LQCM0007\",\" Faune \",\"3\",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\"\",\" note \",\" fennec, sable \",\" http://exemple.test/p.jpg \",\" Anonyme \",\" CC0 \",\" Un fennec \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[\"\",\"LQCM0007\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"⭐⭐ Moyen\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+        "[7,\"QF0007\",\" Faune \",\"3\",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\"\",\" note \",\" fennec, sable \",\" http://exemple.test/p.jpg \",\" Anonyme \",\" CC0 \",\" Un fennec \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[7,\"QF0007\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"⭐⭐ Moyen\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+        "[\"\",\"VQCM01\",\" Faune \",\"3\",\"  Que mange le fennec ? \",\" Insectes \",\"Cactus\",\"Sable\",\"Neige\",\"Algues\",\" a \",\" Insectes \",\" Lycee \",0,\"\",\" note \",\" fennec, sable \",\" http://exemple.test/p.jpg \",\" Anonyme \",\" CC0 \",\" Un fennec \",\" Inactif \",\" Bravo \",\" fa \",\" fb \",\" fc \",\" fd \",\" fe \"]",
+        "[\"\",\"VQCM01\",\"soin\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",2,\"⭐⭐ Moyen\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+      ]
+    }
+  ],
+  "quiz / export / tout statut / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, theme, description, order_index FROM quiz_categories WHERE 1=1 ORDER BY order_index ASC, slug ASC\",\"params\":[]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT q.question_code, q.categorie_slug, q.numero_dans_categorie, q.question, q.choix_a, q.choix_b, q.choix_c, q.choix_d, q.choix_e, q.reponse_correcte, q.reponse_texte, q.niveau, q.difficulte, q.notes_pedagogiques, q.tags, q.photo_url, q.photo_credit, q.photo_licence, q.photo_legende, q.statut, q.feedback_correct, q.feedback_a, q.feedback_b, q.feedback_c, q.feedback_d, q.feedback_e, c.theme FROM quiz_questions q JOIN quiz_categories c ON c.slug = q.categorie_slug WHERE 1=1 ORDER BY c.theme ASC, q.categorie_slug ASC, q.numero_dans_categorie ASC\",\"params\":[]}"
+  ],
+  "quiz / export / un statut / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, theme, description, order_index FROM quiz_categories WHERE 1=1 ORDER BY order_index ASC, slug ASC\",\"params\":[]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT q.question_code, q.categorie_slug, q.numero_dans_categorie, q.question, q.choix_a, q.choix_b, q.choix_c, q.choix_d, q.choix_e, q.reponse_correcte, q.reponse_texte, q.niveau, q.difficulte, q.notes_pedagogiques, q.tags, q.photo_url, q.photo_credit, q.photo_licence, q.photo_legende, q.statut, q.feedback_correct, q.feedback_a, q.feedback_b, q.feedback_c, q.feedback_d, q.feedback_e, c.theme FROM quiz_questions q JOIN quiz_categories c ON c.slug = q.categorie_slug WHERE 1=1 AND q.statut = ? ORDER BY c.theme ASC, q.categorie_slug ASC, q.numero_dans_categorie ASC\",\"params\":[\"inactif\"]}"
+  ],
+  "quiz / export / tous les filtres / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, theme, description, order_index FROM quiz_categories WHERE 1=1 AND theme = ? AND slug = ? ORDER BY order_index ASC, slug ASC\",\"params\":[\"sciences\",\"faune\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT q.question_code, q.categorie_slug, q.numero_dans_categorie, q.question, q.choix_a, q.choix_b, q.choix_c, q.choix_d, q.choix_e, q.reponse_correcte, q.reponse_texte, q.niveau, q.difficulte, q.notes_pedagogiques, q.tags, q.photo_url, q.photo_credit, q.photo_licence, q.photo_legende, q.statut, q.feedback_correct, q.feedback_a, q.feedback_b, q.feedback_c, q.feedback_d, q.feedback_e, c.theme FROM quiz_questions q JOIN quiz_categories c ON c.slug = q.categorie_slug WHERE 1=1 AND q.statut = ? AND q.categorie_slug = ? AND c.theme = ? ORDER BY c.theme ASC, q.categorie_slug ASC, q.numero_dans_categorie ASC\",\"params\":[\"actif\",\"faune\",\"sciences\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, theme, description, order_index FROM quiz_categories WHERE slug IN (?,?) ORDER BY order_index ASC, slug ASC\",\"params\":[\" Faune \",\"soin\"]}"
+  ],
+  "quiz / export / filtre catégorie seul / requêtes": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, theme, description, order_index FROM quiz_categories WHERE 1=1 AND slug = ? ORDER BY order_index ASC, slug ASC\",\"params\":[\"faune\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT q.question_code, q.categorie_slug, q.numero_dans_categorie, q.question, q.choix_a, q.choix_b, q.choix_c, q.choix_d, q.choix_e, q.reponse_correcte, q.reponse_texte, q.niveau, q.difficulte, q.notes_pedagogiques, q.tags, q.photo_url, q.photo_credit, q.photo_licence, q.photo_legende, q.statut, q.feedback_correct, q.feedback_a, q.feedback_b, q.feedback_c, q.feedback_d, q.feedback_e, c.theme FROM quiz_questions q JOIN quiz_categories c ON c.slug = q.categorie_slug WHERE 1=1 AND q.categorie_slug = ? ORDER BY c.theme ASC, q.categorie_slug ASC, q.numero_dans_categorie ASC\",\"params\":[\"faune\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, theme, description, order_index FROM quiz_categories WHERE slug IN (?,?) ORDER BY order_index ASC, slug ASC\",\"params\":[\" Faune \",\"soin\"]}"
+  ],
+  "quiz / export / sans question": [
+    "{\"categorie_slug\":\"faune\",\"categorie_nom\":\"Faune\",\"emoji\":\"\",\"theme\":\"sciences\",\"description\":\"\",\"ordre\":0}",
+    "{\"categorie_slug\":\"soin\",\"categorie_nom\":\"Soin\",\"emoji\":\"🌱\",\"theme\":\"\",\"description\":\"d\",\"ordre\":3}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT slug, nom, emoji, theme, description, order_index FROM quiz_categories WHERE 1=1 AND theme = ? AND slug = ? ORDER BY order_index ASC, slug ASC\",\"params\":[\"sciences\",\"faune\"]}",
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT q.question_code, q.categorie_slug, q.numero_dans_categorie, q.question, q.choix_a, q.choix_b, q.choix_c, q.choix_d, q.choix_e, q.reponse_correcte, q.reponse_texte, q.niveau, q.difficulte, q.notes_pedagogiques, q.tags, q.photo_url, q.photo_credit, q.photo_licence, q.photo_legende, q.statut, q.feedback_correct, q.feedback_a, q.feedback_b, q.feedback_c, q.feedback_d, q.feedback_e, c.theme FROM quiz_questions q JOIN quiz_categories c ON c.slug = q.categorie_slug WHERE 1=1 AND q.statut = ? AND q.categorie_slug = ? AND c.theme = ? ORDER BY c.theme ASC, q.categorie_slug ASC, q.numero_dans_categorie ASC\",\"params\":[\"actif\",\"faune\",\"sciences\"]}"
+  ],
+  "biomes / remplacement des liens": [
+    "{\"op\":\"queryAll\",\"sql\":\"SELECT id, question_code, resource_ref FROM gl_resource_question_links WHERE question_dataset = ? AND resource_type = ? AND origin = 'import' AND is_gating = 0 AND question_code IN (?, ?)\",\"params\":[\"qcm\",\"glossary\",\"QCM0001\",\"QCM0002\"]}",
+    "{\"op\":\"execute\",\"sql\":\"DELETE FROM gl_resource_question_links WHERE id IN (?)\",\"params\":[12]}",
+    "{\"op\":\"execute\",\"sql\":\"INSERT IGNORE INTO gl_resource_question_links (question_dataset, question_code, resource_type, resource_ref, status, origin, is_gating) VALUES (?, ?, ?, ?, 'approved', 'import', 0), (?, ?, ?, ?, 'approved', 'import', 0)\",\"params\":[\"qcm\",\"QCM0001\",\"glossary\",\"G1\",\"qcm\",\"QCM0001\",\"glossary\",\"G2\"]}"
+  ]
+}
