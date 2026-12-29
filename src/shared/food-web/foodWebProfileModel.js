@@ -1,7 +1,10 @@
+import { COLLEGE_INTERACTION_TYPE_ENUM } from '../enums/biodivEnums.js';
+import { palierRuleFor, visibilityProfileFor } from '../pedagoVisibilityCore.js';
+
 /**
  * Réseau trophique « borné » du collège (chantier collège du 21/11/2026, flux C3 ; sélection
  * de plusieurs espèces depuis le chantier du 22/11/2026) — helpers purs, sans DOM ni React,
- * testables en Node comme en Vitest.
+ * testables en Node comme en Vitest. Commun à ForetMap et à G&L.
  *
  * Au collège, le réseau ne s'ouvre pas en entier : l'élève compose une **sélection** d'espèces
  * (`foodWebSelectionModel.js`), et le graphe montre leurs liens mutuels (profondeur 0), leurs
@@ -12,8 +15,23 @@
  *
  * Les décisions viennent de la table de visibilité (`src/shared/pedagoVisibilityCore.js`) par
  * le contexte : `foodweb_full_by_default` et `foodWebTypes(...)`.
- * Ce module ne lit jamais le niveau lui-même : il reçoit un **profil** déjà résolu.
+ * Ce module ne cherche jamais le niveau lui-même : il reçoit un apprenant ou un **profil** déjà
+ * résolu.
  */
+
+/**
+ * Types d'interaction montrés dans le réseau trophique. Accepte une étape (`'college'`…) ou
+ * l'objet `learner` complet. Au collège : types « scolaires » (`COLLEGE_INTERACTION_TYPE_ENUM`),
+ * moins ceux que la règle de palier `foodweb_types_cycle4_only` réserve au cycle 4 (symbiose,
+ * compétition masquées en cycle 3, et pour un collégien sans classe connue). Au-delà : tout.
+ */
+export function foodWebTypesForPedagoLevel(levelOrLearner, allTypes) {
+  const list = Array.isArray(allTypes) ? allTypes : [];
+  if (visibilityProfileFor(levelOrLearner) !== 'college') return list;
+  const hidden = new Set(palierRuleFor('foodweb_types_cycle4_only', levelOrLearner) || []);
+  const allowed = new Set(COLLEGE_INTERACTION_TYPE_ENUM.values.filter((type) => !hidden.has(type)));
+  return list.filter((t) => allowed.has(String(t || '').trim()));
+}
 
 /** Profondeur d'ouverture au collège. */
 export const COLLEGE_DEFAULT_FOCUS_DEPTH = 1;

@@ -169,7 +169,13 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
 
 ### À la maison : fiches, biomes, journal
 
-- **Le réseau trophique** (« La nature », « Les espèces ») : qui est mangé par qui, et qui vit avec qui, dans un biome.
+- **Le réseau trophique** (« La nature », « Les espèces ») : qui est mangé par qui, dans un biome.
+  **Choisir des espèces** : l'élève en retient une ou plusieurs, depuis la liste ou en touchant une espèce du graphe ;
+  le graphe et la liste ne montrent plus que leurs voisins directs, ou toute la chaîne autour. Sans choix, tout le biome
+  s'affiche. Le choix est gardé pour chaque biome, le temps de la visite.
+  **Selon le niveau** : un joueur ne voit que les relations du programme de 6e. La symbiose, la compétition
+  et le cycle de l'azote, vus plus tard, ne lui sont pas montrés ; une espèce qui n'en a pas d'autre porte « aucune
+  relation à montrer ». Le MJ et l'admin voient tout ; en aperçu joueur, ils voient ce que voit un élève.
   La phrase sous le graphe suit la flèche (« Zèbre nourrit Lion »). Le bouton **Liste** donne les mêmes liens à
   lire, groupés par relation, avec des verbes simples (« mange des animaux morts », « mange des fruits »…). Une espèce
   d'un autre biome porte la mention « vit ailleurs ». « Tous les biomes » montre ceux du chapitre. Le MJ qui gère les

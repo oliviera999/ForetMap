@@ -324,6 +324,11 @@ d'observation** pour l'écriture naturaliste libre.
   chaînes alimentaires réelles de la forêt comestible.
 - Le professeur (gestionnaire des plantes) crée et modifie les liens entre espèces —
   le graphe s'appuie sur le catalogue de biodiversité.
+- **Chaque espèce porte sa photo**, celle de sa fiche, en petit rond. Sans photo (ou si elle ne
+  s’affiche pas), c’est son emoji. Les auteurs et les licences sont sous le graphe, dans
+  « Crédits des photos » ; ils partent aussi avec l’image exportée (PNG ou SVG). Au-delà de
+  80 espèces à l’écran, le graphe ne montre que les emojis : choisissez ou isolez des espèces
+  pour voir les photos. Une photo proposée mais pas encore validée n’y apparaît pas.
 - **Trois vues du graphe.** Au lycée, **Réseau alimentaire** (vue par défaut) ne montre que ce qui
   transporte de la matière d’un être vivant vers celui qui le consomme : herbivorie,
   prédation, nécrophagie (manger un animal mort), décomposition, détritivorie, frugivorie,

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { api } from '../services/api';
-import { pickEntryMap } from '../components/pedago/foodWebSelectionModel.js';
+import { pickEntryMap } from '../shared/food-web/foodWebSelectionModel.js';
 
 /**
  * « Voir le réseau trophique » depuis une fiche (chantier collège du 22/11/2026, lot 3) : la
