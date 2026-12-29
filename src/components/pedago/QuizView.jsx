@@ -31,6 +31,7 @@ import {
   etapeForCurriculumNiveau,
   parseNotionNiveauFilter,
 } from '../../utils/pedagoScales.js';
+import { quizProjectionHref } from '../../utils/projectionLink.js';
 import { useBiodivPedago } from '../../contexts/BiodivPedagoContext.jsx';
 
 // Menus lus dans le référentiel partagé (audit du 25/09/2026, § 3.2.5). La difficulté va de
@@ -135,6 +136,8 @@ export function QuizView({
   initialQuestionCode = null,
   initialNotionId = null,
   initialNotionNiveau = null,
+  /** Professeur : bouton « Projeter » (même tirage, dans un onglet pour le vidéoprojecteur). */
+  canProject = false,
 }) {
   const { curriculumNiveaux, learner, palierRule } = useBiodivPedago();
   // Affichage collège : tirage et compteurs bornés au palier de l'élève (chantier collège,
@@ -298,16 +301,15 @@ export function QuizView({
     [autolinkItems, onOpenGlossaryTerm, showAnswer],
   );
 
-  function drawQuestion() {
-    return drawWithParams({
-      categorieSlug,
-      niveau,
-      difficulte,
-      illustrated: illustratedOnly ? '1' : '',
-      ...notionQueryParams(notionId, notionNiveau, curriculumNiveaux),
-      palierMax,
-    });
-  }
+  const drawParams = {
+    categorieSlug,
+    niveau,
+    difficulte,
+    illustrated: illustratedOnly ? '1' : '',
+    ...notionQueryParams(notionId, notionNiveau, curriculumNiveaux),
+    palierMax,
+  };
+  const drawQuestion = () => drawWithParams(drawParams);
 
   const renderQuizBody = (surface) => (
     <>
@@ -501,6 +503,17 @@ export function QuizView({
         <button type="button" className="btn btn-primary" onClick={drawQuestion} disabled={drawing}>
           {drawing ? 'Tirage…' : 'Tirer une question'}
         </button>
+        {canProject ? (
+          <a
+            className="btn btn-secondary"
+            href={quizProjectionHref(drawParams, questionCode)}
+            target="_blank"
+            rel="noopener"
+            title="Ouvre un onglet à déplacer sur le vidéoprojecteur"
+          >
+            Projeter
+          </a>
+        ) : null}
       </div>
 
       {categoryDescription ? (

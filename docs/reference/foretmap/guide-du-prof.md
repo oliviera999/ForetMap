@@ -169,6 +169,29 @@ En haut de l'onglet **Séances**, le **Sablier** compte 1, 2, 5 ou 10 minutes : 
 Le sablier est sur votre écran seulement : les élèves ne le voient pas sur le leur, et rien ne
 s'arrête chez eux à la fin. Il reste juste si vous changez d'onglet pendant ce temps.
 
+### Projeter une séance ou un quiz
+
+Dans l'onglet **Séances**, **« Projeter »** ouvre un nouvel onglet, à glisser sur le
+vidéoprojecteur. Il montre en grand le titre de la séance, l'étape en cours et sa consigne.
+Aucun nom d'élève, aucun résultat et aucun menu n'y figure.
+
+- **Avancer** : touches → et ←, ou les boutons du bas. Les touches ↓ et ↑ font défiler un texte
+  trop long pour l'écran.
+- **Étape de quiz** : une question à la fois, avec sa photo et ses choix. La réponse et son
+  explication n'apparaissent qu'avec **« Montrer la réponse »**. « Question suivante » en tire
+  une autre.
+- **Barre d'espace** : elle fait ce que dit le bouton vert foncé.
+- **« Sablier »** affiche le temps sous la consigne. C'est celui de cet onglet : il ne suit pas
+  celui de l'onglet Séances.
+- **« Page en plein écran »** cache le navigateur (touche Échap pour en sortir).
+
+Projeter n'enregistre aucune réponse et ne fait pas avancer la séance des élèves. Si vous
+rechargez la page, elle revient à la même étape et à la même question, réponse cachée. Le lien
+ne marche qu'avec votre compte : un élève qui l'ouvre ne voit pas les questions.
+
+Dans l'onglet **Quiz**, « Projeter », à côté de « Tirer une question », fait la même chose sans
+séance. Il garde les filtres choisis et la question déjà tirée.
+
 ### Suivre en direct
 
 - L'onglet **Stats** montre la **présence en ligne** des élèves et l'avancement de chacun.
