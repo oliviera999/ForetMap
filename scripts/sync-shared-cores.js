@@ -71,6 +71,8 @@ const PAIRS = Object.freeze([
   ['src/shared/glTenirCaseEffetCore.js', 'glTenirCaseEffetCore.js'],
   // « Tenir à deux » : liste unique des chaînes jamais visibles d'un élève (garde-fous § 1).
   ['src/shared/glGardeFousCore.js', 'glGardeFousCore.js'],
+  // Temps de réflexion avant de répondre (G&L : délai de débat ; ForetMap : contrôle).
+  ['src/shared/tempsDeReflexionCore.js', 'tempsDeReflexionCore.js'],
   // « Tenir à deux », ensemble unifié (M13) : la main et la version d'état (plusieurs appareils).
   ['src/shared/glMainCore.js', 'glMainCore.js'],
   // « Tenir à deux », lot 2 : sorts rangés par moment du tour, rôles en conseil.

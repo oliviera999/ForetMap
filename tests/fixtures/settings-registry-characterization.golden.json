@@ -472,6 +472,13 @@
       "min": 1,
       "max": 10
     },
+    "learning.gating.reflection_seconds": {
+      "scope": "public",
+      "type": "number",
+      "min": 0,
+      "max": 30,
+      "default": 3
+    },
     "learning.gating.require_linked_tutorials_before_task_done": {
       "scope": "teacher",
       "type": "boolean",
@@ -1569,6 +1576,11 @@
           "fx_spotlight_work": true,
           "fx_spotlight_visit": true,
           "fx_spotlight_plan": true
+        }
+      },
+      "learning": {
+        "gating": {
+          "reflection_seconds": 3
         }
       },
       "content": {
@@ -3196,6 +3208,22 @@
       "constraints": {
         "min": 1,
         "max": 10,
+        "maxLength": null,
+        "values": null
+      },
+      "updated_at": null,
+      "updated_by_user_type": null,
+      "updated_by_user_id": null
+    },
+    {
+      "key": "learning.gating.reflection_seconds",
+      "scope": "public",
+      "type": "number",
+      "value": 3,
+      "default_value": 3,
+      "constraints": {
+        "min": 0,
+        "max": 30,
         "maxLength": null,
         "values": null
       },
@@ -6217,6 +6245,11 @@
           "fx_spotlight_work": true,
           "fx_spotlight_visit": true,
           "fx_spotlight_plan": true
+        }
+      },
+      "learning": {
+        "gating": {
+          "reflection_seconds": 3
         }
       },
       "content": {

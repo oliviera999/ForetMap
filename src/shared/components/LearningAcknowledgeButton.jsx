@@ -112,6 +112,8 @@ export function LearningAcknowledgeButton({
    * la lecture est alors gardée sur l'appareil).
    */
   confirmWhenChallengeUnavailable = null,
+  /** ForetMap : temps de réflexion avant de valider une réponse (secondes ; 0 = aucun). */
+  delaiReflexionSecondes = 0,
   /**
    * Voix des textes du conditionnement : `'gl'` (Gnomes & Licornes) dit le délai en clair sous
    * le bouton et après une erreur, et remplace le bouton par l'heure de réessai pendant le
@@ -597,6 +599,7 @@ export function LearningAcknowledgeButton({
                 choiceAid={choiceAid}
                 voix={voice}
                 onCooldownLocked={handleCooldownLocked}
+                delaiReflexionSecondes={delaiReflexionSecondes}
               />
             </>
           ) : null}

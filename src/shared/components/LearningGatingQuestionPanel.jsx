@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { getQcmFeedbackText, shouldShowQcmAnswerPhase } from '../qcm/qcmFeedback.js';
 import { QcmQuestionPhoto } from '../qcm/QcmQuestionPhoto.jsx';
 import {
@@ -11,6 +11,7 @@ import {
   buildGlRetryAtMessage,
   GATING_VOICE_GL,
 } from '../utils/learningGatingChallengeClient.js';
+import { resteAvantReponse } from '../tempsDeReflexionCore.js';
 import { oluGatingWrongFeedback, oluQuizIntroOpener } from '../utils/oluLearningVoice.js';
 
 /**
@@ -19,6 +20,18 @@ import { oluGatingWrongFeedback, oluQuizIntroOpener } from '../utils/oluLearning
  */
 export const LEARNING_LOGIN_REQUIRED_MESSAGE =
   'Connecte-toi pour débloquer cette fiche : la validation se fait avec ton compte.';
+
+/** Vrai pendant les `delaiSecondes` premières secondes d'affichage de chaque présentation. */
+function useTempsDeReflexion(presentation, delaiSecondes) {
+  const attente = resteAvantReponse({ delaiSecondes });
+  const [dejaLue, setDejaLue] = useState(null);
+  useEffect(() => {
+    if (!presentation || attente <= 0) return undefined;
+    const timer = setTimeout(() => setDejaLue(presentation), attente * 1000);
+    return () => clearTimeout(timer);
+  }, [presentation, attente]);
+  return !!presentation && attente > 0 && dejaLue !== presentation;
+}
 
 /**
  * Panneau d'une question QCM dans le flux gating (présentation + réponse + feedback).
@@ -51,6 +64,8 @@ export function LearningGatingQuestionPanel({
   voix = null,
   /** Appelé quand une mauvaise réponse pose le délai de la ressource (bloc `cooldown`). */
   onCooldownLocked = null,
+  /** ForetMap : secondes d'affichage avant que « Valider ma réponse » s'allume (0 = aucune). */
+  delaiReflexionSecondes = 0,
 }) {
   const [loading, setLoading] = useState(true);
   const [presentation, setPresentation] = useState(null);
@@ -146,6 +161,8 @@ export function LearningGatingQuestionPanel({
     selectedChoiceId,
   ]);
 
+  const enReflexion = useTempsDeReflexion(presentation, delaiReflexionSecondes);
+  const reflexionId = useId();
   const showAnswer = shouldShowQcmAnswerPhase(result);
   // Graine du tirage de variante (voix d'OLU) : stable tant que l'écran montre la même chose.
   // Le choix retenu en fait partie pour les erreurs — deux mauvaises pistes sur la même
@@ -262,12 +279,25 @@ export function LearningGatingQuestionPanel({
             <button
               type="button"
               className={primaryBtnClassName}
-              disabled={submitting || selectedChoiceId == null}
+              disabled={submitting || selectedChoiceId == null || enReflexion}
+              aria-describedby={enReflexion ? reflexionId : undefined}
               onClick={submitAnswer}
             >
               {submitting ? 'Envoi…' : 'Valider ma réponse'}
             </button>
           </div>
+          {delaiReflexionSecondes > 0 ? (
+            // Texte fixe, sans décompte ni zone vivante. Masqué ensuite sans rendre sa place :
+            // les boutons ne bougent pas sous le doigt.
+            <p
+              id={reflexionId}
+              className="learning-gating-quiz__reflexion"
+              data-testid="learning-gating-reflexion"
+              style={enReflexion ? undefined : { visibility: 'hidden' }}
+            >
+              Prends le temps de lire : le bouton s’allume dans quelques secondes.
+            </p>
+          ) : null}
         </>
       ) : null}
       {showAnswer ? (

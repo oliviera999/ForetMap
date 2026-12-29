@@ -1,11 +1,11 @@
-import { describe, test, expect, vi } from 'vitest';
+import { afterEach, describe, test, expect, vi } from 'vitest';
 import {
   oluAnswerFeedback,
   oluControlPassedSentence,
   oluGatingWrongFeedback,
   oluSeriesProgressSentence,
 } from '../../src/shared/utils/oluLearningVoice.js';
-import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { LearningGatingQuestionPanel } from '../../src/shared/components/LearningGatingQuestionPanel.jsx';
 
 // D3 : 409 (présentation expirée) recharge la question ; 403 avec verrou affiche le blocage.
@@ -191,5 +191,73 @@ describe('LearningGatingQuestionPanel — retour après réponse', () => {
     cleanup();
     await answerWithFirstChoice(answerQuestion, undefined, { voix: 'gl' });
     await screen.findByText(oluAnswerFeedback(false, 'QF0001|a'));
+  });
+});
+
+// Temps de réflexion (ForetMap) : le bouton attend quelques secondes d'affichage.
+describe('LearningGatingQuestionPanel — temps de réflexion', () => {
+  async function monter(props) {
+    vi.useFakeTimers();
+    render(
+      <LearningGatingQuestionPanel
+        questionCode="QF0001"
+        resourceType="tutorial"
+        resourceRef="12"
+        presentQuestion={vi.fn(async () => ({ ...presentation }))}
+        answerQuestion={vi.fn()}
+        onPassed={vi.fn()}
+        onAbandon={vi.fn()}
+        {...props}
+      />,
+    );
+    await act(async () => {});
+    fireEvent.click(screen.getByLabelText('Épluchures'));
+    return () => screen.getByRole('button', { name: 'Valider ma réponse' });
+  }
+  const avancer = (ms) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test('le bouton s’allume après le délai ; le texte est fixe et relié au bouton', async () => {
+    const bouton = await monter({ delaiReflexionSecondes: 3 });
+    const texte = screen.getByTestId('learning-gating-reflexion');
+    expect(bouton()).toBeDisabled();
+    expect(bouton()).toHaveAccessibleDescription(/Prends le temps de lire/);
+    expect(texte).toBeVisible();
+    // Aucune annonce répétée : ni zone vivante, ni décompte.
+    expect(texte.closest('[aria-live],[role="status"],[role="alert"]')).toBeNull();
+    const avant = texte.textContent;
+    await avancer(2900);
+    expect(texte.textContent).toBe(avant);
+    expect(bouton()).toBeDisabled();
+    await avancer(200);
+    expect(bouton()).toBeEnabled();
+    expect(texte).not.toBeVisible();
+  });
+
+  test('le délai repart quand une question expirée est présentée de nouveau', async () => {
+    const answerQuestion = vi.fn().mockRejectedValue(httpError(409, { error: 'expirée' }));
+    const bouton = await monter({ delaiReflexionSecondes: 3, answerQuestion });
+    await avancer(3000);
+    fireEvent.click(bouton());
+    await act(async () => {});
+    fireEvent.click(screen.getByLabelText('Épluchures'));
+    expect(bouton()).toBeDisabled();
+    await avancer(3000);
+    expect(bouton()).toBeEnabled();
+  });
+
+  test('réglage à 0, ou G&L qui ne le passe pas : aucune attente, aucun texte', async () => {
+    const bouton = await monter({ delaiReflexionSecondes: 0 });
+    expect(bouton()).toBeEnabled();
+    cleanup();
+    const boutonGl = await monter({ voix: 'gl' });
+    expect(boutonGl()).toBeEnabled();
+    expect(screen.queryByTestId('learning-gating-reflexion')).toBeNull();
   });
 });

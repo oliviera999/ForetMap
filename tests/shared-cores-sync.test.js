@@ -83,6 +83,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'taskCategoryGuessCore.js',
     'taskEnums.js',
     'taskTaxonomyCore.js',
+    'tempsDeReflexionCore.js',
     'termAutolinkCore.js',
     'terrainEnums.js',
   ]);

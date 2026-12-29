@@ -404,6 +404,12 @@
   font-style: italic;
 }
 
+.learning-gating-quiz__reflexion {
+  margin: 8px 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted, var(--ink-soft));
+}
+
 /* Progression du contrôle : ce que le feedback de la question ne dit pas — combien de
    questions restent après une bonne réponse, combien d'erreurs après une mauvaise. */
 .learning-gating-quiz__progress {
