@@ -3833,41 +3833,12 @@ img.gl-picto {
 }
 
 .gl-journal-events,
-.gl-kingdom-map-zones,
-.gl-tutorials-list {
+.gl-kingdom-map-zones {
   list-style: none;
   margin: 10px 0;
   padding: 0;
   display: grid;
   gap: 8px;
-}
-
-.gl-tutorials-list li > button {
-  width: 100%;
-  text-align: left;
-  border: 1px solid color-mix(in srgb, var(--surface-plain) 50%, var(--gl-color-primary) 50%);
-  border-radius: var(--gl-radius-control);
-  background: color-mix(in srgb, var(--surface-plain) 82%, var(--gl-color-secondary) 18%);
-  color: var(--gl-color-primary);
-  padding: 10px 12px;
-  min-height: 44px;
-  cursor: pointer;
-  font-weight: var(--fw-semibold);
-  transition:
-    transform var(--motion-fast) var(--ease-out),
-    box-shadow var(--motion-fast) var(--ease-out),
-    border-color var(--motion-fast) var(--ease-out);
-}
-
-.gl-tutorials-list li > button:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--gl-shadow-sm);
-}
-
-.gl-tutorials-list li.is-read > button {
-  border-color: var(--gl-color-primary);
-  background: color-mix(in srgb, var(--surface-plain) 68%, var(--gl-color-secondary) 32%);
-  box-shadow: var(--gl-shadow-sm);
 }
 
 .gl-journal-event {
@@ -4394,14 +4365,6 @@ img.gl-picto {
   .gl-dice-cube.is-rolling .gl-dice-cube__inner {
     animation: none;
   }
-}
-
-.gl-tutorial-active {
-  margin-top: 12px;
-  border: 1px solid var(--gl-select-surface);
-  border-radius: var(--gl-radius-md);
-  background: var(--surface-plain);
-  padding: 12px;
 }
 
 /* —— Grimoire / parchemin (sortilèges) —— */
@@ -5415,19 +5378,6 @@ body.gl-body .fm-quiz-popover {
 
 .gl-learning-ack-modal {
   width: min(420px, 100%);
-}
-
-.gl-tutorial-active__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 0.75rem;
-}
-
-.gl-tutorial-active__head h3 {
-  margin: 0;
 }
 
 .gl-glossary__related {

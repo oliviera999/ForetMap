@@ -136,8 +136,6 @@ describe('GLComprendrePages — le monde, les règles, le lexique du voyage', ()
       />,
     );
     expect(screen.getByTestId('page-lexique')).toBeInTheDocument();
-    // Les tutoriels ont quitté ces pages (le prof en garde l'onglet).
-    expect(screen.queryByRole('tab', { name: /Tutoriels/ })).not.toBeInTheDocument();
   });
 });
 

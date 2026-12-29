@@ -4,7 +4,6 @@
 export const LEARNING_TYPE_TO_FIELD = {
   species: 'species_codes',
   glossary: 'glossary_codes',
-  tutorial: 'tutorial_ids',
   lore_glossary: 'lore_glossary_codes',
   feuillet: 'feuillet_codes',
   content_page: 'content_page_slugs',

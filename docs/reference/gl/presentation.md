@@ -127,13 +127,13 @@ la découverte.
 ### Pour le prof
 
 La **console du prof** (onglets « Parties », « Équipes & effectifs », « Jeu en direct », « Jouer le tour », « Défis »),
-les cinq onglets des élèves, puis le journal, les statistiques, les tutoriels, les sorts, et « Administrer » : les
+les cinq onglets des élèves, puis le journal, les statistiques, les sorts, et « Administrer » : les
 contenus, la gestion des comptes et des mascottes, les réglages de la plateforme.
 
 ## Ce que règle l'admin
 
 - **Modules** : chaque brique s'allume ou s'éteint (« Mon sac », Marché, forum, sorts, journaux, intro, aide,
-  tutoriels, sons, notifications…). L'interrupteur « Table de jeu » habille le plateau et les écrans (plateau gravé,
+  sons, notifications…). L'interrupteur « Table de jeu » habille le plateau et les écrans (plateau gravé,
   plumes de l'oiseau, moments forts) ; coupé, l'affichage d'avant revient, sans rien changer aux règles.
 - **Réglages « Tenir à deux »** : surface proposée, dés, sabliers, Marché pendant le tour, chapardeur, délais,
   escalier, sort Relance… Chaque partie peut aussi être réglée à part, depuis la console.
@@ -179,8 +179,8 @@ recharge la page en ligne.
 ## ⚠️ Points d'attention
 
 - **Réglages de la plateforme du lycée** : ils diffèrent des réglages livrés sur quelques points (dés tirés par l'application partout, sablier du tour de 8 minutes, Marché fermé pendant le tour,
-  dix minutes d'attente après une erreur à une fiche, tutoriels et musique de zone
-  éteints). Le détail est dans le [guide du maître du jeu](guide-du-mj.md).
+  dix minutes d'attente après une erreur à une fiche, musique de zone
+  éteinte). Le détail est dans le [guide du maître du jeu](guide-du-mj.md).
 - **Images de la table de jeu** : tant que la médiathèque ne les a pas, les écrans montrent des dessins de repli.
 
 ## Pour aller plus loin

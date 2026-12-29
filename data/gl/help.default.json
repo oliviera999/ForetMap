@@ -51,7 +51,7 @@
     },
     "tab:monde-gl": {
       "title": "Le monde G&L",
-      "body": "Tout ce qui explique le monde plutôt que la séance en cours : l’introduction, les règles, le lexique du récit et les tutoriels."
+      "body": "Tout ce qui explique le monde plutôt que la séance en cours : l’introduction, les règles et le lexique du récit."
     },
     "tab:world": {
       "title": "Introduction",
@@ -65,11 +65,6 @@
     "tab:rules": {
       "title": "Règles du jeu",
       "body": "Les mécaniques au calme, en dehors d’une séance : le tour, les pages, les gemmes, les sorts. Si une action t’a surpris pendant la séance, l’explication est ici."
-    },
-    "tab:tutorials": {
-      "title": "Tutoriels",
-      "body": "Des parcours guidés, courts, à suivre dans l’ordre que tu veux. Commence par celui qui correspond à ce que tu n’arrives pas à faire.",
-      "bodyMj": "Les parcours guidés proposés aux élèves. Vous pouvez les modifier depuis cette page si vous avez les droits de contenu."
     },
     "tab:joueurs": {
       "title": "La caravane",

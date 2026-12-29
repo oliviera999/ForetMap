@@ -128,7 +128,7 @@ Modèle unifié qui relie n'importe quelle ressource aux questions des deux sets
   `(question_dataset, resource_type, resource_ref, question_code, is_gating, weight, origin, status, confidence)`
   — clé unique sur les 4 premiers.
   `question_dataset ∈ {qcm, qcm_lore}` ;
-  `resource_type ∈ {species, glossary, lore_glossary, tutorial, feuillet, content_page, ecosystem}` ;
+  `resource_type ∈ {species, glossary, lore_glossary, feuillet, content_page, ecosystem}` ;
   `resource_ref` = référence polymorphe (pas de FK, validation applicative).
 - **`gl_resource_gating_policy`** :
   `(resource_type, resource_ref, mode, required_correct, enabled, allowed_wrong_attempts, max_questions_per_session, retry_cooldown_days, cooldown_scope, granularity)` — préréglage par type

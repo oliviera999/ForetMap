@@ -11,11 +11,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { validate } = require('../lib/validate');
-const {
-  confirmBodySchema,
-  learningCodeParamsSchema,
-  tutorialIdParamsSchema,
-} = require('../routes/gl/learning');
+const { confirmBodySchema, learningCodeParamsSchema } = require('../routes/gl/learning');
 
 function run(schemas, req) {
   const r = { body: undefined, query: undefined, params: undefined, ...req };
@@ -77,35 +73,6 @@ test('param :code vide/manquant/trop long -> 400 message exact', () => {
   ];
   for (const params of cases) {
     const r = run({ params: learningCodeParamsSchema }, { params });
-    assert.strictEqual(r.nextCalled, false, `p=${JSON.stringify(params)}`);
-    assert.strictEqual(r.status, 400);
-    assert.strictEqual(r.error, 'Identifiant invalide');
-  }
-});
-
-// --- param :id (parité avec Number + !Number.isFinite || id <= 0) ---
-test('param :id numérique positif -> next, params inchangés', () => {
-  for (const id of ['1', '42', 7]) {
-    const r = run({ params: tutorialIdParamsSchema }, { params: { id } });
-    assert.strictEqual(r.nextCalled, true, `id=${JSON.stringify(id)}`);
-    assert.strictEqual(r.status, 200);
-    assert.deepStrictEqual(r.req.params, { id });
-  }
-});
-
-test('param :id non numérique / <= 0 / infini -> 400 message exact', () => {
-  const cases = [
-    {},
-    { id: '' },
-    { id: 'abc' },
-    { id: '0' },
-    { id: 0 },
-    { id: '-3' },
-    { id: 'Infinity' },
-    { id: null },
-  ];
-  for (const params of cases) {
-    const r = run({ params: tutorialIdParamsSchema }, { params });
     assert.strictEqual(r.nextCalled, false, `p=${JSON.stringify(params)}`);
     assert.strictEqual(r.status, 400);
     assert.strictEqual(r.error, 'Identifiant invalide');

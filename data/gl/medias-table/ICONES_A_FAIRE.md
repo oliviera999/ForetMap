@@ -43,7 +43,6 @@ Déjà dans ce dossier, donc déjà branchées : `GL_icone_grimoire` (sort sans 
 | `GL_icone_glossaire` | deux livres empilés | 📚 | « Ce soir, tu peux… » (Mon sac) |
 | `GL_icone_journal` | un cahier relié de cuir | 📔 | « Ce soir, tu peux… », ton journal |
 | `GL_icone_lexique` | un rouleau ouvert couvert d'écriture | 📜 | « Ce soir, tu peux… » (lexique du voyage) |
-| `GL_icone_tutoriel` | une toque de feutre et un ruban | 🎓 | liste des tutoriels vide |
 | `GL_icone_regard_proche` | un champignon des sous-bois | 🍄 | regards du voyageur (Mon sac), gain de regard |
 | `GL_icone_regard_loin` | une corne de licorne torsadée | 🦄 | regards du voyageur, gain de regard |
 | `GL_icone_son` | un cor de chasse qui sonne | 🔊 | bouton des sons (Mon sac) |

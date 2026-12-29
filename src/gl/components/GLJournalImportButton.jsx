@@ -26,7 +26,7 @@ const TEXTS = {
  * l'utilisateur ici). Bouton partagé avec ForetMap ; ici la garde de session joueur,
  * l'adaptateur et les textes G&L.
  *
- * @param {string} resourceType - 'species' | 'glossary' | 'tutorial' | 'lore_glossary' | 'feuillet' | 'content_page' | 'ecosystem'
+ * @param {string} resourceType - 'species' | 'glossary' | 'lore_glossary' | 'feuillet' | 'content_page' | 'ecosystem'
  * @param {string|number} resourceRef - code/slug/id stable de la ressource
  * @param {string} [title] - libellé figé (le serveur retombe sur le titre BDD sinon)
  * @param {boolean} learned - l'élément est-il déjà acquis par le joueur ?

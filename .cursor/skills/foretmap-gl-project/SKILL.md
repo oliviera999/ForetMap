@@ -9,7 +9,7 @@ description: Donne le contexte du sous-module Gnomes & Licornes (GL) dans le mon
 
 - Évolution d'une route `routes/gl/*`, table `gl_*` ou composant `src/gl/`.
 - Ajout / modification de modules GL (mascottes, forum,
-  notifications, tutoriels, journal, carte royaume).
+  notifications, journal, carte royaume).
 - Diagnostics ou MCP côté GL (`gl_public_health`, `gl_diagnostics`).
 
 ## Architecture
@@ -17,7 +17,7 @@ description: Donne le contexte du sous-module Gnomes & Licornes (GL) dans le mon
 - Routage host (`gl.*`) géré par `lib/productResolver.js`.
 - Entrée Vite dédiée `gl.html` → `src/gl/main.jsx` → `src/gl/AppGL.jsx`.
 - Backend séparé sous `/api/gl/*` (auth, content, chapters, games, mascots,
-  admin, forum, tutorials, journal, kingdom-map).
+  admin, forum, journal, kingdom-map).
 - Auth GL : JWT avec `product: 'gl'`, vérifié par `middleware/requireGlAuth.js`.
   Les routes ForetMap rejettent ce token (cf. `server.js`).
 - Tables : migrations `080_gl_foundations.sql` à `087_gl_kingdom_map.sql`.
@@ -28,7 +28,7 @@ description: Donne le contexte du sous-module Gnomes & Licornes (GL) dans le mon
 
 `modules.mascot_packs_enabled`,
 `modules.forum_enabled`, `modules.notifications_enabled`,
-`modules.tutorials_enabled`, `modules.help_enabled`,
+`modules.help_enabled`,
 `modules.journal_enabled`, `modules.player_journal_enabled`,
 `modules.zone_music_enabled`,
 `modules.market_enabled`, `modules.spell_cast_enabled`,

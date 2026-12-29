@@ -29,7 +29,6 @@ export const GL_PICTOS = Object.freeze({
   journal: Object.freeze({ cle: 'GL_icone_journal', repli: '📔' }),
   lexique: Object.freeze({ cle: 'GL_icone_lexique', repli: '📜' }),
   chemin: Object.freeze({ cle: 'GL_icone_chemin', repli: '🗺️' }),
-  tutoriel: Object.freeze({ cle: 'GL_icone_tutoriel', repli: '🎓' }),
   regardProche: Object.freeze({ cle: 'GL_icone_regard_proche', repli: '🍄' }),
   regardLoin: Object.freeze({ cle: 'GL_icone_regard_loin', repli: '🦄' }),
   son: Object.freeze({ cle: 'GL_icone_son', repli: '🔊' }),

@@ -31,7 +31,7 @@ Couches **autorisées** (sans fusionner auth, thème `gl-theme` ni catalogues m�
 | Miroir serveur visite | `lib/visit-pack/` via **`npm run sync:visit-pack-lib`**                                                                                         | Validation packs visite                                                                                                                                                                                                                                                                                  |
 | Renderer mascotte     | `src/shared/mascot/VisitMapMascotRenderer.jsx` via `GLMascotRenderer`                                                                           | Mascottes `foretmap` dans le plateau GL                                                                                                                                                                                                                                                                  |
 | Collab                | `lib/shared/contextCommentsCore.js` (qui s'appuie sur `lib/shared/reactionEmojiCore.js`, lui-même aussi requis par `routes/forum.js`)           | Routeur fin `routes/context-comments.js` (ForetMap) et `routes/staff-plan.js` (Plan)                                                                                                                                                                                                                     |
-| Progression lecture   | `lib/shared/learningAckCore.js`, `src/shared/components/LearningAcknowledgeButton.jsx`                                                          | Accusés « lu / appris / étudié » (ForêtMap tutos + GL espèces, glossaire, tutos via `routes/gl/learning.js` et table `gl_learning_acknowledgements`)                                                                                                                                                     |
+| Progression lecture   | `lib/shared/learningAckCore.js`, `src/shared/components/LearningAcknowledgeButton.jsx`                                                          | Accusés « lu / appris / étudié » (ForêtMap tutos + GL espèces, glossaire via `routes/gl/learning.js` et table `gl_learning_acknowledgements`)                                                                                                                                                            |
 | Statistiques joueurs  | `lib/glPlayerStats.js`, `routes/gl/stats.js`, `src/gl/components/GLStatsView.jsx`                                                               | Stats perso (`GET /api/gl/stats/me`) et collectives classe (`GET /api/gl/stats/class`, permission `gl.players.manage`) — vitalité + apprentissages                                                                                                                                                       |
 | Identité / groupes    | `lib/glGroupBridge.js`, `lib/glPlayerIdentity.js`, `lib/glIdentityReconcile.js`, `groups` + `group_members`, `gl_classes.foretmap_group_id`     | **Identités unifiées** (migration 211) : chaque joueur GL a un compte `users` lié (FK `fk_gl_players_user`), qui porte mot de passe, e-mail, `google_sub`, `password_must_reset`, `token_epoch` ; `gl_players` ne garde que le gameplay. Classe GL ↔ groupe ForetMap miroir. Rapport / rattrapage : `GET | POST /api/gl/admin/players/reconcile` |
 
@@ -42,6 +42,14 @@ Le noyau `contextCommentsCore` sert ForetMap et le Plan. La table commune `conte
 garder d'anciennes lignes `gl_*` : aucune route ne les sert, et la purge comme l'export d'un compte
 joueur continuent de les traiter. Un ancien réglage `modules.context_comments_enabled` resté dans
 `gl_settings` est ignoré.
+
+**Tutoriels** : G&L n'en a plus (T21 de l'audit des transferts, 29/12/2026 : module coupé en production,
+aucune ligne). La table `gl_tutorials` (migration 086) **reste en place, sans migration de
+suppression** : revenir à une version antérieure du code doit rester possible. Une ancienne valeur
+`tutorial` (accusé, lien ou politique de conditionnement, verrou, import du journal, canal de
+feuillets, réglage `modules.tutorials_enabled`) est ignorée ou affichée avec son libellé figé ; elle
+ne se crée plus. Test : `tests/gl-tutoriels-retires.test.js`. Les tutoriels de ForetMap
+(`/api/tutorials`) ne sont pas concernés.
 
 ## Routage produit
 
@@ -504,7 +512,7 @@ biomes. Les contraintes à conserver :
 
 - Hook partagé : [`src/shared/hooks/usePrefersReducedMotion.js`](../src/shared/hooks/usePrefersReducedMotion.js) (popovers, plateau, etc.).
 - Variables modale/toast thématisées sous `.gl-app` : `--fm-modal-*`, `--fm-toast-*`.
-- Les modules GL (forum, tutoriels, journal de partie, **carnet personnel** `my-journal`, musique de zones, notifications, aide) ont des styles dédiés dans `gl-theme.css` pour rester homogènes avec le shell GL. (Les styles `.gl-context-comments` ont été retirés en v1.90.1 avec le composant jamais monté ; à réécrire le jour où l’UI sera câblée.)
+- Les modules GL (forum, journal de partie, **carnet personnel** `my-journal`, musique de zones, notifications, aide) ont des styles dédiés dans `gl-theme.css` pour rester homogènes avec le shell GL. (Les styles `.gl-context-comments` ont été retirés en v1.90.1 avec le composant jamais monté ; à réécrire le jour où l’UI sera câblée.)
 
 ### Carnet personnel joueur
 
@@ -517,9 +525,9 @@ biomes. Les contraintes à conserver :
 
 #### Import d'éléments appris
 
-- Le joueur peut **importer dans son carnet** un élément du site une fois **marqué appris/lu/découvert** (`gl_learning_acknowledgements`), marquage éventuellement **quiz-gaté** (`gl_resource_question_links` / `gl_resource_gating_policy`). Types couverts : espèce, glossaire, tutoriel, **glossaire lore, feuillet, page de contenu, écosystème (biome)**.
+- Le joueur peut **importer dans son carnet** un élément du site une fois **marqué appris/lu/découvert** (`gl_learning_acknowledgements`), marquage éventuellement **quiz-gaté** (`gl_resource_question_links` / `gl_resource_gating_policy`). Types couverts : espèce, glossaire, **glossaire lore, feuillet, page de contenu, écosystème (biome)**.
 - Backend : accusé générique `POST /api/gl/learning/mark/:resourceType/:ref` (types étendus dans `GL_MARKABLE`, `GL_RESOURCE_TYPES`, `LEARNING_TARGET_TYPES`) ; registre d'existence/titre `lib/glLearnableResources.js` ; import gaté sur l'acquisition (`POST /api/gl/player-journal/me/imports`).
-- Front : contrôle réutilisable `GLLearnAndImport` (marquer + importer) et `GLJournalImportButton`, déposés sur les pages d'éléments (écosystèmes, biodiversité, glossaires, tutoriels, feuillets, pages de contenu). L'onglet cible du lien « Voir » est mappé dans `utils/glJournalImportMeta.js`.
+- Front : contrôle réutilisable `GLLearnAndImport` (marquer + importer) et `GLJournalImportButton`, déposés sur les pages d'éléments (écosystèmes, biodiversité, glossaires, feuillets, pages de contenu). L'onglet cible du lien « Voir » est mappé dans `utils/glJournalImportMeta.js`.
 
 ### Lore — Carnet de Sélène et glossaire narratif
 

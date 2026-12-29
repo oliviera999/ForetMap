@@ -343,11 +343,6 @@ const LISTE_BLANCHE = [
   ],
   [
     'src/gl/components/GLStatsView.jsx',
-    'Tutoriels lus (classe)',
-    'vue « classe », réservée au prof',
-  ],
-  [
-    'src/gl/components/GLStatsView.jsx',
     '🔍 Rechercher un joueur',
     'vue « classe », réservée au prof',
   ],

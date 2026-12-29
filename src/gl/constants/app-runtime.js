@@ -146,13 +146,11 @@ export const GL_MJ_TAB = { id: 'mj', label: 'Console du prof', icon: '🎲' };
 
 /**
  * Vues que la barre d'un élève n'a plus, et que le prof garde, après les cinq onglets : le
- * journal de la partie, les statistiques de la classe, les tutoriels et le catalogue des
- * sorts du chapitre (`module` = clé `modules.*` requise).
+ * journal de la partie, les statistiques de la classe et le catalogue des sorts du chapitre (`module` = clé `modules.*` requise).
  */
 export const GL_STAFF_VIEW_TABS = [
   { id: 'journal', label: 'Journal', icon: '📓', module: 'journalEnabled' },
   { id: 'stats', label: 'Statistiques', icon: '📊' },
-  { id: 'tutorials', label: 'Tutoriels', icon: '🎓', module: 'tutorialsEnabled' },
   { id: 'spells', label: 'Sorts', icon: '✨' },
 ];
 

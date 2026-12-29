@@ -76,7 +76,6 @@ const HISTORICAL_MODULE_KEYS = [
   'modules.mascot_packs_enabled',
   'modules.forum_enabled',
   'modules.notifications_enabled',
-  'modules.tutorials_enabled',
   'modules.help_enabled',
   'modules.journal_enabled',
   'modules.zone_music_enabled',

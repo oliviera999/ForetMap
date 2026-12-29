@@ -175,6 +175,8 @@ Doc:
 
 ### 3.1 Tutoriels GL + accusés de lecture
 
+> Module retiré le 29/12/2026 (T21, cf. `docs/GL_ARCHITECTURE.md`) ; ce qui suit est l'historique.
+
 Fichiers cibles:
 
 - `routes/tutorials.js` (scope GL) ou `routes/gl/tutorials.js`

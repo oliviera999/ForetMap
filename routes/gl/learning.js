@@ -7,7 +7,6 @@ const {
   requireGlAuthOrTeam,
   isMj,
   actorTypeOf,
-  hasGlPermission,
 } = require('../../middleware/requireGlAuth');
 const { canAccessGlGame } = require('../../lib/glGameAccess');
 const { getGlModulesSettings, getGameplaySettings } = require('../../lib/glSettings');
@@ -84,16 +83,6 @@ const MAX_TARGET_CODE_LEN = 64;
 const learningCodeParamsSchema = z.unknown().superRefine((p, ctx) => {
   const code = String((p == null ? '' : p.code) || '').trim();
   if (!code || code.length > MAX_TARGET_CODE_LEN) {
-    ctx.addIssue({ code: 'custom', message: 'Identifiant invalide', path: [] });
-  }
-});
-
-// :id (tutoriels) — reproduit exactement le gate `const id = Number(req.params.id);
-// if (!Number.isFinite(id) || id <= 0) -> 400 'Identifiant invalide'`. Refine racine pour préserver
-// le message verbatim. Le handler relit `Number(req.params.id)` lui-même : contrat inchangé.
-const tutorialIdParamsSchema = z.unknown().superRefine((p, ctx) => {
-  const id = Number(p == null ? undefined : p.id);
-  if (!Number.isFinite(id) || id <= 0) {
     ctx.addIssue({ code: 'custom', message: 'Identifiant invalide', path: [] });
   }
 });
@@ -486,40 +475,6 @@ router.post(
   },
 );
 
-/** POST /api/gl/learning/tutorials/:id — marquer un tutoriel GL comme lu. */
-router.post(
-  '/tutorials/:id',
-  requireGlAuth,
-  validate({ params: tutorialIdParamsSchema }),
-  async (req, res) => {
-    const id = Number(req.params.id);
-    if (!Number.isFinite(id) || id <= 0) {
-      return res.status(400).json({ error: 'Identifiant invalide' });
-    }
-    req.params.code = String(id);
-    const reader = buildReaderKey(req.glAuth);
-    const alreadyAcked = reader
-      ? await hasExistingLearningAck(reader, 'tutorial', String(id))
-      : false;
-    return handleAcknowledge(req, res, {
-      targetType: 'tutorial',
-      skipGating: alreadyAcked,
-      resolveTarget: async (targetCode) => {
-        const tid = Number(targetCode);
-        if (!Number.isFinite(tid) || tid <= 0) return false;
-        // Un tutoriel non publié n'existe que pour qui gère les contenus (même règle que
-        // la liste et le détail de routes/gl/tutorials.js).
-        const row = await queryOne(
-          'SELECT id, is_published FROM gl_tutorials WHERE id = ? LIMIT 1',
-          [tid],
-        );
-        if (!row) return false;
-        return Number(row.is_published) === 1 || hasGlPermission(req.glAuth, 'gl.content.manage');
-      },
-    });
-  },
-);
-
 /**
  * POST /api/gl/learning/mark/:resourceType/:ref — accusé générique « appris / lu / découvert »
  * pour les types sans endpoint dédié (glossaire lore, feuillet, page de contenu, écosystème…).
@@ -584,4 +539,3 @@ router.post(
 module.exports = router;
 module.exports.confirmBodySchema = confirmBodySchema; // exporté pour test no-DB du contrat O7
 module.exports.learningCodeParamsSchema = learningCodeParamsSchema; // exporté pour test no-DB du contrat O7
-module.exports.tutorialIdParamsSchema = tutorialIdParamsSchema; // exporté pour test no-DB du contrat O7

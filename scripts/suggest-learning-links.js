@@ -120,15 +120,6 @@ async function loadGlResources(dataset) {
       ).map((r) => ({ type: 'feuillet', ref: r.ref, labels: [r.titre, r.idee_cle] })),
     );
   }
-  // Tutoriels GL : pertinents pour les deux datasets.
-  out.push(
-    ...(
-      await safeQuery(
-        'gl_tutorials',
-        'SELECT id AS ref, title FROM gl_tutorials WHERE is_published = 1',
-      )
-    ).map((r) => ({ type: 'tutorial', ref: r.ref, labels: [r.title] })),
-  );
   return out;
 }
 

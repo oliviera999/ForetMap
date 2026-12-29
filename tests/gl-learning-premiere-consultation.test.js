@@ -5,9 +5,6 @@
  * préalable de l'accusé. Des requêtes parallèles sur la même ressource se croyaient toutes
  * premières et gagnaient chacune une page ; la révélation par espèce n'avait ni verrou
  * d'équipe ni relecture sous transaction, et ne regardait pas l'état de la partie.
- *
- * Complément du constat C4 : `POST /api/gl/learning/tutorials/:id` acceptait un tutoriel non
- * publié.
  */
 
 require('./helpers/setup');
@@ -35,10 +32,8 @@ const GLOSSARY_CODE = `C7G${suffix}`;
 const SPECIES = ['A', 'B', 'C', 'D'].map((x) => `C7S${suffix}${x}`);
 const PARALLEL = 6;
 let playerToken = '';
-let adminToken = '';
 let gameId = null;
 let teamId = null;
-let tutorialIds = {};
 
 async function foundCodes() {
   const rows = await queryAll(
@@ -106,7 +101,6 @@ before(async () => {
     teamId,
   });
   playerToken = tokens.playerToken;
-  adminToken = tokens.adminToken;
 
   for (let i = 0; i < FEUILLETS.length; i += 1) {
     await execute(
@@ -126,17 +120,6 @@ before(async () => {
       [code, biomeSlug, `Espèce ${code}`],
     );
   }
-  for (const [key, published] of [
-    ['publie', 1],
-    ['brouillon', 0],
-  ]) {
-    const r = await execute(
-      `INSERT INTO gl_tutorials (slug, title, body_markdown, order_index, is_published, created_at, updated_at)
-       VALUES (?, ?, 'Corps', 0, ?, NOW(), NOW())`,
-      [`c7-${key}-${stamp}`, `Tutoriel ${key}`, published],
-    );
-    tutorialIds[key] = Number(r.insertId);
-  }
 });
 
 after(async () => {
@@ -149,10 +132,6 @@ after(async () => {
   }
   for (const code of SPECIES) await run('DELETE FROM gl_species WHERE species_code = ?', [code]);
   await run('DELETE FROM gl_glossary_terms WHERE glossary_code = ?', [GLOSSARY_CODE]);
-  await run('DELETE FROM gl_tutorials WHERE id IN (?, ?)', [
-    tutorialIds.publie || 0,
-    tutorialIds.brouillon || 0,
-  ]);
   await run('DELETE FROM gl_chapter_biomes WHERE biome_slug = ?', [biomeSlug]);
   await run('DELETE FROM gl_biomes WHERE slug = ?', [biomeSlug]);
 });
@@ -198,18 +177,6 @@ test('deux espèces étudiées au même instant : deux pages distinctes, jamais 
   assert.equal((await foundCodes()).length - avant.length, 2);
   const nouveaux = (await discoveryEvents()).slice(evAvant.length).sort();
   assert.deepEqual(nouveaux, [...revealed].sort(), 'un évènement par page, pas de doublon');
-});
-
-test('tutoriel non publié : introuvable pour un joueur, marquable par qui gère les contenus', async () => {
-  const path = (key) => `/api/gl/learning/tutorials/${tutorialIds[key]}`;
-  await post(path('brouillon')).expect(404);
-  const ack = await queryOne(
-    `SELECT 1 AS ok FROM gl_learning_acknowledgements WHERE target_type = 'tutorial' AND target_code = ?`,
-    [String(tutorialIds.brouillon)],
-  );
-  assert.ok(!ack, 'aucun accusé écrit pour un tutoriel non publié');
-  await post(path('publie')).expect(200);
-  await post(path('brouillon'), adminToken).expect(200);
 });
 
 test('partie terminée : étudier une espèce ne fait plus apparaître de page', async () => {

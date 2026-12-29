@@ -6,8 +6,8 @@
  *  - C1 : les candidats d'une zone du royaume partaient avec leur texte complet ;
  *  - C2 : « faire apparaître » un feuillet aboutissait sur une partie terminée ;
  *  - C3 : le glossaire du lore laissait passer le niveau « secret » et le plafond de
- *         divulgâchage par l'index des liens, la fiche, les termes liés et les questions ;
- *  - C4 : un tutoriel non publié était listé et lisible par un joueur.
+ *         divulgâchage par l'index des liens, la fiche, les termes liés et les questions.
+ *  (C4, les brouillons de tutoriels, est parti avec le module Tutoriels de G&L.)
  */
 
 require('./helpers/setup');
@@ -17,7 +17,6 @@ const request = require('supertest');
 const { app } = require('../server');
 const { initSchema, execute, queryOne } = require('../database');
 const { invalidateGameplayCache } = require('../lib/glSettings');
-const { resourceExists } = require('../lib/glLearnableResources');
 const {
   createGlAdmin,
   createGlClass,
@@ -47,8 +46,6 @@ let teamId = null;
 let zoneLieeId = null;
 let zoneNueId = null;
 let previousSpoiler;
-
-const db = { queryOne };
 
 async function setSetting(key, value) {
   await execute(
@@ -179,7 +176,6 @@ after(async () => {
   ]);
   await execute('DELETE FROM gl_game_feuillet_states WHERE game_id = ?', [gameId]);
   await execute('DELETE FROM gl_lore_feuillets WHERE feuillet_code IN (?, ?)', [F_LIE, F_BIOME]);
-  await execute('DELETE FROM gl_tutorials WHERE slug LIKE ?', [`lot4-%-${stamp}`]);
 });
 
 function zoneFeuillets(zoneId, token) {
@@ -356,56 +352,4 @@ test('C3 — plafond « clé » : un terme « récit » disparaît de la fiche, 
 
   // Le MJ n'est pas soumis au plafond.
   await glossaire(`/${T_RECIT}`, adminToken).expect(200);
-});
-
-// --- C4 ---------------------------------------------------------------------------------
-
-async function creerTutoriel(slug, isPublished) {
-  const res = await request(app)
-    .post('/api/gl/tutorials')
-    .set('Authorization', `Bearer ${adminToken}`)
-    .send({ slug, title: `Tutoriel ${slug}`, bodyMarkdown: 'Contenu réservé', isPublished })
-    .expect(201);
-  return res.body;
-}
-
-test('C4 — un tutoriel non publié n’est ni listé ni lisible par un joueur ; le MJ garde tout', async () => {
-  const brouillon = await creerTutoriel(`lot4-brouillon-${stamp}`, false);
-  const publie = await creerTutoriel(`lot4-publie-${stamp}`, true);
-
-  const liste = await request(app)
-    .get('/api/gl/tutorials')
-    .set('Authorization', `Bearer ${playerToken}`)
-    .expect(200);
-  const ids = liste.body.tutorials.map((t) => Number(t.id));
-  assert.ok(ids.includes(Number(publie.id)));
-  assert.ok(!ids.includes(Number(brouillon.id)), 'brouillon absent de la liste joueur');
-
-  await request(app)
-    .get(`/api/gl/tutorials/${brouillon.id}`)
-    .set('Authorization', `Bearer ${playerToken}`)
-    .expect(404);
-  await request(app)
-    .get(`/api/gl/tutorials/${brouillon.slug}`)
-    .set('Authorization', `Bearer ${playerToken}`)
-    .expect(404);
-  await request(app)
-    .get(`/api/gl/tutorials/${publie.id}`)
-    .set('Authorization', `Bearer ${playerToken}`)
-    .expect(200);
-
-  const listeMj = await request(app)
-    .get('/api/gl/tutorials')
-    .set('Authorization', `Bearer ${adminToken}`)
-    .expect(200);
-  assert.ok(listeMj.body.tutorials.some((t) => Number(t.id) === Number(brouillon.id)));
-  const detailMj = await request(app)
-    .get(`/api/gl/tutorials/${brouillon.id}`)
-    .set('Authorization', `Bearer ${adminToken}`)
-    .expect(200);
-  assert.strictEqual(Number(detailMj.body.is_published), 0);
-
-  // Ressource « apprenable » : un brouillon ne se marque ni ne s'importe au journal.
-  assert.strictEqual(await resourceExists(db, 'tutorial', String(brouillon.id)), false);
-  assert.strictEqual(await resourceExists(db, 'tutorial', String(publie.id)), true);
 });
