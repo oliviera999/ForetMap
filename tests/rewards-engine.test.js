@@ -297,7 +297,7 @@ describe('Familles aux seuils exacts', () => {
     assert.deepEqual(keys, ['collectif.tuteur.1']);
   });
 
-  test('Lecteur de terrain : la réponse vient après la lecture, même si MySQL n’est pas en UTC', async () => {
+  test('Lecteur de terrain : seule compte une réponse donnée après la lecture', async () => {
     const s = await createUser();
     const tutorial = await queryOne('SELECT id FROM tutorials ORDER BY id LIMIT 1');
     const question = await queryOne(
@@ -308,29 +308,24 @@ describe('Familles aux seuils exacts', () => {
     const mesures = [];
     await assert.rejects(
       db.withTransaction(async (tx) => {
-        // Comme en production : session MySQL en UTC+1, heures de Node en UTC.
-        await tx.execute("SET time_zone = '+01:00'");
-        try {
+        // `NOW()` et les heures de Node suivent la même horloge, l'UTC.
+        await tx.execute(
+          `INSERT IGNORE INTO resource_question_links
+             (resource_type, resource_ref, question_code, is_gating, weight, origin, status, created_at, updated_at)
+           VALUES ('tutorial', ?, ?, 0, 1, 'manual', 'approved', NOW(), NOW())`,
+          [String(tutorial.id), question.question_code],
+        );
+        await tx.execute(
+          'INSERT INTO user_tutorial_reads (user_id, tutorial_id, acknowledged_at) VALUES (?, ?, ?)',
+          [s, tutorial.id, new Date()],
+        );
+        for (const ecart of ['- INTERVAL 30 MINUTE', '+ INTERVAL 1 MINUTE']) {
           await tx.execute(
-            `INSERT IGNORE INTO resource_question_links
-               (resource_type, resource_ref, question_code, is_gating, weight, origin, status, created_at, updated_at)
-             VALUES ('tutorial', ?, ?, 0, 1, 'manual', 'approved', NOW(), NOW())`,
-            [String(tutorial.id), question.question_code],
+            `INSERT INTO user_quiz_attempts (user_id, question_code, categorie_slug, is_correct, answered_at)
+             VALUES (?, ?, NULL, 1, NOW() ${ecart})`,
+            [s, question.question_code],
           );
-          await tx.execute(
-            'INSERT INTO user_tutorial_reads (user_id, tutorial_id, acknowledged_at) VALUES (?, ?, ?)',
-            [s, tutorial.id, new Date()],
-          );
-          for (const ecart of ['- INTERVAL 30 MINUTE', '+ INTERVAL 1 MINUTE']) {
-            await tx.execute(
-              `INSERT INTO user_quiz_attempts (user_id, question_code, categorie_slug, is_correct, answered_at)
-               VALUES (?, ?, NULL, 1, NOW() ${ecart})`,
-              [s, question.question_code],
-            );
-            mesures.push(await metrics.createMetricContext(tx, s).value('lecteur'));
-          }
-        } finally {
-          await tx.execute('SET time_zone = @@global.time_zone');
+          mesures.push(await metrics.createMetricContext(tx, s).value('lecteur'));
         }
         throw annule;
       }),

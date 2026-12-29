@@ -345,8 +345,7 @@ secrète pour le SQL libre) lisible **uniquement** par `gl_settings` via la rout
 
 Règles communes à ces lectures (29 décembre 2026) :
 
-- **dates** : une colonne écrite par `NOW()` porte l'heure locale du serveur ; elle sort ici en vrai UTC
-  (`lib/mcp/heuresVraies.js`, aussi pour `foretmap_cron_status`). Le SQL libre, lui, rend la valeur brute ;
+- **dates** : tout est en UTC, en base comme en sortie, SQL libre compris (`docs/DATES_UTC.md`) ;
 - **lecture ratée** : `lectures_ratees` nomme ce qui n'a pas pu être lu (table absente, erreur) au lieu de
   rendre une liste vide sans rien dire ;
 - **petites équipes** : sous trois membres, minimum, maximum et compte au plafond sont masqués ; seul dans son
