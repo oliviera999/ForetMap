@@ -14,7 +14,7 @@ il ne les remplace pas.
 - **Des fonctions n'existent que d'un côté**, alors que leur cœur est déjà commun : statistiques par
   question, choix d'espèces dans le réseau trophique, photos sur ce réseau, mode borne.
 - **Les contenus divergent** : 96 termes de glossaire communs, dont 34 classés à un niveau différent ;
-  30 espèces communes, avec des statuts UICN contradictoires.
+  30 espèces communes, avec six statuts UICN contradictoires.
 
 À faire en premier : **T1 à T6**, tous pertinents et peu coûteux, puis **T7 à T10**.
 
@@ -90,15 +90,19 @@ Sens : **G→F** de G&L vers ForetMap, **F→G** l'inverse, **↔** à harmonise
 
 ### T2. Statuts UICN (↔, S, contenu seul)
 
-| Espèce                     | ForetMap | G&L | Ce que disent les sources trouvées                           |
-| -------------------------- | -------- | --- | ------------------------------------------------------------ |
-| Arganier                   | LC       | VU  | VU [1] : **ForetMap serait à corriger**                      |
-| Pipit farlouse             | LC       | NT  | NT au niveau mondial [2][3] : **ForetMap serait à corriger** |
-| Tournesol                  | LC       | NE  | non vérifié                                                  |
-| Romarin, lierre, jujubier… | NE       | LC  | non vérifié                                                  |
+| Espèce                    | ForetMap | G&L | Liste rouge mondiale [1]                           |
+| ------------------------- | -------- | --- | -------------------------------------------------- |
+| Arganier                  | LC       | VU  | **VU** : ForetMap à corriger                       |
+| Pipit farlouse            | LC       | NT  | **LC** : G&L à corriger                            |
+| Tournesol                 | LC       | NE  | **LC** : G&L à corriger                            |
+| Romarin, lierre, jujubier | NE       | LC  | **NE** : pas d'évaluation mondiale, G&L à corriger |
 
-Ce sont des sources secondaires : la fiche de la Liste rouge n'a pas pu être ouverte. À contrôler sur
-iucnredlist.org avant d'écrire. Le sanglier a deux fiches dans G&L.
+- _Rectifié le jour même_ : une première version donnait raison à G&L sur le pipit, d'après des pages
+  qui citaient une ancienne évaluation. La copie de la Liste rouge publiée par GBIF (version du
+  28/07/2026) tranche.
+- Le contrôle étendu aux 278 espèces de G&L a trouvé **14 autres catégories périmées** (oryx algazelle,
+  saïga, harfang, hérisson…), et 2 fiches ForetMap notées NE alors qu'elles sont évaluées.
+- Règle retenue : la catégorie est **mondiale**. Le sanglier a deux fiches dans G&L, une par biome.
 
 ### T3. Photos sur le réseau trophique (G→F, S)
 
@@ -258,6 +262,4 @@ Décisions attendues :
 
 ## 9. Sources
 
-1. [Wikipédia — _Sideroxylon spinosum_ (arganier)](https://en.wikipedia.org/wiki/Sideroxylon_spinosum)
-2. [Wildlife Trusts — Meadow pipit](https://www.wildlifetrusts.org/node/102)
-3. [Wikipédia — Meadow pipit](https://en.wikipedia.org/wiki/Meadow_pipit), qui cite l'évaluation BirdLife de 2021
+1. [Liste rouge de l'UICN, version du 28/07/2026, copie publiée par GBIF](https://doi.org/10.48580/d4775)

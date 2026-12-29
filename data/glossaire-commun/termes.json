@@ -1,0 +1,1637 @@
+{
+  "description": "Glossaire commun à ForetMap et à G&L : une définition courte et un niveau par terme présent dans les deux. « foretmap » et « gl » : valeurs d'avant (instantané du 29/12/2026) ; « commun » : valeur retenue. Règle de niveau : le plus accessible des deux, sauf nitrification et dénitrification (chimie de lycée). « réseau trophique » avait deux fiches G&L actives, dont une de niveau « base ».",
+  "termes": [
+    {
+      "terme": "écosystème",
+      "foretmap": {
+        "code": "FM0001",
+        "niveau": "base",
+        "definition": "Ensemble formé par un milieu de vie et tous les êtres vivants qui y vivent et interagissent."
+      },
+      "gl": {
+        "code": "GL0076",
+        "niveau": "base",
+        "definition": "Ensemble formé par un milieu et les êtres vivants qui y habitent en interaction."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Milieu de vie et tous les êtres vivants qui y habitent, avec les liens qui les unissent."
+      }
+    },
+    {
+      "terme": "biodiversité",
+      "foretmap": {
+        "code": "FM0002",
+        "niveau": "base",
+        "definition": "Variété du vivant à plusieurs niveaux : diversité génétique, diversité des espèces et diversité des écosystèmes."
+      },
+      "gl": {
+        "code": "GL0018",
+        "niveau": "base",
+        "definition": "Variété des êtres vivants sur Terre, au sein des espèces et des écosystèmes."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Variété des êtres vivants : diversité des espèces, des individus d'une même espèce et des écosystèmes."
+      }
+    },
+    {
+      "terme": "biotope",
+      "foretmap": {
+        "code": "FM0003",
+        "niveau": "approfondissement",
+        "definition": "Milieu physique d'un écosystème, avec ses conditions (sol, eau, lumière, température)."
+      },
+      "gl": {
+        "code": "GL0022",
+        "niveau": "approfondissement",
+        "definition": "Le milieu physique d'un écosystème : sol, eau, climat, relief."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Milieu physique d'un écosystème : sol, eau, lumière, température."
+      }
+    },
+    {
+      "terme": "biocénose",
+      "foretmap": {
+        "code": "FM0004",
+        "niveau": "approfondissement",
+        "definition": "Ensemble des êtres vivants d'un même milieu et de leurs relations."
+      },
+      "gl": {
+        "code": "GL0017",
+        "niveau": "approfondissement",
+        "definition": "L'ensemble des êtres vivants qui vivent dans un même milieu."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Ensemble des êtres vivants d'un même milieu."
+      }
+    },
+    {
+      "terme": "habitat",
+      "foretmap": {
+        "code": "FM0005",
+        "niveau": "base",
+        "definition": "Lieu de vie d'une espèce, qui lui fournit abri et ressources."
+      },
+      "gl": {
+        "code": "GL0121",
+        "niveau": "base",
+        "definition": "Lieu particulier où vit une espèce."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Lieu où vit une espèce, qui lui fournit abri et nourriture."
+      }
+    },
+    {
+      "terme": "niche écologique",
+      "foretmap": {
+        "code": "FM0006",
+        "niveau": "approfondissement",
+        "definition": "Rôle et place d'une espèce dans son écosystème (ce qu'elle mange, où, quand)."
+      },
+      "gl": {
+        "code": "GL0174",
+        "niveau": "approfondissement",
+        "definition": "Le 'métier' d'une espèce dans son écosystème."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Place et rôle d'une espèce dans son écosystème : ce qu'elle mange, où et quand elle vit."
+      }
+    },
+    {
+      "terme": "espèce",
+      "foretmap": {
+        "code": "FM0007",
+        "niveau": "base",
+        "definition": "Groupe d'êtres vivants qui se ressemblent et peuvent se reproduire entre eux."
+      },
+      "gl": {
+        "code": "GL0089",
+        "niveau": "base",
+        "definition": "Ensemble d'êtres vivants qui se ressemblent et peuvent se reproduire entre eux."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Groupe d'êtres vivants qui se ressemblent et peuvent se reproduire entre eux."
+      }
+    },
+    {
+      "terme": "population",
+      "foretmap": {
+        "code": "FM0008",
+        "niveau": "approfondissement",
+        "definition": "Ensemble des individus d'une même espèce vivant au même endroit."
+      },
+      "gl": {
+        "code": "GL0207",
+        "niveau": "approfondissement",
+        "definition": "Ensemble des individus d'une même espèce vivant dans un même endroit."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Ensemble des individus d'une même espèce qui vivent au même endroit."
+      }
+    },
+    {
+      "terme": "chaîne alimentaire",
+      "foretmap": {
+        "code": "FM0010",
+        "niveau": "base",
+        "definition": "Ensemble d’organismes reliés par des relations alimentaires ; certaines chaînes commencent par un producteur, d’autres par de la matière organique morte."
+      },
+      "gl": {
+        "code": "GL0038",
+        "niveau": "base",
+        "definition": "Suite d'êtres vivants où chacun mange le précédent."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Suite d'êtres vivants où chacun est mangé par le suivant."
+      }
+    },
+    {
+      "terme": "réseau trophique",
+      "foretmap": {
+        "code": "FM0011",
+        "niveau": "approfondissement",
+        "definition": "Ensemble des chaînes alimentaires reliées entre elles dans un écosystème."
+      },
+      "gl": {
+        "code": "GL0226",
+        "niveau": "approfondissement",
+        "definition": "Ensemble des chaînes alimentaires d'un écosystème reliées entre elles."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Ensemble des chaînes alimentaires d'un écosystème, reliées entre elles."
+      }
+    },
+    {
+      "terme": "niveau trophique",
+      "foretmap": {
+        "code": "FM0012",
+        "niveau": "approfondissement",
+        "definition": "Position d'un être vivant dans la chaîne alimentaire (producteur, consommateur, décomposeur)."
+      },
+      "gl": {
+        "code": "GL0175",
+        "niveau": "avance",
+        "definition": "Position d'un être vivant dans la chaîne alimentaire."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Position d'un être vivant dans une chaîne alimentaire : producteur ou consommateur."
+      }
+    },
+    {
+      "terme": "producteur",
+      "foretmap": {
+        "code": "FM0013",
+        "niveau": "base",
+        "definition": "Organisme autotrophe produisant de la matière organique à partir de matière minérale et d’une source d’énergie."
+      },
+      "gl": {
+        "code": "GL0213",
+        "niveau": "base",
+        "definition": "Être vivant qui fabrique sa propre matière organique par photosynthèse."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Être vivant qui fabrique lui-même sa matière, le plus souvent grâce à la lumière : les plantes, les algues."
+      }
+    },
+    {
+      "terme": "consommateur",
+      "foretmap": {
+        "code": "FM0014",
+        "niveau": "base",
+        "definition": "Être vivant qui se nourrit d'autres êtres vivants."
+      },
+      "gl": {
+        "code": "GL0052",
+        "niveau": "base",
+        "definition": "Être vivant qui doit manger d'autres êtres vivants pour se nourrir."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Être vivant qui se nourrit d'autres êtres vivants, ou de leurs restes."
+      }
+    },
+    {
+      "terme": "décomposeur",
+      "foretmap": {
+        "code": "FM0015",
+        "niveau": "base",
+        "definition": "Organisme, notamment de nombreux champignons et microorganismes, qui dégrade la matière organique morte."
+      },
+      "gl": {
+        "code": "GL0063",
+        "niveau": "base",
+        "definition": "Être vivant qui décompose les cadavres et les déchets en matière minérale."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Être vivant, surtout un champignon ou une bactérie, qui transforme la matière morte en éléments utiles aux plantes."
+      }
+    },
+    {
+      "terme": "photosynthèse",
+      "foretmap": {
+        "code": "FM0018",
+        "niveau": "base",
+        "definition": "Fabrication de matière organique par les plantes à partir de lumière, d'eau et de CO2."
+      },
+      "gl": {
+        "code": "GL0197",
+        "niveau": "base",
+        "definition": "Processus par lequel les plantes fabriquent leur nourriture à partir du soleil."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Fabrication de matière par les plantes, à partir de lumière, d'eau et de CO2."
+      }
+    },
+    {
+      "terme": "matière organique",
+      "foretmap": {
+        "code": "FM0019",
+        "niveau": "base",
+        "definition": "Matière issue du vivant (débris végétaux, animaux, déjections)."
+      },
+      "gl": {
+        "code": "GL0157",
+        "niveau": "approfondissement",
+        "definition": "Tout ce qui provient des êtres vivants : corps, restes, déchets."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Matière qui vient des êtres vivants : corps, restes, déchets."
+      }
+    },
+    {
+      "terme": "nitrification",
+      "foretmap": {
+        "code": "FM0021",
+        "niveau": "avance",
+        "definition": "Oxydation biologique de l’ammonium en nitrite puis du nitrite en nitrate."
+      },
+      "gl": {
+        "code": "GL9003",
+        "niveau": "approfondissement",
+        "definition": "Oxydation microbienne de l’ammonium en nitrite puis du nitrite en nitrate."
+      },
+      "commun": {
+        "niveau": "avance",
+        "definition": "Transformation de l'ammonium en nitrites, puis en nitrates, par des microorganismes."
+      }
+    },
+    {
+      "terme": "aquaponie",
+      "foretmap": {
+        "code": "FM0026",
+        "niveau": "base",
+        "definition": "Élevage de poissons couplé à la culture de plantes, dans une eau recyclée."
+      },
+      "gl": {
+        "code": "GL0007",
+        "niveau": "approfondissement",
+        "definition": "Culture combinée de poissons et de plantes dans un même circuit d'eau."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Élevage de poissons et culture de plantes réunis dans un même circuit d'eau."
+      }
+    },
+    {
+      "terme": "humus",
+      "foretmap": {
+        "code": "FM0031",
+        "niveau": "approfondissement",
+        "definition": "Matière organique décomposée qui donne au sol sa fertilité et sa couleur sombre."
+      },
+      "gl": {
+        "code": "GL0129",
+        "niveau": "base",
+        "definition": "Matière organique du sol issue de la décomposition."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Matière sombre du sol, issue de la décomposition des feuilles mortes et d'autres restes. Elle rend le sol fertile."
+      }
+    },
+    {
+      "terme": "décomposition",
+      "foretmap": {
+        "code": "FM0034",
+        "niveau": "base",
+        "definition": "Dégradation de la matière morte en éléments simples réutilisables."
+      },
+      "gl": {
+        "code": "GL0064",
+        "niveau": "base",
+        "definition": "Transformation de la matière organique morte par les décomposeurs."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Transformation de la matière morte en éléments simples, que les plantes peuvent réutiliser."
+      }
+    },
+    {
+      "terme": "détritivore",
+      "foretmap": {
+        "code": "FM0035",
+        "niveau": "approfondissement",
+        "definition": "Animal qui se nourrit de débris organiques (feuilles mortes, déchets)."
+      },
+      "gl": {
+        "code": "GL9002",
+        "niveau": "base",
+        "definition": "Organisme qui ingère de la matière organique morte ou des détritus."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal qui mange des débris : feuilles mortes, bois mort, déchets."
+      }
+    },
+    {
+      "terme": "pollinisation",
+      "foretmap": {
+        "code": "FM0040",
+        "niveau": "base",
+        "definition": "Transport du pollen d'une fleur à une autre, qui permet la formation des fruits."
+      },
+      "gl": {
+        "code": "GL0205",
+        "niveau": "base",
+        "definition": "Transport du pollen d'une fleur à l'autre, qui permet la reproduction des plantes."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Transport du pollen d'une fleur à une autre, qui permet la formation des fruits et des graines."
+      }
+    },
+    {
+      "terme": "symbiose",
+      "foretmap": {
+        "code": "FM0044",
+        "niveau": "approfondissement",
+        "definition": "Association durable entre deux espèces dont chacune tire profit."
+      },
+      "gl": {
+        "code": "GL0257",
+        "niveau": "approfondissement",
+        "definition": "Association entre deux espèces où chacune profite de l'autre."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Association durable entre deux espèces, où chacune profite de l'autre."
+      }
+    },
+    {
+      "terme": "compétition",
+      "foretmap": {
+        "code": "FM0046",
+        "niveau": "approfondissement",
+        "definition": "Relation où des êtres vivants se disputent une même ressource."
+      },
+      "gl": {
+        "code": "GL0047",
+        "niveau": "approfondissement",
+        "definition": "Lutte entre êtres vivants pour les mêmes ressources (nourriture, espace, lumière)."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Relation entre des êtres vivants qui ont besoin des mêmes ressources : nourriture, eau, lumière, espace."
+      }
+    },
+    {
+      "terme": "ravageur",
+      "foretmap": {
+        "code": "FM0049",
+        "niveau": "base",
+        "definition": "Organisme qui cause des dégâts aux cultures."
+      },
+      "gl": {
+        "code": "GL0219",
+        "niveau": "approfondissement",
+        "definition": "Espèce qui cause des dégâts importants aux cultures ou aux écosystèmes."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Être vivant qui abîme les cultures."
+      }
+    },
+    {
+      "terme": "permaculture",
+      "foretmap": {
+        "code": "FM0061",
+        "niveau": "approfondissement",
+        "definition": "Méthode de conception de cultures durables inspirée des écosystèmes naturels."
+      },
+      "gl": {
+        "code": "GL0193",
+        "niveau": "approfondissement",
+        "definition": "Méthode d'agriculture inspirée des écosystèmes naturels."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Façon de cultiver qui s'inspire des écosystèmes naturels."
+      }
+    },
+    {
+      "terme": "germination",
+      "foretmap": {
+        "code": "FM0065",
+        "niveau": "base",
+        "definition": "Sortie de la jeune plante hors de la graine."
+      },
+      "gl": {
+        "code": "GL0115",
+        "niveau": "approfondissement",
+        "definition": "Étape où une graine donne naissance à une jeune plante."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Moment où une jeune plante sort de la graine."
+      }
+    },
+    {
+      "terme": "nom scientifique",
+      "foretmap": {
+        "code": "FM0084",
+        "niveau": "approfondissement",
+        "definition": "Nom universel d'une espèce, en deux mots latins (genre + espèce)."
+      },
+      "gl": {
+        "code": "GL0176",
+        "niveau": "base",
+        "definition": "Nom officiel d'une espèce en latin, valable partout dans le monde."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Nom officiel d'une espèce, en deux mots latins, le même partout dans le monde."
+      }
+    },
+    {
+      "terme": "champignon",
+      "foretmap": {
+        "code": "FM0103",
+        "niveau": "base",
+        "definition": "Être vivant qui se nourrit de matière organique, ni animal ni plante."
+      },
+      "gl": {
+        "code": "GL0039",
+        "niveau": "base",
+        "definition": "Être vivant qui n'est ni plante ni animal, et joue souvent un rôle de décomposeur."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Être vivant, ni plante ni animal, qui se nourrit de matière organique."
+      }
+    },
+    {
+      "terme": "insecte",
+      "foretmap": {
+        "code": "FM0104",
+        "niveau": "base",
+        "definition": "Petit animal à six pattes et au corps en trois parties."
+      },
+      "gl": {
+        "code": "GL0134",
+        "niveau": "base",
+        "definition": "Petit animal à 6 pattes, au corps en trois parties (tête, thorax, abdomen)."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Petit animal à six pattes, au corps en trois parties : tête, thorax, abdomen."
+      }
+    },
+    {
+      "terme": "arthropode",
+      "foretmap": {
+        "code": "FM0105",
+        "niveau": "approfondissement",
+        "definition": "Animal au corps articulé et à carapace, sans squelette interne."
+      },
+      "gl": {
+        "code": "GL0012",
+        "niveau": "approfondissement",
+        "definition": "Animal à squelette externe et à pattes articulées."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Animal à pattes articulées, protégé par une enveloppe dure à l'extérieur du corps."
+      }
+    },
+    {
+      "terme": "mollusque",
+      "foretmap": {
+        "code": "FM0106",
+        "niveau": "base",
+        "definition": "Animal au corps mou, souvent protégé par une coquille."
+      },
+      "gl": {
+        "code": "GL0165",
+        "niveau": "approfondissement",
+        "definition": "Animal au corps mou, souvent protégé par une coquille."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal au corps mou, souvent protégé par une coquille."
+      }
+    },
+    {
+      "terme": "vertébré",
+      "foretmap": {
+        "code": "FM0107",
+        "niveau": "base",
+        "definition": "Animal qui possède une colonne vertébrale (un squelette interne)."
+      },
+      "gl": {
+        "code": "GL0273",
+        "niveau": "base",
+        "definition": "Animal qui possède une colonne vertébrale."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal qui possède une colonne vertébrale."
+      }
+    },
+    {
+      "terme": "invertébré",
+      "foretmap": {
+        "code": "FM0108",
+        "niveau": "base",
+        "definition": "Animal qui n'a pas de colonne vertébrale."
+      },
+      "gl": {
+        "code": "GL0136",
+        "niveau": "base",
+        "definition": "Animal sans colonne vertébrale."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal sans colonne vertébrale."
+      }
+    },
+    {
+      "terme": "mammifère",
+      "foretmap": {
+        "code": "FM0109",
+        "niveau": "base",
+        "definition": "Animal qui allaite ses petits et possède des poils."
+      },
+      "gl": {
+        "code": "GL0151",
+        "niveau": "base",
+        "definition": "Animal à poils, qui nourrit ses petits avec son lait."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal à poils, qui nourrit ses petits avec son lait."
+      }
+    },
+    {
+      "terme": "racine",
+      "foretmap": {
+        "code": "FM0112",
+        "niveau": "base",
+        "definition": "Partie de la plante qui pousse dans le sol."
+      },
+      "gl": {
+        "code": "GL0217",
+        "niveau": "base",
+        "definition": "Partie souterraine d'une plante qui puise l'eau et les minéraux."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Partie de la plante, le plus souvent dans le sol, qui la fixe et puise l'eau et les sels minéraux."
+      }
+    },
+    {
+      "terme": "feuille",
+      "foretmap": {
+        "code": "FM0114",
+        "niveau": "base",
+        "definition": "Organe vert de la plante où se fait la photosynthèse."
+      },
+      "gl": {
+        "code": "GL0103",
+        "niveau": "base",
+        "definition": "Organe de la plante qui réalise la photosynthèse."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Partie de la plante, le plus souvent verte, qui capte la lumière et réalise la photosynthèse."
+      }
+    },
+    {
+      "terme": "fleur",
+      "foretmap": {
+        "code": "FM0115",
+        "niveau": "base",
+        "definition": "Organe de reproduction de la plante, souvent coloré."
+      },
+      "gl": {
+        "code": "GL0104",
+        "niveau": "base",
+        "definition": "Organe de reproduction des plantes à fleurs."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Partie d'une plante qui sert à sa reproduction."
+      }
+    },
+    {
+      "terme": "fruit",
+      "foretmap": {
+        "code": "FM0116",
+        "niveau": "base",
+        "definition": "Organe qui se forme après la fleur et protège les graines."
+      },
+      "gl": {
+        "code": "GL0112",
+        "niveau": "base",
+        "definition": "Organe d'une plante qui contient les graines, après fécondation de la fleur."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Partie de la plante qui se forme à partir de la fleur et contient les graines."
+      }
+    },
+    {
+      "terme": "graine",
+      "foretmap": {
+        "code": "FM0117",
+        "niveau": "base",
+        "definition": "Organe qui contient l'embryon d'une nouvelle plante."
+      },
+      "gl": {
+        "code": "GL0118",
+        "niveau": "base",
+        "definition": "Petit organe contenant la jeune plante (embryon) et ses réserves."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Petite partie de la plante qui contient une future plante et ses réserves."
+      }
+    },
+    {
+      "terme": "chlorophylle",
+      "foretmap": {
+        "code": "FM0120",
+        "niveau": "approfondissement",
+        "definition": "Pigment vert des plantes qui capte la lumière."
+      },
+      "gl": {
+        "code": "GL0043",
+        "niveau": "base",
+        "definition": "Pigment vert des plantes qui capte la lumière du soleil."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Pigment vert des plantes, qui capte la lumière."
+      }
+    },
+    {
+      "terme": "reproduction",
+      "foretmap": {
+        "code": "FM0126",
+        "niveau": "base",
+        "definition": "Façon dont les êtres vivants donnent naissance à des descendants."
+      },
+      "gl": {
+        "code": "GL0224",
+        "niveau": "base",
+        "definition": "Capacité d'un être vivant à donner naissance à d'autres êtres de son espèce."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Ce qui permet aux êtres vivants de donner naissance à d'autres êtres vivants de leur espèce."
+      }
+    },
+    {
+      "terme": "cycle de vie",
+      "foretmap": {
+        "code": "FM0127",
+        "niveau": "base",
+        "definition": "Suite des étapes de la vie d'un être vivant, de la naissance à la reproduction."
+      },
+      "gl": {
+        "code": "GL0061",
+        "niveau": "approfondissement",
+        "definition": "Étapes traversées par un être vivant depuis sa naissance jusqu'à sa mort."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Étapes de la vie d'un être vivant, de sa naissance à sa mort, en passant par la reproduction."
+      }
+    },
+    {
+      "terme": "croissance",
+      "foretmap": {
+        "code": "FM0128",
+        "niveau": "base",
+        "definition": "Augmentation de la taille d'un être vivant."
+      },
+      "gl": {
+        "code": "GL0059",
+        "niveau": "base",
+        "definition": "Augmentation de taille et de masse au cours de la vie."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Augmentation de la taille et de la masse d'un être vivant."
+      }
+    },
+    {
+      "terme": "métamorphose",
+      "foretmap": {
+        "code": "FM0129",
+        "niveau": "base",
+        "definition": "Grande transformation du corps d'un animal au cours de sa vie."
+      },
+      "gl": {
+        "code": "GL0160",
+        "niveau": "base",
+        "definition": "Transformation profonde du corps d'un animal au cours de sa vie."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Grande transformation du corps d'un animal au cours de sa vie."
+      }
+    },
+    {
+      "terme": "herbivore",
+      "foretmap": {
+        "code": "FM0136",
+        "niveau": "base",
+        "definition": "Animal qui se nourrit de plantes."
+      },
+      "gl": {
+        "code": "GL0124",
+        "niveau": "base",
+        "definition": "Animal qui se nourrit uniquement de plantes."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal qui se nourrit de plantes."
+      }
+    },
+    {
+      "terme": "carnivore",
+      "foretmap": {
+        "code": "FM0137",
+        "niveau": "base",
+        "definition": "Animal qui se nourrit d'autres animaux."
+      },
+      "gl": {
+        "code": "GL0036",
+        "niveau": "base",
+        "definition": "Animal qui se nourrit principalement d'autres animaux."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal qui se nourrit d'autres animaux."
+      }
+    },
+    {
+      "terme": "omnivore",
+      "foretmap": {
+        "code": "FM0138",
+        "niveau": "base",
+        "definition": "Animal qui mange à la fois des plantes et des animaux."
+      },
+      "gl": {
+        "code": "GL0183",
+        "niveau": "base",
+        "definition": "Animal qui mange à la fois des plantes et des animaux."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal qui mange à la fois des plantes et des animaux."
+      }
+    },
+    {
+      "terme": "prédateur",
+      "foretmap": {
+        "code": "FM0139",
+        "niveau": "base",
+        "definition": "Animal qui chasse, tue et mange d'autres animaux."
+      },
+      "gl": {
+        "code": "GL0210",
+        "niveau": "base",
+        "definition": "Animal qui chasse et tue d'autres animaux (les proies) pour s'en nourrir."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal qui chasse, tue et mange d'autres animaux, ses proies."
+      }
+    },
+    {
+      "terme": "proie",
+      "foretmap": {
+        "code": "FM0140",
+        "niveau": "base",
+        "definition": "Animal chassé et mangé par un prédateur."
+      },
+      "gl": {
+        "code": "GL0214",
+        "niveau": "base",
+        "definition": "Animal chassé et mangé par un prédateur."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal chassé et mangé par un prédateur."
+      }
+    },
+    {
+      "terme": "sol",
+      "foretmap": {
+        "code": "FM0142",
+        "niveau": "base",
+        "definition": "Couche de terre où poussent les plantes."
+      },
+      "gl": {
+        "code": "GL0248",
+        "niveau": "base",
+        "definition": "Couche superficielle de la Terre, où poussent les plantes."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Couche de surface de la Terre, où poussent les plantes."
+      }
+    },
+    {
+      "terme": "dioxyde de carbone",
+      "foretmap": {
+        "code": "FM0147",
+        "niveau": "approfondissement",
+        "definition": "Gaz utilisé par les plantes pour la photosynthèse."
+      },
+      "gl": {
+        "code": "GL0071",
+        "niveau": "base",
+        "definition": "Gaz naturel de l'atmosphère, absorbé par les plantes et libéré quand on brûle quelque chose."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Gaz de l'air (CO2), absorbé par les plantes pour la photosynthèse et rejeté par la respiration."
+      }
+    },
+    {
+      "terme": "respiration",
+      "foretmap": {
+        "code": "FM0149",
+        "niveau": "base",
+        "definition": "Échange de gaz par lequel les êtres vivants utilisent le dioxygène."
+      },
+      "gl": {
+        "code": "GL0228",
+        "niveau": "base",
+        "definition": "Échange de gaz entre un être vivant et l'air (ou l'eau) qui l'entoure."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Échange de gaz entre un être vivant et son milieu : il prend du dioxygène et rejette du dioxyde de carbone."
+      }
+    },
+    {
+      "terme": "érosion",
+      "foretmap": {
+        "code": "FM0152",
+        "niveau": "approfondissement",
+        "definition": "Usure et entraînement du sol par l'eau ou le vent."
+      },
+      "gl": {
+        "code": "GL0088",
+        "niveau": "base",
+        "definition": "Usure et déplacement du sol et des roches par l'eau, le vent ou la glace."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Usure et déplacement du sol et des roches par l'eau, le vent ou la glace."
+      }
+    },
+    {
+      "terme": "recyclage",
+      "foretmap": {
+        "code": "FM0162",
+        "niveau": "base",
+        "definition": "Réutiliser une matière au lieu de la jeter."
+      },
+      "gl": {
+        "code": "GL0221",
+        "niveau": "base",
+        "definition": "Réutilisation de la matière, naturelle ou organisée par l'humain."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Réutilisation d'une matière, dans la nature ou par les humains."
+      }
+    },
+    {
+      "terme": "environnement",
+      "foretmap": {
+        "code": "FM0164",
+        "niveau": "base",
+        "definition": "Ensemble des conditions biotiques et abiotiques dans lesquelles vit un organisme."
+      },
+      "gl": {
+        "code": "GL0084",
+        "niveau": "base",
+        "definition": "Ensemble des éléments biotiques et abiotiques qui entourent un organisme et influencent sa vie."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Tout ce qui entoure un être vivant et agit sur sa vie : le milieu et les autres êtres vivants."
+      }
+    },
+    {
+      "terme": "pollution",
+      "foretmap": {
+        "code": "FM0165",
+        "niveau": "base",
+        "definition": "Dégradation du milieu par des substances nuisibles."
+      },
+      "gl": {
+        "code": "GL0206",
+        "niveau": "base",
+        "definition": "Présence de substances nocives dans l'air, l'eau ou le sol."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Dégradation de l'air, de l'eau ou du sol par des substances nuisibles."
+      }
+    },
+    {
+      "terme": "adaptation",
+      "foretmap": {
+        "code": "FM0169",
+        "niveau": "approfondissement",
+        "definition": "Caractère qui aide un être vivant à survivre dans son milieu."
+      },
+      "gl": {
+        "code": "GL0003",
+        "niveau": "base",
+        "definition": "Caractère qui permet à une espèce de mieux vivre dans son milieu."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Caractère qui aide une espèce à vivre dans son milieu."
+      }
+    },
+    {
+      "terme": "camouflage",
+      "foretmap": {
+        "code": "FM0170",
+        "niveau": "base",
+        "definition": "Capacité d'un animal à se confondre avec son environnement."
+      },
+      "gl": {
+        "code": "GL0031",
+        "niveau": "base",
+        "definition": "Capacité à se rendre invisible en se confondant avec le décor."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Capacité d'un animal à se confondre avec ce qui l'entoure."
+      }
+    },
+    {
+      "terme": "cycle du carbone",
+      "foretmap": {
+        "code": "FM0206",
+        "niveau": "avance",
+        "definition": "Circulation du carbone entre l'atmosphère, les êtres vivants et le sol."
+      },
+      "gl": {
+        "code": "GL0062",
+        "niveau": "approfondissement",
+        "definition": "Circulation du carbone entre l'air, les êtres vivants, les sols et les océans."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Circulation du carbone entre l'air, les êtres vivants, les sols et les océans."
+      }
+    },
+    {
+      "terme": "dénitrification",
+      "foretmap": {
+        "code": "FM0216",
+        "niveau": "avance",
+        "definition": "Transformation des nitrates en azote gazeux par des bactéries, en l'absence d'oxygène."
+      },
+      "gl": {
+        "code": "GL9004",
+        "niveau": "approfondissement",
+        "definition": "Réduction microbienne des nitrates et nitrites, pouvant conduire à N2 et N2O."
+      },
+      "commun": {
+        "niveau": "avance",
+        "definition": "Transformation des nitrates en azote gazeux par des bactéries, quand l'oxygène manque."
+      }
+    },
+    {
+      "terme": "mycorhize",
+      "foretmap": {
+        "code": "FM0220",
+        "niveau": "avance",
+        "definition": "Association entre un champignon et les racines d'une plante."
+      },
+      "gl": {
+        "code": "GL0170",
+        "niveau": "approfondissement",
+        "definition": "Association à bénéfice mutuel entre un champignon et les racines d'une plante."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Association entre un champignon et les racines d'une plante, où chacun profite de l'autre."
+      }
+    },
+    {
+      "terme": "résilience",
+      "foretmap": {
+        "code": "FM0229",
+        "niveau": "avance",
+        "definition": "Capacité d’un écosystème ou d’une population à se rétablir après une perturbation."
+      },
+      "gl": {
+        "code": "GL0227",
+        "niveau": "avance",
+        "definition": "Capacité d'un écosystème à retrouver son état après une perturbation."
+      },
+      "commun": {
+        "niveau": "avance",
+        "definition": "Capacité d'un écosystème ou d'une population à se rétablir après une perturbation."
+      }
+    },
+    {
+      "terme": "espèce invasive",
+      "foretmap": {
+        "code": "FM0232",
+        "niveau": "approfondissement",
+        "definition": "Espèce introduite qui prolifère au détriment des espèces locales."
+      },
+      "gl": {
+        "code": "GL0090",
+        "niveau": "approfondissement",
+        "definition": "Espèce exotique qui se multiplie et perturbe les écosystèmes locaux."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Espèce venue d'ailleurs, qui se multiplie et perturbe les écosystèmes locaux."
+      }
+    },
+    {
+      "terme": "sélection naturelle",
+      "foretmap": {
+        "code": "FM0238",
+        "niveau": "approfondissement",
+        "definition": "Mécanisme par lequel les individus les mieux adaptés survivent et se reproduisent davantage."
+      },
+      "gl": {
+        "code": "GL9007",
+        "niveau": "approfondissement",
+        "definition": "Processus évolutif où des différences héréditaires influencent le succès reproducteur."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Mécanisme par lequel les individus les mieux adaptés à leur milieu ont, en moyenne, plus de descendants."
+      }
+    },
+    {
+      "terme": "cycle de l'eau",
+      "foretmap": {
+        "code": "FM0244",
+        "niveau": "base",
+        "definition": "Circulation continue de l'eau entre la terre, l'océan et l'atmosphère."
+      },
+      "gl": {
+        "code": "GL0060",
+        "niveau": "base",
+        "definition": "Circulation de l'eau entre les océans, l'atmosphère, les sols et les êtres vivants."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Circulation continue de l'eau entre les océans, l'air, les sols et les êtres vivants."
+      }
+    },
+    {
+      "terme": "paysage",
+      "foretmap": {
+        "code": "FM0305",
+        "niveau": "base",
+        "definition": "Tout ce que l'on voit d'un endroit, avec ses éléments naturels et ceux construits par les humains."
+      },
+      "gl": {
+        "code": "GL0190",
+        "niveau": "base",
+        "definition": "Étendue de pays que l'on voit d'un seul regard."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Tout ce que l'on voit d'un endroit : éléments naturels et constructions humaines."
+      }
+    },
+    {
+      "terme": "marée",
+      "foretmap": {
+        "code": "FM0316",
+        "niveau": "base",
+        "definition": "Montée et descente régulières du niveau de la mer, deux fois par jour environ."
+      },
+      "gl": {
+        "code": "GL0155",
+        "niveau": "base",
+        "definition": "Mouvement régulier de montée et de descente des eaux marines."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Montée et descente régulières du niveau de la mer, le plus souvent deux fois par jour."
+      }
+    },
+    {
+      "terme": "dune",
+      "foretmap": {
+        "code": "FM0321",
+        "niveau": "base",
+        "definition": "Colline de sable formée par le vent."
+      },
+      "gl": {
+        "code": "GL0073",
+        "niveau": "base",
+        "definition": "Monticule de sable façonné par le vent."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Colline de sable formée par le vent."
+      }
+    },
+    {
+      "terme": "zone humide",
+      "foretmap": {
+        "code": "FM0323",
+        "niveau": "base",
+        "definition": "Milieu où le sol est gorgé d'eau ou couvert d'eau peu profonde une partie de l'année."
+      },
+      "gl": {
+        "code": "GL0278",
+        "niveau": "approfondissement",
+        "definition": "Milieu terrestre régulièrement inondé ou gorgé d'eau."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Milieu où le sol est gorgé d'eau ou inondé, au moins une partie de l'année."
+      }
+    },
+    {
+      "terme": "halophyte",
+      "foretmap": {
+        "code": "FM0337",
+        "niveau": "approfondissement",
+        "definition": "Plante capable de vivre dans un sol ou une eau salés."
+      },
+      "gl": {
+        "code": "GL0122",
+        "niveau": "approfondissement",
+        "definition": "Plante adaptée aux sols ou eaux salés."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Plante capable de vivre dans un sol ou une eau salés."
+      }
+    },
+    {
+      "terme": "roche",
+      "foretmap": {
+        "code": "FM0338",
+        "niveau": "base",
+        "definition": "Matériau naturel et dur qui forme le sous-sol de la Terre."
+      },
+      "gl": {
+        "code": "GL0233",
+        "niveau": "base",
+        "definition": "Matière minérale dure qui constitue la croûte terrestre."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Matériau naturel, le plus souvent dur, qui forme le sous-sol de la Terre."
+      }
+    },
+    {
+      "terme": "irrigation",
+      "foretmap": {
+        "code": "FM0346",
+        "niveau": "base",
+        "definition": "Apport d'eau aux cultures par les humains."
+      },
+      "gl": {
+        "code": "GL0137",
+        "niveau": "approfondissement",
+        "definition": "Apport artificiel d'eau pour l'agriculture."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Apport d'eau aux cultures par les humains."
+      }
+    },
+    {
+      "terme": "lichen",
+      "foretmap": {
+        "code": "FM0359",
+        "niveau": "base",
+        "definition": "Être vivant formé par l'association d'un champignon et d'une algue."
+      },
+      "gl": {
+        "code": "GL0146",
+        "niveau": "approfondissement",
+        "definition": "Association d'un champignon et d'une algue qui vit comme un seul organisme."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Être vivant formé d'un champignon associé à une algue ou à une bactérie qui capte la lumière."
+      }
+    },
+    {
+      "terme": "nappe phréatique",
+      "foretmap": {
+        "code": "FM0368",
+        "niveau": "base",
+        "definition": "Réserve d'eau souterraine qui remplit les fissures et les pores des roches."
+      },
+      "gl": {
+        "code": "GL0171",
+        "niveau": "approfondissement",
+        "definition": "Eau souterraine accumulée dans les roches poreuses."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Réserve d'eau souterraine, dans les creux et les fissures des roches."
+      }
+    },
+    {
+      "terme": "évaporation",
+      "foretmap": {
+        "code": "FM0373",
+        "niveau": "base",
+        "definition": "Passage de l'eau de l'état liquide à l'état de vapeur."
+      },
+      "gl": {
+        "code": "GL0095",
+        "niveau": "base",
+        "definition": "Transformation de l'eau liquide en vapeur d'eau, qui monte dans l'air."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Passage de l'eau de l'état liquide à l'état de vapeur."
+      }
+    },
+    {
+      "terme": "perturbation",
+      "foretmap": {
+        "code": "FM0391",
+        "niveau": "base",
+        "definition": "Événement qui modifie brutalement un écosystème : incendie, sécheresse, pollution, travaux…"
+      },
+      "gl": {
+        "code": "GL0195",
+        "niveau": "approfondissement",
+        "definition": "Événement qui modifie brusquement un écosystème."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Événement qui modifie brusquement un écosystème : incendie, sécheresse, pollution, travaux."
+      }
+    },
+    {
+      "terme": "braconnage",
+      "foretmap": {
+        "code": "FM0394",
+        "niveau": "base",
+        "definition": "Chasse, pêche ou capture illégale d'animaux sauvages."
+      },
+      "gl": {
+        "code": "GL0026",
+        "niveau": "approfondissement",
+        "definition": "Chasse ou pêche illégale, souvent d'espèces protégées."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Chasse, pêche ou capture illégale d'animaux sauvages."
+      }
+    },
+    {
+      "terme": "point chaud de biodiversité",
+      "foretmap": {
+        "code": "FM0396",
+        "niveau": "approfondissement",
+        "definition": "Lieu qui concentre un nombre exceptionnel d'espèces, souvent menacées."
+      },
+      "gl": {
+        "code": "GL0279",
+        "niveau": "base",
+        "definition": "Région du monde très riche en espèces, dont beaucoup ne vivent nulle part ailleurs."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Région très riche en espèces, dont beaucoup ne vivent nulle part ailleurs et sont menacées."
+      }
+    },
+    {
+      "terme": "amphibien",
+      "foretmap": {
+        "code": "FM0403",
+        "niveau": "base",
+        "definition": "Vertébré à quatre pattes et à peau nue, dont la larve vit dans l'eau."
+      },
+      "gl": {
+        "code": "GL0006",
+        "niveau": "base",
+        "definition": "Animal qui vit à la fois dans l'eau et sur terre, à peau humide."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Vertébré à peau nue et humide, dont la larve vit le plus souvent dans l'eau : grenouille, crapaud, salamandre."
+      }
+    },
+    {
+      "terme": "reptile",
+      "foretmap": {
+        "code": "FM0404",
+        "niveau": "base",
+        "definition": "Vertébré à peau couverte d'écailles sèches, qui pond des œufs à coquille sur la terre ferme."
+      },
+      "gl": {
+        "code": "GL0225",
+        "niveau": "base",
+        "definition": "Animal ectotherme dont la température corporelle dépend en partie des échanges avec le milieu et de sa régulation comportementale ou physiologique."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Vertébré à la peau couverte d'écailles sèches : lézard, serpent, tortue."
+      }
+    },
+    {
+      "terme": "oiseau",
+      "foretmap": {
+        "code": "FM0405",
+        "niveau": "base",
+        "definition": "Vertébré à plumes, au bec sans dents, dont les membres avant sont des ailes."
+      },
+      "gl": {
+        "code": "GL0181",
+        "niveau": "base",
+        "definition": "Animal à plumes, à bec, qui pond des œufs."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Vertébré à plumes et à bec, qui pond des œufs."
+      }
+    },
+    {
+      "terme": "poisson",
+      "foretmap": {
+        "code": "FM0406",
+        "niveau": "base",
+        "definition": "Vertébré aquatique à nageoires, qui respire avec des branchies."
+      },
+      "gl": {
+        "code": "GL0203",
+        "niveau": "base",
+        "definition": "Animal aquatique qui respire avec des branchies."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Vertébré à nageoires, qui vit dans l'eau et respire avec des branchies."
+      }
+    },
+    {
+      "terme": "rapace",
+      "foretmap": {
+        "code": "FM0411",
+        "niveau": "base",
+        "definition": "Oiseau chasseur au bec crochu et aux serres puissantes."
+      },
+      "gl": {
+        "code": "GL0218",
+        "niveau": "base",
+        "definition": "Oiseau de proie aux griffes puissantes et au bec crochu."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Oiseau chasseur ou charognard, au bec crochu et le plus souvent aux griffes puissantes."
+      }
+    },
+    {
+      "terme": "fougère",
+      "foretmap": {
+        "code": "FM0413",
+        "niveau": "base",
+        "definition": "Plante dont les jeunes feuilles se déroulent en crosse et qui se reproduit grâce à des spores."
+      },
+      "gl": {
+        "code": "GL0109",
+        "niveau": "approfondissement",
+        "definition": "Plante sans fleurs ni graines, qui se reproduit par spores."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Plante sans fleurs ni graines, qui se reproduit grâce à des spores."
+      }
+    },
+    {
+      "terme": "graminée",
+      "foretmap": {
+        "code": "FM0419",
+        "niveau": "approfondissement",
+        "definition": "Plante herbacée à tige le plus souvent creuse, coupée de nœuds, aux feuilles en ruban disposées sur deux rangs."
+      },
+      "gl": {
+        "code": "GL0119",
+        "niveau": "base",
+        "definition": "Famille de plantes herbacées à longues feuilles étroites : les 'herbes'."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Plante de la famille des « herbes », à longues feuilles étroites et à tige souvent creuse : blé, roseau, gazon."
+      }
+    },
+    {
+      "terme": "mue",
+      "foretmap": {
+        "code": "FM0422",
+        "niveau": "approfondissement",
+        "definition": "Remplacement de l'enveloppe du corps (carapace, peau ou plumes) au cours de la vie."
+      },
+      "gl": {
+        "code": "GL0169",
+        "niveau": "approfondissement",
+        "definition": "Renouvellement périodique du pelage, des plumes, des écailles ou de l'exosquelette."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Renouvellement de l'enveloppe du corps d'un animal : carapace, peau, poils ou plumes."
+      }
+    },
+    {
+      "terme": "épine",
+      "foretmap": {
+        "code": "FM0446",
+        "niveau": "base",
+        "definition": "Pointe dure et piquante qui provient de la transformation d'un organe de la plante : une feuille, une stipule ou un rameau."
+      },
+      "gl": {
+        "code": "GL0085",
+        "niveau": "approfondissement",
+        "definition": "Excroissance pointue de certaines plantes, qui les protège des herbivores."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Pointe dure et piquante d'une plante : c'est une feuille ou un rameau transformé."
+      }
+    },
+    {
+      "terme": "arbuste",
+      "foretmap": {
+        "code": "FM0459",
+        "niveau": "base",
+        "definition": "Plante ligneuse de taille moyenne, en général moins de 7 m, dont les branches partent près du sol."
+      },
+      "gl": {
+        "code": "GL0009",
+        "niveau": "base",
+        "definition": "Plante à bois plus petite qu'un arbre, généralement < 7 m, à plusieurs tiges."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Plante à bois plus petite qu'un arbre (moins de 7 m environ), qui se ramifie près du sol."
+      }
+    },
+    {
+      "terme": "sclérophylle",
+      "foretmap": {
+        "code": "FM0478",
+        "niveau": "avance",
+        "definition": "Plante aux feuilles dures, épaisses et coriaces, qui restent sur la plante toute l'année ; c'est le feuillage typique du climat méditerranéen."
+      },
+      "gl": {
+        "code": "GL0240",
+        "niveau": "approfondissement",
+        "definition": "Plante à feuilles dures, coriaces, adaptée à la sécheresse."
+      },
+      "commun": {
+        "niveau": "approfondissement",
+        "definition": "Plante aux feuilles dures, épaisses et persistantes, adaptée à la sécheresse."
+      }
+    },
+    {
+      "terme": "frugivore",
+      "foretmap": {
+        "code": "FM0520",
+        "niveau": "base",
+        "definition": "Animal qui se nourrit surtout de fruits."
+      },
+      "gl": {
+        "code": "GL0111",
+        "niveau": "approfondissement",
+        "definition": "Animal qui se nourrit principalement de fruits."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal qui se nourrit surtout de fruits."
+      }
+    },
+    {
+      "terme": "granivore",
+      "foretmap": {
+        "code": "FM0521",
+        "niveau": "base",
+        "definition": "Animal qui se nourrit surtout de graines."
+      },
+      "gl": {
+        "code": "GL0120",
+        "niveau": "approfondissement",
+        "definition": "Animal qui se nourrit principalement de graines."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal qui se nourrit surtout de graines."
+      }
+    },
+    {
+      "terme": "insectivore",
+      "foretmap": {
+        "code": "FM0523",
+        "niveau": "base",
+        "definition": "Animal qui se nourrit surtout d'insectes."
+      },
+      "gl": {
+        "code": "GL0135",
+        "niveau": "base",
+        "definition": "Animal qui se nourrit principalement d'insectes."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal qui se nourrit surtout d'insectes."
+      }
+    },
+    {
+      "terme": "charognard",
+      "foretmap": {
+        "code": "FM0525",
+        "niveau": "base",
+        "definition": "Animal qui se nourrit de cadavres d'animaux, appelés charognes."
+      },
+      "gl": {
+        "code": "GL0040",
+        "niveau": "approfondissement",
+        "definition": "Animal qui mange des cadavres qu'il n'a pas chassés lui-même."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Animal qui se nourrit de cadavres d'animaux."
+      }
+    },
+    {
+      "terme": "observation",
+      "foretmap": {
+        "code": "FM0532",
+        "niveau": "base",
+        "definition": "Ce que l'on constate soi-même, avec ses sens ou un instrument (loupe, jumelles), et que l'on note sans l'interpréter."
+      },
+      "gl": {
+        "code": "GL0179",
+        "niveau": "base",
+        "definition": "Action de regarder attentivement pour comprendre."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Ce que l'on constate avec ses sens ou un instrument (loupe, jumelles), sans l'interpréter."
+      }
+    },
+    {
+      "terme": "hypothèse",
+      "foretmap": {
+        "code": "FM0533",
+        "niveau": "base",
+        "definition": "Explication possible d'un fait, que l'on doit ensuite vérifier par une observation, une expérience ou une recherche documentaire."
+      },
+      "gl": {
+        "code": "GL0130",
+        "niveau": "approfondissement",
+        "definition": "Explication possible d'un phénomène, à vérifier par l'expérience."
+      },
+      "commun": {
+        "niveau": "base",
+        "definition": "Explication possible d'un fait, à vérifier par une observation ou une expérience."
+      }
+    }
+  ]
+}
