@@ -37,7 +37,8 @@ describe('FmJournalImportButton — bouton d’import partagé, garde de session
     const onImported = vi.fn();
     apiMock.mockResolvedValue({ import: { id: 5 } });
     render(<FmJournalImportButton {...base} onImported={onImported} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ajouter « Noisetier » au carnet' }));
+    expect(screen.getByText('+ Ajouter à mon carnet')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter « Noisetier » à mon carnet' }));
     await waitFor(() => expect(screen.getByText('✓ Dans mon carnet')).toBeInTheDocument());
     expect(apiMock).toHaveBeenCalledWith('/api/user-journal/me/imports', 'POST', {
       resourceType: 'plant',

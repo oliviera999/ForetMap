@@ -6,6 +6,7 @@ const assert = require('node:assert');
 const request = require('supertest');
 const { app } = require('../server');
 const { initSchema } = require('../database');
+const { setSetting } = require('../lib/settings');
 const { createGlAdmin, createGlClass, createGlPlayer } = require('./helpers/glFixtures');
 
 let playerToken = '';
@@ -34,6 +35,18 @@ test('GET /api/gl/auth/config expose un payload stable', async () => {
   assert.strictEqual(typeof res.body?.brand?.fonts, 'object');
   assert.strictEqual(typeof res.body?.allowGoogleStaff, 'boolean');
   assert.strictEqual(typeof res.body?.allowPlayerLinkForetmap, 'boolean');
+});
+
+test('GET /api/gl/auth/config : effacement à la déconnexion, selon le réglage', async () => {
+  const lire = async () =>
+    (await request(app).get('/api/gl/auth/config').expect(200)).body.clearLocalDataOnLogout;
+  assert.strictEqual(await lire(), true);
+  await setSetting('privacy.clear_local_data_on_logout', false);
+  try {
+    assert.strictEqual(await lire(), false);
+  } finally {
+    await setSetting('privacy.clear_local_data_on_logout', true);
+  }
 });
 
 test('GET /api/gl/auth/me requiert un token', async () => {

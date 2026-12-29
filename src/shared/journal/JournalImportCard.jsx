@@ -9,7 +9,8 @@ import { formatDateTime } from '../utils/formatDateTime.js';
  * fournit ses métadonnées de types (`meta`) et son habillage (`ui`).
  *
  * @param {object} props
- * @param {object} props.item `{ id, resourceType, resourceRef, title, createdAt, pinned }`
+ * @param {object} props.item `{ id, resourceType, resourceRef, title, createdAt, pinned }` ;
+ *   `available: false` = fiche fermée à ce lecteur (« Voir » disparaît, le reste demeure)
  * @param {(nav: object) => void} [props.onNavigateTab]
  * @param {(importId) => Promise<unknown>} [props.onDelete]
  * @param {(importId, pinned: boolean) => Promise<unknown>} [props.onTogglePin]
@@ -20,6 +21,7 @@ import { formatDateTime } from '../utils/formatDateTime.js';
  * @param {string} [props.ui.cardClassName] classe de surface du produit (`card`, `gl-panel`)
  * @param {string} [props.ui.hintClassName] classe de texte secondaire (`hint`, `gl-hint`)
  * @param {string} [props.ui.actionsClassName] classe additionnelle du bloc d'actions
+ * @param {{ removeImport: (label: string) => string }} props.ui.words mots du produit
  * @param {import('react').ElementType} [props.ui.Button] composant bouton (défaut : `Button` partagé)
  * @param {object} [props.ui.buttonProps] props communes aux boutons (variante, classes du thème)
  */
@@ -36,7 +38,7 @@ export function JournalImportCard({
   const [removing, setRemoving] = useState(false);
   const [pinning, setPinning] = useState(false);
   const typeMeta = meta.importTypeMeta(item.resourceType);
-  const nav = meta.importTargetNav(item.resourceType, item.resourceRef);
+  const nav = meta.importTargetNav(item.resourceType, item.resourceRef, item);
   const label = item.title || `${item.resourceType} · ${item.resourceRef}`;
   const pinned = !!item.pinned;
   const p = ui.classPrefix;
@@ -45,7 +47,7 @@ export function JournalImportCard({
 
   async function handleRemove() {
     if (removing) return;
-    if (!(await confirm({ message: `Retirer « ${label} » du carnet ?`, danger: true }))) {
+    if (!(await confirm({ message: ui.words.removeImport(label), danger: true }))) {
       return;
     }
     setRemoving(true);
@@ -82,6 +84,9 @@ export function JournalImportCard({
           <h3 className={`${p}__import-title`}>{label}</h3>
           {item.createdAt ? (
             <p className={ui.hintClassName || ''}>Ajouté le {formatDateTime(item.createdAt)}</p>
+          ) : null}
+          {item.available === false ? (
+            <p className={ui.hintClassName || ''}>Fiche non accessible</p>
           ) : null}
         </div>
       </div>

@@ -153,6 +153,7 @@ export function useAppTargetNavigation({
     consumeTasksFocusRequest,
     forumThreadRequest,
     consumeForumThreadRequest,
+    openTarget,
     openNotificationAction,
   };
 }

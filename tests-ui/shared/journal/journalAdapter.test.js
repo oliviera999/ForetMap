@@ -30,9 +30,13 @@ describe('createJournalAdapter — un seul contrat de routes pour ForetMap et G&
     });
     await a.fetchSubjectJournal(3);
     await a.resolveEmbeds([]);
+    await a.fetchFeed();
+    await a.fetchFeed('class_id=4');
     expect(request.mock.calls).toEqual([
       ['/api/gl/player-journal/players/3'],
       ['/api/gl/player-journal/embeds/resolve', 'POST', { embeds: [] }],
+      ['/api/gl/player-journal/feed'],
+      ['/api/gl/player-journal/feed?class_id=4'],
     ]);
   });
 });

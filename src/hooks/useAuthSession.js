@@ -12,7 +12,7 @@ import {
   clearStoredSession,
 } from '../services/api';
 import { isOfflineError, subscribeNetworkStatus } from '../shared/networkStatus.js';
-import { isPasswordChangeRequiredError } from '../utils/passwordChangeRequired.js';
+import { isPasswordChangeRequiredError } from '../shared/passwordChangeRequired.js';
 
 /** Toast de la déconnexion forcée par défaut (401 `deleted: true`). */
 export const ACCOUNT_DELETED_MESSAGE = 'Votre compte a été supprimé par un responsable.';

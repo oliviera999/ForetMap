@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../ui/Button.jsx';
 import { renderMarkdownToSafeHtml } from '../platform/markdown.js';
 import { formatDateTime } from '../utils/formatDateTime.js';
@@ -7,12 +7,16 @@ import { filterRowsByLocalPeriod } from './journalPeriod.js';
 import { useJournalEmbedTitles } from './useJournalEmbedTitles.js';
 import { getBrandOrgName } from '../brand/brandNames.js';
 import { useHtmlAsIs, assetsNotInBody } from './journalImages.js';
+import { hasPendingJournalImages, waitForJournalImages } from './journalPrint.js';
+
+/** Options du livre : cibles tactiles de 44 px. */
+const OPTION_STYLE = { display: 'flex', alignItems: 'center', gap: 6, minHeight: 44 };
+const DATE_STYLE = { minHeight: 44 };
 
 function BookArticlePage({
   article,
   adapter,
   ui,
-  articleExtraLine,
   ImageComponent = 'img',
   useHtmlImages = useHtmlAsIs,
 }) {
@@ -30,7 +34,7 @@ function BookArticlePage({
   const displayHtml = useHtmlImages(hydratedHtml);
   const Img = ImageComponent;
   const p = ui.classPrefix;
-  const extra = typeof articleExtraLine === 'function' ? articleExtraLine(article) : null;
+  const extra = ui.placeLine(article);
   const assets = assetsNotInBody(article.assets, article.bodyMarkdown);
   const title = String(article.title || '').trim() || 'Article sans titre';
   return (
@@ -67,20 +71,20 @@ function BookArticlePage({
 
 /**
  * Vue « livre » imprimable du carnet : couverture, sommaire, pages articles, annexes
- * (éléments appris), colophon. Impression via window.print() (@media print).
+ * (éléments ajoutés), colophon. Impression via window.print() (@media print), une fois les images là.
  *
  * @param {object} props
  * @param {object[]} props.articles
  * @param {object[]} props.imports
  * @param {import('./journalAdapter.js').JournalAdapter} props.adapter
- * @param {object} props.ui
+ * @param {object} props.ui habillage produit ; ses mots (`ui.words`) nomment le livre, et
+ *   `ui.placeLine` dit le lieu d'un article
  * @param {string} props.ownerLabel
- * @param {string} [props.productLabel='Carnet']
+ * @param {string} [props.productLabel] défaut : `ui.words.name`
  * @param {string} [props.orgName] Établissement mentionné au colophon ; marque du build par défaut.
  * @param {boolean} [props.yearbook=false] options livre de l’année (période + épinglés)
  * @param {() => void} [props.onClose]
  * @param {(type: string) => { label: string, icon?: string }} props.importTypeMeta
- * @param {(article: object) => string|null} [props.articleExtraLine]
  * @param {import('react').ElementType} [props.ImageComponent] composant des illustrations
  * @param {(html: string) => string} [props.useHtmlImages] réécriture des `<img>` du Markdown
  */
@@ -90,12 +94,11 @@ export function JournalBookView({
   adapter,
   ui,
   ownerLabel,
-  productLabel = 'Carnet',
+  productLabel = ui.words.name,
   orgName = getBrandOrgName(),
   yearbook = false,
   onClose = null,
   importTypeMeta,
-  articleExtraLine = null,
   ImageComponent = 'img',
   useHtmlImages = useHtmlAsIs,
 }) {
@@ -108,6 +111,8 @@ export function JournalBookView({
   const [periodStart, setPeriodStart] = useState('');
   const [periodEnd, setPeriodEnd] = useState('');
   const [preface, setPreface] = useState('');
+  const [preparing, setPreparing] = useState(false);
+  const bookRef = useRef(null);
 
   const filteredArticles = useMemo(() => {
     let rows = Array.isArray(articles) ? [...articles] : [];
@@ -153,19 +158,31 @@ export function JournalBookView({
     return () => document.body.classList.remove('journal-book-open');
   }, []);
 
-  function handlePrint() {
+  async function handlePrint() {
+    const book = bookRef.current;
+    if (hasPendingJournalImages(book)) {
+      setPreparing(true);
+      await waitForJournalImages(book);
+      if (!book.isConnected) return; // livre refermé pendant l'attente
+      setPreparing(false);
+    }
     window.print();
   }
 
   return (
-    <div className={`${p}-book fm-journal-book`} data-testid="journal-book">
+    <div ref={bookRef} className={`${p}-book fm-journal-book`} data-testid="journal-book">
       <div className={`${p}-book__toolbar fm-journal-book__toolbar fm-journal-book__no-print`}>
         {onClose ? (
           <Btn {...btnProps} onClick={onClose}>
-            Retour au carnet
+            {ui.words.back}
           </Btn>
         ) : null}
-        <Btn {...primaryProps} onClick={handlePrint}>
+        <Btn
+          {...primaryProps}
+          onClick={handlePrint}
+          loading={preparing}
+          loadingLabel="Préparation des images…"
+        >
           Imprimer / PDF
         </Btn>
       </div>
@@ -175,7 +192,7 @@ export function JournalBookView({
           className={`${p}-book__options fm-journal-book__no-print`}
           style={{ display: 'grid', gap: 8, marginBottom: 16 }}
         >
-          <label className={ui.hintClassName || ''}>
+          <label className={ui.hintClassName || ''} style={OPTION_STYLE}>
             <input
               type="checkbox"
               checked={pinnedOnly}
@@ -184,17 +201,23 @@ export function JournalBookView({
             Articles et découvertes épinglés seulement
           </label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <label className={ui.hintClassName || ''}>
+            <label className={ui.hintClassName || ''} style={OPTION_STYLE}>
               Du{' '}
               <input
                 type="date"
+                style={DATE_STYLE}
                 value={periodStart}
                 onChange={(e) => setPeriodStart(e.target.value)}
               />
             </label>
-            <label className={ui.hintClassName || ''}>
+            <label className={ui.hintClassName || ''} style={OPTION_STYLE}>
               au{' '}
-              <input type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />
+              <input
+                type="date"
+                style={DATE_STYLE}
+                value={periodEnd}
+                onChange={(e) => setPeriodEnd(e.target.value)}
+              />
             </label>
           </div>
           <label className={ui.hintClassName || ''}>
@@ -212,7 +235,7 @@ export function JournalBookView({
 
       <header className={`${p}-book__cover fm-journal-book__cover`}>
         <p className={ui.hintClassName || ''}>{productLabel}</p>
-        <h1>Carnet de {ownerLabel}</h1>
+        <h1>{ui.words.titleOf(ownerLabel)}</h1>
         <p>Année scolaire {schoolYear}</p>
         {preface.trim() ? (
           <p
@@ -246,7 +269,6 @@ export function JournalBookView({
           article={article}
           adapter={adapter}
           ui={ui}
-          articleExtraLine={articleExtraLine}
           ImageComponent={ImageComponent}
           useHtmlImages={useHtmlImages}
         />
@@ -255,7 +277,7 @@ export function JournalBookView({
       <section className={`${p}-book__annex fm-journal-book__annex`}>
         <h2>Annexes — Mes découvertes</h2>
         {importsByType.length === 0 ? (
-          <p className={ui.hintClassName || ''}>Aucun élément appris dans cette sélection.</p>
+          <p className={ui.hintClassName || ''}>Aucun élément ajouté dans cette sélection.</p>
         ) : (
           importsByType.map(([type, items]) => {
             const meta = importTypeMeta(type);
@@ -286,7 +308,7 @@ export function JournalBookView({
 
       <footer className={`${p}-book__colophon fm-journal-book__colophon`}>
         <p className={ui.hintClassName || ''}>
-          {[productLabel, orgName, 'Carnet personnel'].filter(Boolean).join(' · ')} ·{' '}
+          {[productLabel, orgName, ui.words.personal].filter(Boolean).join(' · ')} ·{' '}
           {formatDateTime(new Date().toISOString())}
         </p>
       </footer>

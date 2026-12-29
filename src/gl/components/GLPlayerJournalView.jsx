@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { getBuildBrand } from '../../shared/brand/brandNames.js';
-import { playerJournalAdapter } from '../services/playerJournalAdapter.js';
-import { useJournalFeed } from '../../shared/journal/useJournalFeed.js';
+import { createPlayerJournalOfflineAdapter } from '../services/playerJournalOfflineAdapter.js';
+import { useOfflineJournal } from '../../shared/journal/useOfflineJournal.js';
 import { JournalFeedToolbar } from '../../shared/journal/JournalFeedToolbar.jsx';
 import { JournalBookView } from '../../shared/journal/JournalBookView.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLPlayerJournalArticleCard } from './GLPlayerJournalArticleCard.jsx';
 import { GLPlayerJournalImportCard } from './GLPlayerJournalImportCard.jsx';
+import { GLJournalImage, useGlJournalHtmlImages } from '../services/glJournalImages.js';
 import { GL_JOURNAL_UI } from './journalUi.js';
 import { GLHelpPanel } from './GLHelpPanel.jsx';
 import { useGlHelpContent } from '../hooks/useGlHelpContent.js';
@@ -22,9 +23,23 @@ const JOURNAL_AJOUT =
 
 /**
  * « Mon journal » G&L : lecture-first, édition ciblée, impression livre.
+ * `auth` : session en cours ; `displayName` est le pseudo du joueur connecté.
  */
-export function GLPlayerJournalView({ gameState, onNavigateTab }) {
-  const feed = useJournalFeed(playerJournalAdapter);
+export function GLPlayerJournalView({ gameState, auth = null, onNavigateTab }) {
+  // Un article retient le monde où se trouve la caravane quand l'élève le commence.
+  const gameRef = useRef(null);
+  gameRef.current = gameState?.game ?? null;
+  const createAdapter = useCallback(
+    ({ onOfflineChange }) =>
+      createPlayerJournalOfflineAdapter({ getGame: () => gameRef.current, onOfflineChange }),
+    [],
+  );
+  const { adapter, feed, offline, draftNotice, stopEdit, resume } = useOfflineJournal(
+    createAdapter,
+    {
+      ui: GL_JOURNAL_UI,
+    },
+  );
   const { title: helpTitle, body: helpBody } = useGlHelpContent('tab:my-journal');
   const [bookOpen, setBookOpen] = useState(false);
 
@@ -35,24 +50,20 @@ export function GLPlayerJournalView({ gameState, onNavigateTab }) {
     return rows.map((r) => String(r.spell_code || r.spellCode || '').trim()).filter(Boolean);
   }, [gameState?.game?.chapter_spells]);
 
-  const ownerLabel =
-    gameState?.player?.display_name ||
-    gameState?.player?.pseudo ||
-    gameState?.me?.pseudo ||
-    'Mon journal';
-
   if (bookOpen) {
     return (
       <JournalBookView
         articles={feed.articles}
         imports={feed.imports}
-        adapter={playerJournalAdapter}
+        adapter={adapter}
         ui={GL_JOURNAL_UI}
-        ownerLabel={ownerLabel}
+        ownerLabel={String(auth?.displayName || '').trim()}
         productLabel={getBuildBrand().glName}
         yearbook
         onClose={() => setBookOpen(false)}
         importTypeMeta={importTypeMeta}
+        ImageComponent={GLJournalImage}
+        useHtmlImages={useGlJournalHtmlImages}
       />
     );
   }
@@ -72,51 +83,41 @@ export function GLPlayerJournalView({ gameState, onNavigateTab }) {
       <GLHelpPanel helpKey="tab:my-journal" title={helpTitle} body={helpBody} defaultOpen={false} />
 
       <div className="gl-player-journal__actions gl-inline-actions">
-        <GLButton type="button" onClick={feed.createArticle} disabled={feed.creating}>
-          {feed.creating ? 'Création…' : '+ Nouvel article'}
+        <GLButton type="button" onClick={feed.createArticle}>
+          + Nouvel article
         </GLButton>
         {feed.totalCount > 0 ? (
           <GLButton type="button" variant="secondary" onClick={() => setBookOpen(true)}>
             Imprimer mon journal
           </GLButton>
         ) : null}
-        {feed.error ? (
-          <GLButton type="button" variant="secondary" onClick={feed.reload}>
+        {feed.error || offline ? (
+          <GLButton type="button" variant="secondary" onClick={resume}>
             Réessayer
           </GLButton>
         ) : null}
       </div>
 
       {!feed.loading && feed.totalCount > 0 ? (
-        <JournalFeedToolbar
-          feed={feed}
-          ui={GL_JOURNAL_UI}
-          searchLabel="Rechercher dans mon journal"
-        />
+        <JournalFeedToolbar feed={feed} ui={GL_JOURNAL_UI} />
       ) : null}
 
       {feed.error ? <p className="gl-error">{feed.error}</p> : null}
 
+      {offline ? (
+        <p className="gl-hint" role="status">
+          {GL_JOURNAL_UI.words.offline}
+        </p>
+      ) : null}
+      {draftNotice ? (
+        <p className="gl-hint" role="status">
+          {draftNotice}
+        </p>
+      ) : null}
+
       {feed.loading ? (
         <p className="gl-hint">Chargement de ton journal…</p>
-      ) : feed.totalCount === 0 ? (
-        <div className="gl-player-journal__empty">
-          <p className="gl-hint">Ton journal est encore vide. Deux façons de le remplir :</p>
-          <ul className="gl-hint">
-            <li>
-              <strong>Écris un article</strong> — clique sur « + Nouvel article » (texte, images, ou
-              les deux).
-            </li>
-            <li>
-              <strong>Ajoute ce que tu as lu</strong> — {JOURNAL_AJOUT}
-            </li>
-          </ul>
-        </div>
-      ) : feed.timeline.length === 0 ? (
-        <p className="gl-hint gl-player-journal__empty">
-          Aucune entrée ne correspond à ta recherche ou à ce filtre.
-        </p>
-      ) : (
+      ) : feed.timeline.length > 0 ? (
         <div className="gl-player-journal__articles">
           {feed.timeline.map((entry) =>
             entry.kind === 'article' ? (
@@ -127,10 +128,12 @@ export function GLPlayerJournalView({ gameState, onNavigateTab }) {
                 chapterSpells={chapterSpells}
                 editing={String(feed.editingId) === String(entry.data.id)}
                 onStartEdit={(id) => feed.setEditingId(id)}
-                onStopEdit={() => feed.setEditingId(null)}
+                onStopEdit={stopEdit}
                 onArticleChange={feed.applyArticle}
+                onLateError={feed.reportError}
                 onDelete={feed.deleteArticle}
                 onTogglePin={feed.pinArticle}
+                adapter={adapter}
               />
             ) : (
               <GLPlayerJournalImportCard
@@ -142,6 +145,23 @@ export function GLPlayerJournalView({ gameState, onNavigateTab }) {
               />
             ),
           )}
+        </div>
+      ) : feed.totalCount > 0 ? (
+        <p className="gl-hint gl-player-journal__empty">
+          Aucune entrée ne correspond à ta recherche ou à ce filtre.
+        </p>
+      ) : offline ? null : (
+        <div className="gl-player-journal__empty">
+          <p className="gl-hint">Ton journal est encore vide. Deux façons de le remplir :</p>
+          <ul className="gl-hint">
+            <li>
+              <strong>Écris un article</strong> — clique sur « + Nouvel article » (texte, images, ou
+              les deux).
+            </li>
+            <li>
+              <strong>Ajoute ce que tu as lu</strong> — {JOURNAL_AJOUT}
+            </li>
+          </ul>
         </div>
       )}
     </section>

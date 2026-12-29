@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccountDeletedError, getAuthUserId } from '../../services/api';
-import { createOfflineJournalAdapter } from '../../services/userJournalOfflineAdapter.js';
-import { useJournalFeed } from '../../shared/journal/useJournalFeed.js';
+import { useCallback, useState } from 'react';
+import { AccountDeletedError } from '../../services/api';
+import { createUserJournalOfflineAdapter } from '../../services/userJournalOfflineAdapter.js';
+import { useOfflineJournal } from '../../shared/journal/useOfflineJournal.js';
 import { JournalFeedToolbar } from '../../shared/journal/JournalFeedToolbar.jsx';
 import { JournalBookView } from '../../shared/journal/JournalBookView.jsx';
 import { UserJournalArticleCard } from './UserJournalArticleCard.jsx';
 import { UserJournalImportCard } from './UserJournalImportCard.jsx';
+import { JournalBadgeNotice } from './JournalBadgeNotice.jsx';
 import { FM_JOURNAL_UI } from './journalUi.js';
 import { HelpPanel } from '../HelpPanel.jsx';
 import { useHelp } from '../../hooks/useHelp.js';
@@ -25,7 +26,7 @@ export function UserJournalView({
   onForceLogout = null,
   onNavigateTab = null,
   isTeacher = false,
-  bookOwnerLabel = 'Mon carnet',
+  bookOwnerLabel = '',
 }) {
   const publicSettings = usePublicSettings();
   const { isHelpEnabled, hasSeenSection, markSectionSeen, trackPanelOpen, trackPanelDismiss } =
@@ -38,77 +39,10 @@ export function UserJournalView({
     },
     [onForceLogout],
   );
-  // Carnet sans réseau (piste D) : adaptateur stable pour la durée de la vue ; la file des
-  // brouillons est propre au compte connecté (tablette partagée).
-  const userIdRef = useRef('');
-  userIdRef.current = getAuthUserId();
-  const [offline, setOffline] = useState(false);
-  const [draftNotice, setDraftNotice] = useState('');
-  const adapter = useMemo(
-    () =>
-      createOfflineJournalAdapter({
-        getUserId: () => userIdRef.current,
-        onOfflineChange: setOffline,
-      }),
-    [],
+  const { adapter, feed, offline, draftNotice, stopEdit, resume } = useOfflineJournal(
+    createUserJournalOfflineAdapter,
+    { ui: FM_JOURNAL_UI, onError },
   );
-  const feed = useJournalFeed(adapter, { onError });
-  const feedRef = useRef(feed);
-  feedRef.current = feed;
-
-  /**
-   * Envoie les brouillons écrits sans réseau — sauf celui qu'on édite encore — puis recharge
-   * le fil pour que l'article du serveur remplace le brouillon.
-   * @param {{ skipArticleIds?: Array<string|number> }} [options]
-   */
-  const sendDrafts = useCallback(
-    async ({ skipArticleIds } = {}) => {
-      const current = feedRef.current;
-      const skip = skipArticleIds ?? (current.editingId != null ? [String(current.editingId)] : []);
-      const out = await adapter.flushDrafts({ skipArticleIds: skip }).catch(() => null);
-      if (!out) return null;
-      if (out.synced > 0 || out.refused.length > 0) {
-        const editing = feedRef.current.editingId;
-        if (editing != null && out.idMap.has(String(editing))) {
-          feedRef.current.setEditingId(out.idMap.get(String(editing)));
-        }
-        await feedRef.current.reload();
-      }
-      if (out.refused.length > 0) {
-        setDraftNotice(
-          `Un article écrit sans réseau n’a pas pu être envoyé : ${out.refused[0].message}. Il reste dans ton carnet pour que tu le corriges.`,
-        );
-      } else if (out.synced > 0) {
-        setDraftNotice(
-          out.synced > 1
-            ? `${out.synced} articles écrits sans réseau sont envoyés ✓`
-            : 'Ton article écrit sans réseau est envoyé ✓',
-        );
-      }
-      return out;
-    },
-    [adapter],
-  );
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    if (typeof navigator === 'undefined' || navigator.onLine !== false) void sendDrafts();
-    const onOnline = async () => {
-      const out = await sendDrafts();
-      // Le fil complet revient avec le réseau, même sans brouillon à envoyer.
-      if (!out || (out.synced === 0 && out.refused.length === 0)) await feedRef.current.reload();
-    };
-    window.addEventListener('online', onOnline);
-    return () => window.removeEventListener('online', onOnline);
-  }, [sendDrafts]);
-
-  const stopEdit = useCallback(() => {
-    const wasEditing = feedRef.current.editingId;
-    feedRef.current.setEditingId(null);
-    if (wasEditing != null && String(wasEditing).startsWith('local-')) {
-      void sendDrafts({ skipArticleIds: [] });
-    }
-  }, [sendDrafts]);
 
   if (bookOpen) {
     return (
@@ -147,27 +81,23 @@ export function UserJournalView({
           ) : null}
         </div>
         <p className="hint fm-journal__intro">
-          Feuillette ton carnet : articles et éléments appris. Écris un article, importe une espèce
-          ou un terme marqué comme appris. Les professeurs peuvent le consulter pour t’accompagner.
+          Feuillette ton carnet : écris un article, ajoute une espèce ou un terme marqué comme
+          appris, une zone de la carte, une de tes observations ou une clé d’identification. Les
+          professeurs peuvent le consulter pour t’accompagner.
         </p>
       </header>
 
       <div className="fm-journal__actions">
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={feed.createArticle}
-          disabled={feed.creating}
-        >
-          {feed.creating ? 'Création…' : '+ Nouvel article'}
+        <button type="button" className="btn btn-primary" onClick={feed.createArticle}>
+          + Nouvel article
         </button>
         {feed.totalCount > 0 ? (
           <button type="button" className="btn btn-secondary" onClick={() => setBookOpen(true)}>
             Imprimer mon carnet
           </button>
         ) : null}
-        {feed.error ? (
-          <button type="button" className="btn btn-secondary" onClick={feed.reload}>
+        {feed.error || offline ? (
+          <button type="button" className="btn btn-secondary" onClick={resume}>
             Réessayer
           </button>
         ) : null}
@@ -181,8 +111,7 @@ export function UserJournalView({
 
       {offline ? (
         <p className="hint fm-journal__offline" role="status">
-          Pas de réseau : ton carnet complet s’affichera au retour du réseau. Tu peux écrire un
-          nouvel article : il est gardé sur l’appareil et partira tout seul.
+          {FM_JOURNAL_UI.words.offline}
         </p>
       ) : null}
       {draftNotice ? (
@@ -191,24 +120,11 @@ export function UserJournalView({
         </p>
       ) : null}
 
+      <JournalBadgeNotice />
+
       {feed.loading ? (
         <p className="hint">Chargement de ton carnet…</p>
-      ) : feed.totalCount === 0 && offline ? null : feed.totalCount === 0 ? (
-        <div className="fm-journal__empty">
-          <p className="hint">Ton carnet est encore vide. Deux façons de le remplir :</p>
-          <ul className="hint">
-            <li>
-              <strong>Écris un article</strong> — « + Nouvel article » (texte, images, ou les deux).
-            </li>
-            <li>
-              <strong>Importe un élément appris</strong> — sur une fiche espèce, un terme du
-              glossaire ou un tutoriel, marque-le comme appris puis « Ajouter au carnet ».
-            </li>
-          </ul>
-        </div>
-      ) : feed.timeline.length === 0 ? (
-        <p className="hint fm-journal__empty">Aucune entrée ne correspond à ta recherche.</p>
-      ) : (
+      ) : feed.timeline.length > 0 ? (
         <div className="fm-journal__feed">
           {feed.timeline.map((entry) =>
             entry.kind === 'article' ? (
@@ -221,6 +137,7 @@ export function UserJournalView({
                 onStartEdit={(id) => feed.setEditingId(id)}
                 onStopEdit={stopEdit}
                 onArticleChange={feed.applyArticle}
+                onLateError={feed.reportError}
                 onDelete={feed.deleteArticle}
                 onTogglePin={feed.pinArticle}
                 onForceLogout={onForceLogout}
@@ -236,6 +153,22 @@ export function UserJournalView({
               />
             ),
           )}
+        </div>
+      ) : feed.totalCount > 0 ? (
+        <p className="hint fm-journal__empty">Aucune entrée ne correspond à ta recherche.</p>
+      ) : offline ? null : (
+        <div className="fm-journal__empty">
+          <p className="hint">Ton carnet est encore vide. Deux façons de le remplir :</p>
+          <ul className="hint">
+            <li>
+              <strong>Écris un article</strong> — « + Nouvel article » (texte, images, ou les deux).
+            </li>
+            <li>
+              <strong>Ajoute un élément du site</strong> — sur la fiche d’une zone, une de tes
+              observations ou une clé d’identification : « Ajouter à mon carnet ». Une espèce, un
+              terme du glossaire ou un tutoriel se marque d’abord comme appris.
+            </li>
+          </ul>
         </div>
       )}
     </section>

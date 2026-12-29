@@ -28,6 +28,11 @@ export function listMySpeciesObservations() {
   return api(`${BASE}/me`);
 }
 
+/** Une observation, pour son auteur ou un valideur. @returns {Promise<{ observation: object }>} */
+export function getSpeciesObservation(id) {
+  return api(`${BASE}/${encodeURIComponent(id)}`);
+}
+
 export function deleteSpeciesObservation(id) {
   return api(`${BASE}/${encodeURIComponent(id)}`, 'DELETE');
 }

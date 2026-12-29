@@ -4,7 +4,7 @@ import { Button } from '../ui/Button.jsx';
 import { renderMarkdownToSafeHtml } from '../platform/markdown.js';
 import { formatDateTime } from '../utils/formatDateTime.js';
 import { downloadTextFile } from '../utils/downloadTextFile.js';
-import { buildJournalExport } from './journalExport.js';
+import { buildJournalExport, resolveExportEmbeds } from './journalExport.js';
 import { buildJournalTimeline } from './journalFeed.js';
 import { useJournalEmbedTitles } from './useJournalEmbedTitles.js';
 import { JournalBookView } from './JournalBookView.jsx';
@@ -14,7 +14,6 @@ function ReadArticle({
   article,
   adapter,
   ui,
-  articleExtraLine,
   ImageComponent = 'img',
   useHtmlImages = useHtmlAsIs,
 }) {
@@ -29,12 +28,12 @@ function ReadArticle({
     [article?.bodyMarkdown],
   );
   const hydratedHtml = useJournalEmbedTitles(html, adapter.resolveEmbeds);
-  // ForetMap sert ses illustrations derrière JWT : le produit passe alors un hook de
-  // réécriture (blob) et son composant image. Par défaut, rien n'est transformé.
+  // Illustrations servies derrière jeton : le produit passe un hook de réécriture (blob) et son
+  // composant image. Par défaut, rien n'est transformé.
   const displayHtml = useHtmlImages(hydratedHtml);
   const Img = ImageComponent;
   const p = ui.classPrefix;
-  const extra = typeof articleExtraLine === 'function' ? articleExtraLine(article) : null;
+  const extra = ui.placeLine(article);
   const usage = article.usage && typeof article.usage === 'object' ? article.usage : null;
   const assets = assetsNotInBody(article.assets, article.bodyMarkdown);
   return (
@@ -118,9 +117,8 @@ function ReadImport({ item, meta, ui }) {
  * @param {(subject: object|null, subjectId) => string} props.texts.subjectLabel
  * @param {(subject: object|null, subjectId) => string} props.texts.fileName nom du fichier exporté
  * @param {string} props.texts.empty message quand le carnet est vide
- * @param {(article: object) => string|null} [props.articleExtraLine] ligne produit sous le titre (zone…)
  * @param {import('react').ElementType} [props.ImageComponent] composant des illustrations
- *        (ForetMap : `AuthedImage`, les fichiers du carnet étant servis derrière JWT)
+ *        (servies derrière jeton, voir `src/shared/media/authedImages.jsx`)
  * @param {(html: string) => string} [props.useHtmlImages] hook de réécriture des `<img>` du
  *        Markdown rendu (même raison ; identité par défaut)
  */
@@ -132,7 +130,6 @@ export function JournalReadModal({
   meta,
   ui,
   texts,
-  articleExtraLine = null,
   ImageComponent = 'img',
   useHtmlImages = useHtmlAsIs,
 }) {
@@ -189,16 +186,19 @@ export function JournalReadModal({
     [articles, imports, importFilter],
   );
   const subjectLabel = texts.subjectLabel(subject, subjectId);
+  const title = ui.words.titleOf(subjectLabel);
 
-  function handleExport() {
+  async function handleExport() {
+    const embedCards = await resolveExportEmbeds(articles, adapter.resolveEmbeds);
     downloadTextFile(
       texts.fileName(subject, subjectId),
       buildJournalExport({
-        subjectLabel,
+        title,
         articles,
         imports,
         importTypeMeta: meta.importTypeMeta,
-        articleExtraLine,
+        articleExtraLine: ui.placeLine,
+        embedCards,
       }),
       'text/markdown;charset=utf-8',
     );
@@ -219,11 +219,10 @@ export function JournalReadModal({
           adapter={adapter}
           ui={ui}
           ownerLabel={subjectLabel}
-          productLabel={texts.productLabel || 'Carnet'}
+          productLabel={texts.productLabel || undefined}
           yearbook
           onClose={() => setBookOpen(false)}
           importTypeMeta={meta.importTypeMeta}
-          articleExtraLine={articleExtraLine}
           ImageComponent={ImageComponent}
           useHtmlImages={useHtmlImages}
         />
@@ -240,7 +239,7 @@ export function JournalReadModal({
       ariaLabelledBy={`${p}-read-title`}
     >
       <header className={ui.modalHeadClassName || ''}>
-        <h2 id={`${p}-read-title`}>Carnet de {subjectLabel}</h2>
+        <h2 id={`${p}-read-title`}>{title}</h2>
         <Btn {...btnProps} onClick={onClose} aria-label="Fermer">
           ✕
         </Btn>
@@ -254,7 +253,7 @@ export function JournalReadModal({
               <div className={`${p}-read-summary ${ui.actionsClassName || ''}`.trim()}>
                 <p className={ui.hintClassName || ''} style={{ margin: 0 }}>
                   <strong>{articles.length}</strong> article(s) · <strong>{imports.length}</strong>{' '}
-                  élément(s) appris
+                  élément(s) ajouté(s)
                 </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {importTypes.length > 1 ? (
@@ -289,7 +288,6 @@ export function JournalReadModal({
                     article={entry.data}
                     adapter={adapter}
                     ui={ui}
-                    articleExtraLine={articleExtraLine}
                     ImageComponent={ImageComponent}
                     useHtmlImages={useHtmlImages}
                   />

@@ -30,6 +30,8 @@ const article = {
   bodyMarkdown: 'Des têtards',
   createdAt: '2026-05-01T10:00:00Z',
   pinned: false,
+  zoneId: 'z1',
+  zoneName: 'Mare aux tritons',
   assets: [{ id: 1, url: '/uploads/t.jpg' }],
 };
 
@@ -54,12 +56,11 @@ describe('JournalArticleReadCard', () => {
         onEdit={onEdit}
         onDelete={onDelete}
         onTogglePin={onTogglePin}
-        extraMetaLine="Zone : Mare"
       />,
     );
     expect(screen.getByTestId('journal-article-read')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'La mare' })).toBeInTheDocument();
-    expect(screen.getByText(/Zone : Mare/)).toBeInTheDocument();
+    expect(screen.getByText(/ · Mare aux tritons$/)).toBeInTheDocument();
     // alt="" → rôle présentation (pas `img` accessible)
     expect(document.querySelector('.fm-journal__asset-thumb')).toHaveAttribute(
       'src',
@@ -75,6 +76,22 @@ describe('JournalArticleReadCard', () => {
     fireEvent.click(screen.getByRole('button', { name: /Supprimer/i }));
     await waitFor(() => expect(confirmMock).toHaveBeenCalled());
     expect(onDelete).toHaveBeenCalledWith(42);
+  });
+
+  test('gardé sur l’appareil : dit, avec la cause d’un refus, et pas épinglable', () => {
+    const card = (extra) => (
+      <JournalArticleReadCard
+        article={{ ...article, local: true, ...extra }}
+        adapter={adapter}
+        ui={FM_JOURNAL_UI}
+        onTogglePin={vi.fn()}
+      />
+    );
+    const { rerender } = render(card({}));
+    expect(screen.getByText(/partira tout seul au retour du réseau/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Épingler/i })).toBeNull();
+    rerender(card({ offlineError: 'Zone introuvable' }));
+    expect(screen.getByText(/Pas encore envoyé : Zone introuvable/)).toBeInTheDocument();
   });
 
   test('annulation confirm : pas de suppression', async () => {

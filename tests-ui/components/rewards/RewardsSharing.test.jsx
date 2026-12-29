@@ -162,6 +162,66 @@ describe('hôte de célébration (arrivée dans l’application)', () => {
     expect(screen.queryByTestId('reward-celebration-host')).toBeNull();
   });
 
+  describe('pendant la visite, sans quitter la page', () => {
+    const NOTHING = { ...ME, rewards: [] };
+    const loads = () => apiMock.mock.calls.filter(([url]) => url === '/api/rewards/me').length;
+    const notify = (kind) =>
+      act(async () => {
+        window.dispatchEvent(new CustomEvent('foretmap_notifications_new', { detail: { kind } }));
+      });
+
+    test('notification de badge (temps réel) : fêté aussitôt ; autre notification : rien', async () => {
+      apiMock.mockResolvedValue(NOTHING);
+      render(<RewardsCelebrationHost enabled />);
+      await waitFor(() => expect(loads()).toBe(1));
+      await notify('task');
+      expect(loads()).toBe(1);
+      apiMock.mockResolvedValue(ME);
+      await notify('reward');
+      expect(await screen.findByTestId('reward-celebration-host')).toBeInTheDocument();
+    });
+
+    test('sans temps réel : la réponse du carnet suffit', async () => {
+      vi.useFakeTimers();
+      try {
+        apiMock.mockResolvedValue(NOTHING);
+        render(<RewardsCelebrationHost enabled />);
+        await act(async () => {});
+        apiMock.mockResolvedValue(ME);
+        const progress = (tierReached) =>
+          window.dispatchEvent(
+            new CustomEvent('foretmap_journal_badge', { detail: { articleId: 1, tierReached } }),
+          );
+        progress(false);
+        await act(async () => vi.advanceTimersByTimeAsync(5000));
+        expect(loads()).toBe(1);
+        progress(true);
+        await act(async () => vi.advanceTimersByTimeAsync(5000));
+        expect(screen.getByTestId('reward-celebration-host')).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    test('l’élève écrit : la fenêtre attend qu’il quitte le champ', async () => {
+      apiMock.mockResolvedValue(NOTHING);
+      render(
+        <>
+          <textarea aria-label="Texte" />
+          <RewardsCelebrationHost enabled />
+        </>,
+      );
+      await waitFor(() => expect(loads()).toBe(1));
+      apiMock.mockResolvedValue(ME);
+      const field = screen.getByLabelText('Texte');
+      act(() => field.focus());
+      await notify('reward');
+      expect(loads()).toBe(1);
+      act(() => field.blur());
+      expect(await screen.findByTestId('reward-celebration-host')).toBeInTheDocument();
+    });
+  });
+
   test('module éteint : aucun appel', async () => {
     render(<RewardsCelebrationHost enabled={false} />);
     await act(async () => {});

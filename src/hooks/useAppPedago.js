@@ -108,6 +108,16 @@ export function useAppPedago({
     [setPlantCatalogPreview, navigateTab, chooseMap],
   );
 
+  /** Ouvre une clé d'identification précise (« Voir » depuis le carnet). */
+  const openPedagoIdKey = useCallback(
+    (idOrSlug) => {
+      setPedagoIdKeysInitialKey(idOrSlug || null);
+      navigateTab('id-keys');
+      setPlantCatalogPreview(null);
+    },
+    [setPlantCatalogPreview, navigateTab],
+  );
+
   // Séance pédagogique en cours (état, exécution, étapes, fin, lien `?seance=`) : hook
   // dédié, partagé avec l'arbre par `PedagoSessionProvider`. Le shell ne fournit que les
   // cibles de navigation des étapes.
@@ -206,6 +216,7 @@ export function useAppPedago({
     openPedagoGlossaryTerm,
     openPedagoQuizQuestion,
     openPedagoFoodWeb,
+    openPedagoIdKey,
     pedagoGlossaryCode,
     setPedagoGlossaryCode,
     pedagoQuizQuestionCode,

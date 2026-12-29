@@ -21,6 +21,7 @@ import {
 } from '../../shared/idKeyLeadCore.js';
 import { TutorialPreviewModal, tutorialPreviewPayload } from '../TutorialPreviewModal.jsx';
 import './idKeys.css';
+import { FmLearnAndImportSlot } from '../journal/FmLearnAndImportSlot.jsx';
 import { IdKeyArrival, arrivalFromLead } from './IdKeyArrival.jsx';
 import {
   IdKeyLeadEditor,
@@ -780,13 +781,25 @@ export function IdKeysView({
           <EditorPanel keyBundle={active} onReload={reloadActive} plants={plants} keys={items} />
         </>
       ) : (
-        <ReaderPanel
-          keyBundle={active}
-          onOpenPlant={onOpenPlant}
-          onOpenKey={(idOrSlug) => openKey(idOrSlug, 'read')}
-          onBack={() => setActive(null)}
-          canManage={canManage}
-        />
+        <>
+          {/* Hors du lecteur : présent pendant les questions comme à l'arrivée. */}
+          {active.is_published ? (
+            <FmLearnAndImportSlot
+              key={active.id}
+              resourceType="id_key"
+              resourceRef={active.id}
+              title={active.title}
+              learned
+            />
+          ) : null}
+          <ReaderPanel
+            keyBundle={active}
+            onOpenPlant={onOpenPlant}
+            onOpenKey={(idOrSlug) => openKey(idOrSlug, 'read')}
+            onBack={() => setActive(null)}
+            canManage={canManage}
+          />
+        </>
       )}
     </div>
   );

@@ -66,6 +66,7 @@ export const OBSERVATION_TEXTS = Object.freeze({
     'Pas de réseau et l’appareil ne peut pas garder ton observation. Réessaie plus tard.',
   confirmedOnSite: 'Confirmée sur le site',
   confirmedOnSiteHint: 'Un enseignant a validé une observation de cette espèce ici.',
+  viewTitle: 'Observation',
   myListTitle: 'Mes observations',
   myListEmpty: 'Tu n’as encore signalé aucune observation.',
   pendingOffline: 'En attente de réseau',

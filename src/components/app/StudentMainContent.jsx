@@ -11,6 +11,8 @@ import {
   TeacherStatsLazy,
   TutorialsViewLazy,
 } from './appLazyViews.js';
+import { openJournalItem } from '../../utils/journalNavigation.js';
+import { resolveNotebookOwnerName } from '../../utils/appIdentity.js';
 
 /**
  * Zone principale du shell **apprenant** (élève, visiteur, personnel, prof de classe, prof
@@ -93,6 +95,7 @@ export function StudentMainContent({
     openPlantCatalogPreviewById,
     openGlossaryPopover,
     openPedagoQuizQuestion,
+    openPedagoIdKey,
     pedagoGlossaryCode,
     setPedagoGlossaryCode,
     pedagoQuizQuestionCode,
@@ -114,6 +117,7 @@ export function StudentMainContent({
     consumeTasksFocusRequest,
     forumThreadRequest,
     consumeForumThreadRequest,
+    openTarget,
   } = requests;
 
   return (
@@ -197,9 +201,13 @@ export function StudentMainContent({
                     zones={zones}
                     isTeacher={isTeacher}
                     onForceLogout={forceLogout}
-                    onNavigateTab={(nav) => {
-                      if (nav?.tab) navigateTab(nav.tab);
-                    }}
+                    onNavigateTab={(nav) =>
+                      openJournalItem(nav, { navigateTab, openTarget, openIdKey: openPedagoIdKey })
+                    }
+                    bookOwnerLabel={resolveNotebookOwnerName(
+                      studentForUi,
+                      sessionUser?.displayName,
+                    )}
                   />
                 </TabSuspense>
               )}

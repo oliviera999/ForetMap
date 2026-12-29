@@ -7,7 +7,7 @@ const {
   normalizeArticleTitle,
   countJournalChars,
   extractJournalEmbeds,
-  isImportableResourceType,
+  IMPORT_TYPES,
   isAllowedJournalImageUrl,
   rewriteJournalImageUrls,
   journalAssetFileUrl,
@@ -44,12 +44,15 @@ test('extractJournalEmbeds — compat gl-journal-embed', () => {
   assert.strictEqual(embeds[0].ref, 'COMPOST');
 });
 
-test('isImportableResourceType — types FM', () => {
-  assert.strictEqual(isImportableResourceType('plant'), true);
-  assert.strictEqual(isImportableResourceType('glossary'), true);
-  assert.strictEqual(isImportableResourceType('tutorial'), true);
-  assert.strictEqual(isImportableResourceType('spell'), false);
-  assert.ok(EMBED_TYPES.has('module_stub'));
+test('IMPORT_TYPES — liste propre au carnet : apprentissages, zone, observation, clé', () => {
+  assert.deepStrictEqual([...IMPORT_TYPES].sort(), [
+    'glossary',
+    'id_key',
+    'plant',
+    'species_observation',
+    'tutorial',
+    'zone',
+  ]);
 });
 
 test('isAllowedJournalImageUrl — préfixe disque et route API', () => {

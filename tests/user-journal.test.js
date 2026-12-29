@@ -320,3 +320,121 @@ test('legacyTimestampToDate : ISO-8601 UTC, forme héritée locale, valeurs illi
     assert.ok(d instanceof Date && !Number.isNaN(d.getTime()));
   }
 });
+
+// --- Encart dont l'élément a disparu : l'article reste enregistrable ---
+
+const embedTag = (type, ref) =>
+  `<aside class="journal-embed" data-embed-type="${type}" data-ref="${ref}"></aside>`;
+
+const postArticle = (body) =>
+  request(app)
+    .post('/api/user-journal/me/articles')
+    .set('Authorization', `Bearer ${studentToken}`)
+    .send(body);
+
+const putArticle = (id, bodyMarkdown) =>
+  request(app)
+    .put(`/api/user-journal/me/articles/${id}`)
+    .set('Authorization', `Bearer ${studentToken}`)
+    .send({ bodyMarkdown });
+
+/** Une espèce, un terme et un tutoriel, que le test fera disparaître. */
+async function createEphemeralItems(tag) {
+  const plant = await execute('INSERT INTO plants (name) VALUES (?)', [`Éphémère ${tag} ${stamp}`]);
+  const code = `${tag}${String(stamp).slice(-9)}`;
+  await execute(
+    `INSERT INTO glossary_terms (glossary_code, terme, categorie, definition_courte, statut)
+     VALUES (?, ?, 'test', 'Définition à ne plus montrer', 'actif')`,
+    [code, `Terme ${tag} ${stamp}`],
+  );
+  const tuto = await execute(
+    "INSERT INTO tutorials (title, slug, type, summary, is_active) VALUES (?, ?, 'html', 'Résumé à ne plus montrer', 1)",
+    [`Tuto ${tag} ${stamp}`, `tuto-${tag.toLowerCase()}-${stamp}`],
+  );
+  return {
+    plantId: plant.insertId,
+    code,
+    tutorialId: tuto.insertId,
+    body: [
+      embedTag('plant', plant.insertId),
+      embedTag('glossary', code),
+      embedTag('tutorial', tuto.insertId),
+    ].join('\n\n'),
+    async vanish() {
+      await execute('DELETE FROM plants WHERE id = ?', [plant.insertId]);
+      await execute("UPDATE glossary_terms SET statut = 'archive' WHERE glossary_code = ?", [code]);
+      await execute('UPDATE tutorials SET is_active = 0 WHERE id = ?', [tuto.insertId]);
+    },
+    async cleanup() {
+      await execute('DELETE FROM glossary_terms WHERE glossary_code = ?', [code]);
+      await execute('DELETE FROM tutorials WHERE id = ?', [tuto.insertId]);
+    },
+  };
+}
+
+test('PUT — encarts déjà enregistrés, éléments supprimés ou archivés : l’article s’enregistre', async () => {
+  const items = await createEphemeralItems('PUT');
+  const created = await postArticle({ bodyMarkdown: `Notes.\n\n${items.body}` }).expect(201);
+  const id = created.body.article.id;
+  await items.vanish();
+
+  const saved = await putArticle(id, `Notes complétées.\n\n${items.body}`).expect(200);
+  assert.match(saved.body.article.bodyMarkdown, /complétées/);
+  assert.ok(saved.body.article.bodyMarkdown.includes(items.code), 'encart conservé');
+
+  // Nouveaux encarts : contrôlés comme avant (type, format, existence, exemplaire de plus).
+  for (const extra of [
+    embedTag('glossary', items.code),
+    embedTag('tutorial', '999999999'),
+    embedTag('plant', 'abc'),
+    embedTag('inconnu', 'x'),
+    embedTag('module_stub', 'nulle-part'),
+  ]) {
+    const refused = await putArticle(id, `${items.body}\n\n${extra}`).expect(400);
+    assert.ok(refused.body.error, extra);
+  }
+
+  // L'écran : références omises, sans contenu archivé.
+  const res = await request(app)
+    .post('/api/user-journal/embeds/resolve')
+    .set('Authorization', `Bearer ${studentToken}`)
+    .send({
+      embeds: [
+        { type: 'plant', ref: String(items.plantId) },
+        { type: 'glossary', ref: items.code },
+        { type: 'tutorial', ref: String(items.tutorialId) },
+        null,
+      ],
+    })
+    .expect(200);
+  assert.deepStrictEqual(res.body, { titles: {}, cards: {} });
+  await items.cleanup();
+});
+
+test('POST — brouillon hors ligne : un élément disparu avant l’envoi ne le bloque pas', async () => {
+  const items = await createEphemeralItems('OFF');
+  await items.vanish();
+
+  // Article créé en ligne (sans clé) : refus, comme avant.
+  await postArticle({ bodyMarkdown: items.body }).expect(400);
+
+  const sent = await postArticle({
+    client_uuid: `vanish-${stamp}-1`,
+    bodyMarkdown: `Écrit sans réseau.\n\n${items.body}`,
+  }).expect(201);
+  assert.ok(sent.body.article.bodyMarkdown.includes(items.code));
+  // Il reste ensuite modifiable.
+  await putArticle(sent.body.article.id, `Écrit sans réseau, relu.\n\n${items.body}`).expect(200);
+
+  // Type inconnu ou référence mal formée : toujours refusés.
+  let n = 2;
+  for (const bad of [
+    embedTag('inconnu', 'x'),
+    embedTag('plant', 'abc'),
+    embedTag('module_stub', 'nulle-part'),
+  ]) {
+    await postArticle({ client_uuid: `vanish-${stamp}-${n}`, bodyMarkdown: bad }).expect(400);
+    n += 1;
+  }
+  await items.cleanup();
+});

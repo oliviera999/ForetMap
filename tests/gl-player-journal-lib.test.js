@@ -37,6 +37,19 @@ test('stripDisallowedImageUrls retire les images hors préfixe', () => {
   assert.ok(out.includes('/uploads/gl-player-journal/3/'));
 });
 
+test('stripDisallowedImageUrls : adresse de route admise pour une illustration du joueur seulement', () => {
+  const assets = [{ id: 7, asset_path: 'gl-player-journal/3/a.jpg' }];
+  const body =
+    '<img src="/api/gl/player-journal/assets/7/file" alt="mare" />' +
+    '<img src="/api/gl/player-journal/assets/8/file">' +
+    '![x](/api/gl/player-journal/assets/70/file)';
+  assert.strictEqual(
+    stripDisallowedImageUrls(body, 3, assets),
+    '<img src="/uploads/gl-player-journal/3/a.jpg" alt="mare" />',
+  );
+  assert.strictEqual(stripDisallowedImageUrls(body, 3), '');
+});
+
 test('resolveJournalEmbedTitles dérive des cards (module_stub sans BDD)', async () => {
   const titles = await resolveJournalEmbedTitles([{ type: 'module_stub', ref: 'narrative' }]);
   assert.strictEqual(titles['module_stub|narrative'], 'Module narratif (à venir)');

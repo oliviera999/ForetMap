@@ -5,14 +5,15 @@ import { renderMarkdownToSafeHtml } from '../platform/markdown.js';
 import { formatDateTime } from '../utils/formatDateTime.js';
 import { useJournalEmbedTitles } from './useJournalEmbedTitles.js';
 import { useHtmlAsIs, assetsNotInBody } from './journalImages.js';
+import { draftStatusLine, isArticleOnServer } from './journalArticleMeta.js';
 
 /**
  * Carte lecture d’un article de carnet (mode feuilleter). Affiche le markdown enrichi,
- * les vignettes, les actions Épingler / Modifier / Supprimer. L’édition vit dans la
+ * son lieu (`ui.placeOf`), les vignettes, les actions Épingler / Modifier / Supprimer. L’édition vit dans la
  * carte produit (UserJournalArticleCard / GLPlayerJournalArticleCard).
  *
- * `ImageComponent` / `useHtmlImages` : ForetMap sert les illustrations derrière jeton et
- * passe `AuthedImage` / `useAuthedHtmlImages` ; G&L garde les valeurs par défaut.
+ * `ImageComponent` / `useHtmlImages` : les illustrations sont servies derrière jeton ; chaque
+ * produit passe son instance (`src/shared/media/authedImages.jsx`).
  */
 export function JournalArticleReadCard({
   article,
@@ -21,7 +22,6 @@ export function JournalArticleReadCard({
   onEdit = null,
   onDelete = null,
   onTogglePin = null,
-  extraMetaLine = null,
   deleting = false,
   pinning = false,
   ImageComponent = 'img',
@@ -48,6 +48,13 @@ export function JournalArticleReadCard({
   const displayHtml = useHtmlImages(hydratedHtml);
   const Img = ImageComponent;
   const dateLabel = article.updatedAt || article.createdAt;
+  const metaLine = [
+    dateLabel ? formatDateTime(dateLabel) : null,
+    ui.placeOf(article)?.label,
+    draftStatusLine(article),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <article
@@ -60,7 +67,7 @@ export function JournalArticleReadCard({
           {title}
         </h3>
         <div className={`${p}__import-actions`}>
-          {onTogglePin ? (
+          {onTogglePin && isArticleOnServer(article) ? (
             <Btn
               {...btnProps}
               onClick={() => onTogglePin(article.id, !pinned)}
@@ -98,10 +105,7 @@ export function JournalArticleReadCard({
           ) : null}
         </div>
       </header>
-      <p className={`${ui.hintClassName || ''} ${p}__article-meta`.trim()}>
-        {dateLabel ? <>{formatDateTime(dateLabel)}</> : null}
-        {extraMetaLine ? <> · {extraMetaLine}</> : null}
-      </p>
+      <p className={`${ui.hintClassName || ''} ${p}__article-meta`.trim()}>{metaLine}</p>
       {html ? (
         <div
           className={ui.markdownClassName || ''}

@@ -343,7 +343,17 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
   parures, sorts…), à la valeur réellement reçue : un gain arrêté par le plafond ne compte que pour ce qui est entré.
   La bourse de départ et la réserve de la caravane n'y figurent pas, et un sort remboursé n'est pas compté comme
   dépensé.
-- **Les carnets personnels** (« Mon journal ») se consultent en lecture, s'exportent et s'impriment en livre.
+- **Les journaux des élèves** (« Mon journal ») se lisent dans les statistiques, s'exportent et s'impriment en livre.
+  « Derniers articles des journaux » montre les 100 plus récents, avec un filtre par classe. Un prof ne
+  lit que les journaux de ses classes : celles reliées à un groupe ForetMap dont il est membre, et celles qu'il a
+  créées. Pour ouvrir une classe à un prof, il faut donc l'ajouter au groupe ForetMap de cette classe. Seul
+  l'administrateur du jeu lit tous les journaux. Quand un journal n'est pas lisible, son bouton « Journal »
+  n'apparaît pas.
+- **Ce que l'élève retrouve dans son journal** : chaque article garde le monde où il a été écrit, et la liste se filtre
+  par monde. Sans réseau, un nouvel article reste sur l'appareil et part au retour du réseau ; les images et
+  l'épinglage attendent le réseau.
+- **Tablette partagée** : à la déconnexion, si un article n'est pas parti, l'écran demande avant de l'effacer de
+  l'appareil. Si la session se ferme toute seule, l'article attend la prochaine connexion de son auteur.
 - **Le journal de la partie** garde la trace des faits du tour.
 
 ## Le camp
