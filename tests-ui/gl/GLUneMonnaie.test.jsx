@@ -129,7 +129,7 @@ describe('une seule monnaie — la bourse à l’écran', () => {
     // Les bourses dans le bandeau ; la réserve de la caravane dans le tiroir « L'équipe ».
     await waitFor(() => expect(screen.getByTestId('gl-tenir-bourses').textContent).toMatch(/💎 4/));
     fireEvent.click(screen.getByTestId('gl-tenir-tiroir-bouton'));
-    expect(screen.getByTestId('gl-tenir-reserve').textContent).toMatch(
+    expect((await screen.findByTestId('gl-tenir-reserve')).textContent).toMatch(
       /Réserve de la caravane : 💎 3/,
     );
     sansCoeur(container.textContent);

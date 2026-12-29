@@ -59,6 +59,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'glRecitCore.js',
     'glRolesDuJourCore.js',
     'glSablierCore.js',
+    'glSablierFormatCore.js',
     'glSortMomentsCore.js',
     'glTenirCaseEffetCore.js',
     'glTenirEscalierCore.js',

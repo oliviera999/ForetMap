@@ -51,3 +51,25 @@ export function taskAcceptsEnrollment(task) {
   const status = taskEffectiveStatus(task);
   return status === 'available' || status === 'in_progress';
 }
+
+/**
+ * Nombre de jours (entier) entre AUJOURD'HUI et une échéance, dans le fuseau de
+ * l'utilisateur : 0 = aujourd'hui, 1 = demain, -1 = un jour de retard.
+ *
+ * Comparaison de dates NUES, minuit local à minuit local. La version précédente
+ * soustrayait deux instants (`new Date('2026-09-02') - new Date()`) : une date nue est
+ * parsée à minuit **UTC**, si bien qu'à l'est de Greenwich une tâche due le jour même
+ * s'affichait « Demain » entre minuit et le décalage horaire (2 h l'été à Paris).
+ * `Math.round` plutôt qu'un quotient brut : les jours de changement d'heure durent
+ * 23 ou 25 h et fausseraient une division sèche.
+ */
+export function daysUntil(date) {
+  if (!date) return null;
+  const iso = normalizeDateOnly(date);
+  if (!iso) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  const target = new Date(y, m - 1, d);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - today.getTime()) / 86400000);
+}

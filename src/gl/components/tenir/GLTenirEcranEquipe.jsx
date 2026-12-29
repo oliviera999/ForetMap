@@ -17,7 +17,8 @@ import { GLTenirBandeau } from './GLTenirBandeau.jsx';
 import { GLTenirMoment } from './GLTenirMoment.jsx';
 import { useGlTenirDes } from './GLTenirDes.jsx';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
-import { GLTenirTiroir } from './GLTenirTiroir.jsx';
+import { GLTenirTiroirADemande } from '../glMorceauxADemande.js';
+import { GLMonteQuandOuvert } from '../../utils/lazyAvecReprise.jsx';
 import { GLPageDeLaCaravane } from './GLPageDeLaCaravane.jsx';
 import { OLU_LIGNE_COMPTES } from '../../constants/tenirTextes.js';
 import {
@@ -601,30 +602,32 @@ export function GLTenirEcranEquipe({
             questionAuTableau={questionAuTableau}
           />
         </div>
-        <GLTenirTiroir
-          ouvert={tiroir.ouvert}
-          section={tiroir.section}
-          id={tiroirId}
-          onFermer={tiroir.fermer}
-          gameId={gameId}
-          casesAVenir={casesAVenir}
-          reserve={agirPourEquipe ? null : reserve}
-          chasse={chasse}
-          equipe={team}
-          peutLire={!!perms.lire}
-          tablette={tablette}
-          onChangerEquipe={onChangerEquipe}
-          auPoste={agirPourEquipe}
-          modules={modules}
-          presence={presenceAuTiroir}
-          membres={mates}
-          rolesDuJour={maVue?.rolesDuJour || null}
-          spectateur={spectateur}
-          occupe={occupe}
-          onPresences={(absents) => tourApi.presences(absents)}
-          onArrivee={(playerId) => tourApi.arrivee(playerId)}
-          cleDeRelecture={cleDeRelecture}
-        />
+        <GLMonteQuandOuvert ouvert={tiroir.ouvert}>
+          <GLTenirTiroirADemande
+            ouvert={tiroir.ouvert}
+            section={tiroir.section}
+            id={tiroirId}
+            onFermer={tiroir.fermer}
+            gameId={gameId}
+            casesAVenir={casesAVenir}
+            reserve={agirPourEquipe ? null : reserve}
+            chasse={chasse}
+            equipe={team}
+            peutLire={!!perms.lire}
+            tablette={tablette}
+            onChangerEquipe={onChangerEquipe}
+            auPoste={agirPourEquipe}
+            modules={modules}
+            presence={presenceAuTiroir}
+            membres={mates}
+            rolesDuJour={maVue?.rolesDuJour || null}
+            spectateur={spectateur}
+            occupe={occupe}
+            onPresences={(absents) => tourApi.presences(absents)}
+            onArrivee={(playerId) => tourApi.arrivee(playerId)}
+            cleDeRelecture={cleDeRelecture}
+          />
+        </GLMonteQuandOuvert>
         {/* La page ouverte : une seule feuille, que « Lire » y mène droit ou par une liste. */}
         <GLPageDeLaCaravane chasse={chasse} equipeId={Number(teamId)} />
       </div>

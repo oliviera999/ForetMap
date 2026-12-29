@@ -4,10 +4,10 @@ import { DialogShell } from '../../shared/components/DialogShell.jsx';
 import {
   appliquerActionSablier,
   demarrerSablier,
-  formatSablier,
   normaliserEtatSablier,
   restantSablier,
 } from '../../shared/glSablierCore.js';
+import { formatSablier } from '../../shared/glSablierFormatCore.js';
 import {
   safeSessionStorageReadJson,
   safeSessionStorageWriteJson,

@@ -5,7 +5,7 @@ import {
   SABLIER_SECONDES_MAX,
   SABLIER_SECONDES_MIN,
   formatSablier,
-} from '../../../shared/glSablierCore.js';
+} from '../../../shared/glSablierFormatCore.js';
 
 /**
  * Sablier de « Tenir à deux » : un même composant pour l'équipe active (tableau), la phase

@@ -1,10 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import {
-  readKioskModeFromSearch,
-  restaurerAccueilBorne,
-  retenirLienDeSortie,
-  retirerClesLocales,
-} from '../../src/shared/kiosk/kioskMode.js';
+import { readKioskModeFromSearch } from '../../src/shared/kiosk/kioskMode.js';
+import { retenirLienDeSortie } from '../../src/shared/kiosk/kioskLinks.js';
+import { restaurerAccueilBorne, retirerClesLocales } from '../../src/shared/kiosk/kioskReset.js';
 
 beforeEach(() => {
   window.localStorage.clear();

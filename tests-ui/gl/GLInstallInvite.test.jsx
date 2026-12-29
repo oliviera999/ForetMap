@@ -1,12 +1,17 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
+const usePwaInstall = vi.hoisted(() => vi.fn());
+vi.mock('../../src/shared/pwa/usePwaInstall.js', () => ({ usePwaInstall }));
+
 import { GLInstallInvite } from '../../src/gl/components/GLInstallInvite.jsx';
 import {
   GL_INSTALL_INVITE_DISMISSED_KEY,
   installInviteAllowed,
 } from '../../src/gl/utils/glInstallInvite.js';
 
+const ref = { current: null };
+/** Ce que rend `usePwaInstall`, dont les tests sont à part. */
 const pwa = (props = {}) => ({
   deferredInstallPrompt: null,
   showIosInstallHint: false,
@@ -19,18 +24,19 @@ describe('GLInstallInvite', () => {
   beforeEach(() => localStorage.clear());
 
   test('rien si le navigateur ne propose rien, ou si le jeu est déjà installé', () => {
-    const { container, rerender } = render(<GLInstallInvite pwa={pwa()} />);
+    usePwaInstall.mockReturnValue(pwa());
+    const { container, rerender } = render(<GLInstallInvite installPromptRef={ref} />);
     expect(container).toBeEmptyDOMElement();
-    rerender(
-      <GLInstallInvite
-        pwa={pwa({ deferredInstallPrompt: {}, showIosInstallHint: true, isStandaloneMode: true })}
-      />,
+    usePwaInstall.mockReturnValue(
+      pwa({ deferredInstallPrompt: {}, showIosInstallHint: true, isStandaloneMode: true }),
     );
+    rerender(<GLInstallInvite installPromptRef={ref} />);
     expect(container).toBeEmptyDOMElement();
   });
 
   test('iPhone et iPad : la consigne, sans bouton « Installer »', () => {
-    render(<GLInstallInvite pwa={pwa({ showIosInstallHint: true })} />);
+    usePwaInstall.mockReturnValue(pwa({ showIosInstallHint: true }));
+    render(<GLInstallInvite installPromptRef={ref} />);
     expect(screen.getByText(/touche Partager, puis « Sur l’écran d’accueil »/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Installer' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Masquer' }));
@@ -39,7 +45,8 @@ describe('GLInstallInvite', () => {
 
   test('« Installer » ouvre la demande du navigateur, puis l’invitation se retire', async () => {
     const etat = pwa({ deferredInstallPrompt: {} });
-    render(<GLInstallInvite pwa={etat} />);
+    usePwaInstall.mockReturnValue(etat);
+    render(<GLInstallInvite installPromptRef={ref} />);
     fireEvent.click(screen.getByRole('button', { name: 'Installer' }));
     expect(etat.handleInstallClick).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByTestId('gl-install-invite')).toBeNull());

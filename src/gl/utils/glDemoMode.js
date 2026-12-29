@@ -25,7 +25,6 @@ export {
   KIOSK_IDLE_DEFAULT_SECONDS as GL_KIOSK_IDLE_DEFAULT_SECONDS,
   KIOSK_IDLE_MIN_SECONDS as GL_KIOSK_IDLE_MIN_SECONDS,
   KIOSK_IDLE_MAX_SECONDS as GL_KIOSK_IDLE_MAX_SECONDS,
-  retenirLienDeSortie,
 } from '../../shared/kiosk/kioskMode.js';
 
 /** Mémoire des visites OLU propre aux démos : remise à zéro à chaque ouverture. */
