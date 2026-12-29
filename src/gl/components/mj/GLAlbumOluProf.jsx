@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { DialogShell } from '../../../shared/components/DialogShell.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
 import { apiGL } from '../../services/apiGL.js';
@@ -72,17 +72,10 @@ export function GLAlbumOluProf({ gameId, onClose }) {
 function DernierePageForm({ gameId, page, onCollee }) {
   const { confirm } = useAppDialogs();
   const enPlace = page.classe || '';
-  const signatureEnPlace = page.signature || '';
   const [texte, setTexte] = useState(enPlace);
-  const [signature, setSignature] = useState(signatureEnPlace);
+  const [signature, setSignature] = useState(page.signature || '');
   const [busy, setBusy] = useState(false);
   const [echec, setEchec] = useState('');
-
-  // Relue après un collage (ou un effacement) : les champs montrent ce qui est dans l'album.
-  useEffect(() => {
-    setTexte(enPlace);
-    setSignature(signatureEnPlace);
-  }, [enPlace, signatureEnPlace]);
 
   const efface = !texte.trim();
   const incomplet = efface ? !enPlace : !signature.trim();
@@ -100,7 +93,14 @@ function DernierePageForm({ gameId, page, onCollee }) {
     setBusy(true);
     setEchec('');
     try {
-      await apiGL('/api/gl/olu/album/derniere-page', 'POST', { gameId, texte, signature });
+      const rendu = await apiGL('/api/gl/olu/album/derniere-page', 'POST', {
+        gameId,
+        texte,
+        signature,
+      });
+      // Les champs montrent ce qui est maintenant dans l'album (espaces nettoyés, page effacée).
+      setTexte(rendu?.dernierePage?.texte || '');
+      setSignature(rendu?.dernierePage?.signature || '');
       await onCollee(!efface);
     } catch (err) {
       setEchec(err?.message || 'La page ne se colle pas pour l’instant.');

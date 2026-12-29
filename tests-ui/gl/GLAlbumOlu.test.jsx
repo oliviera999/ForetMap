@@ -202,7 +202,11 @@ describe('GLAlbumOluProf — la console du prof', () => {
     apiGL.mockImplementation((_path, method) => {
       if (method === 'POST') {
         remplie = true;
-        return Promise.resolve({ ok: true });
+        return Promise.resolve({
+          ok: true,
+          deja: false,
+          dernierePage: { texte: P5_REMPLIE.classe, signature: 'La 6e A', at: P5_REMPLIE.at },
+        });
       }
       return Promise.resolve({
         ...vue(P4, remplie ? P5_REMPLIE : P5_VIDE),
