@@ -21,8 +21,8 @@ const SYMBOLES = { augmente: '↑', diminue: '↓', disparait: '✕' };
 
 /** Les 24 cascades de référence : ↑ augmente, ↓ diminue, ✕ disparaît (cartes non citées : rien). */
 const CASCADES = [
-  ['jungle_afc', 'Léopard', 'Bongo ↑, Okapi ↑'],
-  ['jungle_afc', 'Moabi', 'Gorille ↓, Calao ✕, Éléphant de forêt ✕'],
+  ['jungle_afc', 'Léopard', 'Bongo ↑, Okapi ↑, Chimpanzé ↑'],
+  ['jungle_afc', 'Moabi', 'Gorille ↓, Éléphant de forêt ✕, Chimpanzé ✕, Léopard ↓'],
   ['jungle_afc', 'Décomposeurs du sol', 'Marantacée ↓, Moabi ↓'],
   ['savane', 'Lion', 'Zèbre ↑, Gnou ↑, Girafe ↑, Vautour ↓'],
   ['savane', 'Themeda', 'Zèbre ✕, Gnou ✕, Lion ↓, Hyène ✕, Vautour ↓'],

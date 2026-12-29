@@ -115,7 +115,7 @@ taire, les pages tenues en font revenir.
 licence.
 
 - **Jungle**
-  - calao à casque jaune : [Hans Lütgens, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Ceratogymna_elata_Lue_70_1_1), sans date, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
+  - calao (à casque jaune, cousin d'Afrique de l'Ouest de celui du jeu) : [Hans Lütgens, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Ceratogymna_elata_Lue_70_1_1), sans date, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
   - chimpanzé commun : [iNaturalist](https://www.inaturalist.org/observations/325001961), Rwanda, 5 novembre 2025, domaine public
   - éléphant de forêt : [Günter Tembrock, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Loxodonta_africana_S_496_3_1), 26 décembre 1960, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
 - **Savane**

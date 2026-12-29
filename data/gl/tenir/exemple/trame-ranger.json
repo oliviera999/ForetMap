@@ -104,7 +104,7 @@
       "cartes": [
         {
           "code": "SP0115",
-          "nom": "Andropogon (herbe à éléphant)",
+          "nom": "Hyparrhenia (grande herbe)",
           "categorie": "producteur",
           "pourquoi": "Une herbe fabrique sa matière avec la lumière : c'est le départ de presque toutes les chaînes de la savane."
         },
@@ -181,7 +181,7 @@
         },
         {
           "code": "SP0033",
-          "nom": "Calao à casque jaune",
+          "nom": "Calao à casque noir",
           "indice": "Cueille de gros fruits tout en haut des arbres.",
           "categorie": "jungle_afc",
           "pourquoi": "Les gros fruits poussent dans la canopée de la forêt équatoriale."

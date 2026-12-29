@@ -7,41 +7,41 @@
       "pages": [
         {
           "feuillet_code": "ep-V-01",
-          "ordre_voyage": 1042,
+          "ordre_voyage": 1034,
           "titre": "Premier pays, les premiers jours. La chaleur.",
           "biome_slug": "jungle_afc",
           "ordre": 1
         },
         {
-          "feuillet_code": "ep-I-sem",
-          "ordre_voyage": 1043,
-          "titre": "Premier pays. Un oiseau bleu.",
-          "biome_slug": "savane",
+          "feuillet_code": "ep-V-02",
+          "ordre_voyage": 1038,
+          "titre": "Toujours la chaleur. Une semaine plus tard, peut-être deux.",
+          "biome_slug": "jungle_afc",
           "ordre": 2
         },
         {
-          "feuillet_code": "ep-V-02",
-          "ordre_voyage": 6002,
-          "titre": "Toujours la chaleur. Une semaine plus tard, peut-être deux.",
-          "biome_slug": "jungle_afc",
+          "feuillet_code": "ep-I-sem",
+          "ordre_voyage": 1060,
+          "titre": "Premier pays. Un oiseau bleu.",
+          "biome_slug": "savane",
           "ordre": 3
         },
         {
           "feuillet_code": "ep-V-03",
-          "ordre_voyage": 1052,
+          "ordre_voyage": 1062,
           "titre": "Encore les tropiques. La nuit du grand bruit.",
           "biome_slug": "savane",
           "ordre": 4
         },
         {
           "feuillet_code": "ep-seuil-1",
-          "ordre_voyage": 1085,
+          "ordre_voyage": 1074,
           "titre": "Au bord des terres sèches.",
           "biome_slug": "savane",
           "ordre": 5
         }
       ],
-      "note": "ordre du récit (V-02 avant V-03) ; ep-I-colonne retirée (page de la zone cz-p1-04) ; ep-VI-02 retirée (son texte écrit le cri de l'oiseau), décision d'Oliv du 23/11"
+      "note": "ordre du voyage de la base, jungle puis savane (V-02 avant I-sem depuis le 29/12/2026) ; ep-I-colonne retirée (page de la zone cz-p1-04) ; ep-VI-02 retirée (son texte écrit le cri de l'oiseau), décision d'Oliv du 23/11"
     },
     "2": {
       "nb": 7,

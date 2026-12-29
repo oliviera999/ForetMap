@@ -33,7 +33,12 @@ const {
   DEFAULT_DIR,
   FINGERPRINTS_FILE,
 } = require('../lib/glMediasTableSeed');
-const { SCENES_DIR, REPLACED_FINGERPRINTS_FILE } = require('../lib/glMediasScenesSeed');
+const {
+  SCENES_DIR,
+  MONDES_DIR,
+  REPLACED_FINGERPRINTS_FILE,
+  loadReplacedFingerprints,
+} = require('../lib/glMediasScenesSeed');
 const sharp = require('sharp');
 
 const KEYS_PATH = path.join(UPLOADS_DIR, 'media-library', '_keys.json');
@@ -45,7 +50,8 @@ const PNG_1PX = Buffer.from(
 const seededFiles = listSeedableFiles(DEFAULT_DIR);
 const seededKeys = seededFiles.map((name) => deriveMediaStableKey(name));
 const scenesKeys = listSeedableFiles(SCENES_DIR).map((name) => deriveMediaStableKey(name));
-const toutesLesCles = [...seededKeys, ...scenesKeys];
+const mondesKeys = listSeedableFiles(MONDES_DIR).map((name) => deriveMediaStableKey(name));
+const toutesLesCles = [...seededKeys, ...scenesKeys, ...mondesKeys];
 let originalKeys = null;
 const tempDirs = [];
 
@@ -139,6 +145,10 @@ test('médiathèque sans ces clés : toutes résolvent après le semis, dans la 
   assert.deepStrictEqual(bilan.scenes.inserted, scenesKeys);
   assert.deepStrictEqual(bilan.scenes.failed, []);
   for (const key of scenesKeys) assert.strictEqual(manifest[key], key);
+  // Les scènes des mondes refaites aussi.
+  assert.deepStrictEqual(bilan.mondes.inserted, mondesKeys);
+  assert.deepStrictEqual(bilan.mondes.failed, []);
+  for (const key of mondesKeys) assert.strictEqual(manifest[key], key);
 });
 
 test('second passage : rien n’est réécrit (inserted 0, replaced 0)', async () => {
@@ -149,6 +159,8 @@ test('second passage : rien n’est réécrit (inserted 0, replaced 0)', async (
   assert.deepStrictEqual(bilan.replaceFailed, []);
   assert.deepStrictEqual(bilan.scenes.kept, scenesKeys);
   assert.deepStrictEqual(bilan.scenes.replaced, []);
+  assert.deepStrictEqual(bilan.mondes.kept, mondesKeys);
+  assert.deepStrictEqual(bilan.mondes.replaced, []);
   // Une clé qui a des empreintes de PNG est « gardée » (son fichier est le WebP), les autres
   // sont « passées ».
   assert.strictEqual(bilan.skipped.length + bilan.kept.length, seededKeys.length);
@@ -383,5 +395,65 @@ test('scène : ancienne empreinte → remplacée et effacée ; autre image → g
         deleteMediaLibraryItem(entry.relativePath, { skipManifestSync: true });
       }
     }
+  }
+});
+
+test('monde : ancienne empreinte → remplacée, l’ancien fichier reste ; image posée à la main → gardée', async () => {
+  const jpeg = (r) =>
+    sharp({ create: { width: 64, height: 36, channels: 3, background: { r, g: 90, b: 60 } } })
+      .jpeg()
+      .toBuffer();
+  const neuve = await sharp(await jpeg(20))
+    .webp()
+    .toBuffer();
+  const poser = async (r, nom) =>
+    saveMediaFromBuffer(await jpeg(r), 'image/jpeg', nom, { app: 'gl', skipManifestSync: true });
+  const surDisque = (rel) => path.join(UPLOADS_DIR, rel);
+  const ancienne = await poser(200, 'GL_test_monde_ancienne.jpg');
+  const manuelle = await poser(120, 'GL_test_monde_manuelle.jpg');
+  const mondesDir = makeTempDir({
+    'GL_test_monde_ancienne.webp': neuve,
+    'GL_test_monde_manuelle.webp': neuve,
+    [REPLACED_FINGERPRINTS_FILE]: JSON.stringify({
+      images: {
+        test_monde_ancienne: [sha256(fs.readFileSync(surDisque(ancienne.relativePath)))],
+        test_monde_manuelle: ['0'.repeat(64)],
+      },
+    }),
+  });
+  const dir = makeTempDir({});
+  try {
+    const { mondes, scenes } = await seedGlMediasTable({ ignoreEnv: true, dir, mondesDir });
+    assert.strictEqual(scenes, null, 'un dossier choisi ne déclenche pas les autres semis');
+    assert.deepStrictEqual(mondes.replaced, ['test_monde_ancienne']);
+    assert.deepStrictEqual(mondes.kept, ['test_monde_manuelle']);
+    assert.deepStrictEqual([mondes.failed, mondes.deletedFiles], [[], []]);
+    const posee = resolveMediaByStableKey('test_monde_ancienne');
+    assert.match(posee.relativePath, /\.webp$/);
+    assert.ok(fs.existsSync(surDisque(ancienne.relativePath)), 'rien à cacher : l’original reste');
+    assert.strictEqual(
+      resolveMediaByStableKey('test_monde_manuelle').relativePath,
+      manuelle.relativePath,
+    );
+    const second = (await seedGlMediasTable({ ignoreEnv: true, dir, mondesDir })).mondes;
+    assert.deepStrictEqual([second.inserted, second.replaced, second.failed], [[], [], []]);
+  } finally {
+    for (const [key, entry] of Object.entries(loadMediaKeyIndex())) {
+      if (key.startsWith('test_monde_')) {
+        deleteMediaLibraryItem(entry.relativePath, { skipManifestSync: true });
+      }
+    }
+    if (fs.existsSync(surDisque(ancienne.relativePath))) {
+      fs.unlinkSync(surDisque(ancienne.relativePath));
+    }
+  }
+});
+
+test('mondes : chaque empreinte à remplacer a son image dans le dépôt', () => {
+  const empreintes = loadReplacedFingerprints(MONDES_DIR);
+  assert.ok(empreintes.size > 0);
+  for (const [key, hashes] of empreintes) {
+    assert.ok(mondesKeys.includes(key), `${key} : image absente de data/gl/medias-mondes/`);
+    for (const hash of hashes) assert.match(hash, /^[0-9a-f]{64}$/, key);
   }
 });

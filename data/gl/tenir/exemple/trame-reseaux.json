@@ -48,11 +48,6 @@
           "role": "producteur"
         },
         {
-          "code": "SP0033",
-          "nom": "Calao à casque jaune",
-          "role": "consommateur"
-        },
-        {
           "code": "SP0027",
           "nom": "Éléphant de forêt",
           "role": "consommateur"
@@ -63,18 +58,23 @@
           "role": "consommateur"
         },
         {
-          "code": "SP0028",
-          "nom": "Mandrill",
-          "role": "consommateur"
-        },
-        {
           "code": "SP0024",
           "nom": "Chimpanzé commun",
           "role": "consommateur"
         },
         {
+          "code": "SP0042",
+          "nom": "Raphia",
+          "role": "producteur"
+        },
+        {
+          "code": "SP0033",
+          "nom": "Calao à casque noir",
+          "role": "consommateur"
+        },
+        {
           "code": "SP0030",
-          "nom": "Hippopotame pygmée",
+          "nom": "Potamochère roux",
           "role": "consommateur"
         }
       ],
@@ -92,7 +92,7 @@
           "vers": "SP0031"
         },
         {
-          "de": "SP0039",
+          "de": "SP0042",
           "vers": "SP0033"
         },
         {
@@ -113,23 +113,23 @@
         },
         {
           "de": "SP0039",
-          "vers": "SP0028"
-        },
-        {
-          "de": "SP0039",
           "vers": "SP0024"
-        },
-        {
-          "de": "SP0028",
-          "vers": "SP0031"
         },
         {
           "de": "SP0024",
           "vers": "SP0031"
         },
         {
-          "de": "SP0045",
+          "de": "SP0039",
           "vers": "SP0030"
+        },
+        {
+          "de": "SP0042",
+          "vers": "SP0024"
+        },
+        {
+          "de": "SP0030",
+          "vers": "SP0031"
         }
       ],
       "a_discuter": [
@@ -207,7 +207,7 @@
         },
         {
           "code": "SP0115",
-          "nom": "Andropogon (herbe à éléphant)",
+          "nom": "Hyparrhenia (grande herbe)",
           "role": "producteur"
         },
         {

@@ -64,10 +64,12 @@ pour en retirer les métadonnées, même empreinte des pixels RGBA décodés), l
 envoi depuis l'administration. Une image retouchée ou téléversée à la main n'a pas ces empreintes : elle n'est jamais
 touchée. L'ancien PNG reste dans la médiathèque, sans clé. Le journal porte alors une ligne « Matières de la table :
 remplacées en WebP » avec `replaced`, `kept` (clés déjà en WebP ou retouchées) et `failed`. Au passage suivant, le
-fichier de la clé est le WebP : plus rien n'est remplacé. Un fichier illisible est compté dans `failed` et n'arrête pas les suivants. `GL_MEDIAS_TABLE_SEED=0`
+fichier de la clé est le WebP : plus rien n'est remplacé. **Relevé du 29/12/2026** : la prod servait encore 39 PNG,
+sans aucune empreinte connue, donc jamais remplacés ; leurs empreintes réelles, lues en prod, ont été ajoutées. Un fichier illisible est compté dans `failed` et n'arrête pas les suivants. `GL_MEDIAS_TABLE_SEED=0`
 désactive le semis ; en `NODE_ENV=test`, il ne tourne que si `GL_MEDIAS_TABLE_SEED=1`.
 
-Le même passage pose les scènes des pages de Sélène refaites sans son visage : voir `data/gl/medias-scenes/README.md`.
+Le même passage pose les scènes des pages de Sélène refaites sans son visage (`data/gl/medias-scenes/README.md`) et les
+illustrations des mondes refaites sans erreur (`data/gl/medias-mondes/README.md`).
 
 ## Remplacer une image
 

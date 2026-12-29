@@ -17,27 +17,27 @@
     {"code": "SP0031", "nom": "Léopard", "role": "consommateur"},
     {"code": "DEC", "nom": "Décomposeurs du sol", "precision": "champignons et bactéries du sol", "role": "decomposeur", "generique": true},
     {"code": "SP0039", "nom": "Moabi", "role": "producteur"},
-    {"code": "SP0033", "nom": "Calao à casque jaune", "role": "consommateur"},
     {"code": "SP0027", "nom": "Éléphant de forêt", "role": "consommateur"},
     {"code": "SP0026", "nom": "Okapi", "role": "consommateur"},
-    {"code": "SP0028", "nom": "Mandrill", "role": "consommateur"},
     {"code": "SP0024", "nom": "Chimpanzé commun", "role": "consommateur"},
-    {"code": "SP0030", "nom": "Hippopotame pygmée", "role": "consommateur"}
+    {"code": "SP0042", "nom": "Raphia", "role": "producteur"},
+    {"code": "SP0033", "nom": "Calao à casque noir", "role": "consommateur"},
+    {"code": "SP0030", "nom": "Potamochère roux", "role": "consommateur"}
    ],
    "liens_acceptes": [
     {"de": "SP0045", "vers": "SP0023", "description": "Le gorille mange les tiges des marantacées et leur moelle, le cœur tendre de la tige."},
     {"de": "SP0045", "vers": "SP0032", "description": "Le bongo broute les feuilles tendres du sous-bois."},
     {"de": "SP0032", "vers": "SP0031", "description": "Le léopard se cache, puis bondit sur le bongo, surtout sur les jeunes."},
-    {"de": "SP0039", "vers": "SP0033", "type": "frugivorie", "description": "Le calao cueille des fruits mûrs tout en haut des arbres et en mange la chair."},
+    {"de": "SP0042", "vers": "SP0033", "type": "frugivorie", "description": "Le calao mange la chair des fruits du raphia et laisse tomber la graine."},
     {"de": "SP0039", "vers": "SP0023", "type": "frugivorie", "description": "Le gorille ramasse les gros fruits tombés au pied du moabi."},
     {"de": "SP0039", "vers": "SP0027", "type": "frugivorie", "description": "L'éléphant avale les fruits entiers et sème les graines dans ses crottes, plus loin."},
     {"de": "SP0045", "vers": "SP0026", "description": "L'okapi cueille les feuilles avec sa longue langue."},
     {"de": "SP0026", "vers": "SP0031", "description": "Le léopard est le grand prédateur de l'okapi."},
-    {"de": "SP0039", "vers": "SP0028", "type": "frugivorie", "description": "Le mandrill mange les fruits tombés au sol."},
     {"de": "SP0039", "vers": "SP0024", "type": "frugivorie", "description": "Le chimpanzé mange la chair sucrée des fruits."},
-    {"de": "SP0028", "vers": "SP0031", "description": "Le léopard chasse les singes qui marchent au sol, comme le mandrill."},
     {"de": "SP0024", "vers": "SP0031", "description": "Un léopard peut surprendre un chimpanzé, surtout un jeune."},
-    {"de": "SP0045", "vers": "SP0030", "description": "L'hippopotame pygmée sort de l'eau la nuit et broute les plantes du sous-bois."}
+    {"de": "SP0039", "vers": "SP0030", "type": "frugivorie", "description": "Le potamochère mange les fruits tombés au sol."},
+    {"de": "SP0042", "vers": "SP0024", "type": "herbivorie", "description": "En Ouganda, des chimpanzés mangent le cœur des raphias morts : il contient du sel, rare dans la forêt."},
+    {"de": "SP0030", "vers": "SP0031", "description": "Le potamochère est l'une des proies préférées du léopard."}
    ],
    "a_discuter": [{"de": "SP0023", "vers": "SP0031", "pourquoi": "Le léopard chasse très rarement un jeune gorille."}],
    "note": null,
@@ -58,7 +58,7 @@
     {"code": "SP0101", "nom": "Hyène tachetée", "role": "consommateur"},
     {"code": "SP0107", "nom": "Vautour africain", "role": "consommateur", "regime": "charognard", "precision": "mange les animaux déjà morts"},
     {"code": "SP0109", "nom": "Termite (Macrotermes)", "role": "consommateur"},
-    {"code": "SP0115", "nom": "Andropogon (herbe à éléphant)", "role": "producteur"},
+    {"code": "SP0115", "nom": "Hyparrhenia (grande herbe)", "role": "producteur"},
     {"code": "SP0102", "nom": "Buffle d'Afrique", "role": "consommateur"}
    ],
    "liens_acceptes": [
