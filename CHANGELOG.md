@@ -13,8 +13,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Une partie des dates (forum, journal, tours de jeu, connexions, historique…) s'affichait **une heure trop tard en hiver,
   deux en été**. Toute la base est maintenant en UTC, et chaque écran montre l'heure de l'appareil.
-- Les anciennes dates sont **converties une seule fois** au déploiement (migration `432`, registre `schema_dates_utc`).
+- Les anciennes dates sont **converties une seule fois** au déploiement (migration `433`, registre `schema_dates_utc`).
   À déployer **hors séance**, sauvegarde faite : `docs/DATES_UTC.md`.
+
+### Corrigé — G&L : cinq tournures sur les oreilles, l'otocyon et le fennec
+
+- **L'otocyon** : son anecdote ne le dit plus « cousin éloigné » des renards, son lien avec les termites et un retour de
+  sa question sont plus clairs. Migration `432` ; un texte déjà retouché à la main reste.
+- **Défi « La loi des oreilles »** (lu par le prof) : entendre s'accepte en plus de la chaleur, pas à sa place.
+- **La Trame, « Le bon pays »** : l'indice du fennec ne convient plus aussi à l'otocyon, qui vit dans la savane.
 
 ### Ajouté — connecteur Claude : préparer, conduire et clore une séance G&L
 
