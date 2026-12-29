@@ -89,6 +89,11 @@ puisque `foretmap_api` refuse le jeu. Manquent surtout :
 
 ## 6. Lots proposés
 
+> **Suite, le 29/12/2026.** Lots 1 et 2 traités (F1, F2, F3, F4, F6, F7, F9), ainsi que les tables `gl_*` de
+> `foretmap_describe_schema` et le message sur `status` (§ 4). Ajoutés à la demande d'Oliv : `foretmap_sql_batch`,
+> `foretmap_rows`, paramètres et retour en arrière, `gl_api`. Restent ouverts : lots 3, 4 et 6, F8, F10 et le reste
+> du § 4.
+
 | Lot | Contenu                                                                                                                                 | Pourquoi                                                         |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | 1   | F1, F2 : garder le tri (limite dans la requête elle-même), paginer l'export sur un ordre stable, test de non-régression                 | Touche tous les usages du connecteur, pas seulement G&L          |

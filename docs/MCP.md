@@ -195,7 +195,7 @@ Google OAuth n'est **pas** branché sur l'écran de connexion du connecteur (voi
 Noms stables préfixés, descriptions en français pour le modèle, schémas zod **stricts** (clé
 inconnue refusée), pagination `limit` + `offset` (plafond : réglage `mcp.max_rows`), sorties
 JSON **compactes** tronquées au-delà de `mcp.max_output_chars` (défaut 400 000 caractères ; au-delà,
-`foretmap_export`), annotations MCP renseignées. Environ 75 outils en profil `complet` ; le
+`foretmap_export`), annotations MCP renseignées. Environ 80 outils en profil `complet` ; le
 profil `essentiel` (`mcp.tool_profile`) garde le socle, les tâches, les élèves, les groupes, les
 espèces, les cartes et les réglages. Un outil n'apparaît dans `tools/list` que si la portée, la
 permission, le réglage et le domaine (`mcp.domains_disabled`) le permettent ; l'appel est
@@ -207,17 +207,19 @@ confirmation selon `mcp.confirm_mode`) ; **\*** = action nominative (bypass acti
 
 ### Étage 1 — socle universel
 
-| Outil                                                                                        | Accès / réglage                                        | Rôle                                                                                                                                  |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `foretmap_api`                                                                               | `mcp.use` ; méthodes ≠ GET : write ; `api_bridge_*`    | Appelle **n'importe quelle route `/api/*`** en tant que la personne connectée, avec ses droits et la logique métier de la route (§ 6) |
-| `foretmap_api_catalog`                                                                       | `mcp.use` ; `api_bridge_enabled`                       | Routes ForêtMap (hors G&L) d'après `docs/API.md` croisé avec les routeurs montés ; filtres `prefix`, `q`, `method`                    |
-| `foretmap_describe_schema`                                                                   | `mcp.sql` ; `sql_select_enabled`                       | Tables, colonnes, clés, index, vues, volumes, migration courante ; `gl_*` exclues ; colonnes secrètes « masquee »                     |
-| `foretmap_sql_select`                                                                        | `mcp.sql` ; `sql_select_enabled`, `sql_select_pool`    | SELECT analysé (AST) ; compte dédié ou pool principal en READ ONLY ; plafond `max_rows`, pagination (§ 5)                             |
-| `foretmap_sql_execute`                                                                       | write + `mcp.sql_execute`, admin ; `sql_write_enabled` | Une instruction d'écriture ; **contourne la logique métier** (corrections de données) ; `dry_run`, `migration_sql` (§ 13)             |
-| `foretmap_export`                                                                            | `mcp.sql` ; `sql_select_enabled`                       | Requête ou table → CSV / XLSX / JSON, fichier privé, lien signé 1 h, purge 24 h                                                       |
-| `foretmap_entity_history`                                                                    | `mcp.use` + `audit.read` ; restore : write             | Journal d'audit d'une fiche + révision ; `restore` réapplique des valeurs par l'API                                                   |
-| `foretmap_content_change`                                                                    | write + `mcp.write` ; `write_mode=direct`              | Écriture directe d'un champ de la liste blanche de contenu (§ 6)                                                                      |
-| `foretmap_plan_content_change` / `foretmap_apply_plan` / `foretmap_export_plan_as_migration` | write + `mcp.write`                                    | Plan → apply et migration équivalente (§ 6)                                                                                           |
+| Outil                                                                                        | Accès / réglage                                        | Rôle                                                                                                                                                       |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `foretmap_api`                                                                               | `mcp.use` ; méthodes ≠ GET : write ; `api_bridge_*`    | Appelle **n'importe quelle route `/api/*`** en tant que la personne connectée, avec ses droits et la logique métier de la route (§ 6)                      |
+| `foretmap_api_catalog`                                                                       | `mcp.use` ; `api_bridge_enabled`                       | Routes ForêtMap (hors G&L) d'après `docs/API.md` croisé avec les routeurs montés ; filtres `prefix`, `q`, `method`                                         |
+| `foretmap_describe_schema`                                                                   | `mcp.sql` ; `sql_select_enabled`                       | Tables, colonnes, clés, index, vues, volumes, migration courante ; tables `gl_*` comprises, filtre `prefix` ; colonnes secrètes « masquee »                |
+| `foretmap_sql_select`                                                                        | `mcp.sql` ; `sql_select_enabled`, `sql_select_pool`    | SELECT analysé (AST) ; compte dédié ou pool principal en READ ONLY ; plafond `max_rows`, pagination (§ 5)                                                  |
+| `foretmap_sql_execute`                                                                       | write + `mcp.sql_execute`, admin ; `sql_write_enabled` | Une instruction d'écriture ; **contourne la logique métier** (corrections de données) ; `dry_run`, `params`, `expect_rows`, `undo`, `migration_sql` (§ 13) |
+| `foretmap_sql_batch`                                                                         | comme `foretmap_sql_execute`                           | 1 à 200 INSERT / UPDATE / DELETE en une transaction : **tout ou rien** (§ 13)                                                                              |
+| `foretmap_rows`                                                                              | comme `foretmap_sql_execute`                           | insert, update, upsert, delete de lignes par table et clé, sans écrire de SQL (§ 13)                                                                       |
+| `foretmap_export`                                                                            | `mcp.sql` ; `sql_select_enabled`                       | Requête ou table → CSV / XLSX / JSON, fichier privé, lien signé 1 h, purge 24 h                                                                            |
+| `foretmap_entity_history`                                                                    | `mcp.use` + `audit.read` ; restore : write             | Journal d'audit d'une fiche + révision ; `restore` réapplique des valeurs par l'API                                                                        |
+| `foretmap_content_change`                                                                    | write + `mcp.write` ; `write_mode=direct`              | Écriture directe d'un champ de la liste blanche de contenu (§ 6)                                                                                           |
+| `foretmap_plan_content_change` / `foretmap_apply_plan` / `foretmap_export_plan_as_migration` | write + `mcp.write`                                    | Plan → apply et migration équivalente (§ 6)                                                                                                                |
 
 ### Étage 2 — outils de domaine (`lib/mcp/tools/domains/`)
 
@@ -300,7 +302,8 @@ une question en l'enregistrant ».
 
 ### Outils Gnomes & Licornes (domaine `gl`, `lib/mcp/tools/domains/gl*.js`)
 
-Dix outils pour la mouture « Tenir à deux » (`docs/GL_TENIR_A_DEUX.md`), ajoutés le 08/11/2026.
+Treize outils pour la mouture « Tenir à deux » (`docs/GL_TENIR_A_DEUX.md`), ajoutés à partir du
+08/11/2026 ; `gl_api` et `gl_api_catalog` ouvrent depuis le 29/12/2026 les routes sans outil dédié.
 Ils respectent l'**isolement des produits** autrement que `foretmap_api`, qui refuse toujours
 `/api/gl/*` : leurs écritures et les lectures qui ont une route passent par le **pont G&L**
 (`lib/mcp/glBridge.js`), qui résout la personne connectée en **staff G&L** par la règle de la
@@ -336,6 +339,8 @@ secrète pour le SQL libre) lisible **uniquement** par `gl_settings` via la rout
 | `gl_seance`           | avant (`class_id` : catalogues à jour et écarts, partie « Tenir » en cours de la classe, tour et phase, lien de classe créé — jamais son code —, sessions d'équipe ouvertes, défis de case à juger, liste « à faire »), apres (`game_id`, `round_number?` : durées par phase, demandes restées en attente par type, défis de case reçus, questions posées et réponses justes, `questionsSansReponse` (questions de case dues au tour et jamais posées), `defisTrame` : par type de défi de la Trame, réussites, élèves distincts, pages gagnées et défis en cours) ; aucun nom d'élève, le critère d'un défi n'en sort pas | staff G&L ; lecture seule                                                                        |
 | `gl_sim_reports`      | list, get (`reports/gl-sim/<date>-<scenario>/summary.json`, ≤ 512 Ko, jamais le HTML ; dossier absent = liste vide ; `GL_SIM_REPORTS_DIR` pour déplacer la racine)                                                                                                                                                                                                                                                                                                                                                                                                                                                         | staff G&L ; fichiers                                                                             |
 | `gl_rewards`          | vitrine (game_id ou class_id : familles × paliers par membre, « à un pas du palier », tri par nom, **jamais de classement** ; pseudos seulement si bypass actif), award é (`POST /api/gl/rewards/games/:id/award`, mot obligatoire)                                                                                                                                                                                                                                                                                                                                                                                        | staff G&L + `gl.game.manage` (routes) ; award : write ; routes non livrées → `MCP_NOT_AVAILABLE` |
+| `gl_api`              | Toute route `/api/gl/*` avec les règles du jeu (GET : lecture ; autres méthodes : write) ; refus : `/api/gl/auth/*` sauf `config` et `me`, codes de classe, mots de passe                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `gl_api_catalog`      | Routes `/api/gl/*` d'après `docs/API.md` croisé avec les routeurs montés ; filtres `prefix`, `q`, `method`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 `gl_game_diagnostic get` renvoie aussi, depuis le 14 novembre 2026 : `durees.phases` (durées
 de chaque phase par tour, en secondes, moyennes et libellé « ouverture 1 min 10, jeu 6 min 40,
@@ -598,7 +603,8 @@ Trois voies d'écriture, de la plus sûre à la plus brute :
   `mcp.api_bridge_sensitive_auth=true`. Seule exception à `/api/gl/*` : le **pont G&L** des
   outils de domaine `gl_*` (`lib/mcp/glBridge.js`, option interne `gl` de `bridgeRequest`,
   chemin borné à `/api/gl/…`, jeton de staff G&L signé pour la personne connectée) — jamais
-  `foretmap_api`.
+  `foretmap_api`. Même par ce pont, `GL_DENIED_PATHS` (`lib/mcp/apiBridge.js`) refuse les routes de
+  session, de jeton, de mot de passe et de code de classe.
 - Sortie : `{ status, json | text, location?, request_id }`, en-têtes réduits à une liste
   blanche (`Set-Cookie` jamais renvoyé) ; nettoyage « secrets » si le bypass est actif, sinon
   complet (aucun élève nommé).
@@ -941,7 +947,7 @@ de structure en prod (`mcp.sql_ddl_enabled`, décision du 22/11) : rien n'est in
 l'écart est **signalé**. `lib/schemaFingerprint.js` compare la structure réelle
 (`information_schema` : tables, colonnes avec type / nullabilité / défaut, valeurs d'ENUM et de
 SET, index, clés étrangères, noms des vues) à l'empreinte versionnée d'une base fraîche,
-`sql/schema_fingerprint.json`. Tables `gl_*` **exclues**, comme dans `foretmap_describe_schema` ;
+`sql/schema_fingerprint.json`. Tables `gl_*` **exclues** (`foretmap_describe_schema`, lui, les montre) ;
 tables étrangères à l'application exclues aussi (liste `KNOWN_FOREIGN_TABLES`, aujourd'hui
 `doksvtal_zz_olution_fb_journal`). Normalisation : largeur des entiers, forme des défauts ;
 collations et commentaires ignorés. Résultat :
@@ -1280,6 +1286,30 @@ dépassement du plafond de lignes) ne s'exécutent pas tant qu'un code à **6 ch
 En `off` (défaut), l'étape est sautée (audit `mcp.confirm.skipped` pour les opérations
 sensibles).
 
+### Écritures directes : paramètres, lots, lignes, retour en arrière
+
+Les trois outils (`foretmap_sql_execute`, `foretmap_sql_batch`, `foretmap_rows`) partagent les
+mêmes droits, refus, plafond, confirmation et journal (`lib/mcp/sqlWrite/`).
+
+- **`params`** : une valeur par `?`, liée et jamais recopiée dans la requête — à préférer pour
+  tout texte libre (apostrophes, `;`, `--`). Vaut aussi pour `foretmap_sql_select` et
+  `foretmap_export`. Refusé pour une instruction de structure.
+- **`expect_rows`** : nombre exact de lignes attendu ; sinon tout est annulé.
+- **`foretmap_sql_batch`** : `statements: [{ sql, params?, expect_rows? }]`. Une erreur annule
+  tout et dit quelle instruction a échoué. `LAST_INSERT_ID()` relie une ligne à celle créée
+  juste avant. Le plafond de lignes porte sur le total. Pas d'instruction de structure.
+- **`foretmap_rows`** : `insert` (`rows`), `update` et `upsert` (`where`, `values`), `delete`
+  (`where`). `expect` donne les valeurs qu'une ligne doit encore avoir : si elle a changé
+  entre-temps, rien n'est écrit. Un objet ou un tableau est écrit en JSON.
+- **`undo`** : instructions inverses, à rejouer telles quelles par `foretmap_sql_batch`. Rendues
+  seulement si elles sont exactes, sinon `undo_available: false` et `undo_reason` : plus de 200
+  lignes, plusieurs tables, `REPLACE`, `INSERT IGNORE`, `ON DUPLICATE KEY`, clé primaire
+  modifiée, colonne secrète ou binaire, données nominatives sans bypass. `undo_warnings` signale les
+  lignes filles supprimées en cascade, qui ne reviennent pas. `undo` remet les valeurs d'avant :
+  il écrase une modification faite entre-temps.
+- **`avertissements`** : ce que l'écriture ne fait pas à la place de l'application (par exemple,
+  aucune ligne au grand livre quand on écrit une bourse G&L).
+
 ### Limites de `foretmap_sql_execute`
 
 - **Une seule instruction**, sans `;` final ; texte contrôlé (`classify.js`) : pas de
@@ -1290,6 +1320,8 @@ sensibles).
   19/11/2026, la borne restait sur la connexion, audit constat S11).
 - **DDL / DCL** : **hors transaction** (commit implicite) ; `dry_run=true` ne lance pas
   l'instruction.
+- **Lecture** : `foretmap_sql_select` garde l'`ORDER BY` demandé et respecte un `LIMIT` écrit ;
+  `foretmap_export` lit tout en une seule requête bornée (avant le 29/12/2026, le tri était perdu).
 - Réponse avec une **`migration_sql`** idempotente à verser par PR pour le corpus semé.
 - Colonnes secrètes refusées, y compris dans la liste d'un `INSERT` / `REPLACE` ; un `INSERT` /
   `REPLACE` **sans** liste de colonnes est refusé.
