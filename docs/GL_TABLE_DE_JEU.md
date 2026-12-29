@@ -685,8 +685,8 @@ vivent que dans cette scène ; le fil du plateau reste doré pour tous (§ 12).
 
 `GLOluBulle` avec `table` (la carte du moment le lui passe quand la table est allumée) : Olu parle
 depuis un médaillon peint (`GL_olu_portrait`, 72 px sur la tablette, 112 px en projection ; repli :
-son portrait actuel, `MascotSpeaker`, dans un cercle de laiton) posé dans le coin haut gauche ; sa
-ligne devient une note épinglée sur parchemin (punaise de laiton, − 1,5°, posée en 0,35 s ; rien
+son portrait actuel, `MascotSpeaker`, dans un cercle de laiton), le même dans les quatre mondes
+(`DEC-196`), posé dans le coin haut gauche ; sa ligne devient une note épinglée sur parchemin (punaise de laiton, − 1,5°, posée en 0,35 s ; rien
 d'animé en mouvement réduit). Le texte et les règles d'Olu ne changent pas ; `gl-olu-bulle` et
 `data-moment` restent sur la note. Olu figé : rien. La console du prof ne passe pas `table` : le
 paragraphe d'avant. La projection ne monte pas `GLOluBulle` (l'erreur du jour d'Olu y a son bloc,

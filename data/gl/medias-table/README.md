@@ -9,7 +9,9 @@ Le 16/12/2026, les quatre médaillons d'Olu par monde (chantier « projection »
 de `GL_olu_portrait` : `GL_olu_portrait_p1` (otocyon, savane), `GL_olu_portrait_p2` (fennec, Sahara),
 `GL_olu_portrait_p3` (renard roux, copie de `GL_olu_portrait`), `GL_olu_portrait_p4` (renard polaire, toundra ; les
 plus petites oreilles du set, loi d'Allen ; `DEC-145`) et `GL_olu_portrait_p4_taiga` (renard roux boréal, taïga ; gardé,
-non branché). 512 × 512, fond transparent, même cadre de laiton, même sac et même boussole.
+non branché). Depuis le 29/12/2026 (`DEC-196`), Olu est le même renard roux dans les quatre mondes : sa bulle ne montre
+que `GL_olu_portrait`. `_p1` à `_p4` restent ici pour son album (`DEC-198`). 512 × 512, fond transparent, même cadre de laiton,
+même sac et même boussole.
 
 Le 16/12/2026 aussi, les vignettes des cartes en papier (chantier « projection », `DEC-156` à `DEC-158`), tirées des
 cartes imprimables du 24/11 (Drive « Cartes_GL_24nov ») : 360 px de large, WebP, coins transparents.
