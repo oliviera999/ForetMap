@@ -1,7 +1,7 @@
 /**
  * Sélection de plusieurs espèces dans le réseau trophique du collège (chantier collège du
  * 22/11/2026, lot 2, décision 2) — helpers purs, sans DOM ni React, testables en Node comme
- * en Vitest.
+ * en Vitest. Commun à ForetMap et à G&L.
  *
  * La sélection est une **liste ordonnée** d'identifiants d'espèces : on ajoute et on retire
  * d'un simple clic, depuis les puces du choix initial, la barre de sélection ou le panneau
@@ -13,7 +13,7 @@
  * aucun lien reste trouvable par la recherche, avec la mention « aucune relation enregistrée ».
  */
 
-import { readInScope } from '../../shared/food-web/foodWebGraphModel.js';
+import { readInScope } from './foodWebGraphModel.js';
 import { normalizeSeedIds, searchKey } from './foodWebProfileModel.js';
 
 /** Nombre maximal de candidats affichés sans recherche (hors espèces phares). */
@@ -155,15 +155,18 @@ export function filterSelectionCandidates(candidates, query, { max = SELECTION_L
   };
 }
 
-/** Clé de mémoire de session de la sélection, par carte (`''` = toutes les cartes). */
-export function selectionStorageKey(mapId) {
-  return `foretmap.foodweb.selection.${mapId ? String(mapId) : 'all'}`;
+/** Préfixe des clés de mémoire de ForetMap ; G&L donne le sien. */
+export const SELECTION_STORAGE_PREFIX = 'foretmap.foodweb.selection';
+
+/** Clé de mémoire de session de la sélection, par carte ou biome (`''` = tous). */
+export function selectionStorageKey(scopeId, prefix = SELECTION_STORAGE_PREFIX) {
+  return `${prefix}.${scopeId ? String(scopeId) : 'all'}`;
 }
 
 /** Lit la sélection mémorisée (jamais d'exception : stockage indisponible = liste vide). */
-export function readStoredSelection(storage, mapId) {
+export function readStoredSelection(storage, scopeId, prefix) {
   try {
-    const raw = storage?.getItem(selectionStorageKey(mapId));
+    const raw = storage?.getItem(selectionStorageKey(scopeId, prefix));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? normalizeSeedIds(parsed) : [];
@@ -173,11 +176,12 @@ export function readStoredSelection(storage, mapId) {
 }
 
 /** Mémorise la sélection (silencieux si le stockage est indisponible ou plein). */
-export function writeStoredSelection(storage, mapId, selection) {
+export function writeStoredSelection(storage, scopeId, selection, prefix) {
   try {
     const list = normalizeSeedIds(selection);
-    if (list.length === 0) storage?.removeItem(selectionStorageKey(mapId));
-    else storage?.setItem(selectionStorageKey(mapId), JSON.stringify(list));
+    const key = selectionStorageKey(scopeId, prefix);
+    if (list.length === 0) storage?.removeItem(key);
+    else storage?.setItem(key, JSON.stringify(list));
   } catch {
     // Mémoire de confort seulement : on l'ignore.
   }

@@ -18,7 +18,7 @@ import {
   itemsAroundSeeds,
   normalizeSeedIds,
   seedLinkStatus,
-} from './foodWebProfileModel.js';
+} from '../../shared/food-web/foodWebProfileModel.js';
 import { groupRowsByType, speciesOptionsFromPlants } from './foodWebRows.js';
 import { FoodWebAdminForm } from './FoodWebAdminForm.jsx';
 import { FoodWebEdgeDetail } from './FoodWebEdgeDetail.jsx';
@@ -28,7 +28,7 @@ import {
   FoodWebSelectionBar,
   FoodWebSelectionNotice,
   FoodWebSelectionPicker,
-} from './FoodWebSelectionPicker.jsx';
+} from '../../shared/food-web/FoodWebSelectionPicker.jsx';
 import '../../shared/food-web/foodWebView.css';
 
 /** Nom et emoji d'une espèce lus dans les lignes du réseau, à défaut dans le catalogue. */
