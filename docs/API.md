@@ -3948,7 +3948,15 @@ Verrou optimiste (migration `312`, colonne `edit_revision` entière, `lib/editRe
 - `GET /api/visit/content` expose **`edit_revision`** de la fiche carte sur chaque zone et chaque repère.
 - L'éditeur de **visite** (`PUT /api/visit/zones/:id`, `PUT /api/visit/markers/:id`) renvoie le nom (et l'emoji d'un repère) ouvert avec le formulaire. Cette identité n'est recopiée sur la carte que si elle diffère encore **et** que `expected_revision` correspond : sinon **409** `edit_conflict` et **rien n'est écrit** (ni le texte de visite). Sans `expected_revision`, un changement d'identité est refusé de la même façon — un client qui n'envoie pas la révision ne peut plus annuler un renommage. L'écrasement volontaire renvoie la `current_revision` reçue dans le 409. Un enregistrement qui ne change pas l'identité (textes seuls, nom identique) passe sans faire avancer la révision.
 - Les actions élèves (inscription, « fait ») et la validation ne touchent pas la révision : elles ne créent pas de faux conflit dans un formulaire n3boss ouvert.
-- Côté client (`src/utils/editRevision.js`), un conflit ouvre un dialogue « Fiche modifiée entre-temps » : **Écraser sa version** (renvoi sans `expected_revision` ; l'éditeur de visite renvoie la `current_revision` du 409) ou **Ne pas enregistrer** (plus aucun enregistrement du formulaire jusqu'à réouverture).
+- Côté client (`src/shared/editRevision.js`), un conflit ouvre un dialogue « Fiche modifiée entre-temps » : **Écraser sa version** (renvoi sans `expected_revision` ; l'éditeur de visite renvoie la `current_revision` du 409) ou **Ne pas enregistrer** (plus aucun enregistrement du formulaire jusqu'à réouverture).
+
+**Dans G&L** (`lib/glEditRevision.js`, contrat commun `lib/shared/editRevisionCore.js`) : même `expected_revision`, mêmes réponses **409** `edit_conflict` et **400**, même dialogue, pour les contenus édités par les MJ.
+
+- Routes contrôlées : `PUT` et `PATCH /api/gl/admin/species/:code` ; `PUT /api/gl/admin/spells/:code` et `PUT /api/gl/admin/spells/:code/tenir` ; `PUT` et `PATCH /api/gl/admin/glossary/terms/:code` ; `PUT` et `PATCH /api/gl/lore/admin/feuillets/:code` ; `PUT /api/gl/admin/qcm/questions/:code` ; `PUT /api/gl/lore/admin/qcm/questions/:code`.
+- `edit_revision` est rendu **au premier niveau** de la réponse (à côté de `species`, `spell`, `term`, `feuillet` ou `question`) par le `GET` d'administration de la fiche et par ses écritures. Les routes des joueurs ne le portent pas.
+- La révision est une **empreinte du contenu** (entier de 48 bits), pas un compteur : aucune colonne en base, et toute écriture qui change la fiche compte, y compris un import, le connecteur Claude ou du SQL direct. Deux contenus identiques ont la même révision. Ne comptent pas : la photo locale d'une espèce, l'ancrage d'un feuillet sur la carte du royaume.
+- Contrôle et écriture se font dans une même transaction, ligne verrouillée. Sans `expected_revision`, l'écriture passe comme avant.
+- Écritures groupées lancées depuis une fiche ouverte : `PUT /api/gl/lore/admin/feuillets/reorder` et `POST /api/gl/admin/spells/bulk` acceptent **`open_code`** (code de la fiche ouverte) avec `expected_revision`. La révision contrôlée, puis rendue, est celle de cette fiche ; un conflit n'écrit rien du lot.
 
 ---
 
