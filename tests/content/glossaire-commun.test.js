@@ -3,7 +3,8 @@
 /**
  * ForetMap et G&L partagent des élèves : un terme présent dans les deux glossaires y porte la même
  * définition courte et le même niveau. Les tables restent séparées (isolement des produits).
- * Sur une base sans glossaire ForetMap, l'assertion sur les données porte sur un ensemble vide.
+ * Seuls les codes du corpus sont comparés (d'autres tests posent des termes d'essai). Sur une base
+ * sans glossaire ForetMap, l'assertion sur les données porte sur un ensemble vide.
  */
 
 require('../helpers/setup');
@@ -20,7 +21,9 @@ test('aucun terme commun ne diverge entre les deux glossaires', async () => {
        FROM glossary_terms f
        JOIN gl_glossary_terms g ON LOWER(TRIM(g.terme)) = LOWER(TRIM(f.terme))
       WHERE f.statut = 'actif' AND g.statut = 'actif'
+        AND f.glossary_code IN (${termes.map(() => '?').join(', ')})
         AND (f.niveau <> g.niveau OR NOT (f.definition_courte <=> g.definition_courte))`,
+    termes.map((t) => t.foretmap.code),
   );
   assert.deepEqual(ecarts, []);
 });
