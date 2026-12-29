@@ -104,7 +104,7 @@ export function GLTenirMoment({
   /** Présences de l'équipe pour ce tour (`{ absents }`), ou `null`. */
   presence = null,
   membres = [],
-  /** `{ line, speakerName, frozen }` de `useGlTenirOlu`, et `plateau` (médaillon du monde, DEC-142). */
+  /** `{ line, speakerName, frozen }` de `useGlTenirOlu`, et `plateau` (l'entrée des défis s'en sert). */
   olu = null,
   /** Change à chaque évènement du tour : les panneaux qui lisent le serveur se relisent. */
   cleDeRelecture = '',
@@ -697,7 +697,6 @@ export function GLTenirMoment({
         speakerName={olu?.speakerName}
         frozen={!!olu?.frozen}
         table={table}
-        plateau={olu?.plateau ?? null}
       />
       {/* Hors du tour (DEC-106) : la colonne n'est plus vide, l'équipe relit ses indices.
           La liste vient après la bulle d'Olu (DEC-124) : une liste longue ne la pousse plus sous le pli. */}

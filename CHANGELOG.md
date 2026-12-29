@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : un seul Olu, et l'otocyon
+
+- **Olu est le même renard roux dans les quatre mondes** (`DEC-196`) : son médaillon ne change plus avec le chapitre.
+- **L'otocyon** (`SP0279`) entre au bestiaire de la savane (`DEC-197`), avec sa question et son lien avec les termites.
+  Migration `431`.
+- **Deux textes** : la correction de la bêtise sur les oreilles du fennec, et le critère du défi « La loi des oreilles »,
+  disent aussi que de grandes oreilles servent à entendre.
+- **Après le déploiement** : copier la photo de l'otocyon (`node scripts/gl-rapatrier-photos.js --apply`).
+
 ### Modifié — G&L : les animaux passent de temps à autre, avec la musique
 
 - **Un seul animal à la fois**, quelques secondes, discrètement ; puis deux à quatre minutes de musique seule. Avant, tous

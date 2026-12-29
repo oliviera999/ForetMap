@@ -827,7 +827,7 @@ pose que « personne ne traverse tel quel » : quiconque passe le miroir pour ai
 forme. Un renard qui garde la sienne serait donc une anomalie — et une anomalie sans statut abîme
 la règle. Le statut est simple : **OLU ne traverse pas pour aider Sélène.** Il passe, il regarde,
 il note dans **son** carnet d'explorateur — pas dans le Carnet. Le seuil ne lui donne pas de forme
-parce qu'il ne demande rien au royaume.
+parce qu'il ne demande rien au royaume. C'est un seul renard, roux, dans tous les mondes (`DEC-196`).
 
 Ce que ce statut achète :
 

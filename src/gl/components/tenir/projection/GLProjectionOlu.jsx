@@ -42,7 +42,6 @@ export const OLU_QUI_LA_TROUVEE = "Qui l'a trouvée ?";
  * @param {Array<object>} [p.events] évènements de la partie (`state.events`, dans l'ordre)
  * @param {Array<{ id: number, name: string }>} [p.teams] `tour.teams` (noms des équipes)
  * @param {object|null} [p.round] tour servi (`tour.round`)
- * @param {number|null} [p.plateau] numéro de plateau du chapitre (médaillon par monde)
  * @param {boolean} [p.table] table de jeu allumée (médaillon et note épinglée)
  * @param {boolean} [p.enabled] la vue a lu la partie et le tour
  * @param {boolean} [p.masquee] une question est posée, les dés roulent, ou les indices sont là
@@ -58,7 +57,6 @@ export function GLProjectionOlu({
   events = [],
   teams = [],
   round = null,
-  plateau = null,
   table = false,
   enabled = true,
   masquee = false,
@@ -98,7 +96,6 @@ export function GLProjectionOlu({
         frozen={olu.frozen}
         table={table}
         surface="projection"
-        plateau={plateau}
       />
       {avecDesigner ? (
         <div className="gl-projection__olu-designer" data-testid="gl-projection-olu-designer">

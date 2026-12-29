@@ -19,7 +19,6 @@ import {
   GLOluBulle,
   GL_OLU_PORTRAIT,
   OLU_MEDAILLON_PX,
-  cleOluPortrait,
 } from '../../src/gl/components/tenir/GLOluBulle.jsx';
 
 /**
@@ -159,66 +158,39 @@ describe('GLOluBulle — la bêtise du jour et la bulle repliée (DEC-107)', () 
 });
 
 /**
- * DEC-139, DEC-142, DEC-145 — un médaillon par monde : otocyon, fennec, renard roux, renard
- * polaire ; repli sur le médaillon commun, puis sur le portrait actuel.
+ * DEC-196 — un seul médaillon dans tous les mondes : la médiathèque garde les images `_p1` à `_p4`,
+ * la bulle ne les demande jamais, même si un écran lui passait encore un plateau.
  */
-describe('GLOluBulle — le médaillon du monde (DEC-142)', () => {
-  const portraits = {
-    GL_olu_portrait: '/uploads/olu.webp',
-    GL_olu_portrait_p1: '/uploads/olu-p1.webp',
-    GL_olu_portrait_p2: '/uploads/olu-p2.webp',
-    GL_olu_portrait_p3: '/uploads/olu-p3.webp',
-    GL_olu_portrait_p4: '/uploads/olu-p4.webp',
-  };
+describe('GLOluBulle — un seul médaillon (DEC-196)', () => {
+  const lignes = [
+    ['la ligne', line],
+    ['la bêtise', { id: 'e', moment: 'erreur', texte: 'Une bêtise.' }],
+    ['la bulle repliée', { id: 'r', moment: 'repliee', texte: '' }],
+  ];
   const srcDu = () =>
     screen.getByTestId('gl-olu-medaillon').querySelector('img')?.getAttribute('src');
 
   beforeEach(() => {
     imgMock.mockReset();
-    imgMock.mockImplementation((cle) => portraits[cle] || null);
+    imgMock.mockImplementation((cle) =>
+      String(cle).startsWith(GL_OLU_PORTRAIT) ? `/uploads/${cle}.webp` : null,
+    );
     setReducedMotion(false);
   });
 
-  test('cleOluPortrait : une clé par plateau 1 à 4, rien ailleurs', () => {
-    expect([1, 2, 3, 4].map(cleOluPortrait)).toEqual([
-      'GL_olu_portrait_p1',
-      'GL_olu_portrait_p2',
-      'GL_olu_portrait_p3',
-      'GL_olu_portrait_p4',
-    ]);
-    expect(cleOluPortrait('2')).toBe('GL_olu_portrait_p2');
-    expect(cleOluPortrait(null)).toBeNull();
-    expect(cleOluPortrait(5)).toBeNull();
+  test.each(lignes)('%s : la même image avec ou sans plateau', (_nom, ligne) => {
+    const { rerender } = render(<GLOluBulle line={ligne} table />);
+    expect(srcDu()).toBe('/uploads/GL_olu_portrait.webp');
+    for (const plateau of [1, 2, 3, 4]) {
+      rerender(<GLOluBulle line={ligne} table plateau={plateau} />);
+      expect(srcDu()).toBe('/uploads/GL_olu_portrait.webp');
+    }
+    expect(new Set(imgMock.mock.calls.map(([cle]) => cle))).toEqual(new Set([GL_OLU_PORTRAIT]));
   });
 
-  test.each([1, 2, 3, 4])('plateau %i : son médaillon', (plateau) => {
-    render(<GLOluBulle line={line} table plateau={plateau} />);
-    expect(srcDu()).toBe(`/uploads/olu-p${plateau}.webp`);
-  });
-
-  test('la bêtise du jour et la bulle repliée portent aussi le médaillon du monde', () => {
-    const { rerender } = render(
-      <GLOluBulle line={{ id: 'e', moment: 'erreur', texte: 'Une bêtise.' }} table plateau={2} />,
-    );
-    expect(srcDu()).toBe('/uploads/olu-p2.webp');
-    rerender(<GLOluBulle line={{ id: 'r', moment: 'repliee', texte: '' }} table plateau={4} />);
-    expect(srcDu()).toBe('/uploads/olu-p4.webp');
-  });
-
-  test('clé du monde absente de la médiathèque : le médaillon commun', () => {
-    imgMock.mockImplementation((cle) => (cle === GL_OLU_PORTRAIT ? '/uploads/olu.webp' : null));
-    render(<GLOluBulle line={line} table plateau={4} />);
-    expect(srcDu()).toBe('/uploads/olu.webp');
-  });
-
-  test('sans plateau : le médaillon commun, comme avant', () => {
-    render(<GLOluBulle line={line} table />);
-    expect(srcDu()).toBe('/uploads/olu.webp');
-  });
-
-  test('aucune image : le portrait actuel en repli', () => {
+  test.each(lignes)('%s, aucune image : le portrait actuel en repli', (_nom, ligne) => {
     imgMock.mockImplementation(() => null);
-    render(<GLOluBulle line={line} table plateau={1} />);
+    render(<GLOluBulle line={ligne} table />);
     expect(screen.getByTestId('gl-olu-medaillon')).toHaveAttribute('data-repli', 'true');
   });
 });
