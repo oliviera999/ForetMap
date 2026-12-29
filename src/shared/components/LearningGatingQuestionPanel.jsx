@@ -11,7 +11,7 @@ import {
   buildGlRetryAtMessage,
   GATING_VOICE_GL,
 } from '../utils/learningGatingChallengeClient.js';
-import { oluQuizIntroOpener } from '../utils/oluLearningVoice.js';
+import { oluGatingWrongFeedback, oluQuizIntroOpener } from '../utils/oluLearningVoice.js';
 
 /**
  * Message affiché quand le serveur exige un compte pour valider une fiche (401, audit
@@ -151,9 +151,13 @@ export function LearningGatingQuestionPanel({
   // Le choix retenu en fait partie pour les erreurs — deux mauvaises pistes sur la même
   // question ne méritent pas deux fois la même phrase.
   const voiceSeed = `${questionCode || ''}|${selectedChoiceId ?? ''}`;
-  const feedbackText = getQcmFeedbackText(result, { seed: voiceSeed });
   const cooldownLocked = !result?.correct && isCooldownLocked(result?.cooldown);
   const glVoice = voix === GATING_VOICE_GL;
+  // Erreur sans retour écrit, dans ForetMap : la phrase d'OLU nomme la ressource à relire.
+  const feedbackText =
+    !glVoice && result?.correct === false && !String(result.feedback ?? '').trim()
+      ? oluGatingWrongFeedback(resourceType, voiceSeed)
+      : getQcmFeedbackText(result, { seed: voiceSeed });
   const hasOtherQuestions = questionIndex + 1 < questionTotal;
   // Portée « question seule » : seule cette question est bloquée, la fiche reste ouverte si
   // d'autres questions peuvent être posées — c'est le parent qui le sait (il recharge).
@@ -268,8 +272,8 @@ export function LearningGatingQuestionPanel({
       ) : null}
       {showAnswer ? (
         <>
-          {glVoice && !result?.correct && !/^\s*Pas encore/i.test(String(feedbackText || '')) ? (
-            // Voix G&L : le verdict « Pas encore » d'abord, puis la piste de la question.
+          {!result?.correct && !/^\s*Pas encore/i.test(String(feedbackText || '')) ? (
+            // Le verdict « Pas encore » d'abord, puis la piste de la question.
             <p className="learning-gating-quiz__verdict" role="status">
               Pas encore.
             </p>
@@ -299,10 +303,10 @@ export function LearningGatingQuestionPanel({
           {cooldownLocked ? (
             <p className="learning-gating-quiz__cooldown" role="alert">
               {questionOnlyLocked
-                ? buildQuestionLockMessage(result.cooldown, { hasOtherQuestions })
+                ? buildQuestionLockMessage(result.cooldown, { hasOtherQuestions, voix })
                 : glVoice
                   ? buildGlRetryAtMessage(result.cooldown)
-                  : buildCooldownLockMessage(result.cooldown, itemTitle)}
+                  : buildCooldownLockMessage(result.cooldown, itemTitle, { resourceType })}
             </p>
           ) : null}
           <div className="tuto-read-ack-actions">

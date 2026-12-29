@@ -416,7 +416,8 @@ validations — dans ForetMap comme dans Gnomes & Licornes, puisque les deux par
   question, la progression après une bonne réponse, et le mot de fin quand la validation s'ouvre.
 - **Le retour après une réponse**, quand la question ne porte pas de texte écrit par un
   professeur. Sur une erreur, OLU reste **chaleureux et sobre** : il dit que ce n'est pas la bonne,
-  il renvoie à la fiche, et il ne commente jamais le choix qui vient d'être fait.
+  il renvoie à la fiche, et il ne commente jamais le choix qui vient d'être fait. Dans le contrôle
+  de compréhension de ForetMap, il nomme le contenu à relire (fiche, tutoriel ou définition).
 - **Les fenêtres de validation** (« J'ai appris ce terme », « Espèce découverte », « Marquer comme
   lu ») : une remarque d'OLU s'affiche **sous** la phrase d'engagement, jamais à sa place.
 - **Le sous-titre du Quiz libre.**

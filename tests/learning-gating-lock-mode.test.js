@@ -183,7 +183,7 @@ test('flow — parcours complet : erreur avec jeton contextualisé → verrou 6 
     .send({ confirm: true })
     .expect(403);
   assert.equal(refused.body.cooldown?.locked, true);
-  assert.match(refused.body.error, /réessaie dans/);
+  assert.match(refused.body.error, /^Pas encore\. Relis le tutoriel : tu pourras réessayer dans /);
 
   // Le professeur lève le verrou.
   await request(app)

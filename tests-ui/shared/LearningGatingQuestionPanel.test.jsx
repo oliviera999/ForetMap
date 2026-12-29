@@ -1,9 +1,11 @@
 import { describe, test, expect, vi } from 'vitest';
 import {
+  oluAnswerFeedback,
   oluControlPassedSentence,
+  oluGatingWrongFeedback,
   oluSeriesProgressSentence,
 } from '../../src/shared/utils/oluLearningVoice.js';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { LearningGatingQuestionPanel } from '../../src/shared/components/LearningGatingQuestionPanel.jsx';
 
 // D3 : 409 (présentation expirée) recharge la question ; 403 avec verrou affiche le blocage.
@@ -26,6 +28,7 @@ function httpError(status, body) {
 async function answerWithFirstChoice(
   answerQuestion,
   presentQuestion = vi.fn(async () => presentation),
+  props = {},
 ) {
   render(
     <LearningGatingQuestionPanel
@@ -37,6 +40,7 @@ async function answerWithFirstChoice(
       answerQuestion={answerQuestion}
       onPassed={vi.fn()}
       onAbandon={vi.fn()}
+      {...props}
     />,
   );
   fireEvent.click(await screen.findByLabelText('Épluchures'));
@@ -58,7 +62,7 @@ describe('LearningGatingQuestionPanel — erreurs à la réponse', () => {
   test('403 avec verrou : le blocage est affiché, pas une erreur brute', async () => {
     const answerQuestion = vi.fn().mockRejectedValue(
       httpError(403, {
-        error: 'Cette question est bloquée après une erreur',
+        error: 'Cette question est en pause : tu pourras y répondre de nouveau dans 3 h.',
         cooldown: { locked: true, remaining_label: '3 h', scope: 'resource' },
       }),
     );
@@ -159,5 +163,33 @@ describe('LearningGatingQuestionPanel — retour après réponse', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Valider ma réponse' }));
     await screen.findByText(/Il te reste 1 erreur possible/);
     expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
+  });
+
+  test('mauvaise réponse qui pose le délai : « Pas encore. », la piste, puis quoi faire', async () => {
+    const answerQuestion = vi.fn(async () => ({
+      correct: false,
+      feedback: 'Pense à ce qui se décompose.',
+      cooldown: { locked: true, scope: 'resource', wrong_attempts: 1, remaining_label: '1 h' },
+    }));
+    await answerWithFirstChoice(answerQuestion);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      'Relis le tutoriel « Le compostage » : tu pourras réessayer dans 1 h.',
+    );
+    const panneau = alert.parentElement.textContent;
+    expect(panneau.indexOf('Pas encore.')).toBeGreaterThan(-1);
+    expect(panneau.indexOf('Pense à')).toBeGreaterThan(panneau.indexOf('Pas encore.'));
+    expect(panneau.indexOf('Relis')).toBeGreaterThan(panneau.indexOf('Pense à'));
+    expect(panneau).not.toMatch(/erreur|bloqu/i);
+  });
+
+  test('erreur sans retour écrit : OLU nomme la ressource à relire ; G&L garde sa phrase', async () => {
+    const answerQuestion = vi.fn(async () => ({ correct: false }));
+    await answerWithFirstChoice(answerQuestion);
+    await screen.findByText(oluGatingWrongFeedback('tutorial', 'QF0001|a'));
+    expect(screen.getByText(/dans le tutoriel/)).toBeInTheDocument();
+    cleanup();
+    await answerWithFirstChoice(answerQuestion, undefined, { voix: 'gl' });
+    await screen.findByText(oluAnswerFeedback(false, 'QF0001|a'));
   });
 });

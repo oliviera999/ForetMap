@@ -407,7 +407,7 @@
   "fm.ack.P2.S1": {
     "ok": false,
     "status": 403,
-    "error": "Une erreur a été commise : réessaie dans 1 j 16 h pour valider cette ressource.",
+    "error": "Pas encore. Relis la fiche : tu pourras réessayer dans 1 j 16 h.",
     "missing_question_codes": [],
     "cooldown": {
       "locked": true,

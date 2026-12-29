@@ -6,14 +6,14 @@ import {
   buildGlAckWarning,
   buildGlLockedPageMessage,
   buildGlRetryAtMessage,
+  buildQuestionLockMessage,
   createGlGatingHandlers,
   createFmGatingHandlers,
   formatRetryClock,
   formatRetryDelayWords,
 } from '../../src/shared/utils/learningGatingChallengeClient.js';
 
-// Lot contenu-3 : voix G&L du conditionnement. Les textes ForêtMap ne changent pas (sans
-// l'option, mêmes phrases qu'avant).
+// Lot contenu-3 : voix G&L du conditionnement. ForêtMap a ses propres phrases (sans l'option).
 import { cooldownRetryLabel, formatSecondsLabel } from '../../src/shared/utils/cooldownDuration.js';
 
 describe('voix G&L — délai en toutes lettres et heure de réessai', () => {
@@ -107,8 +107,10 @@ describe('voix G&L — délai en toutes lettres et heure de réessai', () => {
     expect(buildGlRetryAtMessage(bientot)).toBe(
       'Relis le texte : tu pourras réessayer dans 7 min.',
     );
-    // ForêtMap : texte d'avant.
-    expect(buildCooldownLockMessage(lock, 'x')).toContain('Une erreur a été commise');
+    // Question en pause : la phrase de G&L ne suit pas celle de ForêtMap.
+    expect(buildQuestionLockMessage({ ...lock, scope: 'question' }, { voix: 'gl' })).toBe(
+      'Cette question est bloquée pendant 40 min. Tu peux continuer avec les autres questions de la fiche.',
+    );
   });
 
   it('règles du contrôle en G&L : ni « ratée » ni délai répété', () => {

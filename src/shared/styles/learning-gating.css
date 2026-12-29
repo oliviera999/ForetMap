@@ -361,6 +361,10 @@
   color: var(--ink-lichen);
   margin-top: 4px;
 }
+.learning-gating-quiz__verdict {
+  margin: 0 0 6px;
+  font-weight: var(--fw-semibold);
+}
 .learning-gating-quiz__feedback {
   margin: 0 0 12px;
   padding: 10px 12px;

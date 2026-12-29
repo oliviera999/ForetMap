@@ -100,6 +100,8 @@ const PAIRS = Object.freeze([
   ['src/gl/utils/glMarkerEffects.js', 'glMarkerEffectsCore.js'],
   // Durées du verrou de re-tentative (ForetMap + G&L).
   ['src/shared/utils/cooldownDuration.js', 'cooldownDurationCore.js'],
+  // ForetMap : que relire après une erreur au contrôle de compréhension.
+  ['src/shared/gatingRelectureCore.js', 'gatingRelectureCore.js'],
   // Règles du pseudo utilisateur (ForetMap + G&L).
   ['src/utils/pseudoValidation.js', 'pseudo.js'],
   // Cellules CSV sûres pour un tableur (neutralisation des formules, règle AP3).

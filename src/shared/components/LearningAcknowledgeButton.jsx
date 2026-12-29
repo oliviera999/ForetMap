@@ -521,9 +521,12 @@ export function LearningAcknowledgeButton({
 
           {flowPhase === 'locked' ? (
             <>
-              <h3 id="learning-ack-title">{glVoice ? 'Pas encore' : 'Réessaie plus tard'}</h3>
+              <h3 id="learning-ack-title">Pas encore</h3>
               <p className="tuto-read-ack-intro learning-gating-quiz__cooldown" role="alert">
-                {buildCooldownLockMessage(cooldown, itemTitle, { voix: voice })}
+                {buildCooldownLockMessage(cooldown, itemTitle, {
+                  voix: voice,
+                  resourceType: gatingResource?.resourceType,
+                })}
               </p>
               <div className="tuto-read-ack-actions">
                 <button

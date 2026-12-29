@@ -888,14 +888,16 @@ puis le résultat.
   1 question pour valider "Le compostage" »). À la dernière, il annonce l'ouverture de la
   validation (« Bravo, le contrôle est réussi : tu peux maintenant valider… ») ; les pastilles
   des listes ouvertes derrière se mettent à jour aussitôt.
-- **Mauvaise réponse** : tout dépend de la tolérance. S'il reste des erreurs permises, l'écran
-  le dit explicitement sous le retour de la question (« Il te reste 1 erreur possible : la
-  suivante bloquera la validation pendant 1 h ») et propose de réessayer ; la tolérance
-  épuisée, le verrou tombe et le message indique le temps restant (« réessaie dans 5 h »,
-  « 1 j 2 h ») ainsi que le nombre d'erreurs réellement commises. En portée « seulement la
-  question ratée », le message dit plutôt « cette question est bloquée pendant 1 h, tu peux
-  continuer avec les autres » — et ne le promet que s'il reste effectivement une autre question
-  dans la série.
+- **Mauvaise réponse** : l'écran dit « Pas encore. », puis donne la piste écrite pour la question.
+  La suite dépend de la tolérance :
+  - s'il reste des erreurs permises, l'écran le dit (« Il te reste 1 erreur possible : la suivante
+    bloquera la validation pendant 1 h ») et propose de réessayer ;
+  - sinon, il dit quoi faire en attendant : « Relis la fiche « Menthe » : tu pourras réessayer à
+    14 h 30 ». Le mot suit le contenu : la fiche, le tutoriel ou la définition. À moins d'une heure,
+    il donne les minutes (« dans 40 min ») ; un autre jour, il donne le jour (« demain à 9 h 05 »).
+    Si plusieurs erreurs étaient permises, il rappelle combien de réponses étaient à revoir ;
+  - en portée « seulement la question ratée », il dit que cette question est en pause, jusqu'à
+    quand, et que l'élève peut continuer avec les autres — seulement s'il en reste une dans la série.
 - **Série terminée mais contrôle inachevé** (plafond « questions posées d'affilée ») : l'écran
   ne propose plus une confirmation que le serveur refuserait. Il annonce le reliquat (« il
   reste 2 questions à réussir… tes bonnes réponses sont gardées ») et laisse le choix entre
