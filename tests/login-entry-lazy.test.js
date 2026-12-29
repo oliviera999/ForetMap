@@ -36,6 +36,14 @@ const FORBIDDEN_MODULES = [
   'src/components/pedago/GlossaryPopover.jsx',
   'src/components/pedago/SessionsView.jsx',
   'src/components/app/authenticatedShellParts.js',
+  // Mode borne (`?kiosque=1`) : chargé seulement quand l'adresse le demande.
+  'src/components/app/AppBorne.jsx',
+  'src/hooks/useBorneVisite.js',
+  'src/shared/kiosk/kioskMode.js',
+  // Réseau trophique : seul le tri des types (`foodWebTypesForLevel.js`) sert au contexte.
+  'src/shared/food-web/foodWebProfileModel.js',
+  // Pastilles des tâches : les notifications ne lisent que `taskStatus.js`.
+  'src/utils/badges.jsx',
   // Pagination tâches (lot B) : réservée au shell connecté / temps réel.
   'src/utils/tasksListResponse.js',
 ];

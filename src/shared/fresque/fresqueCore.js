@@ -1,6 +1,6 @@
 /**
  * Cœur partagé des activités « fresque » : des cartes posées sur une table, des flèches
- * cause → effet tracées entre elles, et une correction officielle pour les classer.
+ * tracées entre elles (cause → effet, ou « est mangé par »), et une correction pour les classer.
  *
  * Pur : aucun accès réseau, base ni DOM. Alimenté par les fichiers de données d'un jeu
  * (`deck.json`, `correction.json`, `hints.json` — voir `lib/fresqueDecks.js`). Utilisé par le
@@ -8,8 +8,8 @@
  * via le miroir CJS `lib/shared/fresqueCore.js` régénéré par `npm run sync:shared-cores`.
  *
  * Premier jeu : La Fresque du Climat – version Enfant (CC BY-NC-ND). Rien ici n'est propre au
- * climat : un autre jeu « cause → effet » (fresque Tara Océan, trames d'espèces) se branche en
- * fournissant ses trois fichiers.
+ * climat : un autre jeu (fresque Tara Océan, « Qui mange qui au jardin ? ») se branche en
+ * fournissant ses trois fichiers, avec son verbe (`deck.linkVerb`) et ses textes (`hints.ui`).
  *
  * Toutes les fonctions de mutation renvoient un **nouvel** état (l'entrée n'est jamais modifiée)
  * et acceptent `now` (ISO 8601) pour des tests déterministes.
@@ -38,6 +38,31 @@ export const LINK_CATEGORY_MARKS = Object.freeze({
   piege: { icon: '!', tone: 'trap', label: 'Piège classique' },
   a_discuter: { icon: '?', tone: 'discuss', label: 'À discuter' },
   manquante: { icon: '┄', tone: 'missing', label: 'Pas encore trouvée' },
+});
+
+/** Verbe d'une flèche quand le jeu n'en donne pas (`deck.linkVerb`, `card.linkVerb`). */
+export const FRESQUE_DEFAULT_LINK_VERB = 'provoque';
+
+/**
+ * Textes d'écran propres à un jeu : ceux de La Fresque du Climat par défaut, remplacés un à un
+ * par `hints.ui` du jeu. `{title}` = carte de départ, `{verb}` = verbe de la flèche.
+ */
+export const FRESQUE_UI_TEXTS = Object.freeze({
+  chooseTarget: 'Choisis la carte que « {title} » {verb}',
+  pickerTitle: '« {title} » {verb}…',
+  compareIntro:
+    'Compare maintenant tes flèches avec la correction officielle : chaque flèche reçoit un repère, et rien n’est perdu.',
+  openCorrection: 'Voir la correction officielle',
+  correctionCaption: 'Correction officielle',
+  layoutButton: 'Disposition officielle',
+  expertHint:
+    'Comme à l’atelier officiel, la correction vient à la fin. Tu peux passer en Explorateur à tout moment : rien ne sera perdu.',
+  noteButton: 'Coller un post-it « que peut-on faire ? »',
+  notePlaceholder: 'Une idée d’action, une question…',
+  exportNote:
+    'L’image exportée porte toujours le crédit de La Fresque du Climat (licence CC BY-NC-ND).',
+  exportAnnounce: 'Image exportée, avec le crédit de la Fresque du Climat',
+  journalNote: 'Image exportée depuis l’activité Fresque du Climat.',
 });
 
 export const FRESQUE_LIMITS = Object.freeze({
@@ -255,6 +280,19 @@ export function buildDeckModel(deck, correction, hints) {
 
 export function cardTitle(model, id) {
   return model.cardsById[id]?.title || id;
+}
+
+/** Verbe des flèches qui partent d'une carte : celui de la carte (accord), du jeu, ou le défaut. */
+export function linkVerb(model, id = null) {
+  return model.cardsById[id]?.linkVerb || model.deck.linkVerb || FRESQUE_DEFAULT_LINK_VERB;
+}
+
+/** Texte d'écran du jeu ; `cardId` remplit `{title}` et `{verb}`. */
+export function uiText(model, key, cardId = null) {
+  return fillTemplate(model.hints.ui?.[key] || FRESQUE_UI_TEXTS[key], {
+    title: cardId ? cardTitle(model, cardId) : null,
+    verb: linkVerb(model, cardId),
+  });
 }
 
 export function cardNumber(model, id) {
@@ -756,7 +794,7 @@ export function placeAllHand(model, state, { now, useBands = state.level === 'ec
 }
 
 /**
- * Trace une flèche cause → effet. Refusée (état inchangé) si boucle, doublon, carte absente de
+ * Trace une flèche. Refusée (état inchangé) si boucle, doublon, carte absente de
  * la table ou plafond atteint ; sinon classée (le retour est affiché ou non selon le niveau).
  * @returns {{ state: object, result: object, link: object|null }}
  */

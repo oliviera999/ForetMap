@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 /**
@@ -131,6 +131,7 @@ vi.mock('../src/hooks/useAppBootstrap', () => ({
 }));
 
 const { App } = await import('../src/App.jsx');
+const { AppBorne } = await import('../src/components/app/AppBorne.jsx');
 
 const STUDENT_SESSION = {
   stored: { student: { id: 'S1', first_name: 'Ada', last_name: 'L' } },
@@ -163,10 +164,10 @@ const CLASS_TEACHER_SESSION_WITHOUT_TEACHER_ACCESS = {
   },
 };
 
-async function renderAppWith({ stored, claims }) {
+async function renderAppWith({ stored, claims }, Racine = App) {
   session.stored = stored;
   session.claims = claims;
-  render(<App />);
+  render(<Racine />);
   await waitFor(() => expect(probes.mapTasks.length).toBeGreaterThan(0));
   return { mapTasks: probes.mapTasks.at(-1), pedago: probes.pedago.at(-1) };
 }
@@ -238,6 +239,27 @@ describe('App — câblage de la persistance mascotte visite', () => {
       expect.anything(),
       expect.anything(),
     );
+  });
+});
+
+describe('App — mode borne de la Visite', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  test('?kiosque=1 sans session : le shell invité reçoit la borne', async () => {
+    window.history.replaceState(null, '', '/?kiosque=1');
+    session.stored = null;
+    session.claims = null;
+    render(<AppBorne />);
+    await waitFor(() => expect(probes.unauthenticated.length).toBeGreaterThan(0));
+    expect(probes.unauthenticated.at(-1).borne).toMatchObject({ active: true, fermee: false });
+  });
+
+  test('?kiosque=1 avec un compte connecté : aucun effet', async () => {
+    window.history.replaceState(null, '', '/?kiosque=1');
+    window.localStorage.setItem('foretmap_active_map', 'n3');
+    await renderAppWith(STUDENT_SESSION, AppBorne);
+    expect(probes.unauthenticated).toHaveLength(0);
+    expect(window.localStorage.getItem('foretmap_active_map')).toBe('n3');
   });
 });
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1719" height="1168" viewBox="0 0 1719 1168" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" role="img">
+<title>Chou</title>
+<rect width="1719" height="1168" fill="#eaf4dd"/>
+<g transform="translate(319.5 45) scale(1.2)"><ellipse cx="450" cy="510" rx="330" ry="30" fill="#8a6a48" opacity=".45"/><path d="M450 505C250 520 110 420 130 300C150 220 230 210 290 250C330 330 390 430 450 505Z" fill="#6fa35a"/><path d="M450 505C650 520 790 420 770 300C750 220 670 210 610 250C570 330 510 430 450 505Z" fill="#6fa35a"/><path d="M190 300C260 350 350 430 440 495M710 300C640 350 550 430 460 495" fill="none" stroke="#cfe3bd" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="450" cy="290" r="205" fill="#a8cf8c"/><path d="M450 490C330 440 270 330 300 190C350 120 420 100 470 95C400 200 400 370 450 490Z" fill="#8fbf74"/><path d="M455 490C590 440 640 320 600 185C560 130 520 105 470 95C540 210 530 380 455 490Z" fill="#9bc880"/><path d="M452 485C410 360 415 200 470 100M430 350C380 320 345 280 325 235M425 270C395 245 370 215 355 175M480 360C530 330 565 290 585 240M485 275C515 245 540 210 550 170" fill="none" stroke="#dcedcd" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="859.5" y="885" font-size="150" font-weight="700" text-anchor="middle" fill="#2a2620">Chou</text>
+<rect y="1000" width="1719" height="168" fill="#2f6b34"/>
+<text x="859.5" y="1106" font-size="74" font-weight="700" text-anchor="middle" fill="#fff">Producteur</text>
+<rect x="9" y="9" width="1701" height="1150" rx="30" fill="none" stroke="#2f6b34" stroke-width="18"/>
+</svg>

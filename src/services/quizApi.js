@@ -34,7 +34,9 @@ export const quizApiPaths = {
   categories: () => `${BASE}/categories`,
   adminBase: `${BASE}/admin`,
   adminQuestions: `${BASE}/admin/questions`,
+  adminPlantPhotos: (code) => `${BASE}/admin/questions/${encodeURIComponent(code)}/plant-photos`,
   present: (code) => `${BASE}/questions/${encodeURIComponent(code)}/present`,
+  projection: (code) => `${BASE}/questions/${encodeURIComponent(code)}/projection`,
   answer: (code) => `${BASE}/questions/${encodeURIComponent(code)}/answer`,
 };
 
@@ -74,6 +76,16 @@ export function drawQuizQuestion(params = {}) {
 export function presentQuizQuestion(code, { origine } = {}) {
   const path = `${quizApiPaths.present(code)}${origine === 'tirage' ? '?origine=tirage' : ''}`;
   return api(withPedagoSessionParam(path));
+}
+
+/**
+ * Question à projeter au tableau (`plants.manage`) : rien n'est enregistré, et la réponse n'est
+ * demandée au serveur qu'avec `reponse`.
+ * @param {string} code
+ * @param {{ reponse?: boolean }} [options]
+ */
+export function fetchProjectedQuestion(code, { reponse = false } = {}) {
+  return api(`${quizApiPaths.projection(code)}${reponse ? '?reponse=1' : ''}`);
 }
 
 /**

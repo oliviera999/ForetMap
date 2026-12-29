@@ -24,7 +24,7 @@ Ce document centralise les commandes et la matrice de couverture pour Gnomes & L
 - `gl-guest-mode.test.js` — Mode Découverte invité (`POST /api/gl/auth/guest`, demo-feuillets)
 - `gl-guest-vitrine-audit.test.js` — audit « Découvrir sans compte » (28/12/2026) : lot de questions d'essai, quiz du récit fermé, un seul chapitre servi, pages sans coût ni gain
 - `gl-guest-decouverte-audit.test.js` — audit « Découvrir sans compte » (14/12/2026) : flux de validation refusé à l'invité de découverte (`LOGIN_REQUIRED`, aucun verrou écrit), `platform.guest_mode_enabled` booléen strict, jeton de deux heures au plus, plafond `/guest` à part ; `rate-limit-key.test.js` (jetons de découverte comptés par IP) ; UI : `tests-ui/gl/gl-decouverte-sans-compte.test.jsx` (lexique absent en invité, interrupteur des réglages, démo fermée, ré-entrée automatique de la borne)
-- `gl-demo-game.test.js` — partie de démonstration (`POST /api/gl/admin/demo/reset`, `GET /api/gl/admin/demo`, drapeaux `is_demo`, exclusion des exports, refus joueur / invité, pseudo de démo pris ailleurs → 409) ; UI : `tests-ui/gl/glDemoMode.test.js` (URL `?demo=parents`, `?kiosque=1`, `?inactivite=`, onglets invité par profil), `useGlKioskIdleReset.test.js`, `GLParentsDemoView.test.jsx` (chemin, quiz d'essai sans route de partie, repli sur tous les biomes), `GLKioskAttractOverlay.test.jsx`, `GLAppBanners.test.jsx` (bandeaux parents / borne)
+- `gl-demo-game.test.js` — partie de démonstration (`POST /api/gl/admin/demo/reset`, `GET /api/gl/admin/demo`, drapeaux `is_demo`, exclusion des exports, refus joueur / invité, pseudo de démo pris ailleurs → 409) ; UI : `tests-ui/gl/glDemoMode.test.js` (URL `?demo=parents`, `?kiosque=1`, `?inactivite=`, onglets invité par profil), `useKioskIdleReset.test.js`, `GLParentsDemoView.test.jsx` (chemin, quiz d'essai sans route de partie, repli sur tous les biomes), `GLKioskAttractOverlay.test.jsx`, `GLAppBanners.test.jsx` (bandeaux parents / borne)
 - `gl-player-google-auth.test.js`, `gl-profile.test.js`, `gl-intro.test.js`, `gl-intro-lib.test.js`
 - `gl-auth-revocation.test.js` — droits effectifs relus en base à chaque requête : rétrogradation
   admin/MJ, désactivation ou suppression d'un compte prises en compte sans attendre l'expiration
@@ -123,7 +123,7 @@ Ce document centralise les commandes et la matrice de couverture pour Gnomes & L
 ### Validation Zod (O7) et utilitaires
 
 - `gl-learning.test.js`, `gl-learning-validation.test.js`
-- `gl-forum-query-validation.test.js`, `gl-context-comments-query-validation.test.js`, `gl-tutorials-query-validation.test.js`, `gl-stats-query-validation.test.js`
+- `gl-forum-query-validation.test.js`, `gl-tutorials-query-validation.test.js`, `gl-stats-query-validation.test.js`
 - `gl-marker-appearance.test.js`, `gl-marker-effects.test.js`, `gl-marker-lore-question-pool.test.js`, `gl-marker-present-question.test.js`, `gl-marker-question-pool.test.js`
 - `gl-norm-map-coords.test.js`, `gl-point-in-polygon.test.js`, `gl-pack-lib-mirror.test.js`, `gl-collab-extensions.test.js`
 

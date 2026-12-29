@@ -29,6 +29,8 @@
  * pas par OLU.
  */
 
+import { lieuDeLaReponse } from '../gatingRelectureCore.js';
+
 /**
  * Index stable tiré d'une graine textuelle (FNV-1a 32 bits).
  *
@@ -96,6 +98,17 @@ export const OLU_WRONG_FEEDBACK = Object.freeze([
   'Non, ce n’est pas ça. C’est écrit plus discrètement que je ne le pensais — cherche vers le bas.',
   'Ce n’est pas la bonne. La première fois, j’avais pris celle qui sonnait le mieux, moi aussi.',
   'Pas encore. La réponse est sur la fiche, et personne ne chronomètre.',
+]);
+
+/**
+ * Même retour dans le contrôle de compréhension de ForetMap, sous « Pas encore. » : la ligne ne
+ * redit pas l'erreur et nomme la ressource à relire. Reçoit « sur la fiche », « dans le tutoriel »…
+ */
+export const OLU_WRONG_FEEDBACK_GATING = Object.freeze([
+  (ou) => `L’information est ${ou}, je l’y ai laissée en évidence.`,
+  (ou) => `C’est écrit plus discrètement que je ne le pensais : cherche ${ou}.`,
+  (ou) => `La réponse est ${ou}, et elle ne bouge pas.`,
+  (ou) => `J’avais pris celle qui sonnait le mieux, moi aussi. La réponse est ${ou}.`,
 ]);
 
 /**
@@ -202,6 +215,16 @@ export const OLU_ACK_ASIDES = Object.freeze({
  */
 export function oluAnswerFeedback(correct, seed = '') {
   return pickOluLine(correct ? OLU_CORRECT_FEEDBACK : OLU_WRONG_FEEDBACK, seed);
+}
+
+/**
+ * Retour par défaut d'une erreur au contrôle de compréhension (ForetMap).
+ * @param {string|null|undefined} resourceType type de la ressource à relire
+ * @param {string} [seed]
+ * @returns {string}
+ */
+export function oluGatingWrongFeedback(resourceType, seed = '') {
+  return pickOluLine(OLU_WRONG_FEEDBACK_GATING, seed)(lieuDeLaReponse(resourceType));
 }
 
 /**

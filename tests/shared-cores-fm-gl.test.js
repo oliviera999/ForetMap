@@ -1,7 +1,7 @@
 'use strict';
 
 // Verrouille les noyaux mutualisés entre les deux produits par le lot du 27/08 (audit du 26/08,
-// §6.1) : commentaires contextuels (102 lignes communes mesurées) et filtre des liens
+// §6.1) : commentaires contextuels (route G&L retirée le 29/12/2026) et filtre des liens
 // ressource ↔ question (104).
 //
 // Ces tests ne remplacent pas ceux des routes : ils portent sur la **propriété** qui rend la
@@ -20,7 +20,6 @@ const {
 } = require('../lib/shared/contextCommentsCore');
 
 const FM_ROUTE = path.join(__dirname, '..', 'routes', 'context-comments.js');
-const GL_ROUTE = path.join(__dirname, '..', 'routes', 'gl', 'context-comments.js');
 
 test('les bornes de saisie sont gelées et partagées', () => {
   assert.deepStrictEqual(
@@ -38,7 +37,7 @@ test('les bornes de saisie sont gelées et partagées', () => {
   assert.ok(Object.isFrozen(CONTEXT_COMMENT_LIMITS));
 });
 
-test('aucun routeur ne redéclare une borne en dur', () => {
+test('le routeur ne redéclare une borne en dur', () => {
   // C'est la garde qui empêche le retour de la duplication : redéclarer `MAX_BODY = 4000`
   // localement ne casserait aucun test de route (la valeur serait la même)… jusqu'au jour où
   // l'une des deux bouge.
@@ -52,30 +51,16 @@ test('aucun routeur ne redéclare une borne en dur', () => {
     /const\s+DEFAULT_PAGE_SIZE\s*=\s*\d/,
     /const\s+MAX_PAGE_SIZE\s*=\s*\d/,
   ];
-  for (const file of [FM_ROUTE, GL_ROUTE]) {
-    const src = fs.readFileSync(file, 'utf8');
-    for (const re of interdits) {
-      assert.ok(
-        !re.test(src),
-        `${path.basename(file)} redéclare une borne (${re}) au lieu de la lire dans CONTEXT_COMMENT_LIMITS`,
-      );
-    }
+  const src = fs.readFileSync(FM_ROUTE, 'utf8');
+  for (const re of interdits) {
+    assert.ok(!re.test(src), `borne redéclarée (${re}) au lieu de lire CONTEXT_COMMENT_LIMITS`);
   }
 });
 
-test('les deux routeurs passent par la fabrique de normaliseur', () => {
-  for (const file of [FM_ROUTE, GL_ROUTE]) {
-    const src = fs.readFileSync(file, 'utf8');
-    assert.match(
-      src,
-      /makeContextTypeNormalizer\(ALLOWED_CONTEXT_TYPES\)/,
-      `${path.basename(file)} doit dériver son normaliseur de l'ensemble autorisé, pas le réécrire`,
-    );
-    assert.ok(
-      !/function\s+normalizeContextType\s*\(/.test(src),
-      `${path.basename(file)} ne doit plus définir normalizeContextType`,
-    );
-  }
+test('le routeur passe par la fabrique de normaliseur', () => {
+  const src = fs.readFileSync(FM_ROUTE, 'utf8');
+  assert.match(src, /makeContextTypeNormalizer\(ALLOWED_CONTEXT_TYPES\)/);
+  assert.ok(!/function\s+normalizeContextType\s*\(/.test(src));
 });
 
 test('le normaliseur garde le contrat historique', () => {
@@ -101,23 +86,17 @@ test('la fabrique accepte un Set comme un tableau, et isole les ensembles', () =
   assert.strictEqual(gl('task'), '', 'G&L ne connaît pas les types ForetMap');
 });
 
-test('les ensembles de types des deux produits restent disjoints', () => {
-  // L'isolement produit est un invariant du dépôt (`CLAUDE.md`). Mutualiser le normaliseur ne
-  // doit pas le relâcher : si un type se retrouvait dans les deux, un commentaire pourrait
-  // changer de produit sans que rien ne le signale.
-  const lire = (file) => {
-    const m = fs.readFileSync(file, 'utf8').match(/ALLOWED_CONTEXT_TYPES = new Set\(\[([^\]]*)\]/);
-    assert.ok(m, `ensemble autorisé introuvable dans ${path.basename(file)}`);
-    return new Set(m[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1)));
-  };
-  const fm = lire(FM_ROUTE);
-  const gl = lire(GL_ROUTE);
-  assert.ok(fm.size > 0 && gl.size > 0);
-  const communs = [...fm].filter((t) => gl.has(t));
+test('ForetMap n’accepte aucun type de contexte G&L', () => {
+  // La table peut encore porter d'anciennes lignes `gl_*` : aucune route ne doit les servir.
+  const m = fs
+    .readFileSync(FM_ROUTE, 'utf8')
+    .match(/ALLOWED_CONTEXT_TYPES = new Set\(\[([^\]]*)\]/);
+  assert.ok(m, 'ensemble autorisé introuvable');
+  const types = m[1].match(/'([^']+)'/g).map((t) => t.slice(1, -1));
+  assert.ok(types.length > 0);
   assert.deepStrictEqual(
-    communs,
+    types.filter((t) => t.startsWith('gl_')),
     [],
-    'aucun type de contexte ne doit appartenir aux deux produits',
   );
 });
 

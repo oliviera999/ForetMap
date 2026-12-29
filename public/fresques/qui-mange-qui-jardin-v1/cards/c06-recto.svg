@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1719" height="1168" viewBox="0 0 1719 1168" font-family="Verdana, 'DejaVu Sans', Arial, sans-serif" role="img">
+<title>Chardonneret élégant</title>
+<rect width="1719" height="1168" fill="#fdf0dc"/>
+<g transform="translate(319.5 45) scale(1.2)"><path d="M130 500C330 480 560 485 790 505" fill="none" stroke="#8a6a48" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M430 425L420 482M485 425L487 482" fill="none" stroke="#b5765a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 345C210 370 130 405 85 450L120 470C200 455 280 430 345 400Z" fill="#26221f"/><path d="M95 452L125 436L132 462L118 470Z" fill="#fff"/><path d="M275 345C275 215 400 165 515 190C635 215 650 335 580 405C500 465 350 455 275 345Z" fill="#c99b6b"/><path d="M430 440C520 445 590 400 610 330C560 330 480 370 430 440Z" fill="#fbf3e6"/><path d="M260 345C300 240 410 210 505 250C495 335 420 400 290 395Z" fill="#26221f"/><path d="M318 330C370 285 430 270 492 280C488 300 480 318 468 334C415 325 365 335 322 358Z" fill="#f5c419"/><circle cx="600" cy="190" r="90" fill="#fbf3e6"/><path d="M515 165C530 85 640 65 680 135C640 128 600 135 580 160C570 190 565 220 550 245C520 225 508 195 515 165Z" fill="#26221f"/><path d="M690 185C690 235 655 262 622 250C600 220 600 160 640 130C670 132 688 155 690 185Z" fill="#cf2f2a"/><path d="M684 170L775 196L682 214Z" fill="#efe0cb" stroke="#a58d72" stroke-width="5"/><circle cx="638" cy="176" r="12" fill="#1b1814"/><circle cx="642.2" cy="171.8" r="3.5999999999999996" fill="#fff"/></g>
+<text x="859.5" y="815" font-size="122" font-weight="700" text-anchor="middle" fill="#2a2620">Chardonneret</text>
+<text x="859.5" y="952" font-size="122" font-weight="700" text-anchor="middle" fill="#2a2620">élégant</text>
+<rect y="1000" width="1719" height="168" fill="#9a4a12"/>
+<text x="859.5" y="1106" font-size="67" font-weight="700" text-anchor="middle" fill="#fff">Consommateur : mange des plantes</text>
+<rect x="9" y="9" width="1701" height="1150" rx="30" fill="none" stroke="#9a4a12" stroke-width="18"/>
+</svg>

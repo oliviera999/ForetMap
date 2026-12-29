@@ -74,7 +74,6 @@ const HISTORICAL_GAMEPLAY_KEYS = [
 
 const HISTORICAL_MODULE_KEYS = [
   'modules.mascot_packs_enabled',
-  'modules.context_comments_enabled',
   'modules.forum_enabled',
   'modules.notifications_enabled',
   'modules.tutorials_enabled',

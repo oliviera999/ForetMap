@@ -53,6 +53,7 @@ describe('FMLearningGatingSettings — champs numériques (audit 20/12, B6)', ()
     ["Questions posées d'affilée au maximum"],
     ['Erreurs tolérées avant blocage'],
     ['Délai en heures (valeur libre)'],
+    ['Temps de réflexion avant de valider une réponse (secondes)'],
   ])('« %s » vidé puis quitté n’enregistre rien', (label) => {
     render(<Harness />);
     const input = field(label);
@@ -70,6 +71,21 @@ describe('FMLearningGatingSettings — champs numériques (audit 20/12, B6)', ()
     fireEvent.blur(input);
     expect(saved).toEqual([{ key: 'learning.gating.max_questions_per_session', value: 10 }]);
     await waitFor(() => expect(field("Questions posées d'affilée au maximum")).toHaveValue(10));
+  });
+
+  test('temps de réflexion : 3 s par défaut, 0 accepté, 30 au plus', () => {
+    render(<Harness />);
+    const reflexion = () => field('Temps de réflexion avant de valider une réponse (secondes)');
+    expect(reflexion()).toHaveValue(3);
+    for (const [saisie, valeur] of [
+      ['0', 0],
+      ['45', 30],
+    ]) {
+      fireEvent.change(reflexion(), { target: { value: saisie } });
+      fireEvent.blur(reflexion());
+      expect(saved.at(-1)).toEqual({ key: 'learning.gating.reflection_seconds', value: valeur });
+      expect(reflexion()).toHaveValue(valeur);
+    }
   });
 
   test('le champ libre suit la liste : un passage sans saisie ne ré-enregistre pas l’ancienne valeur', async () => {

@@ -50,10 +50,10 @@ describe('LearningAcknowledgeButton — erreurs du serveur', () => {
     expect(fetchChallenge).toHaveBeenCalledTimes(2);
   });
 
-  test('403 avec verrou à la confirmation → écran « Réessaie plus tard »', async () => {
+  test('403 avec verrou à la confirmation → écran « Pas encore », quoi relire et quand', async () => {
     const onSubmit = vi.fn().mockRejectedValue(
       httpError(403, {
-        error: 'Une erreur a été commise',
+        error: 'Pas encore.',
         missing_question_codes: [],
         cooldown: { locked: true, remaining_label: '5 h' },
       }),
@@ -69,8 +69,10 @@ describe('LearningAcknowledgeButton — erreurs du serveur', () => {
     fireEvent.click(screen.getByRole('button', { name: /Marquer comme lu/ }));
     fireEvent.click(await screen.findByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
-    await screen.findByText(/Réessaie plus tard/);
-    expect(screen.getByRole('alert').textContent).toContain('5 h');
+    await screen.findByRole('heading', { name: 'Pas encore' });
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Relis le tutoriel « Le compostage » : tu pourras réessayer dans 5 h.',
+    );
   });
 
   test('403 avec questions manquantes → retour au contrôle, avec le nombre à réussir', async () => {

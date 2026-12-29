@@ -233,6 +233,11 @@ Un parcours du plan public **n'est pas repris** automatiquement sur le plan e-no
 « parcours des innovations », créez-le dans ForetMap (_Réglages → Cartographie → Parcours_) et cochez
 **« Plan e-nov »** dans « Proposé sur ».
 
+### Sur une borne
+
+`?kiosque=1` ajouté à l'adresse affiche un écran d'attente et remet le plan à neuf après deux
+minutes sans geste, comme sur le [Plan Lyautey](presentation.md#le-plan-sur-une-borne).
+
 ## ⚠️ Points d'attention
 
 > ⚠️ **Point d'attention — l'adresse doit être ouverte.** Le plan ne répond que sur l'adresse

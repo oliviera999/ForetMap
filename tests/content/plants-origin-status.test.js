@@ -42,10 +42,14 @@ test('gambusie porte UICN LC (contraste avec statut envahissant)', async () => {
   assert.equal(row.iucn_status, 'LC');
 });
 
-test('arganier et tilapia portent UICN LC', async () => {
-  for (const name of ['Arganier', 'Tilapia du Nil']) {
+test('catégories UICN mondiales : arganier vulnérable, tilapia non menacé', async () => {
+  // Liste rouge, version du 28/07/2026 (copie GBIF, https://doi.org/10.48580/d4775).
+  for (const [name, categorie] of [
+    ['Arganier', 'VU'],
+    ['Tilapia du Nil', 'LC'],
+  ]) {
     const row = await queryOne('SELECT name, iucn_status FROM plants WHERE name = ?', [name]);
     assert.ok(row, `fiche absente : ${name}`);
-    assert.equal(row.iucn_status, 'LC', `${name} doit être LC`);
+    assert.equal(row.iucn_status, categorie, `${name} doit être ${categorie}`);
   }
 });

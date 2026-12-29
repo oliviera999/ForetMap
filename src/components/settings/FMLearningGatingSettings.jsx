@@ -9,6 +9,7 @@ import {
   retryHoursLabel,
 } from '../../shared/utils/learningGatingPolicyText.js';
 import { DEFAULT_RETRY_COOLDOWN_HOURS } from '../../shared/utils/cooldownDuration.js';
+import { REFLEXION_MAX_SECONDES, lireDelaiReflexion } from '../../shared/tempsDeReflexionCore.js';
 
 // Écran « Validation des lectures » (contrôle de compréhension) — ForetMap.
 //
@@ -101,6 +102,8 @@ export function FMLearningGatingSettings({ get, saveSetting, savingKey = '' }) {
   const lockMode = String(get('learning.gating.lock_mode', 'flow') || 'flow');
   const cooldownScope = String(get('learning.gating.cooldown_scope', 'resource') || 'resource');
   const maxSession = readNumber(get('learning.gating.max_questions_per_session', 3), 3);
+
+  const reflexion = lireDelaiReflexion(get('learning.gating.reflection_seconds', null));
 
   const loadTypePolicies = useCallback(async () => {
     try {
@@ -389,8 +392,36 @@ export function FMLearningGatingSettings({ get, saveSetting, savingKey = '' }) {
       <Section
         step="4"
         title="Ce que l’élève voit"
-        intro="Ces réglages ne changent pas la règle, seulement son affichage avant le clic."
+        intro="Ces réglages ne changent pas la règle, seulement ce que l’écran montre."
       >
+        <div className="gating-settings__field">
+          <label className="pedago-filter-field">
+            <span>Temps de réflexion avant de valider une réponse (secondes)</span>
+            <input
+              type="number"
+              className="form-input"
+              min={0}
+              max={REFLEXION_MAX_SECONDES}
+              key={reflexion}
+              defaultValue={reflexion}
+              disabled={savingKey === 'learning.gating.reflection_seconds'}
+              onBlur={(e) =>
+                commitBounded(
+                  e,
+                  'learning.gating.reflection_seconds',
+                  0,
+                  REFLEXION_MAX_SECONDES,
+                  reflexion,
+                )
+              }
+            />
+          </label>
+          <Help>
+            Le bouton « Valider ma réponse » s’allume après ce temps, pour laisser lire la question.
+            0 = tout de suite. Sans effet sur le Quiz libre.
+          </Help>
+        </div>
+
         <label className="pedago-filter-field">
           <span>
             <input

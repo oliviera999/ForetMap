@@ -157,6 +157,8 @@ function VisitViewImpl({
   onPersistVisitMascotId = null,
   requireGuestMascotChoice = false,
   onGuestMascotChoiceDone = null,
+  /** Mode borne (`?kiosque=1`) : pas d'invitation à continuer avec un compte. */
+  borne = false,
 }) {
   const publicSettings = usePublicSettings();
   const { prompt, notify } = useAppDialogs();
@@ -1089,13 +1091,13 @@ function VisitViewImpl({
     };
   }, [visitMapCompleted, mapId]);
   const visitCompletionLink = useMemo(() => {
-    if (!visitCompletionSession) return null;
+    if (!visitCompletionSession || borne) return null;
     const title = String(visitCompletionSession.title || '').trim();
     return {
       href: withAppBase(`/?seance=${encodeURIComponent(visitCompletionSession.slug)}`),
       label: `Poursuivre avec la séance${title ? ` « ${title} »` : ''}${isGuestPublicVisit ? ' (avec ton compte)' : ''}`,
     };
-  }, [visitCompletionSession, isGuestPublicVisit]);
+  }, [visitCompletionSession, isGuestPublicVisit, borne]);
 
   /** Bandeau carte : ouverture du premier tutoriel « présentation » (tous les profils en navigation). */
   const showVisitPresentationButton = mode === 'view' && !!visitPresentationTutorial;

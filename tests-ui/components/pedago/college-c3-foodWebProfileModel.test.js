@@ -6,7 +6,7 @@ import {
   itemsAroundSeeds,
   normalizeSeedIds,
   seedLinkStatus,
-} from '../../../src/components/pedago/foodWebProfileModel.js';
+} from '../../../src/shared/food-web/foodWebProfileModel.js';
 
 const row = (id, type, from, to, extra = {}) => ({
   id,

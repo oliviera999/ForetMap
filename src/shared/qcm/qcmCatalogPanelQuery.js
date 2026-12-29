@@ -22,6 +22,7 @@ export function buildExportQuery({ exportStatut, scopeQueryKey, scopeSlug, categ
  * @param {string} opts.scopeSlug
  * @param {string} opts.categorieSlug
  * @param {string} opts.search
+ * @param {Record<string, string>} [opts.extra] filtres propres au produit (paramètre → valeur)
  * @returns {string}
  */
 export function buildQuestionsListQuery({
@@ -32,6 +33,7 @@ export function buildQuestionsListQuery({
   statut,
   niveau,
   sort,
+  extra = {},
 }) {
   const params = new URLSearchParams();
   if (scopeSlug?.trim()) params.set(scopeQueryKey, scopeSlug.trim());
@@ -40,5 +42,6 @@ export function buildQuestionsListQuery({
   if (statut?.trim()) params.set('statut', statut.trim());
   if (niveau?.trim()) params.set('niveau', niveau.trim());
   if (sort?.trim()) params.set('sort', sort.trim());
+  for (const [key, value] of Object.entries(extra)) if (value) params.set(key, value);
   return params.toString();
 }

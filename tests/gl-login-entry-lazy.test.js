@@ -51,6 +51,10 @@ const FORBIDDEN_MODULES = [
   // Les musiques et leurs mesures : la projection seule.
   'src/gl/assets/pistes.js',
   'src/gl/utils/glPistesAudio.js',
+  // La navigation du jeu : la connexion ne lit que `glAuthReturn.js`.
+  'src/gl/utils/glAppShellHelpers.js',
+  // L'installation du jeu : l'écran de connexion ne garde que la proposition du navigateur.
+  'src/shared/pwa/usePwaInstall.js',
   // La page de confidentialité (`/confidentialite`).
   'src/shared/privacy/PrivacyNoticePage.jsx',
 ];

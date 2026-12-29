@@ -166,6 +166,10 @@ d'observation** pour l'écriture naturaliste libre.
 - **L'aperçu « Présenter »** montre la question telle que l'élève la verra —
   **illustration comprise**, avec sa légende et son crédit — et permet de répondre pour
   vérifier le retour pédagogique.
+- **« Projeter »** ouvre la question en grand dans un nouvel onglet, pour le tableau. La réponse
+  et l'explication n'apparaissent qu'avec « Montrer la réponse », et rien n'est enregistré. Une
+  question réservée à la validation d'une fiche ne se projette pas. Détail :
+  [Guide du prof](guide-du-prof.md#projeter-une-séance-ou-un-quiz).
 - **Changer la photo d'une question** : l'adresse doit commencer par `https://` ou par `/uploads/`
   (une photo déposée sur le site), ou rester vide pour retirer la photo. Sinon, un message
   s'affiche sous le champ et la question ne s'enregistre pas. Quand on remplace l'adresse, le
@@ -173,6 +177,20 @@ d'observation** pour l'écriture naturaliste libre.
   remettre l'adresse d'origine les rend. L'import par tableur applique la même règle d'adresse,
   en complétant `http://` en `https://`. Une question enregistrée autrefois avec une autre
   adresse reste modifiable tant qu'on ne change pas cette adresse.
+- **Reprendre la photo d'une fiche liée** : quand une question est liée à une fiche espèce qui a
+  des photos, l'éditeur les montre au-dessus de l'adresse de la photo, avec le nom de la fiche, le
+  crédit et la licence. Un clic remplit l'adresse, le crédit, la licence et la légende de la
+  question. Rien n'est enregistré avant le bouton « Enregistrer ». Il n'y a pas de reprise en
+  masse : **une photo peut donner la réponse**, chaque question se relit. L'éditeur prévient quand
+  le nom de la fiche figure dans la bonne réponse. Si le crédit contient le nom de l'espèce, ce nom
+  y est remplacé par « … » ; vérifiez que l'auteur reste nommé.
+- **Trouver les questions à illustrer** : dans le catalogue et dans l'éditeur, le filtre « Photo »
+  propose « Sans photo, photo disponible ». Il ne garde que les questions sans photo liées à une
+  fiche qui en a une.
+- **Nom du fichier de la photo** : l'élève ne le voit pas, même en ouvrant l'image, car il nomme
+  souvent l'espèce. Une photo déposée sur le site garde son nom de fichier : évitez d'y écrire
+  l'espèce. Si l'administrateur fait charger les images directement chez leur hébergeur, le nom
+  redevient visible.
 - **Légende de la photo** : l'élève ne la voit **qu'après avoir répondu**. Dans le catalogue
   livré, cette légende nomme le plus souvent le sujet photographié : l'afficher avant
   donnerait la réponse. Une fois la réponse validée, la photo revient avec sa légende. Dans
@@ -310,6 +328,11 @@ d'observation** pour l'écriture naturaliste libre.
   chaînes alimentaires réelles de la forêt comestible.
 - Le professeur (gestionnaire des plantes) crée et modifie les liens entre espèces —
   le graphe s'appuie sur le catalogue de biodiversité.
+- **Chaque espèce porte sa photo**, celle de sa fiche, en petit rond. Sans photo (ou si elle ne
+  s’affiche pas), c’est son emoji. Les auteurs et les licences sont sous le graphe, dans
+  « Crédits des photos » ; ils partent aussi avec l’image exportée (PNG ou SVG). Au-delà de
+  80 espèces à l’écran, le graphe ne montre que les emojis : choisissez ou isolez des espèces
+  pour voir les photos. Une photo proposée mais pas encore validée n’y apparaît pas.
 - **Trois vues du graphe.** Au lycée, **Réseau alimentaire** (vue par défaut) ne montre que ce qui
   transporte de la matière d’un être vivant vers celui qui le consomme : herbivorie,
   prédation, nécrophagie (manger un animal mort), décomposition, détritivorie, frugivorie,

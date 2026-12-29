@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "441_dates_utc.sql",
+  "migration": "446_gl_qcm_attempts_choix.sql",
   "tables": {
     "app_settings": {
       "columns": {
@@ -7376,6 +7376,16 @@
           "type": "datetime",
           "nullable": false,
           "default": "current_timestamp"
+        },
+        "choix_lettre": {
+          "type": "enum('A','B','C','D','E')",
+          "nullable": true,
+          "default": null
+        },
+        "question_empreinte": {
+          "type": "char(12)",
+          "nullable": true,
+          "default": null
         }
       },
       "indexes": {
@@ -7476,6 +7486,46 @@
         }
       },
       "foreignKeys": {}
+    },
+    "gl_qcm_category_notions": {
+      "columns": {
+        "categorie_slug": {
+          "type": "varchar(64)",
+          "nullable": false,
+          "default": null
+        },
+        "notion_id": {
+          "type": "varchar(32)",
+          "nullable": false,
+          "default": null
+        }
+      },
+      "indexes": {
+        "PRIMARY": {
+          "unique": true,
+          "columns": ["categorie_slug", "notion_id"]
+        },
+        "idx_gl_qcn_notion": {
+          "unique": false,
+          "columns": ["notion_id"]
+        }
+      },
+      "foreignKeys": {
+        "fk_gl_qcn_categorie": {
+          "columns": ["categorie_slug"],
+          "references": "gl_qcm_categories",
+          "referencedColumns": ["slug"],
+          "onDelete": "CASCADE",
+          "onUpdate": "CASCADE"
+        },
+        "fk_gl_qcn_notion": {
+          "columns": ["notion_id"],
+          "references": "curriculum_notions",
+          "referencedColumns": ["id"],
+          "onDelete": "CASCADE",
+          "onUpdate": "CASCADE"
+        }
+      }
     },
     "gl_qcm_lore_categories": {
       "columns": {
@@ -7809,6 +7859,51 @@
       },
       "foreignKeys": {}
     },
+    "gl_qcm_question_notions": {
+      "columns": {
+        "question_code": {
+          "type": "varchar(16)",
+          "nullable": false,
+          "default": null
+        },
+        "notion_id": {
+          "type": "varchar(32)",
+          "nullable": false,
+          "default": null
+        },
+        "mode": {
+          "type": "enum('ajout','exclusion')",
+          "nullable": false,
+          "default": "ajout"
+        }
+      },
+      "indexes": {
+        "PRIMARY": {
+          "unique": true,
+          "columns": ["question_code", "notion_id"]
+        },
+        "idx_gl_qqn_notion": {
+          "unique": false,
+          "columns": ["notion_id"]
+        }
+      },
+      "foreignKeys": {
+        "fk_gl_qqn_notion": {
+          "columns": ["notion_id"],
+          "references": "curriculum_notions",
+          "referencedColumns": ["id"],
+          "onDelete": "CASCADE",
+          "onUpdate": "CASCADE"
+        },
+        "fk_gl_qqn_question": {
+          "columns": ["question_code"],
+          "references": "gl_qcm_questions",
+          "referencedColumns": ["question_code"],
+          "onDelete": "CASCADE",
+          "onUpdate": "CASCADE"
+        }
+      }
+    },
     "gl_qcm_questions": {
       "columns": {
         "question_code": {
@@ -8046,6 +8141,47 @@
           "onUpdate": "CASCADE"
         }
       }
+    },
+    "gl_qcm_team_answers": {
+      "columns": {
+        "question_dataset": {
+          "type": "varchar(16)",
+          "nullable": false,
+          "default": null
+        },
+        "question_code": {
+          "type": "varchar(16)",
+          "nullable": false,
+          "default": null
+        },
+        "question_empreinte": {
+          "type": "char(12)",
+          "nullable": false,
+          "default": ""
+        },
+        "choix_lettre": {
+          "type": "char(1)",
+          "nullable": false,
+          "default": ""
+        },
+        "reponses": {
+          "type": "int unsigned",
+          "nullable": false,
+          "default": "0"
+        },
+        "justes": {
+          "type": "int unsigned",
+          "nullable": false,
+          "default": "0"
+        }
+      },
+      "indexes": {
+        "PRIMARY": {
+          "unique": true,
+          "columns": ["question_dataset", "question_code", "question_empreinte", "choix_lettre"]
+        }
+      },
+      "foreignKeys": {}
     },
     "gl_reference_docs": {
       "columns": {

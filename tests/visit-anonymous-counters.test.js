@@ -117,3 +117,34 @@ test('les compteurs survivent à la purge des progressions anonymes', async () =
   assert.deepEqual(after, before);
   assert.ok(after.sessions >= 1);
 });
+
+test('borne : le visiteur suivant repart à zéro, sans rien supprimer en base', async () => {
+  const borne = request.agent(app);
+  await borne
+    .post('/api/visit/seen')
+    .send({ target_type: 'zone', target_id: zoneIds[0] })
+    .expect(200);
+  const avant = await borne.get('/api/visit/progress').expect(200);
+  assert.equal(avant.body.seen.length, 1);
+  const lignes = async () =>
+    (
+      await queryAll('SELECT COUNT(*) AS n FROM visit_seen_anonymous WHERE target_id = ?', [
+        zoneIds[0],
+      ])
+    )[0].n;
+  const total = await lignes();
+
+  const res = await borne.post('/api/visit/progress/new-visitor').expect(200);
+  assert.deepEqual(res.body, { ok: true });
+  const apres = await borne.get('/api/visit/progress').expect(200);
+  assert.deepEqual(apres.body, { mode: 'anonymous', seen: [] });
+  assert.equal(await lignes(), total);
+});
+
+test('borne : refus pour un compte connecté, sans toucher aux cookies', async () => {
+  const res = await request(app)
+    .post('/api/visit/progress/new-visitor')
+    .set('Authorization', `Bearer ${token}`)
+    .expect(403);
+  assert.equal(res.headers['set-cookie'], undefined);
+});

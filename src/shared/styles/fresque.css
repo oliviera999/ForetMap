@@ -780,6 +780,17 @@
   gap: 6px;
 }
 
+/* Choix du jeu de cartes : côte à côte quand la place le permet, chacun dans son cadre. */
+.fm-fresque-decks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  margin-bottom: 10px;
+}
+
+.fm-fresque-decks .fm-fresque-level__option:not([aria-checked='true']) {
+  border-color: var(--line-muted);
+  background: var(--surface-plain);
+}
+
 /* ----- Bulles, toasts, dialogues ----------------------------------------------------------- */
 .fm-fresque-toast {
   position: sticky;

@@ -379,7 +379,7 @@ test('GL2 : partie terminée → 409 ; jeton d’une équipe rejoué pour une au
 });
 
 // ---------------------------------------------------------------------------------------
-// GL3 / GL6 — commentaires G&L
+// Commentaires de contexte (route G&L retirée le 29/12/2026 : GL6 sans objet)
 // ---------------------------------------------------------------------------------------
 
 async function insertComment(contextType, contextId, author = { type: 'student', id: 'x' }) {
@@ -392,64 +392,6 @@ async function insertComment(contextType, contextId, author = { type: 'student',
   );
   return id;
 }
-
-test('GL3 : un MJ G&L ne supprime ni ne signale un commentaire ForetMap (404)', async () => {
-  const commentId = await insertComment('zone', `zone-sec-${stamp}`);
-  await request(app)
-    .delete(`/api/gl/context-comments/${commentId}`)
-    .set(auth(adminToken))
-    .expect(404);
-  await request(app)
-    .post(`/api/gl/context-comments/${commentId}/reactions`)
-    .set(auth(adminToken))
-    .send({ emoji: '👍' })
-    .expect(404);
-  const row = await queryOne('SELECT is_deleted FROM context_comments WHERE id = ?', [commentId]);
-  assert.equal(Number(row.is_deleted), 0);
-});
-
-test('GL3 : modération G&L réservée aux comptes d’encadrement qui pilotent le jeu', async () => {
-  const { canModerateGlComments } = require('../routes/gl/context-comments');
-  const staff = (permissions) => ({ product: 'gl', userType: 'gl_admin', permissions });
-  assert.equal(canModerateGlComments(staff(['gl.read'])), false);
-  assert.equal(canModerateGlComments(staff(['gl.read', 'gl.game.manage'])), true);
-  assert.equal(
-    canModerateGlComments({ userType: 'gl_player', permissions: ['gl.game.manage'] }),
-    false,
-  );
-
-  // Un MJ (rôle `mj`) garde la modération des commentaires G&L.
-  const mj = await createGlAdmin({ email: `sec-gl.mj.${stamp}@ecole.local`, role: 'mj' });
-  const { adminToken: mjToken } = await signTokens({ adminId: mj.id });
-  const { chapter } = await createGlChapterWithMarker({ slug: `sec-gl-mod-${stamp}` });
-  const commentId = await insertComment('gl_chapter', chapter.id, {
-    type: 'gl_player',
-    id: '999999',
-  });
-  await request(app).delete(`/api/gl/context-comments/${commentId}`).set(auth(mjToken)).expect(200);
-});
-
-test('GL6 : un joueur hors de la partie ne lit ni n’écrit ses commentaires', async () => {
-  const ctx = await createQuestionMarkerGame();
-  const outsider = await createGlPlayer({ classId: cls.id, pseudo: `gl6_out_${stamp}` });
-  const { playerToken: outsiderToken } = await signTokens({
-    playerId: outsider.id,
-    playerPseudo: outsider.pseudo,
-  });
-  await request(app)
-    .get(`/api/gl/context-comments?contextType=gl_game&contextId=${ctx.gameId}`)
-    .set(auth(outsiderToken))
-    .expect(404);
-  await request(app)
-    .post('/api/gl/context-comments')
-    .set(auth(outsiderToken))
-    .send({ contextType: 'gl_game', contextId: String(ctx.gameId), body: 'Intrusion' })
-    .expect(404);
-  await request(app)
-    .get(`/api/gl/context-comments?contextType=gl_game&contextId=${ctx.gameId}`)
-    .set(auth(ctx.playerToken))
-    .expect(200);
-});
 
 // ---------------------------------------------------------------------------------------
 // GL3 (côté ForetMap) / AP5 — commentaires de contexte ForetMap

@@ -1,5 +1,6 @@
 import '../styles/gl-charte.css';
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
+import { GLInstallInvite } from './GLInstallInvite.jsx';
 import { GLProfileEditor } from './GLProfileEditor.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 
@@ -12,6 +13,8 @@ export function GLProfileModal({
   onSessionUpdated,
   onReloadProfile,
   onOpenStats = null,
+  installPromptRef = null,
+  staff = false,
 }) {
   return (
     <DialogShell
@@ -41,6 +44,9 @@ export function GLProfileModal({
         onSessionUpdated={onSessionUpdated}
         onReloadProfile={onReloadProfile}
       />
+      {installPromptRef ? (
+        <GLInstallInvite installPromptRef={installPromptRef} staff={staff} permanente />
+      ) : null}
     </DialogShell>
   );
 }

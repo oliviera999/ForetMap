@@ -135,6 +135,7 @@ describe('GLFeuilletEditorDialog', () => {
           { code: 'cop-p2', ordreLiasse: 1 },
           { code: 'cop-cover', ordreLiasse: 2 },
         ],
+        open_code: 'cop-cover',
       });
     });
     await screen.findByText('Ordre de la liasse enregistré.');

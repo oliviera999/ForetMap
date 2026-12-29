@@ -707,6 +707,7 @@ quelqu'un parle.
 | Annonce du contrôle (`buildGatingQuizIntroMessage`) — **la première phrase seulement**      | La conséquence d'une erreur, dans la même phrase : c'est un avertissement |
 | En-tête du panneau de question (`LearningGatingQuestionPanel`)                              | Le décompte « question 2 sur 3 » : de l'information, pas de la voix       |
 | Défauts de retour d'une réponse (`qcmFeedback.js`)                                          | Le retour **écrit par le professeur** : il gagne toujours                 |
+| Même défaut au contrôle ForetMap, accordé à la ressource (`OLU_WRONG_FEEDBACK_GATING`)      | Le « Pas encore. » qui le précède et la consigne « Relis la fiche… »      |
 | Progression après une bonne réponse, série réussie, contrôle satisfait                      | `buildGatingRules` : c'est le règlement du contrôle, il se lit à plat     |
 | Pointe sous l'engagement des accusés (`LearningAcknowledgeButton`), par nature de ressource | La phrase d'engagement elle-même, et la case à cocher : l'élève la dit    |
 | Sous-titre du Quiz libre (`QuizView`)                                                       | Verrou et essais restants (`buildCooldownLockMessage`, `…WrongAnswer…`)   |

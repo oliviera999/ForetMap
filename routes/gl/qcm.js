@@ -23,8 +23,11 @@ const {
 } = require('../../lib/glQcmCrud');
 const { presentQuestion, verifyPresentationAnswer } = require('../../lib/qcmChoices');
 const { resoudreRetour } = require('../../lib/glRetourQcm');
+const { listGlQuestionStats } = require('../../lib/gl/qcmQuestionStats');
+const { listGlNotions } = require('../../lib/gl/notionsProgramme');
 const { consumeFreePresentationJti } = require('../../lib/qcmPresentationUse');
 const { sendSafeError } = require('../../lib/safeErrorResponse');
+const { glEditRevision, withGlEditRevision } = require('../../lib/glEditRevision');
 const {
   resolvePresentContext,
   assertPresentAllowed,
@@ -373,6 +376,8 @@ router.post(
         dataset: 'qcm',
         questionCode: code,
         isCorrect: result.correct,
+        choixLettre: result.selectedLetter,
+        questionRow: row,
       });
       const voyageurGain = attempt?.firstCorrect
         ? await voyageurGainFor(req.glAuth, ['qcm'])
@@ -447,6 +452,13 @@ router.get(
       byDifficulte,
     });
   }),
+);
+
+/** GET /api/gl/admin/qcm/question-stats — réussite et choix par question, suspectes d'abord. */
+router.get(
+  '/admin/qcm/question-stats',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (_req, res) => res.json(await listGlQuestionStats({ queryAll }, 'qcm'))),
 );
 
 /** GET /api/gl/admin/qcm/import/template — modèle XLSX (feuilles categories + questions). */
@@ -531,6 +543,13 @@ router.post(
   }),
 );
 
+/** GET /api/gl/admin/qcm/notions — notions du programme travaillées par les questions actives. */
+router.get(
+  '/admin/qcm/notions',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (_req, res) => res.json(await listGlNotions({ queryAll }))),
+);
+
 /** GET /api/gl/admin/qcm/questions — liste complète (catalogue admin). */
 router.get(
   '/admin/qcm/questions',
@@ -543,6 +562,7 @@ router.get(
         categorieSlug: req.query?.categorieSlug,
         niveau: req.query?.niveau,
         usageTenir: req.query?.usageTenir,
+        notionId: req.query?.notionId,
         q: req.query?.q,
         statut: req.query?.statut,
         sort: req.query?.sort,
@@ -569,9 +589,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const code = normalizeQuestionCode(req.params.code);
     if (!code) return res.status(400).json({ error: 'Code invalide' });
-    const question = await loadAdminQuestionDetail({ queryOne }, code);
+    const edit_revision = await glEditRevision('gl_qcm_questions', code);
+    const question = await loadAdminQuestionDetail({ queryAll, queryOne }, code);
     if (!question) return res.status(404).json({ error: 'Question introuvable' });
-    return res.json({ question });
+    return res.json({ question, edit_revision });
   }),
 );
 
@@ -584,7 +605,9 @@ router.post(
       const result = await upsertGlQcmQuestion({ queryAll, queryOne, execute }, req.body || {}, {
         requireNew: true,
       });
-      return res.status(201).json({ ok: true, created: true, question: result.question });
+      const { question } = result;
+      const edit_revision = await glEditRevision('gl_qcm_questions', question.question_code);
+      return res.status(201).json({ ok: true, created: true, question, edit_revision });
     } catch (err) {
       return sendSafeError(res, err, {
         fallbackMessage: 'Création impossible',
@@ -603,11 +626,12 @@ router.put(
     const code = normalizeQuestionCode(req.params.code);
     if (!code) return res.status(400).json({ error: 'Code invalide' });
     try {
-      const result = await upsertGlQcmQuestion({ queryAll, queryOne, execute }, req.body || {}, {
-        question_code: code,
-        requireExisting: true,
-      });
-      return res.json({ ok: true, created: false, question: result.question });
+      const saved = await withGlEditRevision('gl_qcm_questions', code, req.body, (body, tx) =>
+        upsertGlQcmQuestion(tx, body, { question_code: code, requireExisting: true }),
+      );
+      if (saved.error) return res.status(saved.error.status).json(saved.error.body);
+      const { question } = saved.result;
+      return res.json({ ok: true, created: false, question, edit_revision: saved.edit_revision });
     } catch (err) {
       return sendSafeError(res, err, {
         fallbackMessage: 'Mise à jour impossible',

@@ -150,7 +150,7 @@ export function serializeGraphSvg(svg, { width, height }, photos = new Map()) {
   return new window.XMLSerializer().serializeToString(clone);
 }
 
-/** Le graphe sérialisé, photos et crédits compris. Sans photo (ForetMap), rien n'est attendu. */
+/** Le graphe sérialisé, photos et crédits compris. Sans photo, rien n'est attendu. */
 async function graphePret(svg, size) {
   const photos = svg?.querySelector('[data-fw-photo]') ? await photosDuGraphe(svg) : new Map();
   return { str: serializeGraphSvg(svg, size, photos), taille: tailleExport(svg, size, photos) };

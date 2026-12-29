@@ -38,6 +38,8 @@ Catalogue : **`gl_qcm_questions`** (`migrations/096_gl_qcm.sql`).
 Rattachements :
 
 - **Biome** : direct, colonne `biome_slug`.
+- **Notions du programme** (mig. 442) : `gl_qcm_category_notions` (héritées de la catégorie) et
+  `gl_qcm_question_notions` (ajouts et exclusions) ; règle dans `lib/gl/notionsProgramme.js`.
 - **Espèce** : _indirect_ (pas de colonne) — via le `biome_slug` partagé (les `gl_species`
   portent aussi un biome) et, pour le gating, via `gl_resource_question_links`
   (`resource_type='species'`).
@@ -134,7 +136,12 @@ Modèle unifié qui relie n'importe quelle ressource aux questions des deux sets
   supérieure.
 - **`gl_qcm_attempts`** : tentatives **par lecteur** (`reader_user_type/id`, `is_correct`,
   `game_id`/`team_id` nullables) — nécessaire à la granularité `player` (les scores de partie
-  ne vivaient jusque-là que par équipe dans `gl_game_events`).
+  ne vivaient jusque-là que par équipe dans `gl_game_events`) ; `choix_lettre` et
+  `question_empreinte` (migration 446, NULL avant) ne servent qu'aux statistiques par question
+  (`lib/gl/qcmQuestionStats.js`).
+- **`gl_qcm_team_answers`** (migration 444) : compteur anonyme des réponses des tablettes d'équipe
+  (question, version, choix, effectif, justes). Lu par ces seules statistiques, jamais par le
+  conditionnement ni la progression.
 - Surcharges de granularité : colonnes `gating_granularity` sur `gl_chapters` et
   `gl_qcm_lore_scopes` (NULL = hérite du site).
 

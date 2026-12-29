@@ -98,6 +98,31 @@ vide le crédit et la licence de l'ancienne photo et affiche « Crédit et licen
 photo. » ; à l'enregistrement, les autres informations de l'ancien fichier (version haute définition, nom du fichier,
 lien de licence…) sont effacées. La légende et le lien Wikipédia restent.
 
+**Voir les notions du programme.** Dans l'écran des questions des biomes (onglet « Contenus »), chaque fiche affiche en
+tête les notions du programme que la question travaille. Le filtre « Notion du programme » ne garde que les questions
+d'une notion ; le nombre entre parenthèses est celui des questions actives.
+
+- Les notions sont surtout de cycle 3 (la 6e), avec quelques-unes de cycle 4.
+- Beaucoup de questions n'ont pas de notion : noms d'espèces, records, géographie des biomes, roches. C'est voulu :
+  mieux vaut rien qu'un lien forcé.
+- Une question ajoutée dans « Écosystèmes » ou « Perturbations » reçoit les notions de sa catégorie. Dans les autres
+  catégories, elle n'en a pas. Ces liens ne se modifient pas encore depuis l'écran.
+- Les notions ne changent rien au tirage des questions.
+
+**Repérer les questions à relire.** Dans l'écran d'import et d'export des questions (onglet « Contenus »), la section
+« Réponses par question » montre, pour chaque question, le nombre de réponses, le taux de réussite et la part de chaque
+choix. Les questions à relire sont en tête, avec la raison : rarement réussie, un choix qui attire plus que la bonne
+réponse, ou une question que les élèves les plus à l'aise ratent plus que les autres. Une question que presque tout le
+monde rate est plus souvent mal écrite que difficile.
+
+- Il faut **cinq réponses** pour juger une question ; en dessous, l'écran le dit et ne montre que leur nombre.
+- Le détail des choix existe pour les réponses données depuis la fin décembre 2026. Les plus anciennes comptent dans
+  le taux seulement. Une question réécrite repart de zéro pour ses choix, pas pour son taux.
+- Comptent : les réponses d'un compte d'élève, celles d'une tablette d'équipe (sans garder ni la partie, ni l'équipe, ni
+  la date), et celles que le prof valide pour une équipe. Ne comptent pas : les essais du prof avec « Présenter », les
+  questions de zone et de lecture, les tablettes de la partie de démonstration.
+- Aucun chiffre par élève ni par équipe ; les élèves ne voient pas cet écran.
+
 ### Les défis de case
 
 Trois cases Défi par plateau confient à l'équipe qui s'y arrête un défi du plateau, **à préparer pour la séance
@@ -156,7 +181,13 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
 
 ### À la maison : fiches, biomes, journal
 
-- **Le réseau trophique** (« La nature », « Les espèces ») : qui est mangé par qui, et qui vit avec qui, dans un biome.
+- **Le réseau trophique** (« La nature », « Les espèces ») : qui est mangé par qui, dans un biome.
+  **Choisir des espèces** : l'élève en retient une ou plusieurs, depuis la liste ou en touchant une espèce du graphe ;
+  le graphe et la liste ne montrent plus que leurs voisins directs, ou toute la chaîne autour. Sans choix, tout le biome
+  s'affiche. Le choix est gardé pour chaque biome, le temps de la visite.
+  **Selon le niveau** : un joueur ne voit que les relations du programme de 6e. La symbiose, la compétition
+  et le cycle de l'azote, vus plus tard, ne lui sont pas montrés ; une espèce qui n'en a pas d'autre porte « aucune
+  relation à montrer ». Le MJ et l'admin voient tout ; en aperçu joueur, ils voient ce que voit un élève.
   La phrase sous le graphe suit la flèche (« Zèbre nourrit Lion »). Le bouton **Liste** donne les mêmes liens à
   lire, groupés par relation, avec des verbes simples (« mange des animaux morts », « mange des fruits »…). Une espèce
   d'un autre biome porte la mention « vit ailleurs ». « Tous les biomes » montre ceux du chapitre. Le MJ qui gère les
@@ -174,6 +205,11 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   piste par élève et par semaine, toutes sources). Une fiche dit combien de membres de la caravane y sont déjà passés —
   jamais un prénom ni un score, rien à zéro, rien en projection. Il en va de même d'une page.
   La recherche du glossaire ne tient pas compte des accents : « ecosysteme » trouve « écosystème ».
+- **Les mots soulignés dans les textes** : un élève ne voit soulignés que les mots de science du niveau « Base », comme
+  un élève de 6e dans l'application de la forêt. Le prof les voit tous ; en « vue joueur », il voit ce que voit l'élève.
+  Rien n'est caché : les « Termes liés » d'une fiche, le mot où lire une réponse et les mots d'une question, après la
+  réponse, s'ouvrent quel que soit leur niveau. « Les mots de la nature » s'ouvrent sur le niveau « Base » ; « Tous
+  niveaux » montre toute la liste, et une recherche porte sur tous les mots. Le lexique du voyage n'est pas concerné.
 - **Les biomes** (« Les biomes ») : un onglet par biome du chapitre ; chacun montre son **biotope**, puis sa
   **biocénose**. Pour écrire le texte d'un chapitre, on pose les titres « Le biotope — milieu de vie » et « La
   biocénose — communauté du vivant », puis, sous chacun, un sous-titre par biome ; un sous-titre qui redit le nom du

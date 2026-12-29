@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { api } from '../../services/api.js';
 import { Button } from '../../shared/ui/Button.jsx';
+import { sessionProjectionHref } from '../../utils/projectionLink.js';
 import { SessionRunsPanel, SessionSharePanel } from './SessionTeacherPanels.jsx';
+import { SessionTimerPanel } from './SessionTimerPanel.jsx';
 import { SessionStepEditor, newStep } from './SessionStepEditor.jsx';
 import { ModuleLearnerOffBanner } from './ModuleLearnerOffBanner.jsx';
 import { MyRewardsPanel } from '../rewards/MyRewardsPanel.jsx';
@@ -144,6 +146,17 @@ function SessionCard({
         ) : null}
         {canManage && (
           <>
+            {session.steps?.length ? (
+              <a
+                className="shared-btn shared-btn--ghost"
+                href={sessionProjectionHref(session)}
+                target="_blank"
+                rel="noopener"
+                title="Ouvre un onglet à déplacer sur le vidéoprojecteur"
+              >
+                Projeter
+              </a>
+            ) : null}
             <Button type="button" variant="ghost" onClick={() => onConfigure(session)}>
               Configurer
             </Button>
@@ -423,6 +436,8 @@ export function SessionsView({
         </article>
       )}
 
+      {canManage ? <SessionTimerPanel /> : null}
+
       {loading && <p className="section-sub">Chargement…</p>}
       {error && (
         <p className="form-error" role="alert">
@@ -518,6 +533,26 @@ function useTutorials(enabled) {
   return tutorials;
 }
 
+/** Jeux de cartes installés, proposés à l'étape « Fresque » d'une séance libre. */
+function useFresqueDecks(enabled) {
+  const [decks, setDecks] = useState([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    api('/api/fresques/decks')
+      .then((res) => {
+        if (!cancelled) setDecks(Array.isArray(res?.decks) ? res.decks : []);
+      })
+      .catch(() => {
+        if (!cancelled) setDecks([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+  return decks;
+}
+
 function useMapRoutes(mapId, enabled) {
   const [routes, setRoutes] = useState([]);
   useEffect(() => {
@@ -611,6 +646,7 @@ export function SessionConfigForm({
   const individuals = useIndividuals(isC || isCustom);
   const mapRoutes = useMapRoutes(mapId, isCustom);
   const tutorials = useTutorials(isCustom);
+  const fresqueDecks = useFresqueDecks(isCustom);
 
   const plantOptions = useMemo(
     () =>
@@ -768,6 +804,7 @@ export function SessionConfigForm({
           individuals={individuals}
           mapRoutes={mapRoutes}
           tutorials={tutorials}
+          fresqueDecks={fresqueDecks}
         />
       )}
 

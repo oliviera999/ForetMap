@@ -9,7 +9,7 @@ vi.mock('../src/services/api', () => ({ api: (...args) => apiMock(...args) }));
 
 const { uploadPlantPhotoRequest } = await import('../src/components/biodiv/plantPhotoUpload.js');
 const { createEditRevisionSession, withExpectedRevision } =
-  await import('../src/utils/editRevision.js');
+  await import('../src/shared/editRevision.js');
 
 describe('uploadPlantPhotoRequest', () => {
   beforeEach(() => apiMock.mockReset());

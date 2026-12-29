@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FallbackImage } from '../components/FallbackImage.jsx';
+import { withAppBase } from '../appBase.js';
 
 /** Largeur d'affichage d'une photo de question (vignette Wikimedia standard). */
 const QCM_PHOTO_WIDTH = 960;
@@ -27,7 +28,9 @@ export function QcmQuestionPhoto({
   imgClassName = '',
   captionClassName = '',
 }) {
-  const url = presentation?.photoUrl;
+  // Adresse neutre du serveur (`/api/quiz/questions/:code/photo`) : à préfixer comme tout appel d'API.
+  const rawUrl = presentation?.photoUrl;
+  const url = String(rawUrl || '').startsWith('/api/') ? withAppBase(rawUrl) : rawUrl;
   const [failedUrl, setFailedUrl] = useState('');
   if (!url || failedUrl === url) return null;
 

@@ -4,6 +4,7 @@ import {
   safeLocalStorageReadJson,
   safeLocalStorageWriteJson,
 } from '../shared/platform/browserStorage.js';
+import { readKioskModeFromSearch } from '../shared/kiosk/kioskMode.js';
 import { buildPlaceIndex, searchPlaces } from '../shared/search/placeSearch.js';
 import { useMapPosition } from '../shared/pct-map/useMapPosition.js';
 import { useHeadingUpPreference } from '../shared/pct-map/useHeadingUpPreference.js';
@@ -263,12 +264,19 @@ export function AppPlan({ variant = PLAN_VARIANT }) {
    * code. Plan public : seulement quand l'établissement le ferme par un code de diffusion ou
    * un mot de passe ; ouvert à tous, il n'y a rien à quitter, et un bouton « Se déconnecter »
    * n'y voudrait rien dire.
+   *
+   * Borne (`?kiosque=1`) : jamais, un visiteur fermerait l'écran aux suivants.
    */
-  const canLogout = Boolean(
-    variant.requiresAccount ||
-    settings?.access_mode === 'code' ||
-    settings?.access_mode === 'password',
+  const [kiosk] = useState(
+    () => !variant.requiresAccount && readKioskModeFromSearch(window.location.search).kiosk,
   );
+  const canLogout =
+    !kiosk &&
+    Boolean(
+      variant.requiresAccount ||
+      settings?.access_mode === 'code' ||
+      settings?.access_mode === 'password',
+    );
   /** Réglages ouvrables : une session à rendre, ou plusieurs plans proposés. */
   const hasSettings = canLogout || (maps || []).length > 1;
 

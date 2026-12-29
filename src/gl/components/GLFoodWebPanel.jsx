@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FoodWebGraph } from '../../shared/food-web/FoodWebGraph.jsx';
+import {
+  FoodWebSelectionBar,
+  FoodWebSelectionNotice,
+  FoodWebSelectionPicker,
+} from '../../shared/food-web/FoodWebSelectionPicker.jsx';
+import { itemsAroundSeeds, seedLinkStatus } from '../../shared/food-web/foodWebProfileModel.js';
+import { useFoodWebSelection } from '../../shared/food-web/useFoodWebSelection.js';
 // Les 15 types communs, et non la liste ForetMap : l'ENUM de `gl_species_interactions`
 // ignore les cinq types de la migration 272, et l'API GL les refuse (isolement des produits).
 import { INTERACTION_TYPES_CORE, interactionTypeLabel } from '../../shared/foodWebTypes.js';
@@ -7,11 +14,18 @@ import { interactionTypeLabelSimple } from '../../shared/enums/biodivEnums.js';
 import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
 import { emojiDuGroupe } from '../../shared/glGroupeEmoji.js';
 import { apiGL } from '../services/apiGL.js';
+import {
+  CLASSES_SELECTION,
+  CLE_SELECTION,
+  TEXTES_SELECTION,
+  relationsVisibles,
+} from '../utils/glFoodWebSelection.js';
 import { GLFoodWebListe, phraseDuLien } from './GLFoodWebListe.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
 import { GLSelect } from './ui/GLSelect.jsx';
 import { GLInput } from './ui/GLInput.jsx';
+import '../styles/gl-food-web.css';
 
 function speciesLabel(row) {
   const name = String(row?.nom_commun || '').trim() || `Espèce ${row?.id}`;
@@ -38,6 +52,8 @@ const VUES = [
   ['liste', 'Liste'],
 ];
 
+const HABILLAGE = { classes: CLASSES_SELECTION, texts: TEXTES_SELECTION };
+
 const FORMULAIRE_VIDE = Object.freeze({
   from_id: '',
   to_id: '',
@@ -46,6 +62,10 @@ const FORMULAIRE_VIDE = Object.freeze({
   source_ref: '',
 });
 
+/**
+ * Réseau trophique d'un biome. `canManage` : écran du prof (MJ, admin) — toutes les relations, et
+ * leur saisie ; un joueur ne voit que celles de son niveau.
+ */
 export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }) {
   // E18 — `null` = pas encore choisi, `''` = « Tous les biomes ». On n'initialise qu'une fois :
   // avant, l'effet remettait le premier biome dès que la valeur redevenait vide.
@@ -128,17 +148,60 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
         row.from_biome === undefined || connus.has(row.from_biome) || connus.has(row.to_biome),
     );
   }, [items, biomeSlug, biomeSlugsKey]);
+
+  const lignesPermises = useMemo(
+    () => relationsVisibles(lignes, { voitTout: canManage }),
+    [lignes, canManage],
+  );
+  const catalogue = useMemo(
+    () =>
+      species
+        .filter((row) => !biomeSlug || row.biome_slug === biomeSlug)
+        .map((row) => ({ id: row.id, name: row.nom_commun, emoji: emojiDuGroupe(row.groupe) })),
+    [species, biomeSlug],
+  );
+  const sel = useFoodWebSelection({
+    enabled: biomeSlug !== null,
+    scopeId: biomeSlug,
+    profileItems: lignesPermises,
+    plants: catalogue,
+    storagePrefix: CLE_SELECTION,
+    keepOnScopeChange: false,
+  });
+  const { selection, depth, candidates } = sel;
+  const choisies = selection.length > 0;
+  /** Ce que montrent le graphe et la liste : tout le biome, ou le réseau des espèces choisies. */
+  const lignesMontrees = useMemo(
+    () => (choisies ? itemsAroundSeeds(lignesPermises, selection, depth) : lignesPermises),
+    [choisies, lignesPermises, selection, depth],
+  );
+  const especeChoisie = (id) =>
+    candidates.find((c) => c.id === Number(id)) || { name: '', emoji: '' };
+  const sansLien =
+    loading || error
+      ? []
+      : selection
+          .map((id) => ({
+            id,
+            name: especeChoisie(id).name,
+            status: seedLinkStatus(lignes, lignesPermises, id),
+          }))
+          .filter((s) => s.status !== 'visible');
+
   const types = useMemo(
     () =>
-      [...new Set(lignes.map((row) => row.interaction_type).filter(Boolean))].sort((a, b) =>
+      [...new Set(lignesMontrees.map((row) => row.interaction_type).filter(Boolean))].sort((a, b) =>
         libelleRelation(a).localeCompare(libelleRelation(b), 'fr'),
       ),
-    [lignes],
+    [lignesMontrees],
   );
   const typeActif = types.includes(typeChoisi) ? typeChoisi : '';
   const lignesListe = useMemo(
-    () => (typeActif ? lignes.filter((row) => row.interaction_type === typeActif) : lignes),
-    [lignes, typeActif],
+    () =>
+      typeActif
+        ? lignesMontrees.filter((row) => row.interaction_type === typeActif)
+        : lignesMontrees,
+    [lignesMontrees, typeActif],
   );
 
   const ouvrables = useMemo(() => new Set(species.map((item) => Number(item.id))), [species]);
@@ -148,8 +211,8 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
   };
 
   const selected = useMemo(
-    () => items.find((row) => Number(row.id) === Number(selectedEdgeId)) || null,
-    [items, selectedEdgeId],
+    () => lignesMontrees.find((row) => Number(row.id) === Number(selectedEdgeId)) || null,
+    [lignesMontrees, selectedEdgeId],
   );
 
   useEffect(() => {
@@ -176,8 +239,8 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
       source_ref: form.source_ref,
     };
     try {
-      if (selectedEdgeId) {
-        await apiGL(`/api/gl/food-web/interactions/${selectedEdgeId}`, 'PUT', payload);
+      if (selected) {
+        await apiGL(`/api/gl/food-web/interactions/${selected.id}`, 'PUT', payload);
       } else {
         await apiGL('/api/gl/food-web/interactions', 'POST', payload);
       }
@@ -190,20 +253,18 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
   };
 
   const removeInteraction = async () => {
-    if (!selectedEdgeId) return;
+    if (!selected) return;
     const ok = await confirm({
-      message: selected
-        ? `Supprimer le lien « ${phraseDuLien(selected)} » ?${
-            selected.trame_biome
-              ? ' Il vient de la Trame : il reviendra au prochain chargement du catalogue.'
-              : ''
-          }`
-        : 'Supprimer ce lien ?',
+      message: `Supprimer le lien « ${phraseDuLien(selected)} » ?${
+        selected.trame_biome
+          ? ' Il vient de la Trame : il reviendra au prochain chargement du catalogue.'
+          : ''
+      }`,
       danger: true,
     });
     if (!ok) return;
     try {
-      await apiGL(`/api/gl/food-web/interactions/${selectedEdgeId}`, 'DELETE');
+      await apiGL(`/api/gl/food-web/interactions/${selected.id}`, 'DELETE');
       setSelectedEdgeId(null);
       setForm(FORMULAIRE_VIDE);
       await loadWeb();
@@ -265,16 +326,33 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
       </div>
       {error ? <p className="gl-hint">{error}</p> : null}
       {loading ? <p className="gl-hint">Chargement du réseau…</p> : null}
+      {choisies ? (
+        <FoodWebSelectionBar sel={sel} speciesOf={especeChoisie} {...HABILLAGE} />
+      ) : (
+        <details className="gl-food-web-choix">
+          <summary>Choisir des espèces</summary>
+          <FoodWebSelectionPicker sel={sel} {...HABILLAGE} />
+        </details>
+      )}
+      <FoodWebSelectionNotice statuses={sansLien} {...HABILLAGE} />
       {vue === 'graphe' ? (
-        <FoodWebGraph
-          items={lignes}
-          variant="gl"
-          selectedEdgeId={selectedEdgeId}
-          onSelectEdge={setSelectedEdgeId}
-          onOpenPlant={ouvrirFiche}
-          typeLabel={libelleRelation}
-          legendCompact
-        />
+        choisies && lignesMontrees.length === 0 ? null : (
+          <FoodWebGraph
+            items={lignesMontrees}
+            variant="gl"
+            selectedEdgeId={selectedEdgeId}
+            onSelectEdge={setSelectedEdgeId}
+            onOpenPlant={ouvrirFiche}
+            typeLabel={libelleRelation}
+            legendCompact
+            // Autour des espèces choisies, toutes les relations ; sinon le cadrage au choix du graphe.
+            preset={choisies ? 'all' : null}
+            nodeClickMode="panel"
+            highlightPlantIds={selection}
+            selectedPlantIds={selection}
+            onToggleSelection={sel.toggle}
+          />
+        )
       ) : (
         <GLFoodWebListe
           items={lignesListe}
@@ -293,7 +371,7 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
       ) : null}
       {canManage ? (
         <form className="gl-form" onSubmit={saveInteraction}>
-          <h3>{selectedEdgeId ? 'Modifier la relation' : 'Ajouter une relation'}</h3>
+          <h3>{selected ? 'Modifier la relation' : 'Ajouter une relation'}</h3>
           <GLField label="Espèce source">
             <GLSelect
               value={form.from_id}
@@ -347,8 +425,8 @@ export function GLFoodWebPanel({ biomes = [], canManage = false, onOpenSpecies }
             />
           </GLField>
           <div className="gl-inline-actions">
-            <GLButton type="submit">{selectedEdgeId ? 'Enregistrer' : 'Ajouter'}</GLButton>
-            {selectedEdgeId ? (
+            <GLButton type="submit">{selected ? 'Enregistrer' : 'Ajouter'}</GLButton>
+            {selected ? (
               <GLButton type="button" variant="secondary" onClick={removeInteraction}>
                 Supprimer
               </GLButton>

@@ -90,8 +90,8 @@ export function FresqueTeacherPanel({ deckId, model, publicBase, levels = null }
       [...boards].sort((a, b) => String(a.ownerLabel).localeCompare(String(b.ownerLabel), 'fr')),
     [boards],
   );
-  const totalCards = model?.cardIds?.length || 21;
-  const totalLinks = model?.totalExpected || 30;
+  const totalCards = model?.cardIds?.length ?? '…';
+  const totalLinks = model?.totalExpected ?? '…';
 
   if (openBoard && model) {
     return (

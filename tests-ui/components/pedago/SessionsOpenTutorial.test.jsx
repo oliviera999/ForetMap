@@ -155,6 +155,35 @@ describe('SessionStepEditor — étape tutoriel', () => {
   });
 });
 
+describe('SessionStepEditor — étape fresque', () => {
+  const step = (payload) => ({
+    id: 'f1',
+    title: 'Fresque',
+    body: '',
+    action: { type: PEDAGO_STEP_ACTION.OPEN_FRESQUE, payload },
+  });
+  const fresqueDecks = [
+    { id: 'climat-junior-fr-v7-5', title: 'La Fresque du Climat' },
+    { id: 'qui-mange-qui-jardin-v1', title: 'Qui mange qui au jardin ?' },
+  ];
+
+  it('le jeu se choisit dans une liste ; un jeu retiré garde son identifiant', () => {
+    const onChange = vi.fn();
+    const first = render(
+      <SessionStepEditor steps={[step({})]} onChange={onChange} fresqueDecks={fresqueDecks} />,
+    );
+    fireEvent.change(screen.getByLabelText('Jeu de cartes'), {
+      target: { value: 'qui-mange-qui-jardin-v1' },
+    });
+    expect(onChange.mock.calls[0][0][0].action.payload).toEqual({
+      deckId: 'qui-mange-qui-jardin-v1',
+    });
+    first.unmount();
+    render(<SessionStepEditor steps={[step({ deckId: 'ancien-v1' })]} onChange={onChange} />);
+    expect(screen.getByLabelText('Jeu de cartes')).toHaveValue('ancien-v1');
+  });
+});
+
 describe('SessionsView — étape tutoriel', () => {
   it('la consigne de l’étape reste lisible dans l’onglet, sous l’aperçu', async () => {
     apiMock.mockImplementation(async (url) =>

@@ -26,7 +26,7 @@ export const PEDAGO_STEP_ACTION = Object.freeze({
   OPEN_INDIVIDUAL: 'open_individual',
   OPEN_NESTED_GROUPS: 'open_nested_groups',
   OPEN_MAP_ROUTE: 'open_map_route',
-  // Fresque du Climat (cartes + flèches) : `deckId` facultatif (jeu unique aujourd'hui).
+  // Fresque (cartes + flèches) : `deckId` facultatif (vide = premier jeu).
   OPEN_FRESQUE: 'open_fresque',
   // Tutoriel affiché par-dessus la séance : `tutorialId` (ou `tutorialSlug` à l'écriture).
   OPEN_TUTORIAL: 'open_tutorial',
@@ -45,7 +45,7 @@ export const PEDAGO_STEP_ACTION_ENUM = defineEnum('PEDAGO_STEP_ACTION_ENUM', {
     [PEDAGO_STEP_ACTION.OPEN_INDIVIDUAL]: 'Arbre suivi',
     [PEDAGO_STEP_ACTION.OPEN_NESTED_GROUPS]: 'Boîtes emboîtées',
     [PEDAGO_STEP_ACTION.OPEN_MAP_ROUTE]: 'Parcours sur la carte',
-    [PEDAGO_STEP_ACTION.OPEN_FRESQUE]: 'Fresque du Climat (cartes et flèches)',
+    [PEDAGO_STEP_ACTION.OPEN_FRESQUE]: 'Fresque (cartes et flèches)',
     [PEDAGO_STEP_ACTION.OPEN_TUTORIAL]: 'Tutoriel',
   },
   columns: [],
