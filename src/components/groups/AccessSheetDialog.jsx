@@ -100,7 +100,7 @@ export function AccessSheetDialog({ group, onClose }) {
       dialogClassName="log-modal fade-in group-sheet-dialog"
       dialogStyle={{ maxWidth: 720, width: '92vw' }}
     >
-      <h3 style={{ marginTop: 0, paddingRight: 44 }}>Feuille de QR codes</h3>
+      <h3 className="group-sheet-title">Feuille de QR codes</h3>
       {error && (
         <p className="group-sheet-warning" role="alert">
           {error}

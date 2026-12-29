@@ -130,7 +130,7 @@ export function ComposeTeamsDialog({ group, groups, onClose }) {
       dialogClassName="log-modal fade-in group-sheet-dialog"
       dialogStyle={{ maxWidth: 720, width: '92vw' }}
     >
-      <h3 style={{ marginTop: 0, paddingRight: 44 }}>Composer des équipes — {group.name}</h3>
+      <h3 className="group-sheet-title">Composer des équipes — {group.name}</h3>
       {students.length < 2 ? (
         <p>Ce groupe compte moins de deux élèves : ajoutez-en avec « Membres ».</p>
       ) : (

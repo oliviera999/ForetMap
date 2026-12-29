@@ -24,6 +24,12 @@
   color: var(--ink-soft);
   font-size: var(--text-sm);
 }
+.group-sheet-dialog .group-sheet-title {
+  margin-top: 0;
+  /* Place du bouton de fermeture. */
+  padding-right: 44px;
+}
+
 .group-sheet-warning {
   margin: 8px 0;
   padding: 8px 12px;

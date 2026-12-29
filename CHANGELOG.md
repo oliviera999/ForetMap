@@ -41,6 +41,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Carnet** : ForetMap et G&L partagent la même carte d'écriture d'article. « Ajouter une image » s'utilise au clavier.
 - **Technique** : un seul module écrit les dates et accorde les pluriels, à la place d'une vingtaine de copies.
 
+### Corrigé — pré-saisie d'espèce : une taille à décimales
+
+- « 1,5 à 2 cm » était lu « 5 à 2 cm » dans un article de Wikipédia.
+
 ### Corrigé — G&L : l'anecdote de la dryade
 
 - Elle plaçait le Dryas au « début de notre ère ». Ce retour du froid date d'environ 12 000 ans (migration `450`).
