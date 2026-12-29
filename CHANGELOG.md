@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — essai de nuit G&L : le parcours « Découvrir sans compte »
+
+- Le scénario pose lui-même les quatre pages de la vitrine quand la base est neuve, puis les retire ; il attendait
+  « Relire une page » alors qu'aucun texte n'était servi. Aucun changement dans le jeu.
+
 ### Ajouté — G&L : chaque milieu s'entend
 
 - **Les huit autres milieux** ont leur paysage sonore, comme la forêt caducifoliée : vent et deux à quatre animaux du jeu

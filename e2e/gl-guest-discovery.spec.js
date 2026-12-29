@@ -1,7 +1,31 @@
 const { test, expect } = require('@playwright/test');
+const db = require('../database');
+const { GL_DEMO_FEUILLET_CODES } = require('../lib/gl/demoFeuillets');
 const { feuilleDeLecture } = require('./fixtures/gl-page.fixture');
 
 test.describe('Gnomes & Licornes — Mode Découverte', () => {
+  // Une base neuve (CI, nuit) n'a pas le texte des quatre pages de la vitrine : sans lui, elles ne
+  // se proposent pas à relire. On pose celles qui manquent, on ne retire que celles-là.
+  const pagesPosees = [];
+
+  test.beforeAll(async () => {
+    for (const [i, code] of GL_DEMO_FEUILLET_CODES.entries()) {
+      const pose = await db.execute(
+        `INSERT IGNORE INTO gl_lore_feuillets (feuillet_code, type, titre, incipit, texte,
+            texte_accessible, plateau_number, ordre_liasse, mode_apparition, statut)
+         VALUES (?, 'feuillet', ?, 'Page d’essai.', ?, ?, 1, ?, 'boite', 'actif')`,
+        [code, `Page d’essai ${i + 1}`, 'Texte d’essai.', 'Texte d’essai.', i + 1],
+      );
+      if (pose.affectedRows) pagesPosees.push(code);
+    }
+  });
+
+  test.afterAll(async () => {
+    for (const code of pagesPosees.splice(0)) {
+      await db.execute('DELETE FROM gl_lore_feuillets WHERE feuillet_code = ?', [code]);
+    }
+  });
+
   test('API invité et config guestModeEnabled', async ({ request }) => {
     const config = await request.get('/api/gl/auth/config');
     expect(config.ok()).toBeTruthy();
