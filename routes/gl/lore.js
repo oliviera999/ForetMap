@@ -102,6 +102,7 @@ const {
   upsertGlQcmLoreQuestion,
 } = require('../../lib/glQcmLoreCrud');
 const { verifyPresentationAnswer } = require('../../lib/qcmChoices');
+const { listGlQuestionStats } = require('../../lib/gl/qcmQuestionStats');
 const { resoudreRetour } = require('../../lib/glRetourQcm');
 const { consumeFreePresentationJti } = require('../../lib/qcmPresentationUse');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
@@ -1924,6 +1925,8 @@ router.post(
         dataset: 'qcm_lore',
         questionCode: code,
         isCorrect: result.correct,
+        choixLettre: result.selectedLetter,
+        questionRow: row,
       });
       const voyageurGain = attempt?.firstCorrect
         ? await voyageurGainFor(req.glAuth, ['qcm_lore'])
@@ -1998,6 +2001,13 @@ router.get(
       byTier,
     });
   }),
+);
+
+/** GET /api/gl/lore/admin/qcm/question-stats — réussite et choix par question du récit. */
+router.get(
+  '/admin/qcm/question-stats',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (_req, res) => res.json(await listGlQuestionStats({ queryAll }, 'qcm_lore'))),
 );
 
 router.get(

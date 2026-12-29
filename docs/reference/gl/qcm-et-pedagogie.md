@@ -98,6 +98,19 @@ vide le crédit et la licence de l'ancienne photo et affiche « Crédit et licen
 photo. » ; à l'enregistrement, les autres informations de l'ancien fichier (version haute définition, nom du fichier,
 lien de licence…) sont effacées. La légende et le lien Wikipédia restent.
 
+**Repérer les questions à relire.** Dans l'écran d'import et d'export des questions (onglet « Contenus »), la section
+« Réponses par question » montre, pour chaque question, le nombre de réponses, le taux de réussite et la part de chaque
+choix. Les questions à relire sont en tête, avec la raison : rarement réussie, un choix qui attire plus que la bonne
+réponse, ou une question que les élèves les plus à l'aise ratent plus que les autres. Une question que presque tout le
+monde rate est plus souvent mal écrite que difficile.
+
+- Il faut **cinq réponses** pour juger une question ; en dessous, l'écran le dit et ne montre que leur nombre.
+- Le détail des choix existe pour les réponses données depuis la fin décembre 2026. Les plus anciennes comptent dans
+  le taux seulement. Une question réécrite repart de zéro pour ses choix, pas pour son taux.
+- Comptent : les réponses d'un compte d'élève, et celles que le prof valide pour une équipe. Ne comptent pas : les
+  essais du prof avec « Présenter », les tablettes d'équipe, les questions de zone et de lecture.
+- Aucun chiffre par élève ni par équipe ; les élèves ne voient pas cet écran.
+
 ### Les défis de case
 
 Trois cases Défi par plateau confient à l'équipe qui s'y arrête un défi du plateau, **à préparer pour la séance
