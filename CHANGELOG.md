@@ -9,8 +9,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
-### Corrigé — essai de nuit G&L : le parcours « Découvrir sans compte »
+### Modifié — G&L : les animaux passent de temps à autre, avec la musique
 
+- **Un seul animal à la fois**, quelques secondes, discrètement ; puis deux à quatre minutes de musique seule. Avant, tous
+  les sons du milieu tournaient en boucle.
+- **La musique ne s'arrête plus** pendant le tour : elle baisse un peu le temps du passage.
+- Aucun animal ne commence pendant une question, et l'écart est gardé d'un tour ou d'un milieu à l'autre.
+- Le voile fait toujours taire un son, une page tenue en ramène un, qui passe alors le prochain.
+
+### Corrigé — essai de nuit G&L : le parcours « Découvrir sans compte », et la suite entière
+
+- La suite a 20 minutes au lieu de 12 : elle était coupée avant la fin, et 23 scénarios sur 134 ne tournaient pas.
 - Le scénario pose lui-même les quatre pages de la vitrine quand la base est neuve, puis les retire ; il attendait
   « Relire une page » alors qu'aucun texte n'était servi. Aucun changement dans le jeu.
 

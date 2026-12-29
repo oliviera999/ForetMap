@@ -1130,7 +1130,6 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 palir={palir}
                 paysage={paysage}
                 paysageSEntend={paysageALHeure}
-                auCamp={auCamp}
                 onNature={setNature}
               />
               {/* Projection pilotée (lot L6) : seulement là où le compte du prof est connecté. */}

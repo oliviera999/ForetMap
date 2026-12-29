@@ -86,7 +86,7 @@ describe('le paysage sonore d’un milieu', () => {
     }
   });
 
-  test('il s’entend pendant le jeu, le souffle et au camp ; la musique garde le reste', () => {
+  test('il s’entend pendant le jeu, le souffle et au camp ; ailleurs, la musique seule', () => {
     expect(paysageSEntend({ phase: 'jeu' })).toBe(true);
     expect(paysageSEntend({ phase: 'souffle' })).toBe(true);
     expect(paysageSEntend({ phase: 'clos', auCamp: true })).toBe(true);

@@ -1,14 +1,14 @@
 name: E2E Gnomes & Licornes (nuit)
 
-# Suite Playwright des scénarios G&L (`e2e/gl-*.spec.js`, 22 fichiers), **informative et non
+# Suite Playwright des scénarios G&L (`e2e/gl-*.spec.js`, 64 fichiers), **informative et non
 # bloquante** : planifiée chaque nuit, elle ne conditionne aucune fusion (aucune protection
 # de branche ne la requiert) et se lance aussi à la main (Actions → Run workflow). Elle
 # complète les smokes bloquants de `ci.yml` (plan-mobile, enov-mobile, mobile-webkit), qui ne
 # couvrent pas G&L, et la suite complète de `e2e-full.yml` (à la demande, ~25 min).
 #
 # Coût estimé (dépôt privé, plan Free : 2 000 min/mois, facturation à la minute par job) :
-#   npm ci ~1,5 min · MariaDB + db:init ~1,5 min · build Vite ~2 min · Chromium ~1 min ·
-#   22 specs G&L en chromium ~5 à 7 min  →  **≈ 12 min par nuit, ≈ 360 min/mois (18 % du quota)**.
+#   préparation (npm ci, MariaDB, build, Chromium) ~1,5 min · 134 scénarios G&L en chromium
+#   ~16 min  →  **≈ 18 min par nuit, ≈ 540 min/mois (27 % du quota)**.
 #   Un seul navigateur (chromium), aucun artefact téléversé (quota de stockage Free : 500 Mo),
 #   journal du serveur affiché dans le run en cas d'échec seulement.
 #
@@ -31,7 +31,7 @@ concurrency:
 jobs:
   e2e-gl:
     runs-on: ubuntu-latest
-    # Run sain : ~12 min ; 30 fait échouer vite une étape figée (cf. ci.yml, job `test`).
+    # Run sain : ~18 min ; 30 fait échouer vite une étape figée (cf. ci.yml, job `test`).
     timeout-minutes: 30
     env:
       NODE_ENV: test
@@ -105,7 +105,9 @@ jobs:
 
       - name: Run Playwright G&L (chromium, informatif)
         # `--trace off` : aucune trace ni capture conservée (quota de stockage Free).
-        run: npx playwright test --project=chromium e2e/gl-*.spec.js --trace off
+        # `--global-timeout` (20 min) : la limite commune de `playwright.config.js` (12 min en CI)
+        # coupait la suite avant la fin, 23 scénarios sur 134 ne tournaient pas.
+        run: npx playwright test --project=chromium e2e/gl-*.spec.js --trace off --global-timeout=1200000
         env:
           E2E_BASE_URL: http://127.0.0.1:3000
 

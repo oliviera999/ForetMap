@@ -214,9 +214,12 @@ tablette : la projection ne le montre pas et ne le sonne pas.
 Le son activé, « Volumes » ouvre deux curseurs, « Musique » et « Sons » : baissez la musique sans perdre les sons, ou
 l'inverse. Le poste garde votre réglage.
 
-**On entend le milieu que la caravane traverse.** Pendant le tour, la musique laisse la place au vent et aux animaux du
-milieu. Le chemin d'un milieu est découpé en autant de parts qu'il a de sons : dès que le voile entame une nouvelle part,
-un son se tait ; quand une page tient, un son revient. Toutes les pages tenues du chapitre comptent : si la caravane en a
+**On entend le milieu que la caravane traverse.** Pendant le tour, la musique continue et, de temps à autre, un animal
+du milieu se fait entendre : un seul à la fois, quelques secondes, avec un souffle de vent. Comptez deux à quatre
+minutes entre deux animaux ; le premier attend au moins une minute après le début du tour, et un son ramené par une
+page peut passer plus tôt. Aucun ne commence pendant une question. La musique baisse un peu pour le laisser entendre.
+Le chemin d'un milieu est découpé en autant de parts qu'il a de sons : dès que le voile entame une nouvelle part, un
+son se tait ; quand une page tient, un son revient. Toutes les pages tenues du chapitre comptent : si la caravane en a
 beaucoup, le voile ne fait plus rien taire. Une réponse à revoir n'en fait taire aucun.
 
 | Milieu                | Ce qu'on entend, dans l'ordre où cela se tait                                                               |
@@ -233,10 +236,11 @@ beaucoup, le voile ne fait plus rien taire. Une réponse à revoir n'en fait tai
 
 - « Les sons de la forêt », « Les sons de la savane »…, sous les pages tenues, montre lesquels s'entendent (♪) et lesquels
   se sont tus (pointillé), même quand le son du poste est coupé : une ou un élève qui n'entend pas suit la même chose que
-  les autres. Chaque animal fait des pauses : c'est cette ligne qui dit s'il s'est tu.
+  les autres. Les animaux passent rarement : c'est cette ligne qui dit si l'un d'eux s'est tu.
 - Cette ligne nomme les animaux. Quelques-uns sont aussi la réponse d'un indice de fouille (calao, fennec, engoulevent,
   harfang, bœuf musqué) : tendre l'oreille aide à chercher, mais il reste à trouver le bon endroit sur le dessin.
-- « Volumes » a un curseur de plus, « Nature ». À zéro, la musique revient et la ligne disparaît de l'écran. Les auteurs
+- « Volumes » a un curseur de plus, « Nature ». À zéro, plus aucun animal ne passe et la ligne disparaît de l'écran ;
+  la musique, elle, continue. Les auteurs
   des enregistrements sont nommés au même endroit.
 - **À dire à la classe** : un son qui se tait, c'est une règle du jeu, l'animal est toujours là. Dans la nature aussi, un
   animal silencieux n'a pas forcément disparu : beaucoup ne se font entendre qu'à certaines heures ou à certaines saisons.

@@ -171,8 +171,8 @@ vraie. En juin : « Ouvrir le double fond ». Rien ne s'ouvre seul.
 Le plateau gravé, les plumes de l'oiseau (couchée : froid ; penchée : tiède ; droite : chaud ; dorée : une page dort
 ici), les moments forts et les sons. Interrupteur « Table de jeu » dans les réglages des modules : coupé, l'écran
 d'avant revient, sans rien changer aux règles. « Sons du jeu » coupe les sons. La musique se joue sur la projection
-seule ; là, « Volumes » règle à part la musique et les sons. Pendant le tour, on entend les animaux du
-milieu traversé : le voile fait taire un son, une page tenue en ramène un.
+seule ; là, « Volumes » règle à part la musique et les sons. Pendant le tour, un animal du milieu
+traversé passe de temps à autre, avec la musique : le voile fait taire un son, une page tenue en ramène un.
 
 ## ⚠️ Points d'attention (version 1.275.0, à revérifier après chaque mise à jour)
 

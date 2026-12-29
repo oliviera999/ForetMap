@@ -97,6 +97,12 @@ test('paysage sonore : chaque milieu joué a le sien, léger, déclaré, et ses 
       assert.ok(p.dureeSecondes < 60, `${son.cle} : durée`);
       assert.ok(son.gain > 0 && son.gain <= 1, `${son.cle} : gain`);
       if (son.boucle) assert.ok(son.boucle.fin < p.dureeSecondes, `${son.cle} : boucle`);
+      // Discret : un animal ne passe que quelques secondes, fondu de fin compris dans le fichier.
+      if (son.passage) {
+        const { debut, fin } = son.passage;
+        assert.ok(fin - debut >= 2 && fin - debut <= 9, `${son.cle} : passage`);
+        assert.ok(debut >= 0 && fin + 1.5 <= p.dureeSecondes, `${son.cle} : passage hors fichier`);
+      }
       if (p.licence.startsWith('cc-by')) {
         // La mention montrée nomme la même licence, et l'auteur déclaré.
         const nom = p.licence === 'cc-by-sa' ? /, CC BY-SA 3\.0,/ : /, CC BY 4\.0,/;
