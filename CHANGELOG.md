@@ -9,14 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
-### Modifié — G&L : l'écriture de Sélène, aussi au tableau
+### Modifié — G&L : l'écriture de Sélène, aussi au tableau et dans la console
 
 - **À la projection**, le titre de la page du jour et celui de « Tenir la page » sont dans l'écriture de Sélène ; une page
   signée y porte « — S. » (`DEC-202`, étendue). Le texte reste en Caudex.
 - **« À la prochaine séance »** : une page très longue se lit dans un corps un peu plus petit ; ses dernières lignes
   étaient coupées sur un petit écran.
-- **« Allez »** (`ep-IV-08`) : son résumé « Lire en plus simple » dit « sauve les pages », et non plus « les feuillets »
-  (migration `449`).
+- **La console du prof** : même titre et même signature sur la page du jour.
+- **Trois résumés « Lire en plus simple »** (`ep-III-06`, `ep-IV-04`, `ep-IV-08`) disent « les pages », et non plus « les
+  feuillets » (migration `449`).
 
 ### Corrigé — G&L : l'origine de la griffe de sorcière
 

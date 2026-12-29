@@ -2466,6 +2466,14 @@
   min-height: 0;
   overflow: hidden;
 }
+/* Dans la console du prof, à la taille du panneau. */
+.gl-tour-souffle strong.gl-main-selene.gl-main-selene--titre {
+  display: block;
+  font-size: 1.6em;
+}
+.gl-tour-souffle .gl-main-selene.gl-main-selene--signature {
+  font-size: 1.5em;
+}
 .gl-projection__carte .gl-tour-passeur {
   margin: 0;
   padding-inline-start: 0.8em;
