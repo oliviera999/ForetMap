@@ -197,6 +197,24 @@ familles.
   d'écran, et le filtre « Règne » de la biodiversité annonce enfin son intitulé. Ces
   vérifications ne remplacent pas un essai réel au lecteur d'écran, qui reste à faire.
 
+### La Visite sur une borne (CDI, portes ouvertes)
+
+Ajouter **`?kiosque=1`** à l'adresse de l'application transforme l'écran en borne :
+
+- Un **écran d'attente** affiche le nom du site et « Touche l'écran pour commencer ». Un geste
+  ouvre la Visite. L'écran de connexion n'apparaît pas.
+- **Après deux minutes sans geste**, l'écran d'attente revient. La durée se règle dans l'adresse :
+  `?kiosque=1&inactivite=300` pour cinq minutes (entre 30 secondes et 30 minutes). Lire un
+  tutoriel de l'établissement compte comme un geste. « Quitter la visite » revient aussi à
+  l'écran d'attente.
+- **Le visiteur suivant ne retrouve rien** : ni lieux vus, ni carte choisie, ni recherche, ni
+  mascotte, ni taille du texte. Rien n'est supprimé sur le serveur.
+- Les liens qui feraient quitter la Visite ne s'ouvrent pas.
+- **Si un compte est connecté sur l'appareil**, l'adresse n'a aucun effet : personne n'est
+  déconnecté, rien n'est effacé. Se déconnecter, puis recharger la page.
+- Si la Visite sans compte est fermée dans les réglages, l'écran le dit, et se rouvre seul quand
+  le réglage change.
+
 ## Les mascottes
 
 - Chaque mascotte est un personnage animé (démarche, humeurs, célébrations) doté de
@@ -500,6 +518,10 @@ Format conseillé pour un portrait : **WebP à fond transparent, 256 × 320 px, 
 Au-delà, l'application le signale : sur le réseau d'un lycée, le poids se paie à chaque ouverture.
 
 ## ⚠️ Points d'attention
+
+> ⚠️ **Point d'attention** — **Borne et contenus d'un autre site.** Les gestes faits dans une vidéo
+> ou une page d'un autre site affichée dans la Visite ne sont pas vus par la borne : l'écran
+> d'attente peut revenir pendant la lecture. Allonger la durée dans l'adresse si besoin.
 
 > ⚠️ **Point d'attention** — Si l'appareil demande de **réduire les animations**, la mascotte
 > se téléporte, la fiche s'ouvre et se referme sans animation, et la mascotte ne saute plus de

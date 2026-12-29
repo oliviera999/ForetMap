@@ -15,23 +15,21 @@
  * dans `tests-ui/gl/glDemoMode.test.js`.
  */
 
+import { readKioskModeFromSearch } from '../../shared/kiosk/kioskMode.js';
+
 export const GL_DEMO_PROFILE_PARENTS = 'parents';
 export const GL_DEMO_PROFILES = Object.freeze([GL_DEMO_PROFILE_PARENTS]);
 
-/** Remise à zéro de la borne : 2 minutes sans geste, bornée entre 30 s et 30 min. */
-export const GL_KIOSK_IDLE_DEFAULT_SECONDS = 120;
-export const GL_KIOSK_IDLE_MIN_SECONDS = 30;
-export const GL_KIOSK_IDLE_MAX_SECONDS = 1800;
+/** Remise à zéro de la borne : réglages communs aux produits (`src/shared/kiosk/kioskMode.js`). */
+export {
+  KIOSK_IDLE_DEFAULT_SECONDS as GL_KIOSK_IDLE_DEFAULT_SECONDS,
+  KIOSK_IDLE_MIN_SECONDS as GL_KIOSK_IDLE_MIN_SECONDS,
+  KIOSK_IDLE_MAX_SECONDS as GL_KIOSK_IDLE_MAX_SECONDS,
+  retenirLienDeSortie,
+} from '../../shared/kiosk/kioskMode.js';
 
 /** Mémoire des visites OLU propre aux démos : remise à zéro à chaque ouverture. */
 export const GL_DEMO_TOUR_SEEN_STORAGE_KEY = 'gl_discovery_seen_demo_v1';
-
-const TRUE_VALUES = new Set(['1', 'true', 'oui', 'yes', 'on']);
-
-function normalizeFlag(value) {
-  if (value == null) return false;
-  return TRUE_VALUES.has(String(value).trim().toLowerCase());
-}
 
 /**
  * @param {string} search `window.location.search` (ou une chaîne de requête quelconque)
@@ -48,12 +46,7 @@ export function readGlDemoModeFromSearch(search = '') {
     .trim()
     .toLowerCase();
   const profile = GL_DEMO_PROFILES.includes(rawProfile) ? rawProfile : null;
-  const kiosk = normalizeFlag(params.get('kiosque')) || normalizeFlag(params.get('kiosk'));
-  const rawIdleText = String(params.get('inactivite') || '').trim();
-  const rawIdle = rawIdleText ? Number(rawIdleText) : NaN;
-  const idleSeconds = Number.isFinite(rawIdle)
-    ? Math.min(GL_KIOSK_IDLE_MAX_SECONDS, Math.max(GL_KIOSK_IDLE_MIN_SECONDS, Math.round(rawIdle)))
-    : GL_KIOSK_IDLE_DEFAULT_SECONDS;
+  const { kiosk, idleSeconds } = readKioskModeFromSearch(search);
   return { profile, kiosk, idleSeconds };
 }
 
@@ -66,21 +59,6 @@ export function readGlDemoModeFromUrl() {
 /** Un mode de démonstration est-il demandé par l'URL ? */
 export function isGlDemoRequested(mode) {
   return !!(mode && (mode.profile || mode.kiosk));
-}
-
-/**
- * Borne : retient un lien qui ferait quitter le jeu (nouvel onglet, autre page). La remise à zéro
- * ne concerne que l'onglet du jeu : une borne partie sur Wikipédia y restait (audit du 28/12/2026,
- * D5). À poser en capture sur la racine : les fenêtres rendues par un portail y passent aussi.
- * @param {{ target: EventTarget, preventDefault: () => void }} event
- */
-export function retenirLienDeSortie(event) {
-  const lien = event?.target?.closest?.('a[href]');
-  if (!lien) return;
-  const ici = window.location;
-  const memePage =
-    lien.target !== '_blank' && lien.origin === ici.origin && lien.pathname === ici.pathname;
-  if (!memePage) event.preventDefault();
 }
 
 /** Onglet d'atterrissage d'une session de démonstration. */

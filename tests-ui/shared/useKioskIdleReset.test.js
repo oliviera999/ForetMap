@@ -1,8 +1,8 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { useGlKioskIdleReset } from '../../src/gl/hooks/useGlKioskIdleReset.js';
+import { useKioskIdleReset } from '../../src/shared/kiosk/useKioskIdleReset.js';
 
-describe('useGlKioskIdleReset', () => {
+describe('useKioskIdleReset', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -12,7 +12,7 @@ describe('useGlKioskIdleReset', () => {
 
   test('appelle onIdle une fois après le délai sans geste', () => {
     const onIdle = vi.fn();
-    renderHook(() => useGlKioskIdleReset({ enabled: true, idleMs: 1000, onIdle }));
+    renderHook(() => useKioskIdleReset({ enabled: true, idleMs: 1000, onIdle }));
     act(() => {
       vi.advanceTimersByTime(999);
     });
@@ -29,7 +29,7 @@ describe('useGlKioskIdleReset', () => {
 
   test('un geste relance le compte à rebours', () => {
     const onIdle = vi.fn();
-    renderHook(() => useGlKioskIdleReset({ enabled: true, idleMs: 1000, onIdle }));
+    renderHook(() => useKioskIdleReset({ enabled: true, idleMs: 1000, onIdle }));
     act(() => {
       vi.advanceTimersByTime(800);
       window.dispatchEvent(new Event('pointerdown'));
@@ -45,7 +45,7 @@ describe('useGlKioskIdleReset', () => {
   test('désactivé : rien ne se passe, et le démontage nettoie', () => {
     const onIdle = vi.fn();
     const { unmount, rerender } = renderHook(
-      ({ enabled }) => useGlKioskIdleReset({ enabled, idleMs: 500, onIdle }),
+      ({ enabled }) => useKioskIdleReset({ enabled, idleMs: 500, onIdle }),
       { initialProps: { enabled: false } },
     );
     act(() => {

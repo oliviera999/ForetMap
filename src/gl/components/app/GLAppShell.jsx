@@ -115,7 +115,7 @@ import { setVoyageurSoundsAllowed } from '../../utils/glVoyageurSounds.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLAppBanners } from '../GLAppBanners.jsx';
 import { GLKioskAttractOverlay } from '../GLKioskAttractOverlay.jsx';
-import { useGlKioskIdleReset } from '../../hooks/useGlKioskIdleReset.js';
+import { useKioskIdleReset } from '../../../shared/kiosk/useKioskIdleReset.js';
 import {
   GL_DEMO_TOUR_SEEN_STORAGE_KEY,
   glDemoLandingTab,
@@ -279,7 +279,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
 
   // Borne : la remise à zéro est un rechargement — l'URL garde `?kiosque=1`, la session
   // invitée est réutilisée, et le plateau (état local) repart du départ.
-  useGlKioskIdleReset({
+  useKioskIdleReset({
     enabled: kioskMode && !kioskAttract,
     idleMs: demoMode.idleSeconds * 1000,
     onIdle: () => window.location.reload(),

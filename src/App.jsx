@@ -26,6 +26,7 @@ import { useStudentSessionRef } from './hooks/useStudentSessionRef';
 import { usePasswordChangeRequired } from './hooks/usePasswordChangeRequired';
 import { useShellDialogs } from './hooks/useShellDialogs';
 import { useGuestVisit } from './hooks/useGuestVisit';
+import { useBorneVisite } from './hooks/useBorneVisite.js';
 import { useAppTabNavigation } from './hooks/useAppTabNavigation';
 import { useForetBrandTheme } from './hooks/useForetBrandTheme';
 import { useAppAccess } from './hooks/useAppAccess';
@@ -189,6 +190,15 @@ function App() {
    * cycle n'a pas fini) et le jeton n'était plus prolongé.
    */
   const hasAuthenticatedShell = !!(student || isTeacherAccount);
+
+  // Mode borne (`?kiosque=1`) : avant les données, qui lisent la dernière carte vue.
+  const borne = useBorneVisite({
+    connecte: hasAuthenticatedShell,
+    showPublicVisit,
+    ouvrirVisite: guestVisit.handleVisitAsGuest,
+    publicSettings,
+    publicSettingsReady,
+  });
 
   // D4 — données partagées, cycle de rechargement et choix du plan (cf. `useShellMapData`).
   const dataSync = useShellMapData({
@@ -405,9 +415,9 @@ function App() {
   });
 
   useEffect(() => {
-    if (hasAuthenticatedShell || showPublicVisit) return undefined;
+    if (hasAuthenticatedShell || showPublicVisit || borne.active) return undefined;
     return scheduleIdlePreload();
-  }, [hasAuthenticatedShell, showPublicVisit]);
+  }, [hasAuthenticatedShell, showPublicVisit, borne.active]);
 
   if (isLtiArrivalLocation()) {
     return (
@@ -439,6 +449,7 @@ function App() {
         onOauthFeedbackDismiss={() => setOauthFeedback(null)}
         mfaChallenge={oauthMfaChallenge}
         onMfaChallengeConsumed={() => setOauthMfaChallenge(null)}
+        borne={borne}
         showPublicVisit={showPublicVisit}
         visitInitialMapId={visitInitialMapId}
         guestVisitNeedsMascotChoice={guestVisitNeedsMascotChoice}

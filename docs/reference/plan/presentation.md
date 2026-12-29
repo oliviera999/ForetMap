@@ -353,6 +353,20 @@ quelque chose à y faire, donc jamais sur un plan public à carte unique.
   ou un poste partagé. Le plan redemande ensuite le code. Sur un plan public ouvert, il n'y a
   rien à quitter, donc pas de bouton.
 
+### Le plan sur une borne
+
+Ajouter **`?kiosque=1`** à l'adresse du plan le transforme en borne (hall, CDI, portes ouvertes).
+Un écran d'attente affiche « Touchez l'écran pour commencer ». **Après deux minutes sans geste**, il
+revient (réglable : `?kiosque=1&inactivite=300` pour cinq minutes, entre 30 secondes et
+30 minutes). La recherche, les filtres, le lieu ouvert, le parcours et le plan choisi sont
+effacés : le visiteur suivant part d'un plan neuf. Pour une borne placée sur un autre plan,
+ajouter son identifiant : `?kiosque=1&map_id=…`.
+
+Les liens qui feraient quitter le plan ne s'ouvrent pas, et « Se déconnecter » n'est pas proposé.
+Un **code d'accès** saisi sur la borne reste valable pour les visiteurs suivants, jusqu'à son
+échéance habituelle. Le [plan e-nov](plan-enov.md) fonctionne de la même façon ; le plan des
+personnels, à compte, n'a pas de mode borne.
+
 ### Réglages d'établissement
 
 Dans _Réglages → Plan Lyautey_ (portée publique, sauf le code d'accès) :

@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 /**
@@ -238,6 +238,27 @@ describe('App — câblage de la persistance mascotte visite', () => {
       expect.anything(),
       expect.anything(),
     );
+  });
+});
+
+describe('App — mode borne de la Visite', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  test('?kiosque=1 sans session : le shell invité reçoit la borne', async () => {
+    window.history.replaceState(null, '', '/?kiosque=1');
+    session.stored = null;
+    session.claims = null;
+    render(<App />);
+    await waitFor(() => expect(probes.unauthenticated.length).toBeGreaterThan(0));
+    expect(probes.unauthenticated.at(-1).borne).toMatchObject({ active: true, fermee: false });
+  });
+
+  test('?kiosque=1 avec un compte connecté : aucun effet', async () => {
+    window.history.replaceState(null, '', '/?kiosque=1');
+    window.localStorage.setItem('foretmap_active_map', 'n3');
+    await renderAppWith(STUDENT_SESSION);
+    expect(probes.unauthenticated).toHaveLength(0);
+    expect(window.localStorage.getItem('foretmap_active_map')).toBe('n3');
   });
 });
 
