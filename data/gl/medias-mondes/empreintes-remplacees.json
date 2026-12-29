@@ -8,6 +8,18 @@
     "biocenose_jungle": [
       "a82f2fc1a42e7081c4445bea694221ebd885f0fe5ad4e6daefcb9e283876d561",
       "af2e1f153f56b36ab55231da89bd3f779219589885e0db3336f30bcb25974df7"
+    ],
+    "biocenose_sahara": [
+      "4253c4a8576f965c1c8f54483701eb11794069c4b2105b473c44a7f5008e3840",
+      "ee3dd398d9ff125e57a72976791e4e1bb5a1fe296039dae0aeed170dac6e4412"
+    ],
+    "biocenose_toundra-hiver_legendee": [
+      "a1ae363cd1c676bed602ed26c001ad61110a9cfad23f46161db038194abbe176",
+      "fa777919189e84898e0c19930439c9245c7bb524338bcbec53e09b42078103c8"
+    ],
+    "biocenose_toundra-ete_legendee": [
+      "aa957461bebad64719b67c8ec1d80d0b3d5c30e7f41115d6fb91027dfb55547c",
+      "b82f8763827584e3069b6733b158d4ec20aa9189a97bfced3b28b92ad1677c3c"
     ]
   }
 }

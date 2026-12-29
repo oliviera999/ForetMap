@@ -20,6 +20,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **L'équipe avance, la caravane est toute la classe** : cases de question, effets des cases et une ligne d'Olu le disent.
 - **Trois illustrations de la jungle refaites**, posées au déploiement (`data/gl/medias-mondes/`), et une coupe de la jungle
   dans la biocénose. Quatre pages dont l'image avait disparu la retrouvent.
+- **Légendes corrigées sur trois coupes** : Sahara (« fernec », « Satiara »), toundra d'hiver et d'été (mots anglais ou sans
+  sens). Le dessin ne change pas.
 - **39 images de la table allégées** : la prod servait encore les PNG (5,3 Mo) ; leurs WebP (0,36 Mo) les remplaceront.
 - **Après le déploiement** : `node scripts/gl-rapatrier-photos.js --apply`.
 
