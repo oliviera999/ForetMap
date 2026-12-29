@@ -10,6 +10,7 @@ import { GLSablier, GLSablierReglage } from '../tenir/GLSablier.jsx';
 import { GLTourDesSaisie } from './GLTourDesSaisie.jsx';
 import { GLTourSouffle } from './GLTourSouffle.jsx';
 import { GLTourEquipeActive } from './GLTourEquipeActive.jsx';
+import { GLNotionsTravaillees } from './GLNotionsTravaillees.jsx';
 import { GLTeamSpiritPanel } from './GLTeamSpiritPanel.jsx';
 import { GLTourJournal } from './GLTourJournal.jsx';
 import { GLClassLinkPanel } from './GLClassLinkPanel.jsx';
@@ -1086,6 +1087,9 @@ export function GLTourScreen({
               lumiere={view?.lumiere}
               onSave={(bilans) => act(() => tourApi.teamSpirit(bilans))}
             />
+          ) : null}
+          {round && (round.phase === 'souffle' || round.phase === 'clos') ? (
+            <GLNotionsTravaillees gameId={gameId} ouvert />
           ) : null}
 
           <section className="gl-gameplay-block">
