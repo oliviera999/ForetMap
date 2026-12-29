@@ -189,6 +189,10 @@ test('outils de domaine G&L listés (admin) ; contrôles G&L au registre des aud
     'gl_seance',
     'gl_sim_reports',
     'gl_rewards',
+    'gl_api',
+    'gl_api_catalog',
+    'foretmap_sql_batch',
+    'foretmap_rows',
   ]) {
     assert.ok(names.includes(name), `${name} attendu dans tools/list`);
   }
