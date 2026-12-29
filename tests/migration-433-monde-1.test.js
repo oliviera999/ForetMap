@@ -176,7 +176,7 @@ test('433 : les textes de la prod deviennent les nouveaux, et rien de plus au se
         cases: [
           [
             'Question',
-            "Une question du biome. Bonne réponse : l'équipe avance d'une case, de trois sous le voile, et vous sondez le plateau.",
+            "Une question du biome. Bonne réponse : l'équipe avance d'une case, de trois sous le voile, et vous sondez le paysage.",
           ],
           ["Lion à l'ombre", "Un lion somnole à l'ombre. Vous passez sans bruit."],
         ],

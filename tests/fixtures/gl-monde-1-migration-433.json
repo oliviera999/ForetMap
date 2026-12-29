@@ -89,10 +89,12 @@
       "table": "gl_lore_feuillets",
       "code": "ep-I-01",
       "avant": {
-        "titre": "Premier matin"
+        "titre": "Premier matin",
+        "contexte": "Premier matin. La savane, encore basse dans la lumière."
       },
       "apres": {
-        "titre": "Premier matin dans l'herbe"
+        "titre": "Premier matin dans l'herbe",
+        "contexte": "Premier matin dans la savane, encore basse dans la lumière."
       }
     },
     {
@@ -102,7 +104,7 @@
         "question": "D'après le carnet de Sélène, quelle est l'idée-clé du feuillet « Premier matin » ?"
       },
       "apres": {
-        "question": "D'après le carnet de Sélène, quelle est l'idée-clé du feuillet « Premier matin dans l'herbe » ?"
+        "question": "D'après le carnet de Sélène, quelle est l'idée-clé de la page « Premier matin dans l'herbe » ?"
       }
     },
     {
@@ -143,7 +145,7 @@
         "definition_complete": "Les termites jouent un rôle de décomposeurs majeurs en savane et en forêt tropicale. Leurs termitières peuvent atteindre 6 m de haut et contenir des millions d'individus organisés en castes (reine, ouvriers, soldats)."
       },
       "apres": {
-        "definition_courte": "Insecte social qui construit d'immenses termitières et mange du bois ou de l'herbe morts.",
+        "definition_courte": "Insecte social qui construit d'immenses termitières et mange du bois mort et de l'herbe sèche.",
         "definition_complete": "En savane et en forêt tropicale, les termites mangent d'énormes quantités de plantes mortes : ce sont des consommateurs, qui aident les décomposeurs (champignons et bactéries). Leurs termitières peuvent atteindre 6 m de haut et contenir des millions d'individus organisés en castes (reine, ouvriers, soldats)."
       }
     },
@@ -160,8 +162,8 @@
         "photo_locale": "/uploads/gl_species/SP0023.webp?s=4b1755c9f0"
       },
       "apres": {
-        "description_courte": "Le plus grand des singes avec son cousin de l'est, herbivore et paisible, qui vit en groupes familiaux dans la forêt.",
-        "anecdote": "Il partage 98% de son ADN avec nous. Une étude de 2018 en compte environ 360 000, mais leur nombre baisse chaque année.",
+        "description_courte": "Un des deux plus grands singes du monde, herbivore et paisible, qui vit en groupes familiaux dans la forêt.",
+        "anecdote": "Il partage 98% de son ADN avec nous. Une étude de 2018 compte environ 360 000 gorilles des plaines, mais leur nombre baisse chaque année.",
         "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Western_lowland_silverback_resting_on_forest_floor.jpg/960px-Western_lowland_silverback_resting_on_forest_floor.jpg",
         "photo_credit": "JosepMGracia",
         "photo_licence": "CC BY-SA 4.0",
@@ -348,11 +350,13 @@
       "code": "QCM0100",
       "avant": {
         "choix_b": "Une relation de type parasite : il grandit autour de l'arbre et peut finir par l'étouffer",
-        "feedback_correct": "Exact ! Le figuier étrangleur germe sur un arbre hôte, l'enserre peu à peu de ses racines et peut finir par l'étouffer pour prendre sa place et sa lumière. C'est une stratégie de type parasite."
+        "feedback_correct": "Exact ! Le figuier étrangleur germe sur un arbre hôte, l'enserre peu à peu de ses racines et peut finir par l'étouffer pour prendre sa place et sa lumière. C'est une stratégie de type parasite.",
+        "reponse_texte": "Une relation de type parasite : il grandit autour de l'arbre et peut finir par l'étouffer"
       },
       "apres": {
-        "choix_b": "Une concurrence : il pousse autour de l'arbre et peut finir par l'étouffer",
-        "feedback_correct": "Exact ! Le figuier étrangleur germe sur un arbre, l'enserre peu à peu de ses racines et peut finir par l'étouffer. Il ne se nourrit pas de cet arbre : il lui prend la lumière et la place."
+        "choix_b": "Une concurrence : il peut finir par l'étouffer",
+        "feedback_correct": "Exact ! Le figuier étrangleur germe sur un arbre, l'enserre peu à peu de ses racines et peut finir par l'étouffer. Il ne se nourrit pas de cet arbre : il lui prend la lumière et la place.",
+        "reponse_texte": "Une concurrence : il peut finir par l'étouffer"
       }
     },
     {
@@ -363,8 +367,8 @@
         "feedback_c": "Non. L'Australie a d'autres mines, mais le coltan lié à la forêt du Congo est extrait surtout en RDC."
       },
       "apres": {
-        "choix_c": "Au Groenland",
-        "feedback_c": "Le Groenland est couvert de glace : le coltan est extrait surtout en RDC."
+        "choix_c": "Dans les mines du nord de la France",
+        "feedback_c": "On y extrayait du charbon. Le coltan, lui, vient surtout de RDC."
       }
     },
     {
@@ -434,7 +438,7 @@
         "statut_iucn": "LC — Préoccupation mineure",
         "endemique": "Non",
         "role_ecologique": "Omnivore (retourne le sol, croque des graines)",
-        "adaptations_cles": "Groin et défenses pour fouiller la terre, longs pinceaux de poils aux oreilles",
+        "adaptations_cles": "Groin et défenses qui fouillent la terre, longs pinceaux de poils aux oreilles",
         "taille_adulte": "55 à 80 cm au garrot",
         "poids_adulte": "45 à 115 kg",
         "regime_alimentaire": "Omnivore, surtout des plantes (racines, bulbes, graines, fruits tombés)",
@@ -463,16 +467,18 @@
         "feedback_a": "Non. La famille des Gobiidés regroupe des espèces comme Périophtalme (Periophthalmus). Ici, la bonne réponse est : Hippopotamidés.",
         "feedback_b": "Non. La famille des Accipitridés regroupe des espèces comme Vautour africain (Gyps africanus). Ici, la bonne réponse est : Hippopotamidés.",
         "feedback_c": "Non. La famille des Canidés regroupe des espèces comme Fennec (Vulpes zerda). Ici, la bonne réponse est : Hippopotamidés.",
-        "feedback_d": "Non. La famille des Bovidés regroupe des espèces comme Addax (Addax nasomaculatus). Ici, la bonne réponse est : Hippopotamidés."
+        "feedback_d": "Non. La famille des Bovidés regroupe des espèces comme Addax (Addax nasomaculatus). Ici, la bonne réponse est : Hippopotamidés.",
+        "reponse_texte": "Hippopotamidés"
       },
       "apres": {
         "feedback_correct": "Exact ! « Potamochère roux » (Potamochoerus porcus) appartient à la famille des Suidés, celle du sanglier. Ce cochon sauvage roux vif retourne la terre des forêts d'Afrique avec son groin et ses défenses.",
         "question": "À quelle famille appartient « Potamochère roux » (Potamochoerus porcus) ?",
         "choix_e": "Suidés",
-        "feedback_a": "Non. La famille des Gobiidés regroupe des espèces comme Périophtalme (Periophthalmus). Ici, la bonne réponse est : Suidés.",
-        "feedback_b": "Non. La famille des Accipitridés regroupe des espèces comme Vautour africain (Gyps africanus). Ici, la bonne réponse est : Suidés.",
-        "feedback_c": "Non. La famille des Canidés regroupe des espèces comme Fennec (Vulpes zerda). Ici, la bonne réponse est : Suidés.",
-        "feedback_d": "Non. La famille des Bovidés regroupe des espèces comme Addax (Addax nasomaculatus). Ici, la bonne réponse est : Suidés."
+        "feedback_a": "La famille des Gobiidés regroupe des espèces comme Périophtalme (Periophthalmus). Ici, la bonne réponse est : Suidés.",
+        "feedback_b": "La famille des Accipitridés regroupe des espèces comme Vautour africain (Gyps africanus). Ici, la bonne réponse est : Suidés.",
+        "feedback_c": "La famille des Canidés regroupe des espèces comme Fennec (Vulpes zerda). Ici, la bonne réponse est : Suidés.",
+        "feedback_d": "La famille des Bovidés regroupe des espèces comme Addax (Addax nasomaculatus). Ici, la bonne réponse est : Suidés.",
+        "reponse_texte": "Suidés"
       }
     },
     {
@@ -537,16 +543,18 @@
         "feedback_a": "Non. Struthio camelus est le nom scientifique d'une autre espèce : Autruche (Struthionidés). Ici, la bonne réponse est Ceratogymna elata.",
         "feedback_b": "Non. Erinaceus europaeus est le nom scientifique d'une autre espèce : Hérisson commun (Érinacéidés). Ici, la bonne réponse est Ceratogymna elata.",
         "feedback_c": "Non. Capreolus capreolus est le nom scientifique d'une autre espèce : Chevreuil européen (Cervidés). Ici, la bonne réponse est Ceratogymna elata.",
-        "feedback_d": "Non. Canis lupus arctos est le nom scientifique d'une autre espèce : Loup arctique (Canidés). Ici, la bonne réponse est Ceratogymna elata."
+        "feedback_d": "Non. Canis lupus arctos est le nom scientifique d'une autre espèce : Loup arctique (Canidés). Ici, la bonne réponse est Ceratogymna elata.",
+        "reponse_texte": "Ceratogymna elata"
       },
       "apres": {
         "question": "Quel est le nom scientifique de « Calao à casque noir » ?",
         "choix_e": "Ceratogymna atrata",
         "feedback_correct": "Exact ! « Calao à casque noir » porte le nom scientifique Ceratogymna atrata : le genre (Ceratogymna) puis l'espèce (atrata), toujours en deux mots latins. Quand il vole, ses ailes font un bruit de locomotive qu'on entend de très loin.",
-        "feedback_a": "Non. Struthio camelus est le nom scientifique d'une autre espèce : Autruche (Struthionidés). Ici, la bonne réponse est Ceratogymna atrata.",
-        "feedback_b": "Non. Erinaceus europaeus est le nom scientifique d'une autre espèce : Hérisson commun (Érinacéidés). Ici, la bonne réponse est Ceratogymna atrata.",
-        "feedback_c": "Non. Capreolus capreolus est le nom scientifique d'une autre espèce : Chevreuil européen (Cervidés). Ici, la bonne réponse est Ceratogymna atrata.",
-        "feedback_d": "Non. Canis lupus arctos est le nom scientifique d'une autre espèce : Loup arctique (Canidés). Ici, la bonne réponse est Ceratogymna atrata."
+        "feedback_a": "Struthio camelus est le nom scientifique d'une autre espèce : Autruche (Struthionidés). Ici, la bonne réponse est Ceratogymna atrata.",
+        "feedback_b": "Erinaceus europaeus est le nom scientifique d'une autre espèce : Hérisson commun (Érinacéidés). Ici, la bonne réponse est Ceratogymna atrata.",
+        "feedback_c": "Capreolus capreolus est le nom scientifique d'une autre espèce : Chevreuil européen (Cervidés). Ici, la bonne réponse est Ceratogymna atrata.",
+        "feedback_d": "Canis lupus arctos est le nom scientifique d'une autre espèce : Loup arctique (Canidés). Ici, la bonne réponse est Ceratogymna atrata.",
+        "reponse_texte": "Ceratogymna atrata"
       }
     },
     {
@@ -556,7 +564,7 @@
         "texte": "Je l'ai entendu bien avant de lever les yeux : un bruit d'ailes comme une locomotive lointaine, à plus d'un kilomètre. Le calao à casque jaune ne sait pas voler discrètement. Il s'est posé dans un moabi, ce géant dont les noix sont si grosses que les éléphants viennent les disputer au sol.\n\nL'oiseau gobe les fruits, les promène dans son ventre, les sème ailleurs. L'arbre, lui, ne marche pas : il a besoin d'ailes empruntées pour aller plus loin que son ombre. C'est un marché vieux comme la forêt — du sucre contre un voyage.\n\nJ'ai noté l'un et l'autre sur la même ligne, parce qu'ils ne tiennent pas l'un sans l'autre. Tant que le calao crie, le moabi voyage. Le jour où l'oiseau se tait, l'arbre reste sur place, et finit par n'avoir d'enfants qu'à ses pieds."
       },
       "apres": {
-        "texte": "Je l'ai entendu bien avant de lever les yeux : un bruit d'ailes comme une locomotive lointaine. Le calao à casque noir ne sait pas voler discrètement. Il s'est posé dans un grand figuier, tout en haut, là où les fruits mûrissent au soleil.\n\nL'oiseau gobe les fruits, les promène dans son ventre, les sème ailleurs. L'arbre, lui, ne marche pas : il a besoin d'ailes empruntées pour aller plus loin que son ombre. C'est un marché vieux comme la forêt — du sucre contre un voyage. Plus bas, les éléphants font le même avec le moabi.\n\nJ'ai noté l'oiseau et l'arbre sur la même ligne, parce qu'ils ne tiennent pas l'un sans l'autre. Tant que le calao crie, la forêt voyage. Le jour où l'oiseau se tait, beaucoup d'arbres restent sur place, et finissent par n'avoir d'enfants qu'à leurs pieds."
+        "texte": "Je l'ai entendu bien avant de lever les yeux : un bruit d'ailes comme une locomotive lointaine. Le calao à casque noir ne sait pas voler discrètement. Il s'est posé dans un grand figuier, tout en haut, là où les fruits mûrissent au soleil.\n\nL'oiseau gobe les fruits, les promène dans son ventre, les sème ailleurs. L'arbre, lui, ne marche pas : il a besoin d'ailes empruntées pour aller plus loin que son ombre. C'est un marché vieux comme la forêt — du sucre contre un voyage. Plus bas, les éléphants font de même avec le moabi.\n\nJ'ai noté l'oiseau et l'arbre sur la même ligne, parce qu'ils ne tiennent pas l'un sans l'autre. Tant que le calao crie, la forêt voyage. Le jour où l'oiseau se tait, beaucoup d'arbres restent sur place, et finissent par n'avoir d'enfants qu'à leurs pieds."
       }
     },
     {
@@ -623,24 +631,32 @@
       "table": "gl_qcm_questions",
       "code": "QCM0262",
       "avant": {
+        "choix_b": "Entre 500 et 1500 mm environ, concentrées sur quelques mois",
         "choix_c": "Plus de 5000 mm comme en jungle équatoriale",
-        "feedback_c": "Non, c'est moins : la jungle reçoit beaucoup plus. La savane est à 500-1500 mm par an."
+        "feedback_c": "Non, c'est moins : la jungle reçoit beaucoup plus. La savane est à 500-1500 mm par an.",
+        "reponse_texte": "Entre 500 et 1500 mm environ, concentrées sur quelques mois"
       },
       "apres": {
-        "choix_c": "Plus de 5000 mm",
-        "feedback_c": "La jungle équatoriale reçoit 1500 à 3000 mm par an, et la savane moins encore : 500 à 1500 mm."
+        "choix_b": "Entre 500 et 1500 mm",
+        "choix_c": "Entre 5000 et 6000 mm",
+        "feedback_c": "La jungle équatoriale reçoit 1500 à 3000 mm par an, et la savane moins encore : 500 à 1500 mm.",
+        "reponse_texte": "Entre 500 et 1500 mm"
       }
     },
     {
       "table": "gl_qcm_questions",
       "code": "QCM0266",
       "avant": {
+        "choix_b": "Il peut s'assécher partiellement ou complètement, ne laissant qu'un lit caillouteux",
         "choix_e": "Il monte directement vers le ciel",
-        "feedback_e": "Non, l'eau ne monte pas au ciel : le cours d'eau s'assèche, laissant un lit caillouteux."
+        "feedback_e": "Non, l'eau ne monte pas au ciel : le cours d'eau s'assèche, laissant un lit caillouteux.",
+        "reponse_texte": "Il peut s'assécher partiellement ou complètement, ne laissant qu'un lit caillouteux"
       },
       "apres": {
+        "choix_b": "Il peut s'assécher, en partie ou tout à fait",
         "choix_e": "Il reste plein, grâce aux pluies de chaque nuit",
-        "feedback_e": "En saison sèche, il ne pleut presque plus : l'eau s'évapore peu à peu et le lit se découvre."
+        "feedback_e": "En saison sèche, il ne pleut presque plus : l'eau s'évapore peu à peu et le lit se découvre.",
+        "reponse_texte": "Il peut s'assécher, en partie ou tout à fait"
       }
     },
     {
@@ -679,8 +695,8 @@
       "apres": {
         "question": "Les termitières géantes peuvent atteindre plusieurs mètres de haut. Comment les termites régulent-ils la température à l'intérieur ?",
         "choix_d": "Ils ne régulent rien du tout",
-        "feedback_b": "Non. Les termites n'allument pas de feu : ils régulent la température par un système de ventilation naturelle.",
-        "feedback_e": "Non. Les termites ne migrent pas chaque jour : ils régulent la chaleur grâce à l'architecture de la termitière."
+        "feedback_b": "Les termites n'allument pas de feu : ils régulent la température par un système de ventilation naturelle.",
+        "feedback_e": "Les termites ne migrent pas chaque jour : ils régulent la chaleur grâce à l'architecture de la termitière."
       }
     },
     {
@@ -706,7 +722,7 @@
       "apres": {
         "longevite": "Des siècles, parfois plus de 2000 ans",
         "observation_terrain": "Savanes d'Afrique, du Sénégal à l'Afrique du Sud. Géant à voir absolument une fois dans sa vie.",
-        "anecdote": "Un des plus vieux baobabs datés, au Zimbabwe, avait environ 2450 ans. Il est mort en 2010-2011."
+        "anecdote": "Un des plus vieux baobabs datés, au Zimbabwe, avait environ 2450 ans. Il est mort vers 2011."
       }
     },
     {
@@ -749,7 +765,7 @@
         "feedback_correct": "Exact ! « Andropogon (herbe à éléphant) » porte le nom scientifique Hyparrhenia rufa : le genre (Hyparrhenia) puis l'espèce (rufa), toujours en deux mots latins. Grande graminée africaine qui couvre d'immenses étendues et nourrit les troupeaux migrateurs. Après un feu de brousse, elle repousse en quelques jours grâce à ses racines profondes."
       },
       "apres": {
-        "question": "Quel est le nom scientifique de cette grande herbe qui nourrit les troupeaux de la savane africaine ?",
+        "question": "Quel est le nom scientifique de la grande herbe qui nourrit les troupeaux de la savane africaine ?",
         "feedback_correct": "Exact ! Cette grande herbe porte le nom scientifique Hyparrhenia rufa : le genre (Hyparrhenia) puis l'espèce (rufa), toujours en deux mots latins. Grande graminée africaine qui couvre d'immenses étendues et nourrit les troupeaux migrateurs. Après un feu de brousse, elle repousse en quelques jours grâce à ses racines profondes."
       }
     },
@@ -777,14 +793,18 @@
       "table": "gl_qcm_questions",
       "code": "QCM0275",
       "avant": {
+        "choix_b": "L'oiseau mange parasites et tiques, le mammifère bénéficie d'un nettoyage : c'est une symbiose",
         "choix_c": "L'oiseau parasite l'animal",
         "feedback_c": "Non, l'oiseau ne parasite pas : au contraire, il débarrasse l'animal de ses parasites.",
-        "feedback_correct": "Exact ! Le pique-bœuf mange les parasites et les tiques sur le dos des grands mammifères : l'oiseau se nourrit, l'animal est débarrassé de ses parasites. Les deux y gagnent : c'est une symbiose."
+        "feedback_correct": "Exact ! Le pique-bœuf mange les parasites et les tiques sur le dos des grands mammifères : l'oiseau se nourrit, l'animal est débarrassé de ses parasites. Les deux y gagnent : c'est une symbiose.",
+        "reponse_texte": "L'oiseau mange parasites et tiques, le mammifère bénéficie d'un nettoyage : c'est une symbiose"
       },
       "apres": {
+        "choix_b": "L'oiseau mange des tiques : tous deux y gagnent",
         "choix_c": "L'oiseau vient seulement s'y reposer",
         "feedback_c": "Il fait bien plus que se reposer : il picore des tiques toute la journée.",
-        "feedback_correct": "Exact ! Le pique-bœuf mange les parasites et les tiques sur le dos des grands mammifères : l'oiseau se nourrit, l'animal est débarrassé de ses parasites. Le plus souvent, les deux y gagnent : c'est une symbiose. L'oiseau boit pourtant aussi un peu de sang, sur les plaies."
+        "feedback_correct": "Exact ! Le pique-bœuf mange les parasites et les tiques sur le dos des grands mammifères : l'oiseau se nourrit, l'animal est débarrassé de ses parasites. Le plus souvent, les deux y gagnent : c'est une symbiose. L'oiseau boit pourtant aussi un peu de sang, sur les plaies.",
+        "reponse_texte": "L'oiseau mange des tiques : tous deux y gagnent"
       }
     },
     {
@@ -824,7 +844,7 @@
         "feedback_d": "Non. Les termites ne produisent pas de sucre : elles enrichissent le sol et structurent la végétation."
       },
       "apres": {
-        "feedback_d": "Non. Les termites ne produisent pas de sucre : ils enrichissent le sol et structurent la végétation."
+        "feedback_d": "Les termites ne produisent pas de sucre : ils enrichissent le sol et structurent la végétation."
       }
     },
     {
@@ -861,6 +881,76 @@
         "photo_licence": "CC BY-SA 4.0",
         "photo_licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
         "photo_locale": null
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0683",
+      "avant": {
+        "feedback_correct": "Exact ! « Gorille des plaines » porte le nom scientifique Gorilla gorilla : le genre (Gorilla) puis l'espèce (gorilla), toujours en deux mots latins. Le plus grand singe au monde, herbivore et paisible, qui vit en groupes familiaux dans la forêt. Il partage 98% de son ADN avec nous. Il existe encore environ 100 000 gorilles, surtout au Congo et au Gabon."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! « Gorille des plaines » porte le nom scientifique Gorilla gorilla : le genre (Gorilla) puis l'espèce (gorilla), toujours en deux mots latins. Un des deux plus grands singes du monde, herbivore et paisible, qui vit en groupes familiaux dans la forêt. Il partage 98% de son ADN avec nous. Une étude de 2018 compte environ 360 000 gorilles des plaines, mais leur nombre baisse chaque année."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0700",
+      "avant": {
+        "feedback_correct": "Exact ! « Wengé » (Millettia laurentii) appartient à la famille des Fabacées. Arbre du Congo au bois noir et brun, très recherché en ébénisterie. Son bois est tellement dense qu'il coule dans l'eau au lieu de flotter."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! « Wengé » (Millettia laurentii) appartient à la famille des Fabacées. Arbre du Congo au bois noir et brun, très recherché en ébénisterie. Son bois est si dense qu'il pèse presque autant que l'eau : une planche flotte à peine."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0702",
+      "avant": {
+        "feedback_correct": "Exact ! « Raphia » (Raphia farinifera) appartient à la famille des Arécacées. Palmier aux palmes géantes qui sert à tresser des nattes, fabriquer du vin de palme et bien d'autres usages. Ses feuilles sont les plus longues du règne végétal : jusqu'à 25 mètres."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! « Raphia » (Raphia farinifera) appartient à la famille des Arécacées. Palmier aux palmes géantes qui sert à tresser des nattes, fabriquer du vin de palme et bien d'autres usages. Les raphias portent les plus longues feuilles du monde : environ 25 mètres chez leur cousin, le raphia royal."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0705",
+      "avant": {
+        "feedback_correct": "Exact ! « Marantacée » porte le nom scientifique Marantochloa : le genre (Marantochloa) puis l'espèce (), toujours en deux mots latins. Plante du sous-bois aux grandes feuilles, qui forme un tapis vert sous les arbres géants. Ses feuilles servent à emballer la nourriture vendue au marché : c'est l'aluminium-papier de la jungle."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! « Marantacée » porte le nom scientifique Marantochloa : le genre (Marantochloa) puis l'espèce (), toujours en deux mots latins. Plante du sous-bois aux grandes feuilles, qui forme un tapis vert sous les arbres géants. Ses feuilles servent à emballer la nourriture vendue au marché : c'est le papier d'emballage de la jungle."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0757",
+      "avant": {
+        "feedback_correct": "Exact ! « Girafe » porte le nom scientifique Giraffa camelopardalis : le genre (Giraffa) puis l'espèce (camelopardalis), toujours en deux mots latins. Plus grand mammifère terrestre, qui broute les feuilles au sommet des acacias. Elle n'a que 7 vertèbres au cou, comme tous les mammifères : ce sont les vertèbres qui sont allongées."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! « Girafe » porte le nom scientifique Giraffa camelopardalis : le genre (Giraffa) puis l'espèce (camelopardalis), toujours en deux mots latins. Le plus haut des animaux terrestres, qui broute les feuilles au sommet des acacias. Elle n'a que 7 vertèbres au cou, comme tous les mammifères : ce sont les vertèbres qui sont allongées."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0761",
+      "avant": {
+        "feedback_correct": "Exact ! « Hyène tachetée » porte le nom scientifique Crocuta crocuta : le genre (Crocuta) puis l'espèce (crocuta), toujours en deux mots latins. Carnivore social très intelligent, dont la mâchoire peut broyer les plus gros os de la savane. Sa morsure exerce une force comparable à celle d'un crocodile : 5000 N."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! « Hyène tachetée » porte le nom scientifique Crocuta crocuta : le genre (Crocuta) puis l'espèce (crocuta), toujours en deux mots latins. Carnivore social très intelligent, dont la mâchoire peut broyer les plus gros os de la savane. Sa morsure est l'une des plus puissantes mesurées chez un mammifère carnivore."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0771",
+      "avant": {
+        "feedback_correct": "Exact ! « Baobab africain » porte le nom scientifique Adansonia digitata : le genre (Adansonia) puis l'espèce (digitata), toujours en deux mots latins. Arbre gigantesque au tronc renflé qui stocke jusqu'à 100 000 litres d'eau. Le plus vieux baobab connu avait plus de 2500 ans avant de mourir au Zimbabwe en 2018."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! « Baobab africain » porte le nom scientifique Adansonia digitata : le genre (Adansonia) puis l'espèce (digitata), toujours en deux mots latins. Arbre gigantesque au tronc renflé qui stocke jusqu'à 100 000 litres d'eau. Un des plus vieux baobabs datés, au Zimbabwe, avait environ 2450 ans. Il est mort vers 2011."
       }
     }
   ],

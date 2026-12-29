@@ -53,15 +53,15 @@ UPDATE gl_qcm_lore_questions SET choix_c = 'Une seule cause'
 -- 3) `ep-I-01` n'est plus le premier matin du voyage, mais le premier dans l'herbe.
 UPDATE gl_lore_feuillets SET titre = 'Premier matin dans l''herbe'
  WHERE feuillet_code = 'ep-I-01' AND BINARY titre = BINARY 'Premier matin';
-UPDATE gl_qcm_lore_questions SET question = REPLACE(question, '« Premier matin »', '« Premier matin dans l''herbe »')
- WHERE question_code = 'LQCM0156' AND LOCATE(BINARY '« Premier matin »', question) > 0;
+UPDATE gl_qcm_lore_questions SET question = REPLACE(question, 'du feuillet « Premier matin »', 'de la page « Premier matin dans l''herbe »')
+ WHERE question_code = 'LQCM0156' AND LOCATE(BINARY 'du feuillet « Premier matin »', question) > 0;
 UPDATE gl_qcm_lore_questions SET choix_a = 'Premier matin dans l''herbe'
  WHERE question_code = 'LQCM0313' AND BINARY choix_a = BINARY 'Premier matin';
 UPDATE gl_qcm_lore_questions SET choix_a = 'Premier matin dans l''herbe'
  WHERE question_code = 'LQCM0326' AND BINARY choix_a = BINARY 'Premier matin';
 
 -- 4) Les cases : l'équipe avance, pas la caravane (toute la classe) ; le lion dort, il n'est pas à l'affût.
-UPDATE gl_chapter_markers SET description = 'Une question du biome. Bonne réponse : l''équipe avance d''une case, de trois sous le voile, et vous sondez le plateau.'
+UPDATE gl_chapter_markers SET description = 'Une question du biome. Bonne réponse : l''équipe avance d''une case, de trois sous le voile, et vous sondez le paysage.'
  WHERE BINARY description = BINARY 'Une question du biome. Bonne réponse : la caravane avance d''une case, de trois sous le voile, et vous sondez le plateau.';
 UPDATE gl_chapter_markers SET label = 'Lion à l''ombre'
  WHERE BINARY label = BINARY 'Lion à l''affût' AND BINARY description = BINARY 'Un lion somnole à l''ombre. Vous passez sans bruit.';
@@ -84,13 +84,13 @@ UPDATE gl_chapters SET biocenose_markdown = REPLACE(biocenose_markdown, 'sur un 
  WHERE plateau_number = 1 AND LOCATE(BINARY 'sur un seul arbre, plus d''espèces d''insectes que dans toute une forêt tempérée', biocenose_markdown) > 0;
 UPDATE gl_chapters SET biocenose_markdown = REPLACE(biocenose_markdown, 'À peine tombée, une feuille est dévorée par champignons et termites (*décomposition*) : rien n''attend.', 'À peine tombée, une feuille nourrit les termites ; champignons et bactéries défont le reste (*décomposition*) : rien n''attend.\n\n<img src="/uploads/media-library/image/gl-coupe-jungle-sol.png" alt="Coupe de la jungle : la vie de la canopée aux racines" class="gl-content-image" data-gl-frame=''{"aspectRatio":"auto","objectFit":"cover","focalX":50,"focalY":50,"maxWidthPx":null,"maxHeightPx":null,"crop":null}'' loading="lazy" />\n\n*Coupe de la jungle : la vie, de la canopée aux racines.*')
  WHERE plateau_number = 1 AND LOCATE(BINARY 'À peine tombée, une feuille est dévorée par champignons et termites (*décomposition*) : rien n''attend.', biocenose_markdown) > 0;
-UPDATE gl_glossary_terms SET definition_courte = 'Insecte social qui construit d''immenses termitières et mange du bois ou de l''herbe morts.'
+UPDATE gl_glossary_terms SET definition_courte = 'Insecte social qui construit d''immenses termitières et mange du bois mort et de l''herbe sèche.'
  WHERE glossary_code = 'GL0261' AND BINARY definition_courte = BINARY 'Insecte social qui construit d''immenses termitières et décompose le bois.';
 UPDATE gl_glossary_terms SET definition_complete = REPLACE(definition_complete, 'Les termites jouent un rôle de décomposeurs majeurs en savane et en forêt tropicale.', 'En savane et en forêt tropicale, les termites mangent d''énormes quantités de plantes mortes : ce sont des consommateurs, qui aident les décomposeurs (champignons et bactéries).')
  WHERE glossary_code = 'GL0261' AND LOCATE(BINARY 'Les termites jouent un rôle de décomposeurs majeurs en savane et en forêt tropicale.', definition_complete) > 0;
-UPDATE gl_species SET description_courte = 'Le plus grand des singes avec son cousin de l''est, herbivore et paisible, qui vit en groupes familiaux dans la forêt.'
+UPDATE gl_species SET description_courte = 'Un des deux plus grands singes du monde, herbivore et paisible, qui vit en groupes familiaux dans la forêt.'
  WHERE species_code = 'SP0023' AND BINARY description_courte = BINARY 'Le plus grand singe au monde, herbivore et paisible, qui vit en groupes familiaux dans la forêt.';
-UPDATE gl_species SET anecdote = REPLACE(anecdote, 'Il existe encore environ 100 000 gorilles, surtout au Congo et au Gabon.', 'Une étude de 2018 en compte environ 360 000, mais leur nombre baisse chaque année.')
+UPDATE gl_species SET anecdote = REPLACE(anecdote, 'Il existe encore environ 100 000 gorilles, surtout au Congo et au Gabon.', 'Une étude de 2018 compte environ 360 000 gorilles des plaines, mais leur nombre baisse chaque année.')
  WHERE species_code = 'SP0023' AND LOCATE(BINARY 'Il existe encore environ 100 000 gorilles, surtout au Congo et au Gabon.', anecdote) > 0;
 UPDATE gl_species SET statut_iucn = 'EN — En danger'
  WHERE species_code = 'SP0029' AND BINARY statut_iucn = BINARY 'CR — En danger critique';
@@ -140,13 +140,13 @@ UPDATE gl_qcm_questions SET feedback_c = 'Ce mamba grimpe et se faufile, mais il
  WHERE question_code = 'QCM0070' AND BINARY feedback_c = BINARY 'Non. Le mamba vert grimpe et se faufile, mais il ne plane pas d''un arbre à l''autre.';
 UPDATE gl_qcm_questions SET feedback_d = 'Ce mamba possède un venin puissant.'
  WHERE question_code = 'QCM0070' AND BINARY feedback_d = BINARY 'Non, c''est le contraire : le mamba vert possède un venin puissant.';
-UPDATE gl_qcm_questions SET choix_b = 'Une concurrence : il pousse autour de l''arbre et peut finir par l''étouffer'
+UPDATE gl_qcm_questions SET choix_b = 'Une concurrence : il peut finir par l''étouffer'
  WHERE question_code = 'QCM0100' AND BINARY choix_b = BINARY 'Une relation de type parasite : il grandit autour de l''arbre et peut finir par l''étouffer';
 UPDATE gl_qcm_questions SET feedback_correct = 'Exact ! Le figuier étrangleur germe sur un arbre, l''enserre peu à peu de ses racines et peut finir par l''étouffer. Il ne se nourrit pas de cet arbre : il lui prend la lumière et la place.'
  WHERE question_code = 'QCM0100' AND BINARY feedback_correct = BINARY 'Exact ! Le figuier étrangleur germe sur un arbre hôte, l''enserre peu à peu de ses racines et peut finir par l''étouffer pour prendre sa place et sa lumière. C''est une stratégie de type parasite.';
-UPDATE gl_qcm_questions SET choix_c = 'Au Groenland'
+UPDATE gl_qcm_questions SET choix_c = 'Dans les mines du nord de la France'
  WHERE question_code = 'QCM0113' AND BINARY choix_c = BINARY 'En Australie';
-UPDATE gl_qcm_questions SET feedback_c = 'Le Groenland est couvert de glace : le coltan est extrait surtout en RDC.'
+UPDATE gl_qcm_questions SET feedback_c = 'On y extrayait du charbon. Le coltan, lui, vient surtout de RDC.'
  WHERE question_code = 'QCM0113' AND BINARY feedback_c = BINARY 'Non. L''Australie a d''autres mines, mais le coltan lié à la forêt du Congo est extrait surtout en RDC.';
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Le sol de la forêt est peu profond. Les contreforts', 'Dans le sol de la forêt, seule la couche du dessus est fertile : les racines s''étalent. Les contreforts')
  WHERE question_code = 'VQCM0043' AND LOCATE(BINARY 'Le sol de la forêt est peu profond. Les contreforts', feedback_correct) > 0;
@@ -173,7 +173,7 @@ UPDATE gl_species
        statut_iucn = 'LC — Préoccupation mineure',
        endemique = 'Non',
        role_ecologique = 'Omnivore (retourne le sol, croque des graines)',
-       adaptations_cles = 'Groin et défenses pour fouiller la terre, longs pinceaux de poils aux oreilles',
+       adaptations_cles = 'Groin et défenses qui fouillent la terre, longs pinceaux de poils aux oreilles',
        taille_adulte = '55 à 80 cm au garrot',
        poids_adulte = '45 à 115 kg',
        regime_alimentaire = 'Omnivore, surtout des plantes (racines, bulbes, graines, fruits tombés)',
@@ -247,7 +247,7 @@ UPDATE gl_qcm_questions SET feedback_d = REPLACE(feedback_d, 'Ici, la bonne rép
  WHERE question_code = 'GQCM0693' AND LOCATE(BINARY 'Ici, la bonne réponse est Ceratogymna elata.', feedback_d) > 0;
 UPDATE gl_lore_feuillets SET texte = 'Je l''ai entendu bien avant de lever les yeux : un bruit d''ailes comme une locomotive lointaine. Le calao à casque noir ne sait pas voler discrètement. Il s''est posé dans un grand figuier, tout en haut, là où les fruits mûrissent au soleil.
 
-L''oiseau gobe les fruits, les promène dans son ventre, les sème ailleurs. L''arbre, lui, ne marche pas : il a besoin d''ailes empruntées pour aller plus loin que son ombre. C''est un marché vieux comme la forêt — du sucre contre un voyage. Plus bas, les éléphants font le même avec le moabi.
+L''oiseau gobe les fruits, les promène dans son ventre, les sème ailleurs. L''arbre, lui, ne marche pas : il a besoin d''ailes empruntées pour aller plus loin que son ombre. C''est un marché vieux comme la forêt — du sucre contre un voyage. Plus bas, les éléphants font de même avec le moabi.
 
 J''ai noté l''oiseau et l''arbre sur la même ligne, parce qu''ils ne tiennent pas l''un sans l''autre. Tant que le calao crie, la forêt voyage. Le jour où l''oiseau se tait, beaucoup d''arbres restent sur place, et finissent par n''avoir d''enfants qu''à leurs pieds.'
  WHERE feuillet_code = 'ren-jungle-01' AND BINARY texte = BINARY 'Je l''ai entendu bien avant de lever les yeux : un bruit d''ailes comme une locomotive lointaine, à plus d''un kilomètre. Le calao à casque jaune ne sait pas voler discrètement. Il s''est posé dans un moabi, ce géant dont les noix sont si grosses que les éléphants viennent les disputer au sol.
@@ -269,10 +269,14 @@ UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Le plu
  WHERE question_code = 'GQCM0756' AND LOCATE(BINARY 'Le plus grand mammifère terrestre, qui modifie', feedback_correct) > 0;
 UPDATE gl_species SET description_courte = 'Le plus haut des animaux terrestres, qui broute les feuilles au sommet des acacias.'
  WHERE species_code = 'SP0097' AND BINARY description_courte = BINARY 'Plus grand mammifère terrestre, qui broute les feuilles au sommet des acacias.';
-UPDATE gl_qcm_questions SET choix_c = 'Plus de 5000 mm'
+UPDATE gl_qcm_questions SET choix_b = 'Entre 500 et 1500 mm'
+ WHERE question_code = 'QCM0262' AND BINARY choix_b = BINARY 'Entre 500 et 1500 mm environ, concentrées sur quelques mois';
+UPDATE gl_qcm_questions SET choix_c = 'Entre 5000 et 6000 mm'
  WHERE question_code = 'QCM0262' AND BINARY choix_c = BINARY 'Plus de 5000 mm comme en jungle équatoriale';
 UPDATE gl_qcm_questions SET feedback_c = 'La jungle équatoriale reçoit 1500 à 3000 mm par an, et la savane moins encore : 500 à 1500 mm.'
  WHERE question_code = 'QCM0262' AND BINARY feedback_c = BINARY 'Non, c''est moins : la jungle reçoit beaucoup plus. La savane est à 500-1500 mm par an.';
+UPDATE gl_qcm_questions SET choix_b = 'Il peut s''assécher, en partie ou tout à fait'
+ WHERE question_code = 'QCM0266' AND BINARY choix_b = BINARY 'Il peut s''assécher partiellement ou complètement, ne laissant qu''un lit caillouteux';
 UPDATE gl_qcm_questions SET choix_e = 'Il reste plein, grâce aux pluies de chaque nuit'
  WHERE question_code = 'QCM0266' AND BINARY choix_e = BINARY 'Il monte directement vers le ciel';
 UPDATE gl_qcm_questions SET feedback_e = 'En saison sèche, il ne pleut presque plus : l''eau s''évapore peu à peu et le lit se découvre.'
@@ -289,10 +293,10 @@ UPDATE gl_qcm_questions SET question = REPLACE(question, 'les termites régulent
  WHERE question_code = 'QCM0250' AND LOCATE(BINARY 'les termites régulent-elles', question) > 0;
 UPDATE gl_qcm_questions SET choix_d = 'Ils ne régulent rien du tout'
  WHERE question_code = 'QCM0250' AND BINARY choix_d = BINARY 'Elles ne régulent rien du tout';
-UPDATE gl_qcm_questions SET feedback_b = REPLACE(feedback_b, 'elles régulent la température', 'ils régulent la température')
- WHERE question_code = 'QCM0250' AND LOCATE(BINARY 'elles régulent la température', feedback_b) > 0;
-UPDATE gl_qcm_questions SET feedback_e = REPLACE(feedback_e, 'elles régulent la chaleur', 'ils régulent la chaleur')
- WHERE question_code = 'QCM0250' AND LOCATE(BINARY 'elles régulent la chaleur', feedback_e) > 0;
+UPDATE gl_qcm_questions SET feedback_b = REPLACE(feedback_b, 'Non. Les termites n''allument pas de feu : elles régulent', 'Les termites n''allument pas de feu : ils régulent')
+ WHERE question_code = 'QCM0250' AND LOCATE(BINARY 'Non. Les termites n''allument pas de feu : elles régulent', feedback_b) > 0;
+UPDATE gl_qcm_questions SET feedback_e = REPLACE(feedback_e, 'Non. Les termites ne migrent pas chaque jour : elles régulent la chaleur', 'Les termites ne migrent pas chaque jour : ils régulent la chaleur')
+ WHERE question_code = 'QCM0250' AND LOCATE(BINARY 'Non. Les termites ne migrent pas chaque jour : elles régulent la chaleur', feedback_e) > 0;
 UPDATE gl_species SET taille_adulte = '70-90 cm au garrot'
  WHERE species_code = 'SP0101' AND BINARY taille_adulte = BINARY '1,20-1,80 m au garrot';
 UPDATE gl_species SET anecdote = 'Sa morsure est l''une des plus puissantes mesurées chez un mammifère carnivore : elle broie de gros os.'
@@ -301,7 +305,7 @@ UPDATE gl_species SET longevite = 'Des siècles, parfois plus de 2000 ans'
  WHERE species_code = 'SP0111' AND BINARY longevite = BINARY '1000-2500 ans';
 UPDATE gl_species SET observation_terrain = 'Savanes d''Afrique, du Sénégal à l''Afrique du Sud. Géant à voir absolument une fois dans sa vie.'
  WHERE species_code = 'SP0111' AND BINARY observation_terrain = BINARY 'Madagascar, Afrique du Sud, Sénégal. Géant à voir absolument une fois dans sa vie.';
-UPDATE gl_species SET anecdote = 'Un des plus vieux baobabs datés, au Zimbabwe, avait environ 2450 ans. Il est mort en 2010-2011.'
+UPDATE gl_species SET anecdote = 'Un des plus vieux baobabs datés, au Zimbabwe, avait environ 2450 ans. Il est mort vers 2011.'
  WHERE species_code = 'SP0111' AND BINARY anecdote = BINARY 'Le plus vieux baobab connu avait plus de 2500 ans avant de mourir au Zimbabwe en 2018.';
 UPDATE gl_species SET adaptations_cles = 'Épines, fleurs jaunes parfumées, gomme comestible'
  WHERE species_code = 'SP0114' AND BINARY adaptations_cles = BINARY 'Épines, fleurs jaunes parfumées, gomme arabique';
@@ -311,7 +315,7 @@ UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Son é
  WHERE question_code = 'GQCM0774' AND LOCATE(BINARY 'Son écorce produit la gomme arabique, utilisée dans les sodas et l''industrie alimentaire.', feedback_correct) > 0;
 UPDATE gl_species SET nom_commun = 'Hyparrhenia (grande herbe)'
  WHERE species_code = 'SP0115' AND BINARY nom_commun = BINARY 'Andropogon (herbe à éléphant)';
-UPDATE gl_qcm_questions SET question = 'Quel est le nom scientifique de cette grande herbe qui nourrit les troupeaux de la savane africaine ?'
+UPDATE gl_qcm_questions SET question = 'Quel est le nom scientifique de la grande herbe qui nourrit les troupeaux de la savane africaine ?'
  WHERE question_code = 'GQCM0775' AND BINARY question = BINARY 'Quel est le nom scientifique de « Andropogon (herbe à éléphant) » ?';
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, '« Andropogon (herbe à éléphant) » porte le nom scientifique Hyparrhenia rufa', 'Cette grande herbe porte le nom scientifique Hyparrhenia rufa')
  WHERE question_code = 'GQCM0775' AND LOCATE(BINARY '« Andropogon (herbe à éléphant) » porte le nom scientifique Hyparrhenia rufa', feedback_correct) > 0;
@@ -319,6 +323,8 @@ UPDATE gl_species SET anecdote = 'Ses fruits portent souvent quatre ailes, fines
  WHERE species_code = 'SP0118' AND BINARY anecdote = BINARY 'Le mot ''combretum'' a donné en arabe ''koom-bretai'', ancêtre de notre ''gum-arabic''.';
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Le mot ''combretum'' a donné en arabe ''koom-bretai'', ancêtre de notre ''gum-arabic''.', 'Ses fruits portent souvent quatre ailes, fines comme du papier.')
  WHERE question_code = 'GQCM0778' AND LOCATE(BINARY 'Le mot ''combretum'' a donné en arabe ''koom-bretai'', ancêtre de notre ''gum-arabic''.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET choix_b = 'L''oiseau mange des tiques : tous deux y gagnent'
+ WHERE question_code = 'QCM0275' AND BINARY choix_b = BINARY 'L''oiseau mange parasites et tiques, le mammifère bénéficie d''un nettoyage : c''est une symbiose';
 UPDATE gl_qcm_questions SET choix_c = 'L''oiseau vient seulement s''y reposer'
  WHERE question_code = 'QCM0275' AND BINARY choix_c = BINARY 'L''oiseau parasite l''animal';
 UPDATE gl_qcm_questions SET feedback_c = 'Il fait bien plus que se reposer : il picore des tiques toute la journée.'
@@ -331,8 +337,8 @@ UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Il occ
  WHERE question_code = 'QCM0279' AND LOCATE(BINARY 'Il occupe ainsi une « niche » différente du lion, plus actif à d''autres moments.', feedback_correct) > 0;
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'environ 30 000 éléphants sont tués chaque année, malgré l''interdiction du commerce international.', 'vers 2011, plus de 30 000 éléphants étaient tués chaque année. Le braconnage a baissé depuis, mais il continue.')
  WHERE question_code = 'QCM0291' AND LOCATE(BINARY 'environ 30 000 éléphants sont tués chaque année, malgré l''interdiction du commerce international.', feedback_correct) > 0;
-UPDATE gl_qcm_questions SET feedback_d = REPLACE(feedback_d, 'elles enrichissent le sol et structurent', 'ils enrichissent le sol et structurent')
- WHERE question_code = 'QCM0276' AND LOCATE(BINARY 'elles enrichissent le sol et structurent', feedback_d) > 0;
+UPDATE gl_qcm_questions SET feedback_d = REPLACE(feedback_d, 'Non. Les termites ne produisent pas de sucre : elles enrichissent', 'Les termites ne produisent pas de sucre : ils enrichissent')
+ WHERE question_code = 'QCM0276' AND LOCATE(BINARY 'Non. Les termites ne produisent pas de sucre : elles enrichissent', feedback_d) > 0;
 
 -- 12) Des photos qui montrent la bonne espèce (la carte de répartition de l'autruche, le gorille de montagne…).
 UPDATE gl_species
@@ -379,3 +385,51 @@ UPDATE gl_species
  WHERE species_code = 'SP0108' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Struthio_camelus_distribution.svg/960px-Struthio_camelus_distribution.svg.png';
 UPDATE gl_species SET description_courte = 'Grande herbe du sous-bois, aux larges feuilles. La photo montre une de ses cousines du Gabon, Megaphrynium macrostachyum.'
  WHERE species_code = 'SP0045' AND BINARY description_courte = BINARY 'Genre de Marantacées tropicales ; l’identification à l’espèce nécessite des caractères complémentaires.';
+
+-- 13) Les retours qui répétaient l'ancien texte d'une fiche corrigée, et le texte de la bonne réponse quand elle change.
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Le plus grand singe au monde, herbivore', 'Un des deux plus grands singes du monde, herbivore')
+ WHERE question_code = 'GQCM0683' AND LOCATE(BINARY 'Le plus grand singe au monde, herbivore', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Il existe encore environ 100 000 gorilles, surtout au Congo et au Gabon.', 'Une étude de 2018 compte environ 360 000 gorilles des plaines, mais leur nombre baisse chaque année.')
+ WHERE question_code = 'GQCM0683' AND LOCATE(BINARY 'Il existe encore environ 100 000 gorilles, surtout au Congo et au Gabon.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Son bois est tellement dense qu''il coule dans l''eau au lieu de flotter.', 'Son bois est si dense qu''il pèse presque autant que l''eau : une planche flotte à peine.')
+ WHERE question_code = 'GQCM0700' AND LOCATE(BINARY 'Son bois est tellement dense qu''il coule dans l''eau au lieu de flotter.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Ses feuilles sont les plus longues du règne végétal : jusqu''à 25 mètres.', 'Les raphias portent les plus longues feuilles du monde : environ 25 mètres chez leur cousin, le raphia royal.')
+ WHERE question_code = 'GQCM0702' AND LOCATE(BINARY 'Ses feuilles sont les plus longues du règne végétal : jusqu''à 25 mètres.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'c''est l''aluminium-papier de la jungle', 'c''est le papier d''emballage de la jungle')
+ WHERE question_code = 'GQCM0705' AND LOCATE(BINARY 'c''est l''aluminium-papier de la jungle', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Plus grand mammifère terrestre, qui broute', 'Le plus haut des animaux terrestres, qui broute')
+ WHERE question_code = 'GQCM0757' AND LOCATE(BINARY 'Plus grand mammifère terrestre, qui broute', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Sa morsure exerce une force comparable à celle d''un crocodile : 5000 N.', 'Sa morsure est l''une des plus puissantes mesurées chez un mammifère carnivore.')
+ WHERE question_code = 'GQCM0761' AND LOCATE(BINARY 'Sa morsure exerce une force comparable à celle d''un crocodile : 5000 N.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Le plus vieux baobab connu avait plus de 2500 ans avant de mourir au Zimbabwe en 2018.', 'Un des plus vieux baobabs datés, au Zimbabwe, avait environ 2450 ans. Il est mort vers 2011.')
+ WHERE question_code = 'GQCM0771' AND LOCATE(BINARY 'Le plus vieux baobab connu avait plus de 2500 ans avant de mourir au Zimbabwe en 2018.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET reponse_texte = 'Une concurrence : il peut finir par l''étouffer'
+ WHERE question_code = 'QCM0100' AND BINARY reponse_texte = BINARY 'Une relation de type parasite : il grandit autour de l''arbre et peut finir par l''étouffer';
+UPDATE gl_qcm_questions SET reponse_texte = 'Entre 500 et 1500 mm'
+ WHERE question_code = 'QCM0262' AND BINARY reponse_texte = BINARY 'Entre 500 et 1500 mm environ, concentrées sur quelques mois';
+UPDATE gl_qcm_questions SET reponse_texte = 'Il peut s''assécher, en partie ou tout à fait'
+ WHERE question_code = 'QCM0266' AND BINARY reponse_texte = BINARY 'Il peut s''assécher partiellement ou complètement, ne laissant qu''un lit caillouteux';
+UPDATE gl_qcm_questions SET reponse_texte = 'L''oiseau mange des tiques : tous deux y gagnent'
+ WHERE question_code = 'QCM0275' AND BINARY reponse_texte = BINARY 'L''oiseau mange parasites et tiques, le mammifère bénéficie d''un nettoyage : c''est une symbiose';
+UPDATE gl_qcm_questions SET reponse_texte = 'Suidés'
+ WHERE question_code = 'GQCM0690' AND BINARY reponse_texte = BINARY 'Hippopotamidés';
+UPDATE gl_qcm_questions SET reponse_texte = 'Ceratogymna atrata'
+ WHERE question_code = 'GQCM0693' AND BINARY reponse_texte = BINARY 'Ceratogymna elata';
+UPDATE gl_qcm_questions SET feedback_a = REPLACE(feedback_a, 'Non. ', '')
+ WHERE question_code = 'GQCM0690' AND LOCATE(BINARY 'Non. ', feedback_a) > 0;
+UPDATE gl_qcm_questions SET feedback_b = REPLACE(feedback_b, 'Non. ', '')
+ WHERE question_code = 'GQCM0690' AND LOCATE(BINARY 'Non. ', feedback_b) > 0;
+UPDATE gl_qcm_questions SET feedback_c = REPLACE(feedback_c, 'Non. ', '')
+ WHERE question_code = 'GQCM0690' AND LOCATE(BINARY 'Non. ', feedback_c) > 0;
+UPDATE gl_qcm_questions SET feedback_d = REPLACE(feedback_d, 'Non. ', '')
+ WHERE question_code = 'GQCM0690' AND LOCATE(BINARY 'Non. ', feedback_d) > 0;
+UPDATE gl_qcm_questions SET feedback_a = REPLACE(feedback_a, 'Non. ', '')
+ WHERE question_code = 'GQCM0693' AND LOCATE(BINARY 'Non. ', feedback_a) > 0;
+UPDATE gl_qcm_questions SET feedback_b = REPLACE(feedback_b, 'Non. ', '')
+ WHERE question_code = 'GQCM0693' AND LOCATE(BINARY 'Non. ', feedback_b) > 0;
+UPDATE gl_qcm_questions SET feedback_c = REPLACE(feedback_c, 'Non. ', '')
+ WHERE question_code = 'GQCM0693' AND LOCATE(BINARY 'Non. ', feedback_c) > 0;
+UPDATE gl_qcm_questions SET feedback_d = REPLACE(feedback_d, 'Non. ', '')
+ WHERE question_code = 'GQCM0693' AND LOCATE(BINARY 'Non. ', feedback_d) > 0;
+UPDATE gl_lore_feuillets SET contexte = 'Premier matin dans la savane, encore basse dans la lumière.'
+ WHERE feuillet_code = 'ep-I-01' AND BINARY contexte = BINARY 'Premier matin. La savane, encore basse dans la lumière.';
