@@ -69,7 +69,7 @@ test('432 : les trois tournures sont corrigées, et un second passage ne change 
         "On l'appelle aussi renard à oreilles de chauve-souris. Ce n'est pourtant pas un vrai renard, seulement un cousin. Chez lui, c'est souvent le père qui garde les petits.",
       lien: "L'otocyon écoute les termites bouger, puis les croque. Il préfère d'autres termites, qui sortent couper l'herbe.",
       retour:
-        "L'otocyon ne boit presque jamais : son eau vient de ses proies. Que cherche-t-il avec ses oreilles ?",
+        "L'otocyon ne boit presque jamais : son eau vient surtout de ses proies. Que cherche-t-il avec ses oreilles ?",
     });
     for (const texte of Object.values(premier)) {
       assert.equal(findForbiddenString(texte), null, texte);
