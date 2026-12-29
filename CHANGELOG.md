@@ -15,7 +15,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   du Congo. Fiches, questions, page « Le cri de la locomotive » et Trame suivent ; le raphia entre dans la Trame de la jungle.
 - **Le point d'eau tarit en savane**, bien avant la saison sèche. La page `ep-I-03` s'appelle « Une seule cause », et
   `ep-I-01` « Premier matin dans l'herbe » : deux pages portaient le même titre.
-- **Des faits corrigés** dans les fiches, les questions et les pages des deux milieux (migration `433`). Seize questions trop
+- **Des faits corrigés** dans les fiches, les questions et les pages des deux milieux (migration `438`). Seize questions trop
   difficiles ou en double sortent du tirage.
 - **83 photos de fiches remplacées**, dans tous les milieux : mauvaise espèce, planche ancienne, zoo, animal mort ou pris au
   piège laissent la place à l'espèce vivante, avec l'auteur et la licence. Le yack au harnais à croix gammées en fait partie.
@@ -39,7 +39,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Deux textes du chapitre** : la savane vient « au sortir de la jungle » et « plus au nord ».
 - **Trois faits** : l'étoile fixe est « encore basse » près de l'équateur (`ep-IV-08`) ; les termites emportent l'herbe morte
   et ne mangent plus les carcasses (`page-savane`) ; la liane à eau n'est plus dite « buvable » (`SP0043`, `GQCM0703`).
-- Migration `432`. Les planches et le Passeur suivent leurs fichiers, à la synchronisation du déploiement.
+- Migration `437`. Les planches et le Passeur suivent leurs fichiers, à la synchronisation du déploiement.
 
 ### Documentation — G&L : audit du premier monde
 

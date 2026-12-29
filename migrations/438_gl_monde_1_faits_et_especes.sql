@@ -1,7 +1,7 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- =====================================================================
--- 433 — G&L : le premier monde, deux espèces remplacées et les faits à corriger.
+-- 438 — G&L : le premier monde, deux espèces remplacées et les faits à corriger.
 --
 -- Suite de l'audit `docs/AUDIT_GL_MONDE_1_2026-12-29.md` (§ 3 à 7) et des trois décisions du
 -- 29/12 : point d'eau tari en savane, potamochère roux, calao à casque noir. Les catalogues
@@ -10,7 +10,6 @@ SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 -- Chaque champ réécrit est gardé par son ancien texte exact, chaque passage par sa présence
 -- (LOCATE BINARY) : idempotente, et une retouche faite entre-temps dans l'app reste. Aucun DROP.
 -- `photo_locale` remis à NULL : `scripts/gl-rapatrier-photos.js --apply` rapatrie la nouvelle photo.
--- Numéro à revérifier sur main avant de verser (la PR 943 porte aussi un 433).
 -- =====================================================================
 
 -- 1) Le point d'eau tarit en savane, là où l'eau est rare une partie de l'année.

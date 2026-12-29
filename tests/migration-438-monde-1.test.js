@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Migration 433 (deux espèces remplacées et les faits du premier monde) : chaque ancien texte de la
+ * Migration 438 (deux espèces remplacées et les faits du premier monde) : chaque ancien texte de la
  * prod devient le nouveau ; un second passage ne change rien ; une retouche faite à la main reste.
  * Tout se joue dans une transaction annulée : la base partagée ne garde rien.
  */
@@ -15,11 +15,11 @@ const { initSchema, withTransaction, splitSqlStatements } = require('../database
 const { findForbiddenString } = require('../lib/shared/glGardeFousCore');
 
 const SQL = fs.readFileSync(
-  path.join(__dirname, '..', 'migrations', '433_gl_monde_1_faits_et_especes.sql'),
+  path.join(__dirname, '..', 'migrations', '438_gl_monde_1_faits_et_especes.sql'),
   'utf8',
 );
 const INSTRUCTIONS = splitSqlStatements(SQL).filter((s) => !/^SET NAMES/i.test(s.trim()));
-const { cas: CAS, biocenose: BIOCENOSE } = require('./fixtures/gl-monde-1-migration-433.json');
+const { cas: CAS, biocenose: BIOCENOSE } = require('./fixtures/gl-monde-1-migration-438.json');
 
 /** Clé et colonnes obligatoires de chaque table touchée (les valeurs posées avant la migration). */
 const TABLES = {
@@ -102,7 +102,7 @@ const lireLigne = async (tx, { table, code }, cols) => ({
 async function poserChapitre(tx, { recit, biocenose, cases }) {
   const res = await tx.execute(
     `INSERT INTO gl_chapters (slug, title, plateau_number, story_markdown, biocenose_markdown, order_index, created_at, updated_at)
-     VALUES ('mig-433', 'mig-433', 1, ?, ?, 1, NOW(), NOW())`,
+     VALUES ('mig-438', 'mig-438', 1, ?, ?, 1, NOW(), NOW())`,
     [recit, biocenose],
   );
   for (const [i, [label, description]] of cases.entries()) {
@@ -116,7 +116,7 @@ async function poserChapitre(tx, { recit, biocenose, cases }) {
 
 async function lireChapitre(tx) {
   const c = await tx.queryOne(
-    "SELECT id, story_markdown, biocenose_markdown FROM gl_chapters WHERE slug = 'mig-433'",
+    "SELECT id, story_markdown, biocenose_markdown FROM gl_chapters WHERE slug = 'mig-438'",
   );
   const cases = await tx.queryAll(
     'SELECT label, description FROM gl_chapter_markers WHERE chapter_id = ? ORDER BY order_index',
@@ -143,14 +143,14 @@ async function dansUneTransactionAnnulee(faire) {
   );
 }
 
-test('433 : des UPDATE gardés, rien d’autre', () => {
+test('438 : des UPDATE gardés, rien d’autre', () => {
   assert.ok(INSTRUCTIONS.length > 50);
   for (const instruction of INSTRUCTIONS) {
     assert.match(instruction.trim(), /^UPDATE gl_[a-z_]+\s+SET [\s\S]+WHERE /);
   }
 });
 
-test('433 : les textes de la prod deviennent les nouveaux, et rien de plus au second passage', async () => {
+test('438 : les textes de la prod deviennent les nouveaux, et rien de plus au second passage', async () => {
   await dansUneTransactionAnnulee(async (tx, rejouer) => {
     for (const c of CAS) await poserLigne(tx, c, c.avant);
     await poserChapitre(tx, {
@@ -193,7 +193,7 @@ test('433 : les textes de la prod deviennent les nouveaux, et rien de plus au se
   });
 });
 
-test('433 : une retouche faite à la main reste', async () => {
+test('438 : une retouche faite à la main reste', async () => {
   await dansUneTransactionAnnulee(async (tx, rejouer) => {
     const attendus = [];
     for (const c of CAS) {
@@ -215,11 +215,11 @@ test('433 : une retouche faite à la main reste', async () => {
   });
 });
 
-test('433 : aucun mot interdit ajouté par ce que la migration écrit', () => {
+test('438 : aucun mot interdit ajouté par ce que la migration écrit', () => {
   for (const c of CAS) {
     for (const [champ, texte] of Object.entries(c.apres)) {
       if (typeof texte !== 'string' || /^(photo|wikipedia)_/.test(champ)) continue;
-      // Le mot déjà là (« c'était faux, ou presque » dans une page de Sélène) n'est pas de la 433.
+      // Le mot déjà là (« c'était faux, ou presque » dans une page de Sélène) n'est pas de la 438.
       if (findForbiddenString(c.avant[champ] || '') === null) {
         assert.equal(findForbiddenString(texte), null, `${c.code}.${champ} : ${texte}`);
       }
