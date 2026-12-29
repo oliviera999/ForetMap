@@ -129,8 +129,8 @@ table une seconde fois.
   jamais un mot de l'app. Une page d'élève (`plume-…`, `vierge-…`) et « Lire en plus simple » n'y ont
   pas droit (`src/gl/utils/glMainDeLaPage.js`). Les polices partent avec les écrans qui les montrent,
   jamais avec la connexion ni avec ForêtMap ; repli : Caudex. Ce n'est pas un réglage de marque.
-  Écrans : la feuille de lecture, le récit (projeté et relu) et l'aperçu de l'éditeur ; la page du jour
-  et « Tenir la page » en projection restent en Caudex.
+  Écrans : la feuille de lecture, le récit (projeté et relu), la page du jour et « Tenir la page » en
+  projection, l'aperçu de l'éditeur ; la page du jour dans la console du prof reste en Caudex.
   L'intro (`public/gl/intro/`, `DEC-201`) a sa propre copie de La Belle Aurore ; son échelle est
   `--selene-scale`, 1.25 par défaut.
 - **Barre d'un élève** (`GLTopBar`, `table`) : en une ligne — les onglets défilent plutôt que de

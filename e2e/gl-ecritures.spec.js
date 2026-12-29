@@ -28,6 +28,7 @@ const SELENE = /^"?La Belle Aurore/;
 const COPISTE = /^"?Reenie Beanie/;
 const COURTE = 'ep-IV-08';
 const LONG_TITRE = 'ep-V-06';
+const LONG_TEXTE = 'ep-I-oued-2';
 const CORPUS = JSON.parse(
   fs.readFileSync(
     path.join(__dirname, '..', 'data', 'gl', 'sim', 'contenu-prod-2026-11-07.json'),
@@ -399,6 +400,94 @@ test.describe('G&L — l’écriture de Sélène et celle du copiste', () => {
       await capturer(ecran, `projection-allez-${width}x${height}`);
     }
     await ecran.context().close();
+  });
+
+  test('la page du jour au tableau : le titre de sa main, le texte entier dans le parchemin', async ({
+    browser,
+    request,
+  }) => {
+    test.setTimeout(180_000);
+    // Le titre le plus long du carnet, seule page de route du plateau le temps du test.
+    const { titre } = await semerPage(LONG_TITRE);
+    const actives = (
+      await db.queryAll('SELECT ordre FROM gl_tenir_passeur_pages WHERE plateau = 1 AND actif = 1')
+    ).map((r) => Number(r.ordre));
+    await db.execute('UPDATE gl_tenir_passeur_pages SET actif = 0 WHERE plateau = 1');
+    await db.execute(
+      `INSERT INTO gl_tenir_passeur_pages (plateau, ordre, feuillet_code, ordre_voyage, titre, biome_slug, actif)
+       VALUES (1, 125, ?, 995, ?, 'savane', 1)`,
+      [LONG_TITRE, titre],
+    );
+    try {
+      const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 8 });
+      await importExempleChasse(db, { game: ctx.game });
+      const envoyer = poster(request, ctx);
+      await regler(request, ctx, ['gameplay.tenir_enabled']);
+      await profilTenir(request, ctx);
+      await envoyer('/tenir/tour/ouvrir');
+      await envoyer('/tenir/tour/phase', { phase: 'jeu' });
+      await envoyer('/tenir/tour/phase', { phase: 'souffle', dort: true });
+      const { token, url } = await envoyer('/projection-token');
+      const ecran = await nouvellePage(browser, { width: 1024, height: 768 });
+      const adresse = url || `/?projection=${encodeURIComponent(token)}`;
+      const regarder = async (carte, titreVu, nom) => {
+        for (const [width, height] of [
+          [1024, 768],
+          [1280, 720],
+          [1280, 800],
+          [1920, 1080],
+        ]) {
+          await ecran.setViewportSize({ width, height });
+          await ecran.evaluate(() => document.fonts.ready.then(() => true));
+          await ecran.waitForTimeout(400);
+          // Le corps de la carte ne défile pas : ce qui déborde est coupé.
+          const coupe = await carte
+            .locator('.gl-projection__carte-corps')
+            .evaluate((el) => el.scrollHeight - el.clientHeight);
+          if (CONTROLES) {
+            expect(await police(titreVu)).toMatch(SELENE);
+            await tient(titreVu);
+            expect(coupe, `${nom}, ${width} × ${height}`).toBeLessThanOrEqual(1);
+          }
+          await capturer(ecran, `${nom}-${width}x${height}`);
+        }
+      };
+
+      await ecran.goto(adresse);
+      await ecran.getByRole('button', { name: 'La page du jour' }).click();
+      const page = ecran.getByTestId('gl-projection-page');
+      await regarder(page, page.getByRole('heading', { level: 2 }), 'projection-page-du-jour');
+
+      await envoyer('/tenir/tour/phase', { phase: 'clos' });
+      await ecran.goto(adresse);
+      const cloture = ecran.getByTestId('gl-projection-accroche');
+      await expect(cloture).toBeVisible({ timeout: 30_000 });
+      await regarder(cloture, cloture.getByText(titre), 'projection-cloture');
+
+      // Le texte le plus long du carnet (1 371 signes) tient aussi.
+      if (CONTROLES) {
+        const ligne = CORPUS.rows.find((r) => r[0] === LONG_TEXTE);
+        const lire = (champ) => ligne[CORPUS.columns.indexOf(champ)];
+        await db.execute(
+          `UPDATE gl_game_rounds SET passeur_json = JSON_SET(passeur_json, '$.titre', ?, '$.texte', ?)
+            WHERE game_id = ?`,
+          [lire('titre'), lire('texte'), ctx.game.id],
+        );
+        await ecran.goto(adresse);
+        const longue = cloture.getByText(lire('titre'));
+        await expect(longue).toBeVisible({ timeout: 30_000 });
+        await regarder(cloture, longue, 'projection-cloture-longue');
+      }
+      await ecran.context().close();
+    } finally {
+      await db.execute('DELETE FROM gl_tenir_passeur_pages WHERE plateau = 1 AND ordre = 125');
+      if (actives.length) {
+        await db.execute(
+          `UPDATE gl_tenir_passeur_pages SET actif = 1 WHERE plateau = 1 AND ordre IN (${actives.map(() => '?').join(', ')})`,
+          actives,
+        );
+      }
+    }
   });
 
   test('les titres du copiste, dans « Mon sac » et dans la fenêtre du prof', async ({

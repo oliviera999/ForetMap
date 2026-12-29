@@ -184,7 +184,8 @@ une feuille de parchemin, par-dessus l'écran.
 - **Une longue page se déroule** en trois à cinq fois, avec « Dérouler la suite ». Rien n'est minuté. Une page courte
   est là d'un bloc.
 - **L'écriture dit qui parle.** Le titre d'une page de Sélène est dans la même écriture que ses feuilles de la boîte ;
-  au bout de la page, certaines portent sa signature, « — S. ». Le texte, lui, reste en caractères d'imprimerie. Une
+  au bout de la page, certaines portent sa signature, « — S. ». Le texte, lui, reste en caractères d'imprimerie. Au
+  tableau aussi, la page du jour et la page que l'équipe fait tenir ont leur titre dans son écriture. Une
   page écrite par un élève garde les caractères ordinaires.
 - En haut, d'où vient la page (« Trouvée dans le paysage par … », « Reçue de … », « Ta fiche mène à cette page. »).
   En bas, « Vue en coupe » et « Ce que savent les scientifiques », repliés, quand la page en a.

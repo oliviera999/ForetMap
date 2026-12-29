@@ -703,7 +703,11 @@ describe('GLProjectionCommande — une page lue par l’autre peuple (projection
         zoneKey: 'cz-1',
         peutTenir: true,
         question: questionLecture,
-        feuillet: { titre: 'La source', texte: 'Une source au pied du rocher.' },
+        feuillet: {
+          titre: 'La source',
+          texte: 'Une source au pied du rocher.',
+          signature: '— S.',
+        },
       },
       tenir,
       closePage: vi.fn(),
@@ -718,6 +722,10 @@ describe('GLProjectionCommande — une page lue par l’autre peuple (projection
     const carte = await screen.findByTestId('gl-projection-commande-lecture');
     expect(carte).toHaveTextContent('Tenir la page · Gnomes B');
     expect(carte).toHaveTextContent('Une source au pied du rocher.');
+    // De la main de Sélène, et signée (`DEC-202`) ; la question, non.
+    expect(screen.getByRole('heading', { name: 'La source' })).toHaveClass('gl-main-selene--titre');
+    expect(screen.getByTestId('gl-page-signature')).toHaveTextContent('— S.');
+    expect(carte.querySelector('.gl-tenir-question .gl-main-selene')).toBeNull();
     expect(screen.getByTestId('gl-projection-commande')).toHaveAttribute('data-geste', 'question');
     expect(onQuestion).toHaveBeenLastCalledWith(true);
     // Ni « Fouiller » ni « Nous avons fini » pendant la question.

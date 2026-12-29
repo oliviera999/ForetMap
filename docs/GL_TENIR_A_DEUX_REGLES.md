@@ -512,7 +512,7 @@ Décisions appliquées par le chantier « interface joueurs » (onze lots, trois
   - `DEC-200` : cette année, G&L n'a rien de plus sur Olu : ni souvenirs, ni tirades, ni crayon perdu. Il ne nomme jamais l'oiseau, même en juin.
 - Chantier « écritures » (29/12/2026) : l'écriture dit qui parle, Caudex se lit. Décisions d'Oliv :
   - `DEC-201` : dans l'intro, les phrases de Sélène prennent son écriture du papier.
-  - `DEC-202` : dans l'app, le **titre** d'une page de Sélène est dans son écriture, et la page porte sa signature « — S. » en bas. Le texte reste en Caudex.
+  - `DEC-202` : dans l'app, le **titre** d'une page de Sélène est dans son écriture, et la page porte sa signature « — S. » en bas. Le texte reste en Caudex. Étendue le même jour à la projection : la page du jour et « Tenir la page ».
   - `DEC-203` : les **titres** des notes du copiste et de ses quatre enveloppes sont dans son écriture. Le texte reste en Caudex.
   - `DEC-204` : « Le pacte du seuil » (`GL2P-01`) est signé « — S. », et non plus « le passeur ».
 

@@ -24,6 +24,8 @@ import { GLIconePeinte, useIconePeinte } from '../GLIconePeinte.jsx';
 import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 import { gesteQuiAttendLEquipe, vignetteDeRole } from '../../utils/glCartesEnPapier.js';
 import { GLPageTexte } from '../GLPageTexte.jsx';
+import { joinClassNames } from '../../../shared/utils/classNames.js';
+import { GLSignatureDeSelene, classeDuTitreDeSelene } from '../GLMainDeSelene.jsx';
 import { GLMascotCatalogProvider } from '../../context/GLMascotCatalogContext.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GLMomentFort } from './GLMomentFort.jsx';
@@ -1202,6 +1204,9 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   );
 }
 
+/** Au-delà (en signes), une page à la clôture se lit dans un corps plus petit : rien n'est coupé. */
+const PAGE_TRES_LONGUE = 1100;
+
 /**
  * La carte plein écran (lot projection-4, étape 9) : un parchemin centré. « À la prochaine
  * séance » à la clôture (la page du jour, ou `CARTE_SANS_PAGE` ; puis « Les défis à préparer »),
@@ -1224,6 +1229,8 @@ function ProjectionCarte({
   offertes = null,
   paysage = null,
 }) {
+  // Pendant le souffle, la carte porte le titre de la page, s'il peut se lire ; sinon, « La page du jour ».
+  const titreDeLaPage = accroche || auCamp ? null : page?.titre;
   return (
     <section
       className="gl-projection__carte"
@@ -1232,12 +1239,24 @@ function ProjectionCarte({
       }
     >
       <div className="gl-projection__parchemin">
-        <h2>{accroche || auCamp ? titre : page?.titre || titre}</h2>
+        <h2 className={(titreDeLaPage && classeDuTitreDeSelene(page)) || undefined}>
+          {titreDeLaPage || titre}
+        </h2>
         <div className="gl-projection__carte-corps">
           {page ? (
-            <blockquote className="gl-tour-passeur">
-              {(accroche || auCamp) && page.titre ? <strong>{page.titre}</strong> : null}
+            <blockquote
+              className={joinClassNames(
+                'gl-tour-passeur',
+                (accroche || auCamp) &&
+                  page.texte?.length > PAGE_TRES_LONGUE &&
+                  'gl-tour-passeur--serre',
+              )}
+            >
+              {(accroche || auCamp) && page.titre ? (
+                <strong className={classeDuTitreDeSelene(page) || undefined}>{page.titre}</strong>
+              ) : null}
               <GLPageTexte texte={page.texte} />
+              <GLSignatureDeSelene page={page} />
             </blockquote>
           ) : accroche ? (
             <p className="gl-projection__carte-repos" data-testid="gl-projection-carte-repos">
