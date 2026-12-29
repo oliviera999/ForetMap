@@ -183,6 +183,9 @@ une feuille de parchemin, par-dessus l'écran.
   relire l'ouvre tout de suite. Sur un appareil réglé pour réduire les animations, rien ne bouge.
 - **Une longue page se déroule** en trois à cinq fois, avec « Dérouler la suite ». Rien n'est minuté. Une page courte
   est là d'un bloc.
+- **L'écriture dit qui parle.** Le titre d'une page de Sélène est dans la même écriture que ses feuilles de la boîte ;
+  au bout de la page, certaines portent sa signature, « — S. ». Le texte, lui, reste en caractères d'imprimerie. Une
+  page écrite par un élève garde les caractères ordinaires.
 - En haut, d'où vient la page (« Trouvée dans le paysage par … », « Reçue de … », « Ta fiche mène à cette page. »).
   En bas, « Vue en coupe » et « Ce que savent les scientifiques », repliés, quand la page en a.
 - **Un seul geste termine la lecture.** Une page à faire tenir pose sa question. Sur son compte, l'élève touche la
@@ -190,7 +193,8 @@ une feuille de parchemin, par-dessus l'écran.
   changer de phrase, ou toucher « Plus tard ». Il n'y a pas de mauvaise phrase.
 - **« Offrir à la caravane »** paraît quand la page vient d'une fiche, d'un défi de la Trame ou du Marché et que le
   tour est clos.
-- **« Lire en plus simple »** donne un résumé, quand la page en a un. L'appareil garde ce choix.
+- **« Lire en plus simple »** donne un résumé, quand la page en a un. Ce résumé n'est pas de la
+  main de Sélène : ni son écriture, ni sa signature. L'appareil garde ce choix.
 - **Une page pâlie** se lit toujours : l'encre s'éclaircit, sans descendre sous un contraste lisible.
 - Si une question ou une péripétie arrive pendant une lecture, la feuille se ferme seule.
 

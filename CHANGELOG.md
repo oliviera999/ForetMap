@@ -9,6 +9,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : l'écriture de Sélène et celle du copiste, comme sur les papiers de la boîte
+
+- **L'intro** : les phrases de Sélène sont dans son écriture du papier (`DEC-201`).
+- **Une page de Sélène** : son titre est dans son écriture, et la page porte sa signature « — S. » au bout du texte, sur
+  le compte, la tablette et dans le récit projeté (`DEC-202`). Le texte reste en Caudex. Ni l'un ni l'autre en « plus simple »,
+  ni sur une page écrite par un élève.
+- **Le copiste** : les titres de ses notes et de ses enveloppes sont dans son écriture (`DEC-203`), dans « Mon sac » et
+  dans la fenêtre du prof.
+- « Le pacte du seuil » est signé « — S. », et non plus « le passeur » (`DEC-204`, migration `432`).
+- Les deux polices (licence OFL) ne se chargent qu'avec ces écrans : rien de plus à la connexion, ni dans ForêtMap.
+
 ### Ajouté — G&L : l'album d'Olu
 
 - **Au camp de chaque monde**, une page de l'album arrive : un portrait, ce qu'Olu en dit, et la classe lui répond.
