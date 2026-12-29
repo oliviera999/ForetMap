@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import '../../shared/fonts/glMainCopiste.js';
+import '../styles/gl-mains.css';
 import '../styles/gl-seuil.css';
 import { apiGL, getGlSession } from '../services/apiGL.js';
 
@@ -19,8 +21,9 @@ import { apiGL, getGlSession } from '../services/apiGL.js';
  * notes est celui du copiste, minuscules telles quelles ; il ne passe pas par le registre élève
  * (le copiste vit avant le miroir).
  *
- * Habillage : ici, le strict lisible. L'écriture au crayon complète est posée par le lot
- * ecrans-8 sur les classes `gl-copiste-marges`, `__note`, `__note--eteinte`, `__enveloppe`.
+ * Habillage : les titres de ses notes et de ses enveloppes sont de sa main (`DEC-203`), le texte se
+ * lit en Caudex. Le papier réglé et le crayon sont posés par le lot ecrans-8 sur les classes
+ * `gl-copiste-marges`, `__note`, `__note--eteinte`, `__enveloppe`.
  */
 
 /** Dessin de l'enveloppe de chaque monde. */
@@ -125,7 +128,7 @@ function TexteDuCopiste({ texte }) {
 function Enveloppe({ enveloppe }) {
   return (
     <aside className="gl-copiste-marges__enveloppe" data-testid={`gl-copiste-${enveloppe.code}`}>
-      <p className="gl-copiste-marges__enveloppe-titre">
+      <p className="gl-copiste-marges__enveloppe-titre gl-main-copiste">
         <span className="foretmap-emoji-text-mixed" aria-hidden>
           {DESSINS[enveloppe.dessin] || '✉️'}
         </span>{' '}
@@ -200,7 +203,7 @@ export function GLCopisteMarges({
               {liasse.notes.map((note) =>
                 note.allumee ? (
                   <li key={note.code} className="gl-copiste-marges__note">
-                    <p className="gl-copiste-marges__note-titre">{note.titre}</p>
+                    <p className="gl-copiste-marges__note-titre gl-main-copiste">{note.titre}</p>
                     <p className="gl-copiste-marges__texte">
                       <TexteDuCopiste texte={note.texte} />
                     </p>
