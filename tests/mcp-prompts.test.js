@@ -23,12 +23,12 @@ test.before(async () => {
 
 test.after(() => fx.cleanupAccounts());
 
-test('prompts/list expose les sept parcours', async () => {
+test('prompts/list expose les neuf parcours', async () => {
   const res = await fx.rpc(app, token, 'prompts/list');
   assert.equal(res.status, 200);
   const names = res.body.result.prompts.map((p) => p.name).sort();
   assert.deepEqual(names, PROMPTS.map((p) => p.name).sort());
-  assert.equal(names.length, 7);
+  assert.equal(names.length, 9);
   assert.ok(names.includes('diagnostiquer_partie_gl'));
 });
 
@@ -55,6 +55,28 @@ test('prompts/get diagnostiquer_partie_gl : enchaînement G&L, aucun nom d’él
   assert.match(text, /sans classement/);
   assert.match(text, /SANS RIEN ÉCRIRE/);
   assert.match(text, /Aucun nom d’élève/);
+});
+
+test('prompts/get séance G&L : préparer et clore, rien sans accord', async () => {
+  for (const [name, args, steps] of [
+    [
+      'preparer_seance_gl',
+      { class_id: '7' },
+      ['gl_seance action=avant class_id=7', 'gl_preparation action=creer_partie'],
+    ],
+    [
+      'clore_seance_gl',
+      { game_id: '42' },
+      ['gl_seance action=demandes', 'gl_seance action=apres', 'SANS RETOUR'],
+    ],
+  ]) {
+    const res = await fx.rpc(app, token, 'prompts/get', { name, arguments: args });
+    assert.equal(res.status, 200);
+    const text = res.body.result.messages[0].content.text;
+    for (const step of steps) assert.ok(text.includes(step), `${name} : ${step}`);
+    assert.match(text, /N’ÉCRIS RIEN sans accord/);
+    assert.match(text, /[Aa]ucun nom/);
+  }
 });
 
 test('prompts/get renvoie les étapes avec les arguments', async () => {

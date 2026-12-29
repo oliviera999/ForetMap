@@ -146,6 +146,14 @@ Pour **Gnomes & Licornes**, l'assistant peut aussi faire tout ce que vous faites
 jeu, avec les mêmes règles, sauf ouvrir une session, changer un mot de passe ou donner le code
 d'une classe.
 
+- **Préparer** : créer une partie, proposer des équipes, puis les créer une fois que vous êtes d'accord.
+- **En séance** : ouvrir le tour, régler le sablier, mettre en pause, répondre aux demandes de votre file
+  (dés, sorts, défis, mentorat). Les textes écrits par les élèves se relisent dans la console.
+- **Clore une partie** est sans retour : l'assistant montre d'abord ce qui va se fermer et attend votre accord.
+
+Deux parcours guidés existent : « Préparer une séance G&L » et « Clore une séance G&L ». Par défaut, les élèves y
+sont désignés par un numéro, jamais par leur nom.
+
 ## Surveiller le site (administrateurs)
 
 - **Rapport de santé** : demandez « comment va le site ? ». L'assistant répond par un statut

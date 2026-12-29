@@ -41,6 +41,7 @@ const GL_TOOLS = [
   'gl_settings',
   'gl_tenir_catalogues',
   'gl_content_snapshot',
+  'gl_preparation',
   'gl_tour',
   'gl_seance',
   'gl_sim_reports',
@@ -364,6 +365,16 @@ test('gl_seance : avant (catalogues, partie, phase, lien, défis à juger) et ap
   assert.equal(avant.data.demandesEnAttente, 1);
   assert.ok(!avant.text.includes('Critère du prof seul'), 'le critère reste dans la console');
 
+  // La file du prof, puis la réponse à une demande par la route de son bouton.
+  const file = await call('gl_seance', { action: 'demandes', game_id: gameId }, readToken);
+  assert.equal(file.isError, false, file.text);
+  assertAnonymous(file.text, 'gl_seance demandes');
+  assert.ok(!file.text.includes('Critère du prof seul'));
+  assert.deepEqual(
+    file.data.items.map((d) => [d.kind, d.titre, d.teamId, d.traitable]),
+    [['defi_case', 'Défi à juger', teamId, true]],
+  );
+
   // Le lien créé : son existence seule est dite, jamais son code.
   const lien = await require('../lib/glClassLink').ensureClassLink(db, { classId });
   const avant2 = await call('gl_seance', { action: 'avant', class_id: classId });
@@ -424,6 +435,60 @@ test('gl_seance : avant (catalogues, partie, phase, lien, défis à juger) et ap
   assert.equal(sansTour.data.durees, null);
   const inconnue = await call('gl_seance', { action: 'apres', game_id: 99999999 });
   assert.equal(inconnue.isError, true);
+
+  const demandeId = file.data.items[0].id;
+  const sansDroit = await call(
+    'gl_tour',
+    { action: 'repondre_demande', game_id: gameId, demande_id: demandeId, accepter: true },
+    readToken,
+  );
+  assert.match(sansDroit.text, /foretmap\.write/);
+  const jugee = await call('gl_tour', {
+    action: 'repondre_demande',
+    game_id: gameId,
+    demande_id: demandeId,
+    accepter: true,
+  });
+  assert.equal(jugee.isError, false, jugee.text);
+  assertAnonymous(jugee.text, 'gl_tour repondre_demande');
+  assert.deepEqual(jugee.data.demande, { id: demandeId, kind: 'defi_case' });
+  const decision = await queryOne('SELECT statut FROM gl_game_defis_case WHERE id = ?', [
+    defi.insertId,
+  ]);
+  assert.equal(decision.statut, 'releve', 'le moteur a jugé le défi');
+  const deuxFois = await call('gl_tour', {
+    action: 'repondre_demande',
+    game_id: gameId,
+    demande_id: demandeId,
+    accepter: true,
+  });
+  assert.equal(deuxFois.isError, true);
+  assert.match(deuxFois.text, /déjà traitée/);
+
+  // Une chimère porte un texte d'élève : signalée, jamais recopiée ni traitée ici.
+  const chimere = await db.withTransaction((tx) =>
+    require('../lib/glDemandes').creerDemandeTx(tx, {
+      gameId,
+      roundNumber: 1,
+      teamId,
+      kind: 'chimere',
+      refId: 991,
+      payload: { nom: 'Texte de joueur-secret' },
+    }),
+  );
+  const file2 = await call('gl_seance', { action: 'demandes', game_id: gameId });
+  assertAnonymous(file2.text, 'gl_seance demandes, chimère');
+  const ligne = file2.data.items.find((d) => d.kind === 'chimere');
+  assert.equal(ligne.traitable, false);
+  assert.equal(ligne.detail, null);
+  const parIci = await call('gl_tour', {
+    action: 'repondre_demande',
+    game_id: gameId,
+    demande_id: Number(chimere),
+    accepter: true,
+  });
+  assert.match(parIci.text, /console/);
+  await execute("DELETE FROM gl_game_demandes WHERE game_id = ? AND kind = 'chimere'", [gameId]);
 
   // La file et le défi du test ne gênent pas la suite.
   await execute("DELETE FROM gl_game_demandes WHERE game_id = ? AND kind = 'defi_case'", [gameId]);
@@ -607,6 +672,18 @@ test('gl_settings : lecture par la route (source, métadonnées), écriture vali
   assert.equal(enabled.group, 'gameplay');
   assert.equal(enabled.type, 'boolean');
 
+  // Une empreinte de fichier n'est pas un secret.
+  await execute(
+    `INSERT INTO gl_settings (\`key\`, value_json, updated_at) VALUES ('content.tenir_catalogues_hash', '{"zones":"abc"}', NOW())
+     ON DUPLICATE KEY UPDATE updated_at = NOW()`,
+  );
+  const empreinte = await call('gl_settings', {
+    action: 'get',
+    key: 'content.tenir_catalogues_hash',
+  });
+  assert.equal(empreinte.isError, false, empreinte.text);
+  assert.doesNotMatch(empreinte.text, /\[masqué\]/);
+
   const key = 'gameplay.tenir_relances_max_par_tour';
   const before = await call('gl_settings', { action: 'get', key });
   assert.equal(before.isError, false, before.text);
@@ -689,6 +766,31 @@ test('gl_content_snapshot : vérité des cases, zones sans polygone, questions s
     .map((c) => c.kind);
   assert.ok(kinds.includes('terme_secret'));
   assert.ok(kinds.includes('chaine_interdite'));
+  // F8 : seul ce qui est en jeu sort ; le reste est compté, et rendu à la demande.
+  await execute("UPDATE gl_chasse_zones SET actif = 0 WHERE zone_key = 'cz-p1-01'");
+  const enJeu = await call('gl_content_snapshot', {
+    action: 'get',
+    plateau: 1,
+    sections: ['zones'],
+  });
+  const tout = await call('gl_content_snapshot', {
+    action: 'get',
+    plateau: 1,
+    sections: ['zones'],
+    inactifs: true,
+  });
+  await execute("UPDATE gl_chasse_zones SET actif = 1 WHERE zone_key = 'cz-p1-01'");
+  assert.ok(!enJeu.data.zones.some((z) => z.zoneKey === 'cz-p1-01'), 'zone éteinte écartée');
+  assert.ok(enJeu.data.hors_jeu_ecartes.zones >= 1, 'et comptée');
+  assert.ok(
+    tout.data.zones.some((z) => z.zoneKey === 'cz-p1-01'),
+    'zone éteinte à la demande',
+  );
+  assert.ok(!('hors_jeu_ecartes' in tout.data));
+  assert.ok(
+    snap.data.sorts.every((s) => s.statut === undefined || s.statut === 'officiel'),
+    'sorts officiels seulement',
+  );
   const partiel = await call('gl_content_snapshot', {
     action: 'get',
     plateau: 2,
@@ -782,9 +884,236 @@ test('gl_rewards : vitrine sans classement ; routes absentes → MCP_NOT_AVAILAB
   assert.equal(ro.isError, true);
 });
 
+test('petite équipe : l’agrégat ne donne pas la bourse d’un élève', () => {
+  const { aggregateBourses } = require('../lib/glDiagnostic');
+  const joueurs = (n, teamId) =>
+    Array.from({ length: n }, (_, i) => ({ id: teamId * 10 + i, teamId, power: i + 1 }));
+  const lignes = aggregateBourses(
+    [...joueurs(1, 1), ...joueurs(2, 2), ...joueurs(3, 3)],
+    [1, 2, 3].map((id) => ({ id, name: `E${id}`, type: 'gnome' })),
+    { maxPower: 8 },
+  );
+  const parMembres = new Map(lignes.map((l) => [l.membres, l.gemmes]));
+  assert.equal(parMembres.get(1).somme, null);
+  assert.equal(parMembres.get(2).somme, 3);
+  for (const n of [1, 2]) {
+    for (const cle of ['min', 'max', 'auPlafond']) assert.equal(parMembres.get(n)[cle], null);
+    assert.match(parMembres.get(n).masque, /petite équipe/);
+  }
+  assert.equal(parMembres.get(3).max, 3);
+  assert.ok(!('masque' in parMembres.get(3)));
+});
+
+test('vue sans donnée privée : journal et vitrine réduits, lecture privée tracée', async () => {
+  const gameId = Number(ctx.game.id);
+  const traces = async (tool) =>
+    Number(
+      (
+        await queryOne(
+          "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'mcp.privacy_bypass.read' AND payload_json LIKE ?",
+          [`%"${tool}"%`],
+        )
+      ).n,
+    );
+  const { insertId } = await execute(
+    `INSERT INTO gl_game_events (game_id, team_id, actor_type, event_type, payload_json, created_at)
+     VALUES (?, ?, 'system', 'mcp_prive', ?, NOW())`,
+    [
+      gameId,
+      Number(ctx.teams[0].id),
+      JSON.stringify({ private: true, publicKeys: ['tour'], tour: 1, dixCode: 'charge-privee' }),
+    ],
+  );
+  try {
+    const args = { action: 'list', game_id: gameId, type: 'mcp_prive' };
+    const avant = await traces('gl_game_journal');
+    const reduit = await call('gl_game_journal', { ...args, sans_donnees_privees: true });
+    assert.equal(reduit.isError, false, reduit.text);
+    assert.equal(reduit.data.view, 'player');
+    assert.ok(!reduit.text.includes('charge-privee'));
+    assert.equal(await traces('gl_game_journal'), avant, 'rien de privé, rien à tracer');
+    const complet = await call('gl_game_journal', args);
+    assert.equal(complet.data.view, 'mj');
+    assert.ok(complet.text.includes('charge-privee'));
+    assert.equal(await traces('gl_game_journal'), avant + 1, 'lecture privée tracée');
+  } finally {
+    await execute('DELETE FROM gl_game_events WHERE id = ?', [insertId]);
+  }
+
+  const avantVitrine = await traces('gl_rewards');
+  const anonyme = await call('gl_rewards', {
+    action: 'vitrine',
+    game_id: gameId,
+    sans_donnees_privees: true,
+  });
+  assert.equal(anonyme.isError, false, anonyme.text);
+  assertAnonymous(anonyme.text, 'gl_rewards vitrine sans donnée privée');
+  assert.equal(await traces('gl_rewards'), avantVitrine);
+  await call('gl_rewards', { action: 'vitrine', game_id: gameId });
+  assert.equal(await traces('gl_rewards'), avantVitrine + 1, 'vitrine avec pseudos tracée');
+});
+
+test('lecture ratée : nommée dans la réponse, et le verdict n’est plus « vert »', async () => {
+  const diag = require('../lib/glDiagnostic');
+  const { adapter } = require('../lib/mcp/tools/domains/glCommon');
+  const casse = adapter({
+    raw: async () => {
+      throw Object.assign(new Error('absente'), { code: 'ER_NO_SUCH_TABLE' });
+    },
+  });
+  await diag.loadCounters(casse, 1);
+  assert.ok(casse.lecturesRatees.length >= 1, 'échec retenu');
+  assert.equal(casse.lecturesRatees[0].cause, 'ER_NO_SUCH_TABLE');
+  const { verdictOf } = require('../lib/mcp/tools/domains/glGameDiagnostic');
+  assert.equal(verdictOf([], 0), 'vert');
+  assert.equal(verdictOf([], 1), 'incomplet');
+});
+
+test('gl_tour : pause, reprise et sablier par les routes du jeu', async () => {
+  const gameId = Number(ctx.game.id);
+  const pause = await call('gl_tour', { action: 'pause', game_id: gameId });
+  assert.equal(pause.isError, false, pause.text);
+  assertAnonymous(pause.text, 'gl_tour pause');
+  assert.equal(pause.data.apres.status, 'paused');
+  const reprise = await call('gl_tour', { action: 'demarrer', game_id: gameId });
+  assert.equal(reprise.isError, false, reprise.text);
+  assertAnonymous(reprise.text, 'gl_tour reprise');
+  assert.equal(reprise.data.apres.status, 'live');
+  const sablier = await call('gl_tour', {
+    action: 'sablier',
+    game_id: gameId,
+    actif: true,
+    secondes: 90,
+    phase_secondes: 0,
+  });
+  assert.equal(sablier.isError, false, sablier.text);
+  assertAnonymous(sablier.text, 'gl_tour sablier');
+  const { tenir_overrides_json: brut } = await queryOne(
+    'SELECT tenir_overrides_json FROM gl_games WHERE id = ?',
+    [gameId],
+  );
+  assert.match(typeof brut === 'string' ? brut : JSON.stringify(brut), /90/);
+  const bornes = await call('gl_tour', { action: 'sablier', game_id: gameId, secondes: 5 });
+  assert.equal(bornes.isError, true);
+});
+
+test('gl_tour repondre_demande : chaque type traitable mène à une route qui existe', async () => {
+  const { gesteDeDemande } = require('../lib/mcp/tools/domains/glTour');
+  const gameId = Number(ctx.game.id);
+  const teamId = Number(ctx.teams[0].id);
+  for (const kind of [
+    'des_a_valider',
+    'jet_en_suspens',
+    'sort_a_appliquer',
+    'nommer',
+    'defi_case',
+    'mentorat',
+  ]) {
+    for (const accepter of [true, false]) {
+      const demande = { gameId, teamId, refId: '99999999', kind, payload: {} };
+      const appel = gesteDeDemande(demande, { accepter });
+      if (!appel) {
+        assert.equal(kind, 'jet_en_suspens', 'seul un jet en suspens ne se refuse pas');
+        continue;
+      }
+      const [method, path, body] = appel;
+      const r = await call('gl_api', { method, path, body });
+      assert.equal(r.isError, false, r.text);
+      assert.doesNotMatch(r.text, /Route introuvable/, `${method} ${path}`);
+    }
+  }
+  assert.equal(gesteDeDemande({ gameId, kind: 'plume', refId: '1' }, { accepter: true }), null);
+});
+
+test('gl_preparation : partie en brouillon, équipes proposées puis appliquées, aucun nom', async () => {
+  const classId = Number(ctx.cls.id);
+  const creer = {
+    action: 'creer_partie',
+    class_id: classId,
+    chapter_id: Number(ctx.game.chapter_id || ctx.chapter?.id),
+    name: `Partie MCP ${STAMP}`,
+  };
+  const ro = await call('gl_preparation', creer, readToken);
+  assert.match(ro.text, /foretmap\.write/);
+  const cree = await call('gl_preparation', creer);
+  assert.equal(cree.isError, false, cree.text);
+  assert.equal(cree.data.status, 'draft');
+  const gameId = cree.data.game_id;
+  try {
+    const args = { game_id: gameId, recipe: 'random', seed: 'graine-mcp' };
+    const propose = await call(
+      'gl_preparation',
+      { action: 'equipes_proposer', ...args },
+      readToken,
+    );
+    assert.equal(propose.isError, false, propose.text);
+    assertAnonymous(propose.text, 'gl_preparation equipes_proposer');
+    // « Tenir à deux » se joue à quatre équipes : le moteur l'impose.
+    assert.equal(propose.data.teams.length, 4);
+    assert.equal(propose.data.teams.flatMap((t) => t.memberIds).length, 10);
+    const membres = () =>
+      queryOne(
+        `SELECT COUNT(*) AS n FROM gl_team_members tm JOIN gl_teams t ON t.id = tm.team_id WHERE t.game_id = ?`,
+        [gameId],
+      );
+    assert.equal(Number((await membres()).n), 0, 'proposer n’écrit rien');
+    const applique = await call('gl_preparation', {
+      action: 'equipes_appliquer',
+      ...args,
+      remplacer: true,
+    });
+    assert.equal(applique.isError, false, applique.text);
+    assertAnonymous(applique.text, 'gl_preparation equipes_appliquer');
+    const triees = (teams) =>
+      teams.map((t) => [...t.memberIds].sort((a, b) => a - b).join(',')).sort();
+    assert.deepEqual(triees(applique.data.teams), triees(propose.data.teams), 'même graine');
+    assert.equal(Number((await membres()).n), 10);
+  } finally {
+    await execute(
+      'DELETE tm FROM gl_team_members tm JOIN gl_teams t ON t.id = tm.team_id WHERE t.game_id = ?',
+      [gameId],
+    );
+    await execute('DELETE FROM gl_teams WHERE game_id = ?', [gameId]);
+    await execute('DELETE FROM gl_games WHERE id = ?', [gameId]);
+  }
+});
+
 test('gl_tour clore_partie : statut ended par la route du moteur', async () => {
   const gameId = Number(ctx.game.id);
-  const end = await call('gl_tour', { action: 'clore_partie', game_id: gameId });
+  // Sans retour : le premier appel montre et n'écrit rien, quel que soit le mode de confirmation.
+  const apercu = await call('gl_tour', { action: 'clore_partie', game_id: gameId });
+  assert.equal(apercu.isError, false, apercu.text);
+  assert.equal(apercu.data.confirmation_requise, true);
+  assert.equal(apercu.data.avant.status, 'live');
+  assert.match(apercu.data.consequences, /sans retour/);
+  const encore = await queryOne('SELECT status FROM gl_games WHERE id = ?', [gameId]);
+  assert.equal(encore.status, 'live', 'l’aperçu ne clôt rien');
+  const refus = await call('gl_tour', {
+    action: 'clore_partie',
+    game_id: gameId,
+    confirmer: false,
+  });
+  assert.equal(refus.data.confirmation_requise, true);
+  const lecteur = await call('gl_tour', { action: 'clore_partie', game_id: gameId }, readToken);
+  assert.match(lecteur.text, /foretmap\.write/);
+  const inconnue = await call('gl_tour', { action: 'clore_partie', game_id: 99999999 });
+  assert.equal(inconnue.isError, true);
+  // Le passe-partout ne contourne pas l'aperçu.
+  for (const path of [
+    `/api/gl/games/${gameId}/end`,
+    `/api/gl/games//${gameId}/end/`,
+    `/api/gl/games/${gameId}/END?x=1`,
+  ]) {
+    const direct = await call('gl_api', { method: 'POST', path, body: {} });
+    assert.equal(direct.isError, true, path);
+    assert.match(direct.text, /clore_partie/, path);
+  }
+
+  const end = await call('gl_tour', {
+    action: 'clore_partie',
+    game_id: gameId,
+    confirmer: true,
+  });
   assert.equal(end.isError, false, end.text);
   assert.equal(end.data.apres.status, 'ended');
   const row = await queryOne('SELECT status FROM gl_games WHERE id = ?', [gameId]);
