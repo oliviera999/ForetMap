@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — les heures affichées sont justes partout
+
+- Une partie des dates (forum, journal, tours de jeu, connexions, historique…) s'affichait **une heure trop tard en hiver,
+  deux en été**. Toute la base est maintenant en UTC, et chaque écran montre l'heure de l'appareil.
+- Les anciennes dates sont **converties une seule fois** au déploiement (migration `441`, registre `schema_dates_utc`).
+  À déployer **hors séance**, sauvegarde faite : `docs/DATES_UTC.md`.
+
 ### Corrigé — G&L : le premier monde, espèces, faits et images
 
 - **Deux espèces remplacées** : le potamochère roux (`SP0030`) et le calao à casque noir (`SP0033`), qui vivent dans le bassin
@@ -64,7 +71,6 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - `gl_game_journal` et `gl_rewards` : la lecture de données privées est **tracée**, et `sans_donnees_privees: true` permet
   de s'en passer. Les bourses d'une équipe de moins de trois élèves ne montrent plus celle de chacun.
-- Les **dates** des outils G&L et des tâches planifiées ne sont plus en avance de l'écart du serveur avec l'heure UTC.
 - Une lecture ratée est nommée (`lectures_ratees`) au lieu de passer pour une liste vide.
 - `gl_content_snapshot` ne rend que le contenu en jeu et compte le reste ; `inactifs: true` le montre.
 - Rapport de santé : les connexions du connecteur sur 24 h sont enfin comptées ; l'écart de schéma couvre les tables
