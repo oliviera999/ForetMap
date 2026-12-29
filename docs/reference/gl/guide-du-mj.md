@@ -471,7 +471,7 @@ démonstration **sans compte** (parents sur leur téléphone, borne), voir les
 **Olu**, le renard explorateur de ForetMap, est le narrateur de G&L. Pendant le tour, il commente sur l'écran
 d'équipe : il dit le geste, jamais de morale, et la première fois qu'un geste arrive, il le dit une fois. Il glisse
 l'erreur du jour. Il ne nomme jamais l'oiseau et ne prend jamais parti entre Gnomes et Licornes. Sur la table de jeu,
-son médaillon change avec le monde du chapitre : otocyon (plateau 1), fennec (2), renard roux (3), renard polaire (4).
+c'est toujours le même renard roux, dans les quatre mondes.
 Son portrait de repli, son nom et son interrupteur se règlent une seule fois, côté ForetMap (Paramètres, Narrateur
 OLU) ; un MJ qui n'est pas administrateur ForetMap passe par un administrateur.
 

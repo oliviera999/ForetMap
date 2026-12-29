@@ -975,7 +975,6 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 events={state?.events || []}
                 teams={tour?.teams || []}
                 round={round}
-                plateau={chapterPlateauNumber}
                 table={table.active}
                 enabled={Boolean(state && tour)}
                 // Olu se tait pendant une question et pendant les dés (`DEC-130`), jusqu'au pion
