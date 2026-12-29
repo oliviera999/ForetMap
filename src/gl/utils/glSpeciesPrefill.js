@@ -10,19 +10,44 @@ import { pickPlantnetVernacularName } from '../../shared/biodiv/plantnetIdentify
 
 const FAMILLE_A_TRADUIRE =
   'Nom latin : les fiches l’écrivent en français (Canidae devient Canidés).';
+const FAMILLE_CONVERTIE = 'Converti du nom latin : vérifier les accents (Equidae s’écrit Équidés).';
 const TEXTE_A_RELIRE = 'Texte de la source : à relire et à simplifier pour des élèves de 6e.';
+const STATUT_A_VERIFIER = 'Repris d’iNaturalist : à vérifier sur la liste rouge de l’UICN.';
 
-/** Champ de la pré-saisie → colonne de `gl_species`, dans l'ordre d'affichage. */
+/** Sources dont une taille ou une longévité est un nombre ou un mot pris au vol dans un résumé. */
+const LUES_AU_VOL = Object.freeze(['wikipedia_heuristic']);
+
+/**
+ * Champ de la pré-saisie → colonne de `gl_species`, dans l'ordre d'affichage. `ecarter` liste les
+ * sources jamais reprises pour ce champ (une autre source prend alors la place), `preferer` celle
+ * qui passe devant ; `aRelire` marque ce qui se coche un par un.
+ */
 export const GL_SPECIES_PREFILL_FIELDS = Object.freeze([
-  { cle: 'name', champ: 'nom_commun' },
+  // GBIF donne le nom latin, Wikipédia en anglais un nom anglais.
+  { cle: 'name', champ: 'nom_commun', ecarter: ['gbif', 'wikipedia_en'] },
   { cle: 'scientific_name', champ: 'nom_scientifique' },
-  { cle: 'taxon_family', champ: 'famille', remarque: FAMILLE_A_TRADUIRE },
-  { cle: 'description', champ: 'description_courte', remarque: TEXTE_A_RELIRE },
-  { cle: 'ecosystem_role', champ: 'role_ecologique', remarque: TEXTE_A_RELIRE },
-  { cle: 'nutrition', champ: 'regime_alimentaire', remarque: TEXTE_A_RELIRE },
-  { cle: 'size', champ: 'taille_adulte' },
-  { cle: 'longevity', champ: 'longevite' },
-  { cle: 'reproduction', champ: 'reproduction', remarque: TEXTE_A_RELIRE },
+  { cle: 'taxon_family', champ: 'famille' },
+  // Wikidata passe devant dans le service, mais « espèce de plantes » n'apprend rien.
+  {
+    cle: 'description',
+    champ: 'description_courte',
+    preferer: 'wikipedia',
+    remarque: TEXTE_A_RELIRE,
+    aRelire: true,
+  },
+  // iNaturalist y met un statut de conservation (voir `propositionDeStatut`) ; GBIF y mêle
+  // écologie, généralités et diagnose sans dire laquelle.
+  {
+    cle: 'ecosystem_role',
+    champ: 'role_ecologique',
+    ecarter: ['inaturalist', 'gbif_traits'],
+    remarque: TEXTE_A_RELIRE,
+    aRelire: true,
+  },
+  { cle: 'nutrition', champ: 'regime_alimentaire', remarque: TEXTE_A_RELIRE, aRelire: true },
+  { cle: 'size', champ: 'taille_adulte', ecarter: LUES_AU_VOL },
+  { cle: 'longevity', champ: 'longevite', ecarter: LUES_AU_VOL },
+  { cle: 'reproduction', champ: 'reproduction', remarque: TEXTE_A_RELIRE, aRelire: true },
 ]);
 
 /** `sources` (liste de liens) alimente les liens Wikipédia et GBIF de la fiche. */
@@ -88,8 +113,9 @@ function ajuster(champ, valeur) {
 
 const RANG = '(?:subsp\\.|ssp\\.|var\\.|f\\.|×)';
 const PARTICULE = '(?:de|da|du|von|van|ex|et|in|auct|non|sensu)';
+// La particule est un mot entier, fin comprise : « non » arrête le nom, « non-scripta » en fait partie.
 const NOM_SANS_AUTEUR = new RegExp(
-  `^[A-ZÀ-Þ][a-zà-ÿ-]+(?: (?:${RANG} )?(?!${PARTICULE}\\b)[a-zà-ÿ-]{2,}){0,2}(?= |$)`,
+  `^[A-ZÀ-Þ][a-zà-ÿ-]+(?: (?:${RANG} )?(?!${PARTICULE}(?: |$))[a-zà-ÿ-]{2,}){0,2}(?= |$)`,
 );
 
 /** « Vulpes zerda (Zimmermann, 1780) » → « Vulpes zerda », comme dans les fiches. */
@@ -98,7 +124,72 @@ export function nomScientifiqueSansAuteur(valeur) {
   return brut.match(NOM_SANS_AUTEUR)?.[0] || brut;
 }
 
-function proposition(form, { champ, valeur, remarque = '', source = '', confiance = null }) {
+/** Sans casse ni accents, pour comparer deux écritures d'un même nom. */
+const sansAccent = (valeur) => texte(valeur).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Nom de famille latin → français : « Canidae » → « Canidés », « Rosaceae » → « Rosacées ». */
+export function familleEnFrancais(valeur) {
+  return texte(valeur)
+    .replace(/^(\S+)idae$/i, '$1idés')
+    .replace(/^(\S+)aceae$/i, '$1acées');
+}
+
+/** Valeur, remarque et relecture de la famille ; `null` si la fiche l'écrit déjà, aux accents près. */
+function famillePourLaFiche(form, latin) {
+  const valeur = familleEnFrancais(latin);
+  if (sansAccent(valeur) === sansAccent(form?.famille)) return null;
+  const convertie = valeur !== texte(latin);
+  return {
+    champ: 'famille',
+    valeur,
+    remarque: convertie ? FAMILLE_CONVERTIE : FAMILLE_A_TRADUIRE,
+    aRelire: !convertie,
+  };
+}
+
+/** Catégories UICN telles que les fiches d'espèces les écrivent. */
+const STATUTS_UICN = Object.freeze({
+  EX: 'EX — Éteint',
+  EW: "EW — Éteint à l'état sauvage",
+  CR: 'CR — En danger critique',
+  EN: 'EN — En danger',
+  VU: 'VU — Vulnérable',
+  NT: 'NT — Quasi menacé',
+  LC: 'LC — Préoccupation mineure',
+  DD: 'DD — Données insuffisantes',
+  NE: 'NE — Non évalué',
+});
+
+/** Noms anglais des catégories, tels qu'iNaturalist les donne. */
+const STATUTS_ANGLAIS = Object.freeze({
+  extinct: 'EX',
+  'extinct in the wild': 'EW',
+  'critically endangered': 'CR',
+  endangered: 'EN',
+  vulnerable: 'VU',
+  'near threatened': 'NT',
+  'least concern': 'LC',
+  'data deficient': 'DD',
+  'not evaluated': 'NE',
+});
+
+/**
+ * Statut UICN contenu dans la phrase d'iNaturalist (`extractINaturalistTraitFields`), au format
+ * des fiches. Vide pour une autre autorité (liste nationale, NatureServe…) ou un statut inconnu.
+ */
+export function statutUicnDepuisINaturalist(phrase) {
+  const m = texte(phrase).match(
+    /Statut de conservation \(iNaturalist[^)]*\) : (.+?) \(([^()]*)\) — à vérifier/i,
+  );
+  if (!m || !/\bIUCN Red List\b/i.test(m[2])) return '';
+  const code = STATUTS_ANGLAIS[m[1].toLowerCase()] || m[1].toUpperCase();
+  return STATUTS_UICN[code] || '';
+}
+
+function proposition(
+  form,
+  { champ, valeur, remarque = '', aRelire = false, source = '', confiance = null },
+) {
   const ajuste = ajuster(champ, valeur);
   if (!ajuste.valeur) return null;
   const actuelle = texte(form?.[champ]);
@@ -111,6 +202,7 @@ function proposition(form, { champ, valeur, remarque = '', source = '', confianc
     valeur: ajuste.valeur,
     actuelle,
     remarque: remarques.filter(Boolean).join(' '),
+    aRelire: aRelire || ajuste.coupe,
     source,
     confiance: Number.isFinite(Number(confiance)) && confiance !== null ? Number(confiance) : null,
     valeurs: { [champ]: ajuste.valeur },
@@ -170,27 +262,103 @@ function propositionsDeLiens(resultat, form) {
   return out;
 }
 
+/** Toutes les valeurs reçues pour un champ, celle du service d'abord, puis ses autres sources. */
+function candidats(resultat, cle) {
+  const meta = resultat?.field_sources?.[cle];
+  const autres = Array.isArray(meta?.alternatives) ? meta.alternatives : [];
+  return [{ ...meta, value: resultat?.fields?.[cle] }, ...autres]
+    .map((c) => ({
+      valeur: texte(c?.value),
+      source: texte(c?.source),
+      confiance: c?.confidence ?? null,
+    }))
+    .filter((c) => c.valeur);
+}
+
+/** Vrai si un « nom commun » reçu est le nom scientifique de l'espèce, avec ou sans auteur. */
+function estNomScientifique(resultat, form) {
+  const connus = new Set(
+    [
+      form?.nom_scientifique,
+      ...candidats(resultat, 'scientific_name').map((c) => c.valeur),
+      // GBIF met toujours un nom latin dans `name`.
+      ...candidats(resultat, 'name')
+        .filter((c) => c.source === 'gbif')
+        .map((c) => c.valeur),
+    ]
+      .filter(Boolean)
+      .map((nom) => sansAccent(nomScientifiqueSansAuteur(nom))),
+  );
+  return (valeur) => connus.has(sansAccent(nomScientifiqueSansAuteur(valeur)));
+}
+
+/** Le candidat que la fiche peut reprendre pour un champ, ou `null`. */
+function retenir(resultat, form, { cle, ecarter = [], preferer = '' }) {
+  let possibles = candidats(resultat, cle).filter((c) => !ecarter.includes(c.source));
+  if (cle === 'name') {
+    const latin = estNomScientifique(resultat, form);
+    possibles = possibles.filter((c) => !latin(c.valeur));
+  }
+  return possibles.find((c) => c.source === preferer) || possibles[0] || null;
+}
+
+/** Le statut UICN, qu'iNaturalist glisse dans le rôle écologique. */
+function propositionDeStatut(resultat, form) {
+  for (const c of candidats(resultat, 'ecosystem_role')) {
+    const valeur = c.source === 'inaturalist' ? statutUicnDepuisINaturalist(c.valeur) : '';
+    if (valeur) {
+      return proposition(form, {
+        champ: 'statut_iucn',
+        valeur,
+        remarque: STATUT_A_VERIFIER,
+        aRelire: true,
+        source: c.source,
+        confiance: c.confiance,
+      });
+    }
+  }
+  return null;
+}
+
 /**
  * Propositions d'une pré-saisie pour une fiche : les champs vides côté source et ceux qui disent
- * déjà la même chose sont absents. `actuelle` est la valeur que la reprise remplacerait.
+ * déjà la même chose sont absents. `actuelle` est la valeur que la reprise remplacerait ; `aRelire`
+ * dit qu'un texte ne se reprend pas sans être lu.
  * @param {object} resultat réponse de `GET /api/gl/species/autofill`
  * @param {object} form formulaire de l'éditeur
  */
 export function glSpeciesPrefillPropositions(resultat, form) {
-  const champs = GL_SPECIES_PREFILL_FIELDS.map(({ cle, champ, remarque }) => {
-    const meta = resultat?.field_sources?.[cle];
-    return proposition(form, {
-      champ,
-      valeur:
-        champ === 'nom_scientifique'
-          ? nomScientifiqueSansAuteur(resultat?.fields?.[cle])
-          : resultat?.fields?.[cle],
-      remarque,
-      source: texte(meta?.source),
-      confiance: meta?.confidence ?? null,
-    });
-  }).filter(Boolean);
-  return [...champs, ...propositionsDeLiens(resultat, form)];
+  const champs = GL_SPECIES_PREFILL_FIELDS.map((regle) => {
+    const retenu = retenir(resultat, form, regle);
+    if (!retenu) return null;
+    const { champ, remarque, aRelire } = regle;
+    const { source, confiance } = retenu;
+    let contenu = { champ, valeur: retenu.valeur, remarque, aRelire };
+    if (champ === 'nom_scientifique') contenu.valeur = nomScientifiqueSansAuteur(retenu.valeur);
+    if (champ === 'famille') contenu = famillePourLaFiche(form, retenu.valeur);
+    return contenu && proposition(form, { ...contenu, source, confiance });
+  });
+  return [
+    ...champs,
+    propositionDeStatut(resultat, form),
+    ...propositionsDeLiens(resultat, form),
+  ].filter(Boolean);
+}
+
+/**
+ * Avertissements à montrer, trois au plus : le statut du nom dans GBIF (synonyme, puis nom
+ * douteux) passe devant, car il change toute la fiche.
+ */
+export function glSpeciesPrefillAvertissements(resultat) {
+  const rang = (ligne) => {
+    if (/^GBIF\s*:\s*statut.*SYNONYM/.test(ligne)) return 0;
+    return /^GBIF\s*:\s*statut/.test(ligne) ? 1 : 2;
+  };
+  return (Array.isArray(resultat?.warnings) ? resultat.warnings : [])
+    .map(texte)
+    .filter(Boolean)
+    .sort((a, b) => rang(a) - rang(b))
+    .slice(0, 3);
 }
 
 /**
@@ -236,8 +404,9 @@ export function glSpeciesPlantnetPropositions(prediction, form) {
       ),
     },
     { champ: 'nom_commun', valeur: pickPlantnetVernacularName(prediction?.commonNames) },
-    { champ: 'famille', valeur: prediction?.family, remarque: FAMILLE_A_TRADUIRE },
+    famillePourLaFiche(form, prediction?.family),
   ]
+    .filter(Boolean)
     .map((p) => proposition(form, { ...base, ...p }))
     .filter(Boolean);
 }

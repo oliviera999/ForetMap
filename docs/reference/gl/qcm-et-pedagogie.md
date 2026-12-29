@@ -230,8 +230,10 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   l'espèce dans des sources publiques (Wikipédia, GBIF…). Le prof coche ce qu'il reprend ; rien ne s'écrit sans ce
   choix, et un champ déjà rempli montre la valeur qui serait remplacée. La source de chaque proposition reste visible.
   Une photo se choisit avec son crédit et sa licence. Pour une plante, « Identifier une plante à partir de photos
-  (Pl@ntNet) » propose des espèces à partir d'une à cinq photos. Les textes des sources sont à relire et à simplifier
-  pour des 6e, et la famille à écrire en français.
+  (Pl@ntNet) » propose des espèces à partir d'une à cinq photos. « Cocher les champs encore vides » laisse de côté ce
+  qui est à relire : les textes des sources, à simplifier pour des 6e, et le statut UICN, à vérifier. La famille arrive
+  en français (Canidae devient Canidés), ses accents restent à vérifier. Si GBIF signale que le nom latin est un
+  synonyme, l'avertissement s'affiche en premier. Un champ sans source sûre n'est pas proposé.
 - **« Mon journal »** : un article qui fait monter le compte du journal montre un « +1 ». Il faut au moins
   40 caractères écrits par l'élève : une image, un élément inséré ou une adresse ne comptent pas.
 - **Le lexique du voyage** ne montre à un élève que les fiches de son monde et des mondes déjà traversés ; les notes

@@ -7,7 +7,7 @@ import { GLButton } from '../ui/GLButton.jsx';
 /**
  * Propositions d'une pré-saisie, à reprendre une par une. Rien n'est coché au départ ; un champ
  * déjà rempli montre ce que la reprise remplacerait. La source de chaque proposition reste
- * visible. Sert à la pré-saisie des sources externes et à Pl@ntNet.
+ * visible. Un texte à relire (`aRelire`) ne se coche qu'à la main. Sert à la pré-saisie des sources externes et à Pl@ntNet.
  *
  * @param {object} props
  * @param {Array<object>} props.propositions (`glSpeciesPrefillPropositions`, `glSpeciesPlantnetPropositions`)
@@ -31,7 +31,7 @@ export function GLSpeciesPrefillChoices({
     ...propositions.filter((p) => coches[p.id]),
     ...photos.filter((p) => p.id === photoChoisie),
   ];
-  const vides = propositions.filter((p) => !p.actuelle);
+  const vides = propositions.filter((p) => !p.actuelle && !p.aRelire);
 
   if (propositions.length === 0 && photos.length === 0) {
     return (
@@ -63,6 +63,9 @@ export function GLSpeciesPrefillChoices({
         >
           Cocher les champs encore vides
         </GLButton>
+      ) : null}
+      {propositions.some((p) => p.aRelire) ? (
+        <p className="gl-hint">Ce qui est à relire se coche à part, après lecture.</p>
       ) : null}
       <ul className="gl-species-prefill__liste">
         {propositions.map((p) => (
