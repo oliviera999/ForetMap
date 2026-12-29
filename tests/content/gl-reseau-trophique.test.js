@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Migrations 427 et 430 : le réseau trophique des fiches G&L. Sur une base neuve, seules quelques espèces
+ * Migrations 427, 430 et 431 : le réseau trophique des fiches G&L. Sur une base neuve, seules quelques espèces
  * existent : les contrôles portent alors sur les liens présents, et la part « corpus » est sautée
  * (elle tourne sur la base du banc, `npm run gl:sim:db`).
  *
@@ -93,6 +93,47 @@ test('430 : l’amadouvier est une fiche complète, décomposeur, avec une photo
   assert.ok(fiche.photo_credit && fiche.photo_licence);
   for (const champ of ['description_courte', 'anecdote', 'observation_terrain', 'adaptations_cles'])
     assert.equal(findForbiddenString(fiche[champ] || ''), null, champ);
+});
+
+test('431 : l’otocyon est une fiche complète de la savane, avec une photo créditée', async () => {
+  const [fiche] = await queryAll("SELECT * FROM gl_species WHERE species_code = 'SP0279'");
+  assert.ok(fiche, 'la fiche SP0279 existe');
+  assert.equal(fiche.nom_scientifique, 'Otocyon megalotis');
+  assert.equal(fiche.biome_slug, 'savane');
+  assert.equal(fiche.type, 'faune');
+  assert.equal(fiche.statut, 'actif');
+  for (const champ of ['photo_url', 'photo_licence_url', 'wikipedia_url'])
+    assert.match(fiche[champ], /^https:/);
+  assert.ok(fiche.photo_credit && fiche.photo_licence);
+  const textes = [
+    'nom_commun',
+    'groupe',
+    'famille',
+    'statut_iucn',
+    'role_ecologique',
+    'adaptations_cles',
+    'taille_adulte',
+    'poids_adulte',
+    'regime_alimentaire',
+    'longevite',
+    'reproduction',
+    'observation_terrain',
+    'description_courte',
+    'anecdote',
+    'mots_cles',
+  ];
+  for (const champ of textes) {
+    assert.ok(String(fiche[champ] || '').trim(), champ);
+    assert.equal(findForbiddenString(fiche[champ]), null, champ);
+  }
+});
+
+test('431 : l’otocyon n’entre ni dans la Trame, ni dans les zones de fouille', () => {
+  const dossier = path.join(__dirname, '../../data/gl/tenir');
+  const fichiers = fs.readdirSync(dossier).filter((f) => /^(trame-|chasse-zones).*\.json$/.test(f));
+  assert.ok(fichiers.includes('chasse-zones.json') && fichiers.includes('trame-reseaux.json'));
+  for (const f of fichiers)
+    assert.doesNotMatch(fs.readFileSync(path.join(dossier, f), 'utf8'), /SP0279|otocyon/i, f);
 });
 
 test('corpus : dans les biomes joués, la plupart des espèces tiennent au réseau', async (t) => {
