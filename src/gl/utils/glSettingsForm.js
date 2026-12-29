@@ -235,11 +235,6 @@ export const MODULE_TOGGLES = [
     hint: 'Affiche la gestion mascottes/packs.',
   },
   {
-    key: 'modules.context_comments_enabled',
-    label: 'Commentaires contextuels',
-    hint: 'Prépare le module commentaires GL.',
-  },
-  {
     key: 'modules.forum_enabled',
     label: 'Forum',
     hint: 'Active le forum GL (API refusée si coupé).',

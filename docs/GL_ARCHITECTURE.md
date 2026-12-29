@@ -30,19 +30,18 @@ Couches **autorisées** (sans fusionner auth, thème `gl-theme` ni catalogues m�
 | Miroir serveur GL     | `lib/gl-pack/mascotPack.js` via **`npm run sync:gl-pack-lib`** (enchaîné par **`npm run build`**)                                               | Validation Zod `/api/gl/mascots/packs*` sans `src/`                                                                                                                                                                                                                                                      |
 | Miroir serveur visite | `lib/visit-pack/` via **`npm run sync:visit-pack-lib`**                                                                                         | Validation packs visite                                                                                                                                                                                                                                                                                  |
 | Renderer mascotte     | `src/shared/mascot/VisitMapMascotRenderer.jsx` via `GLMascotRenderer`                                                                           | Mascottes `foretmap` dans le plateau GL                                                                                                                                                                                                                                                                  |
-| Collab                | `lib/shared/contextCommentsCore.js` (qui s'appuie sur `lib/shared/reactionEmojiCore.js`, lui-même aussi requis par `routes/forum.js`)           | Routeurs fins `routes/context-comments.js` et `routes/gl/context-comments.js`                                                                                                                                                                                                                            |
+| Collab                | `lib/shared/contextCommentsCore.js` (qui s'appuie sur `lib/shared/reactionEmojiCore.js`, lui-même aussi requis par `routes/forum.js`)           | Routeur fin `routes/context-comments.js` (ForetMap) et `routes/staff-plan.js` (Plan)                                                                                                                                                                                                                     |
 | Progression lecture   | `lib/shared/learningAckCore.js`, `src/shared/components/LearningAcknowledgeButton.jsx`                                                          | Accusés « lu / appris / étudié » (ForêtMap tutos + GL espèces, glossaire, tutos via `routes/gl/learning.js` et table `gl_learning_acknowledgements`)                                                                                                                                                     |
 | Statistiques joueurs  | `lib/glPlayerStats.js`, `routes/gl/stats.js`, `src/gl/components/GLStatsView.jsx`                                                               | Stats perso (`GET /api/gl/stats/me`) et collectives classe (`GET /api/gl/stats/class`, permission `gl.players.manage`) — vitalité + apprentissages                                                                                                                                                       |
 | Identité / groupes    | `lib/glGroupBridge.js`, `lib/glPlayerIdentity.js`, `lib/glIdentityReconcile.js`, `groups` + `group_members`, `gl_classes.foretmap_group_id`     | **Identités unifiées** (migration 211) : chaque joueur GL a un compte `users` lié (FK `fk_gl_players_user`), qui porte mot de passe, e-mail, `google_sub`, `password_must_reset`, `token_epoch` ; `gl_players` ne garde que le gameplay. Classe GL ↔ groupe ForetMap miroir. Rapport / rattrapage : `GET | POST /api/gl/admin/players/reconcile` |
 
 **À ne pas mutualiser** : tables gameplay `gl_*` (hors lien groupe), RBAC JWT GL, sessions, cookies, redirections OAuth, claims, palette de repli `glMascotCatalog.js` (ids `gl-*`, plus proposée au choix), styles couleur GL.
 
-**Commentaires contextuels** : types `gl_*` uniquement sur **`/api/gl/context-comments`** (retirés de
-l’API ForetMap standard pour éviter deux chemins JWT). ⚠️ **Backend seul à ce jour** : la route est
-montée, testée et branchée sur `contextCommentsCore`, mais **aucune UI G&L ne la consomme** — le
-composant `GLContextComments` écrit en juillet 2026 n’a jamais été monté et a été retiré au ménage
-de la v1.90.1 (récupérable dans l’historique Git). Câbler l’UI reste à faire ; côté ForetMap,
-`src/components/context-comments.jsx` est en service et sert de modèle.
+**Commentaires contextuels** : G&L n'en a plus (décision du 29/12/2026, aucun écran ne s'en servait).
+Le noyau `contextCommentsCore` sert ForetMap et le Plan. La table commune `context_comments` peut
+garder d'anciennes lignes `gl_*` : aucune route ne les sert, et la purge comme l'export d'un compte
+joueur continuent de les traiter. Un ancien réglage `modules.context_comments_enabled` resté dans
+`gl_settings` est ignoré.
 
 ## Routage produit
 
@@ -398,8 +397,6 @@ Tables GL préfixées `gl_` :
   zéro. Le serveur rejouant le droit à chaque abonnement, un élève remis dans son équipe revient
   sans rechargement. `resubscribeGlGame(token, gameId)` réabonne tout de suite ;
   `isGlGameSubscriptionRefused(token, gameId)` dit si la salle est refusée.
-- **Commentaires de contexte GL** : aucune émission temps réel (A16). La salle
-  `domain:context_comments` est celle de ForetMap, et aucun écran GL ne lit ces signaux.
 
 ## Forum commun ForetMap / GL
 
