@@ -53,6 +53,10 @@ const FORBIDDEN_MODULES = [
   'src/gl/utils/glPistesAudio.js',
   // La page de confidentialité (`/confidentialite`).
   'src/shared/privacy/PrivacyNoticePage.jsx',
+  // Les deux écritures de la boîte (`DEC-202`, `DEC-203`) : elles partent avec leurs écrans.
+  'src/shared/fonts/glMainSelene.js',
+  'src/shared/fonts/glMainCopiste.js',
+  'src/gl/styles/gl-mains.css',
 ];
 
 /** Spécificateurs des imports et réexports statiques d'un fichier (pas les `import()`). */
