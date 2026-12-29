@@ -21,10 +21,39 @@ const {
   splitSqlStatements,
 } = require('../database');
 const { signAuthToken } = require('../middleware/requireTeacher');
+const { findForbiddenString } = require('../lib/shared/glGardeFousCore');
 
-const RATTACHER = splitSqlStatements(
+const MIGRATION = splitSqlStatements(
   fs.readFileSync(path.join(__dirname, '../migrations/450_gl_species_clades.sql'), 'utf8'),
-).filter((s) => /UPDATE gl_species/.test(s));
+);
+const RATTACHER = MIGRATION.filter((s) => /SET clade_id/.test(s));
+const CORRIGER = MIGRATION.filter((s) => /SET (attribute_simple|anecdote)/.test(s));
+
+/** Textes que la migration 450 remplace : `[groupe, texte des migrations 381 et 388, début du nouveau]`. */
+const TEXTES = [
+  [
+    'tetrapodes',
+    "Squelette à l'intérieur du corps et quatre membres : pattes, ailes ou nageoires charnues",
+    'Quatre membres',
+  ],
+  [
+    'actinopterygiens',
+    "Ils vivent dans l'eau et nagent avec des nageoires ; corps souvent couvert d'écailles",
+    'Des nageoires et des branchies',
+  ],
+  [
+    'champignons',
+    'Ni plantes ni animaux : jamais verts, ils absorbent leur nourriture là où ils poussent',
+    'Ni plantes ni animaux\u00a0: ils absorbent',
+  ],
+  [
+    'amphibiens',
+    "Peau nue et humide ; les petits, les têtards, vivent dans l'eau",
+    'Peau nue, sans écailles',
+  ],
+];
+const DRYAS_AVANT =
+  'Elle a donné son nom au Dryas, période climatique froide du début de notre ère.';
 
 const stamp = Date.now();
 const suffixe = String(stamp).slice(-8);
@@ -174,6 +203,52 @@ test('migration 450 : rejouée, elle ne change rien et garde un groupe posé à 
       for (const sql of RATTACHER) await tx.execute(sql);
       const garde = (await lire(tx)).find((e) => e.species_code === 'SP0001');
       assert.equal(garde.clade_id, 'vivant');
+      throw annuler;
+    }),
+    (e) => e === annuler,
+  );
+});
+
+test('migration 450 : textes corrigés, avec ou sans insécable ; une retouche à la main reste', async () => {
+  assert.equal(CORRIGER.length, TEXTES.length + 1);
+  const annuler = new Error('annuler');
+  const lire = async (tx, id) =>
+    (await tx.queryOne('SELECT attribute_simple AS t FROM clades WHERE id = ?', [id])).t;
+  const poser = (tx, id, texte) =>
+    tx.execute('UPDATE clades SET attribute_simple = ? WHERE id = ?', [texte, id]);
+  const corriger = async (tx) => {
+    for (const sql of CORRIGER) await tx.execute(sql);
+  };
+  await assert.rejects(
+    withTransaction(async (tx) => {
+      await tx.execute(
+        `INSERT INTO gl_species (species_code, biome_slug, type, nom_commun, anecdote)
+         VALUES ('SP0064', 'sahara', 'flore', 'Dryade', ?)
+         ON DUPLICATE KEY UPDATE anecdote = VALUES(anecdote)`,
+        [DRYAS_AVANT],
+      );
+      for (const [id, avant, apres] of TEXTES) {
+        for (const pose of [avant, avant.replace(/ ([:;])/g, '\u00a0$1')]) {
+          await poser(tx, id, pose);
+          await corriger(tx);
+          const texte = await lire(tx, id);
+          assert.ok(texte.startsWith(apres), `${id} : ${texte}`);
+          assert.equal(findForbiddenString(texte), null, texte);
+          await corriger(tx);
+          assert.equal(await lire(tx, id), texte);
+        }
+        await poser(tx, id, `${avant}.`);
+        await corriger(tx);
+        assert.equal(await lire(tx, id), `${avant}.`);
+      }
+      const dryade = () =>
+        tx.queryOne("SELECT anecdote FROM gl_species WHERE species_code = 'SP0064'");
+      const { anecdote } = await dryade();
+      assert.match(anecdote, /dernière glaciation, il y a environ 12 000 ans\.$/);
+      assert.equal(findForbiddenString(anecdote), null);
+      await tx.execute("UPDATE gl_species SET anecdote = 'À moi' WHERE species_code = 'SP0064'");
+      await corriger(tx);
+      assert.equal((await dryade()).anecdote, 'À moi');
       throw annuler;
     }),
     (e) => e === annuler,
