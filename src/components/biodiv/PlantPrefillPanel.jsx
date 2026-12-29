@@ -9,11 +9,13 @@ import {
 import { applyPrefillToForm } from '../../utils/plantPrefillApply.js';
 import { PHOTO_FIELD_KEYS, PLANT_PHOTO_FIELD_OPTIONS } from '../../constants/plantMetaSections.js';
 import {
-  PrefillSourcesSelector,
-  SPECIES_PREFILL_SOURCE_CHECKBOXES,
-} from './PrefillSourcesSelector.jsx';
+  allPrefillSourcesChecked,
+  buildAutofillQueryString,
+  selectedPrefillSourceIds,
+} from '../../shared/biodiv/speciesPrefill.js';
+import { PrefillSourcesSelector } from '../../shared/biodiv/PrefillSourcesSelector.jsx';
+import { PrefillSourceBadge } from '../../shared/biodiv/PrefillSourceBadge.jsx';
 import { PrefillPhotoCard } from './PrefillPhotoCard.jsx';
-import { PrefillSourceBadge } from './PrefillSourceBadge.jsx';
 import { IconSparkles } from '../../shared/icons.jsx';
 
 const SPECIES_PREFILL_FIELDS = [
@@ -109,9 +111,7 @@ export function PlantPrefillPanel({
   const [prefillPhotoSelections, setPrefillPhotoSelections] = useState({});
   /** Clés `${field}:${idx}` pour masquer l’aperçu image après erreur de chargement. */
   const [prefillThumbBroken, setPrefillThumbBroken] = useState({});
-  const [prefillSources, setPrefillSources] = useState(() =>
-    Object.fromEntries(SPECIES_PREFILL_SOURCE_CHECKBOXES.map((o) => [o.id, true])),
-  );
+  const [prefillSources, setPrefillSources] = useState(allPrefillSourcesChecked);
 
   useEffect(() => {
     setPrefillThumbBroken({});
@@ -134,9 +134,7 @@ export function PlantPrefillPanel({
       onToast?.('Indique un nom (ou nom scientifique) avec au moins 2 caractères.');
       return;
     }
-    const selectedSourceIds = SPECIES_PREFILL_SOURCE_CHECKBOXES.filter(
-      (o) => prefillSources[o.id],
-    ).map((o) => o.id);
+    const selectedSourceIds = selectedPrefillSourceIds(prefillSources);
     if (selectedSourceIds.length === 0) {
       onToast?.('Coche au moins une source pour la pré-saisie.');
       return;
@@ -144,16 +142,13 @@ export function PlantPrefillPanel({
     setPrefillLoading(true);
     setPrefillError('');
     try {
-      const hintParams = new URLSearchParams();
-      hintParams.set('q', prefillQuery);
-      const sciHint = String(form?.scientific_name || '').trim();
-      const nameHint = String(form?.name || '').trim();
-      if (sciHint) hintParams.set('hint_scientific', sciHint.slice(0, 120));
-      if (nameHint) hintParams.set('hint_name', nameHint.slice(0, 120));
-      if (selectedSourceIds.length < SPECIES_PREFILL_SOURCE_CHECKBOXES.length) {
-        hintParams.set('sources', selectedSourceIds.join(','));
-      }
-      const data = await api(`/api/plants/autofill?${hintParams.toString()}`);
+      const queryString = buildAutofillQueryString({
+        query: prefillQuery,
+        scientificName: form?.scientific_name,
+        commonName: form?.name,
+        sourceIds: selectedSourceIds,
+      });
+      const data = await api(`/api/plants/autofill?${queryString}`);
       setPrefillResult(data || null);
       setSelectedFields(
         buildPrefillFieldSelection(data, formRef.current || {}, {

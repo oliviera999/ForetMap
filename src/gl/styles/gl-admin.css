@@ -9,6 +9,7 @@
  * il ne pèse donc pas sur le chargement initial de la page GL.
  */
 @import '../../shared/styles/disclosure.css';
+@import '../../shared/styles/species-prefill.css';
 
 .gl-board-fit-layer .gl-kingdom-map-overlay {
   position: absolute;
@@ -1832,4 +1833,83 @@ details.admin-section > summary::after {
   min-height: 20px;
   height: 20px;
   margin: 0;
+}
+
+/* Pré-saisie d'une fiche espèce : propositions à cocher, photos à choisir. */
+.gl-species-prefill {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--gl-radius-control);
+}
+
+.gl-species-prefill h4 {
+  margin: 0 0 6px;
+}
+
+.gl-species-prefill__liste,
+.gl-species-prefill__grille {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-species-prefill__liste > li {
+  padding: 6px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Case et libellé sur une ligne, malgré les champs pleine largeur de `.gl-form`. */
+.gl-form .gl-species-prefill__ligne,
+.gl-form .species-prefill__source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.gl-form .gl-species-prefill__ligne input,
+.gl-form .species-prefill__source input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+}
+
+.gl-species-prefill__valeur,
+.gl-species-prefill__actuelle {
+  margin: 0 0 4px 28px;
+  overflow-wrap: anywhere;
+}
+
+.gl-species-prefill__actuelle {
+  font-size: var(--text-sm);
+  color: var(--ink-warning);
+}
+
+.gl-species-prefill__photos {
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--gl-radius-control);
+}
+
+.gl-species-prefill__grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.gl-species-prefill__grille img {
+  width: 100%;
+  height: 130px;
+  object-fit: contain;
+}
+
+.gl-species-prefill .species-prefill__sources-grid,
+.gl-species-prefill .species-prefill__plantnet-body {
+  margin-top: 0;
+  padding: 0 10px 10px;
 }

@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { PrefillSourceBadge } from '../../../src/components/biodiv/PrefillSourceBadge.jsx';
+import { PrefillSourceBadge } from '../../../src/shared/biodiv/PrefillSourceBadge.jsx';
 
 describe('PrefillSourceBadge', () => {
   test('source openai → badge « OpenAI »', () => {

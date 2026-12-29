@@ -220,6 +220,18 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   page dans la limite de la semaine.
 - **Les espèces** (« Les espèces ») : rangées en « Les animaux », puis « Les plantes » (les champignons à part, « Les
   champignons »), sans les classes ; le nom commun s'affiche en entier, le nom latin seulement dans la fiche.
+- **Les groupes d'une espèce** : la fiche montre « Ses groupes parmi les êtres vivants », du plus large au plus précis
+  (« Êtres vivants › Animaux › Vertébrés… »). L'élève touche un groupe, ou l'ouvre au clavier, et lit ce que ses
+  membres ont en commun. Il voit les grands groupes du collège ; le prof peut déplier tous les groupes par « Pour aller
+  plus loin ». Ces groupes disent la parenté actuelle : un champignon n'est pas dans les plantes. Le lichen, association
+  d'un champignon et d'une algue, est rangé avec les champignons. Une espèce sans groupe n'affiche rien : c'est le cas
+  d'une espèce ajoutée dans l'éditeur ou par import, où le groupe ne se saisit pas.
+- **Remplir une fiche d'espèce plus vite** : dans la « Saisie manuelle » des espèces, le bloc « Pré-saisie » cherche
+  l'espèce dans des sources publiques (Wikipédia, GBIF…). Le prof coche ce qu'il reprend ; rien ne s'écrit sans ce
+  choix, et un champ déjà rempli montre la valeur qui serait remplacée. La source de chaque proposition reste visible.
+  Une photo se choisit avec son crédit et sa licence. Pour une plante, « Identifier une plante à partir de photos
+  (Pl@ntNet) » propose des espèces à partir d'une à cinq photos. Les textes des sources sont à relire et à simplifier
+  pour des 6e, et la famille à écrire en français.
 - **« Mon journal »** : un article qui fait monter le compte du journal montre un « +1 ». Il faut au moins
   40 caractères écrits par l'élève : une image, un élément inséré ou une adresse ne comptent pas.
 - **Le lexique du voyage** ne montre à un élève que les fiches de son monde et des mondes déjà traversés ; les notes

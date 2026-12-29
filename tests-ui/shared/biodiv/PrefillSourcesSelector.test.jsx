@@ -1,9 +1,7 @@
 import { describe, test, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import {
-  PrefillSourcesSelector,
-  SPECIES_PREFILL_SOURCE_CHECKBOXES,
-} from '../../../src/components/biodiv/PrefillSourcesSelector.jsx';
+import { PrefillSourcesSelector } from '../../../src/shared/biodiv/PrefillSourcesSelector.jsx';
+import { SPECIES_PREFILL_SOURCE_CHECKBOXES } from '../../../src/shared/biodiv/speciesPrefill.js';
 
 const allChecked = () =>
   Object.fromEntries(SPECIES_PREFILL_SOURCE_CHECKBOXES.map((o) => [o.id, true]));

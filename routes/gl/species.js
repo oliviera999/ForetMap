@@ -29,6 +29,10 @@ const { listVisitedWorlds } = require('../../lib/glVisitedWorlds');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
 const { glEditRevision, withGlEditRevision } = require('../../lib/glEditRevision');
 const { normalizeOptionalString } = require('../../lib/shared/httpHelpers');
+const speciesService = require('../../lib/biodiv/speciesService');
+const { logRouteError } = require('../../lib/routeLog');
+const { cladePath, COLLAPSE_PROFILE_COLLEGE } = require('../../lib/clades');
+const { loadAllClades } = require('../../lib/biodiv/cladesRead');
 /** Filtres de requête optionnels (`?q=`, `?categorie=`…) : chaîne rognée ou `null`. */
 const normalizeOptionalFilter = normalizeOptionalString;
 const normalizeBiomeSlug = normalizeOptionalString;
@@ -116,7 +120,7 @@ router.get(
             statut_iucn, endemique, role_ecologique, adaptations_cles, taille_adulte, poids_adulte,
             regime_alimentaire, longevite, reproduction, observation_terrain, description_courte,
             anecdote, present_dans_qcm, mots_cles, wikipedia_title, wikipedia_url, photo_url, photo_locale, photo_credit,
-            photo_licence, photo_licence_url, statut
+            photo_licence, photo_licence_url, statut, clade_id
        FROM gl_species
       WHERE biome_slug = ? AND statut = 'actif'
       ORDER BY type ASC, groupe ASC, nom_commun ASC`,
@@ -134,6 +138,45 @@ router.get(
       'species_code',
     );
     return res.json({ biome, items });
+  }),
+);
+
+/**
+ * GET /api/gl/species/autofill?q= — pré-saisie d'une fiche depuis les sources publiques (T23).
+ * Même service que `GET /api/plants/autofill` : mêmes clés, mêmes limites, même cache. Lecture
+ * seule : la personne choisit ce qu'elle reprend dans l'éditeur. Déclarée avant `/species/:code`.
+ */
+router.get(
+  '/species/autofill',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (req, res) => {
+    try {
+      const { status, body } = await speciesService.autofill(req.query || {});
+      return res.status(status).json(body);
+    } catch (err) {
+      logRouteError(err, req, 'Pré-saisie biodiversité externe en échec');
+      return res
+        .status(502)
+        .json({ error: 'Impossible de récupérer une pré-saisie pour le moment' });
+    }
+  }),
+);
+
+/**
+ * POST /api/gl/species/plantnet-identify — identification d'une plante par photos (Pl@ntNet), même
+ * service que `POST /api/plants/plantnet-identify` : la clé reste côté serveur, rien n'est écrit.
+ */
+router.post(
+  '/species/plantnet-identify',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (req, res) => {
+    try {
+      const { status, body } = await speciesService.plantnetIdentify(req.body);
+      return res.status(status).json(body);
+    } catch (err) {
+      logRouteError(err, req, 'Identification Pl@ntNet en échec');
+      return res.status(502).json({ error: 'Identification Pl@ntNet temporairement indisponible' });
+    }
   }),
 );
 
@@ -162,6 +205,29 @@ router.get(
   }),
 );
 
+/**
+ * GET /api/gl/species/:code/clade-path — fil « Êtres vivants › … » de l'espèce, avec le caractère
+ * partagé de chaque groupe. Arbre réduit du collège ; `?profile=complet` : tous les groupes.
+ * `path: []` pour une espèce sans groupe : la fiche n'affiche alors rien.
+ */
+router.get(
+  '/species/:code/clade-path',
+  requireGlPermission('gl.read'),
+  asyncHandler(async (req, res) => {
+    const code = String(req.params.code || '').trim();
+    const row = await queryOne(
+      'SELECT clade_id, statut FROM gl_species WHERE species_code = ? LIMIT 1',
+      [code],
+    );
+    if (!row || (row.statut !== 'actif' && !hasGlPermission(req.glAuth, 'gl.content.manage'))) {
+      return res.status(404).json({ error: 'Espèce introuvable' });
+    }
+    if (!row.clade_id) return res.json({ path: [], collapsed: false });
+    const profile = req.query?.profile === 'complet' ? null : COLLAPSE_PROFILE_COLLEGE;
+    return res.json(cladePath(await loadAllClades(), row.clade_id, profile));
+  }),
+);
+
 const ADMIN_SPECIES_LIST_LIMIT = 500;
 
 function handleSpeciesCrudError(res, err) {
@@ -181,7 +247,7 @@ async function loadAdminSpeciesDetail(code) {
             statut_iucn, endemique, role_ecologique, adaptations_cles, taille_adulte, poids_adulte,
             regime_alimentaire, longevite, reproduction, observation_terrain, description_courte,
             anecdote, present_dans_qcm, mots_cles, wikipedia_title, wikipedia_url, photo_url, photo_locale, photo_credit,
-            photo_licence, photo_licence_url, statut
+            photo_licence, photo_licence_url, statut, clade_id
        FROM gl_species
       WHERE species_code = ?
       LIMIT 1`,

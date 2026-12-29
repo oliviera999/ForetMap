@@ -22,3 +22,12 @@ La pré-saisie textuelle agrégée **`GET /api/plants/autofill`** **n’inclut p
 - **Activation** : `PLANTNET_API_KEY` + **`SPECIES_AUTOFILL_PLANTNET=1`** (même couple qu’auparavant côté `.env`).
 - **Optionnel** : **`PLANTNET_PROJECT`** (défaut côté identify : **`all`** si absent ; sinon valeur du projet Pl@ntNet), **`PLANTNET_LANG`** (défaut **`fr`**, passé en query `lang` de l’identify).
 - **Conditions** : respecter les quotas, la mention des auteurs et la doc « [Using images](https://my.plantnet.org/doc/references/using-images) » ; ne pas exposer la clé côté client.
+
+## Gnomes & Licornes : la même pré-saisie dans l’éditeur d’espèces
+
+L’éditeur d’espèces de G&L passe par **`GET /api/gl/species/autofill`** et **`POST /api/gl/species/plantnet-identify`** (droit `gl.content.manage`). Ces deux routes appellent le même service que ForetMap (`lib/biodiv/speciesService.js`) : mêmes variables `.env`, mêmes quotas, mêmes limites, même cache et même journal.
+
+- **Correspondance des champs** : `src/gl/utils/glSpeciesPrefill.js` dit pour chaque champ de la pré-saisie la colonne de `gl_species` qui le reçoit, ou la raison de l’écarter. Un champ ajouté au service sans y être rangé fait échouer `tests/gl-species-prefill.test.js`.
+- **Écran** : `GLSpeciesPrefillPanel.jsx`. Rien n’est coché d’avance ; un champ déjà rempli montre la valeur qui serait remplacée ; la source et la confiance restent visibles. Une photo se reprend avec son crédit et sa licence.
+- **Pl@ntNet** : proposé seulement pour une plante (type « Flore », hors champignons et lichens).
+- **Partie commune du front** : `src/shared/biodiv/` (sources, requête, formulaire Pl@ntNet), avec le transport injecté par chaque produit.

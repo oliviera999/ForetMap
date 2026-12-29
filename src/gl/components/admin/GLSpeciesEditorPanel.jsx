@@ -17,6 +17,7 @@ import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';
 import { GLSelect } from '../ui/GLSelect.jsx';
 import { GLSpeciesField } from './GLSpeciesField.jsx';
+import { GLSpeciesPrefillPanel } from './GLSpeciesPrefillPanel.jsx';
 
 export function GLSpeciesEditorPanel() {
   const { confirm } = useAppDialogs();
@@ -215,6 +216,9 @@ export function GLSpeciesEditorPanel() {
               />
             ))}
             <GLSpeciesField fieldKey="statut" value={form.statut} onChange={setField} />
+
+            {/* Clé = code : une réponse arrivée après un changement de fiche ne la suit pas. */}
+            <GLSpeciesPrefillPanel key={form.species_code} form={form} setForm={setForm} />
 
             {GL_SPECIES_DETAIL_SECTIONS.filter((s) => s.id !== 'reference').map((section) => (
               <details key={section.id} open={section.id === 'ecologie'}>
