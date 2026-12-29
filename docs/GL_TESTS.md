@@ -123,7 +123,7 @@ Ce document centralise les commandes et la matrice de couverture pour Gnomes & L
 ### Validation Zod (O7) et utilitaires
 
 - `gl-learning.test.js`, `gl-learning-validation.test.js`
-- `gl-forum-query-validation.test.js`, `gl-context-comments-query-validation.test.js`, `gl-tutorials-query-validation.test.js`, `gl-stats-query-validation.test.js`
+- `gl-forum-query-validation.test.js`, `gl-tutorials-query-validation.test.js`, `gl-stats-query-validation.test.js`
 - `gl-marker-appearance.test.js`, `gl-marker-effects.test.js`, `gl-marker-lore-question-pool.test.js`, `gl-marker-present-question.test.js`, `gl-marker-question-pool.test.js`
 - `gl-norm-map-coords.test.js`, `gl-point-in-polygon.test.js`, `gl-pack-lib-mirror.test.js`, `gl-collab-extensions.test.js`
 

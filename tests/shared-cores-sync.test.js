@@ -64,6 +64,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'glTenirEscalierCore.js',
     'glTenirPermissionsCore.js',
     'glTrameCore.js',
+    'glossaryDepthCore.js',
     'glossarySearchCore.js',
     'idKeyLeadCore.js',
     'locationLinksCore.js',
@@ -185,13 +186,7 @@ test('les modules serveur réexportent leur noyau partagé, sans copie', () => {
     '../lib/pedagoScales': ['pedagoScales', null],
     '../lib/foretmapGlossaryAutolink': [
       'foretmapGlossaryAutolinkCore',
-      [
-        'buildGlossaryLinkEntries',
-        'autolinkPlainText',
-        'autolinkHtmlTextNodes',
-        'isGlossaryNiveauWithinDepth',
-        'filterGlossaryItemsByDepth',
-      ],
+      ['buildGlossaryLinkEntries', 'autolinkPlainText', 'autolinkHtmlTextNodes'],
     ],
     '../lib/shared/reactionEmojiCore': ['reactionEmojiListCore', ['parseReactionEmojiList']],
     '../lib/locationLinks': [

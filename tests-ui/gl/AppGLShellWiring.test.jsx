@@ -73,7 +73,9 @@ vi.mock('../../src/shared/usage/reportUsage.js', async (importOriginal) => ({
 
 // Grosses vues d'onglet : des sondes. La barre et les commandes sont l'objet du test.
 vi.mock('../../src/gl/components/GLMapView.jsx', () => ({
-  GLMapView: () => <div data-testid="sonde-plateau" />,
+  GLMapView: ({ glossaryLinkItems = [] }) => (
+    <div data-testid="sonde-plateau">{glossaryLinkItems.map((t) => t.glossary_code).join(' ')}</div>
+  ),
 }));
 vi.mock('../../src/gl/components/GLSeuilView.jsx', () => ({
   GLSeuilView: () => <div data-testid="sonde-sac" />,
@@ -202,6 +204,33 @@ describe('AppGL — montage du compte d’un élève (barre et commandes)', () =
     const dock = container.querySelector('.fm-floating-dock');
     expect(within(dock).getByRole('button', { name: 'Comprendre le jeu' })).toBeInTheDocument();
     expect(screen.queryByTestId('gl-topbar-actions')).toBeNull();
+  });
+
+  test('mots soulignés : ceux de la 6e pour un élève, tous pour le prof', async () => {
+    routes.overrides = {
+      '/api/gl/glossary?': {
+        items: [
+          { glossary_code: 'GL_BASE', terme: 'biome', niveau: 'base' },
+          { glossary_code: 'GL_PLUS', terme: 'stomate', niveau: 'approfondissement' },
+          { glossary_code: 'GL_AVANCE', terme: 'minéralisation', niveau: 'avance' },
+        ],
+      },
+    };
+    vueTelephone(1280);
+    localStorage.setItem('gl_active_tab', 'maps');
+    const eleve = render(<AppGL />);
+    await waitFor(() => expect(screen.getByTestId('sonde-plateau')).toHaveTextContent('GL_BASE'));
+    expect(screen.getByTestId('sonde-plateau')).toHaveTextContent(/^GL_BASE$/);
+    eleve.unmount();
+
+    session.current = {
+      token: 'jeton-mj-mots',
+      auth: { userType: 'gl_admin', userId: 3, displayName: 'Prof Test', roleSlug: 'gl_mj' },
+    };
+    render(<AppGL />);
+    await waitFor(() =>
+      expect(screen.getByTestId('sonde-plateau')).toHaveTextContent('GL_BASE GL_PLUS GL_AVANCE'),
+    );
   });
 
   test('tutoriel d’Olu : un compte neuf est accueilli, sous la mémoire de son compte', async () => {

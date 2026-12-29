@@ -95,7 +95,6 @@ const glChaptersRouter = require('./routes/gl/chapters');
 const glMascotsRouter = require('./routes/gl/mascots');
 const glAdminRouter = require('./routes/gl/admin');
 const glReferenceDocsRouter = require('./routes/gl/reference-docs');
-const glContextCommentsRouter = require('./routes/gl/context-comments');
 const glForumRouter = require('./routes/gl/forum');
 const glMarketRouter = require('./routes/gl/market');
 const glTutorialsRouter = require('./routes/gl/tutorials');
@@ -602,7 +601,6 @@ app.use('/api/gl', glQcmRouter);
 app.use('/api/gl', glGamesRouter);
 // « Tenir à deux », lot 2 : lien de classe (QR permanent) et sessions d'équipe des tablettes.
 app.use('/api/gl', glClassLinkRouter);
-app.use('/api/gl/context-comments', glContextCommentsRouter);
 app.use('/api/gl/forum', glForumRouter);
 app.use('/api/gl/market', glMarketRouter);
 app.use('/api/gl/learning', glLearningRouter);
