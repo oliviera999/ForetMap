@@ -42,7 +42,7 @@ describe('buildGatingQuizIntroMessage — ne plus promettre un blocage qui n’a
     });
     expect(msg).toContain('il te reste 2 erreurs possibles');
     // Le mensonge d'avant : « une erreur bloquera la validation » malgré la tolérance.
-    expect(msg).not.toMatch(/une erreur bloquera/);
+    expect(msg).not.toMatch(/bloqu/);
   });
 
   it('décompte la tolérance déjà entamée', () => {
@@ -59,8 +59,8 @@ describe('buildGatingQuizIntroMessage — ne plus promettre un blocage qui n’a
       retry_cooldown_hours: 6,
       cooldown_scope: 'question',
     });
-    expect(msg).toContain('bloquera cette question');
-    expect(msg).not.toContain('bloquera la validation');
+    expect(msg).toContain('tu pourras reprendre cette question dans 6 h');
+    expect(msg).not.toContain('tu pourras réessayer');
   });
 
   it('ne promet plus l’abandon « à tout moment » sans condition', () => {
@@ -70,7 +70,7 @@ describe('buildGatingQuizIntroMessage — ne plus promettre un blocage qui n’a
 });
 
 describe('buildGatingRules — accord avec la portée du verrou', () => {
-  it('ne dit plus « la validation sera bloquée » en portée question seule', () => {
+  it('en portée question seule, dit que seule la question est en pause', () => {
     const rules = buildGatingRules({
       required: true,
       ask_count: 2,
@@ -79,8 +79,8 @@ describe('buildGatingRules — accord avec la portée du verrou', () => {
       cooldown_scope: 'question',
       allowed_wrong_attempts: 0,
     }).join(' ');
-    expect(rules).toContain('la question ratée sera bloquée');
-    expect(rules).not.toContain('la validation sera bloquée');
+    expect(rules).toContain('Une erreur ne met en pause que cette question');
+    expect(rules).not.toMatch(/bloqu|raté/);
   });
 });
 
@@ -130,7 +130,7 @@ describe('buildWrongAnswerNotice — dire les essais restants', () => {
     ).toContain('Il te reste 1 erreur possible');
   });
 
-  it('prévient quand la prochaine erreur bloque', () => {
+  it('prévient quand la prochaine erreur pose le délai', () => {
     const msg = buildWrongAnswerNotice({
       locked: false,
       retry_hours: 6,
@@ -138,8 +138,7 @@ describe('buildWrongAnswerNotice — dire les essais restants', () => {
       wrong_attempts: 2,
       attempts_left: 0,
     });
-    expect(msg).toContain('la prochaine erreur bloquera la validation');
-    expect(msg).toContain('6 h');
+    expect(msg).toBe('Si tu te trompes, tu pourras réessayer dans 6 h.');
   });
 
   it('se tait quand il n’y a rien à annoncer (verrou posé, aucun délai, aucune tolérance)', () => {
@@ -160,7 +159,7 @@ describe('buildWrongAnswerNotice — dire les essais restants', () => {
         allowed_wrong_attempts: 1,
         attempts_left: 0,
       }),
-    ).toContain('bloquera cette question');
+    ).toBe('Si tu te trompes, tu pourras reprendre cette question dans 6 h.');
   });
 });
 

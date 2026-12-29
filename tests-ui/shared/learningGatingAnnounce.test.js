@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import { buildButtonAnnounce } from '../../src/shared/components/LearningAcknowledgeButton.jsx';
 import {
+  buildGatingQuizIntroMessage,
   buildGatingRules,
   pendingChallengeQuestions,
 } from '../../src/shared/utils/learningGatingChallengeClient.js';
@@ -33,12 +34,16 @@ describe('buildButtonAnnounce — prévenir avant le clic', () => {
   });
 
   test('une ressource verrouillée l’annonce, avec le délai', () => {
-    const locked = buildButtonAnnounce(
-      { required: true, locked: true, remaining_days: 2, ask_count: 1 },
-      'Compost',
-    );
+    const summary = { required: true, locked: true, remaining_days: 2, ask_count: 1 };
+    const locked = buildButtonAnnounce(summary, 'Compost');
     expect(locked.announceBadge).toBe('🔒');
-    expect(locked.announceTitle).toMatch(/2 jours/);
+    expect(locked.announceTitle).toBe(
+      'Pas encore : tu pourras réessayer de valider « Compost » dans 2 jours.',
+    );
+    // G&L garde sa phrase.
+    expect(buildButtonAnnounce(summary, 'Compost', { voix: 'gl' }).announceTitle).toBe(
+      'Validation de « Compost » bloquée encore 2 jours après une erreur.',
+    );
   });
 });
 
@@ -50,24 +55,43 @@ describe('buildGatingRules — dire ce qui va se passer', () => {
     expect(buildGatingRules(null)).toEqual([]);
   });
 
-  test('sans tolérance, annonce qu’une seule erreur bloque', () => {
-    const rules = buildGatingRules({ ...base, allowed_wrong_attempts: 0 });
-    expect(rules.join(' ')).toMatch(/une seule erreur/i);
-    expect(rules.join(' ')).toMatch(/3 jours/);
+  // Ce que lit l'élève avant de commencer : l'introduction, puis les règles.
+  const annonce = (challenge, options) =>
+    [
+      buildGatingQuizIntroMessage(1, 'Compost', challenge, 's', options),
+      ...buildGatingRules(challenge, options),
+    ].join(' ');
+
+  test('sans tolérance, le délai est dit une seule fois, sans « bloquée »', () => {
+    const texte = annonce({ ...base, allowed_wrong_attempts: 0 });
+    expect(texte).toContain('si tu te trompes, tu pourras réessayer dans 3 jours.');
+    expect(texte.match(/3 jours/g)).toHaveLength(1);
+    expect(texte).not.toMatch(/bloqu|raté/i);
   });
 
   test('avec tolérance, annonce le nombre d’erreurs restantes', () => {
-    const rules = buildGatingRules({ ...base, allowed_wrong_attempts: 2 });
-    expect(rules.join(' ')).toMatch(/2 erreurs/);
+    const texte = annonce({ ...base, allowed_wrong_attempts: 2 });
+    expect(texte).toContain(
+      'il te reste 2 erreurs possibles ; à la suivante, il faudra attendre 3 jours avant de réessayer.',
+    );
+    expect(texte).not.toMatch(/bloqu|raté/i);
+  });
+
+  test('avec tolérance, G&L garde ses phrases', () => {
+    const texte = annonce({ ...base, allowed_wrong_attempts: 2 }, { voix: 'gl' });
+    expect(texte).toContain('au-delà, la validation sera bloquée pendant 3 jours.');
+    expect(texte).toContain(
+      'Tu as droit à 2 erreurs ; au-delà, la validation sera bloquée 3 jours.',
+    );
   });
 
   test('la tolérance déjà entamée est décomptée', () => {
-    const rules = buildGatingRules({
+    const texte = annonce({
       ...base,
       allowed_wrong_attempts: 2,
       cooldown: { retry_days: 3, wrong_attempts: 1 },
     });
-    expect(rules.join(' ')).toMatch(/reste 1 erreur/i);
+    expect(texte).toMatch(/reste 1 erreur/i);
   });
 
   test('sans délai de blocage, annonce le réessai immédiat', () => {

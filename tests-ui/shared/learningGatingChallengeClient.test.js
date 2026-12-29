@@ -228,8 +228,8 @@ describe('portée « question seule » — côté client', () => {
       cooldown_scope: 'question',
       cooldown: { locked: false, scope: 'question', locked_questions: ['Q1'] },
     }).join(' ');
-    expect(rules).toMatch(/ne bloque que la question ratée/i);
-    expect(rules).toMatch(/encore bloquée/i);
+    expect(rules).toMatch(/ne met en pause que cette question/i);
+    expect(rules).toMatch(/encore en pause/i);
   });
 
   it('sans délai, la portée n’est pas annoncée (rien ne bloque)', () => {

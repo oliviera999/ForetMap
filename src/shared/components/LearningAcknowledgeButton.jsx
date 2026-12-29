@@ -16,6 +16,7 @@ import {
   buildGlAckWarning,
   buildGlLockedPageMessage,
   cooldownDeadline,
+  momentDeReprise,
   GATING_VOICE_GL,
 } from '../utils/learningGatingChallengeClient.js';
 import { oluAcknowledgeAside, oluAsideKindForResource } from '../utils/oluLearningVoice.js';
@@ -31,7 +32,7 @@ import { oluAcknowledgeAside, oluAsideKindForResource } from '../utils/oluLearni
  * `summary.announce === false` (réglage prof « Annoncer le contrôle sur le bouton »,
  * résolu côté serveur) éteint l'annonce sans rien changer au conditionnement lui-même.
  */
-export function buildButtonAnnounce(summary, itemTitle = '') {
+export function buildButtonAnnounce(summary, itemTitle = '', { voix = '' } = {}) {
   const none = { announceBadge: '', announceTitle: '' };
   if (!summary || summary.announce === false) return none;
 
@@ -42,6 +43,12 @@ export function buildButtonAnnounce(summary, itemTitle = '') {
 
   const label = itemTitle ? `« ${itemTitle} »` : 'ce contenu';
   if (state.kind === 'locked') {
+    if (voix !== GATING_VOICE_GL) {
+      return {
+        announceBadge: '🔒',
+        announceTitle: `Pas encore : tu pourras réessayer de valider ${label} ${momentDeReprise(summary)}.`,
+      };
+    }
     const remaining = cooldownRemainingLabel(summary) || 'quelques minutes';
     return {
       announceBadge: '🔒',
@@ -411,7 +418,9 @@ export function LearningAcknowledgeButton({
 
   // Annonce portée par le bouton : sans elle, l'élève ne découvrait le contrôle
   // qu'une fois la fenêtre ouverte — il s'engageait sans savoir ce qui l'attendait.
-  const { announceBadge, announceTitle } = buildButtonAnnounce(gatingSummary, itemTitle);
+  const { announceBadge, announceTitle } = buildButtonAnnounce(gatingSummary, itemTitle, {
+    voix: voice,
+  });
 
   const currentQuestion = pendingQuestions[questionIndex] || null;
   const gatingRules = buildGatingRules(challenge, { voix: voice });
@@ -468,7 +477,7 @@ export function LearningAcknowledgeButton({
           // Pas d'annonce à faire : reste la pastille d'état, qui dit le « déjà acquis »
           // (que l'annonce ne dit jamais) et prend le relais si l'annonce est éteinte.
           // Les afficher toutes les deux ferait doublon sur le même bouton.
-          <LearningGatingStateIcon summary={gatingSummary} done={isDone} />
+          <LearningGatingStateIcon summary={gatingSummary} done={isDone} voix={voice} />
         )}
       </button>
       {announceTitle ? <span className="sr-only">{announceTitle}</span> : null}

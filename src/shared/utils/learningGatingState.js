@@ -17,6 +17,7 @@
  */
 
 import { cooldownRemainingLabel } from './cooldownDuration.js';
+import { GATING_VOICE_GL, momentDeReprise } from './learningGatingChallengeClient.js';
 
 export const GATING_STATE_KINDS = Object.freeze(['none', 'acquired', 'pending', 'locked']);
 
@@ -50,10 +51,11 @@ function questionWord(count) {
  * challenge complet (`/…/gating/challenge`) — les deux portent les mêmes champs utiles.
  *
  * @param {object|null} summary
- * @param {{ done?: boolean }} [options] `done` : la ressource est déjà validée par le lecteur.
+ * @param {{ done?: boolean, voix?: string }} [options] `done` : la ressource est déjà validée par
+ *   le lecteur ; `voix: 'gl'` : phrases de G&L.
  * @returns {{ kind: string, icon: string, shortLabel: string, label: string }}
  */
-export function gatingState(summary, { done = false } = {}) {
+export function gatingState(summary, { done = false, voix = '' } = {}) {
   // Une ressource déjà validée n'a plus rien à conditionner : afficher « ? » sur un
   // tutoriel déjà lu inquiéterait sans raison.
   if (done || !summary || !summary.required) {
@@ -61,6 +63,14 @@ export function gatingState(summary, { done = false } = {}) {
   }
 
   if (summary.locked) {
+    if (voix !== GATING_VOICE_GL) {
+      return {
+        kind: 'locked',
+        icon: STATE_ICONS.locked,
+        shortLabel: 'Plus tard',
+        label: `Pas encore validé. Tu pourras réessayer ${momentDeReprise(summary)}.`,
+      };
+    }
     // Temps restant formaté par le serveur (« 5 h », « 1 j 2 h ») ; repli sur les jours.
     const remaining = cooldownRemainingLabel(summary) || dayWord(summary.remaining_days);
     return {
