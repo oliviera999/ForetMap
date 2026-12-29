@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : quatre tournures sur les oreilles et l'otocyon
+
+- **L'otocyon** : son anecdote ne le dit plus « cousin éloigné » des renards, son lien avec les termites et un retour de
+  sa question sont plus clairs. Migration `432` ; un texte déjà retouché à la main reste.
+- **Défi « La loi des oreilles »** (lu par le prof) : entendre s'accepte en plus de la chaleur, pas à sa place.
+
 ### Ajouté — G&L : l'album d'Olu
 
 - **Au camp de chaque monde**, une page de l'album arrive : un portrait, ce qu'Olu en dit, et la classe lui répond.
