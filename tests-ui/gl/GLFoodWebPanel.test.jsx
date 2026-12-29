@@ -37,8 +37,19 @@ test('un nœud sans photo porte l’emoji de son groupe (étape 17)', async () =
     chemin.startsWith('/api/gl/food-web')
       ? {
           items: [
-            { id: 1, from_groupe: 'Oiseaux', from_photo: null, to_groupe: 'Annélides' },
-            { id: 2, from_groupe: 'Champignons', from_photo: '/uploads/x.webp', to_groupe: null },
+            {
+              id: 1,
+              interaction_type: 'predation',
+              from_groupe: 'Oiseaux',
+              to_groupe: 'Annélides',
+            },
+            {
+              id: 2,
+              interaction_type: 'decomposition',
+              from_groupe: 'Champignons',
+              from_photo: '/uploads/x.webp',
+              to_groupe: null,
+            },
           ],
         }
       : { items: [] },

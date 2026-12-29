@@ -1358,7 +1358,8 @@ export function FoodWebGraph({
           {panelMode ? (
             <li>
               Touche une espèce : un petit panneau propose de l’ajouter à ta sélection (ou de l’en
-              retirer) et d’ouvrir sa fiche. Une espèce grisée vit sur une autre carte.
+              retirer) et d’ouvrir sa fiche. Une espèce grisée vit{' '}
+              {variant === 'gl' ? 'dans un autre biome' : 'sur une autre carte'}.
             </li>
           ) : (
             <>
