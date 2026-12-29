@@ -84,6 +84,8 @@ const REGISTRE_ELEVE = [
   ...lister('src/gl/components/defis', ['GLDefisConsolePanel.jsx']),
   ...lister('src/gl/components/spell-cast', []),
   'src/gl/constants/tempsReel.js',
+  // La cloche : avis gardés par le serveur (T28).
+  'lib/glNotifications.js',
   // « Mon journal » : son éditeur et ses mots (avis sans réseau, filtre par monde).
   'src/gl/components/GLPlayerJournalArticleCard.jsx',
   'src/gl/components/journalUi.js',

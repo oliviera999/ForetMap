@@ -29,7 +29,7 @@ export function GLSpeciesClades({ species, staff = false }) {
       entete={
         <>
           <h3>Ses groupes parmi les êtres vivants</h3>
-          <p className="gl-hint">Touche un groupe : tu sauras ce que ses membres ont en commun.</p>
+          <p className="gl-hint">Un bouton par groupe : il dit ce que ses membres ont en commun.</p>
         </>
       }
     />

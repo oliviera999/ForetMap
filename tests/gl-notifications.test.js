@@ -230,7 +230,7 @@ test('badge décerné par le prof : le mot du prof ; module des badges éteint :
   await decerner('Merci pour ton aide au camp.').expect(201);
   const badge = await attendre(joueur.id, 'badge');
   assert.match(badge.title, /^Nouveau badge : /);
-  assert.equal(badge.body, 'Le mot du prof : Merci pour ton aide au camp.');
+  assert.equal(badge.body, 'Merci pour ton aide au camp.');
   await vider();
   await setGlSetting('modules.rewards_enabled', false);
   invalidateModulesCache();
@@ -287,7 +287,7 @@ test('réponses du prof : Lettre, Mentorat, chimère ; une chimère non retenue 
   assert.ok(!pasEncore.body.includes('dune'), 'la piste ne se lit que dans « Mon sac »');
   await vider();
   await juger(`/tenir/plumes/${await plume('lettre', 'Ma lettre')}`, { decision: 'valider' });
-  assert.match((await attendre(eleve.id, 'lettre')).title, /carnet de la classe/);
+  assert.match((await attendre(eleve.id, 'lettre')).title, /pages de la caravane/);
   await vider();
 
   const mentorat = await db.execute(
