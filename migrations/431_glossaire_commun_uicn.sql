@@ -14,6 +14,7 @@ SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 -- Tests : tests/glossaire-commun-rejeu.test.js, tests/content/glossaire-commun.test.js.
 
 -- 1) Définitions courtes et niveaux communs
+
 UPDATE glossary_terms SET definition_courte = 'Milieu de vie et tous les êtres vivants qui y habitent, avec les liens qui les unissent.'
  WHERE glossary_code = 'FM0001' AND CAST(definition_courte AS BINARY) = CAST('Ensemble formé par un milieu de vie et tous les êtres vivants qui y vivent et interagissent.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Milieu de vie et tous les êtres vivants qui y habitent, avec les liens qui les unissent.'
@@ -38,15 +39,17 @@ UPDATE glossary_terms SET definition_courte = 'Place et rôle d''une espèce dan
  WHERE glossary_code = 'FM0006' AND CAST(definition_courte AS BINARY) = CAST('Rôle et place d''une espèce dans son écosystème (ce qu''elle mange, où, quand).' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Place et rôle d''une espèce dans son écosystème : ce qu''elle mange, où et quand elle vit.'
  WHERE glossary_code = 'GL0174' AND CAST(definition_courte AS BINARY) = CAST('Le ''métier'' d''une espèce dans son écosystème.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Groupe d''êtres vivants qui se ressemblent et peuvent se reproduire entre eux.'
+UPDATE glossary_terms SET definition_courte = 'Groupe d''êtres vivants qui se ressemblent et peuvent avoir ensemble des descendants fertiles.'
+ WHERE glossary_code = 'FM0007' AND CAST(definition_courte AS BINARY) = CAST('Groupe d''êtres vivants qui se ressemblent et peuvent se reproduire entre eux.' AS BINARY);
+UPDATE gl_glossary_terms SET definition_courte = 'Groupe d''êtres vivants qui se ressemblent et peuvent avoir ensemble des descendants fertiles.'
  WHERE glossary_code = 'GL0089' AND CAST(definition_courte AS BINARY) = CAST('Ensemble d''êtres vivants qui se ressemblent et peuvent se reproduire entre eux.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Ensemble des individus d''une même espèce qui vivent au même endroit.'
  WHERE glossary_code = 'FM0008' AND CAST(definition_courte AS BINARY) = CAST('Ensemble des individus d''une même espèce vivant au même endroit.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Ensemble des individus d''une même espèce qui vivent au même endroit.'
  WHERE glossary_code = 'GL0207' AND CAST(definition_courte AS BINARY) = CAST('Ensemble des individus d''une même espèce vivant dans un même endroit.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Suite d''êtres vivants où chacun est mangé par le suivant.'
+UPDATE glossary_terms SET definition_courte = 'Suite d''êtres vivants où chacun est mangé par le suivant. Au départ : une plante, une algue ou des restes morts.'
  WHERE glossary_code = 'FM0010' AND CAST(definition_courte AS BINARY) = CAST('Ensemble d’organismes reliés par des relations alimentaires ; certaines chaînes commencent par un producteur, d’autres par de la matière organique morte.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Suite d''êtres vivants où chacun est mangé par le suivant.'
+UPDATE gl_glossary_terms SET definition_courte = 'Suite d''êtres vivants où chacun est mangé par le suivant. Au départ : une plante, une algue ou des restes morts.'
  WHERE glossary_code = 'GL0038' AND CAST(definition_courte AS BINARY) = CAST('Suite d''êtres vivants où chacun mange le précédent.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Ensemble des chaînes alimentaires d''un écosystème, reliées entre elles.'
  WHERE glossary_code = 'FM0011' AND CAST(definition_courte AS BINARY) = CAST('Ensemble des chaînes alimentaires reliées entre elles dans un écosystème.' AS BINARY);
@@ -54,26 +57,26 @@ UPDATE glossary_terms SET niveau = 'base' WHERE glossary_code = 'FM0011' AND ter
 UPDATE gl_glossary_terms SET definition_courte = 'Ensemble des chaînes alimentaires d''un écosystème, reliées entre elles.'
  WHERE glossary_code = 'GL0226' AND CAST(definition_courte AS BINARY) = CAST('Ensemble des chaînes alimentaires d''un écosystème reliées entre elles.' AS BINARY);
 UPDATE gl_glossary_terms SET niveau = 'base' WHERE glossary_code = 'GL0226' AND terme = 'réseau trophique' AND niveau = 'approfondissement';
-UPDATE glossary_terms SET definition_courte = 'Position d''un être vivant dans une chaîne alimentaire : producteur ou consommateur.'
+UPDATE glossary_terms SET definition_courte = 'Rang d''un être vivant dans une chaîne alimentaire : un herbivore vient après la plante, un carnivore après l''herbivore.'
  WHERE glossary_code = 'FM0012' AND CAST(definition_courte AS BINARY) = CAST('Position d''un être vivant dans la chaîne alimentaire (producteur, consommateur, décomposeur).' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Position d''un être vivant dans une chaîne alimentaire : producteur ou consommateur.'
+UPDATE gl_glossary_terms SET definition_courte = 'Rang d''un être vivant dans une chaîne alimentaire : un herbivore vient après la plante, un carnivore après l''herbivore.'
  WHERE glossary_code = 'GL0175' AND CAST(definition_courte AS BINARY) = CAST('Position d''un être vivant dans la chaîne alimentaire.' AS BINARY);
 UPDATE gl_glossary_terms SET niveau = 'approfondissement' WHERE glossary_code = 'GL0175' AND terme = 'niveau trophique' AND niveau = 'avance';
-UPDATE glossary_terms SET definition_courte = 'Être vivant qui fabrique lui-même sa matière, le plus souvent grâce à la lumière : les plantes, les algues.'
+UPDATE glossary_terms SET definition_courte = 'Être vivant qui fabrique sa matière avec de l''eau, du CO2 et des sels minéraux, le plus souvent grâce à la lumière.'
  WHERE glossary_code = 'FM0013' AND CAST(definition_courte AS BINARY) = CAST('Organisme autotrophe produisant de la matière organique à partir de matière minérale et d’une source d’énergie.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Être vivant qui fabrique lui-même sa matière, le plus souvent grâce à la lumière : les plantes, les algues.'
+UPDATE gl_glossary_terms SET definition_courte = 'Être vivant qui fabrique sa matière avec de l''eau, du CO2 et des sels minéraux, le plus souvent grâce à la lumière.'
  WHERE glossary_code = 'GL0213' AND CAST(definition_courte AS BINARY) = CAST('Être vivant qui fabrique sa propre matière organique par photosynthèse.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Être vivant qui se nourrit d''autres êtres vivants, ou de leurs restes.'
+UPDATE glossary_terms SET definition_courte = 'Être vivant, le plus souvent un animal, qui se nourrit d''autres êtres vivants ou de leurs restes.'
  WHERE glossary_code = 'FM0014' AND CAST(definition_courte AS BINARY) = CAST('Être vivant qui se nourrit d''autres êtres vivants.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Être vivant qui se nourrit d''autres êtres vivants, ou de leurs restes.'
+UPDATE gl_glossary_terms SET definition_courte = 'Être vivant, le plus souvent un animal, qui se nourrit d''autres êtres vivants ou de leurs restes.'
  WHERE glossary_code = 'GL0052' AND CAST(definition_courte AS BINARY) = CAST('Être vivant qui doit manger d''autres êtres vivants pour se nourrir.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Être vivant, surtout un champignon ou une bactérie, qui transforme la matière morte en éléments utiles aux plantes.'
  WHERE glossary_code = 'FM0015' AND CAST(definition_courte AS BINARY) = CAST('Organisme, notamment de nombreux champignons et microorganismes, qui dégrade la matière organique morte.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Être vivant, surtout un champignon ou une bactérie, qui transforme la matière morte en éléments utiles aux plantes.'
  WHERE glossary_code = 'GL0063' AND CAST(definition_courte AS BINARY) = CAST('Être vivant qui décompose les cadavres et les déchets en matière minérale.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Fabrication de matière par les plantes, à partir de lumière, d''eau et de CO2.'
+UPDATE glossary_terms SET definition_courte = 'Fabrication de matière organique par les plantes et les algues, à partir d''eau et de CO2, grâce à la lumière.'
  WHERE glossary_code = 'FM0018' AND CAST(definition_courte AS BINARY) = CAST('Fabrication de matière organique par les plantes à partir de lumière, d''eau et de CO2.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Fabrication de matière par les plantes, à partir de lumière, d''eau et de CO2.'
+UPDATE gl_glossary_terms SET definition_courte = 'Fabrication de matière organique par les plantes et les algues, à partir d''eau et de CO2, grâce à la lumière.'
  WHERE glossary_code = 'GL0197' AND CAST(definition_courte AS BINARY) = CAST('Processus par lequel les plantes fabriquent leur nourriture à partir du soleil.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Matière qui vient des êtres vivants : corps, restes, déchets.'
  WHERE glossary_code = 'FM0019' AND CAST(definition_courte AS BINARY) = CAST('Matière issue du vivant (débris végétaux, animaux, déjections).' AS BINARY);
@@ -95,26 +98,26 @@ UPDATE glossary_terms SET definition_courte = 'Matière sombre du sol, issue de 
 UPDATE glossary_terms SET niveau = 'base' WHERE glossary_code = 'FM0031' AND terme = 'humus' AND niveau = 'approfondissement';
 UPDATE gl_glossary_terms SET definition_courte = 'Matière sombre du sol, issue de la décomposition des feuilles mortes et d''autres restes. Elle rend le sol fertile.'
  WHERE glossary_code = 'GL0129' AND CAST(definition_courte AS BINARY) = CAST('Matière organique du sol issue de la décomposition.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Transformation de la matière morte en éléments simples, que les plantes peuvent réutiliser.'
+UPDATE glossary_terms SET definition_courte = 'Transformation de la matière morte par les décomposeurs, en éléments simples que les plantes peuvent réutiliser.'
  WHERE glossary_code = 'FM0034' AND CAST(definition_courte AS BINARY) = CAST('Dégradation de la matière morte en éléments simples réutilisables.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Transformation de la matière morte en éléments simples, que les plantes peuvent réutiliser.'
+UPDATE gl_glossary_terms SET definition_courte = 'Transformation de la matière morte par les décomposeurs, en éléments simples que les plantes peuvent réutiliser.'
  WHERE glossary_code = 'GL0064' AND CAST(definition_courte AS BINARY) = CAST('Transformation de la matière organique morte par les décomposeurs.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Animal qui mange des débris : feuilles mortes, bois mort, déchets.'
+UPDATE glossary_terms SET definition_courte = 'Animal qui mange des restes d''êtres vivants : feuilles mortes, bois mort, excréments.'
  WHERE glossary_code = 'FM0035' AND CAST(definition_courte AS BINARY) = CAST('Animal qui se nourrit de débris organiques (feuilles mortes, déchets).' AS BINARY);
 UPDATE glossary_terms SET niveau = 'base' WHERE glossary_code = 'FM0035' AND terme = 'détritivore' AND niveau = 'approfondissement';
-UPDATE gl_glossary_terms SET definition_courte = 'Animal qui mange des débris : feuilles mortes, bois mort, déchets.'
+UPDATE gl_glossary_terms SET definition_courte = 'Animal qui mange des restes d''êtres vivants : feuilles mortes, bois mort, excréments.'
  WHERE glossary_code = 'GL9002' AND CAST(definition_courte AS BINARY) = CAST('Organisme qui ingère de la matière organique morte ou des détritus.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Transport du pollen d''une fleur à une autre, qui permet la formation des fruits et des graines.'
+UPDATE glossary_terms SET definition_courte = 'Transport du pollen, souvent d''une fleur à une autre, qui permet la formation des fruits et des graines.'
  WHERE glossary_code = 'FM0040' AND CAST(definition_courte AS BINARY) = CAST('Transport du pollen d''une fleur à une autre, qui permet la formation des fruits.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Transport du pollen d''une fleur à une autre, qui permet la formation des fruits et des graines.'
+UPDATE gl_glossary_terms SET definition_courte = 'Transport du pollen, souvent d''une fleur à une autre, qui permet la formation des fruits et des graines.'
  WHERE glossary_code = 'GL0205' AND CAST(definition_courte AS BINARY) = CAST('Transport du pollen d''une fleur à l''autre, qui permet la reproduction des plantes.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Association durable entre deux espèces, où chacune profite de l''autre.'
  WHERE glossary_code = 'FM0044' AND CAST(definition_courte AS BINARY) = CAST('Association durable entre deux espèces dont chacune tire profit.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Association durable entre deux espèces, où chacune profite de l''autre.'
  WHERE glossary_code = 'GL0257' AND CAST(definition_courte AS BINARY) = CAST('Association entre deux espèces où chacune profite de l''autre.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Relation entre des êtres vivants qui ont besoin des mêmes ressources : nourriture, eau, lumière, espace.'
+UPDATE glossary_terms SET definition_courte = 'Relation entre des êtres vivants qui se disputent les mêmes ressources : nourriture, eau, lumière, espace.'
  WHERE glossary_code = 'FM0046' AND CAST(definition_courte AS BINARY) = CAST('Relation où des êtres vivants se disputent une même ressource.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Relation entre des êtres vivants qui ont besoin des mêmes ressources : nourriture, eau, lumière, espace.'
+UPDATE gl_glossary_terms SET definition_courte = 'Relation entre des êtres vivants qui se disputent les mêmes ressources : nourriture, eau, lumière, espace.'
  WHERE glossary_code = 'GL0047' AND CAST(definition_courte AS BINARY) = CAST('Lutte entre êtres vivants pour les mêmes ressources (nourriture, espace, lumière).' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Être vivant qui abîme les cultures.'
  WHERE glossary_code = 'FM0049' AND CAST(definition_courte AS BINARY) = CAST('Organisme qui cause des dégâts aux cultures.' AS BINARY);
@@ -135,18 +138,22 @@ UPDATE glossary_terms SET definition_courte = 'Nom officiel d''une espèce, en d
 UPDATE glossary_terms SET niveau = 'base' WHERE glossary_code = 'FM0084' AND terme = 'nom scientifique' AND niveau = 'approfondissement';
 UPDATE gl_glossary_terms SET definition_courte = 'Nom officiel d''une espèce, en deux mots latins, le même partout dans le monde.'
  WHERE glossary_code = 'GL0176' AND CAST(definition_courte AS BINARY) = CAST('Nom officiel d''une espèce en latin, valable partout dans le monde.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Être vivant, ni plante ni animal, qui se nourrit de matière organique.'
+UPDATE glossary_terms SET definition_courte = 'Être vivant, ni plante ni animal, qui se nourrit de matière organique, souvent morte : cèpe, moisissure, levure.'
  WHERE glossary_code = 'FM0103' AND CAST(definition_courte AS BINARY) = CAST('Être vivant qui se nourrit de matière organique, ni animal ni plante.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Être vivant, ni plante ni animal, qui se nourrit de matière organique.'
+UPDATE gl_glossary_terms SET definition_courte = 'Être vivant, ni plante ni animal, qui se nourrit de matière organique, souvent morte : cèpe, moisissure, levure.'
  WHERE glossary_code = 'GL0039' AND CAST(definition_courte AS BINARY) = CAST('Être vivant qui n''est ni plante ni animal, et joue souvent un rôle de décomposeur.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Petit animal à six pattes, au corps en trois parties : tête, thorax, abdomen.'
  WHERE glossary_code = 'FM0104' AND CAST(definition_courte AS BINARY) = CAST('Petit animal à six pattes et au corps en trois parties.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Petit animal à six pattes, au corps en trois parties : tête, thorax, abdomen.'
  WHERE glossary_code = 'GL0134' AND CAST(definition_courte AS BINARY) = CAST('Petit animal à 6 pattes, au corps en trois parties (tête, thorax, abdomen).' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Animal à pattes articulées, protégé par une enveloppe dure à l''extérieur du corps.'
+UPDATE glossary_terms SET definition_courte = 'Animal sans squelette interne, à pattes articulées et à enveloppe extérieure dure : insecte, araignée, crabe.'
  WHERE glossary_code = 'FM0105' AND CAST(definition_courte AS BINARY) = CAST('Animal au corps articulé et à carapace, sans squelette interne.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Animal à pattes articulées, protégé par une enveloppe dure à l''extérieur du corps.'
+UPDATE gl_glossary_terms SET definition_courte = 'Animal sans squelette interne, à pattes articulées et à enveloppe extérieure dure : insecte, araignée, crabe.'
  WHERE glossary_code = 'GL0012' AND CAST(definition_courte AS BINARY) = CAST('Animal à squelette externe et à pattes articulées.' AS BINARY);
+UPDATE glossary_terms SET definition_courte = 'Animal au corps mou, souvent protégé par une coquille : escargot, moule, pieuvre.'
+ WHERE glossary_code = 'FM0106' AND CAST(definition_courte AS BINARY) = CAST('Animal au corps mou, souvent protégé par une coquille.' AS BINARY);
+UPDATE gl_glossary_terms SET definition_courte = 'Animal au corps mou, souvent protégé par une coquille : escargot, moule, pieuvre.'
+ WHERE glossary_code = 'GL0165' AND CAST(definition_courte AS BINARY) = CAST('Animal au corps mou, souvent protégé par une coquille.' AS BINARY);
 UPDATE gl_glossary_terms SET niveau = 'base' WHERE glossary_code = 'GL0165' AND terme = 'mollusque' AND niveau = 'approfondissement';
 UPDATE glossary_terms SET definition_courte = 'Animal qui possède une colonne vertébrale.'
  WHERE glossary_code = 'FM0107' AND CAST(definition_courte AS BINARY) = CAST('Animal qui possède une colonne vertébrale (un squelette interne).' AS BINARY);
@@ -162,9 +169,9 @@ UPDATE glossary_terms SET definition_courte = 'Partie de la plante, le plus souv
  WHERE glossary_code = 'FM0114' AND CAST(definition_courte AS BINARY) = CAST('Organe vert de la plante où se fait la photosynthèse.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Partie de la plante, le plus souvent verte, qui capte la lumière et réalise la photosynthèse.'
  WHERE glossary_code = 'GL0103' AND CAST(definition_courte AS BINARY) = CAST('Organe de la plante qui réalise la photosynthèse.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Partie d''une plante qui sert à sa reproduction.'
+UPDATE glossary_terms SET definition_courte = 'Partie de la plante, souvent colorée, qui sert à sa reproduction et peut se transformer en fruit.'
  WHERE glossary_code = 'FM0115' AND CAST(definition_courte AS BINARY) = CAST('Organe de reproduction de la plante, souvent coloré.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Partie d''une plante qui sert à sa reproduction.'
+UPDATE gl_glossary_terms SET definition_courte = 'Partie de la plante, souvent colorée, qui sert à sa reproduction et peut se transformer en fruit.'
  WHERE glossary_code = 'GL0104' AND CAST(definition_courte AS BINARY) = CAST('Organe de reproduction des plantes à fleurs.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Partie de la plante qui se forme à partir de la fleur et contient les graines.'
  WHERE glossary_code = 'FM0116' AND CAST(definition_courte AS BINARY) = CAST('Organe qui se forme après la fleur et protège les graines.' AS BINARY);
@@ -192,11 +199,17 @@ UPDATE glossary_terms SET definition_courte = 'Augmentation de la taille et de l
  WHERE glossary_code = 'FM0128' AND CAST(definition_courte AS BINARY) = CAST('Augmentation de la taille d''un être vivant.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Augmentation de la taille et de la masse d''un être vivant.'
  WHERE glossary_code = 'GL0059' AND CAST(definition_courte AS BINARY) = CAST('Augmentation de taille et de masse au cours de la vie.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Grande transformation du corps d''un animal au cours de sa vie.'
+UPDATE glossary_terms SET definition_courte = 'Grande transformation du corps d''un animal, quand la larve devient adulte : la chenille devient papillon.'
+ WHERE glossary_code = 'FM0129' AND CAST(definition_courte AS BINARY) = CAST('Grande transformation du corps d''un animal au cours de sa vie.' AS BINARY);
+UPDATE gl_glossary_terms SET definition_courte = 'Grande transformation du corps d''un animal, quand la larve devient adulte : la chenille devient papillon.'
  WHERE glossary_code = 'GL0160' AND CAST(definition_courte AS BINARY) = CAST('Transformation profonde du corps d''un animal au cours de sa vie.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Animal qui se nourrit de plantes.'
+UPDATE glossary_terms SET definition_courte = 'Animal qui se nourrit surtout de plantes.'
+ WHERE glossary_code = 'FM0136' AND CAST(definition_courte AS BINARY) = CAST('Animal qui se nourrit de plantes.' AS BINARY);
+UPDATE gl_glossary_terms SET definition_courte = 'Animal qui se nourrit surtout de plantes.'
  WHERE glossary_code = 'GL0124' AND CAST(definition_courte AS BINARY) = CAST('Animal qui se nourrit uniquement de plantes.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Animal qui se nourrit d''autres animaux.'
+UPDATE glossary_terms SET definition_courte = 'Animal qui se nourrit surtout d''autres animaux.'
+ WHERE glossary_code = 'FM0137' AND CAST(definition_courte AS BINARY) = CAST('Animal qui se nourrit d''autres animaux.' AS BINARY);
+UPDATE gl_glossary_terms SET definition_courte = 'Animal qui se nourrit surtout d''autres animaux.'
  WHERE glossary_code = 'GL0036' AND CAST(definition_courte AS BINARY) = CAST('Animal qui se nourrit principalement d''autres animaux.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Animal qui chasse, tue et mange d''autres animaux, ses proies.'
  WHERE glossary_code = 'FM0139' AND CAST(definition_courte AS BINARY) = CAST('Animal qui chasse, tue et mange d''autres animaux.' AS BINARY);
@@ -206,10 +219,10 @@ UPDATE glossary_terms SET definition_courte = 'Couche de surface de la Terre, o�
  WHERE glossary_code = 'FM0142' AND CAST(definition_courte AS BINARY) = CAST('Couche de terre où poussent les plantes.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Couche de surface de la Terre, où poussent les plantes.'
  WHERE glossary_code = 'GL0248' AND CAST(definition_courte AS BINARY) = CAST('Couche superficielle de la Terre, où poussent les plantes.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Gaz de l''air (CO2), absorbé par les plantes pour la photosynthèse et rejeté par la respiration.'
+UPDATE glossary_terms SET definition_courte = 'Gaz de l''air (CO2), absorbé par les plantes, rejeté par la respiration et quand on brûle du bois ou du pétrole.'
  WHERE glossary_code = 'FM0147' AND CAST(definition_courte AS BINARY) = CAST('Gaz utilisé par les plantes pour la photosynthèse.' AS BINARY);
 UPDATE glossary_terms SET niveau = 'base' WHERE glossary_code = 'FM0147' AND terme = 'dioxyde de carbone' AND niveau = 'approfondissement';
-UPDATE gl_glossary_terms SET definition_courte = 'Gaz de l''air (CO2), absorbé par les plantes pour la photosynthèse et rejeté par la respiration.'
+UPDATE gl_glossary_terms SET definition_courte = 'Gaz de l''air (CO2), absorbé par les plantes, rejeté par la respiration et quand on brûle du bois ou du pétrole.'
  WHERE glossary_code = 'GL0071' AND CAST(definition_courte AS BINARY) = CAST('Gaz naturel de l''atmosphère, absorbé par les plantes et libéré quand on brûle quelque chose.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Échange de gaz entre un être vivant et son milieu : il prend du dioxygène et rejette du dioxyde de carbone.'
  WHERE glossary_code = 'FM0149' AND CAST(definition_courte AS BINARY) = CAST('Échange de gaz par lequel les êtres vivants utilisent le dioxygène.' AS BINARY);
@@ -256,13 +269,13 @@ UPDATE glossary_terms SET definition_courte = 'Capacité d''un écosystème ou d
  WHERE glossary_code = 'FM0229' AND CAST(definition_courte AS BINARY) = CAST('Capacité d’un écosystème ou d’une population à se rétablir après une perturbation.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Capacité d''un écosystème ou d''une population à se rétablir après une perturbation.'
  WHERE glossary_code = 'GL0227' AND CAST(definition_courte AS BINARY) = CAST('Capacité d''un écosystème à retrouver son état après une perturbation.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Espèce venue d''ailleurs, qui se multiplie et perturbe les écosystèmes locaux.'
+UPDATE glossary_terms SET definition_courte = 'Espèce introduite par les humains hors de sa région d''origine, qui se multiplie et perturbe les écosystèmes locaux.'
  WHERE glossary_code = 'FM0232' AND CAST(definition_courte AS BINARY) = CAST('Espèce introduite qui prolifère au détriment des espèces locales.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Espèce venue d''ailleurs, qui se multiplie et perturbe les écosystèmes locaux.'
+UPDATE gl_glossary_terms SET definition_courte = 'Espèce introduite par les humains hors de sa région d''origine, qui se multiplie et perturbe les écosystèmes locaux.'
  WHERE glossary_code = 'GL0090' AND CAST(definition_courte AS BINARY) = CAST('Espèce exotique qui se multiplie et perturbe les écosystèmes locaux.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Mécanisme par lequel les individus les mieux adaptés à leur milieu ont, en moyenne, plus de descendants.'
+UPDATE glossary_terms SET definition_courte = 'Au fil des générations, les caractères héréditaires qui aident à survivre et à se reproduire deviennent plus fréquents.'
  WHERE glossary_code = 'FM0238' AND CAST(definition_courte AS BINARY) = CAST('Mécanisme par lequel les individus les mieux adaptés survivent et se reproduisent davantage.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Mécanisme par lequel les individus les mieux adaptés à leur milieu ont, en moyenne, plus de descendants.'
+UPDATE gl_glossary_terms SET definition_courte = 'Au fil des générations, les caractères héréditaires qui aident à survivre et à se reproduire deviennent plus fréquents.'
  WHERE glossary_code = 'GL9007' AND CAST(definition_courte AS BINARY) = CAST('Processus évolutif où des différences héréditaires influencent le succès reproducteur.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Circulation continue de l''eau entre les océans, l''air, les sols et les êtres vivants.'
  WHERE glossary_code = 'FM0244' AND CAST(definition_courte AS BINARY) = CAST('Circulation continue de l''eau entre la terre, l''océan et l''atmosphère.' AS BINARY);
@@ -297,9 +310,9 @@ UPDATE glossary_terms SET definition_courte = 'Être vivant formé d''un champig
 UPDATE gl_glossary_terms SET definition_courte = 'Être vivant formé d''un champignon associé à une algue ou à une bactérie qui capte la lumière.'
  WHERE glossary_code = 'GL0146' AND CAST(definition_courte AS BINARY) = CAST('Association d''un champignon et d''une algue qui vit comme un seul organisme.' AS BINARY);
 UPDATE gl_glossary_terms SET niveau = 'base' WHERE glossary_code = 'GL0146' AND terme = 'lichen' AND niveau = 'approfondissement';
-UPDATE glossary_terms SET definition_courte = 'Réserve d''eau souterraine, dans les creux et les fissures des roches.'
+UPDATE glossary_terms SET definition_courte = 'Eau souterraine qui remplit les petits trous et les fissures des roches, comme l''eau dans une éponge.'
  WHERE glossary_code = 'FM0368' AND CAST(definition_courte AS BINARY) = CAST('Réserve d''eau souterraine qui remplit les fissures et les pores des roches.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Réserve d''eau souterraine, dans les creux et les fissures des roches.'
+UPDATE gl_glossary_terms SET definition_courte = 'Eau souterraine qui remplit les petits trous et les fissures des roches, comme l''eau dans une éponge.'
  WHERE glossary_code = 'GL0171' AND CAST(definition_courte AS BINARY) = CAST('Eau souterraine accumulée dans les roches poreuses.' AS BINARY);
 UPDATE gl_glossary_terms SET niveau = 'base' WHERE glossary_code = 'GL0171' AND terme = 'nappe phréatique' AND niveau = 'approfondissement';
 UPDATE gl_glossary_terms SET definition_courte = 'Passage de l''eau de l''état liquide à l''état de vapeur.'
@@ -312,18 +325,18 @@ UPDATE gl_glossary_terms SET niveau = 'base' WHERE glossary_code = 'GL0195' AND 
 UPDATE gl_glossary_terms SET definition_courte = 'Chasse, pêche ou capture illégale d''animaux sauvages.'
  WHERE glossary_code = 'GL0026' AND CAST(definition_courte AS BINARY) = CAST('Chasse ou pêche illégale, souvent d''espèces protégées.' AS BINARY);
 UPDATE gl_glossary_terms SET niveau = 'base' WHERE glossary_code = 'GL0026' AND terme = 'braconnage' AND niveau = 'approfondissement';
-UPDATE glossary_terms SET definition_courte = 'Région très riche en espèces, dont beaucoup ne vivent nulle part ailleurs et sont menacées.'
+UPDATE glossary_terms SET definition_courte = 'Région très riche en espèces, dont beaucoup ne vivent nulle part ailleurs, et dont les milieux sont très abîmés.'
  WHERE glossary_code = 'FM0396' AND CAST(definition_courte AS BINARY) = CAST('Lieu qui concentre un nombre exceptionnel d''espèces, souvent menacées.' AS BINARY);
-UPDATE glossary_terms SET niveau = 'base' WHERE glossary_code = 'FM0396' AND terme = 'point chaud de biodiversité' AND niveau = 'approfondissement';
-UPDATE gl_glossary_terms SET definition_courte = 'Région très riche en espèces, dont beaucoup ne vivent nulle part ailleurs et sont menacées.'
+UPDATE gl_glossary_terms SET definition_courte = 'Région très riche en espèces, dont beaucoup ne vivent nulle part ailleurs, et dont les milieux sont très abîmés.'
  WHERE glossary_code = 'GL0279' AND CAST(definition_courte AS BINARY) = CAST('Région du monde très riche en espèces, dont beaucoup ne vivent nulle part ailleurs.' AS BINARY);
+UPDATE gl_glossary_terms SET niveau = 'approfondissement' WHERE glossary_code = 'GL0279' AND terme = 'point chaud de biodiversité' AND niveau = 'base';
 UPDATE glossary_terms SET definition_courte = 'Vertébré à peau nue et humide, dont la larve vit le plus souvent dans l''eau : grenouille, crapaud, salamandre.'
  WHERE glossary_code = 'FM0403' AND CAST(definition_courte AS BINARY) = CAST('Vertébré à quatre pattes et à peau nue, dont la larve vit dans l''eau.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Vertébré à peau nue et humide, dont la larve vit le plus souvent dans l''eau : grenouille, crapaud, salamandre.'
  WHERE glossary_code = 'GL0006' AND CAST(definition_courte AS BINARY) = CAST('Animal qui vit à la fois dans l''eau et sur terre, à peau humide.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Vertébré à la peau couverte d''écailles sèches : lézard, serpent, tortue.'
+UPDATE glossary_terms SET definition_courte = 'Vertébré à la peau couverte d''écailles sèches : lézard, serpent, tortue, crocodile.'
  WHERE glossary_code = 'FM0404' AND CAST(definition_courte AS BINARY) = CAST('Vertébré à peau couverte d''écailles sèches, qui pond des œufs à coquille sur la terre ferme.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Vertébré à la peau couverte d''écailles sèches : lézard, serpent, tortue.'
+UPDATE gl_glossary_terms SET definition_courte = 'Vertébré à la peau couverte d''écailles sèches : lézard, serpent, tortue, crocodile.'
  WHERE glossary_code = 'GL0225' AND CAST(definition_courte AS BINARY) = CAST('Animal ectotherme dont la température corporelle dépend en partie des échanges avec le milieu et de sa régulation comportementale ou physiologique.' AS BINARY);
 UPDATE glossary_terms SET definition_courte = 'Vertébré à plumes et à bec, qui pond des œufs.'
  WHERE glossary_code = 'FM0405' AND CAST(definition_courte AS BINARY) = CAST('Vertébré à plumes, au bec sans dents, dont les membres avant sont des ailes.' AS BINARY);
@@ -337,9 +350,9 @@ UPDATE glossary_terms SET definition_courte = 'Oiseau chasseur ou charognard, au
  WHERE glossary_code = 'FM0411' AND CAST(definition_courte AS BINARY) = CAST('Oiseau chasseur au bec crochu et aux serres puissantes.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Oiseau chasseur ou charognard, au bec crochu et le plus souvent aux griffes puissantes.'
  WHERE glossary_code = 'GL0218' AND CAST(definition_courte AS BINARY) = CAST('Oiseau de proie aux griffes puissantes et au bec crochu.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Plante sans fleurs ni graines, qui se reproduit grâce à des spores.'
+UPDATE glossary_terms SET definition_courte = 'Plante sans fleurs ni graines, qui se reproduit par des spores et dont les jeunes feuilles se déroulent en crosse.'
  WHERE glossary_code = 'FM0413' AND CAST(definition_courte AS BINARY) = CAST('Plante dont les jeunes feuilles se déroulent en crosse et qui se reproduit grâce à des spores.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Plante sans fleurs ni graines, qui se reproduit grâce à des spores.'
+UPDATE gl_glossary_terms SET definition_courte = 'Plante sans fleurs ni graines, qui se reproduit par des spores et dont les jeunes feuilles se déroulent en crosse.'
  WHERE glossary_code = 'GL0109' AND CAST(definition_courte AS BINARY) = CAST('Plante sans fleurs ni graines, qui se reproduit par spores.' AS BINARY);
 UPDATE gl_glossary_terms SET niveau = 'base' WHERE glossary_code = 'GL0109' AND terme = 'fougère' AND niveau = 'approfondissement';
 UPDATE glossary_terms SET definition_courte = 'Plante de la famille des « herbes », à longues feuilles étroites et à tige souvent creuse : blé, roseau, gazon.'
@@ -351,9 +364,9 @@ UPDATE glossary_terms SET definition_courte = 'Renouvellement de l''enveloppe du
  WHERE glossary_code = 'FM0422' AND CAST(definition_courte AS BINARY) = CAST('Remplacement de l''enveloppe du corps (carapace, peau ou plumes) au cours de la vie.' AS BINARY);
 UPDATE gl_glossary_terms SET definition_courte = 'Renouvellement de l''enveloppe du corps d''un animal : carapace, peau, poils ou plumes.'
  WHERE glossary_code = 'GL0169' AND CAST(definition_courte AS BINARY) = CAST('Renouvellement périodique du pelage, des plumes, des écailles ou de l''exosquelette.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Pointe dure et piquante d''une plante : c''est une feuille ou un rameau transformé.'
+UPDATE glossary_terms SET definition_courte = 'Pointe dure et piquante d''une plante : un rameau, une feuille ou une partie de feuille transformés.'
  WHERE glossary_code = 'FM0446' AND CAST(definition_courte AS BINARY) = CAST('Pointe dure et piquante qui provient de la transformation d''un organe de la plante : une feuille, une stipule ou un rameau.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Pointe dure et piquante d''une plante : c''est une feuille ou un rameau transformé.'
+UPDATE gl_glossary_terms SET definition_courte = 'Pointe dure et piquante d''une plante : un rameau, une feuille ou une partie de feuille transformés.'
  WHERE glossary_code = 'GL0085' AND CAST(definition_courte AS BINARY) = CAST('Excroissance pointue de certaines plantes, qui les protège des herbivores.' AS BINARY);
 UPDATE gl_glossary_terms SET niveau = 'base' WHERE glossary_code = 'GL0085' AND terme = 'épine' AND niveau = 'approfondissement';
 UPDATE glossary_terms SET definition_courte = 'Plante à bois plus petite qu''un arbre (moins de 7 m environ), qui se ramifie près du sol.'
@@ -373,9 +386,9 @@ UPDATE gl_glossary_terms SET definition_courte = 'Animal qui se nourrit surtout 
 UPDATE gl_glossary_terms SET niveau = 'base' WHERE glossary_code = 'GL0120' AND terme = 'granivore' AND niveau = 'approfondissement';
 UPDATE gl_glossary_terms SET definition_courte = 'Animal qui se nourrit surtout d''insectes.'
  WHERE glossary_code = 'GL0135' AND CAST(definition_courte AS BINARY) = CAST('Animal qui se nourrit principalement d''insectes.' AS BINARY);
-UPDATE glossary_terms SET definition_courte = 'Animal qui se nourrit de cadavres d''animaux.'
+UPDATE glossary_terms SET definition_courte = 'Animal qui se nourrit surtout de cadavres d''animaux qu''il n''a pas tués lui-même.'
  WHERE glossary_code = 'FM0525' AND CAST(definition_courte AS BINARY) = CAST('Animal qui se nourrit de cadavres d''animaux, appelés charognes.' AS BINARY);
-UPDATE gl_glossary_terms SET definition_courte = 'Animal qui se nourrit de cadavres d''animaux.'
+UPDATE gl_glossary_terms SET definition_courte = 'Animal qui se nourrit surtout de cadavres d''animaux qu''il n''a pas tués lui-même.'
  WHERE glossary_code = 'GL0040' AND CAST(definition_courte AS BINARY) = CAST('Animal qui mange des cadavres qu''il n''a pas chassés lui-même.' AS BINARY);
 UPDATE gl_glossary_terms SET niveau = 'base' WHERE glossary_code = 'GL0040' AND terme = 'charognard' AND niveau = 'approfondissement';
 UPDATE glossary_terms SET definition_courte = 'Ce que l''on constate avec ses sens ou un instrument (loupe, jumelles), sans l''interpréter.'

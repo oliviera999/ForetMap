@@ -1,5 +1,5 @@
 {
-  "description": "Glossaire commun à ForetMap et à G&L : une définition courte et un niveau par terme présent dans les deux. « foretmap » et « gl » : valeurs d'avant (instantané du 29/12/2026) ; « commun » : valeur retenue. Règle de niveau : le plus accessible des deux, sauf nitrification et dénitrification (chimie de lycée). « réseau trophique » avait deux fiches G&L actives, dont une de niveau « base ».",
+  "description": "Glossaire commun à ForetMap et à G&L : une définition courte et un niveau par terme présent dans les deux. « foretmap » et « gl » : valeurs d'avant (instantané du 29/12/2026) ; « commun » : valeur retenue. Règle de niveau : le plus accessible des deux, sauf nitrification et dénitrification (chimie de lycée) et point chaud de biodiversité (notion de cycle 4). « réseau trophique » avait deux fiches G&L actives, dont une de niveau « base ».",
   "termes": [
     {
       "terme": "écosystème",
@@ -117,7 +117,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Groupe d'êtres vivants qui se ressemblent et peuvent se reproduire entre eux."
+        "definition": "Groupe d'êtres vivants qui se ressemblent et peuvent avoir ensemble des descendants fertiles."
       }
     },
     {
@@ -151,7 +151,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Suite d'êtres vivants où chacun est mangé par le suivant."
+        "definition": "Suite d'êtres vivants où chacun est mangé par le suivant. Au départ : une plante, une algue ou des restes morts."
       }
     },
     {
@@ -185,7 +185,7 @@
       },
       "commun": {
         "niveau": "approfondissement",
-        "definition": "Position d'un être vivant dans une chaîne alimentaire : producteur ou consommateur."
+        "definition": "Rang d'un être vivant dans une chaîne alimentaire : un herbivore vient après la plante, un carnivore après l'herbivore."
       }
     },
     {
@@ -202,7 +202,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Être vivant qui fabrique lui-même sa matière, le plus souvent grâce à la lumière : les plantes, les algues."
+        "definition": "Être vivant qui fabrique sa matière avec de l'eau, du CO2 et des sels minéraux, le plus souvent grâce à la lumière."
       }
     },
     {
@@ -219,7 +219,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Être vivant qui se nourrit d'autres êtres vivants, ou de leurs restes."
+        "definition": "Être vivant, le plus souvent un animal, qui se nourrit d'autres êtres vivants ou de leurs restes."
       }
     },
     {
@@ -253,7 +253,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Fabrication de matière par les plantes, à partir de lumière, d'eau et de CO2."
+        "definition": "Fabrication de matière organique par les plantes et les algues, à partir d'eau et de CO2, grâce à la lumière."
       }
     },
     {
@@ -338,7 +338,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Transformation de la matière morte en éléments simples, que les plantes peuvent réutiliser."
+        "definition": "Transformation de la matière morte par les décomposeurs, en éléments simples que les plantes peuvent réutiliser."
       }
     },
     {
@@ -355,7 +355,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Animal qui mange des débris : feuilles mortes, bois mort, déchets."
+        "definition": "Animal qui mange des restes d'êtres vivants : feuilles mortes, bois mort, excréments."
       }
     },
     {
@@ -372,7 +372,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Transport du pollen d'une fleur à une autre, qui permet la formation des fruits et des graines."
+        "definition": "Transport du pollen, souvent d'une fleur à une autre, qui permet la formation des fruits et des graines."
       }
     },
     {
@@ -406,7 +406,7 @@
       },
       "commun": {
         "niveau": "approfondissement",
-        "definition": "Relation entre des êtres vivants qui ont besoin des mêmes ressources : nourriture, eau, lumière, espace."
+        "definition": "Relation entre des êtres vivants qui se disputent les mêmes ressources : nourriture, eau, lumière, espace."
       }
     },
     {
@@ -491,7 +491,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Être vivant, ni plante ni animal, qui se nourrit de matière organique."
+        "definition": "Être vivant, ni plante ni animal, qui se nourrit de matière organique, souvent morte : cèpe, moisissure, levure."
       }
     },
     {
@@ -525,7 +525,7 @@
       },
       "commun": {
         "niveau": "approfondissement",
-        "definition": "Animal à pattes articulées, protégé par une enveloppe dure à l'extérieur du corps."
+        "definition": "Animal sans squelette interne, à pattes articulées et à enveloppe extérieure dure : insecte, araignée, crabe."
       }
     },
     {
@@ -542,7 +542,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Animal au corps mou, souvent protégé par une coquille."
+        "definition": "Animal au corps mou, souvent protégé par une coquille : escargot, moule, pieuvre."
       }
     },
     {
@@ -644,7 +644,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Partie d'une plante qui sert à sa reproduction."
+        "definition": "Partie de la plante, souvent colorée, qui sert à sa reproduction et peut se transformer en fruit."
       }
     },
     {
@@ -763,7 +763,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Grande transformation du corps d'un animal au cours de sa vie."
+        "definition": "Grande transformation du corps d'un animal, quand la larve devient adulte : la chenille devient papillon."
       }
     },
     {
@@ -780,7 +780,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Animal qui se nourrit de plantes."
+        "definition": "Animal qui se nourrit surtout de plantes."
       }
     },
     {
@@ -797,7 +797,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Animal qui se nourrit d'autres animaux."
+        "definition": "Animal qui se nourrit surtout d'autres animaux."
       }
     },
     {
@@ -882,7 +882,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Gaz de l'air (CO2), absorbé par les plantes pour la photosynthèse et rejeté par la respiration."
+        "definition": "Gaz de l'air (CO2), absorbé par les plantes, rejeté par la respiration et quand on brûle du bois ou du pétrole."
       }
     },
     {
@@ -1086,7 +1086,7 @@
       },
       "commun": {
         "niveau": "approfondissement",
-        "definition": "Espèce venue d'ailleurs, qui se multiplie et perturbe les écosystèmes locaux."
+        "definition": "Espèce introduite par les humains hors de sa région d'origine, qui se multiplie et perturbe les écosystèmes locaux."
       }
     },
     {
@@ -1103,7 +1103,7 @@
       },
       "commun": {
         "niveau": "approfondissement",
-        "definition": "Mécanisme par lequel les individus les mieux adaptés à leur milieu ont, en moyenne, plus de descendants."
+        "definition": "Au fil des générations, les caractères héréditaires qui aident à survivre et à se reproduire deviennent plus fréquents."
       }
     },
     {
@@ -1273,7 +1273,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Réserve d'eau souterraine, dans les creux et les fissures des roches."
+        "definition": "Eau souterraine qui remplit les petits trous et les fissures des roches, comme l'eau dans une éponge."
       }
     },
     {
@@ -1340,8 +1340,8 @@
         "definition": "Région du monde très riche en espèces, dont beaucoup ne vivent nulle part ailleurs."
       },
       "commun": {
-        "niveau": "base",
-        "definition": "Région très riche en espèces, dont beaucoup ne vivent nulle part ailleurs et sont menacées."
+        "niveau": "approfondissement",
+        "definition": "Région très riche en espèces, dont beaucoup ne vivent nulle part ailleurs, et dont les milieux sont très abîmés."
       }
     },
     {
@@ -1375,7 +1375,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Vertébré à la peau couverte d'écailles sèches : lézard, serpent, tortue."
+        "definition": "Vertébré à la peau couverte d'écailles sèches : lézard, serpent, tortue, crocodile."
       }
     },
     {
@@ -1443,7 +1443,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Plante sans fleurs ni graines, qui se reproduit grâce à des spores."
+        "definition": "Plante sans fleurs ni graines, qui se reproduit par des spores et dont les jeunes feuilles se déroulent en crosse."
       }
     },
     {
@@ -1494,7 +1494,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Pointe dure et piquante d'une plante : c'est une feuille ou un rameau transformé."
+        "definition": "Pointe dure et piquante d'une plante : un rameau, une feuille ou une partie de feuille transformés."
       }
     },
     {
@@ -1596,7 +1596,7 @@
       },
       "commun": {
         "niveau": "base",
-        "definition": "Animal qui se nourrit de cadavres d'animaux."
+        "definition": "Animal qui se nourrit surtout de cadavres d'animaux qu'il n'a pas tués lui-même."
       }
     },
     {
