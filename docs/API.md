@@ -2482,8 +2482,8 @@ sur un lieu qu'on ne voit pas répond comme pour un lieu inconnu.
 
 La réponse est **bornée au produit résolu par le host** (`lib/publicSettingsScope.js`) : chaque
 front ne reçoit que les sections qu'il lit. ForêtMap reçoit `ui.auth`, `ui.map`, `ui.foret`,
-`ui.visit`, `ui.modules`, `ui.biodiv`, `ui.help`, `ui.reactions`, `content.*`, `runtime`,
-`visit` et `realtime` ; GL, seulement `ui.map`, `content.brand`, `runtime` et `realtime`. Les
+`ui.visit`, `ui.modules`, `ui.biodiv`, `ui.help`, `ui.reactions`,
+`learning.gating.reflection_seconds`, `content.*`, `runtime`, `visit` et `realtime` ; GL, seulement `ui.map`, `content.brand`, `runtime` et `realtime`. Les
 espaces de noms `ui.plan.*` et `ui.staff_plan.*` **ne sortent plus sur aucune surface publique**
 — ils n'étaient lus par aucun front (les panneaux d'administration passent par
 `GET /api/settings/admin`, qui exige `admin.settings.read`). Le registre des réglages est
@@ -6510,6 +6510,10 @@ remplace `retry_cooldown_days`, converti par la migration 213),
 ne tombe ; `0` conserve le comportement historique (verrou dès la première),
 `learning.gating.max_questions_per_session` (1–10, def. `3`) — questions posées d'affilée au maximum
 (les bonnes réponses restent acquises d'une session à l'autre),
+`learning.gating.reflection_seconds` (0–30, def. `3`, `0` = aucune attente ; scope **`public`**, servi par
+`GET /api/settings/public` sous `learning.gating`, propre à ForetMap) — secondes d'affichage d'une
+question avant que « Valider ma réponse » s'allume au contrôle de compréhension ; confort d'écran, le
+serveur ne refuse rien,
 `learning.gating.announce_on_button` (bool, def. `true`) — annoncer le contrôle sur le bouton
 (**réglage mort jusqu'au lot 28** : exposé dans les deux grilles, consulté par aucun code ; il est
 désormais résolu par les routes `challenge`/`summary` et respecté par le front),

@@ -4,6 +4,7 @@ import {
   buildGatingQuizIntroMessage,
   isCooldownLocked,
   buildCooldownLockMessage,
+  momentDeReprise,
 } from '../../src/shared/utils/learningGatingChallengeClient.js';
 
 describe('pendingChallengeQuestions', () => {
@@ -122,7 +123,7 @@ describe('buildCooldownLockMessage', () => {
     const msg = buildCooldownLockMessage({ locked: true, remaining_days: 3 }, 'Gnou bleu');
     expect(msg).toContain('3 jours');
     expect(msg).toContain('Gnou bleu');
-    expect(msg.toLowerCase()).toContain('erreur');
+    expect(msg.toLowerCase()).not.toMatch(/erreur|bloqu/);
   });
 
   it('préfère le temps restant formaté par le serveur, en heures', () => {
@@ -134,6 +135,40 @@ describe('buildCooldownLockMessage', () => {
     expect(buildCooldownLockMessage({ locked: true, remaining_days: 0 })).toContain(
       'quelques minutes',
     );
+  });
+
+  it('accorde le mot à la ressource', () => {
+    const lock = { locked: true, remaining_label: '5 h' };
+    const phrase = (resourceType, titre) => buildCooldownLockMessage(lock, titre, { resourceType });
+    expect(phrase('plant', 'Menthe')).toBe(
+      'Relis la fiche « Menthe » : tu pourras réessayer dans 5 h.',
+    );
+    expect(phrase('tutorial', 'Compost')).toMatch(/^Relis le tutoriel « Compost » :/);
+    expect(phrase('glossary', 'Humus')).toMatch(/^Relis la définition de « Humus » :/);
+    expect(phrase('glossary')).toMatch(/^Relis la définition :/);
+    expect(phrase('constructor')).toMatch(/^Relis ce contenu :/);
+  });
+});
+
+describe('momentDeReprise — quand réessayer', () => {
+  const now = new Date(2026, 11, 29, 13, 30, 0).getTime();
+  const fin = (...args) => ({ locked: true, locked_until: new Date(...args).toISOString() });
+
+  it('le jour même : les minutes, puis l’heure, arrondie à la minute suivante', () => {
+    expect(momentDeReprise(fin(2026, 11, 29, 13, 41, 10), now)).toBe('dans 12 min');
+    expect(momentDeReprise(fin(2026, 11, 29, 14, 30, 0), now)).toBe('à 14 h 30');
+    expect(momentDeReprise(fin(2026, 11, 29, 15, 4, 12), now)).toBe('à 15 h 05');
+  });
+
+  it('un autre jour : le jour est dit', () => {
+    expect(momentDeReprise(fin(2026, 11, 30, 9, 5, 0), now)).toBe('demain à 9 h 05');
+    expect(momentDeReprise(fin(2027, 0, 1, 8, 0, 0), now)).toBe('le 1er janvier à 8 h 00');
+    expect(momentDeReprise(fin(2027, 0, 3, 14, 30, 0), now)).toBe('le 3 janvier à 14 h 30');
+  });
+
+  it('sans échéance connue : le temps qui reste', () => {
+    expect(momentDeReprise({ locked: true, remaining_label: '5 h' }, now)).toBe('dans 5 h');
+    expect(momentDeReprise({ locked: true }, now)).toBe('dans quelques minutes');
   });
 });
 

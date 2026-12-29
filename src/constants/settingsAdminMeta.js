@@ -121,6 +121,7 @@ export const KEYS_HANDLED_BY_PANEL = new Set([
   'learning.gating.lock_mode',
   'learning.gating.cooldown_scope',
   'learning.gating.max_questions_per_session',
+  'learning.gating.reflection_seconds',
   'learning.gating.announce_on_button',
   'learning.gating.state_icons',
   'learning.gating.require_linked_tutorials_before_task_done',
@@ -980,6 +981,11 @@ export const KEY_META = {
     label: 'Questions posées d’affilée au maximum',
     section: 'learning',
     order: 45,
+  },
+  'learning.gating.reflection_seconds': {
+    label: 'Temps de réflexion avant de valider une réponse (secondes, 0 = aucun)',
+    section: 'learning',
+    order: 46,
   },
   'learning.gating.announce_on_button': {
     label: 'Annoncer le contrôle sur le bouton « Marquer comme lu »',

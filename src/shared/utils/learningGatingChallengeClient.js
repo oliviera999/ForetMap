@@ -15,6 +15,7 @@ import {
   oluSeriesDoneOpener,
   oluSeriesProgressSentence,
 } from './oluLearningVoice.js';
+import { consigneRelecture, phraseReponsesARevoir } from '../gatingRelectureCore.js';
 
 /** Voix des textes du conditionnement côté G&L (option `voix: 'gl'`, lot contenu-3). */
 export const GATING_VOICE_GL = 'gl';
@@ -102,7 +103,7 @@ export function isCooldownLocked(cooldown) {
 // ---------------------------------------------------------------------------------------------
 // Voix Gnomes & Licornes (`voix: 'gl'`, lot contenu-3) : toutes les ressources conditionnées de
 // G&L disent le délai en clair, avant de répondre et après une erreur, au ton « Pas encore ».
-// Sans l'option, les textes de ForêtMap ne changent pas.
+// Sans l'option : les textes de ForêtMap, au même ton (audit des transferts, T4).
 // ---------------------------------------------------------------------------------------------
 
 function isGlVoice(options) {
@@ -194,40 +195,50 @@ export function buildGlLockedPageMessage(cooldown) {
 }
 
 /**
- * Message de verrou après une erreur au QCM de validation.
- * @param {object} cooldown bloc { locked, remaining_days, ... }
+ * Quand réessayer (ForetMap), fin de phrase : « dans 40 min », « à 14 h 30 », « demain à 9 h 05 »,
+ * « le 3 janvier à 14 h 30 ». Le délai peut durer des jours : l'heure seule tromperait. Arrondi à
+ * la minute suivante, pour ne jamais promettre trop tôt. Sans échéance : le temps qui reste.
+ */
+export function momentDeReprise(cooldown, nowMs = Date.now()) {
+  const echeance = cooldownDeadline(cooldown, nowMs);
+  if (!echeance || echeance.getTime() <= nowMs) {
+    return `dans ${cooldownRemainingLabel(cooldown) || 'quelques minutes'}`;
+  }
+  const minutes = minutesRestantes(echeance, nowMs);
+  if (minutes) return `dans ${minutes} min`;
+  const fin = new Date(Math.ceil(echeance.getTime() / 60000) * 60000);
+  const heure = `à ${formatRetryClock(fin)}`;
+  const jour = new Date(nowMs);
+  if (fin.toDateString() === jour.toDateString()) return heure;
+  jour.setDate(jour.getDate() + 1);
+  if (fin.toDateString() === jour.toDateString()) return `demain ${heure}`;
+  const date = fin.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  return `le ${date.replace(/^1 /, '1er ')} ${heure}`;
+}
+
+/**
+ * Message de verrou après une erreur au QCM de validation, sous « Pas encore ».
+ * @param {object} cooldown bloc { locked, locked_until, remaining_label, ... }
  * @param {string} [itemTitle]
+ * @param {{ voix?: string, resourceType?: string }} [options] `resourceType` accorde le mot
  */
 export function buildCooldownLockMessage(cooldown, itemTitle = '', options = {}) {
   if (isGlVoice(options)) return buildGlLockedPageMessage(cooldown);
-  // Temps restant calculé par le serveur (« 5 h », « 1 j 2 h », « 40 min ») ; repli sur
-  // l'ancien champ en jours pour un serveur antérieur.
-  const remaining = cooldownRemainingLabel(cooldown) || 'quelques minutes';
-  const label = itemTitle ? `« ${itemTitle} »` : 'cette ressource';
+  const relis = `${consigneRelecture(options?.resourceType, itemTitle)} : tu pourras réessayer ${momentDeReprise(cooldown)}.`;
   if (isQuestionScopedLock(cooldown)) {
-    // Portée « question seule » : la fiche n'est bloquée que parce que plus aucune question
-    // n'est posable ; le délai est celui de la question qui se libère en premier.
+    // Portée « question seule » : la fiche n'attend que parce que plus aucune question n'est
+    // posable ; le délai est celui de la question qui se libère en premier.
     const locked = Math.max(
       1,
       Array.isArray(cooldown?.locked_questions) ? cooldown.locked_questions.length : 1,
     );
-    const ratees =
+    const enPause =
       locked === 1
-        ? 'Une question ratée est encore bloquée'
-        : `${locked} questions ratées sont encore bloquées`;
-    return (
-      `${ratees}, et il n'en reste aucune autre à passer. ` +
-      `Tu pourras réessayer de valider ${label} dans ${remaining}.`
-    );
+        ? 'Une question est encore en pause'
+        : `${locked} questions sont encore en pause`;
+    return `${enPause}, et il n’en reste aucune autre à passer. ${relis}`;
   }
-  // Avec une tolérance, il a fallu PLUSIEURS erreurs : annoncer « une erreur » laissait
-  // croire que la tolérance réglée par le professeur n'avait pas joué.
-  const wrong = Math.max(0, Number(cooldown?.wrong_attempts) || 0);
-  const commises =
-    wrong > 1
-      ? `${wrong} erreurs ont été commises sur le contrôle de compréhension.`
-      : 'Une erreur a été commise sur le contrôle de compréhension.';
-  return `${commises} Tu pourras réessayer de valider ${label} dans ${remaining}.`;
+  return `${phraseReponsesARevoir(cooldown?.wrong_attempts)}${relis}`;
 }
 
 /** Le verrou ne porte-t-il que sur une question (portée « question seule ») ? */
@@ -240,7 +251,13 @@ export function isQuestionScopedLock(cooldown) {
  * continuer avec les autres questions de la fiche.
  * @param {object} cooldown bloc renvoyé par `…/answer`
  */
-export function buildQuestionLockMessage(cooldown, { hasOtherQuestions = true } = {}) {
+export function buildQuestionLockMessage(cooldown, { hasOtherQuestions = true, voix = '' } = {}) {
+  if (!isGlVoice({ voix })) {
+    const suite = hasOtherQuestions
+      ? 'Tu peux continuer avec les autres questions.'
+      : 'Voyons s’il reste une autre question à passer.';
+    return `Cette question est en pause : tu pourras y répondre de nouveau ${momentDeReprise(cooldown)}. ${suite}`;
+  }
   const remaining = cooldownRemainingLabel(cooldown) || 'quelques minutes';
   // Promettre « continue avec les autres » alors que la série n'en comptait qu'une était
   // faux : l'écran enchaînait aussitôt sur le verrou de la fiche entière.

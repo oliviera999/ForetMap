@@ -38,6 +38,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'enumCore.js',
     'foretmapGlossaryAutolinkCore.js',
     'fresqueCore.js',
+    'gatingRelectureCore.js',
     'glBiomesRegistryCore.js',
     'glBoardPathCore.js',
     'glCaseNumeroCore.js',
@@ -82,6 +83,7 @@ test('la liste des paires couvre bien les noyaux attendus', () => {
     'taskCategoryGuessCore.js',
     'taskEnums.js',
     'taskTaxonomyCore.js',
+    'tempsDeReflexionCore.js',
     'termAutolinkCore.js',
     'terrainEnums.js',
   ]);

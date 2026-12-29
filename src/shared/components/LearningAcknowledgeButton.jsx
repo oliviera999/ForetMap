@@ -112,6 +112,8 @@ export function LearningAcknowledgeButton({
    * la lecture est alors gardée sur l'appareil).
    */
   confirmWhenChallengeUnavailable = null,
+  /** ForetMap : temps de réflexion avant de valider une réponse (secondes ; 0 = aucun). */
+  delaiReflexionSecondes = 0,
   /**
    * Voix des textes du conditionnement : `'gl'` (Gnomes & Licornes) dit le délai en clair sous
    * le bouton et après une erreur, et remplace le bouton par l'heure de réessai pendant le
@@ -521,9 +523,12 @@ export function LearningAcknowledgeButton({
 
           {flowPhase === 'locked' ? (
             <>
-              <h3 id="learning-ack-title">{glVoice ? 'Pas encore' : 'Réessaie plus tard'}</h3>
+              <h3 id="learning-ack-title">Pas encore</h3>
               <p className="tuto-read-ack-intro learning-gating-quiz__cooldown" role="alert">
-                {buildCooldownLockMessage(cooldown, itemTitle, { voix: voice })}
+                {buildCooldownLockMessage(cooldown, itemTitle, {
+                  voix: voice,
+                  resourceType: gatingResource?.resourceType,
+                })}
               </p>
               <div className="tuto-read-ack-actions">
                 <button
@@ -594,6 +599,7 @@ export function LearningAcknowledgeButton({
                 choiceAid={choiceAid}
                 voix={voice}
                 onCooldownLocked={handleCooldownLocked}
+                delaiReflexionSecondes={delaiReflexionSecondes}
               />
             </>
           ) : null}

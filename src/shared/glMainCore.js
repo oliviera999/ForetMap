@@ -13,6 +13,8 @@
  *   tablette d'équipe. Le prof n'a pas de porteur : il n'est jamais retenu par la main.
  */
 
+import { resteAvantReponse } from './tempsDeReflexionCore.js';
+
 /** Durée de la main : 60 s au plus. */
 export const MAIN_DUREE_MS = 60 * 1000;
 /** Une demande d'appareil (session d'équipe à accepter) expire seule au bout de deux minutes. */
@@ -118,10 +120,6 @@ export function decrireMain({ main, porteur = null, prenom = null, nowMs }) {
 
 /**
  * Délai de débat (réglage `tenir_delai_debat_secondes`) : secondes qu'il reste avant que le
- * bouton de réponse d'une question de case s'allume.
+ * bouton de réponse d'une question de case s'allume. Calcul commun avec ForetMap.
  */
-export function resteDeDebat({ delaiSecondes = 0, ecouleMs = 0 } = {}) {
-  const delai = Number(delaiSecondes);
-  if (!Number.isFinite(delai) || delai <= 0) return 0;
-  return Math.max(0, Math.ceil(delai - Math.max(0, Number(ecouleMs) || 0) / 1000));
-}
+export const resteDeDebat = resteAvantReponse;

@@ -173,14 +173,14 @@ describe('buildSessionPausedMessage — série finie, contrôle inachevé', () =
   });
 });
 
-describe('messages de verrou — compter les erreurs réellement commises', () => {
+describe('messages de verrou — compter les réponses à revoir', () => {
   it('accorde le pluriel quand la tolérance a été consommée', () => {
     expect(
       buildCooldownLockMessage(
         { locked: true, remaining_label: '6 h', wrong_attempts: 3 },
         'Compost',
       ),
-    ).toContain('3 erreurs ont été commises');
+    ).toBe('3 réponses étaient à revoir. Relis « Compost » : tu pourras réessayer dans 6 h.');
   });
 
   it('ne promet plus « continue avec les autres » quand il n’y en a pas', () => {
@@ -189,6 +189,7 @@ describe('messages de verrou — compter les erreurs réellement commises', () =
       { hasOtherQuestions: false },
     );
     expect(msg).not.toMatch(/continuer avec les autres/);
+    expect(msg).toMatch(/s’il reste une autre question/);
     expect(msg).toContain('6 h');
   });
 });

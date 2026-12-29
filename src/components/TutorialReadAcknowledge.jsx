@@ -11,6 +11,7 @@ import { createFmGatingHandlers } from '../shared/utils/learningGatingChallengeC
 import { LearningQuizPopover } from '../shared/components/LearningQuizPopover.jsx';
 import { IconCheck } from '../shared/icons.jsx';
 import { FmLearnAndImportSlot } from './journal/FmLearnAndImportSlot.jsx';
+import { useDelaiReflexion } from '../hooks/useDelaiReflexion.js';
 import { withPedagoSessionScope } from '../utils/pedagoSessionScope.js';
 import { enqueueTutorialRead, queuedTutorialReadIds } from '../utils/tutorialReadQueue.js';
 import { notifyOutboxChanged } from '../services/offlineOutbox.js';
@@ -43,6 +44,7 @@ export function TutorialReadAcknowledgeButton({
   gatingSummary = null,
 }) {
   const hasToken = typeof getAuthToken === 'function' && !!getAuthToken();
+  const delaiReflexionSecondes = useDelaiReflexion();
   const gatingHandlers = useMemo(() => createFmGatingHandlers(gatingApi), []);
   const gatingResource = useMemo(
     () => ({ resourceType: 'tutorial', resourceRef: String(tutorialId) }),
@@ -115,6 +117,7 @@ export function TutorialReadAcknowledgeButton({
         gatingHandlers={gatingHandlers}
         gatingResource={gatingResource}
         gatingSummary={gatingSummary}
+        delaiReflexionSecondes={delaiReflexionSecondes}
         enableGating={!isRead}
         confirmWhenChallengeUnavailable={confirmWhenChallengeUnavailable}
         Shell={LearningQuizPopover}

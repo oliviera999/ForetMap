@@ -815,6 +815,7 @@ glossaire) :
 | Délai avant nouvelle tentative après une erreur | **1 heure par défaut** (il se réglait en jours, 3 jours par défaut, puis 6 heures, jusqu'en septembre 2026) — assez pour qu'une erreur coûte quelque chose, assez court pour que l'élève rattrape la fiche dans la même journée de cours. Une fois la tolérance épuisée, la validation de ce tutoriel est verrouillée pour la durée indiquée, choisie dans une liste (aucun délai, 1 h … 7 jours) ou saisie librement en heures. `0` supprime le verrou et autorise le réessai immédiat.                            |
 | Sévérité du verrou                              | **Normale par défaut.** Dit ce qui pose le verrou. **Souple** : l'ancien comportement, le verrou dépend de ce que l'écran envoie. **Normale** : le verrou ne peut être posé que depuis le flux de validation (la question posée depuis la fiche), quoi que fasse l'onglet Quiz. **Stricte** : en plus, les questions bloquantes de la fiche ne se jouent _que_ depuis la fiche — elles disparaissent du Quiz libre. Se règle par type de ressource : par exemple tutoriels en « stricte », glossaire en « souple ». |
 | Questions posées d'affilée au maximum           | **3 par défaut.** En mode « toutes », l'élève avance par paliers plutôt que d'enchaîner huit questions : ses bonnes réponses sont gardées d'une fois sur l'autre.                                                                                                                                                                                                                                                                                                                                                   |
+| Temps de réflexion avant de valider une réponse | **3 secondes par défaut**, de 0 à 30. Le bouton « Valider ma réponse » s'allume après ce temps, pour laisser lire la question. `0` supprime l'attente. Sans effet sur le Quiz libre ni sur Gnomes & Licornes.                                                                                                                                                                                                                                                                                                       |
 | Annoncer le contrôle sur le bouton              | **Oui par défaut.** Le bouton « Marquer comme lu » porte alors une pastille (« 1 question », « 🔒 ») pour prévenir l'élève avant qu'il ne clique.                                                                                                                                                                                                                                                                                                                                                                   |
 | Portée du blocage                               | **La fiche entière par défaut** (comportement historique), ou la **seule question ratée** — l'élève poursuit alors sur les autres questions de la fiche, chaque question ratée portant son propre délai et sa propre tolérance ; la fiche n'attend que s'il ne reste plus aucune question à poser. Utile surtout avec l'exigence « toutes » ou « seuil ». _Ce réglage n'avait aucun effet avant septembre 2026 : choisi, il supprimait tout verrou._                                                                |
 | Afficher les pastilles d'état                   | **Oui par défaut.** Une petite marque à côté du bouton : **✓** contrôle réussi, **?** questions restantes, **🔒** bloqué. Rien ne s'affiche là où rien n'est conditionné.                                                                                                                                                                                                                                                                                                                                           |
@@ -881,21 +882,24 @@ tolérées, elle annonce « il te reste 2 erreurs possibles » (et non « une er
 validation ») ; les erreurs déjà commises sont décomptées ; en portée « seulement la question
 ratée », c'est **la question** qui se ferme, pas la validation, et la phrase le dit.
 
-Vient ensuite la question — énoncé, illustration éventuelle avec son crédit, choix mélangés —,
-puis le résultat.
+Vient ensuite la question — énoncé, illustration éventuelle avec son crédit, choix mélangés. Le
+bouton « Valider ma réponse » s'allume après quelques secondes ; un texte le dit (« Prends le temps
+de lire… »). On peut choisir sa réponse pendant ce temps. Vient enfin le résultat.
 
 - **Bonne réponse** : l'écran félicite et situe (« Bravo, bonne réponse ! 1 sur 2 — encore
   1 question pour valider "Le compostage" »). À la dernière, il annonce l'ouverture de la
   validation (« Bravo, le contrôle est réussi : tu peux maintenant valider… ») ; les pastilles
   des listes ouvertes derrière se mettent à jour aussitôt.
-- **Mauvaise réponse** : tout dépend de la tolérance. S'il reste des erreurs permises, l'écran
-  le dit explicitement sous le retour de la question (« Il te reste 1 erreur possible : la
-  suivante bloquera la validation pendant 1 h ») et propose de réessayer ; la tolérance
-  épuisée, le verrou tombe et le message indique le temps restant (« réessaie dans 5 h »,
-  « 1 j 2 h ») ainsi que le nombre d'erreurs réellement commises. En portée « seulement la
-  question ratée », le message dit plutôt « cette question est bloquée pendant 1 h, tu peux
-  continuer avec les autres » — et ne le promet que s'il reste effectivement une autre question
-  dans la série.
+- **Mauvaise réponse** : l'écran dit « Pas encore. », puis donne la piste écrite pour la question.
+  La suite dépend de la tolérance :
+  - s'il reste des erreurs permises, l'écran le dit (« Il te reste 1 erreur possible : la suivante
+    bloquera la validation pendant 1 h ») et propose de réessayer ;
+  - sinon, il dit quoi faire en attendant : « Relis la fiche « Menthe » : tu pourras réessayer à
+    14 h 30 ». Le mot suit le contenu : la fiche, le tutoriel ou la définition. À moins d'une heure,
+    il donne les minutes (« dans 40 min ») ; un autre jour, il donne le jour (« demain à 9 h 05 »).
+    Si plusieurs erreurs étaient permises, il rappelle combien de réponses étaient à revoir ;
+  - en portée « seulement la question ratée », il dit que cette question est en pause, jusqu'à
+    quand, et que l'élève peut continuer avec les autres — seulement s'il en reste une dans la série.
 - **Série terminée mais contrôle inachevé** (plafond « questions posées d'affilée ») : l'écran
   ne propose plus une confirmation que le serveur refuserait. Il annonce le reliquat (« il
   reste 2 questions à réussir… tes bonnes réponses sont gardées ») et laisse le choix entre

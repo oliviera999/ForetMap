@@ -44,6 +44,7 @@ const FORBIDDEN_PHRASES = [
  * la ligne mesurée ne serait pas celle que l'élève lit.
  */
 const RENDER_ARGS = {
+  OLU_WRONG_FEEDBACK_GATING: ['dans ce que tu viens de lire'],
   OLU_GATING_INTRO: ['« Le compostage »', 'une question sera posée'],
   OLU_SERIES_PROGRESS: [1, 3, 2, '« Le compostage »', 's'],
   OLU_CONTROL_PASSED: ['« Le compostage »'],
@@ -108,6 +109,7 @@ test('voix d’apprentissage : au moins trois variantes par pool', async () => {
   const pools = {
     OLU_CORRECT_FEEDBACK: voice.OLU_CORRECT_FEEDBACK,
     OLU_WRONG_FEEDBACK: voice.OLU_WRONG_FEEDBACK,
+    OLU_WRONG_FEEDBACK_GATING: voice.OLU_WRONG_FEEDBACK_GATING,
     OLU_QUIZ_INTRO: voice.OLU_QUIZ_INTRO,
     OLU_QUIZ_HEADER: voice.OLU_QUIZ_HEADER,
     OLU_GATING_INTRO: voice.OLU_GATING_INTRO,
