@@ -18,6 +18,12 @@ haut-parleurs de la salle.
 > « Un matin, la forêt ne chante plus » alors que les quatre sons s'entendent au départ ; elle dit désormais « Ici, la
 > forêt chante encore. », et rend ce matin de silence à la page de Sélène, dont l'histoire du chapitre ne change pas.
 
+> **Le 29 décembre 2026** : les huit autres milieux ont leur paysage sonore (deux à quatre espèces chacun, vingt-six sons).
+> Un son par part du milieu, et non plus par quart. Source nouvelle : les archives sonores du Museum für Naturkunde de
+> Berlin, en CC BY-SA 3.0 (mention sous « Volumes », extrait modifié sous la même licence). Écartés : un loup que la
+> communauté d'iNaturalist a requalifié en chien, le picatharte (dit « corneille chauve »), un cerf d'Amérique (wapiti).
+> Le fond de la jungle est du vent, pas de la pluie : au plateau 1, le récit parle d'un point d'eau tari.
+
 ## 1. En bref
 
 La conception est bonne : la musique suit le milieu, sur la projection seule, et pâlit avec le voile ; les sons du tour
@@ -219,7 +225,7 @@ tablettes ; un jingle qui compare les équipes ; un son qui porte seul une infor
 1. **L'abonnement Suno** (tranché : oui) était-il actif les 6 et 7 juin 2026 ? (§ 4)
 2. **L'intro** (tranché : recommandation suivie) : son coupé d'office sur les comptes et allumé à la projection (recommandé), ou inchangé ? (S5)
 3. **Les tablettes** (tranché : recommandation suivie) : ne sonner que pour sa propre équipe (recommandé), ou garder les sons communs ?
-4. **Le paysage sonore** (pilote lancé) : lancer un pilote sur la forêt caducifoliée ?
+4. **Le paysage sonore** (pilote lancé, puis étendu aux neuf milieux) : lancer un pilote sur la forêt caducifoliée ?
 
 Ordre conseillé : la question 1, puis le lot § 7.1 en entier (un seul lot, à écouter en salle), puis le pilote § 7.2. La
 voix des espèces vient ensuite, avec les mêmes sources.

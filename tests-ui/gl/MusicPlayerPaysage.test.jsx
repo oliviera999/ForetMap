@@ -181,6 +181,36 @@ describe('MusicPlayer : le paysage sonore', () => {
     await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
   });
 
+  test('la caravane change de milieu : celui d’avant joue jusqu’à ce que le nouveau soit prêt', async () => {
+    const lande = paysageDuMoment({ biomeSlug: 'landes' });
+    const { rerender } = render(lecteur({ paysageSEntend: true }));
+    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
+    await waitFor(() => expect(musique()).toBe(false));
+    let livrer;
+    const attente = new Promise((resolve) => (livrer = resolve));
+    reponse = () => attente;
+    rerender(lecteur({ paysageSEntend: true, paysage: lande }));
+    await act(async () => {});
+    expect(trace.sources).toHaveLength(5);
+    expect(trace.sources.some((s) => s.stop.mock.calls.length)).toBe(false);
+    expect(musique()).toBe(false);
+    await act(async () => livrer({ ok: true, arrayBuffer: () => new ArrayBuffer(8) }));
+    await waitFor(() => expect(trace.sources).toHaveLength(10));
+    expect(trace.sources.slice(0, 5).every((s) => s.stop.mock.calls.length === 1)).toBe(true);
+    expect(musique()).toBe(false);
+    expect(etat()).toBe('landes');
+  });
+
+  test('le nouveau milieu ne se charge pas : la musique, pas les sons du milieu d’avant', async () => {
+    const { rerender } = render(lecteur({ paysageSEntend: true }));
+    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
+    reponse = () => Promise.resolve({ ok: false, status: 404 });
+    rerender(lecteur({ paysageSEntend: true, paysage: paysageDuMoment({ biomeSlug: 'savane' }) }));
+    await waitFor(() => expect(etat()).toBe(''));
+    await waitFor(() => expect(musique()).toBe(true));
+    expect(trace.sources.every((s) => s.stop.mock.calls.length === 1)).toBe(true);
+  });
+
   test('une question montrée baisse tout ; le voile qui avance retient le vivant, pas le vent', async () => {
     const { rerender } = render(lecteur({ paysageSEntend: true }));
     await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));

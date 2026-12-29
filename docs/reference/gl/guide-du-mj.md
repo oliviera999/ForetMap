@@ -214,23 +214,42 @@ tablette : la projection ne le montre pas et ne le sonne pas.
 Le son activé, « Volumes » ouvre deux curseurs, « Musique » et « Sons » : baissez la musique sans perdre les sons, ou
 l'inverse. Le poste garde votre réglage.
 
-**Dans la forêt caducifoliée, on entend la forêt.** Pendant le tour, la musique laisse la place au vent et à quatre sons
-du printemps : le tambourinage du pic épeiche (des coups de bec très rapides sur le bois, qui lui servent de chant), le
-chant du merle noir, les appels du crapaud commun au bord d'une mare, le chant de la chouette hulotte. Un son se tait dès
-que le voile entame un nouveau quart de la forêt ; quand une page tient, un son revient. Une réponse à revoir n'en fait
-taire aucun. Au camp, la classe entend les sons qui restent et ceux que ses pages ont ramenés.
+**On entend le milieu que la caravane traverse.** Pendant le tour, la musique laisse la place au vent et aux animaux du
+milieu. Le chemin d'un milieu est découpé en autant de parts qu'il a de sons : dès que le voile entame une nouvelle part,
+un son se tait ; quand une page tient, un son revient. Toutes les pages tenues du chapitre comptent : si la caravane en a
+beaucoup, le voile ne fait plus rien taire. Une réponse à revoir n'en fait taire aucun.
 
-- « Les sons de la forêt », sous les pages tenues, montre lesquels s'entendent (♪) et lesquels se sont tus (pointillé),
-  même quand le son du poste est coupé : une ou un élève qui n'entend pas suit la même chose que les autres. Chaque animal
-  fait des pauses : c'est cette ligne qui dit s'il s'est tu.
-- « Volumes » a un curseur de plus, « Nature ». À zéro, la musique revient et la ligne disparaît de l'écran.
+| Milieu                | Ce qu'on entend, dans l'ordre où cela se tait                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Jungle                | calao à casque jaune, chimpanzé commun, éléphant de forêt                                                   |
+| Savane                | zèbre des plaines, gnou bleu, lion d'Afrique, hyène tachetée                                                |
+| Sahara                | sirli du désert (une alouette), dromadaire, fennec                                                          |
+| Forêt méditerranéenne | cigale plébéienne, cerf élaphe (le brame), sanglier, grand-duc d'Europe                                     |
+| Forêt caducifoliée    | pic épeiche (son tambourinage), merle noir, crapaud commun, chouette hulotte                                |
+| Landes                | fauvette pitchou, traquet pâtre, grouse rouge (le lagopède d'Écosse), engoulevent d'Europe (un long ronron) |
+| Taïga                 | grand tétras, élan, loup gris                                                                               |
+| Toundra, l'été        | renne (le cliquetis de ses pattes), lagopède alpin, renard polaire, harfang des neiges                      |
+| Toundra, l'hiver      | bœuf musqué, renard polaire : deux sons seulement, beaucoup d'oiseaux sont partis vers le sud               |
+
+- « Les sons de la forêt », « Les sons de la savane »…, sous les pages tenues, montre lesquels s'entendent (♪) et lesquels
+  se sont tus (pointillé), même quand le son du poste est coupé : une ou un élève qui n'entend pas suit la même chose que
+  les autres. Chaque animal fait des pauses : c'est cette ligne qui dit s'il s'est tu.
+- Cette ligne nomme les animaux. Quelques-uns sont aussi la réponse d'un indice de fouille (calao, fennec, engoulevent,
+  harfang, bœuf musqué) : tendre l'oreille aide à chercher, mais il reste à trouver le bon endroit sur le dessin.
+- « Volumes » a un curseur de plus, « Nature ». À zéro, la musique revient et la ligne disparaît de l'écran. Les auteurs
+  des enregistrements sont nommés au même endroit.
 - **À dire à la classe** : un son qui se tait, c'est une règle du jeu, l'animal est toujours là. Dans la nature aussi, un
-  oiseau silencieux n'a pas disparu : beaucoup chantent peu en plein été.
-- Les quatre sons sont de vrais enregistrements, faits au printemps en différents lieux d'Europe, puis mis ensemble. En
-  vrai, on ne les entend pas tous à la même heure : le pic tambourine le jour, le merle chante surtout à l'aube et au
-  soir, le crapaud appelle surtout la nuit, comme la chouette hulotte. Le vent est fabriqué. Seule cette forêt a son
-  paysage sonore pour l'instant.
-- Dès qu'une équipe sort de la forêt, la musique du milieu suivant reprend. La forêt se réentend au camp.
+  animal silencieux n'a pas forcément disparu : beaucoup ne se font entendre qu'à certaines heures ou à certaines saisons.
+- **Ce que ces sons ne disent pas** : ce sont de vrais enregistrements, mis ensemble pour le jeu. En vrai, on ne les
+  entendrait pas tous à la même heure, ni à la même saison : la cigale chante l'été en pleine chaleur, le cerf brame à
+  l'automne, la chouette hulotte et l'engoulevent se font entendre du crépuscule à la nuit. Certains ont été enregistrés
+  dans un autre milieu : la fauvette pitchou et le traquet pâtre dans l'Hérault, le grand tétras en Bavière. D'autres
+  viennent d'archives anciennes, sans lieu noté, sans doute d'animaux de zoo (calao, éléphant de forêt, dromadaire,
+  fennec, renne, bœuf musqué, harfang). Le vent est fabriqué.
+- **À faire deviner** : ce cliquetis, c'est le renne qui marche. À chaque pas, un tendon glisse sur un os de son pied. Il a
+  aussi une voix : il grogne, surtout à l'automne.
+- Quand une équipe entre dans le milieu suivant, ses sons remplacent les précédents. Au camp, la classe entend le dernier
+  milieu atteint : les sons qui restent, et ceux que ses pages ont ramenés.
 
 ## Les cinq rôles et leurs gestes
 

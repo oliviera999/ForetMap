@@ -9,6 +9,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : chaque milieu s'entend
+
+- **Les huit autres milieux** ont leur paysage sonore, comme la forêt caducifoliée : vent et deux à quatre animaux du jeu
+  (lion et hyène dans la savane, cigale et brame du cerf en Méditerranée, engoulevent sur la lande, loup dans la taïga,
+  cliquetis du renne dans la toundra…).
+- **Un milieu a autant de parts que de sons** : le voile en tait un par part, une page tenue en ramène un.
+- **D'un milieu à l'autre**, les sons se fondent, sans retour de la musique. Au camp, la classe entend le dernier milieu
+  atteint.
+- Vrais enregistrements, auteurs et licences dans `data/gl/audio-pack/PISTES.json` ; licence nouvelle : CC BY-SA 3.0
+  (archives sonores du Museum für Naturkunde de Berlin).
+
 ### Ajouté — G&L : la forêt s'entend (pilote du paysage sonore)
 
 - **Dans la forêt caducifoliée**, pendant le tour, la projection joue le vent, un pic épeiche, un merle noir, des crapauds

@@ -108,20 +108,51 @@ projection seule** (« Activer le son » au premier lancement, puis « Couper le
 Chaque milieu du voyage a deux morceaux, qui se relaient sans silence. « Volumes » règle à part la musique et les sons
 du jeu.
 
-Dans la forêt caducifoliée, pendant le tour, la musique laisse la place aux sons de la forêt : le voile en fait taire,
-les pages tenues en font revenir.
+Pendant le tour, la musique laisse la place aux sons du milieu traversé (vent et animaux) : le voile en fait taire, les
+pages tenues en font revenir.
 
-**D'où viennent ces sons.** Extraits coupés, filtrés et mis en boucle :
+**D'où viennent ces sons.** Extraits coupés, filtrés et mis en boucle. Un extrait sous licence CC BY-SA reste sous cette
+licence.
 
-- pic épeiche : [Markus Krieger, iNaturalist](https://www.inaturalist.org/observations/109054490), Allemagne, 20 mars
-  2022, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) ;
-- crapaud commun :
-  [Eric Nobles, British Library](<https://commons.wikimedia.org/wiki/File:Common_Toad_(Bufo_bufo)_(W_BUFO_BUFO_R3_C2).ogg>),
-  pays de Galles, 19 mars 1989, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) ;
-- merle noir : [iNaturalist](https://www.inaturalist.org/observations/214217185), Angleterre, 7 mai 2024, domaine public ;
-- chouette hulotte : [iNaturalist](https://www.inaturalist.org/observations/41780280), Danemark, 9 avril 2020, domaine
-  public ;
-- le vent est fabriqué pour le jeu.
+- **Jungle**
+  - calao à casque jaune : [Hans Lütgens, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Ceratogymna_elata_Lue_70_1_1), sans date, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
+  - chimpanzé commun : [iNaturalist](https://www.inaturalist.org/observations/325001961), Rwanda, 5 novembre 2025, domaine public
+  - éléphant de forêt : [Günter Tembrock, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Loxodonta_africana_S_496_3_1), 26 décembre 1960, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
+- **Savane**
+  - zèbre des plaines : [iNaturalist](https://www.inaturalist.org/observations/293825875), Tanzanie, 29 juin 2025, domaine public
+  - gnou bleu : [Jono, iNaturalist](https://www.inaturalist.org/observations/391056098), Kenya, 14 août 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - lion d'Afrique : [iNaturalist](https://www.inaturalist.org/observations/303066452), Afrique du Sud, 25 juillet 2025, domaine public
+  - hyène tachetée : [i_c_riddell, iNaturalist](https://www.inaturalist.org/observations/295627373), Zimbabwe, 10 juin 2025, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+- **Sahara**
+  - sirli du désert : [avocat, iNaturalist](https://www.inaturalist.org/observations/341193680), Maroc, 12 février 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - dromadaire : [Günter Tembrock, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Camelus_dromedarius_S_225_3_1), 4 mars 1959, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
+  - fennec : [Günter Tembrock, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Vulpes_zerda_S_1181_3_1), 16 décembre 1967, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
+- **Forêt méditerranéenne**
+  - cigale plébéienne : [Daniela Costa, iNaturalist](https://www.inaturalist.org/observations/226458958), Portugal, 1er juillet 2024, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - cerf élaphe : [iNaturalist](https://www.inaturalist.org/observations/408681506), Pyrénées-Orientales, 16 octobre 2026, domaine public
+  - sanglier : [Yves Bas, iNaturalist](https://www.inaturalist.org/observations/198139417), Hérault, 23 janvier 2024, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - grand-duc d'Europe : [Yves Bas, iNaturalist](https://www.inaturalist.org/observations/416919712), Hérault, 9 juin 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+- **Forêt caducifoliée**
+  - pic épeiche : [Markus Krieger, iNaturalist](https://www.inaturalist.org/observations/109054490), Allemagne, 20 mars 2022, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - merle noir : [iNaturalist](https://www.inaturalist.org/observations/214217185), Angleterre, 7 mai 2024, domaine public
+  - crapaud commun : [Eric Nobles, British Library](<https://commons.wikimedia.org/wiki/File:Common_Toad_(Bufo_bufo)_(W_BUFO_BUFO_R3_C2).ogg>), pays de Galles, 19 mars 1989, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - chouette hulotte : [iNaturalist](https://www.inaturalist.org/observations/41780280), Danemark, 9 avril 2020, domaine public
+- **Landes**
+  - fauvette pitchou : [Yves Bas, iNaturalist](https://www.inaturalist.org/observations/266015834), Hérault, 16 février 2025, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - traquet pâtre : [Yves Bas, iNaturalist](https://www.inaturalist.org/observations/339900677), Hérault, 21 février 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - grouse rouge : [Richard Littauer, iNaturalist](https://www.inaturalist.org/observations/107880012), Écosse, 4 mars 2022, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - engoulevent d'Europe : [iNaturalist](https://www.inaturalist.org/observations/364963395), Dordogne, 24 mai 2026, domaine public
+- **Taïga**
+  - grand tétras : [Christoph Moning, iNaturalist](https://www.inaturalist.org/observations/75515488), Bavière, 23 avril 2021, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - élan : [Linda Lötjönen, iNaturalist](https://www.inaturalist.org/observations/228107348), Finlande, 9 juin 2024, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - loup gris : [Zoe O., iNaturalist](https://www.inaturalist.org/observations/331024486), Canada, 4 juin 2025, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+- **Toundra**
+  - renne : [Günter Tembrock, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Rangifer_tarandus_V_1829_5_1), 9 septembre 1991, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
+  - lagopède alpin : [Karl-Heinz Frommolt, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Lagopus_mutus_DIG_31_17_0), île Medny, Russie, 8 juillet 1999, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
+  - renard polaire : [Karl-Heinz Frommolt, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Alopex_lagopus_DIG_23_7_0), île Medny, Russie, 25 août 1999, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
+  - harfang des neiges : [Hans Lütgens, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Bubo_scandiacus_Lue_57_6_1), 24 mars 1981, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
+  - bœuf musqué : [Günter Tembrock, Tierstimmenarchiv Berlin](https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Ovibos_moschatus_S_1294_1_1), 12 août 1972, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.fr)
+- Le vent est fabriqué pour le jeu.
 
 ## Préparer un plateau (MJ, admin)
 
