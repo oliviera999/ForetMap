@@ -91,6 +91,20 @@ test('ForetMap : six liens sourcés, et le second passage n’ajoute rien', asyn
 
 test('G&L : la source manquante est remplie, une source saisie à la main reste', async () => {
   await dansUneTransactionAnnulee(async (tx, jouer) => {
+    // Base neuve : le bestiaire n'y est que si un autre test l'a importé.
+    for (const [code, nom, latin] of [
+      ['SP0255', 'Merle noir', 'Turdus merula'],
+      ['SP0091', 'Lierre grimpant', 'Hedera helix'],
+      ['SP0072', 'Renard roux', 'Vulpes vulpes'],
+      ['SP0274', 'Pucerons', 'Aphididae'],
+      ['SP0265', 'Plantain lancéolé', 'Plantago lanceolata'],
+    ]) {
+      await tx.execute(
+        `INSERT IGNORE INTO gl_species (species_code, biome_slug, type, nom_commun, nom_scientifique, statut)
+         VALUES (?, 'foret_caducifoliee', 'faune', ?, ?, 'actif')`,
+        [code, nom, latin],
+      );
+    }
     const id = async (code) =>
       (await tx.queryOne('SELECT id FROM gl_species WHERE species_code = ?', [code]))?.id;
     const [merle, lierre, renard, puceron, plantain] = await Promise.all(
