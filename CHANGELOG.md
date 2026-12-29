@@ -26,6 +26,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Les anciennes dates sont **converties une seule fois** au déploiement (migration `441`, registre `schema_dates_utc`).
   À déployer **hors séance**, sauvegarde faite : `docs/DATES_UTC.md`.
 
+### Corrigé — Carnet : la prise de contrôle respecte le périmètre du professeur
+
+- Un compte qui peut « voir comme » un élève ne lit plus, par ce biais, le texte ni les photos d’un
+  carnet hors de ses groupes. La lecture directe était déjà refusée ; la session empruntée ne
+  contourne plus cette règle. L’administrateur, et le professeur pour un élève de son périmètre,
+  continuent d’ouvrir le carnet pendant l’assistance.
+
 ### Corrigé — G&L : le premier monde, espèces, faits et images
 
 - **Deux espèces remplacées** : le potamochère roux (`SP0030`) et le calao à casque noir (`SP0033`), qui vivent dans le bassin
