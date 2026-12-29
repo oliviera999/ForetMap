@@ -1529,6 +1529,11 @@ details.admin-section > summary::after {
   border-radius: var(--gl-radius-control);
 }
 
+.gl-qcm-stats__choix {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
 .gl-qcm-editor__grid {
   display: grid;
   grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.2fr);

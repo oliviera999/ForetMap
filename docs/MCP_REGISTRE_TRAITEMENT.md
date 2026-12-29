@@ -142,6 +142,12 @@ identifiant nouveau ; finalité : améliorer les questions (distracteurs, discri
 lignes nominatives restent lisibles, comme le reste des tentatives, par le SQL de lecture sous
 bypass. Durée de conservation inchangée : celle du compte (suppression en cascade avec lui).
 
+Réponse choisie aux QCM de G&L (29/12/2026, migration `432`) : même finalité, deux colonnes
+seulement sur `gl_qcm_attempts`, la **lettre du choix retenu** et l'empreinte de version de la
+question (ni durée, ni ordre, ni contexte). Les routes `…/admin/qcm/question-stats` n'en renvoient
+que des agrégats par question, et l'effectif seul sous 5 réponses. Export et purge inchangés : les
+colonnes suivent la ligne.
+
 Élèves référents automatiques (21/11/2026, migration `task_referents_auto`) : l'action
 `foretmap_tasks student_referents` et le script `student_referents_sync` lisent, par identifiant
 de compte (jamais le nom), le nombre d'occurrences validées de chaque série récurrente et les

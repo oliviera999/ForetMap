@@ -23,6 +23,7 @@ const {
 } = require('../../lib/glQcmCrud');
 const { presentQuestion, verifyPresentationAnswer } = require('../../lib/qcmChoices');
 const { resoudreRetour } = require('../../lib/glRetourQcm');
+const { listGlQuestionStats } = require('../../lib/gl/qcmQuestionStats');
 const { consumeFreePresentationJti } = require('../../lib/qcmPresentationUse');
 const { sendSafeError } = require('../../lib/safeErrorResponse');
 const {
@@ -373,6 +374,8 @@ router.post(
         dataset: 'qcm',
         questionCode: code,
         isCorrect: result.correct,
+        choixLettre: result.selectedLetter,
+        questionRow: row,
       });
       const voyageurGain = attempt?.firstCorrect
         ? await voyageurGainFor(req.glAuth, ['qcm'])
@@ -447,6 +450,13 @@ router.get(
       byDifficulte,
     });
   }),
+);
+
+/** GET /api/gl/admin/qcm/question-stats — réussite et choix par question, suspectes d'abord. */
+router.get(
+  '/admin/qcm/question-stats',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (_req, res) => res.json(await listGlQuestionStats({ queryAll }, 'qcm'))),
 );
 
 /** GET /api/gl/admin/qcm/import/template — modèle XLSX (feuilles categories + questions). */

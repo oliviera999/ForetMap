@@ -134,7 +134,9 @@ Modèle unifié qui relie n'importe quelle ressource aux questions des deux sets
   supérieure.
 - **`gl_qcm_attempts`** : tentatives **par lecteur** (`reader_user_type/id`, `is_correct`,
   `game_id`/`team_id` nullables) — nécessaire à la granularité `player` (les scores de partie
-  ne vivaient jusque-là que par équipe dans `gl_game_events`).
+  ne vivaient jusque-là que par équipe dans `gl_game_events`) ; `choix_lettre` et
+  `question_empreinte` (migration 432, NULL avant) ne servent qu'aux statistiques par question
+  (`lib/gl/qcmQuestionStats.js`).
 - Surcharges de granularité : colonnes `gating_granularity` sur `gl_chapters` et
   `gl_qcm_lore_scopes` (NULL = hérite du site).
 
