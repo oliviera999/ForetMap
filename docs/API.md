@@ -5606,6 +5606,7 @@ Routes publiques (lecture) sauf progression quiz. Voir aussi les routes GL `/api
 | GET | `/api/quiz/draw` | non | Tirage QCM (`?illustrated=1` : questions avec photo ; `notionId` / `notionNiveau` : tirage par notion de programme ; `palierMax` (1–5) : seulement les questions dont le palier d'entrée effectif ne le dépasse pas — envoyé par l'affichage collège, 1 en cycle 3, 2 en cycle 4 ; **400** `palierMax invalide`) |
 | GET | `/api/quiz/questions/:code/present` | non (**oui avec contexte**) | Question présentée. **Avec contexte de validation** (`?resourceType=&resourceRef=`) : compte **exigé** depuis l'audit ForetMap du 19/11/2026 (P1) — sans compte, `401` `{ error, code: 'LOGIN_REQUIRED' }` ; le jeton porte alors l'identifiant du compte (claim `uid`). Sans contexte (Quiz libre), toujours public. Choix **mélangés** à chaque appel. La charge ne porte **pas** `photoLegende`, sauf pour `plants.manage` (voir « Présentation et réponse du quiz ForetMap »). Étiquettes statistiques facultatives, déclarées par le client et **non fiables** : `?origine=tirage` (présentation qui suit `/draw`) et `?pedagoSession=<id ou slug>` ; une valeur inconnue est ignorée sans erreur (voir « Réponse choisie et statistiques d'items ») |
 | GET | `/api/quiz/questions/:code/photo` | non | Photo distante d'une question active, servie sous une adresse neutre (relais et cache de `/api/media/remote`, mêmes règles d'hôtes). `?v=` : empreinte de l'adresse d'origine ; absente ou périmée → `Cache-Control: no-cache`. Sans photo distante → **404** ; source en erreur → **502** |
+| GET | `/api/quiz/questions/:code/projection` | prof (`plants.manage`) | Question à projeter au tableau, **sans la réponse** ; `?reponse=1` l'ajoute avec l'explication. Aucune tentative enregistrée (voir « Présentation et réponse du quiz ForetMap ») |
 | POST | `/api/quiz/questions/:code/answer` | non (**oui avec contexte**) | Validation réponse. **Jeton à usage unique** : rejeu du même `presentationToken` refusé `409` « Présentation déjà utilisée » (interdit de brute-forcer les choix, y compris pour débloquer un conditionnement). **Contexte** (jeton présenté avec contexte, ou corps `{ resourceType, resourceRef }`) **sans compte** → `401` `LOGIN_REQUIRED` ; jeton présenté pour un **autre compte** → `403` `{ error, code: 'PRESENTATION_OTHER_ACCOUNT' }`. Ces refus ne consomment pas le jeton (P1, audit du 19/11/2026). Réponse : `{ correct, feedback, correctChoiceId?, glossaryTerms?, photoLegende?, cooldown? }` (voir « Présentation et réponse du quiz ForetMap »). Avec un compte, la tentative enregistre aussi la lettre d'origine du choix, l'ordre présenté, la durée, le contexte et l'empreinte de version, **tous lus dans le jeton** ; aucun champ du corps n'y entre (migration `quiz_attempt_choice`) |
 | GET | `/api/quiz/me/progress` | élève | Progression |
 | GET | `/api/quiz/stats` | prof (`stats.read.all`) | Agrégation tentatives par élève et catégorie |
@@ -6135,6 +6136,20 @@ photoUrl, photoCredit, photoLicence, wikipediaUrl }`.
 - **`photoUrl` ne montre pas le nom du fichier d'origine**, qui nomme souvent l'espèce : une photo
   `https://…` est servie par `/api/quiz/questions/:code/photo?v=…`. Un fichier `/uploads/…` garde
   son adresse, et le réglage `privacy.external_assets_mode = external` garde celle du tiers.
+
+**Projection au tableau** — `GET /api/quiz/questions/:code/projection` (`plants.manage` ; élève
+`403`, sans compte `401`) renvoie `{ questionCode, question, choices: [{ id, text }], photoUrl,
+photoCredit, photoLicence }`. Rien n'y donne la réponse.
+
+- `?reponse=1` ajoute `{ correctChoiceId, explication, photoLegende }`. La page ne le demande
+  qu'au geste « Montrer la réponse ».
+- L'ordre des choix est mélangé mais **stable** pour une question : la réponse et un rechargement
+  gardent les mêmes lettres.
+- Pas de jeton de présentation, pas de tentative, aucune donnée d'élève.
+- `photoUrl` d'une photo `https://…` est toujours l'adresse neutre, même avec
+  `privacy.external_assets_mode = external`.
+- **404** question inconnue ; **403** question réservée à la validation d'une fiche ; **400**
+  question incomplète.
 
 **Réponse** — `POST /api/quiz/questions/:code/answer` renvoie :
 
