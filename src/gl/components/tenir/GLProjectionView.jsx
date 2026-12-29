@@ -33,12 +33,16 @@ import {
   GLProjectionCarnet,
   GLProjectionPagesDeLaCarte,
 } from './projection/GLProjectionCarnet.jsx';
+import { GLProjectionPaysage } from './projection/GLProjectionPaysage.jsx';
 import { GLProjectionRecit } from './projection/GLProjectionRecit.jsx';
 import { GLProjectionRolesDuJour } from './projection/GLProjectionRolesDuJour.jsx';
 import { GLProjectionCarteCase } from './projection/GLProjectionCarteCase.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { estMondeNumerote, nomDuMonde } from '../../../shared/glMondeCore.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
+import { paysageDuMoment, paysageSEntend } from '../../utils/glPaysageSonore.js';
+import { readProjectionSonActive, readProjectionVolumes } from '../../utils/glProjectionSon.js';
+import { sonnerLeSablier } from '../../utils/glVoyageurSounds.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
 import { GLProjectionEquipeActive } from './projection/GLProjectionEquipeActive.jsx';
 import { GLProjectionOlu, OLU_QUI_LA_TROUVEE } from './projection/GLProjectionOlu.jsx';
@@ -254,6 +258,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   const table = useGlTableDeJeu(tableDeJeuActive(modules), plateauDeLaTable(state?.game));
   const [tour, setTour] = useState(null);
   const [carnet, setCarnet] = useState(null);
+  /** La partie dont vient `carnet`. */
+  const carnetDeRef = useRef(null);
   const [error, setError] = useState('');
   // Avance à chaque évènement temps réel de la partie (rafales regroupées).
   const [evenements, setEvenements] = useState(0);
@@ -321,7 +327,11 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
         if (cancelled) return;
         setState(s);
         setTour(t);
-        setCarnet(c);
+        // Une relecture manquée garde les pages déjà lues de cette partie : sans elles, des sons de
+        // la forêt se tairaient pour rien.
+        const garder = carnetDeRef.current === gameId;
+        if (c) carnetDeRef.current = gameId;
+        setCarnet((avant) => c || (garder ? avant : null));
         const refus = refusRef.current;
         if (refus) {
           // Le serveur relit bien la partie : on réessaie la salle sans attendre son délai.
@@ -605,6 +615,17 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       })
       .finally(relire);
   }, [sablierAuto, apiProf, clePhaseAuto, gameId, relire]);
+  // Un sablier finit sous les yeux de la classe : un son doux au tableau, après « Activer le son ».
+  const sonnerLaFin = useCallback((fin) => {
+    if (fin?.decompte && readProjectionSonActive()) sonnerLeSablier('projection');
+  }, []);
+  const sablierFini = useCallback(
+    (fin) => {
+      sonnerLaFin(fin);
+      sablierPhaseFini();
+    },
+    [sonnerLaFin, sablierPhaseFini],
+  );
   const oluCorrige = tourProf.oluCorrige;
   const designerOlu =
     profActif && erreurOlu?.etat === 'phrase'
@@ -687,6 +708,23 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       ),
     [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
   );
+  // Le paysage sonore du milieu, quand il en a un (pilote : la forêt caducifoliée) : le voile fait
+  // taire un son, une page tenue en ramène un. Il se voit autant qu'il s'entend, son coupé compris ;
+  // le curseur « Nature » à zéro le retire de ce poste.
+  const [nature, setNature] = useState(() => readProjectionVolumes().nature > 0);
+  const paysage = useMemo(
+    () =>
+      paysageDuMoment({
+        biomeSlug: plateauMusicBiomeSlug,
+        markers: state?.markers,
+        voile,
+        tenues: carnet?.tenues,
+        auCamp,
+      }),
+    [plateauMusicBiomeSlug, state?.markers, voile, carnet?.tenues, auCamp],
+  );
+  const paysageALHeure = paysageSEntend({ phase: round?.phase, auCamp });
+  const paysageVisible = nature && paysageALHeure ? paysage : null;
   // Le monde en cours (lot ecrans-11) : le même que celui de la musique — sa scène au camp.
   const monde = useMemo(
     () =>
@@ -709,6 +747,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     auCamp,
     teams,
     plateau: chapterPlateauNumber,
+    verdictAuTableau: tour?.surface === 'tableau',
     onPalir: () => setPalir((n) => n + 1),
   });
   // Le plateau a le rapport de sa peinture (lot projection-4, étape 1) : sa boîte ne change plus
@@ -808,6 +847,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               (questionPilotee && (!lecture || lecture.teamId === Number(equipeActiveId)))
             }
             pagesALire={pagesDeLActive.length}
+            onSablierFini={sonnerLaFin}
           />
           {voileNumero != null ? (
             <span className="gl-projection__voile" data-testid="gl-projection-voile">
@@ -832,7 +872,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               doneHint="le sablier a sonné"
               className="gl-projection__sablier-phase"
               testId="gl-sablier-phase"
-              onDone={sablierAuto ? sablierPhaseFini : null}
+              onDone={sablierFini}
             />
           ) : null}
           {error ? <p className="gl-error-banner gl-projection__erreur">{error}</p> : null}
@@ -848,6 +888,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             teams={teams}
             carnet={carnet}
             offertes={tour?.pagesOffertes || null}
+            paysage={auCamp ? paysageVisible : null}
             gesteProf={gesteProf}
             messageProf={profActif ? messageProf : ''}
             onVoirLePlateau={() => setChoix({ moment, vue: 'plateau' })}
@@ -1064,7 +1105,17 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
             ) : null}
             {!carteOuverte && carnet ? (
-              <GLProjectionCarnet carnet={carnet} teams={teams} enLettres={auCamp} />
+              <GLProjectionCarnet
+                carnet={carnet}
+                teams={teams}
+                enLettres={auCamp}
+                paysage={paysageVisible}
+              />
+            ) : null}
+            {!carteOuverte && !carnet && paysageVisible ? (
+              <div className="gl-projection__chasse">
+                <GLProjectionPaysage paysage={paysageVisible} />
+              </div>
             ) : null}
             <div className="gl-projection__outils" data-testid="gl-projection-outils">
               {/* Le son de la classe : « Activer le son » une fois sur ce poste ; la musique baisse
@@ -1077,6 +1128,10 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 biomeSlug={plateauMusicBiomeSlug}
                 attenue={questionOuverte}
                 palir={palir}
+                paysage={paysage}
+                paysageSEntend={paysageALHeure}
+                auCamp={auCamp}
+                onNature={setNature}
               />
               {/* Projection pilotée (lot L6) : seulement là où le compte du prof est connecté. */}
               {pilotage.pilote ? (
@@ -1169,6 +1224,7 @@ function ProjectionCarte({
   onVoirLePlateau,
   carnet = null,
   offertes = null,
+  paysage = null,
 }) {
   return (
     <section
@@ -1203,6 +1259,7 @@ function ProjectionCarte({
             carnet={carnet}
             teams={teams}
             offertes={auCamp ? offertes : null}
+            paysage={paysage}
           />
         ) : null}
         <div className="gl-projection__carte-pied">

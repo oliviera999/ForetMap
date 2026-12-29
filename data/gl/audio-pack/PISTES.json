@@ -1,0 +1,336 @@
+{
+  "aLire": "Provenance de chaque musique de Gnomes & Licornes. « suno-abonnement » : créée avec Suno sous un abonnement actif ce jour-là, confirmé par Oliv (docs/AUDIT_SONS_GL_2026-12-28.md, § 4). Une piste nouvelle s'ajoute ici avant d'être jouée (test tests/gl-pistes-audio.test.js). Les clés « paysage:… » sont les enregistrements du paysage sonore (forêt caducifoliée) : « modifications » dit ce qui a été fait au fichier d'origine. Aucun corvidé : l'oiseau du jeu reste muet.",
+  "licences": {
+    "suno-abonnement": "Suno sous abonnement Pro ou Premier le jour de la création : piste à son auteur ; garder la facture.",
+    "cc0": "Domaine public (CC0 1.0).",
+    "cc-by": "Creative Commons BY : le champ « credit » est obligatoire.",
+    "maison": "Enregistrée ou composée pour le jeu."
+  },
+  "pistes": [
+    {
+      "cles": [
+        "desert",
+        "plateau-1_desert-chaud"
+      ],
+      "outil": "Suno",
+      "identifiant": "b93dd49a-a997-4012-ab3b-18a8396015a4",
+      "creeLe": "2026-06-06",
+      "dureeSecondes": 477.0,
+      "lufs": -11.9,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "desert (2)"
+      ],
+      "outil": "Suno",
+      "identifiant": "e5aa69cd-1faa-49d9-a114-f15e2974f359",
+      "creeLe": "2026-06-06",
+      "dureeSecondes": 480.0,
+      "lufs": -13.0,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "desert froid",
+        "plateau-4_desert-froid"
+      ],
+      "outil": "Suno",
+      "identifiant": "501e06a8-0991-4f79-a4b9-f41037e20732",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 339.2,
+      "lufs": -13.7,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "desert froid (2)"
+      ],
+      "outil": "Suno",
+      "identifiant": "501e06a8-0991-4f79-a4b9-f41037e20732",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 339.2,
+      "lufs": -13.7,
+      "licence": "suno-abonnement",
+      "note": "Fichier identique à « desert froid »."
+    },
+    {
+      "cles": [
+        "foret caducifolie",
+        "plateau-4_foret-caducifoliee"
+      ],
+      "outil": "Suno",
+      "identifiant": "bacde236-6647-4b06-bead-642ba7321f21",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 235.0,
+      "lufs": -13.0,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "foret caducifolie (2)"
+      ],
+      "outil": "Suno",
+      "identifiant": "840e2b80-2226-4f75-8734-022b33adf963",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 277.9,
+      "lufs": -13.5,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "jungle",
+        "plateau-1_jungle"
+      ],
+      "outil": "Suno",
+      "identifiant": "a224fd4a-b2cd-40e7-b3f2-c99bed88c965",
+      "creeLe": "2026-06-06",
+      "dureeSecondes": 453.0,
+      "lufs": -12.6,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "jungle (1)"
+      ],
+      "outil": "Suno",
+      "identifiant": "aab128f2-da19-49b4-8a8a-bbea18210923",
+      "creeLe": "2026-06-06",
+      "dureeSecondes": 171.9,
+      "lufs": -13.4,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "landes",
+        "plateau-3_landes"
+      ],
+      "outil": "Suno",
+      "identifiant": "b2fc12fd-a471-4f3d-8917-eef3ece70b80",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 248.1,
+      "lufs": -12.9,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "landes (2)"
+      ],
+      "outil": "Suno",
+      "identifiant": "4515cc6c-456f-4ad4-ab4a-f687cb31d7a5",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 368.2,
+      "lufs": -13.3,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "mediterranee (1)"
+      ],
+      "outil": "Suno",
+      "identifiant": "679e0e8a-0ed2-4ec9-b7b2-a847cea98c18",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 194.5,
+      "lufs": -14.1,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "mediterranee (2)",
+        "plateau-2_mediterranee"
+      ],
+      "outil": "Suno",
+      "identifiant": "8da530c9-92d3-4c4c-872b-feb39542482b",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 293.2,
+      "lufs": -15.6,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "savane",
+        "plateau-2_savane"
+      ],
+      "outil": "Suno",
+      "identifiant": "4f98b29c-68e7-4fed-9cba-2d9aa37694d2",
+      "creeLe": "2026-06-06",
+      "dureeSecondes": 454.1,
+      "lufs": -14.3,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "savane (1)"
+      ],
+      "outil": "Suno",
+      "identifiant": "0853fbbd-b09e-44da-bf9c-aecdc8fc5cc9",
+      "creeLe": "2026-06-06",
+      "dureeSecondes": 362.8,
+      "lufs": -13.9,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "taiga",
+        "plateau-5_taiga"
+      ],
+      "outil": "Suno",
+      "identifiant": "aa1513e4-4ef5-4091-b82d-d24a696cf708",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 434.2,
+      "lufs": -13.7,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "taiga (2)"
+      ],
+      "outil": "Suno",
+      "identifiant": "b4d4ae21-50ce-4785-a497-8ad28746f4f8",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 480.0,
+      "lufs": -13.4,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "toundra jour",
+        "plateau-5_toundra-jour"
+      ],
+      "outil": "Suno",
+      "identifiant": "c666976f-4d70-4354-8511-a2484b05493f",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 200.9,
+      "lufs": -13.6,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "toundra jour (2)"
+      ],
+      "outil": "Suno",
+      "identifiant": "8aa580d1-49b2-41c6-80e8-e4e94ae06db3",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 129.0,
+      "lufs": -13.4,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "toundra nuit",
+        "plateau-5_toundra-nuit"
+      ],
+      "outil": "Suno",
+      "identifiant": "455493d5-cfdb-4775-aaa6-f4f2584ef79a",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 336.9,
+      "lufs": -12.7,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "toundra nuit (2)"
+      ],
+      "outil": "Suno",
+      "identifiant": "8e13e50d-8e75-4fcf-a96a-0ee3504a463b",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 333.6,
+      "lufs": -13.6,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "intro:loop"
+      ],
+      "fichier": "public/gl/intro/assets/audio/loop.mp3",
+      "outil": "Suno",
+      "identifiant": "6cbb30a2-7746-40d7-b7cd-abc02ceb9f95",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 157.4,
+      "lufs": -13.3,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "intro:final"
+      ],
+      "fichier": "public/gl/intro/assets/audio/final.mp3",
+      "outil": "Suno",
+      "identifiant": "85700e3c-9889-486c-9320-2b5e7a6f82a1",
+      "creeLe": "2026-06-07",
+      "dureeSecondes": 232.5,
+      "lufs": -13.8,
+      "licence": "suno-abonnement"
+    },
+    {
+      "cles": [
+        "paysage:vent"
+      ],
+      "fichier": "public/gl/paysage/foret_caducifoliee/vent.mp3",
+      "outil": "Synthèse (bruit filtré)",
+      "identifiant": "bruit-de-synthese-20261228",
+      "creeLe": "2026-12-28",
+      "dureeSecondes": 21.1,
+      "lufs": -25.0,
+      "licence": "maison"
+    },
+    {
+      "cles": [
+        "paysage:pic-epeiche"
+      ],
+      "fichier": "public/gl/paysage/foret_caducifoliee/pic-epeiche.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 375171",
+      "creeLe": "2022-03-20",
+      "dureeSecondes": 29.1,
+      "lufs": -23.4,
+      "licence": "cc-by",
+      "source": "https://www.inaturalist.org/observations/109054490",
+      "credit": "Markus Krieger, iNaturalist, CC BY 4.0",
+      "modifications": "Extrait, filtre passe-bande, le même tambourinage posé deux fois sur 29 s."
+    },
+    {
+      "cles": [
+        "paysage:merle-noir"
+      ],
+      "fichier": "public/gl/paysage/foret_caducifoliee/merle-noir.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 1024141",
+      "creeLe": "2024-05-07",
+      "dureeSecondes": 43.1,
+      "lufs": -20.6,
+      "licence": "cc0",
+      "source": "https://www.inaturalist.org/observations/214217185",
+      "modifications": "Extrait, filtre passe-bande, bruit de fond réduit, mis en boucle."
+    },
+    {
+      "cles": [
+        "paysage:crapaud-commun"
+      ],
+      "fichier": "public/gl/paysage/foret_caducifoliee/crapaud-commun.mp3",
+      "outil": "Wikimedia Commons",
+      "identifiant": "British Library W1CDR0001419 BD20",
+      "creeLe": "1989-03-19",
+      "dureeSecondes": 31.1,
+      "lufs": -20.7,
+      "licence": "cc-by",
+      "source": "https://commons.wikimedia.org/wiki/File:Common_Toad_(Bufo_bufo)_(W_BUFO_BUFO_R3_C2).ogg",
+      "modifications": "Extrait, filtre passe-bande, mis en boucle.",
+      "credit": "Eric Nobles, The British Library Board, CC BY 4.0"
+    },
+    {
+      "cles": [
+        "paysage:chouette-hulotte"
+      ],
+      "fichier": "public/gl/paysage/foret_caducifoliee/chouette-hulotte.mp3",
+      "outil": "iNaturalist",
+      "identifiant": "sound 68620",
+      "creeLe": "2020-04-09",
+      "dureeSecondes": 37.0,
+      "lufs": -21.1,
+      "licence": "cc0",
+      "source": "https://www.inaturalist.org/observations/41780280",
+      "modifications": "Extrait, filtre passe-bande, bruit de fond réduit, un clic retiré, mis en boucle."
+    }
+  ]
+}

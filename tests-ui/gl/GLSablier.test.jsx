@@ -42,6 +42,13 @@ describe('GLSablier', () => {
     expect(screen.getByTestId('gl-sablier')).toHaveTextContent('0:00');
     expect(screen.getByTestId('gl-sablier')).toHaveTextContent('rien n’est annulé');
     expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledWith({ decompte: true });
+  });
+
+  test('déjà à zéro à la première lecture : la suite se fait, mais l’écran sait qu’il n’a rien vu finir', () => {
+    const onDone = vi.fn();
+    render(<GLSablier mode="phase" secondes={300} restantSecondes={0} onDone={onDone} />);
+    expect(onDone).toHaveBeenCalledWith({ decompte: false });
   });
 
   test('prof : un clic ouvre le panneau ; une durée d’un clic, l’interrupteur, le passage au souffle', () => {

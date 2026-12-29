@@ -744,34 +744,83 @@ Le texte d'une péripétie n'est jamais réécrit ici.
 Même moteur de synthèse que les sons du voyageur (`src/gl/utils/glVoyageurSounds.js`, Web Audio,
 aucun fichier, aucune licence) ; le rattachement aux évènements dans `src/gl/utils/glTourSons.js`,
 joué par `useGlTourSons` (projection, tablette d'équipe). **Les Gnomes sonnent bois** (claquement
-sec, 820 Hz et un partiel à 1 960 Hz, 70 ms), **les Licornes sonnent verre** (do7 et un partiel
+sec, 820 Hz et un partiel à 1 960 Hz, 140 ms), **les Licornes sonnent verre** (do7 et un partiel
 inharmonique × 2,76, 320 ms). L'oiseau n'a que du bruit blanc passé dans un filtre passe-bande :
 jamais une note, jamais une voix, jamais un cri.
 
-| Moment            | Son                                                                | Né de                                                   | Projection | Tablette  |
-| ----------------- | ------------------------------------------------------------------ | ------------------------------------------------------- | ---------- | --------- |
-| Dés révélés       | trois claquements de bois (Gnomes) ou trois tintements de verre    | évènement `dice_roll` (peuple de son équipe)            | oui        | la sienne |
-| Bonne réponse     | tierce majeure résolue (do5 → mi5), 0,4 s                          | `qcm_answer` avec `payload.correct === true`            | oui        | oui       |
-| « Pas encore »    | deux notes douces qui montent d'une quarte (sol4 → do5) et restent | `pas_encore`                                            | oui        | oui       |
-| L'oiseau se pose  | trois souffles de bruit filtré (900 Hz)                            | `carnet.kraa.at` change (l'équipe : dernière `fouille`) | oui        | la sienne |
-| Page trouvée      | la note suivante du motif du plateau                               | `page_trouvee` (rang : pages déjà trouvées du carnet)   | oui        | oui       |
-| Page tenue        | bois et verre ensemble                                             | `page_tenue`                                            | oui        | oui       |
-| Le voile avance   | **aucun son** : la musique pâlit ; sans musique, silence           | `voile_avance`                                          | oui        | non       |
-| Palier de Lumière | le motif du plateau en entier, vite (70 ms par note)               | `lumiere_palier`                                        | oui        | non       |
-| Chapardeur        | quatre battements d'ailes plus vifs (bruit filtré, 1 100 Hz)       | `chapardeur` (l'équipe : `teamId` ou membre chapardé)   | oui        | la sienne |
-| Camp              | les notes trouvées du plateau, lentement (350 ms), sans trou       | `arrivee_camp` de la première équipe (`premiere`)       | oui        | non       |
+| Moment            | Son                                                                | Né de                                                 | Projection | Tablette         |
+| ----------------- | ------------------------------------------------------------------ | ----------------------------------------------------- | ---------- | ---------------- |
+| Le tour s'ouvre   | les trois premières notes du motif du plateau                      | `tour_ouvert`                                         | oui        | non              |
+| Dés révélés       | trois claquements de bois (Gnomes) ou trois tintements de verre    | `dice_roll` (peuple de son équipe)                    | oui        | la sienne        |
+| Bonne réponse     | tierce majeure résolue (do5 → mi5), 0,4 s                          | `qcm_answer` avec `payload.correct === true`          | oui        | la sienne        |
+| « Pas encore »    | deux notes douces qui montent d'une quarte (sol4 → do5) et restent | `pas_encore`                                          | au tableau | la sienne        |
+| Coup de main      | l'un des deux sons ci-dessus                                       | `coup_de_main` (`teamId`, `payload.aideId`)           | oui        | les deux équipes |
+| L'oiseau se pose  | trois souffles de bruit filtré (900 Hz)                            | `fouille`, `chasse_sonde`, `page_reparee`             | oui        | la sienne        |
+| Page trouvée      | la note suivante du motif du plateau                               | `page_trouvee` (`payload.rang`)                       | oui        | la sienne        |
+| Page tenue        | bois et verre ensemble                                             | `page_tenue` (découvreuse et tenante)                 | oui        | les deux équipes |
+| Un sort part      | le souffle qui monte des sorts du voyageur                         | `spell_cast`                                          | oui        | la sienne        |
+| Défi relevé       | trois notes qui montent, la dernière tenue                         | `defi_case_releve`, `defi_trame_reussi`               | oui        | la sienne        |
+| Le voile avance   | **aucun son** : la musique pâlit ; sans musique, silence           | `voile_avance`                                        | oui        | non              |
+| Palier de Lumière | le motif du plateau en entier, vite (70 ms par note)               | `lumiere_palier`                                      | oui        | non              |
+| Carnet complet    | le motif du plateau, marqué de bois et de verre                    | `carnet_complet`                                      | oui        | non              |
+| Chapardeur        | quatre battements d'ailes plus vifs (bruit filtré, 1 100 Hz)       | `chapardeur` (l'équipe : `teamId` ou membre chapardé) | oui        | la sienne        |
+| Camp              | les notes trouvées du plateau, lentement (350 ms), sans trou       | `arrivee_camp` de la première équipe (`premiere`)     | oui        | non              |
+| Sablier à zéro    | deux coups de bois et une note ronde                               | `GLSablier` (`onDone({ decompte: true })`)            | oui        | non              |
+
+**Un son, un écran** : la projection sonne pour toute la caravane, une tablette pour sa propre
+équipe. En surface « Tablettes », la projection ne montre pas les réponses : « Pas encore » n'y sonne
+pas non plus (`verdictAuTableau`). Le sablier sonne aussi au poste du prof, un seul coup par navigateur quand la console et la
+projection y sont ouvertes ensemble (`sonnerLeSablier`) ; un sablier déjà à zéro à l'ouverture d'un
+écran ne sonne pas.
 
 Motifs pentatoniques de 8 notes, un par plateau (un chapitre par plateau) : plateau 1 `do5 ré5
 mi5 sol5 mi5 la5 sol5 do6` ; plateau 2 `ré5 mi5 fa#5 la5 si5 la5 ré6 mi6` ; plateau 3 `sol4 la4 si4
 ré5 mi5 ré5 sol5 la5` ; plateau 4 `la4 do5 ré5 mi5 sol5 mi5 la5 do6`. La neuvième page reprend le
 motif au début, une octave au-dessus, et y reste.
 
-- **Volumes** : 0,22 en projection, 0,10 sur la tablette d'équipe ; rien sur le compte d'un élève ni
-  au poste du prof (`playTourSound` sans surface ne joue rien). « La sienne » : la tablette ne joue
-  ce son que pour un évènement de sa propre équipe. Quatre sons au plus par lecture, espacés de
-  450 ms. La première lecture ne sonne jamais.
+- **Volumes** : 0,22 en projection, 0,10 sur la tablette d'équipe (− 7 dB) ; rien sur le compte d'un
+  élève (`playTourSound` sans surface ne joue rien). `GL_TOUR_SONS_NIVEAU` amène chaque son au même
+  niveau perçu : − 20 LUFS sur 200 ms en projection, l'oiseau et le chapardeur 3 à 5 dB dessous
+  (mesuré par rendu hors ligne, crêtes sous − 2,5 dBFS). Un son nouveau se mesure avant de fixer le sien.
+- **La file** (`useGlTourSons`) : les sons se suivent à 450 ms, un son de plus d'une seconde se laisse finir ; une relecture de l'état ajoute les
+  siens derrière sans rien annuler ; quatre sons au plus par lecture ; un son qui attendrait plus
+  de 2,7 s est oublié. La première lecture ne sonne jamais.
+- **Un écran jamais touché** n'empile rien : tant que le contexte audio est suspendu, le son est
+  oublié (300 ms de marge pour celui du premier toucher).
 - **Au tableau**, rien ne sonne avant « Activer le son » sur ce poste (le geste crée aussi le
   contexte audio), ni après « Couper le son », jusqu'à « Remettre le son ». Sur la tablette, le premier toucher débloque le contexte audio.
+- **Deux pistes par milieu** (`resolvePlateauAudioSlugs`) se relaient : cinq secondes avant la fin
+  du son, la suivante part dans l'autre lecteur et le fondu enchaîne ; si elle ne vient pas, celle
+  qui joue continue. Chacune joue au gain qui l'amène à − 20 LUFS et saute ses silences
+  (`src/gl/utils/glPistesAudio.js`). Sa provenance et sa licence sont dans
+  `data/gl/audio-pack/PISTES.json` : `tests/gl-pistes-audio.test.js` refuse une piste jouée sans
+  mesure ni déclaration.
+- **Sous un son du tour**, la musique s'abaisse de moitié (`abonnerSonsDuTour`), puis remonte ;
+  pendant une question, elle est déjà basse et ne bouge pas.
+- **« Volumes »** (projection, son activé) : les curseurs « Musique » et « Sons », gardés sur le
+  poste (`gl_projection_volumes`) ; « Nature » en plus dans un milieu qui a un paysage sonore.
+- **Le paysage sonore** (pilote, `foret_caducifoliee` seule) : un fond de vent et quatre sons du
+  vivant, pic épeiche, merle noir, crapaud commun, chouette hulotte (`src/gl/utils/glPaysageSonore.js`,
+  règle pure ; `glPaysageMoteur.js`, boucles chargées en mémoire ; `useGlPaysageSonore`).
+  - Il prend la place de la musique en phase `jeu` et `souffle` ; la musique garde l'ouverture, la
+    clôture et l'intervalle entre deux tours. **Au camp**, il joue sur la musique, qui baisse
+    (× 0,4), même si la caravane est sortie de la forêt.
+  - **Le voile fait taire** : un son de moins à chaque quart des cases de la forêt recouvert, dès la
+    première case du quart (rang du voile, `tenir.state.voilePosition`). **Une page tenue ramène** un
+    son (`carnet.tenues`). Rien d'autre n'y touche, et tout se recalcule de l'état lu : un écran
+    rouvert dit la même chose.
+  - À chaque avancée du voile, le vivant se retient trois secondes (× 0,25) et le vent reste seul :
+    le voile n'a pas de son, il retire. Un son se tait ou revient en six secondes.
+  - Une question le baisse (× 0,4), un son du tour aussi (× 0,5, sauf pendant une question), comme la
+    musique.
+  - Il suit le même milieu que la musique (`resolvePlateauMusicBiomeSlug`, la case la plus avancée) :
+    dès qu'une équipe sort de la forêt, il s'arrête jusqu'au camp.
+  - **Il se voit** (`GLProjectionPaysage`, « Les sons de la forêt », sous les pages tenues et sur la
+    carte du camp), son activé ou non. « Nature » à zéro retire le son et la ligne, et rend sa place
+    à la musique : c'est l'interrupteur du pilote.
+  - Fichier manquant ou contexte audio suspendu : la musique reste.
+  - Fichiers : `public/gl/paysage/`, provenance dans `PISTES.json` (clés `paysage:…`). **Aucun
+    corvidé** dans aucune boucle : le contrôler à chaque ajout (BirdNET ou écoute).
 - **La musique pâlit** (`useGLPlateauMusic`, prop `palir` de `MusicPlayer`) : passe-bas de 8 000 à
   600 Hz en 0,4 s et volume × 0,5, tenus 3 s, puis retour en 2 s. Les deux lecteurs sont branchés
   une fois sur un `BiquadFilter` (`MediaElementSource`), seulement si le contexte audio tourne et

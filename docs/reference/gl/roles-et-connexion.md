@@ -567,8 +567,13 @@ lui-même dans la minute, sans rechargement.
 
 La musique du monde se joue **sur la projection seule** (jamais sur une tablette) : au premier
 lancement sur un poste, touchez « Activer le son » ; ensuite, « Couper le son » et « Remettre le
-son » restent au même endroit, et le poste garde votre choix. Les sons du tour (dés, page trouvée, oiseau)
-sonnent aussi en projection, et, plus bas, sur la tablette de l'équipe concernée.
+son » restent au même endroit, et le poste garde votre choix. « Volumes » règle à part la musique,
+les sons et, dans la forêt caducifoliée, « Nature » (les sons de la forêt). Les sons du tour (dés, page trouvée, oiseau) sonnent aussi en projection, et, plus bas,
+sur la tablette de l'équipe concernée, qui n'entend que les siens.
+
+L'intro s'ouvre **sans son** sur les appareils des élèves : la note de musique, en haut à gauche de
+l'intro, l'allume. Elle garde son son sur un poste de projection où « Activer le son » a été
+touché, et quand on ouvre sa page seule.
 
 L'écran projeté **suit le tour tout seul** : ouverture, phase, jets, carnet — rien à recharger.
 Le lien peut s'ouvrir **dans un autre onglet du poste du MJ** (poste unique relié au

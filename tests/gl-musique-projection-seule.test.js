@@ -49,6 +49,14 @@ test('AppGL ne pilote plus aucune musique', () => {
   }
 });
 
+test('un seul moteur de sons : aucun écran ne crée son propre contexte audio', () => {
+  // S1 (audit des sons, 28/12/2026) : la sonnerie du sablier avait le sien, sans réglage de volume.
+  for (const f of SOURCES_GL) {
+    if (f === 'src/gl/utils/glVoyageurSounds.js') continue;
+    assert.doesNotMatch(read(f), /new (window\.)?(webkit)?AudioContext|createOscillator/, f);
+  }
+});
+
 test('l’éditeur de zones du prof garde l’aperçu d’une piste', () => {
   assert.match(read('src/gl/components/GLChapterMapStudio.jsx'), /useGLZoneMusic\(/);
 });

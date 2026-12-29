@@ -202,6 +202,13 @@ test('tour suivant : zone déjà tentée → question du thème de secours (code
     [ctx.game.id],
   );
   assert.equal(JSON.parse(evt.payload_json).zoneKey, 'cz-p1-01');
+  // S3 (audit des sons, 28/12/2026) : le rang voyage avec l'évènement, celle-ci comprise.
+  const { n: trouvees } = await queryOne(
+    `SELECT COUNT(*) AS n FROM gl_game_chasse_pages
+      WHERE game_id = ? AND etat IN ('trouvee', 'tenue', 'reparee')`,
+    [ctx.game.id],
+  );
+  assert.equal(JSON.parse(evt.payload_json).rang, Number(trouvees));
 
   const carnet = await request(app).get(api('/chasse')).set(auth(licorneA().token));
   const page = carnet.body.pages.find((p) => p.zoneKey === 'cz-p1-01');

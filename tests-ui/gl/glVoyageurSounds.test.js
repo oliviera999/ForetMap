@@ -12,7 +12,10 @@ import {
   motifDuPlateau,
   GL_MOTIFS_PAR_PLATEAU,
   GL_TOUR_SONS,
+  GL_TOUR_SONS_NIVEAU,
   GL_TOUR_SONS_VOLUME,
+  GL_SON_DEMARRAGE_MS,
+  sonnerLeSablier,
 } from '../../src/gl/utils/glVoyageurSounds.js';
 
 function fakeAudioContext() {
@@ -150,10 +153,11 @@ describe('glVoyageurSounds — les sons du tour (lot ecrans-11)', () => {
     for (const kind of GL_TOUR_SONS) {
       const score = soundScore(kind, options);
       expect(`${kind} ${score.length > 0}`).toBe(`${kind} true`);
-      if (kind === 'camp') continue;
+      if (kind === 'camp' || kind === 'carnet-complet') continue;
       expect(`${kind} ${fin(score) <= 0.7}`).toBe(`${kind} true`);
       for (const note of score) expect(note.dur).toBeLessThanOrEqual(0.6);
     }
+    expect(fin(soundScore('carnet-complet', options))).toBeLessThanOrEqual(1.5);
     // Bonne réponse : 0,4 s.
     expect(fin(soundScore('bonne-reponse'))).toBeCloseTo(0.4, 5);
     // Le camp : lentement, une note par page trouvée, sans trou.
@@ -213,13 +217,15 @@ describe('glVoyageurSounds — les sons du tour (lot ecrans-11)', () => {
     expect(soundScore('lumiere-palier', { plateau: 3 })).toHaveLength(8);
   });
 
-  test('volumes : 0,22 en projection, 0,10 sur la tablette, rien sur le compte d’un élève', () => {
+  test('volumes : la projection, la tablette 7 dB plus bas, rien sur le compte d’un élève', () => {
     const { Ctx, trace } = fauxContexteComplet();
     window.AudioContext = Ctx;
-    expect(GL_TOUR_SONS_VOLUME).toEqual({ projection: 0.22, tablette: 0.1 });
+    expect(GL_TOUR_SONS_VOLUME).toEqual({ projection: 0.22, tablette: 0.1, console: 0.22 });
+    const niveau = GL_TOUR_SONS_NIVEAU['bonne-reponse'];
     expect(playTourSound('bonne-reponse', { surface: 'projection' })).toBe(true);
     expect(playTourSound('bonne-reponse', { surface: 'tablette' })).toBe(true);
-    expect(trace.maitres).toEqual([0.22, 0.1]);
+    expect(trace.maitres[0]).toBeCloseTo(0.22 * niveau);
+    expect(trace.maitres[1]).toBeCloseTo(0.1 * niveau);
     expect(playTourSound('bonne-reponse', { surface: 'compte' })).toBe(false);
     expect(playTourSound('bonne-reponse', {})).toBe(false);
     expect(trace.maitres).toHaveLength(2);
@@ -229,6 +235,77 @@ describe('glVoyageurSounds — les sons du tour (lot ecrans-11)', () => {
     expect(trace.oscillateurs).toBe(avant);
     expect(trace.bruits).toBe(3);
     expect(trace.filtres).toBe(3);
+  });
+
+  test('chaque son a son niveau, et aucun ne sature', () => {
+    for (const kind of GL_TOUR_SONS) {
+      const peuples = kind === 'des' ? ['gnome', 'unicorn'] : [null];
+      for (const people of peuples) {
+        const cle = people ? `des-${people === 'gnome' ? 'gnome' : 'licorne'}` : kind;
+        expect(GL_TOUR_SONS_NIVEAU[cle], cle).toBeGreaterThan(0);
+        // Majorant de la crête : les notes qui partent au même instant s'ajoutent.
+        const parInstant = {};
+        for (const x of soundScore(kind, { people, plateau: 1, trouvees: 8 })) {
+          if (!x.noise) parInstant[x.at] = (parInstant[x.at] || 0) + x.gain;
+        }
+        const crete = Math.max(0, ...Object.values(parInstant));
+        expect(crete * GL_TOUR_SONS_VOLUME.projection * GL_TOUR_SONS_NIVEAU[cle]).toBeLessThan(1);
+      }
+    }
+  });
+
+  test('S6 : un écran jamais touché n’empile rien ; un contexte qui démarre joue son premier son', async () => {
+    const { Ctx, trace } = fauxContexteComplet();
+    let partir;
+    window.AudioContext = class extends Ctx {
+      constructor() {
+        super();
+        this.state = 'suspended';
+      }
+      resume() {
+        return new Promise((ok) => {
+          const avant = partir;
+          partir = () => {
+            avant?.();
+            this.state = 'running';
+            ok();
+          };
+        });
+      }
+    };
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      for (let i = 0; i < 6; i += 1) {
+        expect(playTourSound('bonne-reponse', { surface: 'projection' })).toBe(false);
+      }
+      vi.setSystemTime(Date.now() + GL_SON_DEMARRAGE_MS + 1000);
+      partir();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(trace.oscillateurs).toBe(0);
+      // Premier son dans un geste : le contexte part aussitôt, le son joue.
+      resetGlAudioContext();
+      partir = null;
+      playTourSound('bonne-reponse', { surface: 'projection' });
+      partir();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(trace.oscillateurs).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('S1 : le sablier passe par le moteur commun, une fois par poste', () => {
+    const { Ctx, trace } = fauxContexteComplet();
+    window.AudioContext = Ctx;
+    expect(sonnerLeSablier('console')).toBe(true);
+    expect(trace.maitres[0]).toBeLessThan(0.7);
+    // La projection du même navigateur finit son décompte un instant après : elle se tait.
+    expect(sonnerLeSablier('projection')).toBe(false);
+    localStorage.clear();
+    setVoyageurSoundsAllowed(false);
+    expect(sonnerLeSablier('console')).toBe(false);
   });
 
   test('rien si le prof ou l’élève a coupé', () => {

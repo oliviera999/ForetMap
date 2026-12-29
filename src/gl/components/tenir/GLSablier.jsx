@@ -18,6 +18,9 @@ import {
  * - **local** (`restantSecondes` absent) : décompte de `secondes`, réarmé quand `resetKey`
  *   change ; pause et remise à zéro se font dans le composant.
  *
+ * `onDone({ decompte })` : le sablier est à zéro. `decompte` est faux quand il l'était déjà à la
+ * première lecture (écran rechargé après la fin) : la suite se fait, mais rien ne sonne.
+ *
  * `onRegler` (prof seulement) rend le sablier cliquable : un clic ouvre le petit panneau de
  * réglage. Sans `onRegler` (élèves, projection), le sablier s'affiche sans pouvoir être réglé.
  */
@@ -42,6 +45,7 @@ export function GLSablier({
   const [zeroLocal, setZeroLocal] = useState(0);
   const [ouvert, setOuvert] = useState(false);
   const doneRef = useRef(false);
+  const decompteRef = useRef(false);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
   const panneauId = useId();
@@ -65,9 +69,10 @@ export function GLSablier({
   }, [fige, serveur, restantSecondes, secondes, resetKey, zeroLocal]);
 
   useEffect(() => {
+    if (left > 0) decompteRef.current = true;
     if (left === 0 && !doneRef.current) {
       doneRef.current = true;
-      onDoneRef.current?.();
+      onDoneRef.current?.({ decompte: decompteRef.current });
     }
   }, [left]);
 

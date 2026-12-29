@@ -160,6 +160,7 @@ hors plan listés à son § 8.
 | [`AUDIT_GATING_QCM_FEUILLETS_2026-08.md`](../AUDIT_GATING_QCM_FEUILLETS_2026-08.md) |
 | [`AUDIT_MECANIQUES_GL_2026-08.md`](../AUDIT_MECANIQUES_GL_2026-08.md)               |
 | [`AUDIT_UI_BOUTONS_GL_2026-08.md`](../AUDIT_UI_BOUTONS_GL_2026-08.md)               |
+| [`AUDIT_SONS_GL_2026-12-28.md`](../AUDIT_SONS_GL_2026-12-28.md)                     |
 
 ## Archivage physique (optionnel, plus tard)
 

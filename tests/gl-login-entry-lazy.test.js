@@ -46,6 +46,11 @@ const FORBIDDEN_MODULES = [
   // La visionneuse d'images et les dialogues du jeu connecté.
   'src/shared/components/ImageLightboxProvider.jsx',
   'src/shared/components/AppDialogsProvider.jsx',
+  // La synthèse des sons (l'intro ne lit que `glProjectionSon.js`).
+  'src/gl/utils/glVoyageurSounds.js',
+  // Les musiques et leurs mesures : la projection seule.
+  'src/gl/assets/pistes.js',
+  'src/gl/utils/glPistesAudio.js',
   // La page de confidentialité (`/confidentialite`).
   'src/shared/privacy/PrivacyNoticePage.jsx',
 ];

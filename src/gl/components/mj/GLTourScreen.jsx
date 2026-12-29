@@ -27,6 +27,7 @@ import {
 } from '../../utils/glModeSeance.js';
 import { actionDeLEquipeActive } from '../../utils/glProjectionColonne.js';
 import { questionsPoseesEnProjection } from '../../utils/glProjectionMoments.js';
+import { sonnerLeSablier } from '../../utils/glVoyageurSounds.js';
 import { GLTourAbsences } from './GLTourAbsences.jsx';
 import { GLErreurTexte } from '../ui/GLErreurTexte.jsx';
 import { useGlQuestionDeCase } from '../../hooks/useGlQuestionDeCase.js';
@@ -447,33 +448,31 @@ export function GLTourScreen({
   // J18 : un second appui pendant la confirmation ne relance pas la clôture.
   const clotureEnCours = useRef(false);
 
-  const sonnerie = useCallback(() => {
-    if (!voyageurSoundsEnabled || typeof window === 'undefined' || !window.AudioContext) return;
-    try {
-      const ctx = new window.AudioContext();
-      const osc = ctx.createOscillator();
-      osc.frequency.value = 660;
-      osc.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.25);
-    } catch (_) {
-      /* silencieux */
-    }
-  }, [voyageurSoundsEnabled]);
+  // La fin du sablier sonne par le moteur commun : doux, court, coupé avec « Sons du jeu ». Un
+  // sablier déjà fini à l'ouverture de la console ne sonne pas.
+  const sonnerie = useCallback(
+    (fin) => {
+      if (voyageurSoundsEnabled && fin?.decompte) sonnerLeSablier('console');
+    },
+    [voyageurSoundsEnabled],
+  );
 
   /**
    * Fin du sablier de phase : rien n'est annulé. La console met en avant le passage au
    * souffle ; avec « Passer au souffle à la fin », elle y passe toute seule, une fois par
    * tour (dé gris tiré par l'app).
    */
-  const sablierPhaseFini = useCallback(() => {
-    sonnerie();
-    setSonnePour(sonnerieKey);
-    if (sablierPhase?.auto && round?.phase === 'jeu' && autoFaitRef.current !== phaseKey) {
-      autoFaitRef.current = phaseKey;
-      act(() => tourApi.phase('souffle', {}));
-    }
-  }, [sonnerie, sonnerieKey, sablierPhase?.auto, round?.phase, phaseKey, act, tourApi]);
+  const sablierPhaseFini = useCallback(
+    (fin) => {
+      sonnerie(fin);
+      setSonnePour(sonnerieKey);
+      if (sablierPhase?.auto && round?.phase === 'jeu' && autoFaitRef.current !== phaseKey) {
+        autoFaitRef.current = phaseKey;
+        act(() => tourApi.phase('souffle', {}));
+      }
+    },
+    [sonnerie, sonnerieKey, sablierPhase?.auto, round?.phase, phaseKey, act, tourApi],
+  );
   const reglerSablier = useCallback((body) => act(() => tourApi.sablier(body)), [act, tourApi]);
 
   /**

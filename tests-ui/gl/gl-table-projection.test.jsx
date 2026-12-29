@@ -21,7 +21,9 @@ vi.mock('../../src/gl/components/mj/GLTourJournal.jsx', () => ({
 vi.mock('../../src/gl/assets/index.js', async (importOriginal) => ({
   ...(await importOriginal()),
   loadGlAssetRuntime: () => Promise.resolve({ keys: {}, images: {}, audio: {} }),
-  plateauAudio: () => ({ url: null, loop: true, gain: 0.7 }),
+}));
+vi.mock('../../src/gl/assets/pistes.js', () => ({
+  plateauPistes: () => [],
   introAudio: () => ({ url: null, loop: true, gain: 0.7 }),
 }));
 vi.mock('../../src/services/api.js', () => ({

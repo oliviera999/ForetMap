@@ -3,11 +3,6 @@ import embeddedAudio from './manifest.audio.json';
 import placeholderUrl from './placeholder.svg?url';
 import { biomeAssetSlug } from '../data/biomes.registry.js';
 import { resolvePlateauBoardSlug } from '../utils/resolvePlateauBoardSlug.js';
-import {
-  isAudioMediaKey,
-  resolvePlateauAudioSlug,
-  resolveIntroAudioSlug,
-} from '../utils/resolvePlateauAudioSlug.js';
 import { normalizeGlMediaStableKey } from '../utils/glMediaStableKey.js';
 import { chapterRecitPrefix } from '../utils/glChapterRecitConvention.js';
 
@@ -23,13 +18,13 @@ let loadPromise = null;
 
 const IS_DEV = typeof import.meta !== 'undefined' && !!import.meta.env?.DEV;
 
-function warnMissing(slug, context) {
+export function warnMissing(slug, context) {
   if (!IS_DEV || warnedSlugs.has(`${context}:${slug}`)) return;
   warnedSlugs.add(`${context}:${slug}`);
   console.warn(`[gl/assets] ressource manquante (${context}) : ${slug}`);
 }
 
-function resolveStableKey(stableKey, keysIndex, imagesManifest) {
+export function resolveStableKey(stableKey, keysIndex, imagesManifest) {
   const key = String(stableKey || '').trim();
   if (!key) return null;
   if (key.startsWith('local:/')) {
@@ -80,15 +75,15 @@ export async function loadGlAssetRuntime() {
   return loadPromise;
 }
 
-function getImagesManifest() {
+export function getImagesManifest() {
   return runtimeImages || embeddedImages;
 }
 
-function getAudioManifest() {
+export function getAudioManifest() {
   return runtimeAudio || embeddedAudio;
 }
 
-function getKeysIndex() {
+export function getKeysIndex() {
   return runtimeKeys || {};
 }
 
@@ -106,74 +101,6 @@ export function img(slug) {
   }
   warnMissing(key, 'img');
   return placeholderUrl;
-}
-
-export function audioByStableKey(stableKey, defaults = {}) {
-  const key = String(stableKey || '').trim();
-  if (!key) {
-    return { url: null, loop: defaults.loop ?? true, gain: defaults.gain ?? 0.7 };
-  }
-  const keysIndex = getKeysIndex();
-  const candidates = [key, normalizeGlMediaStableKey(key)].filter(Boolean);
-  const unique = [...new Set(candidates)];
-  for (const candidate of unique) {
-    const url = resolveStableKey(candidate, keysIndex, getImagesManifest());
-    if (url) {
-      return { url, loop: defaults.loop ?? true, gain: defaults.gain ?? 0.7 };
-    }
-  }
-  warnMissing(key, 'audio');
-  return { url: null, loop: defaults.loop ?? true, gain: defaults.gain ?? 0.7 };
-}
-
-export function audio(slug) {
-  const slot = String(slug || '').trim();
-  const manifest = getAudioManifest();
-  const entry = manifest?.[slot];
-  const stableKey = entry?.src || slot;
-  if (!stableKey) {
-    warnMissing(slot, 'audio');
-    return { url: null, loop: entry?.loop ?? true, gain: entry?.gain ?? 0.7 };
-  }
-  return audioByStableKey(stableKey, { loop: entry?.loop ?? true, gain: entry?.gain ?? 0.7 });
-}
-
-export function plateauAudio(plateauNumber, biomeSlug = null, saison = null) {
-  const keysIndex = getKeysIndex();
-  const knownSlugs = Object.keys(keysIndex);
-  const stableKey = resolvePlateauAudioSlug(
-    plateauNumber,
-    biomeSlug,
-    saison,
-    knownSlugs,
-    keysIndex,
-  );
-  if (stableKey) return audioByStableKey(stableKey);
-  const slot = Number(plateauNumber);
-  if (Number.isFinite(slot) && slot >= 1 && slot <= 5) {
-    // Repli sur le manifeste audio : seulement si sa clé n'est pas une image de la médiathèque.
-    const manifestKey = getAudioManifest()?.[`plateau-${slot}`]?.src || `plateau-${slot}`;
-    if (isAudioMediaKey(manifestKey, keysIndex)) return audio(`plateau-${slot}`);
-  }
-  return audioByStableKey(null);
-}
-
-/**
- * Musique d'intro de l'app : seule une clé audio de la médiathèque est retenue (une image de
- * l'intro, `intro_01_la-boite`, ne devient jamais un son). Repli sur le manifeste audio
- * (`intro`, dont le `src` est `null` dans la copie embarquée) seulement si sa clé est un son ;
- * sinon `url: null` et aucun lecteur n'est créé.
- */
-export function introAudio() {
-  const keysIndex = getKeysIndex();
-  const stableKey = resolveIntroAudioSlug(Object.keys(keysIndex), keysIndex);
-  if (stableKey) return audioByStableKey(stableKey);
-  const entry = getAudioManifest()?.intro;
-  const manifestKey = String(entry?.src || '').trim();
-  if (manifestKey && isAudioMediaKey(manifestKey, keysIndex, { strict: true })) {
-    return audio('intro');
-  }
-  return audioByStableKey(null, { loop: entry?.loop ?? true, gain: entry?.gain ?? 0.7 });
 }
 
 export function feuilletIllustration(code) {

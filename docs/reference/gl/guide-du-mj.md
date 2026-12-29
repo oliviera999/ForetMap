@@ -152,7 +152,7 @@ ou « un seul dé »), la Lumière, et
 les pages de la caravane en jetons (pointillé : elle dort ; vert : trouvée ; bleu : tenue ; gris : pâlie ; le liseré
 dit l'équipe qui l'a trouvée ; un trait blanc marque une page tenue, un pointillé doré une page révélée par une piste ; la
 légende est sur « À la prochaine séance » et au camp). « Activer le son » (puis « Couper le son »), l'interrupteur et le bouton de la page du jour sont en petit, tout
-en bas. Plus de titre du monde au bandeau, plus de faits marquants pendant le tour : au camp, la carte du camp montre
+en bas ; le son activé, « Volumes » règle la musique et les sons. Plus de titre du monde au bandeau, plus de faits marquants pendant le tour : au camp, la carte du camp montre
 le monde, la page du jour et « Ce qui change ». **Jamais une bourse.** Au voile, « La page du jour » ouvre la page de
 route du Passeur ; tour clos, « À la prochaine séance » montre, sur un parchemin, la page du jour (sans page : « La
 caravane se repose. À la prochaine séance ! ») et les défis à préparer, jamais un indice de page (« Voir le plateau »
@@ -205,8 +205,32 @@ minutes, et se remet à jour seul dès qu'il est accepté de nouveau (élève re
 tablette dont la session est close revient au code de la classe, comme avant.
 
 **La musique du monde se joue sur la projection seule.** Au premier lancement sur un poste, touchez « Activer le
-son ». Les sons du tour (dés, bonne réponse, « pas encore », page trouvée, l'oiseau) sonnent en projection, et plus
-bas sur la tablette de l'équipe concernée ; au voile, la musique pâlit un instant.
+son ». Deux morceaux par milieu se relaient. Les sons du tour (ouverture du tour, dés, bonne réponse, « pas encore »,
+l'oiseau, page trouvée, page tenue, sort, défi relevé, carnet complet, fin du sablier) sonnent en projection ; la
+musique baisse un instant pour les laisser entendre, et pâlit au voile. La tablette d'une équipe joue, plus bas, les
+sons de cette équipe seulement. Quand le tour se joue sur tablettes, « pas encore » reste entre l'équipe et sa
+tablette : la projection ne le montre pas et ne le sonne pas.
+
+Le son activé, « Volumes » ouvre deux curseurs, « Musique » et « Sons » : baissez la musique sans perdre les sons, ou
+l'inverse. Le poste garde votre réglage.
+
+**Dans la forêt caducifoliée, on entend la forêt.** Pendant le tour, la musique laisse la place au vent et à quatre sons
+du printemps : le tambourinage du pic épeiche (des coups de bec très rapides sur le bois, qui lui servent de chant), le
+chant du merle noir, les appels du crapaud commun au bord d'une mare, le chant de la chouette hulotte. Un son se tait dès
+que le voile entame un nouveau quart de la forêt ; quand une page tient, un son revient. Une réponse à revoir n'en fait
+taire aucun. Au camp, la classe entend les sons qui restent et ceux que ses pages ont ramenés.
+
+- « Les sons de la forêt », sous les pages tenues, montre lesquels s'entendent (♪) et lesquels se sont tus (pointillé),
+  même quand le son du poste est coupé : une ou un élève qui n'entend pas suit la même chose que les autres. Chaque animal
+  fait des pauses : c'est cette ligne qui dit s'il s'est tu.
+- « Volumes » a un curseur de plus, « Nature ». À zéro, la musique revient et la ligne disparaît de l'écran.
+- **À dire à la classe** : un son qui se tait, c'est une règle du jeu, l'animal est toujours là. Dans la nature aussi, un
+  oiseau silencieux n'a pas disparu : beaucoup chantent peu en plein été.
+- Les quatre sons sont de vrais enregistrements, faits au printemps en différents lieux d'Europe, puis mis ensemble. En
+  vrai, on ne les entend pas tous à la même heure : le pic tambourine le jour, le merle chante surtout à l'aube et au
+  soir, le crapaud appelle surtout la nuit, comme la chouette hulotte. Le vent est fabriqué. Seule cette forêt a son
+  paysage sonore pour l'instant.
+- Dès qu'une équipe sort de la forêt, la musique du milieu suivant reprend. La forêt se réentend au camp.
 
 ## Les cinq rôles et leurs gestes
 

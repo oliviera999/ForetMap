@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { introAudio, loadGlAssetRuntime, plateauAudio } from '../assets/index.js';
+import { loadGlAssetRuntime } from '../assets/index.js';
+import { introAudio, plateauPistes } from '../assets/pistes.js';
 import { GL_ZONE_MUSIC_FADE_MS } from './useGLZoneMusic.js';
 import { clampAudioVolume } from '../utils/clampAudioVolume.js';
-import { glAudioContext } from '../utils/glVoyageurSounds.js';
+import { abonnerSonsDuTour, glAudioContext } from '../utils/glVoyageurSounds.js';
 
 /** Volume de la musique pendant une question montrée en projection (× 0,4 ; lot ecrans-5). */
 export const GL_MUSIQUE_ATTENUATION = 0.4;
@@ -21,6 +22,12 @@ export const GL_MUSIQUE_PALIR = Object.freeze({
   tenueMs: 3000,
   retourMs: 2000,
 });
+
+/** Fondu enchaîné entre deux pistes du même milieu (ms), lancé avant la fin de la première. */
+export const GL_MUSIQUE_RELAIS_MS = 5000;
+
+/** Sous un son du tour, la musique s'abaisse un instant : × 0,5 (− 6 dB), puis remonte. */
+export const GL_MUSIQUE_SOUS_UN_SON = Object.freeze({ volume: 0.5, descenteMs: 80, retourMs: 600 });
 
 /** Une piste servie depuis la même origine (sinon, la router dans Web Audio la rendrait muette). */
 function memeOrigine(url) {
@@ -64,10 +71,23 @@ function animate({ from, to, durationMs, rafRef, onStep, onDone }) {
   rafRef.current = requestAnimationFrame(step);
 }
 
-function resolveTrack(introActive, plateauNumber, biomeSlug, saison) {
-  if (introActive) return introAudio();
-  if (plateauNumber != null) return plateauAudio(plateauNumber, biomeSlug, saison);
-  return { url: null, loop: true, gain: 0.7 };
+/** Les pistes dues, dans l'ordre où elles se relaient (vide : aucune). */
+function resolvePistes(introActive, plateauNumber, biomeSlug, saison) {
+  if (introActive) {
+    const piste = introAudio();
+    return piste.url ? [piste] : [];
+  }
+  return plateauNumber != null ? plateauPistes(plateauNumber, biomeSlug, saison) : [];
+}
+
+/** Place la lecture au début du son (certaines pistes commencent par une à deux secondes vides). */
+function allerAuDebut(node, piste) {
+  if (!piste.debut) return;
+  try {
+    node.currentTime = piste.debut;
+  } catch (_) {
+    // Pas encore de quoi se déplacer : la piste part du début du fichier.
+  }
 }
 
 function silence(node) {
@@ -93,6 +113,12 @@ function silence(node) {
  *   branchés une fois, seulement si le contexte audio tourne et que la piste vient de la même
  *   origine), et le volume suit `× 0,5`. Sans piste qui joue, ou avant « Activer le son » : rien.
  *   Sans filtre possible : le volume seul.
+ * - **Relais** : les pistes d'un milieu se relaient (`plateauPistes`). Cinq secondes avant la fin
+ *   du son de l'une, la suivante part dans l'autre lecteur et le fondu enchaîne : ni silence au
+ *   raccord, ni fin coupée net. Une seule piste : elle se relaie elle-même. La suivante ne part
+ *   pas (réseau) : la piste en cours continue, en boucle.
+ * - **Sous un son du tour** (`abonnerSonsDuTour`), la musique s'abaisse le temps du son.
+ * - `volume` (0 à 1) : le curseur « Musique » du poste.
  * - `prefers-reduced-motion` ne coupe pas le son.
  */
 export function useGLPlateauMusic({
@@ -104,6 +130,7 @@ export function useGLPlateauMusic({
   unlocked = false,
   attenue = false,
   palir = 0,
+  volume = 1,
   onBlocked = null,
   fadeMs = GL_ZONE_MUSIC_FADE_MS,
   attenueFadeMs = GL_MUSIQUE_ATTENUATION_FADE_MS,
@@ -114,6 +141,15 @@ export function useGLPlateauMusic({
   const masterRef = useRef(attenue ? GL_MUSIQUE_ATTENUATION : 1);
   // Le voile qui avance : facteur de volume (1, ou 0,5 le temps de pâlir) et filtre branché.
   const palirRef = useRef(1);
+  // Le curseur « Musique », et l'abaissement sous un son du tour.
+  const curseurRef = useRef(volume);
+  const sousUnSonRef = useRef(1);
+  const sousUnSonRafRef = useRef(null);
+  const sousUnSonTimerRef = useRef(null);
+  const attenueRef = useRef(attenue);
+  attenueRef.current = attenue;
+  // Le relais : les pistes du milieu, la place de celle qui joue, et la suivante en route.
+  const relaisRef = useRef({ pistes: [], rang: 0, enRoute: false });
   const palirRafRef = useRef(null);
   const palirTimerRef = useRef(null);
   const filtreRef = useRef(null);
@@ -134,17 +170,23 @@ export function useGLPlateauMusic({
     const node = audiosRef.current[slot];
     if (node) {
       node.volume = clampAudioVolume(
-        levelsRef.current[slot] * masterRef.current * palirRef.current,
+        levelsRef.current[slot] *
+          masterRef.current *
+          palirRef.current *
+          sousUnSonRef.current *
+          curseurRef.current,
       );
     }
   }, []);
 
+  const relayerRef = useRef(null);
   const ensureAudios = useCallback(() => {
     if (typeof Audio === 'undefined') return null;
     for (const slot of ['a', 'b']) {
       if (!audiosRef.current[slot]) {
         const node = new Audio();
         node.preload = 'auto';
+        node.addEventListener?.('timeupdate', () => relayerRef.current?.(slot));
         audiosRef.current[slot] = node;
       }
     }
@@ -195,7 +237,11 @@ export function useGLPlateauMusic({
     const slot = activeSlotRef.current;
     activeSlotRef.current = null;
     lastTrackKeyRef.current = null;
+    // Une piste était en route pour prendre le relais : elle ne partira pas.
+    const enRoute = relaisRef.current.enRoute;
+    relaisRef.current = { pistes: [], rang: 0, enRoute: false };
     if (!slot) return;
+    if (enRoute) silence(audiosRef.current[slot === 'a' ? 'b' : 'a']);
     crossfade({
       outSlot: slot,
       inSlot: null,
@@ -216,18 +262,20 @@ export function useGLPlateauMusic({
         stopActive();
         return;
       }
-      const track = resolveTrack(p.introActive, p.plateauNumber, p.biomeSlug, p.biomeSaison);
-      if (!track.url) {
+      const pistes = resolvePistes(p.introActive, p.plateauNumber, p.biomeSlug, p.biomeSaison);
+      const track = pistes[0];
+      if (!track) {
         stopActive();
         return;
       }
-      const trackKey = `${p.introActive ? 'intro' : p.plateauNumber}:${p.biomeSlug || ''}:${track.url}`;
+      const trackKey = `${p.introActive ? 'intro' : p.plateauNumber}:${p.biomeSlug || ''}:${pistes.map((x) => x.url).join('|')}`;
       if (trackKey === lastTrackKeyRef.current) return;
 
       const audios = ensureAudios();
       if (!audios) return;
       finishPendingFade();
       lastTrackKeyRef.current = trackKey;
+      relaisRef.current = { pistes, rang: 0, enRoute: false };
 
       const outSlot = activeSlotRef.current;
       const inSlot = outSlot === 'a' ? 'b' : 'a';
@@ -236,6 +284,7 @@ export function useGLPlateauMusic({
       levelsRef.current[inSlot] = 0;
       applyVolume(inSlot);
       incoming.src = track.url;
+      allerAuDebut(incoming, track);
       activeSlotRef.current = inSlot;
       const lecture = incoming.play();
       if (lecture && typeof lecture.catch === 'function') {
@@ -262,6 +311,70 @@ export function useGLPlateauMusic({
     },
     [applyVolume, crossfade, ensureAudios, finishPendingFade, stopActive],
   );
+
+  /**
+   * Le relais : à l'approche de la fin du son, la piste suivante part dans l'autre lecteur, muette,
+   * et le fondu ne commence que si elle joue vraiment.
+   */
+  const relayer = useCallback(
+    (slot) => {
+      const relais = relaisRef.current;
+      const audios = audiosRef.current;
+      const enCours = audios[slot];
+      if (slot !== activeSlotRef.current || relais.enRoute || !relais.pistes.length || !enCours) {
+        return;
+      }
+      const piste = relais.pistes[relais.rang];
+      const fin = piste.fin ?? enCours.duration;
+      if (!Number.isFinite(fin)) return;
+      if (enCours.currentTime < fin - GL_MUSIQUE_RELAIS_MS / 1000) {
+        relais.renonce = false;
+        return;
+      }
+      // La suivante n'est pas venue : on ne réessaie qu'à la prochaine fin.
+      if (relais.renonce) return;
+      const rang = (relais.rang + 1) % relais.pistes.length;
+      const suivante = relais.pistes[rang];
+      const inSlot = slot === 'a' ? 'b' : 'a';
+      const incoming = audios[inSlot];
+      if (!incoming) return;
+      finishPendingFade();
+      relais.enRoute = true;
+      levelsRef.current[inSlot] = 0;
+      applyVolume(inSlot);
+      incoming.loop = suivante.loop !== false;
+      incoming.src = suivante.url;
+      allerAuDebut(incoming, suivante);
+      const lecture = incoming.play();
+      Promise.resolve(lecture)
+        .then(() => {
+          // Le milieu a changé, ou le son a été coupé, pendant que la piste arrivait.
+          if (relaisRef.current !== relais) return;
+          relais.rang = rang;
+          relais.enRoute = false;
+          activeSlotRef.current = inSlot;
+          crossfade({
+            outSlot: slot,
+            inSlot,
+            inTo: suivante.gain ?? 0.7,
+            durationMs: GL_MUSIQUE_RELAIS_MS,
+            onDone: () => {
+              levelsRef.current[slot] = 0;
+              silence(enCours);
+            },
+          });
+        })
+        .catch(() => {
+          // La suivante ne vient pas : on garde celle qui joue (elle boucle).
+          if (relaisRef.current !== relais) return;
+          silence(incoming);
+          relais.enRoute = false;
+          relais.renonce = true;
+        });
+    },
+    [applyVolume, crossfade, finishPendingFade],
+  );
+  relayerRef.current = relayer;
 
   /** À appeler dans le geste qui active le son : la piste part dans la pile de l'évènement. */
   const primeAudio = useCallback(() => {
@@ -313,6 +426,34 @@ export function useGLPlateauMusic({
       },
     });
   }, [attenue, attenueFadeMs, applyVolume]);
+
+  // Le curseur « Musique » du poste.
+  useEffect(() => {
+    curseurRef.current = clampAudioVolume(volume);
+    applyVolume('a');
+    applyVolume('b');
+  }, [volume, applyVolume]);
+
+  // Un son du tour joue au tableau : la musique lui laisse la place, le temps du son. Pendant une
+  // question, elle est déjà basse.
+  useEffect(() => {
+    const onStep = (value) => {
+      sousUnSonRef.current = value;
+      applyVolume('a');
+      applyVolume('b');
+    };
+    const vers = (to, durationMs) =>
+      animate({ from: sousUnSonRef.current, to, durationMs, rafRef: sousUnSonRafRef, onStep });
+    return abonnerSonsDuTour(({ surface, dureeMs }) => {
+      if (surface !== 'projection' || !activeSlotRef.current || attenueRef.current) return;
+      clearTimeout(sousUnSonTimerRef.current);
+      vers(GL_MUSIQUE_SOUS_UN_SON.volume, GL_MUSIQUE_SOUS_UN_SON.descenteMs);
+      sousUnSonTimerRef.current = setTimeout(
+        () => vers(1, GL_MUSIQUE_SOUS_UN_SON.retourMs),
+        dureeMs,
+      );
+    });
+  }, [applyVolume]);
 
   /**
    * Branche une fois les deux lecteurs sur un filtre passe-bas, si c'est possible sans risque :
@@ -388,7 +529,10 @@ export function useGLPlateauMusic({
       cancelRaf(fadeRafRef);
       cancelRaf(masterRafRef);
       cancelRaf(palirRafRef);
+      cancelRaf(sousUnSonRafRef);
       clearTimeout(palirTimerRef.current);
+      clearTimeout(sousUnSonTimerRef.current);
+      relaisRef.current = { pistes: [], rang: 0, enRoute: false };
       pendingDoneRef.current = null;
       silence(audiosRef.current.a);
       silence(audiosRef.current.b);

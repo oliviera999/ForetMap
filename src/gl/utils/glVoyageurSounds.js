@@ -15,49 +15,63 @@
  * **Les sons du tour** (lot ecrans-11, étape 5 ; doc `docs/GL_TABLE_DE_JEU.md`, § 14) : même
  * moteur, aucun fichier. Les Gnomes sonnent bois, les Licornes sonnent verre ; l'oiseau n'a que
  * du bruit filtré (des battements d'ailes, jamais un cri, jamais une note tenue). Ils jouent au
- * tableau (volume 0,22) et sur la tablette d'équipe (0,10), jamais sur le compte d'un élève
- * (`playTourSound`), sous les deux mêmes interrupteurs. Le rattachement aux évènements du tour vit
- * dans `src/gl/utils/glTourSons.js`.
+ * tableau, sur la tablette d'équipe (7 dB plus bas) et, pour le seul sablier, à la console du prof ;
+ * jamais sur le compte d'un élève (`playTourSound`), sous les deux mêmes interrupteurs. Le
+ * rattachement aux évènements du tour vit dans `src/gl/utils/glTourSons.js`.
+ *
+ * **Un contexte audio qui ne tourne pas ne reçoit rien** : ses notes s'empileraient et sonneraient
+ * toutes au premier toucher de l'écran (`jouerPartition`).
  */
+
+import { readProjectionVolumes } from './glProjectionSon.js';
 
 export const GL_VOYAGEUR_SFX_MUTED_KEY = 'gl_voyageur_sfx_muted';
 export const GL_VOYAGEUR_SFX_CHANGED_EVENT = 'gl:voyageur-sfx-changed';
 
 const MASTER_GAIN = 0.16;
 
-/** Volume des sons du tour par écran : la projection, la tablette d'équipe ; rien ailleurs. */
-export const GL_TOUR_SONS_VOLUME = Object.freeze({ projection: 0.22, tablette: 0.1 });
+/**
+ * Volume des sons du tour par écran : la projection, la tablette d'équipe, la console du prof (le
+ * sablier seulement) ; rien ailleurs. Multiplié par le niveau propre du son (`GL_TOUR_SONS_NIVEAU`).
+ */
+export const GL_TOUR_SONS_VOLUME = Object.freeze({
+  projection: 0.22,
+  tablette: 0.1,
+  console: 0.22,
+});
 
 /**
- * Clé `localStorage` du poste de projection : `1`, le son a été activé ici (lot ecrans-5) ; `0`,
- * il a été coupé. Rien
- * ne sonne au tableau avant ce geste. Réexportée par `MusicPlayer.jsx`.
+ * Niveau propre de chaque son (multiplicateur), calé pour que tous sortent à la même force au
+ * tableau, l'oiseau un peu en dessous. Les mesures sont dans `docs/GL_TABLE_DE_JEU.md`, § 14.
  */
-export const GL_PROJECTION_SON_KEY = 'gl_projection_son_active';
+export const GL_TOUR_SONS_NIVEAU = Object.freeze({
+  'des-gnome': 2.79,
+  'des-licorne': 1.55,
+  'bonne-reponse': 2.57,
+  'pas-encore': 3.55,
+  'oiseau-pose': 7.33,
+  'page-trouvee': 2.6,
+  'page-tenue': 1.95,
+  'lumiere-palier': 2.72,
+  chapardeur: 7.41,
+  camp: 2.4,
+  'tour-ouvert': 2.95,
+  'carnet-complet': 1.78,
+  'sort-lance': 2.48,
+  'defi-releve': 2.34,
+  sablier: 2.45,
+});
 
-export function readProjectionSonActive() {
-  try {
-    return localStorage.getItem(GL_PROJECTION_SON_KEY) === '1';
-  } catch (_) {
-    return false;
-  }
-}
+/** Ceux qui écoutent les sons du tour (la musique de la projection, qui s'abaisse dessous). */
+const auditeurs = new Set();
 
-/** « Couper le son » a été touché sur ce poste ; « Remettre le son » le rend. */
-export function readProjectionSonCoupe() {
-  try {
-    return localStorage.getItem(GL_PROJECTION_SON_KEY) === '0';
-  } catch (_) {
-    return false;
-  }
-}
-
-export function writeProjectionSon(actif) {
-  try {
-    localStorage.setItem(GL_PROJECTION_SON_KEY, actif ? '1' : '0');
-  } catch (_) {
-    // Stockage refusé (navigation privée…) : le choix vaut pour cette page.
-  }
+/**
+ * Prévient à chaque son du tour vraiment joué : `({ kind, surface, dureeMs })`. Rend la fonction
+ * de désabonnement.
+ */
+export function abonnerSonsDuTour(ecouter) {
+  auditeurs.add(ecouter);
+  return () => auditeurs.delete(ecouter);
 }
 
 let allowedByAdmin = true;
@@ -99,7 +113,7 @@ function getContext() {
       return null;
     }
   }
-  if (audioContext.state === 'suspended') audioContext.resume?.().catch(() => {});
+  if (audioContext.state !== 'running') audioContext.resume?.()?.catch?.(() => {});
   return audioContext;
 }
 
@@ -158,6 +172,11 @@ export const GL_TOUR_SONS = Object.freeze([
   'lumiere-palier',
   'chapardeur',
   'camp',
+  'tour-ouvert',
+  'carnet-complet',
+  'sort-lance',
+  'defi-releve',
+  'sablier',
 ]);
 
 /**
@@ -232,8 +251,8 @@ export function noteDuMotif(plateau, index = 0) {
 /** Un claquement de bois (Gnomes) : attaque sèche, deux partiels, très court. */
 function bois(at, gain = 1) {
   return [
-    { at, dur: 0.07, freq: 820, type: 'triangle', gain, timbre: 'bois' },
-    { at, dur: 0.04, freq: 1960, type: 'sine', gain: gain * 0.35, timbre: 'bois' },
+    { at, dur: 0.14, freq: 820, type: 'triangle', gain, timbre: 'bois' },
+    { at, dur: 0.06, freq: 1960, type: 'sine', gain: gain * 0.3, timbre: 'bois' },
   ];
 }
 
@@ -299,6 +318,27 @@ function tourScore(kind, options) {
         gain: 0.7,
       }));
     }
+    // Le tour s'ouvre : les trois premières notes du motif, posées comme une invitation.
+    case 'tour-ouvert':
+      return motifDuPlateau(options.plateau)
+        .slice(0, 3)
+        .map((note, i) => n(note, i * 0.14, i === 2 ? 0.4 : 0.2, 'triangle', 0.7));
+    // Carnet complet : le motif en entier, chaque temps marqué par le bois ou par le verre.
+    case 'carnet-complet':
+      return motifDuPlateau(options.plateau).flatMap((note, i) => [
+        n(note, i * 0.13, i === 7 ? 0.5 : 0.24, 'sine', 0.8),
+        ...(i % 4 === 0 ? bois(i * 0.13, 0.5) : []),
+        ...(i % 4 === 2 ? verre(i * 0.13, 0.2) : []),
+      ]);
+    // Un sort part : le souffle qui monte des sorts du voyageur.
+    case 'sort-lance':
+      return soundScore('spell');
+    // Défi relevé : trois notes franches qui montent, la dernière tenue.
+    case 'defi-releve':
+      return [n('G4', 0, 0.14), n('C5', 0.12, 0.14), n('G5', 0.24, 0.4, 'triangle', 0.9)];
+    // Le sablier finit : deux coups de bois et une note ronde. Il rappelle, il ne presse pas.
+    case 'sablier':
+      return [...bois(0, 0.8), ...bois(0.16, 0.8), n('E5', 0.32, 0.38, 'sine', 0.8)];
     default:
       return [];
   }
@@ -314,10 +354,38 @@ function bruit(ctx) {
   return buffer;
 }
 
-/** Joue une partition au volume donné. Rend `true` si elle a été programmée. */
-function jouerPartition(score, volume) {
+/**
+ * Délai accordé à un contexte audio qui démarre (ms). Le premier son du voyageur crée le contexte
+ * dans le geste même, et certains navigateurs le rendent « suspendu » un court instant.
+ */
+export const GL_SON_DEMARRAGE_MS = 300;
+
+/**
+ * Joue une partition au volume donné ; `onJoue` est appelé quand elle est programmée. Un contexte
+ * suspendu (écran jamais touché) ne reçoit rien : s'il part dans les `GL_SON_DEMARRAGE_MS`, le son
+ * joue ; sinon il est oublié. Rend `true` si la partition a été programmée tout de suite.
+ */
+function jouerPartition(score, volume, onJoue = null) {
   const ctx = getContext();
   if (!ctx) return false;
+  if (ctx.state !== 'running') {
+    const demande = Date.now();
+    ctx
+      .resume?.()
+      ?.then?.(() => {
+        if (ctx.state !== 'running' || Date.now() - demande > GL_SON_DEMARRAGE_MS) return;
+        programmer(ctx, score, volume);
+        onJoue?.();
+      })
+      ?.catch?.(() => {});
+    return false;
+  }
+  programmer(ctx, score, volume);
+  onJoue?.();
+  return true;
+}
+
+function programmer(ctx, score, volume) {
   const start = ctx.currentTime + 0.01;
   const master = ctx.createGain();
   master.gain.value = volume;
@@ -354,7 +422,6 @@ function jouerPartition(score, volume) {
     source.start(t0);
     source.stop(t1 + 0.02);
   }
-  return true;
 }
 
 /** Les deux interrupteurs (prof, élève) et l'onglet visible. */
@@ -376,19 +443,64 @@ export function playVoyageurSound(kind, options = {}) {
   }
 }
 
+/** Le niveau propre d'un son : les dés ont le leur par peuple. */
+function niveauDuSon(kind, options) {
+  if (kind !== 'des') return GL_TOUR_SONS_NIVEAU[kind] ?? 1;
+  const licorne = options.people === 'unicorn' || options.people === 'licorne';
+  return GL_TOUR_SONS_NIVEAU[licorne ? 'des-licorne' : 'des-gnome'];
+}
+
+/** Durée d'un son (ms). */
+export function dureeDuSon(kind, options = {}) {
+  const score = soundScore(kind, options);
+  return score.length ? Math.max(...score.map((x) => x.at + x.dur)) * 1000 : 0;
+}
+
 /**
- * Joue un son du tour sur un écran de la table : `surface` `projection` (0,22) ou `tablette`
- * (0,10) ; tout autre écran (le compte d'un élève, la console du prof) ne joue rien. Mêmes
- * interrupteurs que les sons du voyageur. Ne lève jamais.
+ * Joue un son du tour sur un écran de la table : `surface` `projection`, `tablette` ou `console`
+ * (le sablier du prof) ; tout autre écran (le compte d'un élève) ne joue rien. Mêmes interrupteurs
+ * que les sons du voyageur ; au tableau, le curseur « Sons » du poste s'y ajoute. Prévient ceux qui
+ * se sont abonnés (`abonnerSonsDuTour`). Ne lève jamais.
  */
 export function playTourSound(kind, { surface = null, ...options } = {}) {
   try {
-    const volume = GL_TOUR_SONS_VOLUME[surface];
+    let volume = GL_TOUR_SONS_VOLUME[surface];
     if (!volume || !sonsPermis()) return false;
+    if (surface === 'projection') volume *= readProjectionVolumes().sons;
+    if (!volume) return false;
     const score = soundScore(kind, options);
     if (!score.length) return false;
-    return jouerPartition(score, volume);
+    const dureeMs = Math.max(...score.map((x) => x.at + x.dur)) * 1000;
+    return jouerPartition(score, volume * niveauDuSon(kind, options), () => {
+      for (const ecouter of auditeurs) ecouter({ kind, surface, dureeMs });
+    });
   } catch (_) {
     return false;
   }
+}
+
+/** Marque de la dernière sonnerie dans ce navigateur (la console et la projection du même poste). */
+const GL_SABLIER_SONNE_KEY = 'gl_sablier_sonne';
+const SABLIER_MEME_SONNERIE_MS = 4000;
+
+/**
+ * Le sablier finit : un seul coup par poste. La console et la projection ouvertes dans le même
+ * navigateur décomptent chacune de leur côté ; la seconde se tait.
+ */
+export function sonnerLeSablier(surface) {
+  try {
+    const dernier = Number(localStorage.getItem(GL_SABLIER_SONNE_KEY)) || 0;
+    if (Math.abs(Date.now() - dernier) < SABLIER_MEME_SONNERIE_MS) return false;
+  } catch (_) {
+    // Stockage refusé : chaque écran sonne.
+  }
+  const joue = playTourSound('sablier', { surface });
+  if (joue) {
+    try {
+      localStorage.setItem(GL_SABLIER_SONNE_KEY, String(Date.now()));
+    } catch (_) {
+      // noop
+    }
+  }
+  return joue;
 }
