@@ -1272,7 +1272,7 @@
   height: 224px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 768px) {
   .gl-album-olu--grand-texte .gl-album-olu__corps:has(.gl-album-olu__portrait) {
     grid-template-columns: 224px 1fr;
     column-gap: 24px;
