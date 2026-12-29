@@ -523,6 +523,7 @@ c'est le signal que les deux cas ne sont pas le même problème.
 | A3  | Autosave débouncé sur trois panneaux prof ForetMap, en édition seule                                               | `tests-ui/components/PlantEditFormAutoSave.test.jsx`     |
 | A4  | `lib/shared/referenceDocsFiles.js`, `lib/foretmapReferenceDocs.js`, `routes/reference-docs.js`, panneau de lecture | test de traversée de chemin                              |
 | B1  | `src/shared/richtext/richTextCore.js` consommé par les deux éditeurs riches                                        | test d'isolation des instances Turndown                  |
+| T18 | `lib/shared/questionImportCore.js` : cœur des 3 imports de questions (tables et règles restent dans chaque import) | `tests/question-imports-characterization.test.js`        |
 
 Non-régression vérifiée : suite UI complète (397 fichiers, 2580 tests) au vert ; tests backend
 sans base de données au vert ; panneaux GL consommateurs (`GLSpeciesEditorPanel`,
