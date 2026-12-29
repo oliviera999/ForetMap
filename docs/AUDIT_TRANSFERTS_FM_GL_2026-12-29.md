@@ -269,7 +269,8 @@ T1 à T19 : traités le 29/12/2026, détail dans `CHANGELOG.md`. Ce que le trava
 
 - **T7.** Les réponses données sur la tablette d'une équipe n'entrent pas dans les statistiques.
 - **T9.** 436 questions sont sans photo alors qu'une fiche liée en a une, et non 510.
-- **T10.** Trois flèches écartées, faute de source en base : pucerons → moineau, champignons → cloporte, merle → épervier.
+- **T10.** Deux flèches écartées, faute de source : pucerons → moineau, champignons → cloporte. Merle → épervier, absent
+  de la base, a été sourcé et ajouté (migration `434`).
 - **T12.** L'invitation se tait tant qu'une partie est ouverte ; dans une classe où la partie dure des semaines, elle
   se verra peu.
 - **T18.** Défauts anciens des imports de G&L, gardés tels quels : une question importée sur un emplacement déjà pris

@@ -20,6 +20,7 @@ const INSTRUCTIONS = splitSqlStatements(
 ).filter((s) => !/^SET NAMES/i.test(s.trim()));
 
 const ESPECES = [
+  'Accipiter nisus',
   'Turdus merula',
   'Hedera helix',
   'Vulpes vulpes',
@@ -55,11 +56,11 @@ const LIENS_FM = `SELECT f.scientific_name AS de, t.scientific_name AS vers, i.i
     JOIN plants t ON t.id = i.to_plant_id
    WHERE f.scientific_name IN (${MARQUES}) AND t.scientific_name IN (${MARQUES})
      AND CONCAT(f.scientific_name, '>', t.scientific_name) IN
-       ('Turdus merula>Hedera helix', 'Vulpes vulpes>Turdus merula', 'Hirundo rustica>Aphididae',
+       ('Accipiter nisus>Turdus merula', 'Turdus merula>Hedera helix', 'Vulpes vulpes>Turdus merula', 'Hirundo rustica>Aphididae',
         'Glomus sp.>Thymus vulgaris', 'Glomus sp.>Plantago lanceolata')
    ORDER BY de, vers`;
 
-test('ForetMap : cinq liens sourcés, et le second passage n’ajoute rien', async () => {
+test('ForetMap : six liens sourcés, et le second passage n’ajoute rien', async () => {
   await dansUneTransactionAnnulee(async (tx, jouer) => {
     for (const nom of ESPECES) {
       const existe = await tx.queryOne('SELECT id FROM plants WHERE scientific_name = ?', [nom]);
@@ -72,6 +73,7 @@ test('ForetMap : cinq liens sourcés, et le second passage n’ajoute rien', asy
     assert.deepEqual(
       liens.map((l) => `${l.de} ${l.type_lien} ${l.vers}`),
       [
+        'Accipiter nisus predation Turdus merula',
         'Glomus sp. symbiose Plantago lanceolata',
         'Glomus sp. symbiose Thymus vulgaris',
         'Hirundo rustica predation Aphididae',

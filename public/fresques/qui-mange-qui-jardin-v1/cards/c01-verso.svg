@@ -3,11 +3,11 @@
 <rect width="1719" height="1168" fill="#eaf4dd"/>
 <text x="90" y="165" font-size="92" font-weight="700" fill="#2a2620">Chou</text>
 <text x="90" y="300" font-size="64" fill="#2a2620">Le chou est une plante : c’est un producteur.</text>
-<text x="90" y="425" font-size="64" fill="#2a2620">Il fabrique sa matière avec la lumière,</text>
-<text x="90" y="508" font-size="64" fill="#2a2620">l’eau, le dioxyde de carbone de l’air et les</text>
-<text x="90" y="591" font-size="64" fill="#2a2620">sels minéraux du sol.</text>
-<text x="90" y="716" font-size="64" fill="#2a2620">Des chenilles de papillon mangent ses</text>
-<text x="90" y="799" font-size="64" fill="#2a2620">feuilles.</text>
+<text x="90" y="425" font-size="64" fill="#2a2620">Grâce à la lumière, il fabrique sa matière.</text>
+<text x="90" y="550" font-size="64" fill="#2a2620">Il utilise de l’eau, des sels minéraux du sol</text>
+<text x="90" y="633" font-size="64" fill="#2a2620">et le dioxyde de carbone de l’air.</text>
+<text x="90" y="758" font-size="64" fill="#2a2620">Des chenilles de papillon mangent ses</text>
+<text x="90" y="841" font-size="64" fill="#2a2620">feuilles.</text>
 <rect y="1000" width="1719" height="168" fill="#2f6b34"/>
 <text x="859.5" y="1106" font-size="74" font-weight="700" text-anchor="middle" fill="#fff">Producteur</text>
 <rect x="9" y="9" width="1701" height="1150" rx="30" fill="none" stroke="#2f6b34" stroke-width="18"/>

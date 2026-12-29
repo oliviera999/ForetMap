@@ -4,6 +4,7 @@ SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 -- (docs/AUDIT_TRANSFERTS_FM_GL_2026-12-29.md, T15).
 --
 -- 1) ForetMap reçoit cinq liens que G&L avait déjà, chacun avec sa source.
+--    S'y ajoute merle → épervier, attendu par la fresque « Qui mange qui au jardin ? ».
 -- 2) G&L reçoit un lien que ForetMap avait déjà (puceron et plantain, même biome).
 -- 3) Les liens G&L sans source reçoivent celle qui vient d'être vérifiée.
 -- Mycorhizes avec la pâquerette et la violette : aucune source sûre trouvée, rien n'est ajouté.
@@ -30,6 +31,9 @@ SELECT f.id, t.id, l.type_lien, l.texte, 'bibliographie', l.source
     UNION ALL SELECT 'Glomus sp.', 'Plantago lanceolata', 'symbiose',
            'Vit dans les racines du plantain : le champignon donne des minéraux, la plante donne des sucres',
            'Zaller et al. 2011, European Journal of Soil Biology 47(3):175-181 : https://pmc.ncbi.nlm.nih.gov/articles/PMC4461177/'
+    UNION ALL SELECT 'Accipiter nisus', 'Turdus merula', 'predation',
+           'Chasse le merle, l''une de ses proies les plus fréquentes',
+           'Nielsen 2004, Dansk Ornitologisk Forenings Tidsskrift 98:163-173 : https://pub.dof.dk/artikler/746'
   ) l
   JOIN plants f ON f.scientific_name = l.de
   JOIN plants t ON t.scientific_name = l.vers

@@ -201,10 +201,10 @@ Chaque flèche existe dans la base biodiversité du site, avec une référence b
 | Feuilles mortes → Ver de terre           | Gobat, Aragno et Matthey 2010, _Le sol vivant_                   |
 | Champignons de litière → Collembole      | Gobat, Aragno et Matthey 2010, _Le sol vivant_                   |
 | Ver de terre → Merle noir                | Cramp, Simmons et Perrins, _The Birds of the Western Palearctic_ |
+| Merle noir → Épervier d’Europe           | Nielsen 2004, revue ornithologique danoise (DOFT 98)             |
 
-La carte « crédits » cite ces ouvrages. Trois autres flèches sont annoncées « à discuter », car la
-base n'a pas encore de source pour elles : pucerons → moineau, champignons → cloporte et
-merle → épervier.
+La carte « crédits » cite ces sources. D'autres flèches sont annoncées « à discuter », car il manque
+une source pour elles : pucerons → moineau, champignons → cloporte et cosmos → moineau.
 
 ### Ce qui diffère du climat
 

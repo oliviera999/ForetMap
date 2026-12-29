@@ -192,7 +192,8 @@ const DESSINS = {
       trait('M755 268C780 235 800 225 825 228M768 290C800 272 820 270 845 280', '#1f1b18', 8),
       '<path d="M190 405C190 230 310 110 440 110C580 110 670 230 670 405C520 440 330 440 190 405Z" fill="#d8342b" stroke="#8f1d17" stroke-width="8"/>',
       trait('M212 330C330 270 520 262 662 330', '#8f1d17', 7),
-      '<circle cx="330" cy="215" r="34" fill="#1f1b18"/><circle cx="500" cy="190" r="32" fill="#1f1b18"/><circle cx="300" cy="358" r="36" fill="#1f1b18"/><circle cx="430" cy="340" r="36" fill="#1f1b18"/><circle cx="570" cy="350" r="34" fill="#1f1b18"/>',
+      // De côté, on voit trois points, plus celui du milieu, partagé par les deux ailes.
+      '<circle cx="290" cy="318" r="34" fill="#1f1b18"/><circle cx="405" cy="205" r="34" fill="#1f1b18"/><circle cx="500" cy="338" r="36" fill="#1f1b18"/><circle cx="592" cy="205" r="26" fill="#1f1b18"/>',
       oeil(756, 330, 10),
     ].join(''),
 

@@ -21,7 +21,7 @@
 }
 .fm-photo-picker__alerte {
   font-weight: var(--fw-semibold);
-  color: #b42318;
+  color: var(--ink-danger);
 }
 .fm-photo-picker__photos {
   display: grid;
@@ -45,8 +45,8 @@
   cursor: pointer;
 }
 .fm-photo-picker__photo[aria-pressed='true'] {
-  border-color: #5a9a72;
-  background: #f3faf6;
+  border-color: var(--accent-leaf-deep);
+  background: var(--tint-success);
 }
 .fm-photo-picker__photo img {
   width: 100%;

@@ -101,14 +101,22 @@
       "interactionId": 212,
       "interactionType": "predation",
       "source": "Cramp S., Simmons K.E.L., Perrins C.M. (dir.) 1977-1994. The Birds of the Western Palearctic. Oxford University Press (régime alimentaire)."
+    },
+    {
+      "from": "c15",
+      "to": "c04",
+      "interactionId": null,
+      "migration": 434,
+      "interactionType": "predation",
+      "source": "Nielsen J.T. 2004. Prey selection of Sparrowhawks in Vendsyssel, Denmark. Dansk Ornitologisk Forenings Tidsskrift 98 : 163-173."
     }
   ],
   "expected": {
-    "total": 14,
+    "total": 15,
     "cumulativeByLot": {
       "1": 3,
       "2": 8,
-      "3": 14
+      "3": 15
     },
     "outDegree": {
       "c01": 1,
@@ -125,13 +133,13 @@
       "c12": 0,
       "c13": 0,
       "c14": 1,
-      "c15": 0
+      "c15": 1
     },
     "inDegree": {
       "c01": 0,
       "c02": 2,
       "c03": 1,
-      "c04": 2,
+      "c04": 3,
       "c05": 0,
       "c06": 1,
       "c07": 0,

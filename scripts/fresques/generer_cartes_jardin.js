@@ -141,7 +141,7 @@ function titreVerso(deck) {
     'regle',
     'Comment y joue-t-on ?',
     `${texte(['Comment y joue-t-on ?'], { x: 90, y: 165, taille: 92, gras: true, couleur: '#1f5c3a' })}
-${paragraphes(deck.rules, { max: 56, x: 90, y: 275, taille: 50 })}`,
+${paragraphes(deck.rules, { max: 60, x: 90, y: 265, taille: 46 })}`,
   );
 }
 
@@ -152,7 +152,7 @@ function creditRecto(deck, correction) {
     'Crédits et sources',
     `${texte(['Crédits et sources'], { x: 90, y: 150, taille: 84, gras: true, couleur: '#1f5c3a' })}
 ${texte(lignes(deck.attribution.creditLine, 70), { x: 90, y: 235, taille: 40 })}
-${texte(['Les flèches s’appuient sur ces ouvrages :'], { x: 90, y: 400, taille: 42, gras: true })}
+${texte(['Les flèches s’appuient sur ces sources :'], { x: 90, y: 400, taille: 42, gras: true })}
 ${texte(
   sources.flatMap((s) => lignes(`• ${s}`, 88)),
   { x: 90, y: 465, taille: 33, interligne: 1.42 },

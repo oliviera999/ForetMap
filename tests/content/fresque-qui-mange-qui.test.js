@@ -40,6 +40,7 @@ const EXPECTED = [
   'Feuilles mortes > Ver de terre',
   'Champignons de litière > Collembole',
   'Ver de terre > Merle noir',
+  'Merle noir > Épervier d’Europe',
 ];
 
 /** Rôle permis pour celui qui mange, selon le type de relation de la base. */
@@ -88,10 +89,12 @@ test('les flèches vont de celui qui est mangé vers celui qui mange', () => {
 });
 
 test('chaque flèche porte sa source et le numéro de sa relation en base', () => {
-  const ids = correction.links.map((l) => l.interactionId);
+  // Une relation posée par une migration de ce dépôt n'a pas de numéro connu d'avance : elle nomme
+  // sa migration.
+  const ids = correction.links.map((l) => l.interactionId).filter((id) => id !== null);
   assert.equal(new Set(ids).size, ids.length);
   for (const l of correction.links) {
-    assert.ok(Number.isInteger(l.interactionId) && l.interactionId > 0);
+    assert.ok(l.interactionId === null ? l.migration > 0 : Number.isInteger(l.interactionId));
     assert.ok(l.source.length > 20, `${l.from}>${l.to}`);
     assert.doesNotMatch(l.source, /à compléter/i);
   }

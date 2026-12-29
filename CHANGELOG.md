@@ -151,12 +151,12 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
 - **Glossaire** : les 96 termes communs ont la même définition, la plus simple, et le même niveau dans les deux
   applications (`data/glossaire-commun/termes.json`, migration `431`). Deux doublons de G&L retirés.
 - **Statuts UICN** : ramenés au statut mondial, avec les fiches périmées de G&L (même migration).
-- **Liens trophiques** : cinq liens ajoutés à ForetMap, un à G&L, chacun avec sa source ; quatre sources manquantes de
+- **Liens trophiques** : six liens ajoutés à ForetMap, un à G&L, chacun avec sa source ; quatre sources manquantes de
   G&L remplies (migration `434`).
 
 **ForetMap**
 
-- **Fresque : un deuxième jeu, « Qui mange qui au jardin ? »** (6e). Quinze cartes dessinées et quatorze flèches « est
+- **Fresque : un deuxième jeu, « Qui mange qui au jardin ? »** (6e). Quinze cartes dessinées et quinze flèches « est
   mangé par », chacune avec sa source. L'élève et le prof choisissent le jeu en haut de l'onglet ; dans une séance,
   l'étape « Fresque » propose la liste. Les cartes et les textes de jeu de La Fresque du Climat ne changent pas.
 - **Réseau trophique** : chaque espèce porte la photo de sa fiche, avec les crédits sous le graphe et dans l'image

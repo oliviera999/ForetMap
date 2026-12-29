@@ -26,7 +26,7 @@
     }
   ],
   "lotIntros": {
-    "1": "Une première chaîne : une plante, une chenille, un oiseau, un rapace. Qui nourrit qui ?",
+    "1": "Une première chaîne : une plante, une chenille, un petit oiseau, un rapace. Qui nourrit qui ?",
     "2": "D’autres plantes, d’autres mangeurs : la chaîne devient un réseau.",
     "3": "On descend au sol : les feuilles mortes nourrissent tout un petit monde."
   },
@@ -71,13 +71,13 @@
     "c12": "Deux flèches arrivent sur lui. Retourne la carte : que mange-t-il ?",
     "c13": "Il vit caché dans les endroits humides. Que trouve-t-il à manger sous les arbres ?",
     "c14": "Il se nourrit de débris de feuilles. Et quel oiseau le cherche dans la pelouse ?",
-    "c15": "Observe son bec : que tire-t-il du sol ?"
+    "c15": "Observe son bec : que tire-t-il du sol ? Et quel rapace du jeu chasse des oiseaux ?"
   },
   "templates": {
     "structure": {
       "carrefour": "La carte {number} « {title} » est un carrefour : {count} flèches en partent.",
       "convergence": "{count} flèches arrivent sur la carte {number} « {title} ».",
-      "sansConsequence": "Dans ce jeu, personne ne mange l’une des cartes de ce lot. Laquelle ?",
+      "sansConsequence": "Dans ce lot, au moins une carte n’est mangée par personne. Cherche laquelle ou lesquelles.",
       "arrivee": "La carte {number} « {title} » est une arrivée : dans ce jeu, personne ne la mange.",
       "resteDuLot": "Il te reste {count} flèche(s) à trouver avec les cartes déjà posées."
     },
@@ -90,7 +90,7 @@
   "feedback": {
     "trouvee": "Bien vu : cette flèche est dans la correction.",
     "inversee": "Les deux cartes sont bien liées… mais dans l’autre sens. La flèche part de celui qui est mangé et va vers celui qui mange.",
-    "raccourci": "Tu sautes une étape : une autre carte se glisse entre les deux.",
+    "raccourci": "Tu sautes une étape : au moins une autre carte se glisse entre les deux.",
     "a_discuter": "Cette flèche n’est pas dans la correction. Sais-tu où tu l’as vue ou lue ? Garde-la si tu peux l’expliquer.",
     "doublon": "Cette flèche existe déjà.",
     "boucle": "Une flèche relie deux cartes différentes."
@@ -110,7 +110,7 @@
     },
     "c10>c01": {
       "category": "piege",
-      "text": "Le chou ne mange pas les feuilles mortes. Il prend dans le sol de l’eau et des sels minéraux, libérés par les décomposeurs."
+      "text": "Le chou ne mange pas les feuilles mortes. Il prend dans le sol de l’eau et des sels minéraux. Ces sels sont libérés par les décomposeurs."
     },
     "c11>c01": {
       "category": "piege",
@@ -118,19 +118,15 @@
     },
     "c02>c06": {
       "category": "a_discuter",
-      "text": "Le chardonneret mange surtout des graines. Cette flèche n’est pas dans la correction : garde-la si tu trouves une source."
+      "text": "Le chardonneret mange surtout des graines. Cette flèche n’est pas dans la correction : garde-la si tu trouves un livre ou une étude qui le dit."
     },
     "c08>c03": {
       "category": "a_discuter",
-      "text": "La piste est sérieuse, mais il nous manque encore une source pour la mettre dans la correction. Garde-la si tu peux l’expliquer."
+      "text": "La piste est sérieuse, mais il nous manque encore un livre ou une étude qui le dit pour la mettre dans la correction. Garde-la si tu peux l’expliquer."
     },
     "c11>c13": {
       "category": "a_discuter",
-      "text": "La piste est sérieuse, mais il nous manque encore une source pour la mettre dans la correction. Garde-la si tu peux l’expliquer."
-    },
-    "c15>c04": {
-      "category": "a_discuter",
-      "text": "L’épervier chasse des oiseaux, et le merle en est un. Ce lien n’est pas encore dans notre base : garde-le si tu peux l’expliquer."
+      "text": "La piste est sérieuse, mais il nous manque encore un livre ou une étude qui le dit pour la mettre dans la correction. Garde-la si tu peux l’expliquer."
     },
     "c01>c03": {
       "category": "raccourci",
@@ -143,17 +139,53 @@
     "c10>c15": {
       "category": "raccourci",
       "text": "Presque : le merle fouille les feuilles mortes, mais il y cherche un animal. Lequel ?"
+    },
+    "c10>c05": {
+      "category": "piege",
+      "text": "Le cosmos ne mange pas les feuilles mortes. Il prend dans le sol de l’eau et des sels minéraux. Ces sels sont libérés par les décomposeurs."
+    },
+    "c11>c05": {
+      "category": "piege",
+      "text": "Le cosmos ne mange pas les champignons. Il profite des sels minéraux qu’ils libèrent : c’est un autre lien que « est mangé par »."
+    },
+    "c10>c07": {
+      "category": "piege",
+      "text": "La capucine ne mange pas les feuilles mortes. Elle prend dans le sol de l’eau et des sels minéraux. Ces sels sont libérés par les décomposeurs."
+    },
+    "c11>c07": {
+      "category": "piege",
+      "text": "La capucine ne mange pas les champignons. Elle profite des sels minéraux qu’ils libèrent : c’est un autre lien que « est mangé par »."
+    },
+    "c14>c01": {
+      "category": "piege",
+      "text": "Le chou ne mange pas le ver de terre. Les galeries du ver laissent passer l’air et l’eau jusqu’aux racines : c’est un autre lien que « est mangé par »."
+    },
+    "c14>c05": {
+      "category": "piege",
+      "text": "Le cosmos ne mange pas le ver de terre. Les galeries du ver laissent passer l’air et l’eau jusqu’aux racines : c’est un autre lien que « est mangé par »."
+    },
+    "c14>c07": {
+      "category": "piege",
+      "text": "La capucine ne mange pas le ver de terre. Les galeries du ver laissent passer l’air et l’eau jusqu’aux racines : c’est un autre lien que « est mangé par »."
+    },
+    "c05>c02": {
+      "category": "a_discuter",
+      "text": "Le papillon boit le nectar des fleurs, c’est vrai. La correction, elle, suit la chenille, qui mange des feuilles. Garde ta flèche si tu peux l’expliquer."
+    },
+    "c05>c03": {
+      "category": "a_discuter",
+      "text": "Le moineau mange des graines, c’est vrai. Pour celles du cosmos, il nous manque un livre ou une étude qui le dit. Garde ta flèche si tu peux l’expliquer."
     }
   },
   "checkpoint": {
     "found": "{found} flèche(s) sur {expected} retrouvée(s) avec les cartes posées.",
-    "allFound": "Toutes les flèches de ce lot sont là. Je les ai suivies de la plante au mangeur, et rien ne manque.",
+    "allFound": "Toutes les flèches de ce lot sont là. Je les ai suivies du premier mangé au dernier mangeur, et rien ne manque.",
     "encourage": "Tu peux continuer, demander un indice ou passer au lot suivant : rien n’est perdu.",
     "nextLot": "Prêt pour le lot suivant ? Les cartes que tu as posées restent à leur place."
   },
   "completion": {
     "title": "Ton réseau du jardin",
-    "text": "Tu as relié les plantes, les animaux et le petit peuple du sol. Regarde les départs : je n’y vois que des plantes et des feuilles mortes. Que se passe-t-il si une carte disparaît ?",
+    "text": "Tu as relié les plantes, les animaux et le petit peuple du sol. Regarde les cartes où aucune flèche n’arrive : je n’y vois que des plantes et des feuilles mortes. Que se passe-t-il si une carte disparaît ?",
     "notePrompt": "Une question, une observation, une carte à ajouter ?"
   },
   "levels": {

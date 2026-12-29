@@ -44,9 +44,9 @@
   },
   "rules": [
     "Chaque carte montre un être vivant du jardin, ou des feuilles mortes.",
-    "Relie deux cartes quand l’une nourrit l’autre.",
+    "Relie deux cartes quand l’une est mangée par l’autre. Boire la sève, c’est aussi manger.",
     "La flèche part de celui qui est mangé et va vers celui qui mange. Elle se lit « est mangé par ».",
-    "Elle suit la matière : ce qui est mangé passe dans le corps de celui qui mange.",
+    "Elle suit la matière : une partie de ce qui est mangé sert à construire le corps de celui qui mange.",
     "Le verso de chaque carte explique : lis-le avant de tracer.",
     "Dehors, on observe avec les yeux : on ne cueille pas, on ne touche pas, on ne goûte pas."
   ],
@@ -94,7 +94,7 @@
       "versoSmall": "cards/c01-verso.svg",
       "alt": {
         "recto": "Carte 1 « Chou » (recto, dessin) — Producteur",
-        "verso": "Carte 1 « Chou » (verso) : Le chou est une plante : c’est un producteur. Il fabrique sa matière avec la lumière, l’eau, le dioxyde de carbone de l’air et les sels minéraux du sol. Des chenilles de papillon mangent ses feuilles."
+        "verso": "Carte 1 « Chou » (verso) : Le chou est une plante : c’est un producteur. Grâce à la lumière, il fabrique sa matière. Il utilise de l’eau, des sels minéraux du sol et le dioxyde de carbone de l’air. Des chenilles de papillon mangent ses feuilles."
       },
       "guideBand": "plantes",
       "trophicRole": "producteur",
@@ -103,7 +103,8 @@
       "plantId": 74,
       "text": [
         "Le chou est une plante : c’est un producteur.",
-        "Il fabrique sa matière avec la lumière, l’eau, le dioxyde de carbone de l’air et les sels minéraux du sol.",
+        "Grâce à la lumière, il fabrique sa matière.",
+        "Il utilise de l’eau, des sels minéraux du sol et le dioxyde de carbone de l’air.",
         "Des chenilles de papillon mangent ses feuilles."
       ]
     },
@@ -143,18 +144,18 @@
       "rectoSmall": "cards/c03-recto.svg",
       "versoSmall": "cards/c03-verso.svg",
       "alt": {
-        "recto": "Carte 3 « Moineau domestique » (recto, dessin) — Consommateur omnivore",
-        "verso": "Carte 3 « Moineau domestique » (verso) : Cet oiseau mange surtout des graines. Au printemps, il chasse aussi des chenilles et des insectes pour nourrir ses petits. Un rapace chasse les petits oiseaux comme lui."
+        "recto": "Carte 3 « Moineau domestique » (recto, dessin) — Omnivore : mange plantes et animaux",
+        "verso": "Carte 3 « Moineau domestique » (verso) : Cet oiseau mange surtout des graines. Au printemps, il chasse aussi des chenilles et d’autres insectes. Il les donne à ses petits. Un rapace le chasse."
       },
       "guideBand": "predateurs",
       "trophicRole": "consommateur",
-      "roleLabel": "Consommateur omnivore",
+      "roleLabel": "Omnivore : mange plantes et animaux",
       "drawing": "moineau",
       "plantId": 303,
       "text": [
         "Cet oiseau mange surtout des graines.",
-        "Au printemps, il chasse aussi des chenilles et des insectes pour nourrir ses petits.",
-        "Un rapace chasse les petits oiseaux comme lui."
+        "Au printemps, il chasse aussi des chenilles et d’autres insectes. Il les donne à ses petits.",
+        "Un rapace le chasse."
       ]
     },
     {
@@ -167,18 +168,18 @@
       "rectoSmall": "cards/c04-recto.svg",
       "versoSmall": "cards/c04-verso.svg",
       "alt": {
-        "recto": "Carte 4 « Épervier d’Europe » (recto, dessin) — Super-prédateur",
-        "verso": "Carte 4 « Épervier d’Europe » (verso) : Ce rapace chasse surtout des petits oiseaux, qu’il attrape en vol. C’est un super-prédateur : il est au bout de la chaîne. Dans ce jeu, aucune carte ne le mange."
+        "recto": "Carte 4 « Épervier d’Europe » (recto, dessin) — Consommateur : mange des animaux",
+        "verso": "Carte 4 « Épervier d’Europe » (verso) : Ce rapace chasse surtout des petits oiseaux, qu’il attrape en vol. Dans ce jeu, il est au bout de la chaîne : aucune carte ne le mange. Dans la nature, un rapace plus grand peut le chasser."
       },
       "guideBand": "sommet",
       "trophicRole": "consommateur",
-      "roleLabel": "Super-prédateur",
+      "roleLabel": "Consommateur : mange des animaux",
       "drawing": "epervier",
       "plantId": 318,
       "text": [
         "Ce rapace chasse surtout des petits oiseaux, qu’il attrape en vol.",
-        "C’est un super-prédateur : il est au bout de la chaîne.",
-        "Dans ce jeu, aucune carte ne le mange."
+        "Dans ce jeu, il est au bout de la chaîne : aucune carte ne le mange.",
+        "Dans la nature, un rapace plus grand peut le chasser."
       ]
     },
     {
@@ -216,7 +217,7 @@
       "versoSmall": "cards/c06-verso.svg",
       "alt": {
         "recto": "Carte 6 « Chardonneret élégant » (recto, dessin) — Consommateur : mange des plantes",
-        "verso": "Carte 6 « Chardonneret élégant » (verso) : Ce petit oiseau a la face rouge et une bande jaune sur l’aile. Son bec pointu attrape les graines des fleurs fanées. L’épervier chasse les petits oiseaux comme lui."
+        "verso": "Carte 6 « Chardonneret élégant » (verso) : Ce petit oiseau a la face rouge et une bande jaune sur l’aile. Son bec pointu attrape les graines des fleurs fanées. L’épervier le chasse."
       },
       "guideBand": "herbivores",
       "trophicRole": "consommateur",
@@ -226,7 +227,7 @@
       "text": [
         "Ce petit oiseau a la face rouge et une bande jaune sur l’aile.",
         "Son bec pointu attrape les graines des fleurs fanées.",
-        "L’épervier chasse les petits oiseaux comme lui."
+        "L’épervier le chasse."
       ]
     },
     {
@@ -315,7 +316,7 @@
       "versoSmall": "cards/c10-verso.svg",
       "alt": {
         "recto": "Carte 10 « Feuilles mortes » (recto, dessin) — Matière morte",
-        "verso": "Carte 10 « Feuilles mortes » (verso) : Les feuilles tombées forment la litière, une couche posée sur le sol. Ce n’est plus un être vivant : c’est de la matière morte, venue des plantes. Beaucoup d’êtres vivants du sol s’en nourrissent."
+        "verso": "Carte 10 « Feuilles mortes » (verso) : Les feuilles tombées forment la litière, une couche posée sur le sol. Elles ne sont plus vivantes : c’est de la matière morte, venue des plantes. Beaucoup d’êtres vivants du sol s’en nourrissent."
       },
       "guideBand": "plantes",
       "linkVerb": "sont mangées par",
@@ -325,7 +326,7 @@
       "plantId": 90,
       "text": [
         "Les feuilles tombées forment la litière, une couche posée sur le sol.",
-        "Ce n’est plus un être vivant : c’est de la matière morte, venue des plantes.",
+        "Elles ne sont plus vivantes : c’est de la matière morte, venue des plantes.",
         "Beaucoup d’êtres vivants du sol s’en nourrissent."
       ]
     },
@@ -436,18 +437,19 @@
       "rectoSmall": "cards/c15-recto.svg",
       "versoSmall": "cards/c15-verso.svg",
       "alt": {
-        "recto": "Carte 15 « Merle noir » (recto, dessin) — Consommateur omnivore",
-        "verso": "Carte 15 « Merle noir » (verso) : Le mâle est noir avec un bec jaune orangé. Il cherche dans l’herbe et tire des vers de terre du sol. Il mange aussi des insectes et des fruits."
+        "recto": "Carte 15 « Merle noir » (recto, dessin) — Omnivore : mange plantes et animaux",
+        "verso": "Carte 15 « Merle noir » (verso) : Le mâle est noir avec un bec jaune orangé. Il cherche dans l’herbe et tire des vers de terre du sol. Il mange aussi des insectes et des fruits. L’épervier le chasse."
       },
       "guideBand": "predateurs",
       "trophicRole": "consommateur",
-      "roleLabel": "Consommateur omnivore",
+      "roleLabel": "Omnivore : mange plantes et animaux",
       "drawing": "merle",
       "plantId": 145,
       "text": [
         "Le mâle est noir avec un bec jaune orangé.",
         "Il cherche dans l’herbe et tire des vers de terre du sol.",
-        "Il mange aussi des insectes et des fruits."
+        "Il mange aussi des insectes et des fruits.",
+        "L’épervier le chasse."
       ]
     }
   ],
@@ -464,7 +466,7 @@
     },
     {
       "id": "sol",
-      "label": "Mangent la matière morte",
+      "label": "Se nourrissent de matière morte",
       "order": 3
     },
     {
@@ -474,7 +476,7 @@
     },
     {
       "id": "sommet",
-      "label": "Super-prédateur",
+      "label": "Au bout de la chaîne",
       "order": 5
     }
   ],
