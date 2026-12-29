@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDebouncedAutoSave } from './useDebouncedAutoSave.js';
 import { useLatestRequest } from './useLatestRequest.js';
+import { useEditConflictConfirm } from './useEditConflictConfirm.js';
+import { createEditRevisionSession, withExpectedRevision } from '../editRevision.js';
 
 /**
  * Squelette CRUD partagé des panneaux d'édition admin (ForetMap **et** GL) :
@@ -18,6 +20,10 @@ import { useLatestRequest } from './useLatestRequest.js';
  * Conventions API attendues : liste `{ items: [...] }` sur `listPath`, fiche
  * `{ [entityKey]: {...} }` sur `basePath/:code`, prochain code
  * `{ [codeField]: '...' }` sur `basePath/next-code`.
+ *
+ * Modifications concurrentes : si la fiche et ses enregistrements portent `edit_revision`, chaque
+ * PUT envoie `expected_revision` ; un 409 `edit_conflict` demande au prof s'il écrase l'autre
+ * version (`src/shared/editRevision.js`). Une API qui n'en porte pas n'est pas contrôlée.
  *
  * @param {object} options
  * @param {(path: string, method?: string, body?: object) => Promise<object>} options.request — transport HTTP du produit (`api` / `apiGL`)
@@ -44,7 +50,8 @@ import { useLatestRequest } from './useLatestRequest.js';
  *
  * Retour : en plus du CRUD, `saveLeftError` (échec de l'envoi d'une fiche quittée, avec son nom,
  * `reopen` pour la rouvrir et `dismiss`) — jamais mêlé à `saveError`, qui ne parle que de la
- * fiche ouverte.
+ * fiche ouverte. `saveWithRevision(send)` : autre écriture sur la fiche ouverte (archivage…), dans
+ * la même file et avec le même contrôle ; `send(expected)` reçoit la révision attendue.
  */
 export function useAdminCrud({
   request,
@@ -100,6 +107,25 @@ export function useAdminCrud({
   const loadSeqRef = useRef(0);
   /** `flush` de l'autosave, déclarée plus bas (elle dépend de `persist`). */
   const flushRef = useRef(null);
+  /**
+   * Révision de la fiche ouverte : une session par fiche, comme `ficheSeq`. `persist` garde celle
+   * de son rendu, la ref dit si la fiche affichée a refusé un conflit.
+   */
+  const confirmOverwrite = useEditConflictConfirm();
+  const [revisionSession, setRevisionSession] = useState(() => createEditRevisionSession(null));
+  const revisionSessionRef = useRef(revisionSession);
+  revisionSessionRef.current = revisionSession;
+  const ouvrirRevision = useCallback(
+    (revision, label) =>
+      setRevisionSession(
+        createEditRevisionSession(revision, { confirmOverwrite: () => confirmOverwrite(label) }),
+      ),
+    [confirmOverwrite],
+  );
+  /** Envoie la saisie en attente, sauf après un conflit refusé : le prof sait qu'elle ne part pas. */
+  const envoyerAttente = useCallback(() => {
+    if (!revisionSessionRef.current.declined) void flushRef.current?.();
+  }, []);
 
   const { updated: updatedMessage, created: createdMessage } = messages;
 
@@ -146,17 +172,20 @@ export function useAdminCrud({
    * @param {{ flush?: boolean }} [options] — `flush: false` jette la saisie en attente
    * @returns {number} numéro de la nouvelle fiche
    */
-  const quitterFiche = useCallback(({ flush = true } = {}) => {
-    if (flush) void flushRef.current?.();
-    ficheSeqRef.current += 1;
-    setFicheSeq(ficheSeqRef.current);
-    return ficheSeqRef.current;
-  }, []);
+  const quitterFiche = useCallback(
+    ({ flush = true } = {}) => {
+      if (flush) envoyerAttente();
+      ficheSeqRef.current += 1;
+      setFicheSeq(ficheSeqRef.current);
+      return ficheSeqRef.current;
+    },
+    [envoyerAttente],
+  );
 
   async function loadItem(code) {
     if (!code) return;
     // La saisie en attente de la fiche quittée part au clic ; la fiche change à la réponse.
-    void flushRef.current?.();
+    envoyerAttente();
     loadSeqRef.current += 1;
     const loadSeq = loadSeqRef.current;
     setLoading(true);
@@ -168,6 +197,7 @@ export function useAdminCrud({
       const seq = quitterFiche();
       setForm(toForm(entity));
       setSelectedCode(code);
+      ouvrirRevision(data?.edit_revision, code);
       setAutoSaveResetKey(`item:${code}:${seq}`);
       onItemLoaded?.(entity);
     } catch (err) {
@@ -179,7 +209,7 @@ export function useAdminCrud({
   }
 
   async function startNew() {
-    void flushRef.current?.();
+    envoyerAttente();
     setLoading(true);
     setError('');
     setInfo('');
@@ -189,12 +219,14 @@ export function useAdminCrud({
       const seq = quitterFiche();
       setSelectedCode(null);
       setForm({ ...emptyForm, [codeField]: code, ...(newFormExtra || {}) });
+      ouvrirRevision(null, code);
       setAutoSaveResetKey(`new:${code}:${seq}`);
     } catch (err) {
       setError(err.message || messages.startNewError);
       const seq = quitterFiche();
       setSelectedCode(null);
       setForm({ ...emptyForm, ...(newFormExtra || {}) });
+      ouvrirRevision(null);
       setAutoSaveResetKey(`new::${seq}`);
     } finally {
       setLoading(false);
@@ -216,9 +248,10 @@ export function useAdminCrud({
       const seq = quitterFiche({ flush: !discard });
       setSelectedCode(null);
       setForm({ ...emptyForm, ...(extra || {}) });
+      ouvrirRevision(null);
       setAutoSaveResetKey(`closed:${seq}`);
     },
-    [emptyForm, quitterFiche],
+    [emptyForm, quitterFiche, ouvrirRevision],
   );
 
   const persist = useCallback(async () => {
@@ -229,7 +262,9 @@ export function useAdminCrud({
     const isEdit = Boolean(codeEnBase);
     const path = isEdit ? itemPath(codeEnBase) : basePath;
     const method = isEdit ? 'PUT' : 'POST';
-    const data = await request(path, method, payload);
+    const data = await revisionSession.save((expected) =>
+      request(path, method, withExpectedRevision(payload, expected)),
+    );
     const entity = data?.[entityKey];
     const code = entity?.[codeField] || form[codeField];
     if (!isEdit) createdRef.current = { seq: seqAuDepart, code };
@@ -251,6 +286,7 @@ export function useAdminCrud({
     return { code, form: nextForm };
   }, [
     ficheSeq,
+    revisionSession,
     request,
     form,
     selectedCode,
@@ -339,6 +375,7 @@ export function useAdminCrud({
     startNew,
     closeItem,
     runAction,
+    saveWithRevision: revisionSession.save,
     /**
      * Enregistre le formulaire courant (POST/PUT) → `{ code, form }`, plus `stale: true` si la
      * fiche a été quittée pendant l'envoi (rien n'est alors appliqué). Pour une soumission manuelle.

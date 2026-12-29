@@ -489,6 +489,21 @@ désigne à l'écran reste fixé.
 Les commandes en pictogramme (dés, plein écran, cloche) montrent leur libellé au survol, au clavier ou à l'appui long.
 À la première connexion, Olu se présente en trois bulles, puis s'efface ; il ne raconte pas l'histoire.
 
+## Deux personnes sur la même fiche
+
+Un collègue, un import ou l'assistant connecté au site peut modifier une fiche pendant qu'elle est ouverte chez vous.
+Votre enregistrement ne remplace alors pas son travail en silence. Une fenêtre « Fiche modifiée entre-temps » vous
+laisse choisir :
+
+- **Écraser sa version** : la vôtre remplace la sienne.
+- **Ne pas enregistrer** : votre saisie reste à l'écran, mais plus rien ne part. Copiez ce que vous voulez garder, puis
+  fermez et rouvrez la fiche pour repartir de la version à jour. Pour un sort du grimoire, le bouton « Recharger la
+  version à jour » fait la même chose.
+
+Cette protection vaut pour les espèces, les sorts, le glossaire, les feuillets et les questions (science et récit). Elle
+ne vaut pas pour les chapitres et leur plateau, les zones du royaume, les pages de contenu, les tutoriels et les
+documents de référence : là, le dernier enregistrement l'emporte.
+
 ## Lire et amender cette documentation depuis le jeu
 
 Les documents de référence de G&L, celui-ci compris, se lisent dans l'application : onglet « Contenus », « Doc de

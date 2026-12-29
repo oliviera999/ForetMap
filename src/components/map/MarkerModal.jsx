@@ -8,12 +8,12 @@ import { MarkdownContent } from '../MarkdownContent.jsx';
 import { LocationLinksBlock } from './LocationLinksBlock.jsx';
 import { LocationNotesBlock } from './LocationNotesBlock.jsx';
 import { useAudienceGroupOptions } from '../../hooks/useAudienceGroupOptions.js';
-import { useEditConflictConfirm } from '../../hooks/useEditConflictConfirm.js';
+import { useEditConflictConfirm } from '../../shared/hooks/useEditConflictConfirm.js';
 import {
   EDIT_CONFLICT_DECLINED_MESSAGE,
   createEditRevisionSession,
   withExpectedRevision,
-} from '../../utils/editRevision.js';
+} from '../../shared/editRevision.js';
 import { LocationObservationSlot } from '../observations/LocationObservationSlot.jsx';
 import {
   MarkerCommonFormFields,

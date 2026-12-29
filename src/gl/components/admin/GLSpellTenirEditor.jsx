@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
+import { useEditConflictConfirm } from '../../../shared/hooks/useEditConflictConfirm.js';
+import { createEditRevisionSession, withExpectedRevision } from '../../../shared/editRevision.js';
 import { copyTextToClipboard } from '../../../shared/platform/clipboardText.js';
 import {
   EFFECT_TEMPLATES,
@@ -69,6 +71,14 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated, onDirtyCha
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState([]);
   const [info, setInfo] = useState('');
+  // Révision du sort à l'ouverture (`src/shared/editRevision.js`) : modifié ailleurs entre-temps,
+  // l'enregistrement demande s'il faut écraser. Refusé, rien ne part avant un rechargement.
+  const confirmOverwrite = useEditConflictConfirm();
+  const confirmOverwriteRef = useRef(confirmOverwrite);
+  confirmOverwriteRef.current = confirmOverwrite;
+  const revisionSessionRef = useRef(null);
+  const [conflitRefuse, setConflitRefuse] = useState(false);
+  const [chargement, setChargement] = useState(0);
 
   // E37 : l'état « réglages non enregistrés » remonte au panneau ; démonté, l'éditeur n'en a plus.
   const onDirtyChangeRef = useRef(onDirtyChange);
@@ -85,6 +95,10 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated, onDirtyCha
     setEteintParReglage(res?.eteintParReglage === true);
     setForm(tenirSpellToForm(res?.spell || null));
     setDirty(false);
+    revisionSessionRef.current = createEditRevisionSession(res?.edit_revision, {
+      confirmOverwrite: () => confirmOverwriteRef.current(),
+    });
+    setConflitRefuse(false);
   }, []);
 
   useEffect(() => {
@@ -102,7 +116,7 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated, onDirtyCha
     return () => {
       cancelled = true;
     };
-  }, [code, applyServer]);
+  }, [code, applyServer, chargement]);
 
   function setField(key, value) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -129,17 +143,21 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated, onDirtyCha
         onCreated?.(res?.spell || null);
         return;
       }
-      const res = await apiGL(
-        `/api/gl/admin/spells/${encodeURIComponent(code)}/tenir`,
-        'PUT',
-        payload,
-      );
+      const envoyer = (expected) =>
+        apiGL(
+          `/api/gl/admin/spells/${encodeURIComponent(code)}/tenir`,
+          'PUT',
+          withExpectedRevision(payload, expected),
+        );
+      const session = revisionSessionRef.current;
+      const res = await (session ? session.save(envoyer) : envoyer(null));
       applyServer(res);
       setInfo('Sort enregistré. La synchronisation de sorts.json ne le réécrira plus.');
       onSaved?.();
     } catch (err) {
       const details = Array.isArray(err?.body?.details) ? err.body.details : [];
       setErrors([err?.message || 'Enregistrement impossible', ...details]);
+      setConflitRefuse(revisionSessionRef.current?.declined === true);
     } finally {
       setBusy(false);
     }
@@ -411,6 +429,16 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated, onDirtyCha
         <GLButton type="button" onClick={save} disabled={busy || !dirty}>
           {busy ? 'Enregistrement…' : creation ? 'Créer le sort' : 'Enregistrer'}
         </GLButton>
+        {conflitRefuse ? (
+          <GLButton
+            type="button"
+            variant="secondary"
+            onClick={() => setChargement((n) => n + 1)}
+            disabled={busy}
+          >
+            Recharger la version à jour
+          </GLButton>
+        ) : null}
         {spell?.modifie_interface_at && dansFichier ? (
           <GLButton type="button" variant="secondary" onClick={revenirFichier} disabled={busy}>
             Revenir à la version du fichier

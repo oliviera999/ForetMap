@@ -1,6 +1,6 @@
 'use strict';
 
-// Session d'édition côté client (`src/utils/editRevision.js`) : révision envoyée, adoptée,
+// Session d'édition côté client (`src/shared/editRevision.js`) : révision envoyée, adoptée,
 // conflit tranché par le prof (écraser ou renoncer).
 const test = require('node:test');
 const assert = require('node:assert');
@@ -8,7 +8,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const load = () =>
-  import(pathToFileURL(path.join(__dirname, '..', 'src', 'utils', 'editRevision.js')).href);
+  import(pathToFileURL(path.join(__dirname, '..', 'src', 'shared', 'editRevision.js')).href);
 
 const conflict = () =>
   Object.assign(new Error('modifiée'), { status: 409, body: { code: 'edit_conflict' } });
@@ -119,4 +119,16 @@ test('withExpectedRevision : ajoute le champ seulement si la révision est connu
   assert.deepStrictEqual(withExpectedRevision({ a: 1 }, null), { a: 1 });
   assert.deepStrictEqual(withExpectedRevision({ a: 1 }, undefined), { a: 1 });
   assert.deepStrictEqual(withExpectedRevision({ a: 1 }, 'x'), { a: 1 });
+});
+
+test('file libre : l’envoi part tout de suite (écran qui se ferme)', async () => {
+  const { createEditRevisionSession } = await load();
+  const session = createEditRevisionSession(2);
+  let envoye = false;
+  const saved = session.save(async (expected) => {
+    envoye = true;
+    return { edit_revision: expected + 1 };
+  });
+  assert.strictEqual(envoye, true);
+  await saved;
 });

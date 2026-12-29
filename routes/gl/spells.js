@@ -29,6 +29,11 @@ const { z, validate } = require('../../lib/validate');
 const asyncHandler = require('../../lib/asyncHandler');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
 const {
+  glEditRevision,
+  withGlEditRevision,
+  withOpenGlEditRevision,
+} = require('../../lib/glEditRevision');
+const {
   normalizeOptionalString: normalizeOptionalFilter,
 } = require('../../lib/shared/httpHelpers');
 
@@ -288,8 +293,10 @@ router.post(
       const result = await upsertSpellRow({ queryAll, execute }, req.body || {}, {
         requireNew: Boolean(explicitCode),
       });
-      const spell = await loadAdminSpellDetail(result.payload.spell_code);
-      return res.status(201).json({ ok: true, created: result.created, spell });
+      const code = result.payload.spell_code;
+      const edit_revision = await glEditRevision('gl_spells', code);
+      const spell = await loadAdminSpellDetail(code);
+      return res.status(201).json({ ok: true, created: result.created, spell, edit_revision });
     } catch (err) {
       return handleSpellCrudError(res, err);
     }
@@ -301,6 +308,8 @@ router.post(
  * Body : `{ codes?: string[], categorySlug?: string, patch: { caster_kind?, approval_mode?,
  * cast_scope?, statut? } }`. `codes` prime ; à défaut `categorySlug` cible toute la
  * catégorie (les codes sont alors résolus côté serveur pour être retournés à l'appelant).
+ * `open_code` + `expected_revision` : sort ouvert dans l'éditeur, dont la révision est contrôlée
+ * et rendue à jour (`lib/glEditRevision.js`).
  */
 router.post(
   '/admin/spells/bulk',
@@ -329,15 +338,19 @@ router.post(
 
     const { setSql, params } = buildSpellBulkUpdateSql(patch);
     const placeholders = codes.map(() => '?').join(', ');
-    const result = await execute(
-      `UPDATE gl_spells SET ${setSql}, updated_at = NOW()
+    const saved = await withOpenGlEditRevision('gl_spells', req.body, { execute }, (dbx) =>
+      dbx.execute(
+        `UPDATE gl_spells SET ${setSql}, updated_at = NOW()
         WHERE spell_code IN (${placeholders})`,
-      [...params, ...codes],
+        [...params, ...codes],
+      ),
     );
+    if (saved.error) return res.status(saved.error.status).json(saved.error.body);
     return res.json({
       ok: true,
+      edit_revision: saved.edit_revision,
       requested: codes.length,
-      updated: result?.affectedRows ?? 0,
+      updated: saved.result?.affectedRows ?? 0,
       codes,
       patch,
     });
@@ -458,9 +471,10 @@ router.get(
       .trim()
       .toUpperCase();
     if (!code) return res.status(400).json({ error: 'Code invalide' });
+    const edit_revision = await glEditRevision('gl_spells', code);
     const spell = await loadAdminSpellDetail(code);
     if (!spell) return res.status(404).json({ error: 'Sort introuvable' });
-    return res.json({ spell });
+    return res.json({ spell, edit_revision });
   }),
 );
 
@@ -475,12 +489,12 @@ router.put(
       .toUpperCase();
     if (!code) return res.status(400).json({ error: 'Code invalide' });
     try {
-      const result = await upsertSpellRow({ queryAll, execute }, req.body || {}, {
-        spell_code: code,
-        requireExisting: true,
-      });
-      const spell = await loadAdminSpellDetail(result.payload.spell_code);
-      return res.json({ ok: true, created: false, spell });
+      const saved = await withGlEditRevision('gl_spells', code, req.body, (body, tx) =>
+        upsertSpellRow(tx, body, { spell_code: code, requireExisting: true }),
+      );
+      if (saved.error) return res.status(saved.error.status).json(saved.error.body);
+      const spell = await loadAdminSpellDetail(code);
+      return res.json({ ok: true, created: false, spell, edit_revision: saved.edit_revision });
     } catch (err) {
       return handleSpellCrudError(res, err);
     }
@@ -534,6 +548,7 @@ router.get(
   validate({ params: spellCodeParamsSchema }),
   asyncHandler(async (req, res) => {
     const code = normalizeParamCode(req);
+    const edit_revision = await glEditRevision('gl_spells', code);
     const row = await queryOne('SELECT * FROM gl_spells WHERE spell_code = ? LIMIT 1', [code]);
     if (!row) return res.status(404).json({ error: 'Sort introuvable' });
     if (Number(row.tenir_v2) !== 1) {
@@ -543,6 +558,7 @@ router.get(
     }
     return res.json({
       spell: tenirSpellToDto(row),
+      edit_revision,
       entreeFichier: tenirSpellToFileEntry(row),
       dansFichier: codesSortsDuFichier().has(code),
       eteintParReglage: await eteintParReglage(code),
@@ -561,7 +577,11 @@ router.put(
   validate({ params: spellCodeParamsSchema }),
   asyncHandler(async (req, res) => {
     const code = normalizeParamCode(req);
-    const result = await updateTenirSpell({ queryOne, queryAll, execute }, code, req.body || {});
+    const saved = await withGlEditRevision('gl_spells', code, req.body, (body, tx) =>
+      updateTenirSpell(tx, code, body),
+    );
+    if (saved.error) return res.status(saved.error.status).json(saved.error.body);
+    const { result } = saved;
     if (result.status !== 200) {
       return res
         .status(result.status)
@@ -575,6 +595,7 @@ router.put(
     return res.json({
       ok: true,
       spell: result.spell,
+      edit_revision: saved.edit_revision,
       entreeFichier: tenirSpellToFileEntry(row),
       dansFichier: codesSortsDuFichier().has(code),
       eteintParReglage: await eteintParReglage(code),
@@ -616,10 +637,12 @@ router.post(
       'Sort du grimoire remis à la version du fichier',
       { req },
     );
+    const edit_revision = await glEditRevision('gl_spells', code);
     const saved = await queryOne('SELECT * FROM gl_spells WHERE spell_code = ? LIMIT 1', [code]);
     return res.json({
       ok: true,
       spell: tenirSpellToDto(saved),
+      edit_revision,
       entreeFichier: tenirSpellToFileEntry(saved),
       dansFichier: codesSortsDuFichier().has(code),
       eteintParReglage: await eteintParReglage(code),
