@@ -44,9 +44,8 @@ test('normalisation : largeur des entiers, défauts, valeurs d’ENUM intactes',
   assert.equal(fp.parseEnumValues('int'), null);
 });
 
-test('exclusions : tables gl_* et tables étrangères connues', () => {
-  assert.equal(fp.isExcludedTable('gl_players'), true);
-  assert.equal(fp.isExcludedTable('gl_players', { includeGl: true }), false);
+test('exclusions : tables étrangères connues seulement (tables gl_* comparées)', () => {
+  assert.equal(fp.isExcludedTable('gl_players'), false);
   assert.equal(fp.isExcludedTable('doksvtal_zz_olution_fb_journal'), true);
   assert.equal(fp.isExcludedTable('plants'), false);
   for (const reason of Object.values(fp.KNOWN_FOREIGN_TABLES)) assert.ok(reason.trim());

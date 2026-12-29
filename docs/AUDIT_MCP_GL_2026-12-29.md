@@ -91,8 +91,10 @@ puisque `foretmap_api` refuse le jeu. Manquent surtout :
 
 > **Suite, le 29/12/2026.** Lots 1 et 2 traités (F1, F2, F3, F4, F6, F7, F9), ainsi que les tables `gl_*` de
 > `foretmap_describe_schema` et le message sur `status` (§ 4). Ajoutés à la demande d'Oliv : `foretmap_sql_batch`,
-> `foretmap_rows`, paramètres et retour en arrière, `gl_api`. Restent ouverts : lots 3, 4 et 6, F8, F10 et le reste
-> du § 4.
+> `foretmap_rows`, paramètres et retour en arrière, `gl_api`.
+>
+> **Puis lots 3, 5 et 6**, F8, F10 et le reste du § 4. Le lot 4 est traité pour le connecteur seulement : § 7. Reste
+> aussi à décider si `gl_get_board` et `gl_get_lore` doivent exiger le staff G&L (§ 5) : rien n'a changé là.
 
 | Lot | Contenu                                                                                                                                 | Pourquoi                                                         |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -102,3 +104,20 @@ puisque `foretmap_api` refuse le jeu. Manquent surtout :
 | 4   | F5 : un seul fuseau pour les dates                                                                                                      | À part : touche toute l'application, pas seulement le connecteur |
 | 5   | F8, F10, § 4 : messages, descriptions, contrôles bruyants, tables `gl_*` dans le schéma                                                 | Petits correctifs                                                |
 | 6   | Nouveaux gestes de séance, invites « préparer » et « clore » une séance                                                                 | Évolution : à arbitrer                                           |
+
+## 7. Lot 4 : les dates (F5)
+
+**Ce qui est fait.** Les outils G&L et `foretmap_cron_status` remettent leurs dates en vrai UTC au moment de répondre
+(`lib/mcp/heuresVraies.js`). Ni les données ni le jeu ne changent. `foretmap_sql_select` rend toujours la valeur brute.
+
+**Ce qui reste.** Dans l'application elle-même, une date écrite par `NOW()` est relue comme de l'UTC : elle avance de
+l'écart du serveur avec l'heure UTC, une heure en décembre. Environ 670 `NOW()` ou `CURRENT_TIMESTAMP` dans `lib/`, `routes/` et `middleware/`, contre 26 `UTC_TIMESTAMP`.
+
+| Choix                                           | Effet                                                                                                                                                          |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Ne rien changer                              | Les heures affichées par l'application restent décalées. Les durées et les ordres sont justes.                                                                 |
+| B. Mettre les connexions en UTC, sans reprise   | Les nouvelles dates sont justes, les anciennes restent décalées. Au passage, sessions de tablette et délais en cours durent une heure de plus.                 |
+| C. Mettre en UTC **et** convertir les anciennes | Tout est juste. Il faut trier, colonne par colonne, ce que `NOW()` a écrit et ce que Node a écrit (déjà en UTC), puis convertir hors séance, sauvegarde faite. |
+
+**Avis.** C, dans une PR à part, pendant des vacances. B seul mélangerait deux conventions dans les mêmes colonnes, ce que
+`docs/AUDIT_BDD_2026-08.md` § 4.4 avait voulu éviter pour `security_events`. En attendant, A ne casse rien.
