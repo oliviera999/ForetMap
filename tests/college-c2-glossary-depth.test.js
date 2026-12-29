@@ -5,7 +5,7 @@
  *
  * Tests purs (aucune base) : la profondeur maximale d'un palier (règle `glossary_depth_max`)
  * filtre l'index d'auto-lien ForêtMap avant `buildEntries`, côté serveur (tutoriels) comme
- * côté front ; le cœur partagé avec G&L (`termAutolinkCore`) n'est pas concerné.
+ * côté front. La comparaison vit dans `glossaryDepthCore`, commun à ForêtMap et à G&L.
  *
  * Valeurs de palier attendues (décision 2 du 21/11/2026) : cycle 3 = `base`, cycle 4 =
  * `base` + `approfondissement` (`depthMax = 'approfondissement'`), lycée = pas de filtre.
@@ -18,6 +18,9 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const server = require('../lib/foretmapGlossaryAutolink');
+const depthCore = require('../lib/shared/glossaryDepthCore');
+const { GLOSSARY_NIVEAU_ENUM } = require('../lib/shared/pedagoEnums');
+const { glossaryNiveauEntryPalier } = require('../lib/pedagoScales');
 const { PALIER_RULES_TABLE } = require('../lib/shared/pedagoVisibilityCore');
 
 const CYCLE3 = 'base';
@@ -50,6 +53,25 @@ async function loadFront() {
 }
 
 test.describe('Barrière de vocabulaire — comparaison des profondeurs', () => {
+  test('l’adaptateur serveur sert le noyau commun', () => {
+    for (const name of Object.keys(depthCore)) {
+      if (name in server) assert.equal(server[name], depthCore[name], name);
+    }
+    assert.equal(server.filterGlossaryItemsByDepth, depthCore.filterGlossaryItemsByDepth);
+  });
+
+  test('l’ordre des profondeurs suit leur palier d’entrée', () => {
+    for (const a of GLOSSARY_NIVEAU_ENUM.values) {
+      for (const b of GLOSSARY_NIVEAU_ENUM.values) {
+        assert.equal(
+          depthCore.isGlossaryNiveauWithinDepth(a, b),
+          glossaryNiveauEntryPalier(a) <= glossaryNiveauEntryPalier(b),
+          `${a} / ${b}`,
+        );
+      }
+    }
+  });
+
   test('cycle 3 : seuls les termes « base » passent', () => {
     assert.equal(server.isGlossaryNiveauWithinDepth('base', CYCLE3), true);
     assert.equal(server.isGlossaryNiveauWithinDepth('approfondissement', CYCLE3), false);

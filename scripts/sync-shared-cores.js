@@ -91,6 +91,8 @@ const PAIRS = Object.freeze([
   ['src/shared/glossary/termAutolinkCore.js', 'termAutolinkCore.js'],
   // Recherche de glossaire sans accents (ForetMap + G&L) ; `lib/glossarySearch.js` réexporte.
   ['src/shared/glossary/glossarySearchCore.js', 'glossarySearchCore.js'],
+  // Barrière de vocabulaire selon le palier de l'élève (ForetMap + G&L).
+  ['src/shared/glossary/glossaryDepthCore.js', 'glossaryDepthCore.js'],
   // Table de visibilité pédagogique (profil collège / lycée / université, règles de palier).
   ['src/shared/pedagoVisibilityCore.js', 'pedagoVisibilityCore.js'],
   // Copies front ↔ serveur auparavant tenues à la main (audit du 20/12/2026, § 3.3).
@@ -104,9 +106,9 @@ const PAIRS = Object.freeze([
   ['src/utils/pseudoValidation.js', 'pseudo.js'],
   // Cellules CSV sûres pour un tableur (neutralisation des formules, règle AP3).
   ['src/shared/utils/csvCell.js', 'csvCell.js'],
-  // Échelles de niveau ; `lib/pedagoScales.js` réexporte. Requis par le glossaire ci-dessous.
+  // Échelles de niveau ; `lib/pedagoScales.js` réexporte.
   ['src/utils/pedagoScales.js', 'pedagoScales.js'],
-  // Glossaire ForetMap : réglages de l'auto-lien et barrière de vocabulaire du collège.
+  // Glossaire ForetMap : réglages de l'auto-lien.
   ['src/utils/foretmapGlossaryAutolinkCore.js', 'foretmapGlossaryAutolinkCore.js'],
   // Emojis de réaction ; `lib/shared/reactionEmojiCore.js` ajoute la lecture du réglage en base.
   ['src/shared/reactionEmojiListCore.js', 'reactionEmojiListCore.js'],

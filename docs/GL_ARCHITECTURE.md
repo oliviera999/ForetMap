@@ -458,6 +458,15 @@ stable. Exemple : la narration du MJ utilise `narration-${ts}`. Le hook dédupli
 et renvoie un objet mémoïsé ; un appelant peut donc dépendre de `push` (ou, par tolérance, de
 l'objet complet) sans boucle de rendu.
 
+#### Mots soulignés selon le niveau
+
+`glGlossaryDepthMax(staff)` (`src/gl/utils/glGlossaryDepth.js`) lit la règle partagée
+`glossary_depth_max` (`src/shared/pedagoVisibilityCore.js`) pour une classe de 6e : `base` pour un
+joueur ou un invité, `null` (tout) pour le prof hors « vue joueur ». Le filtre
+(`src/shared/glossary/glossaryDepthCore.js`, commun à ForetMap) s'applique à l'index d'auto-lien et
+au menu « Niveau » par défaut, jamais aux fiches ni aux liens directs vers un terme. Le lexique du
+lore n'est pas concerné.
+
 #### Popovers de fiche glossaire
 
 `GLGlossaryPopover` charge le détail via `/api/gl/glossary/:code`, avec un cache par code + liste de

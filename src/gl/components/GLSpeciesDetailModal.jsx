@@ -14,6 +14,8 @@ import {
   texteDuLienGlSpecies,
 } from '../utils/glSpeciesFieldLabels.js';
 import { mergeGlossaryLinkItems } from '../utils/glGlossaryAutolink.js';
+import { glGlossaryDepthMax } from '../utils/glGlossaryDepth.js';
+import { filterGlossaryItemsByDepth } from '../../shared/glossary/glossaryDepthCore.js';
 import { GLButton } from './ui/GLButton.jsx';
 import { GLLearningAcknowledgeButton } from './GLLearningAcknowledgeButton.jsx';
 import { GLJournalImportButton } from './GLJournalImportButton.jsx';
@@ -237,10 +239,17 @@ export function GLSpeciesDetailModal({
   }, [feuilletDiscovery?.feuilletCode, gameId]);
 
   const glossaryTerms = Array.isArray(species?.glossaryTerms) ? species.glossaryTerms : [];
-  // Lecture seule : aucun mot ne s'ouvre depuis la feuille (pas de terme cliquable).
+  // Lecture seule : aucun mot ne s'ouvre depuis la feuille (pas de terme cliquable). Un terme trop
+  // difficile pour l'élève n'est pas souligné ; il reste ouvert par les « Termes liés ».
   const mergedGlossaryLinkItems = useMemo(
-    () => (lectureSeule ? [] : mergeGlossaryLinkItems(glossaryLinkItems, glossaryTerms)),
-    [glossaryLinkItems, glossaryTerms, lectureSeule],
+    () =>
+      lectureSeule
+        ? []
+        : mergeGlossaryLinkItems(
+            glossaryLinkItems,
+            filterGlossaryItemsByDepth(glossaryTerms, glGlossaryDepthMax(staff)),
+          ),
+    [glossaryLinkItems, glossaryTerms, lectureSeule, staff],
   );
 
   if (!species) return null;

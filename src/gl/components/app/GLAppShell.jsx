@@ -150,6 +150,7 @@ import { isFeuilletZoneEditMode } from '../../utils/glFeuilletZoneEditMode.js';
 import { useAppVersion } from '../../../hooks/useAppVersion.js';
 import { useGlLearningProgress } from '../../hooks/useGlLearningProgress.js';
 import { useGlGlossaryLinkIndex } from '../../hooks/useGlGlossaryLinkIndex.js';
+import { glGlossaryDepthMax } from '../../utils/glGlossaryDepth.js';
 import { useGlLoreGlossaryLinkIndex } from '../../hooks/useGlLoreGlossaryLinkIndex.js';
 import {
   isGlStaffAuth,
@@ -421,7 +422,11 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
     return biomes.map((b) => b.slug).filter(Boolean);
   }, [gameState?.game?.chapter_biomes]);
 
-  const glossaryLinkItems = useGlGlossaryLinkIndex(token, chapterBiomeSlugs);
+  const glossaryLinkItems = useGlGlossaryLinkIndex(
+    token,
+    chapterBiomeSlugs,
+    glGlossaryDepthMax(showStaffAdminUi),
+  );
   const loreGlossaryLinkItems = useGlLoreGlossaryLinkIndex(isGuest ? null : token);
 
   const openGlossaryPopover = useCallback((code) => {

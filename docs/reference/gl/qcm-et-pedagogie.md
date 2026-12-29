@@ -174,6 +174,11 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   piste par élève et par semaine, toutes sources). Une fiche dit combien de membres de la caravane y sont déjà passés —
   jamais un prénom ni un score, rien à zéro, rien en projection. Il en va de même d'une page.
   La recherche du glossaire ne tient pas compte des accents : « ecosysteme » trouve « écosystème ».
+- **Les mots soulignés dans les textes** : un élève ne voit soulignés que les mots de science du niveau « Base », comme
+  un élève de 6e dans l'application de la forêt. Le prof les voit tous ; en « vue joueur », il voit ce que voit l'élève.
+  Rien n'est caché : les « Termes liés » d'une fiche, le mot où lire une réponse et les mots d'une question, après la
+  réponse, s'ouvrent quel que soit leur niveau. « Les mots de la nature » s'ouvrent sur le niveau « Base » ; « Tous
+  niveaux » montre toute la liste, et une recherche porte sur tous les mots. Le lexique du voyage n'est pas concerné.
 - **Les biomes** (« Les biomes ») : un onglet par biome du chapitre ; chacun montre son **biotope**, puis sa
   **biocénose**. Pour écrire le texte d'un chapitre, on pose les titres « Le biotope — milieu de vie » et « La
   biocénose — communauté du vivant », puis, sous chacun, un sous-titre par biome ; un sous-titre qui redit le nom du

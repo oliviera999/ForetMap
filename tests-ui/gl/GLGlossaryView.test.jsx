@@ -167,4 +167,47 @@ describe('GLGlossaryView', () => {
     expect(screen.queryByText('Savane')).not.toBeInTheDocument();
     expect(screen.getByText('Prédateur')).toBeInTheDocument();
   });
+
+  const niveauxDemandes = () =>
+    vi
+      .mocked(apiGL)
+      .mock.calls.map(([url]) => new URLSearchParams(String(url).split('?')[1]).get('niveau'));
+
+  test('élève : la liste s’ouvre sur « Base », « Tous niveaux » reste au menu', async () => {
+    vi.mocked(apiGL).mockResolvedValue({ items: [] });
+    render(<GLGlossaryView gameState={null} />);
+    const menu = screen.getByLabelText('Niveau');
+    expect(menu).toHaveValue('base');
+    expect(screen.getByText(/Choisis « Tous niveaux »/)).toBeInTheDocument();
+    await waitFor(() => expect(niveauxDemandes()).toEqual(['base']));
+    await userEvent.selectOptions(menu, 'Tous niveaux');
+    expect(menu).toHaveValue('');
+    await waitFor(() => expect(niveauxDemandes()).toEqual(['base', null]));
+    expect(screen.queryByText(/Tous niveaux »/)).toBeNull();
+  });
+
+  test('élève : une recherche porte sur tous les niveaux, sauf choix au menu', async () => {
+    vi.mocked(apiGL).mockResolvedValue({ items: [] });
+    render(<GLGlossaryView gameState={null} />);
+    const menu = screen.getByLabelText('Niveau');
+    fireEvent.change(screen.getByLabelText('Recherche'), { target: { value: 'stomate' } });
+    expect(menu).toHaveValue('');
+    await waitFor(() => expect(niveauxDemandes().at(-1)).toBeNull());
+    fireEvent.change(menu, { target: { value: 'base' } });
+    await waitFor(() => expect(niveauxDemandes().at(-1)).toBe('base'));
+  });
+
+  test('élève venu d’un mot précis : toute la liste, le mot compris', async () => {
+    vi.mocked(apiGL).mockResolvedValue({ items: [] });
+    render(<GLGlossaryView gameState={null} focusCode="GL0099" onOpenPopover={vi.fn()} />);
+    expect(screen.getByLabelText('Niveau')).toHaveValue('');
+    await waitFor(() => expect(niveauxDemandes().at(-1)).toBeNull());
+  });
+
+  test('prof : la liste s’ouvre sur tous les niveaux', async () => {
+    vi.mocked(apiGL).mockResolvedValue({ items: [] });
+    render(<GLGlossaryView gameState={null} staff />);
+    expect(screen.getByLabelText('Niveau')).toHaveValue('');
+    await waitFor(() => expect(niveauxDemandes()).toEqual([null]));
+  });
 });
