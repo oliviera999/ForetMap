@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : l'origine de la griffe de sorcière
+
+- La question `QCM0653` disait cette plante des landes côtières venue d'Amérique : elle vient d'**Afrique du Sud**. La bonne
+  réponse, bien plus longue que les autres, se devinait : elle ne garde que le nom de la plante (migration `448`).
+
 ### Corrigé — les heures affichées sont justes partout
 
 - Une partie des dates (forum, journal, tours de jeu, connexions, historique…) s'affichait **une heure trop tard en hiver,
