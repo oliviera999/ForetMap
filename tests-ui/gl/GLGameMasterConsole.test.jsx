@@ -112,6 +112,28 @@ describe('GLGameMasterConsole', () => {
     expect(screen.getByLabelText('Classe')).toHaveValue('2');
   });
 
+  test('« L’album d’Olu » s’ouvre depuis la ligne d’une partie, à côté des marges', async () => {
+    await import('../../src/gl/components/mj/GLAlbumOluProf.jsx');
+    apiGlMock.mockImplementation((path) => {
+      if (String(path).startsWith('/api/gl/olu/album')) {
+        return Promise.resolve({ pages: [], partie: { gameId: 42, classId: 1, plateau: 1 } });
+      }
+      if (String(path).startsWith('/api/gl/games') && !String(path).includes('/42')) {
+        return Promise.resolve([
+          { id: 42, name: 'Partie active', status: 'live', className: '6e A', teamsCount: 1 },
+        ]);
+      }
+      return Promise.resolve(null);
+    });
+    render(<GLGameMasterConsole {...baseProps} gameState={null} />);
+    const [bouton] = await screen.findAllByRole('button', { name: "L'album d'Olu" });
+    expect(bouton.previousElementSibling).toHaveTextContent('Marges du copiste');
+    fireEvent.click(bouton);
+    expect(await screen.findByRole('dialog', { name: "L'album d'Olu" })).toBeTruthy();
+    expect(apiGlMock).toHaveBeenCalledWith('/api/gl/olu/album?gameId=42');
+    expect(await screen.findByText('Les pages arrivent au camp de chaque monde.')).toBeTruthy();
+  });
+
   test('« Marges du copiste » ouvre le mode grand texte pour la classe de la partie', async () => {
     await import('../../src/gl/components/mj/GLCopisteMargesProf.jsx');
     apiGlMock.mockImplementation((path) => {

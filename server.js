@@ -618,6 +618,8 @@ app.use('/api/gl/kingdom-map', glKingdomMapRouter);
 app.use('/api/gl/lore', glLoreRouter);
 // Les marges du copiste : notes au crayon reparues pour la caravane (« Mon sac », console du prof).
 app.use('/api/gl/copiste', require('./routes/gl/copiste'));
+// L'album d'Olu : une page au camp de chaque monde (« Mon sac », console du prof).
+app.use('/api/gl/olu', require('./routes/gl/olu'));
 
 app.use('/api', (req, res, next) => {
   // Frontière stricte : ne sauter la garde que pour /api/gl et /api/gl/*, pas pour

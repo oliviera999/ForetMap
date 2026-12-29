@@ -138,6 +138,15 @@ Le copiste est l'adulte qui a eu la boîte avant le Passeur et n'a pas pu passer
 - Tests : `tests/content/gl-copiste-notes.test.js` (les textes), `tests/gl-copiste-marges.test.js`,
   `tests/gl-copiste-routes.test.js`, `tests-ui/gl/GLCopisteMarges.test.jsx`.
 
+## L'album d'Olu (règles § 1, garde-fou 15)
+
+- Olu y parle de lui et des animaux, jamais du récit. « L'album », jamais « le carnet ».
+- Textes posés mot pour mot dans `data/gl/olu/album.json` : ne pas les réécrire. `alt` sans nom d'espèce.
+- Où ça vit : `lib/glAlbumOlu.js`, `routes/gl/olu.js`, `src/gl/components/GLAlbumOlu.jsx` (« Mon sac »),
+  `mj/GLAlbumOluProf.jsx` (console, grand texte).
+- Tests : `tests/content/gl-album-olu.test.js`, `tests/gl-album-olu.test.js`,
+  `tests/gl-album-olu-routes.test.js`, `tests-ui/gl/GLAlbumOlu.test.jsx`.
+
 ## Où vit la liste des mots interdits
 
 Source unique : `src/shared/glGardeFousCore.js` (miroir `lib/shared/`, `npm run sync:shared-cores`).
