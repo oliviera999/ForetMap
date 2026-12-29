@@ -1,0 +1,50 @@
+/*
+ * Les deux écritures de la boîte (`DEC-202`, `DEC-203`) : l'écriture dit qui parle, Caudex se lit.
+ * Un titre, une signature ; jamais un texte. Récit, et non réglage de marque : `useGLBrandTheme`
+ * n'y touche pas. Repli : la police du texte, jamais la cursive du système.
+ *
+ * Les variables sont posées là où elles se lisent, pas sur `body` : la marque pose
+ * `--gl-font-body` plus bas, sur `.gl-app`, et `var()` se résout où la variable est déclarée.
+ */
+.gl-main-selene {
+  --gl-main-selene: 'La Belle Aurore', var(--gl-font-body, serif);
+}
+
+.gl-main-copiste {
+  --gl-main-copiste: 'Reenie Beanie', var(--gl-font-body, serif);
+}
+
+/* Classe doublée : elle passe devant les titres de `.gl-app` et de `.gl-table`. */
+.gl-main-selene.gl-main-selene,
+.gl-main-copiste.gl-main-copiste {
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  font-synthesis: none;
+}
+
+.gl-main-selene.gl-main-selene {
+  font-family: var(--gl-main-selene);
+}
+
+.gl-main-copiste.gl-main-copiste {
+  font-family: var(--gl-main-copiste);
+}
+
+/* Le titre d'une page de Sélène. Interligne : ses `y` descendent de 0,68 et ses `t` montent de 0,75 ;
+   en dessous de 1.45, deux lignes se touchent. */
+.gl-main-selene.gl-main-selene--titre {
+  font-size: clamp(1.8rem, 1.3rem + 2vw, 2.5rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* Sa signature, au bas du texte : elle pâlit avec lui (`--feuille-opacite`, `GLPageFeuille`). */
+.gl-main-selene.gl-main-selene--signature {
+  margin: 0;
+  font-size: 1.9rem;
+  line-height: 1.3;
+  text-align: right;
+  opacity: var(--feuille-opacite, 1);
+}

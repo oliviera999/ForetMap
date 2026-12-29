@@ -32,6 +32,10 @@
 @font-face{font-family:'Special Elite';font-style:normal;font-weight:400;font-display:swap;src:url("assets/c4de7c2c-f391-424f-b0da-bbd2c148aedb.woff2") format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;}
 @font-face{font-family:'Special Elite';font-style:normal;font-weight:400;font-display:swap;src:url("assets/3a480e6b-47cb-4287-8515-f432092463c4.woff2") format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 
+/* --- l'écriture de Sélène, celle de la boîte imprimée (DEC-201) : La Belle Aurore, Kimberly Geswein,
+   licence OFL-1.1 (assets/la-belle-aurore-OFL.txt), fichier du paquet @fontsource/la-belle-aurore --- */
+@font-face{font-family:'La Belle Aurore';font-style:normal;font-weight:400;font-display:swap;src:url("assets/la-belle-aurore-latin-400.woff2") format('woff2')}
+
 /* --- alternatives manuscrites élégantes pour Selene (tweak) --- */
 @font-face{font-family:'Parisienne';font-style:normal;font-weight:400;font-display:swap;src:url("assets/7c835fac-19f8-411b-8698-f115cdae6e93.woff2") format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 @font-face{font-family:'Tangerine';font-style:normal;font-weight:400;font-display:swap;src:url("assets/9edef5d0-34ea-426b-85a3-ed0048b68e3d.woff2") format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
@@ -161,11 +165,12 @@ body{
   min-height:1.34em;
   text-wrap:balance;
 }
-/* Selene : carnet intime, manuscrit élégant (police choisie via Tweak) */
+/* Sélène : son écriture du papier (DEC-201). Trait fin : si la salle le lit mal, monter l'échelle
+   1.25 ici, et dans la table SEL plus bas. Repli lisible, jamais la cursive du système. */
 .voice-selene .line{
-  font-family:var(--selene-font,"Petit Formal Script"),"Cormorant Garamond",cursive;
+  font-family:var(--selene-font,"La Belle Aurore"),"Cormorant Garamond",serif;
   font-weight:var(--selene-weight,400);
-  font-size:calc(clamp(26px,4.3vw,54px) * var(--selene-scale,1));
+  font-size:calc(clamp(26px,4.3vw,54px) * var(--selene-scale,1.25));
   line-height:1.5;color:#fbf3e2;letter-spacing:.01em;
 }
 /* Le copiste : machine à écrire usée (il recopie) */
@@ -363,7 +368,7 @@ body.dir-cinema .scene.finale .textwrap{align-items:center;text-align:center;pad
 }
 #opening h1 .amp{color:var(--gold);font-style:italic;font-weight:500}
 #opening .o-cred{
-  font-family:"Petit Formal Script","Cormorant Garamond",cursive;color:var(--parch-dim);font-size:clamp(18px,2.3vw,24px);
+  font-family:"La Belle Aurore","Cormorant Garamond",serif;color:var(--parch-dim);font-size:clamp(22px,2.8vw,30px);
   margin-top:1.5rem;letter-spacing:.01em;animation:fadeUp 1.2s .6s both;
 }
 #open-btn{
@@ -748,13 +753,14 @@ const GRADES = {
 };
 window.applyGLTweaks = function(t){
   const b = document.body;
-  // écriture de Selene (manuscrit élégant)
+  // écriture de Sélène : « main », celle du papier (DEC-201), est aussi le repli du CSS
   const SEL = {
+    main:        ["'La Belle Aurore'", 400, 1.25],
     formelle:    ["'Petit Formal Script'", 400, 1],
     romantique:  ["'Parisienne'", 400, 1.12],
     calligraphie:["'Tangerine'", 700, 1.55],
   };
-  const sel = SEL[t.selene] || SEL.formelle;
+  const sel = SEL[t.selene] || SEL.main;
   document.documentElement.style.setProperty('--selene-font', sel[0]);
   document.documentElement.style.setProperty('--selene-weight', sel[1]);
   document.documentElement.style.setProperty('--selene-scale', sel[2]);

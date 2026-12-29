@@ -289,6 +289,30 @@ test('montré : écrit une fois ; la page lue jusqu’au bout devient « Lue par
   assert.equal(Number(gemmes.c), 0, 'aucune ressource');
 });
 
+test('une page du récit est servie avec sa signature, ou sans', async () => {
+  const avant = await db.queryOne(
+    "SELECT signature FROM gl_lore_feuillets WHERE feuillet_code = 'ep-IV-01'",
+  );
+  const signer = (valeur) =>
+    db.execute("UPDATE gl_lore_feuillets SET signature = ? WHERE feuillet_code = 'ep-IV-01'", [
+      valeur,
+    ]);
+  const ctx = await partie();
+  await ouvrirTourEnJeu(request, app, ctx, { phase: 'ouverture' });
+  const servie = async () =>
+    (await lire(ctx, ctx.players[0].token)).moments[0].planches.find((p) => p.page).page;
+  try {
+    await signer('— S.');
+    assert.equal((await servie()).signature, '— S.');
+    await signer(null);
+    const page = await servie();
+    assert.equal(page.signature, null);
+    assert.deepEqual(Object.keys(page), ['feuilletCode', 'titre', 'texte', 'signature']);
+  } finally {
+    await signer(avant.signature);
+  }
+});
+
 test('« Montrer » : le prof seul, un moment ouvert seulement ; la projection lit et n’écrit pas', async () => {
   const ctx = await partie({ plateau: 2 });
   await ouvrirTourEnJeu(request, app, ctx);

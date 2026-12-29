@@ -56,6 +56,12 @@
   outline: none;
 }
 
+/* De la main de Sélène, il mord un peu sur la marge : le plus long (96 signes) tient en quatre lignes
+   à 390 px, sans rapetisser. */
+.gl-page-feuille__tete .gl-main-selene--titre {
+  margin-inline-end: -0.6rem;
+}
+
 .gl-page-feuille__provenance,
 .gl-page-feuille__note {
   margin: 0 0 0.6rem;
@@ -83,7 +89,7 @@
   opacity: var(--feuille-opacite, 1);
 }
 
-.is-palie > .gl-page-feuille__encre {
+.is-palie > :is(.gl-page-feuille__encre, .gl-main-selene--signature) {
   color: var(--feuille-encre-palie);
 }
 

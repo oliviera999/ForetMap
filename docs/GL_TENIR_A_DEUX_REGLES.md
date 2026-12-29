@@ -510,6 +510,11 @@ Décisions appliquées par le chantier « interface joueurs » (onze lots, trois
   - `DEC-198` : **l'album d'Olu**. Les quatre anciens médaillons deviennent l'album d'Olu : une page au camp de chaque monde, que la classe corrige. La page 3 est un contre-pied : cette fois, c'est bien un renard roux (garde-fou 15, § 14).
   - `DEC-199` : **la dernière page** est vide. En juin, la classe y met ce qu'elle veut montrer à Olu (§ 14).
   - `DEC-200` : cette année, G&L n'a rien de plus sur Olu : ni souvenirs, ni tirades, ni crayon perdu. Il ne nomme jamais l'oiseau, même en juin.
+- Chantier « écritures » (29/12/2026) : l'écriture dit qui parle, Caudex se lit. Décisions d'Oliv :
+  - `DEC-201` : dans l'intro, les phrases de Sélène prennent son écriture du papier.
+  - `DEC-202` : dans l'app, le **titre** d'une page de Sélène est dans son écriture, et la page porte sa signature « — S. » en bas. Le texte reste en Caudex.
+  - `DEC-203` : les **titres** des notes du copiste et de ses quatre enveloppes sont dans son écriture. Le texte reste en Caudex.
+  - `DEC-204` : « Le pacte du seuil » (`GL2P-01`) est signé « — S. », et non plus « le passeur ».
 
 **Réglages retirés par l'ensemble unifié** : `fouilles_reparation_gnome`, `fouille_sous_voile`, l'option `ressource_peuple` de `cases_positives`, `cartes_vers_cases` (PR 1a) ; le profil `prologue`, `pages_veillee_par_semaine` et `defis_pages_par_semaine` (PR 2) ; `max_health_points` (PR 4 : il a quitté le catalogue, les réglages résolus d'une partie et l'écran des réglages « Tenir »).
 

@@ -465,6 +465,13 @@ La commande **`npm run test:e2e`** enchaîne :
 
 Si **`NODE_ENV=production`** dans l’environnement du serveur (souvent via **`.env`**), Express sert le bundle **`dist/`** : après une modification du frontend, exécuter **`npm run build`** avant **`npm run test:e2e`**, sinon les tests peuvent tourner sur un **JavaScript périmé** (ex. permissions / temps réel).
 
+**Catalogues G&L « Tenir » en e2e** : `NODE_ENV=test` désactive la synchronisation automatique
+des fichiers `data/gl/tenir/*.json` pendant `db:init`, car les tests unitaires importent souvent
+leurs fixtures eux-mêmes. Pour une base e2e qui doit servir les vrais catalogues (défi du soir,
+phrases d'Olu, parcours `gl-*.spec.js`), initialiser avec **`GL_TENIR_SYNC=1 npm run db:init`**.
+Les workflows **`e2e-full.yml`** et **`e2e-gl-nightly.yml`** posent déjà cette variable ; si vous
+rejouez la suite à la main avec une base fraîche, faites de même avant de démarrer le serveur.
+
 **Réutiliser un serveur déjà démarré** : définir **`E2E_REUSE_SERVER=1`**. Le process sur le port doit alors être lancé avec **`npm run start:e2e`** (ou équivalent avec **`--foretmap-e2e-no-rate-limit`**) et, si vous servez le build prod, un **`dist/`** à jour.
 
 **Ne pas** lancer seulement **`npx playwright test …`** si un **`npm start`** « normal » occupe déjà le port : Playwright peut réutiliser ce serveur **sans** bypass → échecs **429** ou code périmé.
