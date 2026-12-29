@@ -122,12 +122,16 @@ décision passée.
 | [`AUDIT_REFACTORING_APP_2026-08.md`](../AUDIT_REFACTORING_APP_2026-08.md)                                                     |
 | [`AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md`](../AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md)                                       |
 | [`AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md`](../AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md) |
+| [`AUDIT_TRANSFERTS_FM_GL_2026-12-29.md`](../AUDIT_TRANSFERTS_FM_GL_2026-12-29.md)                                             |
 | [`AUDIT_APP_ET_JEU_2026-08.md`](../AUDIT_APP_ET_JEU_2026-08.md)                                                               |
 
 `AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md` : **Traité** (PR #885 à #899, #910, #911, #912 ; v1.289.7), sauf les points
 hors plan listés à son § 8.
 
 `AUDIT_COMMENTAIRES_DOC_CODE_MORT_DUPLICATION_2026-12-26.md` : **Ouvert**, sept lots proposés à son § 6 ; lots 1, 2, 3, 4 et 6 traités.
+
+`AUDIT_TRANSFERTS_FM_GL_2026-12-29.md` : **Ouvert**, 28 éléments à partager ou transférer entre ForetMap et G&L,
+classés par pertinence et difficulté ; six lots proposés à son § 7, aucun traité.
 
 ### ForetMap — domaines
 

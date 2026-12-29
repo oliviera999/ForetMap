@@ -142,6 +142,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Parcours G&L de la nuit et E2E complet** : la base d'essai charge les catalogues « Tenir à deux » (`GL_TENIR_SYNC=1`).
   Sans eux, cinq scénarios échouaient chaque nuit, faute de défi du soir et de phrases d'Olu.
 
+### Documentation — Ce que ForetMap et G&L peuvent encore s'échanger
+
+- **Audit classé** de 28 fonctions et contenus à partager ou transférer, par pertinence et difficulté, avec un ordre
+  conseillé : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12-29.md`. Aucun code ni aucune donnée modifiés.
+
 ### Documentation — G&L : audit de « Découvrir sans compte »
 
 - `docs/AUDIT_GL_DECOUVRIR_SANS_COMPTE_2026-12-28.md` : second passage, droits du visiteur, parcours joué jusqu'au bout,

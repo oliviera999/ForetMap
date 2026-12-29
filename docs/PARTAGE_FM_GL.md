@@ -592,6 +592,7 @@ pendant le flush reste en file ») est préservée et désormais couverte par un
 
 ## 10. Pour aller plus loin
 
+- [`AUDIT_TRANSFERTS_FM_GL_2026-12-29.md`](./AUDIT_TRANSFERTS_FM_GL_2026-12-29.md) — fonctions et contenus à transférer d'un produit à l'autre, classés par pertinence et difficulté (décembre 2026)
 - [`AUDIT_CONVERGENCE_APPS_2026-09.md`](./AUDIT_CONVERGENCE_APPS_2026-09.md) — analyse de la couche plateforme, du kit d'interface et du moteur carte, plan d'action en dix lots (septembre 2026)
 
 - [`MASCOT_ARCHITECTURE_CONVERGENCE.md`](./MASCOT_ARCHITECTURE_CONVERGENCE.md) — convergence du système mascotte (achevée)
