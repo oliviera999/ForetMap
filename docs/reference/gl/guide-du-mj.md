@@ -411,12 +411,16 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
   avez fixée : honneurs, sceaux, titres et badges s'attribuent seuls ; un défi de case resté sans décision s'annule.
   La clôture **ferme le lien de projection**, et l'écran projeté cesse aussitôt de suivre la partie : créez-en un nouveau pour montrer « Ce qui change » (le peuple de
   chacun, ses nouveaux sorts, ce que le plateau suivant apporte).
+- **L'album d'Olu, puis l'enveloppe.** Une fois le chapitre clos, ouvrez « L'album d'Olu » dans la liste des parties. Laissez la classe répondre, fiches à l'appui, puis touchez « Répondre à Olu ». Si un élève objecte que Sélène, elle, change de forme : « Nous, on a passé le miroir. Les animaux d'ici, non. » Ouvrez ensuite l'enveloppe du copiste, seule.
 - **Les marges du copiste** : dans la liste des parties, « Marges du copiste » ouvre en grand texte les notes au crayon
   qui ont reparu (une par page de Sélène tenue par la caravane). Lisez-les, puis touchez « Ouvrir l'enveloppe » (avec
   le dessin du monde) au moment où la classe ouvre la vraie : le reste du monde reparaît, chez vous et sur les
   comptes des élèves. Rien ne s'ouvre seul, ni à la clôture, ni sur une tablette, ni en projection.
 - **Au camp du plateau 4** : faire souffler sur la plaque de la boîte.
 - **En juin** : « Ouvrir le double fond » (depuis la partie du quatrième monde, enveloppe ouverte), et lire la lettre.
+  La dernière page de « L'album d'Olu » s'ouvre alors, vide : la classe choisit ce qu'elle montre à Olu, vous
+  l'écrivez, signé de la classe (jamais du nom d'un élève), et touchez « Coller dans l'album ». Pour l'effacer,
+  videz le texte et collez.
 - **Poser vous-même une équipe au camp** : quand votre geste pose une équipe sur la dernière case, l'app demande
   **« Compter comme arrivée au camp ? »**. « Oui, compter l'arrivée » : l'équipe arrive au camp comme par les dés —
   l'Avant-garde si elle est la première, « un seul dé » effacé ; la case du camp ne se joue pas, et l'app vous dit ce
