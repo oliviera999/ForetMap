@@ -9,6 +9,25 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — connecteur Claude : préparer, conduire et clore une séance G&L
+
+- **`gl_preparation`** : créer une partie, proposer des équipes sans rien écrire, puis les appliquer.
+- **`gl_tour`** : démarrer, mettre en pause, régler le sablier, répondre à une demande de la file du prof
+  (`gl_seance action=demandes` les liste).
+- **Clore une partie** montre d'abord ce qui va se fermer ; rien n'est écrit sans `confirmer: true`.
+- Deux parcours guidés : `preparer_seance_gl` et `clore_seance_gl`.
+
+### Corrigé — connecteur Claude : données d'élèves, dates et messages G&L
+
+- `gl_game_journal` et `gl_rewards` : la lecture de données privées est **tracée**, et `sans_donnees_privees: true` permet
+  de s'en passer. Les bourses d'une équipe de moins de trois élèves ne montrent plus celle de chacun.
+- Les **dates** des outils G&L et des tâches planifiées ne sont plus en avance de l'écart du serveur avec l'heure UTC.
+- Une lecture ratée est nommée (`lectures_ratees`) au lieu de passer pour une liste vide.
+- `gl_content_snapshot` ne rend que le contenu en jeu et compte le reste ; `inactifs: true` le montre.
+- Rapport de santé : les connexions du connecteur sur 24 h sont enfin comptées ; l'écart de schéma couvre les tables
+  `gl_*`.
+- Deux contrôles du corpus G&L moins bruyants (niveaux hors 6ᵉ, liens glossaire ↔ questions).
+
 ### Ajouté — connecteur Claude : écritures directes en base plus sûres, toutes les routes G&L
 
 - **`foretmap_sql_batch`** : jusqu'à 200 écritures en une fois, tout ou rien. **`foretmap_rows`** : créer, modifier ou
