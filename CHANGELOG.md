@@ -15,6 +15,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   carnet hors de ses groupes. La lecture directe était déjà refusée ; la session empruntée ne
   contourne plus cette règle. L’administrateur, et le professeur pour un élève de son périmètre,
   continuent d’ouvrir le carnet pendant l’assistance.
+
 ### Corrigé — les heures affichées sont justes partout
 
 - Une partie des dates (forum, journal, tours de jeu, connexions, historique…) s'affichait **une heure trop tard en hiver,
