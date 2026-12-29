@@ -5443,6 +5443,7 @@
 .gl-install-invite__texte {
   flex: 1 1 220px;
   margin: 0;
+  text-align: start;
 }
 .gl-install-invite__gestes {
   display: flex;
