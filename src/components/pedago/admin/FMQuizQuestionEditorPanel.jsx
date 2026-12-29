@@ -1,9 +1,15 @@
 import { api } from '../../../services/api.js';
 import { quizApiPaths } from '../../../services/quizApi.js';
 import { QuestionEditorPanel } from '../../../shared/qcm/QuestionEditorPanel.jsx';
-import { QuestionPhotoUrlField } from '../../../shared/qcm/QuestionPhotoUrlField.jsx';
 import { questionFieldLabel } from '../../../shared/qcm/questionFieldLabels.js';
-import { FmButton, FmField, FmInput, FmSelect } from './fmQuizFormControls.jsx';
+import {
+  FmButton,
+  FmField,
+  FmInput,
+  FmSelect,
+  PHOTO_FILTER_OPTIONS,
+} from './fmQuizFormControls.jsx';
+import { FMQuizPhotoField } from './FMQuizPhotoField.jsx';
 import { FMQuizChoiceBar, FMQuizItemStatsSummary } from './FMQuizChoiceStats.jsx';
 import { findQuestionStat, sortSuspectFirst } from './fmQuizChoiceStatsModel.js';
 import {
@@ -69,13 +75,6 @@ function categoryOptionsFrom(categories, filterTheme) {
     .filter((c) => !filterTheme || c.theme === filterTheme)
     .sort((a, b) => String(a.nom).localeCompare(String(b.nom)));
 }
-
-const PHOTO_FIELD_UI = {
-  Field: FmField,
-  Input: FmInput,
-  errorClassName: 'pedago-qcm-admin__error',
-  hintClassName: 'section-sub',
-};
 
 const NIVEAU_OPTIONS = [
   { value: 'college', label: 'Collège' },
@@ -153,6 +152,13 @@ const FM_QUIZ_EDITOR_CONFIG = {
       initial: '',
       options: () => [{ value: '', label: 'Tous' }, ...NIVEAU_OPTIONS],
     },
+    {
+      key: 'photo',
+      label: 'Photo',
+      param: 'photo',
+      initial: '',
+      options: () => PHOTO_FILTER_OPTIONS,
+    },
   ],
   sort: {
     initial: 'theme',
@@ -173,7 +179,7 @@ const FM_QUIZ_EDITOR_CONFIG = {
   }),
   categorieOptions: ({ refs, filters }) => categoryOptionsFrom(refs.categories, filters.theme),
   fieldRenderers: {
-    photo_url: (ctx) => <QuestionPhotoUrlField {...ctx} ui={PHOTO_FIELD_UI} />,
+    photo_url: (ctx) => <FMQuizPhotoField {...ctx} />,
     choix_a: renderChoiceField('choix_a'),
     choix_b: renderChoiceField('choix_b'),
     choix_c: renderChoiceField('choix_c'),

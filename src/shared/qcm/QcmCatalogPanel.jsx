@@ -11,6 +11,8 @@ import { useLatestRequest } from '../hooks/useLatestRequest.js';
  */
 const QCM_CATALOG_SEARCH_DEBOUNCE_MS = 300;
 
+const NO_EXTRA_FILTERS = [];
+
 /**
  * Panneau catalogue QCM paramétrable (import XLSX, export, liste, aperçu).
  */
@@ -41,6 +43,8 @@ export function QcmCatalogPanel({
   showQuestionList = true,
   listMaxItems = null,
   enableAdminFilters = false,
+  /** Filtres propres au produit : `[{ param, label, options: [{ value, label }] }]` (stable). */
+  extraFilters = NO_EXTRA_FILTERS,
   onEditQuestion = null,
   qcmSet = null,
   glossaryLinkItems = [],
@@ -87,6 +91,7 @@ export function QcmCatalogPanel({
   const [listStatut, setListStatut] = useState('actif');
   const [listNiveau, setListNiveau] = useState('');
   const [listSort, setListSort] = useState('theme');
+  const [extraValues, setExtraValues] = useState({});
 
   async function runDownload(path, filename, successMessage) {
     setLoading(true);
@@ -148,6 +153,7 @@ export function QcmCatalogPanel({
         statut: enableAdminFilters ? listStatut : undefined,
         niveau: enableAdminFilters ? listNiveau : undefined,
         sort: enableAdminFilters ? listSort : undefined,
+        extra: extraValues,
       });
       const data = await request(`${questionsListPath}?${query}`);
       if (!isCurrent()) return;
@@ -171,6 +177,7 @@ export function QcmCatalogPanel({
     listStatut,
     listNiveau,
     listSort,
+    extraValues,
   ]);
 
   useEffect(() => {
@@ -346,6 +353,23 @@ export function QcmCatalogPanel({
                 </Field>
               </>
             ) : null}
+            {extraFilters.map((def) => (
+              <Field key={def.param} label={def.label}>
+                <Select
+                  value={extraValues[def.param] || ''}
+                  onChange={(e) => {
+                    const { value } = e.target;
+                    setExtraValues((prev) => ({ ...prev, [def.param]: value }));
+                  }}
+                >
+                  {def.options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ))}
             <Field label="Recherche">
               <Input
                 value={search}

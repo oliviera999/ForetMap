@@ -34,6 +34,7 @@ export const quizApiPaths = {
   categories: () => `${BASE}/categories`,
   adminBase: `${BASE}/admin`,
   adminQuestions: `${BASE}/admin/questions`,
+  adminPlantPhotos: (code) => `${BASE}/admin/questions/${encodeURIComponent(code)}/plant-photos`,
   present: (code) => `${BASE}/questions/${encodeURIComponent(code)}/present`,
   answer: (code) => `${BASE}/questions/${encodeURIComponent(code)}/answer`,
 };

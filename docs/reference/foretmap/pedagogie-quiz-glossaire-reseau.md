@@ -173,6 +173,20 @@ d'observation** pour l'écriture naturaliste libre.
   remettre l'adresse d'origine les rend. L'import par tableur applique la même règle d'adresse,
   en complétant `http://` en `https://`. Une question enregistrée autrefois avec une autre
   adresse reste modifiable tant qu'on ne change pas cette adresse.
+- **Reprendre la photo d'une fiche liée** : quand une question est liée à une fiche espèce qui a
+  des photos, l'éditeur les montre au-dessus de l'adresse de la photo, avec le nom de la fiche, le
+  crédit et la licence. Un clic remplit l'adresse, le crédit, la licence et la légende de la
+  question. Rien n'est enregistré avant le bouton « Enregistrer ». Il n'y a pas de reprise en
+  masse : **une photo peut donner la réponse**, chaque question se relit. L'éditeur prévient quand
+  le nom de la fiche figure dans la bonne réponse. Si le crédit contient le nom de l'espèce, ce nom
+  y est remplacé par « … » ; vérifiez que l'auteur reste nommé.
+- **Trouver les questions à illustrer** : dans le catalogue et dans l'éditeur, le filtre « Photo »
+  propose « Sans photo, photo disponible ». Il ne garde que les questions sans photo liées à une
+  fiche qui en a une.
+- **Nom du fichier de la photo** : l'élève ne le voit pas, même en ouvrant l'image, car il nomme
+  souvent l'espèce. Une photo déposée sur le site garde son nom de fichier : évitez d'y écrire
+  l'espèce. Si l'administrateur fait charger les images directement chez leur hébergeur, le nom
+  redevient visible.
 - **Légende de la photo** : l'élève ne la voit **qu'après avoir répondu**. Dans le catalogue
   livré, cette légende nomme le plus souvent le sujet photographié : l'afficher avant
   donnerait la réponse. Une fois la réponse validée, la photo revient avec sa légende. Dans
