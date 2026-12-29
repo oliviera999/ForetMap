@@ -2269,7 +2269,7 @@ img.gl-picto {
 
 .gl-toast,
 .fm-toast--turn {
-  background: #ecfeff;
+  background: var(--tint-cyan-soft);
   border: 1px solid #06b6d4;
   color: #083344;
   text-align: center;

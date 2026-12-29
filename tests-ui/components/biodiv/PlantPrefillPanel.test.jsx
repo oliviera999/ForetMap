@@ -5,7 +5,7 @@ import { api } from '../../../src/services/api';
 vi.mock('../../../src/services/api', () => ({ api: vi.fn(async () => ({})) }));
 
 import { PlantPrefillPanel } from '../../../src/components/biodiv/PlantPrefillPanel.jsx';
-import { SPECIES_PREFILL_SOURCE_CHECKBOXES } from '../../../src/components/biodiv/PrefillSourcesSelector.jsx';
+import { SPECIES_PREFILL_SOURCE_CHECKBOXES } from '../../../src/shared/biodiv/speciesPrefill.js';
 
 function setup(overrides = {}) {
   const props = {

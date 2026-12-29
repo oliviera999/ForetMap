@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { PlantnetPredictionsList } from '../../../src/components/biodiv/PlantnetPredictionsList.jsx';
+import { PlantnetPredictionsList } from '../../../src/shared/biodiv/PlantnetPredictionsList.jsx';
 
 const PREDS = [
   { scientificName: 'Malus domestica', score: 0.873, commonNames: ['Apple', 'Néflier'] },

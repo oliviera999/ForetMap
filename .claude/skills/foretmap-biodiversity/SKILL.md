@@ -13,6 +13,8 @@ description: Pré-saisie biodiversité ForetMap — autofill multi-sources (GET 
 - **Image Pl@ntNet** : `lib/speciesAutofillPlantnet.js`, route `POST /api/plants/plantnet-identify`
   (proxy multipart). Clés serveur `PLANTNET_API_KEY` / `SPECIES_AUTOFILL_PLANTNET`.
 - **Front** : `src/components/foretmap-views.jsx` / `src/components/biodiv/PlantEditForm.jsx`.
+- **G&L** : mêmes services sous `/api/gl/species/autofill` et `/api/gl/species/plantnet-identify`
+  (`gl.content.manage`) ; correspondance `src/gl/utils/glSpeciesPrefill.js`, commun `src/shared/biodiv/`.
 
 ## Règles (garde-fous)
 

@@ -1,0 +1,140 @@
+/* Pré-saisie des espèces et identification Pl@ntNet (`src/shared/biodiv/`), communes à ForetMap
+   et G&L. Chargée par src/index.css, et dans G&L par gl-admin.css. */
+.species-prefill__sources,
+.species-prefill__plantnet {
+  margin-bottom: 8px;
+}
+
+.species-prefill__plantnet {
+  margin-bottom: 10px;
+}
+
+.species-prefill__sources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.species-prefill__sources-grid .species-prefill__source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-prefill-strong);
+}
+
+.species-prefill__source small {
+  color: var(--ink-faint);
+}
+
+.species-prefill__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--line-cyan-soft);
+  border-radius: 999px;
+  background: var(--tint-cyan-soft);
+  color: var(--ink-cyan);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-normal);
+}
+
+.species-prefill__badge--ia {
+  border-color: var(--line-violet-soft);
+  background: var(--tint-violet-soft);
+  color: var(--ink-violet);
+}
+
+.species-prefill__plantnet-body {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-prefill);
+}
+
+.species-prefill__plantnet-body > .species-prefill__intro {
+  margin: 0;
+  line-height: var(--lh-normal);
+}
+
+.species-prefill__slot {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line-prefill);
+  border-radius: 8px;
+  background: var(--surface-faint);
+}
+
+.species-prefill__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.species-prefill__row--serree {
+  gap: 6px;
+}
+
+.species-prefill__slot .species-prefill__organe {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-sm);
+}
+
+.species-prefill__image {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-sm);
+}
+
+.species-prefill__image input[type='file'] {
+  display: none;
+}
+
+.species-prefill__fichier {
+  color: var(--ink-prefill-ok);
+}
+
+.species-prefill__plantnet-body > .species-prefill__erreur {
+  margin: 0;
+  color: var(--ink-prefill-error);
+}
+
+.species-prefill__propositions {
+  display: grid;
+  gap: 6px;
+}
+
+.species-prefill__proposition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border: 1px solid var(--line-prefill-soft);
+  border-radius: 8px;
+  background: var(--surface-plain);
+}
+
+.species-prefill__proposition-texte {
+  min-width: 0;
+}
+
+.species-prefill__proposition-nom {
+  font-weight: var(--fw-semibold);
+}
+
+.species-prefill__proposition-usuel {
+  margin-top: 2px;
+  color: var(--ink-soft);
+}

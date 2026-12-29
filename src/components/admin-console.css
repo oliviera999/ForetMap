@@ -135,7 +135,7 @@
   border: 1px solid var(--line-soft);
   border-radius: 10px;
   padding: 8px 10px;
-  background: #fafafa;
+  background: var(--surface-faint);
 }
 .moodle-totals > div.is-attention {
   border-color: #f0b35a;

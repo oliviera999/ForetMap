@@ -140,7 +140,12 @@ const PRODUCTEUR_RE = /\bproduct(?:eur|rice)/i;
 export function estProducteurGlSpecies(species) {
   if (!species) return false;
   if (PRODUCTEUR_RE.test(asTrimmed(species.role_ecologique))) return true;
-  return species.type === 'flore' && !CHAMPIGNON_RE.test(asTrimmed(species.groupe));
+  return estPlanteGlSpecies(species);
+}
+
+/** Une vraie plante : saisie en `flore`, hors champignons et lichens (Pl@ntNet ne les connaît pas). */
+export function estPlanteGlSpecies(species) {
+  return species?.type === 'flore' && !CHAMPIGNON_RE.test(asTrimmed(species.groupe));
 }
 
 /**

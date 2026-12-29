@@ -29,6 +29,8 @@ const { listVisitedWorlds } = require('../../lib/glVisitedWorlds');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
 const { glEditRevision, withGlEditRevision } = require('../../lib/glEditRevision');
 const { normalizeOptionalString } = require('../../lib/shared/httpHelpers');
+const speciesService = require('../../lib/biodiv/speciesService');
+const { logRouteError } = require('../../lib/routeLog');
 /** Filtres de requête optionnels (`?q=`, `?categorie=`…) : chaîne rognée ou `null`. */
 const normalizeOptionalFilter = normalizeOptionalString;
 const normalizeBiomeSlug = normalizeOptionalString;
@@ -134,6 +136,45 @@ router.get(
       'species_code',
     );
     return res.json({ biome, items });
+  }),
+);
+
+/**
+ * GET /api/gl/species/autofill?q= — pré-saisie d'une fiche depuis les sources publiques (T23).
+ * Même service que `GET /api/plants/autofill` : mêmes clés, mêmes limites, même cache. Lecture
+ * seule : la personne choisit ce qu'elle reprend dans l'éditeur. Déclarée avant `/species/:code`.
+ */
+router.get(
+  '/species/autofill',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (req, res) => {
+    try {
+      const { status, body } = await speciesService.autofill(req.query || {});
+      return res.status(status).json(body);
+    } catch (err) {
+      logRouteError(err, req, 'Pré-saisie biodiversité externe en échec');
+      return res
+        .status(502)
+        .json({ error: 'Impossible de récupérer une pré-saisie pour le moment' });
+    }
+  }),
+);
+
+/**
+ * POST /api/gl/species/plantnet-identify — identification d'une plante par photos (Pl@ntNet), même
+ * service que `POST /api/plants/plantnet-identify` : la clé reste côté serveur, rien n'est écrit.
+ */
+router.post(
+  '/species/plantnet-identify',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (req, res) => {
+    try {
+      const { status, body } = await speciesService.plantnetIdentify(req.body);
+      return res.status(status).json(body);
+    } catch (err) {
+      logRouteError(err, req, 'Identification Pl@ntNet en échec');
+      return res.status(502).json({ error: 'Identification Pl@ntNet temporairement indisponible' });
+    }
   }),
 );
 
