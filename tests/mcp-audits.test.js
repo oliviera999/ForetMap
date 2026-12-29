@@ -203,6 +203,32 @@ test('liens glossaire ↔ QCM G&L : ancienne table et liens import périmés', (
   assert.deepEqual(checks.glQcmGlossaryLinkDivergence({ legacyGlQcmQuestionGlossary: null }), []);
 });
 
+test('liens glossaire ↔ QCM G&L : question jamais appariée, autre origine, lien relu', () => {
+  const lien = (question_code, resource_ref, origin, is_gating = 0) => ({
+    question_dataset: 'qcm',
+    resource_type: 'glossary',
+    question_code,
+    resource_ref,
+    origin,
+    is_gating,
+  });
+  const out = checks.glQcmGlossaryLinkDivergence({
+    glResourceQuestionLinks: [
+      lien('Q2', 'A', 'manual'),
+      lien('Q3', 'X', 'import', 1),
+      lien('Q3', 'C', 'import'),
+    ],
+    legacyGlQcmQuestionGlossary: null,
+    expectedImportLinks: new Map([
+      ['Q1', new Set(['A', 'B', 'C'])], // jamais appariée : un constat, pas trois
+      ['Q2', new Set(['A'])], // couverte par un lien posé à la main
+      ['Q3', new Set(['C'])], // X est bloquant : relu, gardé par l'import
+    ]),
+  });
+  assert.deepEqual(ids(out), ['Q1+*']);
+  assert.match(out[0].detail, /jamais appariée \(3 termes possibles\)/);
+});
+
 test('QCM incomplets : le slot de feedback de la bonne réponse vide n’est jamais signalé', () => {
   const complete = {
     question_code: 'OK',
@@ -286,8 +312,9 @@ test('niveaux G&L en mode « Tenir à deux » : une case à tirage sans filtre n
     ],
   };
   // Le moteur borne lui-même le tirage : les cases 3 et 4 (sans filtre) sortent du constat ;
-  // la question fixe hors 6ᵉ et le filtre explicitement hors 6ᵉ restent signalés.
-  assert.deepEqual(ids(checks.glCaseLevelsNot6e(snapshot)), ['case:1', 'case:2', 'gl_qcm:B']);
+  // la question fixe hors 6ᵉ et le filtre explicitement hors 6ᵉ restent signalés. Une question
+  // active d'un autre niveau, elle, ne sort jamais au tirage : pas un écart.
+  assert.deepEqual(ids(checks.glCaseLevelsNot6e(snapshot)), ['case:1', 'case:2']);
   // Hors mode tenir (drapeau absent ou faux) : lecture stricte inchangée.
   assert.deepEqual(ids(checks.glCaseLevelsNot6e({ ...snapshot, glTenirEnabled: false })), [
     'case:1',
