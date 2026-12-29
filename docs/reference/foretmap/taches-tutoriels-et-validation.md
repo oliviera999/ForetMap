@@ -818,7 +818,7 @@ glossaire) :
 | Temps de réflexion avant de valider une réponse | **3 secondes par défaut**, de 0 à 30. Le bouton « Valider ma réponse » s'allume après ce temps, pour laisser lire la question. `0` supprime l'attente. Sans effet sur le Quiz libre ni sur Gnomes & Licornes.                                                                                                                                                                                                                                                                                                       |
 | Annoncer le contrôle sur le bouton              | **Oui par défaut.** Le bouton « Marquer comme lu » porte alors une pastille (« 1 question », « 🔒 ») pour prévenir l'élève avant qu'il ne clique.                                                                                                                                                                                                                                                                                                                                                                   |
 | Portée du blocage                               | **La fiche entière par défaut** (comportement historique), ou la **seule question ratée** — l'élève poursuit alors sur les autres questions de la fiche, chaque question ratée portant son propre délai et sa propre tolérance ; la fiche n'attend que s'il ne reste plus aucune question à poser. Utile surtout avec l'exigence « toutes » ou « seuil ». _Ce réglage n'avait aucun effet avant septembre 2026 : choisi, il supprimait tout verrou._                                                                |
-| Afficher les pastilles d'état                   | **Oui par défaut.** Une petite marque à côté du bouton : **✓** contrôle réussi, **?** questions restantes, **🔒** bloqué. Rien ne s'affiche là où rien n'est conditionné.                                                                                                                                                                                                                                                                                                                                           |
+| Afficher les pastilles d'état                   | **Oui par défaut.** Une petite marque à côté du bouton : **✓** contrôle réussi, **?** questions restantes, **🔒** à réessayer plus tard. Rien ne s'affiche là où rien n'est conditionné.                                                                                                                                                                                                                                                                                                                            |
 | Tutoriels liés avant tâche « faite »            | **Non par défaut.** Si activé, l'élève doit avoir **lu** (validé) tous les tutoriels rattachés à la tâche avant de pouvoir la marquer comme faite.                                                                                                                                                                                                                                                                                                                                                                  |
 
 Les champs chiffrés du panneau (seuil, questions d'affilée, erreurs tolérées, délai en
@@ -869,7 +869,8 @@ modifier, ou le neutraliser en repassant chaque champ sur « Hériter » ; il ne
 réécrit par une mise à jour.
 
 Ce que l'élève voit, dans l'ordre. **Avant même de cliquer**, le bouton indique ce qui
-l'attend : « 1 question », ou un cadenas si la validation est encore bloquée. Quand la série
+l'attend : « 1 question », ou un cadenas s'il faut encore attendre (au survol : « tu pourras
+réessayer de valider « Compost » à 14 h 30 »). Quand la série
 ne couvre pas tout le contrôle, l'infobulle donne les deux nombres sans les confondre
 (« 3 questions maintenant, 8 au total à réussir avant de valider »). Au clic, un **petit
 panneau surgit par-dessus la page** — il ne masque pas le tutoriel qu'on vient de lire — et
@@ -878,9 +879,8 @@ restera après, combien d'erreurs sont permises, ce que coûte une erreur de tro
 rappel qu'abandonner ne coûte rien tant qu'on n'a pas répondu.
 
 L'annonce dit **ce qui va réellement se passer**, pas un cas général : avec deux erreurs
-tolérées, elle annonce « il te reste 2 erreurs possibles » (et non « une erreur bloquera la
-validation ») ; les erreurs déjà commises sont décomptées ; en portée « seulement la question
-ratée », c'est **la question** qui se ferme, pas la validation, et la phrase le dit.
+tolérées, elle annonce « il te reste 2 erreurs possibles » et ce que coûterait la suivante ;
+les erreurs déjà commises sont décomptées ; en portée « seulement la question ratée », c'est **la question** qui est en pause, pas la validation, et la phrase le dit.
 
 Vient ensuite la question — énoncé, illustration éventuelle avec son crédit, choix mélangés. Le
 bouton « Valider ma réponse » s'allume après quelques secondes ; un texte le dit (« Prends le temps
@@ -892,8 +892,8 @@ de lire… »). On peut choisir sa réponse pendant ce temps. Vient enfin le ré
   des listes ouvertes derrière se mettent à jour aussitôt.
 - **Mauvaise réponse** : l'écran dit « Pas encore. », puis donne la piste écrite pour la question.
   La suite dépend de la tolérance :
-  - s'il reste des erreurs permises, l'écran le dit (« Il te reste 1 erreur possible : la suivante
-    bloquera la validation pendant 1 h ») et propose de réessayer ;
+  - s'il reste des erreurs permises, l'écran le dit (« Il te reste 1 erreur possible ; à la suivante,
+    il faudra attendre 1 h avant de réessayer ») et propose de réessayer ;
   - sinon, il dit quoi faire en attendant : « Relis la fiche « Menthe » : tu pourras réessayer à
     14 h 30 ». Le mot suit le contenu : la fiche, le tutoriel ou la définition. À moins d'une heure,
     il donne les minutes (« dans 40 min ») ; un autre jour, il donne le jour (« demain à 9 h 05 »).
@@ -922,7 +922,7 @@ ait à cliquer :
 | ------ | ------------------------------------------------------------------- |
 | **✓**  | Le contrôle est réussi : la validation est ouverte.                 |
 | **?**  | Il reste des questions à réussir (le nombre est indiqué au survol). |
-| **🔒** | Une erreur a posé un verrou ; l'échéance est indiquée.              |
+| **🔒** | Pas encore validé : il dit quand réessayer.                         |
 
 Rien ne s'affiche sur un contenu non conditionné, ni sur un contenu déjà validé : une marque
 partout ne signalerait plus rien. La forme suffit à distinguer les trois cas — la couleur ne

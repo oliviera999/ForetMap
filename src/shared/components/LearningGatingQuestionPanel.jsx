@@ -198,7 +198,7 @@ export function LearningGatingQuestionPanel({
       })
     : cooldownLocked
       ? ''
-      : buildWrongAnswerNotice(result?.cooldown);
+      : buildWrongAnswerNotice(result?.cooldown, { voix });
 
   return (
     <div className="learning-gating-quiz">

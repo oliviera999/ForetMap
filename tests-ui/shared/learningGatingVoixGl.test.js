@@ -7,6 +7,7 @@ import {
   buildGlLockedPageMessage,
   buildGlRetryAtMessage,
   buildQuestionLockMessage,
+  buildWrongAnswerNotice,
   createGlGatingHandlers,
   createFmGatingHandlers,
   formatRetryClock,
@@ -45,14 +46,14 @@ describe('voix G&L — délai en toutes lettres et heure de réessai', () => {
     );
   });
 
-  it('introduction du contrôle : « Prends ton temps » en G&L, ForêtMap inchangé', () => {
+  it('introduction du contrôle : « Prends ton temps » dans les deux produits', () => {
     const gl = buildGatingQuizIntroMessage(1, 'x', { retry_cooldown_hours: 1 }, 's', {
       voix: 'gl',
     });
     expect(gl).toContain('Prends ton temps : si tu te trompes, tu pourras réessayer dans 1 heure.');
     expect(gl).not.toContain('Attention');
     const fm = buildGatingQuizIntroMessage(1, 'x', { retry_cooldown_hours: 1 }, 's');
-    expect(fm).toContain('Attention : une erreur bloquera la validation pendant 1 h.');
+    expect(fm).toContain('Prends ton temps : si tu te trompes, tu pourras réessayer dans 1 h.');
     const gl0 = buildGatingQuizIntroMessage(1, 'x', { retry_cooldown_hours: 0 }, 's', {
       voix: 'gl',
     });
@@ -123,8 +124,12 @@ describe('voix G&L — délai en toutes lettres et heure de réessai', () => {
     };
     const gl = buildGatingRules(challenge, { voix: 'gl' }).join(' ');
     expect(gl).not.toMatch(/raté|bloquée/);
-    const fm = buildGatingRules(challenge).join(' ');
-    expect(fm).toContain('Une seule erreur et la validation sera bloquée');
+    expect(buildGatingRules(challenge).join(' ')).not.toMatch(/raté|bloquée/);
+    // Tolérance : après une erreur sans délai, la phrase de G&L ne suit pas celle de ForêtMap.
+    const reste = { locked: false, retry_hours: 6, allowed_wrong_attempts: 2, attempts_left: 1 };
+    expect(buildWrongAnswerNotice(reste, { voix: 'gl' })).toBe(
+      'Il te reste 1 erreur possible : la suivante bloquera la validation pendant 6 h.',
+    );
   });
 
   it('les poignées G&L portent la voix, celles de ForêtMap non', () => {
