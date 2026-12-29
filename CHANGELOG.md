@@ -17,6 +17,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   `ep-I-01` « Premier matin dans l'herbe » : deux pages portaient le même titre.
 - **Des faits corrigés** dans les fiches, les questions et les pages des deux milieux (migration `433`). Seize questions trop
   difficiles ou en double sortent du tirage.
+- **Huit photos de fiches remplacées** : carte de répartition, gorille de montagne ou plante d'appartement laissent la place
+  à la bonne espèce.
 - **L'équipe avance, la caravane est toute la classe** : cases de question, effets des cases et une ligne d'Olu le disent.
 - **Trois illustrations de la jungle refaites**, posées au déploiement (`data/gl/medias-mondes/`), et une coupe de la jungle
   dans la biocénose. Quatre pages dont l'image avait disparu la retrouvent.
@@ -28,7 +30,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 ### Documentation — G&L : audit des images
 
 - `docs/AUDIT_GL_IMAGES_2026-12-29.md` : les images des autres mondes, de l'intro, des cartes et des fiches d'espèces, une par
-  une. Quatre images servies sont à reprendre en premier. Constat seul.
+  une. Quatre images servies sont à reprendre en premier. Trois légendes sont déjà reprises, le reste est un constat.
 
 ### Corrigé — G&L : le premier monde se raconte dans l'ordre, jungle puis savane
 

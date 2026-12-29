@@ -152,11 +152,21 @@
       "code": "SP0023",
       "avant": {
         "description_courte": "Le plus grand singe au monde, herbivore et paisible, qui vit en groupes familiaux dans la forêt.",
-        "anecdote": "Il partage 98% de son ADN avec nous. Il existe encore environ 100 000 gorilles, surtout au Congo et au Gabon."
+        "anecdote": "Il partage 98% de son ADN avec nous. Il existe encore environ 100 000 gorilles, surtout au Congo et au Gabon.",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Mountain_gorilla_%28Gorilla_beringei_beringei%29_yawn.jpg/960px-Mountain_gorilla_%28Gorilla_beringei_beringei%29_yawn.jpg",
+        "photo_credit": "Charles J. Sharp",
+        "photo_licence": "CC BY-SA 4.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "photo_locale": "/uploads/gl_species/SP0023.webp?s=4b1755c9f0"
       },
       "apres": {
         "description_courte": "Le plus grand des singes avec son cousin de l'est, herbivore et paisible, qui vit en groupes familiaux dans la forêt.",
-        "anecdote": "Il partage 98% de son ADN avec nous. Une étude de 2018 en compte environ 360 000, mais leur nombre baisse chaque année."
+        "anecdote": "Il partage 98% de son ADN avec nous. Une étude de 2018 en compte environ 360 000, mais leur nombre baisse chaque année.",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Western_lowland_silverback_resting_on_forest_floor.jpg/960px-Western_lowland_silverback_resting_on_forest_floor.jpg",
+        "photo_credit": "JosepMGracia",
+        "photo_licence": "CC BY-SA 4.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "photo_locale": null
       }
     },
     {
@@ -187,14 +197,24 @@
         "endemique": "Oui (Cameroun, Nigeria)",
         "observation_terrain": "Très rare, en colonies sur les falaises forestières du Cameroun et du Nigeria.",
         "description_courte": "Oiseau étrange au crâne nu jaune et noir, qui niche uniquement dans certaines falaises de jungle.",
-        "mots_cles": "Picatharte du Cameroun, Picathartes oreas, Picathartes, oiseau, Picathartidés, Insectivore, Niche en colonie sur des falaises forestières, comportement secret, étrange, crâne, jaune, noir, niche, uniquement, certaines, falaises, jungle, Découvert, Occidentaux, seulement, caché, coins, reculés, forêt, rare, colonies, forestières, Cameroun, Nigeria, endémique"
+        "mots_cles": "Picatharte du Cameroun, Picathartes oreas, Picathartes, oiseau, Picathartidés, Insectivore, Niche en colonie sur des falaises forestières, comportement secret, étrange, crâne, jaune, noir, niche, uniquement, certaines, falaises, jungle, Découvert, Occidentaux, seulement, caché, coins, reculés, forêt, rare, colonies, forestières, Cameroun, Nigeria, endémique",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/PicathartesReichenow.jpg/960px-PicathartesReichenow.jpg",
+        "photo_credit": "Unknown artistUnknown artist (illustrator)",
+        "photo_licence": "Public domain",
+        "photo_licence_url": null,
+        "photo_locale": "/uploads/gl_species/SP0034.webp?s=276523bdc9"
       },
       "apres": {
         "statut_iucn": "NT — Quasi menacé",
         "endemique": "Oui (Nigeria, Cameroun, Guinée équatoriale, Gabon)",
         "observation_terrain": "Très rare, en colonies sur les falaises forestières du Nigeria, du Cameroun, de Guinée équatoriale et du Gabon.",
         "description_courte": "Oiseau étrange au crâne nu bleu, noir et rouge, qui niche uniquement dans certaines falaises de jungle.",
-        "mots_cles": "Picatharte du Cameroun, Picathartes oreas, Picathartes, oiseau, Picathartidés, Insectivore, Niche en colonie sur des falaises forestières, comportement secret, étrange, crâne, bleu, noir, rouge, niche, uniquement, certaines, falaises, jungle, Découvert, Occidentaux, seulement, caché, coins, reculés, forêt, rare, colonies, forestières, Cameroun, Nigeria, endémique"
+        "mots_cles": "Picatharte du Cameroun, Picathartes oreas, Picathartes, oiseau, Picathartidés, Insectivore, Niche en colonie sur des falaises forestières, comportement secret, étrange, crâne, bleu, noir, rouge, niche, uniquement, certaines, falaises, jungle, Découvert, Occidentaux, seulement, caché, coins, reculés, forêt, rare, colonies, forestières, Cameroun, Nigeria, endémique",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Picathartes_oreas_662436821.jpg/960px-Picathartes_oreas_662436821.jpg",
+        "photo_credit": "avocat (iNaturalist)",
+        "photo_licence": "CC BY 4.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by/4.0",
+        "photo_locale": null
       }
     },
     {
@@ -245,12 +265,22 @@
       "avant": {
         "adaptations_cles": "Palmes immenses (parfois 25 m), fibres résistantes",
         "taille_adulte": "10-12 m, palmes de 15-25 m",
-        "anecdote": "Ses feuilles sont les plus longues du règne végétal : jusqu'à 25 mètres."
+        "anecdote": "Ses feuilles sont les plus longues du règne végétal : jusqu'à 25 mètres.",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Raphia_australis.jpg/960px-Raphia_australis.jpg",
+        "photo_credit": "Andrew Massyn",
+        "photo_licence": "Public domain",
+        "photo_licence_url": null,
+        "photo_locale": "/uploads/gl_species/SP0042.webp?s=e29b2e286c"
       },
       "apres": {
         "adaptations_cles": "Palmes immenses, fibres résistantes",
         "taille_adulte": "10-12 m, palmes de plusieurs mètres",
-        "anecdote": "Les raphias portent les plus longues feuilles du monde : environ 25 mètres chez leur cousin, le raphia royal."
+        "anecdote": "Les raphias portent les plus longues feuilles du monde : environ 25 mètres chez leur cousin, le raphia royal.",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Raphia_farinifera%2C_Lilongwe%2C_Malawi_1.jpg/960px-Raphia_farinifera%2C_Lilongwe%2C_Malawi_1.jpg",
+        "photo_credit": "william_stephens (iNaturalist)",
+        "photo_licence": "CC BY 4.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by/4.0",
+        "photo_locale": null
       }
     },
     {
@@ -258,11 +288,23 @@
       "code": "SP0045",
       "avant": {
         "anecdote": "Ses feuilles servent à emballer la nourriture vendue au marché : c'est l'aluminium-papier de la jungle.",
-        "mots_cles": "Marantacée, Marantochloa, herbacée, Marantacées, Plante, Producteur (strate du sous-bois, Grandes feuilles, croissance dans l'ombre, sous-bois, feuilles, tapis, vert, arbres, géants, servent, emballer, nourriture, vendue, marché, aluminium-papier, jungle, forêts, tropicales, Afrique, emballent, denrées"
+        "mots_cles": "Marantacée, Marantochloa, herbacée, Marantacées, Plante, Producteur (strate du sous-bois, Grandes feuilles, croissance dans l'ombre, sous-bois, feuilles, tapis, vert, arbres, géants, servent, emballer, nourriture, vendue, marché, aluminium-papier, jungle, forêts, tropicales, Afrique, emballent, denrées",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Maranta_leuconeura3.jpg",
+        "photo_credit": "Kurt Stüber [1]",
+        "photo_licence": "CC BY-SA 3.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "photo_locale": "/uploads/gl_species/SP0045.webp?s=6cb33a6c7f",
+        "description_courte": "Genre de Marantacées tropicales ; l’identification à l’espèce nécessite des caractères complémentaires."
       },
       "apres": {
         "anecdote": "Ses feuilles servent à emballer la nourriture vendue au marché : c'est le papier d'emballage de la jungle.",
-        "mots_cles": "Marantacée, Marantochloa, herbacée, Marantacées, Plante, Producteur (strate du sous-bois, Grandes feuilles, croissance dans l'ombre, sous-bois, feuilles, tapis, vert, arbres, géants, servent, emballer, nourriture, vendue, marché, papier, jungle, forêts, tropicales, Afrique, emballent, denrées"
+        "mots_cles": "Marantacée, Marantochloa, herbacée, Marantacées, Plante, Producteur (strate du sous-bois, Grandes feuilles, croissance dans l'ombre, sous-bois, feuilles, tapis, vert, arbres, géants, servent, emballer, nourriture, vendue, marché, papier, jungle, forêts, tropicales, Afrique, emballent, denrées",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Megaphrynium_macrostachyum_649250870.jpg/960px-Megaphrynium_macrostachyum_649250870.jpg",
+        "photo_credit": "Philippe Hornus",
+        "photo_licence": "CC BY 4.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by/4.0",
+        "photo_locale": null,
+        "description_courte": "Grande herbe du sous-bois, aux larges feuilles. La photo montre une de ses cousines du Gabon, Megaphrynium macrostachyum."
       }
     },
     {
@@ -378,7 +420,12 @@
         "anecdote": "Il pèse 10 fois moins que l'hippopotame géant, et préfère l'ombre forestière à la grande savane.",
         "mots_cles": "Hippopotame pygmée, Choeropsis liberiensis, Choeropsis, mammifère, Hippopotamidés, Herbivore, Herbivore (feuilles, fruits, Petite taille, peau imperméable, dents canines saillantes, Cousin, miniature, hippopotame, forêts, humides, lieu, rivières, pèse, géant, préfère, ombre, forestière, savane, Liberia, Sierra, Leone, Guinée, rare, menacé, endémique",
         "wikipedia_title": "Hippopotame_pygmée",
-        "wikipedia_url": "https://fr.wikipedia.org/wiki/Hippopotame_pygm%C3%A9e"
+        "wikipedia_url": "https://fr.wikipedia.org/wiki/Hippopotame_pygm%C3%A9e",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Choeropsis-liberiensis_Hexaprotodon-liberiensis_Area.png",
+        "photo_credit": "Chtrede",
+        "photo_licence": "CC BY-SA 3.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "photo_locale": "/uploads/gl_species/SP0030.webp?s=99604662dc"
       },
       "apres": {
         "nom_commun": "Potamochère roux",
@@ -398,7 +445,12 @@
         "anecdote": "Avec son groin et ses défenses, il retourne la terre pour trouver des racines. Il croque aussi des graines : celles-là ne germeront pas.",
         "mots_cles": "Potamochère roux, Potamochoerus porcus, Potamochoerus, mammifère, Suidés, Omnivore, cochon sauvage, groin, défenses, raie blanche, pinceaux, oreilles, racines, bulbes, graines, forêts, Afrique, centrale, Ouest, nuit, crépuscule",
         "wikipedia_title": "Potamochoerus_porcus",
-        "wikipedia_url": "https://fr.wikipedia.org/wiki/Potamochoerus_porcus"
+        "wikipedia_url": "https://fr.wikipedia.org/wiki/Potamochoerus_porcus",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Potamochoerus_porcus_1.jpg/960px-Potamochoerus_porcus_1.jpg",
+        "photo_credit": "Mark Evans",
+        "photo_licence": "CC BY 2.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by/2.0",
+        "photo_locale": null
       }
     },
     {
@@ -443,7 +495,12 @@
         "anecdote": "Quand il vole, ses ailes font un bruit de locomotive entendu à plus de 1 km.",
         "mots_cles": "Calao à casque jaune, Ceratogymna elata, Ceratogymna, oiseau, Bucerotidés, Frugivore principalement, Disséminateur de graines (gros fruits, Énorme casque  sur le bec, vol bruyant, spectaculaire, énorme, casque, osseux, mange, fruits, Quand, vole, ailes, font, bruit, locomotive, entendu, Forêts, Afrique, Ouest, bruyant, repérer, voie, endémique",
         "wikipedia_title": "Ceratogymna_elata",
-        "wikipedia_url": "https://fr.wikipedia.org/wiki/Ceratogymna_elata"
+        "wikipedia_url": "https://fr.wikipedia.org/wiki/Ceratogymna_elata",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Yellow-casqued_Hornbill_-_Ghana_S4E1937_%2816220847298%29.jpg/960px-Yellow-casqued_Hornbill_-_Ghana_S4E1937_%2816220847298%29.jpg",
+        "photo_credit": "Francesco Veronesi from Italy",
+        "photo_licence": "CC BY-SA 2.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "photo_locale": "/uploads/gl_species/SP0033.webp?s=39081be329"
       },
       "apres": {
         "nom_commun": "Calao à casque noir",
@@ -461,8 +518,13 @@
         "description_courte": "Grand oiseau noir au bec énorme, surmonté d'un grand casque (plus petit chez la femelle), qui mange surtout des fruits.",
         "anecdote": "Quand il vole, ses ailes font un bruit de locomotive qu'on entend de très loin.",
         "mots_cles": "Calao à casque noir, Ceratogymna atrata, Ceratogymna, oiseau, Bucerotidés, Frugivore, Disséminateur de graines, casque, bec, énorme, noir, vol bruyant, ailes, bruit, locomotive, fruits, figues, forêts, Afrique, centrale, Ouest",
-        "wikipedia_title": "Ceratogymna_atrata",
-        "wikipedia_url": "https://fr.wikipedia.org/wiki/Ceratogymna_atrata"
+        "wikipedia_title": "Calao_à_casque_noir",
+        "wikipedia_url": "https://fr.wikipedia.org/wiki/Calao_%C3%A0_casque_noir",
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Ceratogymna_atrata_660519141.jpg/960px-Ceratogymna_atrata_660519141.jpg",
+        "photo_credit": "avocat (iNaturalist)",
+        "photo_licence": "CC BY 4.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by/4.0",
+        "photo_locale": null
       }
     },
     {
@@ -525,6 +587,280 @@
       },
       "apres": {
         "feedback_correct": "Exact ! « Picatharte du Cameroun » (Picathartes oreas) appartient à la famille des Picathartidés. Oiseau étrange au crâne nu bleu, noir et rouge, qui niche uniquement dans certaines falaises de jungle. Découvert par les Occidentaux seulement en 1899, il vit caché dans les coins les plus reculés de la forêt."
+      }
+    },
+    {
+      "table": "gl_species",
+      "code": "SP0096",
+      "avant": {
+        "description_courte": "Le plus grand mammifère terrestre, qui modifie la végétation et creuse des points d'eau."
+      },
+      "apres": {
+        "description_courte": "Le plus lourd des animaux terrestres, qui modifie la végétation et creuse des points d'eau."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0756",
+      "avant": {
+        "feedback_correct": "Exact ! « Éléphant de savane » (Loxodonta africana) appartient à la famille des Éléphantidés. Le plus grand mammifère terrestre, qui modifie la végétation et creuse des points d'eau. Sa mémoire est si bonne qu'une matriarche peut retrouver un point d'eau visité 30 ans plus tôt."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! « Éléphant de savane » (Loxodonta africana) appartient à la famille des Éléphantidés. Le plus lourd des animaux terrestres, qui modifie la végétation et creuse des points d'eau. Sa mémoire est si bonne qu'une matriarche peut retrouver un point d'eau visité 30 ans plus tôt."
+      }
+    },
+    {
+      "table": "gl_species",
+      "code": "SP0097",
+      "avant": {
+        "description_courte": "Plus grand mammifère terrestre, qui broute les feuilles au sommet des acacias."
+      },
+      "apres": {
+        "description_courte": "Le plus haut des animaux terrestres, qui broute les feuilles au sommet des acacias."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "QCM0262",
+      "avant": {
+        "choix_c": "Plus de 5000 mm comme en jungle équatoriale",
+        "feedback_c": "Non, c'est moins : la jungle reçoit beaucoup plus. La savane est à 500-1500 mm par an."
+      },
+      "apres": {
+        "choix_c": "Plus de 5000 mm",
+        "feedback_c": "La jungle équatoriale reçoit 1500 à 3000 mm par an, et la savane moins encore : 500 à 1500 mm."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "QCM0266",
+      "avant": {
+        "choix_e": "Il monte directement vers le ciel",
+        "feedback_e": "Non, l'eau ne monte pas au ciel : le cours d'eau s'assèche, laissant un lit caillouteux."
+      },
+      "apres": {
+        "choix_e": "Il reste plein, grâce aux pluies de chaque nuit",
+        "feedback_e": "En saison sèche, il ne pleut presque plus : l'eau s'évapore peu à peu et le lit se découvre."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "QCM0252",
+      "avant": {
+        "feedback_c": "Non, ce n'est pas une durée fixe : un baobab vit des centaines d'années, souvent plus de 1000.",
+        "feedback_d": "Non, c'est beaucoup plus : un baobab peut vivre plus de 1000 ans, pas un seul été."
+      },
+      "apres": {
+        "feedback_c": "Un baobab n'a pas de durée de vie fixe : il vit des centaines d'années, parfois plus de 1000.",
+        "feedback_d": "Un baobab peut vivre des siècles, parfois plus de 1000 ans : il traverse des centaines d'étés."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "QCM0284",
+      "avant": {
+        "feedback_correct": "Exact ! On trouve des savanes sur plusieurs continents tropicaux : en Afrique, mais aussi en Amérique du Sud (le Cerrado brésilien), en Australie et en Asie (Inde). C'est un type de milieu universel.",
+        "feedback_e": "Non, c'est faux : il existe des savanes sur quatre continents tropicaux."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! On trouve des savanes sur plusieurs continents tropicaux : en Afrique, mais aussi en Amérique du Sud (le Cerrado brésilien), en Australie et en Asie (Inde). Partout, il y fait chaud, avec une saison sèche et une saison des pluies.",
+        "feedback_e": "Il existe des savanes sur plusieurs continents tropicaux : l'Afrique, l'Amérique du Sud, l'Australie et l'Asie."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "QCM0250",
+      "avant": {
+        "question": "Les termitières géantes peuvent atteindre plusieurs mètres de haut. Comment les termites régulent-elles la température à l'intérieur ?",
+        "choix_d": "Elles ne régulent rien du tout",
+        "feedback_b": "Non. Les termites n'allument pas de feu : elles régulent la température par un système de ventilation naturelle.",
+        "feedback_e": "Non. Les termites ne migrent pas chaque jour : elles régulent la chaleur grâce à l'architecture de la termitière."
+      },
+      "apres": {
+        "question": "Les termitières géantes peuvent atteindre plusieurs mètres de haut. Comment les termites régulent-ils la température à l'intérieur ?",
+        "choix_d": "Ils ne régulent rien du tout",
+        "feedback_b": "Non. Les termites n'allument pas de feu : ils régulent la température par un système de ventilation naturelle.",
+        "feedback_e": "Non. Les termites ne migrent pas chaque jour : ils régulent la chaleur grâce à l'architecture de la termitière."
+      }
+    },
+    {
+      "table": "gl_species",
+      "code": "SP0101",
+      "avant": {
+        "taille_adulte": "1,20-1,80 m au garrot",
+        "anecdote": "Sa morsure exerce une force comparable à celle d'un crocodile : 5000 N."
+      },
+      "apres": {
+        "taille_adulte": "70-90 cm au garrot",
+        "anecdote": "Sa morsure est l'une des plus puissantes mesurées chez un mammifère carnivore : elle broie de gros os."
+      }
+    },
+    {
+      "table": "gl_species",
+      "code": "SP0111",
+      "avant": {
+        "longevite": "1000-2500 ans",
+        "observation_terrain": "Madagascar, Afrique du Sud, Sénégal. Géant à voir absolument une fois dans sa vie.",
+        "anecdote": "Le plus vieux baobab connu avait plus de 2500 ans avant de mourir au Zimbabwe en 2018."
+      },
+      "apres": {
+        "longevite": "Des siècles, parfois plus de 2000 ans",
+        "observation_terrain": "Savanes d'Afrique, du Sénégal à l'Afrique du Sud. Géant à voir absolument une fois dans sa vie.",
+        "anecdote": "Un des plus vieux baobabs datés, au Zimbabwe, avait environ 2450 ans. Il est mort en 2010-2011."
+      }
+    },
+    {
+      "table": "gl_species",
+      "code": "SP0114",
+      "avant": {
+        "adaptations_cles": "Épines, fleurs jaunes parfumées, gomme arabique",
+        "anecdote": "Son écorce produit la gomme arabique, utilisée dans les sodas et l'industrie alimentaire."
+      },
+      "apres": {
+        "adaptations_cles": "Épines, fleurs jaunes parfumées, gomme comestible",
+        "anecdote": "Sa gomme se mange : on en a fait des confiseries. La gomme arabique des sodas, elle, vient surtout de deux autres acacias."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0774",
+      "avant": {
+        "feedback_correct": "Exact ! « Acacia karoo » (Vachellia karroo) appartient à la famille des Fabacées. Acacia à épines blanches et fleurs jaunes en pompons parfumés. Son écorce produit la gomme arabique, utilisée dans les sodas et l'industrie alimentaire."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! « Acacia karoo » (Vachellia karroo) appartient à la famille des Fabacées. Acacia à épines blanches et fleurs jaunes en pompons parfumés. Sa gomme se mange : on en a fait des confiseries."
+      }
+    },
+    {
+      "table": "gl_species",
+      "code": "SP0115",
+      "avant": {
+        "nom_commun": "Andropogon (herbe à éléphant)"
+      },
+      "apres": {
+        "nom_commun": "Hyparrhenia (grande herbe)"
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0775",
+      "avant": {
+        "question": "Quel est le nom scientifique de « Andropogon (herbe à éléphant) » ?",
+        "feedback_correct": "Exact ! « Andropogon (herbe à éléphant) » porte le nom scientifique Hyparrhenia rufa : le genre (Hyparrhenia) puis l'espèce (rufa), toujours en deux mots latins. Grande graminée africaine qui couvre d'immenses étendues et nourrit les troupeaux migrateurs. Après un feu de brousse, elle repousse en quelques jours grâce à ses racines profondes."
+      },
+      "apres": {
+        "question": "Quel est le nom scientifique de cette grande herbe qui nourrit les troupeaux de la savane africaine ?",
+        "feedback_correct": "Exact ! Cette grande herbe porte le nom scientifique Hyparrhenia rufa : le genre (Hyparrhenia) puis l'espèce (rufa), toujours en deux mots latins. Grande graminée africaine qui couvre d'immenses étendues et nourrit les troupeaux migrateurs. Après un feu de brousse, elle repousse en quelques jours grâce à ses racines profondes."
+      }
+    },
+    {
+      "table": "gl_species",
+      "code": "SP0118",
+      "avant": {
+        "anecdote": "Le mot 'combretum' a donné en arabe 'koom-bretai', ancêtre de notre 'gum-arabic'."
+      },
+      "apres": {
+        "anecdote": "Ses fruits portent souvent quatre ailes, fines comme du papier."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "GQCM0778",
+      "avant": {
+        "feedback_correct": "Exact ! « Combretum » (Combretum) appartient à la famille des Combrétacées. Genre d'arbres très commun en savane, à fruits ailés caractéristiques. Le mot 'combretum' a donné en arabe 'koom-bretai', ancêtre de notre 'gum-arabic'."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! « Combretum » (Combretum) appartient à la famille des Combrétacées. Genre d'arbres très commun en savane, à fruits ailés caractéristiques. Ses fruits portent souvent quatre ailes, fines comme du papier."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "QCM0275",
+      "avant": {
+        "choix_c": "L'oiseau parasite l'animal",
+        "feedback_c": "Non, l'oiseau ne parasite pas : au contraire, il débarrasse l'animal de ses parasites.",
+        "feedback_correct": "Exact ! Le pique-bœuf mange les parasites et les tiques sur le dos des grands mammifères : l'oiseau se nourrit, l'animal est débarrassé de ses parasites. Les deux y gagnent : c'est une symbiose."
+      },
+      "apres": {
+        "choix_c": "L'oiseau vient seulement s'y reposer",
+        "feedback_c": "Il fait bien plus que se reposer : il picore des tiques toute la journée.",
+        "feedback_correct": "Exact ! Le pique-bœuf mange les parasites et les tiques sur le dos des grands mammifères : l'oiseau se nourrit, l'animal est débarrassé de ses parasites. Le plus souvent, les deux y gagnent : c'est une symbiose. L'oiseau boit pourtant aussi un peu de sang, sur les plaies."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "QCM0263",
+      "avant": {
+        "feedback_correct": "Exact ! Le Grand Rift (ou Rift est-africain) est un immense fossé qui fend l'Afrique de l'Est. Il a créé des paysages spectaculaires et c'est là qu'on a retrouvé les plus anciens fossiles humains (comme Lucy)."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! Le Grand Rift (ou Rift est-africain) est un immense fossé qui fend l'Afrique de l'Est. Il a créé des paysages spectaculaires et c'est là qu'on a retrouvé de très anciens fossiles de notre grande famille (comme Lucy)."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "QCM0279",
+      "avant": {
+        "feedback_correct": "Exact ! Le léopard est un grand prédateur surtout nocturne : discret, il chasse à la faveur de la nuit. Il occupe ainsi une « niche » différente du lion, plus actif à d'autres moments."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! Le léopard est un grand prédateur surtout nocturne : discret, il chasse à la faveur de la nuit. Le lion chasse souvent la nuit, lui aussi, mais il vise de plus grosses proies."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "QCM0291",
+      "avant": {
+        "feedback_correct": "Exact ! La principale menace pour les éléphants de savane est le braconnage pour l'ivoire de leurs défenses : environ 30 000 éléphants sont tués chaque année, malgré l'interdiction du commerce international."
+      },
+      "apres": {
+        "feedback_correct": "Exact ! La principale menace pour les éléphants de savane est le braconnage pour l'ivoire de leurs défenses : vers 2011, plus de 30 000 éléphants étaient tués chaque année. Le braconnage a baissé depuis, mais il continue."
+      }
+    },
+    {
+      "table": "gl_qcm_questions",
+      "code": "QCM0276",
+      "avant": {
+        "feedback_d": "Non. Les termites ne produisent pas de sucre : elles enrichissent le sol et structurent la végétation."
+      },
+      "apres": {
+        "feedback_d": "Non. Les termites ne produisent pas de sucre : ils enrichissent le sol et structurent la végétation."
+      }
+    },
+    {
+      "table": "gl_species",
+      "code": "SP0036",
+      "avant": {
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Khaya_senegalensis_MS_2037.JPG/960px-Khaya_senegalensis_MS_2037.JPG",
+        "photo_credit": "Marco Schmidt [1]",
+        "photo_licence": "CC BY-SA 2.5",
+        "photo_licence_url": "https://creativecommons.org/licenses/by-sa/2.5",
+        "photo_locale": "/uploads/gl_species/SP0036.webp?s=d03db0510e"
+      },
+      "apres": {
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Khaya_anthotheca%2C_Ndowoyo%2C_Chipinge%2C_Zimbabwe_1.jpg/960px-Khaya_anthotheca%2C_Ndowoyo%2C_Chipinge%2C_Zimbabwe_1.jpg",
+        "photo_credit": "i_c_riddell (iNaturalist)",
+        "photo_licence": "CC BY 4.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by/4.0",
+        "photo_locale": null
+      }
+    },
+    {
+      "table": "gl_species",
+      "code": "SP0108",
+      "avant": {
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Struthio_camelus_distribution.svg/960px-Struthio_camelus_distribution.svg.png",
+        "photo_credit": "Struthio_camelus_Distribution_updated.png: en:User:Renato Caniatti\r\nAfrica_location_map.svg: Eric Gaba (Sting - fr:Sting)\r\nderivative work: Begoon",
+        "photo_licence": "CC BY-SA 3.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "photo_locale": "/uploads/gl_species/SP0108.webp?s=858e62d6ea"
+      },
+      "apres": {
+        "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Struthio_camelus_-_Etosha_2014_%281%29.jpg/960px-Struthio_camelus_-_Etosha_2014_%281%29.jpg",
+        "photo_credit": "Yathin S Krishnappa",
+        "photo_licence": "CC BY-SA 4.0",
+        "photo_licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "photo_locale": null
       }
     }
   ],

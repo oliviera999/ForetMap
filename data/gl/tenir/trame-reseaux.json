@@ -28,13 +28,15 @@
     {"de": "SP0045", "vers": "SP0023", "description": "Le gorille mange les tiges des marantacées et leur moelle, le cœur tendre de la tige."},
     {"de": "SP0045", "vers": "SP0032", "description": "Le bongo broute les feuilles tendres du sous-bois."},
     {"de": "SP0032", "vers": "SP0031", "description": "Le léopard se cache, puis bondit sur le bongo, surtout sur les jeunes."},
-    {"de": "SP0042", "vers": "SP0033", "type": "frugivorie", "description": "Le calao mange la chair des fruits de palmier, puis rejette la graine plus loin."},
+    {"de": "SP0042", "vers": "SP0033", "type": "frugivorie", "description": "Le calao mange la chair des fruits du raphia, puis rejette la graine entière plus loin."},
     {"de": "SP0039", "vers": "SP0023", "type": "frugivorie", "description": "Le gorille ramasse les gros fruits tombés au pied du moabi."},
     {"de": "SP0039", "vers": "SP0027", "type": "frugivorie", "description": "L'éléphant avale les fruits entiers et sème les graines dans ses crottes, plus loin."},
     {"de": "SP0045", "vers": "SP0026", "description": "L'okapi cueille les feuilles avec sa longue langue."},
     {"de": "SP0026", "vers": "SP0031", "description": "Le léopard est le grand prédateur de l'okapi."},
     {"de": "SP0039", "vers": "SP0024", "type": "frugivorie", "description": "Le chimpanzé mange la chair sucrée des fruits."},
     {"de": "SP0024", "vers": "SP0031", "description": "Un léopard peut surprendre un chimpanzé, surtout un jeune."},
+    {"de": "SP0039", "vers": "SP0030", "type": "frugivorie", "description": "Le potamochère mange les fruits tombés au sol."},
+    {"de": "SP0042", "vers": "SP0024", "type": "herbivorie", "description": "En Ouganda, des chimpanzés mangent le cœur des raphias morts : il contient du sel, rare dans la forêt."},
     {"de": "SP0030", "vers": "SP0031", "description": "Le léopard chasse le potamochère, surtout les jeunes."}
    ],
    "a_discuter": [{"de": "SP0023", "vers": "SP0031", "pourquoi": "Le léopard chasse très rarement un jeune gorille."}],
@@ -56,7 +58,7 @@
     {"code": "SP0101", "nom": "Hyène tachetée", "role": "consommateur"},
     {"code": "SP0107", "nom": "Vautour africain", "role": "consommateur", "regime": "charognard", "precision": "mange les animaux déjà morts"},
     {"code": "SP0109", "nom": "Termite (Macrotermes)", "role": "consommateur"},
-    {"code": "SP0115", "nom": "Andropogon (herbe à éléphant)", "role": "producteur"},
+    {"code": "SP0115", "nom": "Hyparrhenia (grande herbe)", "role": "producteur"},
     {"code": "SP0102", "nom": "Buffle d'Afrique", "role": "consommateur"}
    ],
    "liens_acceptes": [

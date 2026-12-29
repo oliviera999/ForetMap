@@ -184,7 +184,12 @@ UPDATE gl_species
        anecdote = 'Avec son groin et ses défenses, il retourne la terre pour trouver des racines. Il croque aussi des graines : celles-là ne germeront pas.',
        mots_cles = 'Potamochère roux, Potamochoerus porcus, Potamochoerus, mammifère, Suidés, Omnivore, cochon sauvage, groin, défenses, raie blanche, pinceaux, oreilles, racines, bulbes, graines, forêts, Afrique, centrale, Ouest, nuit, crépuscule',
        wikipedia_title = 'Potamochoerus_porcus',
-       wikipedia_url = 'https://fr.wikipedia.org/wiki/Potamochoerus_porcus'
+       wikipedia_url = 'https://fr.wikipedia.org/wiki/Potamochoerus_porcus',
+       photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Potamochoerus_porcus_1.jpg/960px-Potamochoerus_porcus_1.jpg',
+       photo_credit = 'Mark Evans',
+       photo_licence = 'CC BY 2.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/2.0',
+       photo_locale = NULL
  WHERE species_code = 'SP0030' AND BINARY nom_scientifique = BINARY 'Choeropsis liberiensis';
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Exact ! « Hippopotame pygmée » (Choeropsis liberiensis) appartient à la famille des Hippopotamidés. Cousin miniature de l''hippopotame, qui vit dans les forêts humides au lieu des rivières. Il pèse 10 fois moins que l''hippopotame géant, et préfère l''ombre forestière à la grande savane.', 'Exact ! « Potamochère roux » (Potamochoerus porcus) appartient à la famille des Suidés, celle du sanglier. Ce cochon sauvage roux vif retourne la terre des forêts d''Afrique avec son groin et ses défenses.')
  WHERE question_code = 'GQCM0690' AND LOCATE(BINARY 'Exact ! « Hippopotame pygmée » (Choeropsis liberiensis) appartient à la famille des Hippopotamidés. Cousin miniature de l''hippopotame, qui vit dans les forêts humides au lieu des rivières. Il pèse 10 fois moins que l''hippopotame géant, et préfère l''ombre forestière à la grande savane.', feedback_correct) > 0;
@@ -218,8 +223,13 @@ UPDATE gl_species
        description_courte = 'Grand oiseau noir au bec énorme, surmonté d''un grand casque (plus petit chez la femelle), qui mange surtout des fruits.',
        anecdote = 'Quand il vole, ses ailes font un bruit de locomotive qu''on entend de très loin.',
        mots_cles = 'Calao à casque noir, Ceratogymna atrata, Ceratogymna, oiseau, Bucerotidés, Frugivore, Disséminateur de graines, casque, bec, énorme, noir, vol bruyant, ailes, bruit, locomotive, fruits, figues, forêts, Afrique, centrale, Ouest',
-       wikipedia_title = 'Ceratogymna_atrata',
-       wikipedia_url = 'https://fr.wikipedia.org/wiki/Ceratogymna_atrata'
+       wikipedia_title = 'Calao_à_casque_noir',
+       wikipedia_url = 'https://fr.wikipedia.org/wiki/Calao_%C3%A0_casque_noir',
+       photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Ceratogymna_atrata_660519141.jpg/960px-Ceratogymna_atrata_660519141.jpg',
+       photo_credit = 'avocat (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
  WHERE species_code = 'SP0033' AND BINARY nom_scientifique = BINARY 'Ceratogymna elata';
 UPDATE gl_qcm_questions SET question = 'Quel est le nom scientifique de « Calao à casque noir » ?'
  WHERE question_code = 'GQCM0693' AND BINARY question = BINARY 'Quel est le nom scientifique de « Calao à casque jaune » ?';
@@ -251,3 +261,121 @@ UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'C''est
  WHERE question_code = 'GQCM0692' AND LOCATE(BINARY 'C''est la seule antilope où les deux sexes portent des cornes : femelles et mâles sont armés.', feedback_correct) > 0;
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'au crâne nu jaune et noir', 'au crâne nu bleu, noir et rouge')
  WHERE question_code = 'GQCM0694' AND LOCATE(BINARY 'au crâne nu jaune et noir', feedback_correct) > 0;
+
+-- 11) La savane : ce que les fiches et les questions contredisaient d'elles-mêmes.
+UPDATE gl_species SET description_courte = 'Le plus lourd des animaux terrestres, qui modifie la végétation et creuse des points d''eau.'
+ WHERE species_code = 'SP0096' AND BINARY description_courte = BINARY 'Le plus grand mammifère terrestre, qui modifie la végétation et creuse des points d''eau.';
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Le plus grand mammifère terrestre, qui modifie', 'Le plus lourd des animaux terrestres, qui modifie')
+ WHERE question_code = 'GQCM0756' AND LOCATE(BINARY 'Le plus grand mammifère terrestre, qui modifie', feedback_correct) > 0;
+UPDATE gl_species SET description_courte = 'Le plus haut des animaux terrestres, qui broute les feuilles au sommet des acacias.'
+ WHERE species_code = 'SP0097' AND BINARY description_courte = BINARY 'Plus grand mammifère terrestre, qui broute les feuilles au sommet des acacias.';
+UPDATE gl_qcm_questions SET choix_c = 'Plus de 5000 mm'
+ WHERE question_code = 'QCM0262' AND BINARY choix_c = BINARY 'Plus de 5000 mm comme en jungle équatoriale';
+UPDATE gl_qcm_questions SET feedback_c = 'La jungle équatoriale reçoit 1500 à 3000 mm par an, et la savane moins encore : 500 à 1500 mm.'
+ WHERE question_code = 'QCM0262' AND BINARY feedback_c = BINARY 'Non, c''est moins : la jungle reçoit beaucoup plus. La savane est à 500-1500 mm par an.';
+UPDATE gl_qcm_questions SET choix_e = 'Il reste plein, grâce aux pluies de chaque nuit'
+ WHERE question_code = 'QCM0266' AND BINARY choix_e = BINARY 'Il monte directement vers le ciel';
+UPDATE gl_qcm_questions SET feedback_e = 'En saison sèche, il ne pleut presque plus : l''eau s''évapore peu à peu et le lit se découvre.'
+ WHERE question_code = 'QCM0266' AND BINARY feedback_e = BINARY 'Non, l''eau ne monte pas au ciel : le cours d''eau s''assèche, laissant un lit caillouteux.';
+UPDATE gl_qcm_questions SET feedback_c = 'Un baobab n''a pas de durée de vie fixe : il vit des centaines d''années, parfois plus de 1000.'
+ WHERE question_code = 'QCM0252' AND BINARY feedback_c = BINARY 'Non, ce n''est pas une durée fixe : un baobab vit des centaines d''années, souvent plus de 1000.';
+UPDATE gl_qcm_questions SET feedback_d = 'Un baobab peut vivre des siècles, parfois plus de 1000 ans : il traverse des centaines d''étés.'
+ WHERE question_code = 'QCM0252' AND BINARY feedback_d = BINARY 'Non, c''est beaucoup plus : un baobab peut vivre plus de 1000 ans, pas un seul été.';
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'C''est un type de milieu universel.', 'Partout, il y fait chaud, avec une saison sèche et une saison des pluies.')
+ WHERE question_code = 'QCM0284' AND LOCATE(BINARY 'C''est un type de milieu universel.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_e = 'Il existe des savanes sur plusieurs continents tropicaux : l''Afrique, l''Amérique du Sud, l''Australie et l''Asie.'
+ WHERE question_code = 'QCM0284' AND BINARY feedback_e = BINARY 'Non, c''est faux : il existe des savanes sur quatre continents tropicaux.';
+UPDATE gl_qcm_questions SET question = REPLACE(question, 'les termites régulent-elles', 'les termites régulent-ils')
+ WHERE question_code = 'QCM0250' AND LOCATE(BINARY 'les termites régulent-elles', question) > 0;
+UPDATE gl_qcm_questions SET choix_d = 'Ils ne régulent rien du tout'
+ WHERE question_code = 'QCM0250' AND BINARY choix_d = BINARY 'Elles ne régulent rien du tout';
+UPDATE gl_qcm_questions SET feedback_b = REPLACE(feedback_b, 'elles régulent la température', 'ils régulent la température')
+ WHERE question_code = 'QCM0250' AND LOCATE(BINARY 'elles régulent la température', feedback_b) > 0;
+UPDATE gl_qcm_questions SET feedback_e = REPLACE(feedback_e, 'elles régulent la chaleur', 'ils régulent la chaleur')
+ WHERE question_code = 'QCM0250' AND LOCATE(BINARY 'elles régulent la chaleur', feedback_e) > 0;
+UPDATE gl_species SET taille_adulte = '70-90 cm au garrot'
+ WHERE species_code = 'SP0101' AND BINARY taille_adulte = BINARY '1,20-1,80 m au garrot';
+UPDATE gl_species SET anecdote = 'Sa morsure est l''une des plus puissantes mesurées chez un mammifère carnivore : elle broie de gros os.'
+ WHERE species_code = 'SP0101' AND BINARY anecdote = BINARY 'Sa morsure exerce une force comparable à celle d''un crocodile : 5000 N.';
+UPDATE gl_species SET longevite = 'Des siècles, parfois plus de 2000 ans'
+ WHERE species_code = 'SP0111' AND BINARY longevite = BINARY '1000-2500 ans';
+UPDATE gl_species SET observation_terrain = 'Savanes d''Afrique, du Sénégal à l''Afrique du Sud. Géant à voir absolument une fois dans sa vie.'
+ WHERE species_code = 'SP0111' AND BINARY observation_terrain = BINARY 'Madagascar, Afrique du Sud, Sénégal. Géant à voir absolument une fois dans sa vie.';
+UPDATE gl_species SET anecdote = 'Un des plus vieux baobabs datés, au Zimbabwe, avait environ 2450 ans. Il est mort en 2010-2011.'
+ WHERE species_code = 'SP0111' AND BINARY anecdote = BINARY 'Le plus vieux baobab connu avait plus de 2500 ans avant de mourir au Zimbabwe en 2018.';
+UPDATE gl_species SET adaptations_cles = 'Épines, fleurs jaunes parfumées, gomme comestible'
+ WHERE species_code = 'SP0114' AND BINARY adaptations_cles = BINARY 'Épines, fleurs jaunes parfumées, gomme arabique';
+UPDATE gl_species SET anecdote = 'Sa gomme se mange : on en a fait des confiseries. La gomme arabique des sodas, elle, vient surtout de deux autres acacias.'
+ WHERE species_code = 'SP0114' AND BINARY anecdote = BINARY 'Son écorce produit la gomme arabique, utilisée dans les sodas et l''industrie alimentaire.';
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Son écorce produit la gomme arabique, utilisée dans les sodas et l''industrie alimentaire.', 'Sa gomme se mange : on en a fait des confiseries.')
+ WHERE question_code = 'GQCM0774' AND LOCATE(BINARY 'Son écorce produit la gomme arabique, utilisée dans les sodas et l''industrie alimentaire.', feedback_correct) > 0;
+UPDATE gl_species SET nom_commun = 'Hyparrhenia (grande herbe)'
+ WHERE species_code = 'SP0115' AND BINARY nom_commun = BINARY 'Andropogon (herbe à éléphant)';
+UPDATE gl_qcm_questions SET question = 'Quel est le nom scientifique de cette grande herbe qui nourrit les troupeaux de la savane africaine ?'
+ WHERE question_code = 'GQCM0775' AND BINARY question = BINARY 'Quel est le nom scientifique de « Andropogon (herbe à éléphant) » ?';
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, '« Andropogon (herbe à éléphant) » porte le nom scientifique Hyparrhenia rufa', 'Cette grande herbe porte le nom scientifique Hyparrhenia rufa')
+ WHERE question_code = 'GQCM0775' AND LOCATE(BINARY '« Andropogon (herbe à éléphant) » porte le nom scientifique Hyparrhenia rufa', feedback_correct) > 0;
+UPDATE gl_species SET anecdote = 'Ses fruits portent souvent quatre ailes, fines comme du papier.'
+ WHERE species_code = 'SP0118' AND BINARY anecdote = BINARY 'Le mot ''combretum'' a donné en arabe ''koom-bretai'', ancêtre de notre ''gum-arabic''.';
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Le mot ''combretum'' a donné en arabe ''koom-bretai'', ancêtre de notre ''gum-arabic''.', 'Ses fruits portent souvent quatre ailes, fines comme du papier.')
+ WHERE question_code = 'GQCM0778' AND LOCATE(BINARY 'Le mot ''combretum'' a donné en arabe ''koom-bretai'', ancêtre de notre ''gum-arabic''.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET choix_c = 'L''oiseau vient seulement s''y reposer'
+ WHERE question_code = 'QCM0275' AND BINARY choix_c = BINARY 'L''oiseau parasite l''animal';
+UPDATE gl_qcm_questions SET feedback_c = 'Il fait bien plus que se reposer : il picore des tiques toute la journée.'
+ WHERE question_code = 'QCM0275' AND BINARY feedback_c = BINARY 'Non, l''oiseau ne parasite pas : au contraire, il débarrasse l''animal de ses parasites.';
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Les deux y gagnent : c''est une symbiose.', 'Le plus souvent, les deux y gagnent : c''est une symbiose. L''oiseau boit pourtant aussi un peu de sang, sur les plaies.')
+ WHERE question_code = 'QCM0275' AND LOCATE(BINARY 'Les deux y gagnent : c''est une symbiose.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'les plus anciens fossiles humains (comme Lucy)', 'de très anciens fossiles de notre grande famille (comme Lucy)')
+ WHERE question_code = 'QCM0263' AND LOCATE(BINARY 'les plus anciens fossiles humains (comme Lucy)', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Il occupe ainsi une « niche » différente du lion, plus actif à d''autres moments.', 'Le lion chasse souvent la nuit, lui aussi, mais il vise de plus grosses proies.')
+ WHERE question_code = 'QCM0279' AND LOCATE(BINARY 'Il occupe ainsi une « niche » différente du lion, plus actif à d''autres moments.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'environ 30 000 éléphants sont tués chaque année, malgré l''interdiction du commerce international.', 'vers 2011, plus de 30 000 éléphants étaient tués chaque année. Le braconnage a baissé depuis, mais il continue.')
+ WHERE question_code = 'QCM0291' AND LOCATE(BINARY 'environ 30 000 éléphants sont tués chaque année, malgré l''interdiction du commerce international.', feedback_correct) > 0;
+UPDATE gl_qcm_questions SET feedback_d = REPLACE(feedback_d, 'elles enrichissent le sol et structurent', 'ils enrichissent le sol et structurent')
+ WHERE question_code = 'QCM0276' AND LOCATE(BINARY 'elles enrichissent le sol et structurent', feedback_d) > 0;
+
+-- 12) Des photos qui montrent la bonne espèce (la carte de répartition de l'autruche, le gorille de montagne…).
+UPDATE gl_species
+   SET photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Picathartes_oreas_662436821.jpg/960px-Picathartes_oreas_662436821.jpg',
+       photo_credit = 'avocat (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0034' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/PicathartesReichenow.jpg/960px-PicathartesReichenow.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Western_lowland_silverback_resting_on_forest_floor.jpg/960px-Western_lowland_silverback_resting_on_forest_floor.jpg',
+       photo_credit = 'JosepMGracia',
+       photo_licence = 'CC BY-SA 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by-sa/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0023' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Mountain_gorilla_%28Gorilla_beringei_beringei%29_yawn.jpg/960px-Mountain_gorilla_%28Gorilla_beringei_beringei%29_yawn.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Khaya_anthotheca%2C_Ndowoyo%2C_Chipinge%2C_Zimbabwe_1.jpg/960px-Khaya_anthotheca%2C_Ndowoyo%2C_Chipinge%2C_Zimbabwe_1.jpg',
+       photo_credit = 'i_c_riddell (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0036' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Khaya_senegalensis_MS_2037.JPG/960px-Khaya_senegalensis_MS_2037.JPG';
+UPDATE gl_species
+   SET photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Raphia_farinifera%2C_Lilongwe%2C_Malawi_1.jpg/960px-Raphia_farinifera%2C_Lilongwe%2C_Malawi_1.jpg',
+       photo_credit = 'william_stephens (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0042' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Raphia_australis.jpg/960px-Raphia_australis.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Megaphrynium_macrostachyum_649250870.jpg/960px-Megaphrynium_macrostachyum_649250870.jpg',
+       photo_credit = 'Philippe Hornus',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0045' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/4/4a/Maranta_leuconeura3.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Struthio_camelus_-_Etosha_2014_%281%29.jpg/960px-Struthio_camelus_-_Etosha_2014_%281%29.jpg',
+       photo_credit = 'Yathin S Krishnappa',
+       photo_licence = 'CC BY-SA 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by-sa/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0108' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Struthio_camelus_distribution.svg/960px-Struthio_camelus_distribution.svg.png';
+UPDATE gl_species SET description_courte = 'Grande herbe du sous-bois, aux larges feuilles. La photo montre une de ses cousines du Gabon, Megaphrynium macrostachyum.'
+ WHERE species_code = 'SP0045' AND BINARY description_courte = BINARY 'Genre de Marantacées tropicales ; l’identification à l’espèce nécessite des caractères complémentaires.';

@@ -120,6 +120,14 @@
           "vers": "SP0031"
         },
         {
+          "de": "SP0039",
+          "vers": "SP0030"
+        },
+        {
+          "de": "SP0042",
+          "vers": "SP0024"
+        },
+        {
           "de": "SP0030",
           "vers": "SP0031"
         }
@@ -199,7 +207,7 @@
         },
         {
           "code": "SP0115",
-          "nom": "Andropogon (herbe à éléphant)",
+          "nom": "Hyparrhenia (grande herbe)",
           "role": "producteur"
         },
         {
