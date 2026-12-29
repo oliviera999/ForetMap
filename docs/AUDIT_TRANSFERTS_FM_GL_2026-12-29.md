@@ -276,7 +276,7 @@ T1 à T19 : traités le 29/12/2026, détail dans `CHANGELOG.md`. Ce que le trava
 - **T16.** Encore sans protection dans G&L : chapitres et plateau, zones du royaume, pages de contenu, tutoriels, réseau
   trophique, comptes, réglages, packs mascotte. Dans ForetMap : l'éditeur de quiz, et une plante modifiée par le
   connecteur, qui n'avance pas `edit_revision`.
-- **T17.** 411 questions sur 1 027 ont une notion ; les autres portent sur des noms, des records, la géographie ou la
+- **T17.** 425 questions sur 1 027 ont une notion ; les autres portent sur des noms, des records, la géographie ou la
   géologie. Pas d'écran pour modifier un rattachement : il faut une migration.
 - **T18.** Défauts anciens des imports de G&L, gardés tels quels : une question importée sur un emplacement déjà pris
   (biome, catégorie, numéro) remplace l'autre sans prévenir ; un statut vide réactive une question désactivée ; le
