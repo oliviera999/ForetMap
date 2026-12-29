@@ -1,5 +1,6 @@
 /**
- * Côté client du verrou optimiste des fiches éditées par les profs (`lib/editRevision.js`).
+ * Côté client du verrou optimiste des fiches éditées par les profs, commun à ForetMap
+ * (`lib/editRevision.js`) et à G&L (`lib/glEditRevision.js`).
  *
  * Une « session d'édition » par fiche ouverte : elle retient la révision de départ, l'envoie
  * avec chaque enregistrement (`expected_revision`) et adopte celle que renvoie le serveur, pour
@@ -56,6 +57,20 @@ export function createEditRevisionSession(initialRevision, { confirmOverwrite } 
   let revision = normalizeRevision(initialRevision);
   let declined = false;
   let chain = Promise.resolve();
+  let enCours = 0;
+
+  /** File d'attente ; libre, la tâche part tout de suite (écran qui se ferme). */
+  function enfiler(task) {
+    const libre = enCours === 0;
+    enCours += 1;
+    const run = libre ? task() : chain.then(task);
+    chain = run
+      .catch(() => undefined)
+      .then(() => {
+        enCours -= 1;
+      });
+    return run;
+  }
 
   const adopt = (response) => {
     const next = normalizeRevision(response?.edit_revision);
@@ -69,7 +84,7 @@ export function createEditRevisionSession(initialRevision, { confirmOverwrite } 
    * @returns {Promise<R>}
    */
   function save(send) {
-    const run = chain.then(async () => {
+    return enfiler(async () => {
       if (declined) throw new Error(EDIT_CONFLICT_DECLINED_MESSAGE);
       try {
         return adopt(await send(revision));
@@ -83,8 +98,6 @@ export function createEditRevisionSession(initialRevision, { confirmOverwrite } 
         return adopt(await send(null));
       }
     });
-    chain = run.catch(() => undefined);
-    return run;
   }
 
   /**
@@ -94,9 +107,7 @@ export function createEditRevisionSession(initialRevision, { confirmOverwrite } 
    * d’avant.
    */
   function enqueue(task) {
-    const run = chain.then(() => task());
-    chain = run.catch(() => undefined);
-    return run;
+    return enfiler(async () => task());
   }
 
   /** Adopte une révision déjà posée par une autre écriture de cette même session. */

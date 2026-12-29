@@ -86,8 +86,8 @@ import {
 } from '../services/offlineOutbox.js';
 import { isDeviceOffline } from '../shared/networkStatus.js';
 import { TaskDoneRefusedNotice } from './tasks/TaskDoneRefusedNotice.jsx';
-import { useEditConflictConfirm } from '../hooks/useEditConflictConfirm.js';
-import { createEditRevisionSession, withExpectedRevision } from '../utils/editRevision.js';
+import { useEditConflictConfirm } from '../shared/hooks/useEditConflictConfirm.js';
+import { createEditRevisionSession, withExpectedRevision } from '../shared/editRevision.js';
 import { usePublicSettings } from '../contexts/PublicSettingsContext.jsx';
 import { useSession } from '../contexts/SessionContext.jsx';
 import { useData } from '../contexts/DataContext.jsx';
