@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : le premier monde se raconte dans l'ordre, jungle puis savane
+
+- **Les planches projetées** : trois images de jungle à l'ouverture, la savane de nuit au camp. Avant, c'était l'inverse.
+- **Le mot du Passeur** lit les deux pages de la jungle avant celles de la savane.
+- **Deux textes du chapitre** : la savane vient « au sortir de la jungle » et « plus au nord ».
+- **Trois faits** : l'étoile fixe est « encore basse » près de l'équateur (`ep-IV-08`) ; les termites emportent l'herbe morte
+  et ne mangent plus les carcasses (`page-savane`) ; la liane à eau n'est plus dite « buvable » (`SP0043`, `GQCM0703`).
+- Migration `432`. Les planches et le Passeur suivent leurs fichiers, à la synchronisation du déploiement.
+
 ### Documentation — G&L : audit du premier monde
 
 - `docs/AUDIT_GL_MONDE_1_2026-12-29.md` : textes, images, questions et fiches de la jungle et de la savane. La jungle vient

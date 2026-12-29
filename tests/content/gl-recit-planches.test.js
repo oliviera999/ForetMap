@@ -18,8 +18,8 @@ const { findForbiddenString } = require('../../lib/shared/glGardeFousCore');
  * une scène ici, c'est l'avoir regardée.
  */
 const SCENES_RELUES = [
-  'recit_01-chap1_savane-emerveillement',
-  'recit_01-chap1_le-carnet-dans-la-savane',
+  'biome-realiste_jungle',
+  'biome_jungle',
   'recit_01-chap1_page-se-recolore',
   'recit_01-chap1_point-d-eau-tari',
   'recit_01-chap1_lecture-du-carnet-nuit',
@@ -69,6 +69,17 @@ test('une scène ou une page, jamais les deux ; la scène est relue', () => {
     planches.filter((p) => p.feuillet_code).map((p) => p.feuillet_code),
     ['ep-IV-01', 'ep-IV-08'],
   );
+});
+
+test('monde 1 : la jungle à l’ouverture, la savane au camp (le chemin va dans ce sens)', () => {
+  const scenes = (moment) =>
+    planches.filter((p) => p.plateau === 1 && p.moment === moment && p.scene).map((p) => p.scene);
+  assert.deepEqual(scenes('ouverture'), [
+    'biome-realiste_jungle',
+    'recit_01-chap1_lecture-du-carnet-nuit',
+    'biome_jungle',
+  ]);
+  assert.deepEqual(scenes('camp'), ['recit_01-chap1_page-se-recolore']);
 });
 
 test('les textes tiennent les garde-fous et se lisent en une ou deux phrases courtes', () => {

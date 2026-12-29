@@ -9,6 +9,10 @@ regardées ; adresses des images testées. Questions et fiches relues par deux r
 « Appui » des tableaux : **source** (vérifié en ligne, § 9), **vu** (constaté dans la base ou sur l'image),
 **à sourcer** (connaissance générale : à confirmer avant de corriger).
 
+> **Suite, le même jour** : O1 à O5, la liane à eau, la page de la savane (termites) et l'étoile d'`ep-IV-08` sont corrigés
+> (fichiers `data/gl/tenir` et migration `432`). Les constats ci-dessous décrivent l'état **d'avant**. Les images de jungle
+> de l'ouverture ont encore les défauts du § 3.2 (I5) : elles sont provisoires.
+
 ## 1. La réponse : oui, la jungle d'abord, puis la savane
 
 | Cases   | Milieu                             |

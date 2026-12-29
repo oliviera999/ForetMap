@@ -5,7 +5,7 @@
     {
       "plateau": 1,
       "moment": "ouverture",
-      "scene": "recit_01-chap1_savane-emerveillement",
+      "scene": "biome-realiste_jungle",
       "texte": "D’abord la jungle, où le jour s’éteint sous les feuilles. Puis la savane, dorée, sous un ciel sans hiver.",
       "ordre": 1,
       "code": "rp-p1-ouverture-1"
@@ -13,7 +13,7 @@
     {
       "plateau": 1,
       "moment": "ouverture",
-      "scene": "recit_01-chap1_le-carnet-dans-la-savane",
+      "scene": "recit_01-chap1_lecture-du-carnet-nuit",
       "texte": "Sélène a commencé ici. Les pages de son carnet se sont dispersées dans le paysage.",
       "ordre": 2,
       "code": "rp-p1-ouverture-2"
@@ -21,7 +21,7 @@
     {
       "plateau": 1,
       "moment": "ouverture",
-      "scene": "recit_01-chap1_page-se-recolore",
+      "scene": "biome_jungle",
       "texte": "Un peuple trouve une page. L’autre la tient. C’est ensemble que le carnet reprend ses couleurs.",
       "ordre": 3,
       "code": "rp-p1-ouverture-3"
@@ -44,7 +44,7 @@
     {
       "plateau": 1,
       "moment": "camp",
-      "scene": "recit_01-chap1_lecture-du-carnet-nuit",
+      "scene": "recit_01-chap1_page-se-recolore",
       "texte": "À la nuit tombée, on ouvre le carnet. Des pages tiennent. D’autres pâlissent encore. Demain, la route continue vers le nord.",
       "ordre": 1,
       "code": "rp-p1-camp-1"

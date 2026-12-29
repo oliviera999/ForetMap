@@ -108,6 +108,7 @@ chasse initialisées, les Héritages de la classe versés.
 | 427 | réseau trophique (audit du 28/12/2026) : type `necrophagie` dans les deux ENUM ; `gl_species_interactions.source_ref` et `trame_biome` (la ligne versée par la Trame suit `trame-reseaux.json`, une saisie à la main ne bouge pas) ; liens faux retirés, espèces isolées reliées |
 | 430 | suite de l'audit du réseau trophique : photo du lemming, fiche `SP0278` (amadouvier, décomposeur), noms des palétuviers noir et blanc remis à l'endroit, espèces isolées reliées avec leur source |
 | 431 | l'otocyon (`DEC-197`) : fiche `SP0279` (savane), son lien avec les termites (`SP0109`), question `GQCM9306` rattachée à la fiche |
+| 432 | le monde 1 dans l'ordre du voyage (légende du récit, « Plus au nord ») ; l'étoile « encore basse » (`ep-IV-08`), les termites (`page-savane`), la liane à eau (`SP0043`, `GQCM0703`) |
 
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;
