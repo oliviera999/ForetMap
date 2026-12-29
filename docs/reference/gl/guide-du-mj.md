@@ -224,7 +224,7 @@ beaucoup, le voile ne fait plus rien taire. Une réponse à revoir n'en fait tai
 
 | Milieu                | Ce qu'on entend, dans l'ordre où cela se tait                                                               |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Jungle                | calao à casque jaune, chimpanzé commun, éléphant de forêt                                                   |
+| Jungle                | calao, chimpanzé commun, éléphant de forêt                                                                  |
 | Savane                | zèbre des plaines, gnou bleu, lion d'Afrique, hyène tachetée                                                |
 | Sahara                | sirli du désert (une alouette), dromadaire, fennec                                                          |
 | Forêt méditerranéenne | cigale plébéienne, cerf élaphe (le brame), sanglier, grand-duc d'Europe                                     |

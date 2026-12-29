@@ -37,3 +37,12 @@ test('applyGlLegacyMediaRefs — réécrit les images biome legacy', async () =>
   );
   assert.match(output, /\/uploads\/media-library\/image\/2026\/06\/jungle\.png/);
 });
+
+test('resolveLegacyGlStableKey — les quatre images de pages restées sans équivalent (audit du 29/12)', async () => {
+  const { resolveLegacyGlStableKey } = await import('../src/gl/utils/glLegacyMediaUrl.js');
+  const cle = (nom) => resolveLegacyGlStableKey(`/uploads/media-library/image/${nom}.png`);
+  assert.strictEqual(cle('gl-biome-jungle-afc-scene-riviere'), 'biome-realiste_jungle-riviere');
+  assert.strictEqual(cle('gl-biome-mangrove-01'), 'biome_mangrove');
+  assert.strictEqual(cle('gl-coupe-jungle-sol'), 'biocenose_jungle');
+  assert.strictEqual(cle('gl-biome-toundra-scene-cote'), 'biome-realiste_toundra-hiver_2');
+});

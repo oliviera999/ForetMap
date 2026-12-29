@@ -335,7 +335,7 @@ titre côté élève, ou la passer.
 (chantier « pages », lot recit-1, `DEC-167`, `DEC-170`). Trois moments par monde : `ouverture` (premier tour),
 `route` (tour 3 ; au plateau 1, la séance où le voile s'ouvre), `camp`. Une planche porte **une scène et son texte, ou
 une page**, jamais les deux : la page s'affiche en entier et se lit à voix haute (« Lue par le Passeur »).
-`scene` : clé d'image de la médiathèque (`recit_0N-chapN_*`), dans la liste relue de
+`scene` : clé d'image de la médiathèque (`recit_0N-chapN_*`, ou l'image d'un milieu : `biome_*`), dans la liste relue de
 `tests/content/gl-recit-planches.test.js` ; une image absente laisse le texte seul. `texte` : une ou deux phrases,
 apostrophe typographique, aucune des chaînes interdites. `ordre` : 1, 2, 3… sans trou dans un moment. Changer un texte
 change ce qui se rejoue, jamais les moments déjà ouverts d'une partie (`gl_game_recit_moments`).
