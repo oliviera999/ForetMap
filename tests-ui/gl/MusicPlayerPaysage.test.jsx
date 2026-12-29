@@ -2,8 +2,8 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 
 /**
- * Pilote du paysage sonore : pendant le jeu, les sons de la nature prennent la place de la
- * musique ; s'ils ne peuvent pas jouer, la musique reste.
+ * Le paysage sonore : pendant le jeu, un animal du milieu passe de temps à autre. La musique ne
+ * s'arrête jamais pour lui, elle baisse un peu.
  */
 
 vi.mock('../../src/gl/assets/index.js', async (importOriginal) => ({
@@ -27,7 +27,17 @@ const annoncer = () => ecouteurs.forEach((fn) => fn({ surface: 'projection', dur
 
 import { MusicPlayer, GL_PROJECTION_SON_KEY } from '../../src/gl/components/MusicPlayer.jsx';
 import { paysageDuMoment } from '../../src/gl/utils/glPaysageSonore.js';
-import { GL_PAYSAGE_RETENUE } from '../../src/gl/hooks/useGlPaysageSonore.js';
+import {
+  GL_PAYSAGE_DISCRETION,
+  GL_PAYSAGE_RETENUE,
+} from '../../src/gl/hooks/useGlPaysageSonore.js';
+import { GL_MUSIQUE_SOUS_LA_NATURE } from '../../src/gl/hooks/useGLPlateauMusic.js';
+import {
+  GL_PAYSAGE_ENTREE_S,
+  GL_PAYSAGE_PASSAGE,
+  GL_PAYSAGE_PAUSE_S,
+  GL_PAYSAGE_REPORT_S,
+} from '../../src/gl/utils/glPaysageMoteur.js';
 import { resetGlAudioContext } from '../../src/gl/utils/glVoyageurSounds.js';
 
 const trace = { gains: [], sources: [], etat: 'running', ecoutes: new Set() };
@@ -103,13 +113,23 @@ const lecteur = (props) => (
   <MusicPlayer plateauNumber={3} biomeSlug="foret_caducifoliee" paysage={foret()} {...props} />
 );
 const etat = () => screen.getByTestId('gl-plateau-music').getAttribute('data-paysage');
+const passage = () => screen.getByTestId('gl-plateau-music').getAttribute('data-passage');
 const musique = () => lecteurs.some((l) => l.src);
-/** Volumes, dans l'ordre de branchement : ensemble, vivants, place (sous un son), vent, les quatre sons. */
+const volumeMusique = () => lecteurs.find((l) => l.src)?.volume;
+const pret = (milieu = 'foret_caducifoliee') => waitFor(() => expect(etat()).toBe(milieu));
+const passer = (secondes) => act(() => vi.advanceTimersByTimeAsync(secondes * 1000));
+/** Jusqu'au milieu du premier passage : le vent et l'animal s'entendent. */
+const jusquAuPassage = () => passer(GL_PAYSAGE_ENTREE_S + GL_PAYSAGE_PASSAGE.ventAvant + 0.5);
+/** Volumes, dans l'ordre de branchement : ensemble, vivants, place (sous un son), vent, l'animal. */
 const volumes = () => trace.gains.map((g) => g.gain.value);
 
 describe('MusicPlayer : le paysage sonore', () => {
   let reponse;
   beforeEach(() => {
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'],
+    });
     Object.assign(trace, { gains: [], sources: [], etat: 'running', ecoutes: new Set() });
     lecteurs.length = 0;
     resetGlAudioContext();
@@ -135,35 +155,30 @@ describe('MusicPlayer : le paysage sonore', () => {
     localStorage.clear();
   });
 
-  test('à l’ouverture, la musique ; pendant le jeu, la forêt ; à la clôture, la musique', async () => {
+  test('la musique ne s’arrête jamais ; un animal passe, elle baisse un peu, puis remonte', async () => {
     const { rerender } = render(lecteur({ paysageSEntend: false }));
-    await waitFor(() => expect(musique()).toBe(true));
+    await waitFor(() => expect(volumeMusique()).toBeCloseTo(0.7));
     expect(etat()).toBe('');
     rerender(lecteur({ paysageSEntend: true }));
-    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
-    await waitFor(() => expect(musique()).toBe(false));
-    expect(trace.sources).toHaveLength(5);
-    expect(trace.sources.every((s) => s.loop)).toBe(true);
+    await pret();
+    expect(trace.sources).toHaveLength(0);
+    expect([musique(), passage()]).toEqual([true, 'false']);
+    await jusquAuPassage();
+    expect(trace.sources).toHaveLength(2);
+    expect(passage()).toBe('true');
+    const sousLaNature = 0.7 * GL_MUSIQUE_SOUS_LA_NATURE.volume;
+    await waitFor(() => expect(volumeMusique()).toBeCloseTo(sousLaNature));
+    await passer(20);
+    expect(passage()).toBe('false');
+    await waitFor(() => expect(volumeMusique()).toBeCloseTo(0.7));
     rerender(lecteur({ paysageSEntend: false }));
-    await waitFor(() => expect(musique()).toBe(true));
-    expect(etat()).toBe('');
-    expect(trace.sources.every((s) => s.stop.mock.calls.length === 1)).toBe(true);
+    await waitFor(() => expect(etat()).toBe(''));
+    await passer(600);
+    expect(trace.sources).toHaveLength(2);
+    expect(musique()).toBe(true);
   });
 
-  test('un son se tait, puis une page tenue le ramène, sans relancer les autres', async () => {
-    const { rerender } = render(lecteur({ paysageSEntend: true }));
-    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
-    const pleins = volumes().slice(4);
-    expect(pleins.every((v) => v > 0)).toBe(true);
-    rerender(lecteur({ paysageSEntend: true, paysage: foret(0, 1) }));
-    expect(volumes().slice(4)).toEqual([0, 0, pleins[2], pleins[3]]);
-    expect(volumes()[3]).toBeGreaterThan(0);
-    rerender(lecteur({ paysageSEntend: true, paysage: foret(1, 1) }));
-    expect(volumes().slice(4)).toEqual([0, ...pleins.slice(1)]);
-    expect(trace.sources).toHaveLength(5);
-  });
-
-  test('un fichier manque, ou le contexte attend un geste : la musique reste', async () => {
+  test('un fichier manque, ou le contexte attend un geste : la musique seule', async () => {
     reponse = () => Promise.resolve({ ok: false, status: 404 });
     const { unmount } = render(lecteur({ paysageSEntend: true }));
     await waitFor(() => expect(musique()).toBe(true));
@@ -178,83 +193,93 @@ describe('MusicPlayer : le paysage sonore', () => {
     expect(etat()).toBe('');
     trace.etat = 'running';
     act(() => trace.ecoutes.forEach((fn) => fn()));
-    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
+    await pret();
   });
 
-  test('la caravane change de milieu : celui d’avant joue jusqu’à ce que le nouveau soit prêt', async () => {
+  test('la caravane change de milieu : celui d’avant reste jusqu’à ce que le nouveau soit prêt', async () => {
     const lande = paysageDuMoment({ biomeSlug: 'landes' });
     const { rerender } = render(lecteur({ paysageSEntend: true }));
-    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
-    await waitFor(() => expect(musique()).toBe(false));
+    await pret();
+    await jusquAuPassage();
     let livrer;
     const attente = new Promise((resolve) => (livrer = resolve));
     reponse = () => attente;
     rerender(lecteur({ paysageSEntend: true, paysage: lande }));
     await act(async () => {});
-    expect(trace.sources).toHaveLength(5);
     expect(trace.sources.some((s) => s.stop.mock.calls.length)).toBe(false);
-    expect(musique()).toBe(false);
     await act(async () => livrer({ ok: true, arrayBuffer: () => new ArrayBuffer(8) }));
-    await waitFor(() => expect(trace.sources).toHaveLength(10));
-    expect(trace.sources.slice(0, 5).every((s) => s.stop.mock.calls.length === 1)).toBe(true);
-    expect(musique()).toBe(false);
-    expect(etat()).toBe('landes');
+    await waitFor(() => expect(trace.sources.every((s) => s.stop.mock.calls.length)).toBe(true));
+    expect([etat(), passage(), trace.sources.length]).toEqual(['landes', 'false', 2]);
+    // Un animal vient de passer : le nouveau milieu attend son tour, lui aussi.
+    await passer(GL_PAYSAGE_PAUSE_S.min + GL_PAYSAGE_PASSAGE.ventAvant + 0.5);
+    expect(trace.sources).toHaveLength(4);
+    expect(musique()).toBe(true);
   });
 
   test('le nouveau milieu ne se charge pas : la musique, pas les sons du milieu d’avant', async () => {
     const { rerender } = render(lecteur({ paysageSEntend: true }));
-    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
+    await pret();
     reponse = () => Promise.resolve({ ok: false, status: 404 });
     rerender(lecteur({ paysageSEntend: true, paysage: paysageDuMoment({ biomeSlug: 'savane' }) }));
     await waitFor(() => expect(etat()).toBe(''));
-    await waitFor(() => expect(musique()).toBe(true));
-    expect(trace.sources.every((s) => s.stop.mock.calls.length === 1)).toBe(true);
+    await jusquAuPassage();
+    expect(trace.sources).toHaveLength(0);
+    expect(musique()).toBe(true);
   });
 
-  test('une question montrée baisse tout ; le voile qui avance retient le vivant, pas le vent', async () => {
-    const { rerender } = render(lecteur({ paysageSEntend: true }));
-    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
-    expect(volumes()[0]).toBe(1);
-    rerender(lecteur({ paysageSEntend: true, attenue: true }));
-    expect(volumes()[0]).toBeCloseTo(0.4);
+  test('pendant une question, aucun passage ne commence ; celui qui joue baisse', async () => {
+    const { rerender } = render(lecteur({ paysageSEntend: true, attenue: true }));
+    await pret();
+    await jusquAuPassage();
+    expect(trace.sources).toHaveLength(0);
     rerender(lecteur({ paysageSEntend: true }));
-    vi.useFakeTimers();
+    await passer(GL_PAYSAGE_REPORT_S + GL_PAYSAGE_PASSAGE.ventAvant + 0.5);
+    expect(trace.sources).toHaveLength(2);
+    expect(volumes()[0]).toBeCloseTo(GL_PAYSAGE_DISCRETION);
+    rerender(lecteur({ paysageSEntend: true, attenue: true }));
+    expect(volumes()[0]).toBeCloseTo(0.4 * GL_PAYSAGE_DISCRETION);
+    await waitFor(() => expect(volumeMusique()).toBeCloseTo(0.7 * 0.4));
+  });
+
+  test('le voile qui avance retient l’animal, pas le vent', async () => {
+    const { rerender } = render(lecteur({ paysageSEntend: true }));
+    await pret();
+    await jusquAuPassage();
+    const [ensemble, , , vent] = volumes();
     rerender(lecteur({ paysageSEntend: true, palir: 1 }));
     expect(volumes()[1]).toBe(GL_PAYSAGE_RETENUE.volume);
-    expect(volumes()[0]).toBe(1);
-    act(() => vi.advanceTimersByTime(5000));
+    expect([volumes()[0], volumes()[3]]).toEqual([ensemble, vent]);
+    await passer(4);
     expect(volumes()[1]).toBe(1);
   });
 
   test('un son du tour la baisse, sauf pendant une question ; « Couper le son » la coupe net', async () => {
     const { rerender } = render(lecteur({ paysageSEntend: true }));
-    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
+    await pret();
+    await jusquAuPassage();
     rerender(lecteur({ paysageSEntend: true, attenue: true }));
     act(() => annoncer());
     expect(volumes()[2]).toBe(1);
     rerender(lecteur({ paysageSEntend: true }));
     act(() => annoncer());
-    expect([volumes()[0], volumes()[2]]).toEqual([1, 0.5]);
+    expect(volumes()[2]).toBe(0.5);
     fireEvent.click(screen.getByRole('button', { name: 'Couper le son' }));
     await waitFor(() => expect(etat()).toBe(''));
-    expect(trace.sources.slice(0, 5).every((s) => s.stop.mock.calls[0][0] < 1)).toBe(true);
+    expect(trace.sources.every((s) => s.stop.mock.calls.at(-1)[0] < 1)).toBe(true);
+    expect(passage()).toBe('false');
   });
 
-  test('curseur « Nature » : à zéro, la musique revient et l’écran est prévenu', async () => {
+  test('curseur « Nature » : à zéro, plus aucun passage, et l’écran est prévenu', async () => {
     const onNature = vi.fn();
     render(lecteur({ paysageSEntend: true, onNature }));
-    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
+    await pret();
     fireEvent.click(screen.getByRole('button', { name: 'Volumes' }));
     fireEvent.change(screen.getByRole('slider', { name: 'Nature' }), { target: { value: '0' } });
-    await waitFor(() => expect(musique()).toBe(true));
-    expect(etat()).toBe('');
+    await waitFor(() => expect(etat()).toBe(''));
+    await jusquAuPassage();
+    expect(trace.sources).toHaveLength(0);
+    expect(musique()).toBe(true);
     expect(onNature).toHaveBeenLastCalledWith(false);
-  });
-
-  test('au camp, la forêt joue sur la musique, qui baisse', async () => {
-    render(lecteur({ paysageSEntend: true, auCamp: true }));
-    await waitFor(() => expect(etat()).toBe('foret_caducifoliee'));
-    await waitFor(() => expect(lecteurs.find((l) => l.src)?.volume).toBeCloseTo(0.7 * 0.4));
   });
 
   test('un milieu sans paysage : aucun curseur « Nature »', async () => {

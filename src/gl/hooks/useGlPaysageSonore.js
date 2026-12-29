@@ -12,6 +12,9 @@ import {
   GL_MUSIQUE_SOUS_UN_SON,
 } from './useGLPlateauMusic.js';
 
+/** Les sons de la nature restent discrets, sous le volume des sons du tour. */
+export const GL_PAYSAGE_DISCRETION = 0.7;
+
 /** Le voile avance : le vivant se retient, le vent reste (volume, puis durées en secondes). */
 export const GL_PAYSAGE_RETENUE = Object.freeze({
   volume: 0.25,
@@ -21,15 +24,15 @@ export const GL_PAYSAGE_RETENUE = Object.freeze({
 });
 
 /**
- * Joue le paysage sonore du moment (`paysageDuMoment`) sur la projection, à la place de la musique.
+ * Joue le paysage sonore du moment (`paysageDuMoment`) sur la projection, **avec** la musique : de
+ * temps en temps, un animal passe, et elle baisse le temps du passage.
  *
- * Rend `true` quand il joue **vraiment** : fichiers chargés, contexte audio en marche. Sinon la
- * musique garde sa place (fichier manquant, navigateur qui attend un geste) : jamais un silence
- * sans raison.
+ * Rend `{ joue, passage }` : `joue`, le paysage est lancé (fichiers chargés, contexte audio en
+ * marche) ; `passage`, on entend la nature en ce moment.
  *
  * - `actif` : le son est activé sur ce poste, et le curseur « Nature » n'est pas à zéro.
  * - `sEntend` : c'est le moment (`paysageSEntend`). Les fichiers se chargent avant.
- * - `attenue` : une question est montrée, tout baisse (× 0,4), comme la musique.
+ * - `attenue` : une question est montrée. Aucun passage ne commence ; celui qui joue baisse (× 0,4).
  * - `palir` (compteur) : le voile avance, le vivant se retient trois secondes. Aucun son ajouté.
  */
 export function useGlPaysageSonore({
@@ -42,12 +45,15 @@ export function useGlPaysageSonore({
 }) {
   const [charge, setCharge] = useState(null);
   const [enMarche, setEnMarche] = useState(false);
+  const [passage, setPassage] = useState(false);
   const moteurRef = useRef(null);
+  // La fin du dernier passage, d'un tour ou d'un milieu à l'autre.
+  const memoireRef = useRef({ fin: -Infinity });
   const voulu = actif && Boolean(paysage);
   const milieu = voulu ? paysage.milieu : null;
   const paysageRef = useRef(paysage);
   paysageRef.current = paysage;
-  const niveau = volume * (attenue ? GL_MUSIQUE_ATTENUATION : 1);
+  const niveau = volume * GL_PAYSAGE_DISCRETION * (attenue ? GL_MUSIQUE_ATTENUATION : 1);
   const niveauRef = useRef(niveau);
   niveauRef.current = niveau;
   const attenueRef = useRef(attenue);
@@ -87,7 +93,7 @@ export function useGlPaysageSonore({
         if (encore)
           setCharge((c) => (c?.milieu === milieu ? c : { milieu, paysage: aCharger, tampons }));
       })
-      // Un fichier manque : la musique, jamais les sons du milieu d'avant.
+      // Un fichier manque : la musique seule, jamais les sons du milieu d'avant.
       .catch(() => encore && setCharge(null));
     return () => {
       encore = false;
@@ -95,8 +101,8 @@ export function useGlPaysageSonore({
     // `sEntend` : un chargement manqué se retente au tour suivant.
   }, [milieu, sEntend]);
 
-  // La caravane change de milieu : celui d'avant joue jusqu'à ce que le nouveau soit chargé, puis
-  // l'un fond dans l'autre. La musique ne revient pas entre les deux.
+  // La caravane change de milieu : celui d'avant reste jusqu'à ce que le nouveau soit chargé, puis
+  // l'un fond dans l'autre.
   const joue = Boolean(milieu && sEntend && enMarche && charge);
 
   useEffect(() => {
@@ -104,7 +110,11 @@ export function useGlPaysageSonore({
     if (!ctx) return undefined;
     const aJouer =
       paysageRef.current?.milieu === charge.milieu ? paysageRef.current : charge.paysage;
-    const moteur = lancerPaysage(ctx, aJouer, charge.tampons);
+    const moteur = lancerPaysage(ctx, aJouer, charge.tampons, {
+      onPassage: setPassage,
+      peutPasser: () => !attenueRef.current,
+      memoire: memoireRef.current,
+    });
     moteurRef.current = moteur;
     moteur.niveau(niveauRef.current, GL_PAYSAGE_FONDU_S);
     return () => {
@@ -169,5 +179,5 @@ export function useGlPaysageSonore({
     };
   }, [joue]);
 
-  return joue;
+  return { joue, passage };
 }

@@ -12,8 +12,11 @@ haut-parleurs de la salle.
 > du § 8. Les § 2 à 6 décrivent l'état **d'avant**. L'abonnement Suno était actif (§ 4, confirmé par
 > Oliv). Restent l'écoute en salle, et les § 7.3 et 7.4. L'état actuel est dans `docs/GL_TABLE_DE_JEU.md`, « Les sons du tour ».
 >
+> **Retour d'écoute, 29/12/2026** : les sons du milieu ne jouent plus en continu ni à la place de la musique. Un animal
+> passe de temps à autre (deux à quatre minutes entre deux), discrètement, avec elle. Détail : `docs/GL_TABLE_DE_JEU.md`.
+>
 > **Pilote du § 7.2, le même jour** : la forêt caducifoliée s'entend (vent, pic épeiche, merle noir, crapaud commun,
-> chouette hulotte). Deux écarts avec la fiche : au camp, la forêt joue **sur** la musique, qui baisse ; la Trame n'a pas
+> chouette hulotte). Deux écarts avec la fiche : au camp, la forêt joue **sur** la musique, qui baisse (depuis le 29/12, partout) ; la Trame n'a pas
 > de moment à elle à la projection, donc pas de musique propre. La planche d'ouverture du plateau 3 disait
 > « Un matin, la forêt ne chante plus » alors que les quatre sons s'entendent au départ ; elle dit désormais « Ici, la
 > forêt chante encore. », et rend ce matin de silence à la page de Sélène, dont l'histoire du chapitre ne change pas.

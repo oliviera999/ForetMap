@@ -108,10 +108,10 @@ projection seule** (« Activer le son » au premier lancement, puis « Couper le
 Chaque milieu du voyage a deux morceaux, qui se relaient sans silence. « Volumes » règle à part la musique et les sons
 du jeu.
 
-Pendant le tour, la musique laisse la place aux sons du milieu traversé (vent et animaux) : le voile en fait taire, les
-pages tenues en font revenir.
+Pendant le tour, un animal du milieu traversé se fait entendre de temps à autre, avec la musique : le voile en fait
+taire, les pages tenues en font revenir.
 
-**D'où viennent ces sons.** Extraits coupés, filtrés et mis en boucle. Un extrait sous licence CC BY-SA reste sous cette
+**D'où viennent ces sons.** Extraits coupés et filtrés. Un extrait sous licence CC BY-SA reste sous cette
 licence.
 
 - **Jungle**

@@ -37,9 +37,9 @@ export { GL_PROJECTION_SON_KEY, readProjectionSonActive };
  * musique, rien.
  *
  * `paysage` (`paysageDuMoment`) : les sons de la nature du milieu, quand il en a. Pendant
- * `paysageSEntend`, ils prennent la place de la musique ; au camp (`auCamp`), ils jouent dessus et
- * elle baisse. Un troisième curseur, « Nature », les règle ; à zéro, la musique reprend sa place
- * et `onNature(false)` retire leur liste de l'écran.
+ * `paysageSEntend`, un animal passe de temps à autre ; la musique continue et baisse un peu le temps
+ * du passage. Un troisième curseur, « Nature », les règle ; à zéro, plus aucun passage, et
+ * `onNature(false)` retire leur liste de l'écran.
  */
 export function MusicPlayer({
   enabled = true,
@@ -51,7 +51,6 @@ export function MusicPlayer({
   palir = 0,
   paysage = null,
   paysageSEntend = false,
-  auCamp = false,
   onNature = null,
   className = '',
 }) {
@@ -63,7 +62,7 @@ export function MusicPlayer({
   const panneauId = useId();
   const unlocked = memorise && !bloque;
   const onBlocked = useCallback(() => setBloque(true), []);
-  const paysageJoue = useGlPaysageSonore({
+  const { joue: paysageJoue, passage } = useGlPaysageSonore({
     paysage,
     actif: enabled && unlocked && volumes.nature > 0,
     sEntend: paysageSEntend,
@@ -72,13 +71,14 @@ export function MusicPlayer({
     volume: volumes.nature,
   });
   const { primeAudio } = useGLPlateauMusic({
-    enabled: enabled && (auCamp || !paysageJoue),
+    enabled,
     plateauNumber,
     introActive,
     biomeSlug,
     biomeSaison,
     unlocked,
-    attenue: attenue || (auCamp && paysageJoue),
+    attenue,
+    sousLaNature: passage,
     palir,
     volume: volumes.musique,
     onBlocked,
@@ -123,6 +123,7 @@ export function MusicPlayer({
       data-attenue={attenue ? 'true' : 'false'}
       data-palir={palir || 0}
       data-paysage={paysageJoue ? paysage.milieu : ''}
+      data-passage={passage ? 'true' : 'false'}
     >
       <GLButton
         type="button"

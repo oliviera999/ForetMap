@@ -3,9 +3,10 @@
  * (`docs/AUDIT_SONS_GL_2026-12-28.md`, § 7.2). Pur, testable ; le crochet `useGlPaysageSonore` les
  * joue, `GLProjectionPaysage` les montre.
  *
- * Un milieu = un fond (le vent, qui ne s'arrête jamais) et de deux à quatre sons du
- * vivant, tous d'espèces du jeu (`gl_species`) dans ce milieu. L'idée des sons de la Terre et des
- * sons du vivant vient de Bernie Krause (_The Great Animal Orchestra_, 2012).
+ * Un milieu = un fond (le vent, qui accompagne chaque passage) et de deux à quatre sons du
+ * vivant, tous d'espèces du jeu (`gl_species`) dans ce milieu. Ils passent un par un, de temps à
+ * autre, avec la musique (`glPaysageMoteur`). L'idée des sons de la Terre et des sons du vivant
+ * vient de Bernie Krause (_The Great Animal Orchestra_, 2012).
  *
  * - **Le voile avance** sur les cases du milieu : un son de plus se tait à chaque
  *   part recouverte (un quart pour quatre sons, un tiers pour trois). Le voile n'a pas de son à
@@ -26,8 +27,8 @@ const MUSEE = 'Tierstimmenarchiv Berlin, CC BY-SA 3.0, extrait modifié';
  * Un milieu et ses sons, dans l'ordre où ils se taisent : en gros, du plus diurne au plus nocturne
  * (en toundra, où le jour ou la nuit dure des semaines, l'ordre est un choix du jeu).
  * - fond : `[clé, nom, gain]` ;
- * - son : `[clé, nom, gain, auteur et mention (si la licence en demande une), mots du nom gardés
- *   sur un écran 4:3 (1 par défaut)]`.
+ * - son : `[clé, nom, gain, [début, fin] du passage joué (s, neuf secondes au plus), auteur et
+ *   mention (si la licence en demande une), mots du nom gardés sur un écran 4:3 (1 par défaut)]`.
  * La clé est le nom du fichier.
  */
 function milieu(slug, titre, [cleFond, nomFond, gainFond], sons, dossier = slug) {
@@ -45,12 +46,14 @@ function milieu(slug, titre, [cleFond, nomFond, gainFond], sons, dossier = slug)
       boucle: Object.freeze({ debut: 0.5, fin: 20.5 }),
     }),
     sons: Object.freeze(
-      sons.map(([cle, nom, gain, mention = null, mots = 1]) =>
+      sons.map(([cle, nom, gain, [debut, fin], mention = null, mots = 1]) =>
         Object.freeze({
           cle,
           nom,
           url: url(cle),
           gain,
+          // Les cris de l'animal dans le fichier ; le reste (silences, reprises) ne se joue pas.
+          passage: Object.freeze({ debut, fin }),
           mots,
           credit: mention && `${nom} : ${mention}`,
         }),
@@ -61,8 +64,7 @@ function milieu(slug, titre, [cleFond, nomFond, gainFond], sons, dossier = slug)
 
 /**
  * Milieu → paysage. `gain` amène chaque fichier à son volume : autour de − 29 LUFS pour le fond,
- * de − 26 à − 30 pour un son continu ou un milieu calme, de − 22 à − 25 pour un cri bref. Les
- * boucles durent 29, 31, 37 et 43 secondes : elles ne retombent pas ensemble.
+ * de − 26 à − 30 pour un son continu ou un milieu calme, de − 22 à − 25 pour un cri bref.
  */
 export const PAYSAGES = Object.freeze(
   Object.fromEntries(
@@ -72,15 +74,16 @@ export const PAYSAGES = Object.freeze(
         'Les sons de la forêt',
         ['vent', 'Le vent', 0.63],
         [
-          ['pic-epeiche', 'Pic épeiche', 1, `Markus Krieger, ${INAT}`],
-          ['merle-noir', 'Merle noir', 0.76],
+          ['pic-epeiche', 'Pic épeiche', 1, [4.5, 7], `Markus Krieger, ${INAT}`],
+          ['merle-noir', 'Merle noir', 0.76, [3.5, 11]],
           [
             'crapaud-commun',
             'Crapaud commun',
             0.45,
+            [5, 12],
             'Eric Nobles, British Library, CC BY 4.0, extrait modifié',
           ],
-          ['chouette-hulotte', 'Chouette hulotte', 0.8],
+          ['chouette-hulotte', 'Chouette hulotte', 0.8, [20.5, 28.5]],
         ],
       ),
       milieu(
@@ -88,9 +91,15 @@ export const PAYSAGES = Object.freeze(
         'Les sons de la jungle',
         ['vent-feuilles', 'Le vent', 0.46],
         [
-          ['calao-a-casque-jaune', 'Calao à casque jaune', 0.56, `Hans Lütgens, ${MUSEE}`],
-          ['chimpanze-commun', 'Chimpanzé commun', 0.63],
-          ['elephant-de-foret', 'Éléphant de forêt', 0.63, `Günter Tembrock, ${MUSEE}`],
+          [
+            'calao-a-casque-jaune',
+            'Calao à casque jaune',
+            0.56,
+            [3.5, 11],
+            `Hans Lütgens, ${MUSEE}`,
+          ],
+          ['chimpanze-commun', 'Chimpanzé commun', 0.63, [8.5, 16.1]],
+          ['elephant-de-foret', 'Éléphant de forêt', 0.63, [5.8, 9.2], `Günter Tembrock, ${MUSEE}`],
         ],
       ),
       milieu(
@@ -98,10 +107,10 @@ export const PAYSAGES = Object.freeze(
         'Les sons de la savane',
         ['vent-herbes', 'Le vent', 0.47],
         [
-          ['zebre-des-plaines', 'Zèbre des plaines', 0.63],
-          ['gnou-bleu', 'Gnou bleu', 0.71, `Jono, ${INAT}`],
-          ['lion-d-afrique', 'Lion d’Afrique', 0.79],
-          ['hyene-tachetee', 'Hyène tachetée', 0.63, `i_c_riddell, ${INAT}`],
+          ['zebre-des-plaines', 'Zèbre des plaines', 0.63, [3.5, 8.2]],
+          ['gnou-bleu', 'Gnou bleu', 0.71, [4.8, 9.1], `Jono, ${INAT}`],
+          ['lion-d-afrique', 'Lion d’Afrique', 0.79, [11.8, 18.5]],
+          ['hyene-tachetee', 'Hyène tachetée', 0.63, [4, 13], `i_c_riddell, ${INAT}`],
         ],
       ),
       milieu(
@@ -109,9 +118,9 @@ export const PAYSAGES = Object.freeze(
         'Les sons du désert',
         ['vent-sable', 'Le vent', 0.71],
         [
-          ['sirli-du-desert', 'Sirli du désert', 0.63, `avocat, ${INAT}`],
-          ['dromadaire', 'Dromadaire', 0.63, `Günter Tembrock, ${MUSEE}`],
-          ['fennec', 'Fennec', 0.5, `Günter Tembrock, ${MUSEE}`],
+          ['sirli-du-desert', 'Sirli du désert', 0.63, [2.5, 10.1], `avocat, ${INAT}`],
+          ['dromadaire', 'Dromadaire', 0.63, [7.5, 13], `Günter Tembrock, ${MUSEE}`],
+          ['fennec', 'Fennec', 0.5, [10.5, 18], `Günter Tembrock, ${MUSEE}`],
         ],
       ),
       milieu(
@@ -119,10 +128,10 @@ export const PAYSAGES = Object.freeze(
         'Les sons de la forêt',
         ['vent-pins', 'Le vent', 0.58],
         [
-          ['cigale-plebeienne', 'Cigale plébéienne', 0.4, `Daniela Costa, ${INAT}`],
-          ['cerf-elaphe', 'Cerf élaphe', 0.73],
-          ['sanglier', 'Sanglier', 0.56, `Yves Bas, ${INAT}`],
-          ['grand-duc-d-europe', 'Grand-duc d’Europe', 0.71, `Yves Bas, ${INAT}`],
+          ['cigale-plebeienne', 'Cigale plébéienne', 0.4, [12.5, 21], `Daniela Costa, ${INAT}`],
+          ['cerf-elaphe', 'Cerf élaphe', 0.73, [6.5, 13]],
+          ['sanglier', 'Sanglier', 0.56, [5.5, 12], `Yves Bas, ${INAT}`],
+          ['grand-duc-d-europe', 'Grand-duc d’Europe', 0.71, [4.5, 7], `Yves Bas, ${INAT}`],
         ],
       ),
       milieu(
@@ -130,10 +139,10 @@ export const PAYSAGES = Object.freeze(
         'Les sons de la lande',
         ['vent-lande', 'Le vent', 0.69],
         [
-          ['fauvette-pitchou', 'Fauvette pitchou', 0.56, `Yves Bas, ${INAT}`],
-          ['traquet-patre', 'Traquet pâtre', 0.5, `Yves Bas, ${INAT}`],
-          ['grouse-rouge', 'Grouse rouge', 0.64, `Richard Littauer, ${INAT}`],
-          ['engoulevent-d-europe', 'Engoulevent d’Europe', 0.4],
+          ['fauvette-pitchou', 'Fauvette pitchou', 0.56, [26.5, 32], `Yves Bas, ${INAT}`],
+          ['traquet-patre', 'Traquet pâtre', 0.5, [3.5, 11], `Yves Bas, ${INAT}`],
+          ['grouse-rouge', 'Grouse rouge', 0.64, [6.5, 10], `Richard Littauer, ${INAT}`],
+          ['engoulevent-d-europe', 'Engoulevent d’Europe', 0.4, [17.5, 25.5]],
         ],
       ),
       milieu(
@@ -141,9 +150,9 @@ export const PAYSAGES = Object.freeze(
         'Les sons de la taïga',
         ['vent-epiceas', 'Le vent', 0.65],
         [
-          ['grand-tetras', 'Grand tétras', 0.63, `Christoph Moning, ${INAT}`, 2],
-          ['elan', 'Élan', 0.63, `Linda Lötjönen, ${INAT}`],
-          ['loup-gris', 'Loup gris', 0.56, `Zoe O., ${INAT}`],
+          ['grand-tetras', 'Grand tétras', 0.63, [4.5, 11.1], `Christoph Moning, ${INAT}`, 2],
+          ['elan', 'Élan', 0.63, [7.5, 14.5], `Linda Lötjönen, ${INAT}`],
+          ['loup-gris', 'Loup gris', 0.56, [5.5, 14.5], `Zoe O., ${INAT}`],
         ],
       ),
       milieu(
@@ -151,10 +160,10 @@ export const PAYSAGES = Object.freeze(
         'Les sons de la toundra',
         ['vent-ete', 'Le vent', 0.67],
         [
-          ['renne', 'Renne', 0.45, `Günter Tembrock, ${MUSEE}`],
-          ['lagopede-alpin', 'Lagopède alpin', 0.64, `Karl-Heinz Frommolt, ${MUSEE}`],
-          ['renard-polaire', 'Renard polaire', 0.63, `Karl-Heinz Frommolt, ${MUSEE}`],
-          ['harfang-des-neiges', 'Harfang des neiges', 0.56, `Hans Lütgens, ${MUSEE}`],
+          ['renne', 'Renne', 0.45, [5.5, 13], `Günter Tembrock, ${MUSEE}`],
+          ['lagopede-alpin', 'Lagopède alpin', 0.64, [5.5, 10], `Karl-Heinz Frommolt, ${MUSEE}`],
+          ['renard-polaire', 'Renard polaire', 0.63, [7.8, 15], `Karl-Heinz Frommolt, ${MUSEE}`],
+          ['harfang-des-neiges', 'Harfang des neiges', 0.56, [7.5, 15.5], `Hans Lütgens, ${MUSEE}`],
         ],
         'toundra',
       ),
@@ -163,8 +172,8 @@ export const PAYSAGES = Object.freeze(
         'Les sons de la toundra',
         ['vent-neige', 'Le vent', 0.69],
         [
-          ['boeuf-musque', 'Bœuf musqué', 0.56, `Günter Tembrock, ${MUSEE}`, 2],
-          ['renard-polaire', 'Renard polaire', 0.63, `Karl-Heinz Frommolt, ${MUSEE}`],
+          ['boeuf-musque', 'Bœuf musqué', 0.56, [19.8, 24], `Günter Tembrock, ${MUSEE}`, 2],
+          ['renard-polaire', 'Renard polaire', 0.63, [7.8, 15], `Karl-Heinz Frommolt, ${MUSEE}`],
         ],
         'toundra',
       ),
@@ -224,8 +233,7 @@ export function paysageDuMoment({
 }
 
 /**
- * Quand le paysage s'entend : pendant le jeu et le souffle (il prend la place de la musique), et
- * au camp (sous la musique). Hors tour, à l'ouverture et à la clôture, la musique seule.
+ * Quand le paysage s'entend, avec la musique : pendant le jeu et le souffle, et au camp. Hors tour, à l'ouverture et à la clôture, la musique seule.
  */
 export function paysageSEntend({ phase = null, auCamp = false } = {}) {
   return auCamp || phase === 'jeu' || phase === 'souffle';

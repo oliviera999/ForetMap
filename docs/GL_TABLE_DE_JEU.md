@@ -801,34 +801,41 @@ motif au début, une octave au-dessus, et y reste.
   poste (`gl_projection_volumes`) ; « Nature » en plus dans un milieu qui a un paysage sonore.
 - **Le paysage sonore** : un fond de vent et de deux à quatre sons du vivant par milieu, tous
   d'espèces du jeu dans ce milieu (`src/gl/utils/glPaysageSonore.js`, règle pure, table `PAYSAGES` ;
-  `glPaysageMoteur.js`, boucles chargées en mémoire ; `useGlPaysageSonore`). Les neuf milieux des
+  `glPaysageMoteur.js`, fichiers chargés en mémoire ; `useGlPaysageSonore`). Les neuf milieux des
   quatre plateaux ont le leur ; `toundra_ete` et `toundra_hiver` partagent le dossier `toundra/`.
-  - Il prend la place de la musique en phase `jeu` et `souffle` ; la musique garde l'ouverture, la
-    clôture et l'intervalle entre deux tours. **Au camp**, il joue sur la musique, qui baisse
-    (× 0,4) : le milieu atteint par la caravane, ou à défaut le premier du chapitre qui a un paysage.
+  - **De temps à autre, et avec la musique** (demande du 29/12/2026) : en phase `jeu` et `souffle`, et
+    au camp, un seul animal passe, neuf secondes au plus et un court fondu, porté par un souffle de
+    vent ; puis deux à quatre minutes sans rien d'autre que la musique (`GL_PAYSAGE_PAUSE_S`).
+    Premier passage une minute au moins après chaque lancement (tour, milieu, camp, son remis), et
+    deux après l'animal d'avant. Le temps d'un passage, la musique baisse un peu (× 0,6, en 2 s) ;
+    elle ne s'arrête jamais. Volume retenu (`GL_PAYSAGE_DISCRETION`). Les animaux se suivent dans
+    l'ordre de la liste, à partir de l'un d'eux tiré au hasard.
+  - Au camp : le milieu atteint par la caravane, ou à défaut le premier du chapitre qui a un paysage.
   - **Le voile fait taire** : un milieu a autant de parts que de sons ; un son de moins à chaque part
     des cases **de ce milieu** recouverte, dès la première case de la part (rang du voile,
     `tenir.state.voilePosition`). **Une page tenue ramène** un son (`carnet.tenues`). Rien d'autre n'y
     touche, et tout se recalcule de l'état lu : un écran rouvert dit la même chose.
   - Les sons se taisent dans l'ordre de la liste : en gros, du plus diurne au plus nocturne (en toundra,
     où le jour ou la nuit dure des semaines, c'est un choix du jeu).
-  - À chaque avancée du voile, le vivant se retient trois secondes (× 0,25) et le vent reste seul :
-    le voile n'a pas de son, il retire. Un son se tait ou revient en six secondes.
-  - Une question le baisse (× 0,4), un son du tour aussi (× 0,5, sauf pendant une question), comme la
+  - Un son tu ne passe plus ; tous tus, seul le vent passe. Un son ramené par une page passe le
+    prochain, une minute au moins après le passage d'avant.
+  - Le voile avance pendant un passage : le vivant se retient trois secondes (× 0,25), le vent reste.
+    Le voile n'a pas de son, il retire.
+  - Pendant une question, aucun passage ne commence (nouvel essai toutes les 15 s) ; celui qui joue
+    baisse (× 0,4). Un son du tour le baisse aussi (× 0,5, sauf pendant une question), comme la
     musique.
   - Il suit le même milieu que la musique (`resolvePlateauMusicBiomeSlug`, la case la plus avancée).
-    Au passage d'un milieu à l'autre, l'ancien joue jusqu'à ce que le nouveau soit chargé, puis l'un
-    fond dans l'autre.
+    Au passage d'un milieu à l'autre, l'ancien reste jusqu'à ce que le nouveau soit chargé.
   - **Il se voit** (`GLProjectionPaysage`, « Les sons de la forêt », « … de la savane »…, sous les
-    pages tenues et sur la carte du camp), son activé ou non. « Nature » à zéro retire le son et la ligne, et rend sa place
-    à la musique.
+    pages tenues et sur la carte du camp), son activé ou non. « Nature » à zéro retire les
+    passages et la ligne.
   - Fichier manquant ou contexte audio suspendu : la musique reste.
   - Fichiers : `public/gl/paysage/<milieu>/`, provenance dans `PISTES.json` (clés `paysage:…`). Une
     mention obligatoire (CC BY, CC BY-SA) se montre sous « Volumes » : champ mention de `PAYSAGES`.
-    **Aucun corvidé** dans aucune boucle : le contrôler à chaque ajout (BirdNET ou écoute).
+    **Aucun corvidé** dans aucun fichier : le contrôler à chaque ajout (BirdNET ou écoute).
   - **Ajouter un son** : une espèce de `gl_species` dans ce milieu, un vrai enregistrement (jamais de
     synthèse ni de licence NC ou ND), l'identification vérifiée, moins de 60 s et de 400 Ko, sa ligne
-    dans `PISTES.json`, sa ligne dans `PAYSAGES`.
+    dans `PISTES.json`, sa ligne dans `PAYSAGES` avec le début et la fin du passage joué.
 - **La musique pâlit** (`useGLPlateauMusic`, prop `palir` de `MusicPlayer`) : passe-bas de 8 000 à
   600 Hz en 0,4 s et volume × 0,5, tenus 3 s, puis retour en 2 s. Les deux lecteurs sont branchés
   une fois sur un `BiquadFilter` (`MediaElementSource`), seulement si le contexte audio tourne et

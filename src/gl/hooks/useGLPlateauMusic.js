@@ -10,6 +10,9 @@ export const GL_MUSIQUE_ATTENUATION = 0.4;
 /** Fondu de l'atténuation, à l'aller comme au retour. */
 export const GL_MUSIQUE_ATTENUATION_FADE_MS = 600;
 
+/** Un animal du milieu passe (`useGlPaysageSonore`) : la musique baisse un peu, doucement. */
+export const GL_MUSIQUE_SOUS_LA_NATURE = Object.freeze({ volume: 0.6, fonduMs: 2000 });
+
 /**
  * Le voile avance : la musique pâlit (lot ecrans-11). Passe-bas de 8 000 à 600 Hz et volume
  * × 0,5, tenus 3 s, puis retour en 2 s. Aucun son n'est ajouté.
@@ -107,7 +110,7 @@ function silence(node) {
  * - Une lecture refusée par le navigateur (`NotAllowedError`) appelle `onBlocked` : l'écran
  *   remontre son bouton, jamais un silence sans sortie.
  * - `attenue` : volume × 0,4 en 600 ms (question montrée en projection), retour au volume
- *   normal de la même façon. Le volume écrit vaut toujours `niveau de la piste × atténuation`.
+ *   normal de la même façon. `sousLaNature` : × 0,6 en 2 s, un animal du milieu passe. Le volume écrit vaut toujours `niveau de la piste × atténuation`.
  * - `palir` (compteur) : chaque hausse fait pâlir la musique (voile qui avance, lot ecrans-11) :
  *   les deux lecteurs passent par un filtre passe-bas (`MediaElementSource` + `BiquadFilter`,
  *   branchés une fois, seulement si le contexte audio tourne et que la piste vient de la même
@@ -129,6 +132,7 @@ export function useGLPlateauMusic({
   biomeSaison = null,
   unlocked = false,
   attenue = false,
+  sousLaNature = false,
   palir = 0,
   volume = 1,
   onBlocked = null,
@@ -412,12 +416,18 @@ export function useGLPlateauMusic({
   ]);
 
   // Atténuation : fondu de l'ensemble (les deux lecteurs), sans toucher au fondu enchaîné.
+  // Un animal qui passe la baisse moins, et plus lentement ; pendant une question, elle est déjà basse.
+  const attenueVueRef = useRef(attenue);
   useEffect(() => {
-    const target = attenue ? GL_MUSIQUE_ATTENUATION : 1;
+    let target = sousLaNature ? GL_MUSIQUE_SOUS_LA_NATURE.volume : 1;
+    if (attenue) target = GL_MUSIQUE_ATTENUATION;
+    const questionBouge = attenueVueRef.current !== attenue;
+    attenueVueRef.current = attenue;
+    const duree = questionBouge ? attenueFadeMs : GL_MUSIQUE_SOUS_LA_NATURE.fonduMs;
     animate({
       from: masterRef.current,
       to: target,
-      durationMs: masterRef.current === target ? 0 : attenueFadeMs,
+      durationMs: masterRef.current === target ? 0 : duree,
       rafRef: masterRafRef,
       onStep: (value) => {
         masterRef.current = value;
@@ -425,7 +435,7 @@ export function useGLPlateauMusic({
         applyVolume('b');
       },
     });
-  }, [attenue, attenueFadeMs, applyVolume]);
+  }, [attenue, sousLaNature, attenueFadeMs, applyVolume]);
 
   // Le curseur « Musique » du poste.
   useEffect(() => {
