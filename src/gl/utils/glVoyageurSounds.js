@@ -23,6 +23,8 @@
  * toutes au premier toucher de l'écran (`jouerPartition`).
  */
 
+import { readProjectionVolumes } from './glProjectionSon.js';
+
 export const GL_VOYAGEUR_SFX_MUTED_KEY = 'gl_voyageur_sfx_muted';
 export const GL_VOYAGEUR_SFX_CHANGED_EVENT = 'gl:voyageur-sfx-changed';
 
@@ -59,71 +61,6 @@ export const GL_TOUR_SONS_NIVEAU = Object.freeze({
   'defi-releve': 2.34,
   sablier: 2.45,
 });
-
-/**
- * Les volumes du poste de projection, de 0 à 1 : la musique, les sons du tour, et les sons de la
- * nature (paysage sonore).
- */
-export const GL_PROJECTION_VOLUMES_KEY = 'gl_projection_volumes';
-const VOLUMES_PAR_DEFAUT = Object.freeze({ musique: 1, sons: 1, nature: 1 });
-
-/**
- * Clé `localStorage` du poste de projection : `1`, le son a été activé ici (lot ecrans-5) ; `0`,
- * il a été coupé. Rien
- * ne sonne au tableau avant ce geste. Réexportée par `MusicPlayer.jsx`.
- */
-export const GL_PROJECTION_SON_KEY = 'gl_projection_son_active';
-
-export function readProjectionSonActive() {
-  try {
-    return localStorage.getItem(GL_PROJECTION_SON_KEY) === '1';
-  } catch (_) {
-    return false;
-  }
-}
-
-/** « Couper le son » a été touché sur ce poste ; « Remettre le son » le rend. */
-export function readProjectionSonCoupe() {
-  try {
-    return localStorage.getItem(GL_PROJECTION_SON_KEY) === '0';
-  } catch (_) {
-    return false;
-  }
-}
-
-export function writeProjectionSon(actif) {
-  try {
-    localStorage.setItem(GL_PROJECTION_SON_KEY, actif ? '1' : '0');
-  } catch (_) {
-    // Stockage refusé (navigation privée…) : le choix vaut pour cette page.
-  }
-}
-
-const borne01 = (v, defaut) => {
-  const x = Number(v);
-  return v == null || !Number.isFinite(x) ? defaut : Math.max(0, Math.min(1, x));
-};
-
-export function readProjectionVolumes() {
-  try {
-    const lu = JSON.parse(localStorage.getItem(GL_PROJECTION_VOLUMES_KEY) || 'null');
-    return {
-      musique: borne01(lu?.musique, VOLUMES_PAR_DEFAUT.musique),
-      sons: borne01(lu?.sons, VOLUMES_PAR_DEFAUT.sons),
-      nature: borne01(lu?.nature, VOLUMES_PAR_DEFAUT.nature),
-    };
-  } catch (_) {
-    return { ...VOLUMES_PAR_DEFAUT };
-  }
-}
-
-export function writeProjectionVolumes(volumes) {
-  try {
-    localStorage.setItem(GL_PROJECTION_VOLUMES_KEY, JSON.stringify(volumes));
-  } catch (_) {
-    // Stockage refusé : le réglage ne sera pas gardé.
-  }
-}
 
 /** Ceux qui écoutent les sons du tour (la musique de la projection, qui s'abaisse dessous). */
 const auditeurs = new Set();

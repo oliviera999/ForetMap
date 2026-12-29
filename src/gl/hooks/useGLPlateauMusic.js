@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { introAudio, loadGlAssetRuntime, plateauPistes } from '../assets/index.js';
+import { loadGlAssetRuntime } from '../assets/index.js';
+import { introAudio, plateauPistes } from '../assets/pistes.js';
 import { GL_ZONE_MUSIC_FADE_MS } from './useGLZoneMusic.js';
 import { clampAudioVolume } from '../utils/clampAudioVolume.js';
 import { abonnerSonsDuTour, glAudioContext } from '../utils/glVoyageurSounds.js';

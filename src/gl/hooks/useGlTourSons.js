@@ -1,11 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { instantaneDesSons, sonsDuTour } from '../utils/glTourSons.js';
-import {
-  debloquerSons,
-  dureeDuSon,
-  playTourSound,
-  readProjectionSonActive,
-} from '../utils/glVoyageurSounds.js';
+import { readProjectionSonActive } from '../utils/glProjectionSon.js';
+import { debloquerSons, dureeDuSon, playTourSound } from '../utils/glVoyageurSounds.js';
 
 /** Écart entre deux sons (ms). */
 export const TOUR_SONS_ECART_MS = 450;

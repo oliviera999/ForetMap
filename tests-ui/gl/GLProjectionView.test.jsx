@@ -43,6 +43,8 @@ const plateauPistesMock = vi.fn(() => []);
 vi.mock('../../src/gl/assets/index.js', async (importOriginal) => ({
   ...(await importOriginal()),
   loadGlAssetRuntime: () => Promise.resolve({ keys: {}, images: {}, audio: {} }),
+}));
+vi.mock('../../src/gl/assets/pistes.js', () => ({
   plateauPistes: (...args) => plateauPistesMock(...args),
   introAudio: () => ({ url: null, loop: true, gain: 0.7 }),
 }));

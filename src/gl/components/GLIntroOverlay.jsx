@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { withAppBase } from '../../shared/appBase.js';
 import { useGlOverlay } from '../utils/glOverlayQueue.js';
-import { readProjectionSonActive } from '../utils/glVoyageurSounds.js';
+import { readProjectionSonActive } from '../utils/glProjectionSon.js';
 
 export const GL_INTRO_SEEN_KEY = 'gl_intro_seen';
 export const GL_INTRO_DONE_MESSAGE = 'gl-intro-done';

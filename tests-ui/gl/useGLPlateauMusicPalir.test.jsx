@@ -13,6 +13,8 @@ const pistes = vi.hoisted(() => ({
 vi.mock('../../src/gl/assets/index.js', async (importOriginal) => ({
   ...(await importOriginal()),
   loadGlAssetRuntime: () => Promise.resolve({ keys: {}, images: {}, audio: {} }),
+}));
+vi.mock('../../src/gl/assets/pistes.js', () => ({
   plateauPistes: () => [pistes.plateau],
   introAudio: () => ({ url: null, loop: true, gain: 0.7 }),
 }));

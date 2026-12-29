@@ -17,6 +17,8 @@ const introAudioMock = vi.fn(() => pistes.intro);
 vi.mock('../../src/gl/assets/index.js', async (importOriginal) => ({
   ...(await importOriginal()),
   loadGlAssetRuntime: () => Promise.resolve({ keys: {}, images: {}, audio: {} }),
+}));
+vi.mock('../../src/gl/assets/pistes.js', () => ({
   plateauPistes: (...args) => plateauPistesMock(...args),
   introAudio: (...args) => introAudioMock(...args),
 }));
@@ -31,11 +33,8 @@ import {
   GL_MUSIQUE_ATTENUATION_FADE_MS,
   GL_MUSIQUE_SOUS_UN_SON,
 } from '../../src/gl/hooks/useGLPlateauMusic.js';
-import {
-  playTourSound,
-  readProjectionVolumes,
-  resetGlAudioContext,
-} from '../../src/gl/utils/glVoyageurSounds.js';
+import { readProjectionVolumes } from '../../src/gl/utils/glProjectionSon.js';
+import { playTourSound, resetGlAudioContext } from '../../src/gl/utils/glVoyageurSounds.js';
 import { GLBoardChrome } from '../../src/gl/components/GLBoardChrome.jsx';
 
 /** Faux lecteur audio : `play()` résout (ou refuse, comme un navigateur sans geste). */

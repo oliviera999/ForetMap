@@ -20,7 +20,7 @@ async function chargerAvec(keys, audioManifest = null) {
   );
   const assets = await import('../../src/gl/assets/index.js');
   await assets.loadGlAssetRuntime();
-  return assets;
+  return import('../../src/gl/assets/pistes.js');
 }
 
 describe('musique d’intro et de plateau : la médiathèque', () => {

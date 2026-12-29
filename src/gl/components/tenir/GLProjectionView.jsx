@@ -41,11 +41,8 @@ import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { estMondeNumerote, nomDuMonde } from '../../../shared/glMondeCore.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { paysageDuMoment, paysageSEntend } from '../../utils/glPaysageSonore.js';
-import {
-  readProjectionSonActive,
-  readProjectionVolumes,
-  sonnerLeSablier,
-} from '../../utils/glVoyageurSounds.js';
+import { readProjectionSonActive, readProjectionVolumes } from '../../utils/glProjectionSon.js';
+import { sonnerLeSablier } from '../../utils/glVoyageurSounds.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
 import { GLProjectionEquipeActive } from './projection/GLProjectionEquipeActive.jsx';
 import { GLProjectionOlu, OLU_QUI_LA_TROUVEE } from './projection/GLProjectionOlu.jsx';

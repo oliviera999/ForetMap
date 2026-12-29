@@ -17,7 +17,7 @@ import {
   TOUR_SONS_ECART_MS,
   useGlTourSons,
 } from '../../src/gl/hooks/useGlTourSons.js';
-import { GL_PROJECTION_SON_KEY } from '../../src/gl/utils/glVoyageurSounds.js';
+import { GL_PROJECTION_SON_KEY } from '../../src/gl/utils/glProjectionSon.js';
 
 const base = [{ id: 1, eventType: 'tour_ouvert' }];
 const trois = [

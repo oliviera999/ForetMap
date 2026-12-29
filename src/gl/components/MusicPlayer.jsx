@@ -4,14 +4,13 @@ import { useGlPaysageSonore } from '../hooks/useGlPaysageSonore.js';
 import { GLButton } from './ui/GLButton.jsx';
 import {
   GL_PROJECTION_SON_KEY,
-  debloquerSons,
-  playTourSound,
   readProjectionSonActive,
   readProjectionSonCoupe,
   readProjectionVolumes,
   writeProjectionSon,
   writeProjectionVolumes,
-} from '../utils/glVoyageurSounds.js';
+} from '../utils/glProjectionSon.js';
+import { debloquerSons, playTourSound } from '../utils/glVoyageurSounds.js';
 
 // Le poste de projection retient « le son a été activé ici » (lot ecrans-5) ; la clé vit avec
 // les sons, que le tour joue au tableau sous la même condition (lot ecrans-11).
