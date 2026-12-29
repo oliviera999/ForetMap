@@ -3,19 +3,11 @@ import {
   resolveOauthErrorMessage,
   decodeBase64UrlJson,
   readStoredTab,
-  detectIosDevice,
   pickVisibleMapId,
   shouldUseDesktopSplitLayout,
   oauthFeedbackDurationMs,
 } from '../../src/utils/appShellHelpers';
 import { TAB_STORAGE_KEY } from '../../src/constants/app-runtime';
-
-function setUserAgent(value) {
-  Object.defineProperty(window.navigator, 'userAgent', {
-    value,
-    configurable: true,
-  });
-}
 
 describe('resolveOauthErrorMessage', () => {
   test('code connu → message dédié', () => {
@@ -74,20 +66,6 @@ describe('readStoredTab', () => {
   test('valeur inconnue → repli sur map', () => {
     localStorage.setItem(TAB_STORAGE_KEY, 'onglet-disparu');
     expect(readStoredTab()).toBe('map');
-  });
-});
-
-describe('detectIosDevice', () => {
-  test('iPhone → vrai ; desktop → faux', () => {
-    const original = window.navigator.userAgent;
-    try {
-      setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)');
-      expect(detectIosDevice()).toBe(true);
-      setUserAgent('Mozilla/5.0 (X11; Linux x86_64) Chrome/120');
-      expect(detectIosDevice()).toBe(false);
-    } finally {
-      setUserAgent(original);
-    }
   });
 });
 

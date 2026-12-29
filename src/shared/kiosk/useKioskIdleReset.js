@@ -1,10 +1,24 @@
 import { useEffect, useRef } from 'react';
 
+/**
+ * Geste fait dans une page affichée en cadre (tutoriel) : ses évènements n'arrivent pas à la
+ * fenêtre, le cadre les signale avec celui-ci.
+ */
+export const KIOSK_ACTIVITY_EVENT = 'foretmap_borne_geste';
+
 /** Gestes qui prouvent qu'une personne est devant la borne. */
-const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel', 'scroll'];
+const ACTIVITY_EVENTS = [
+  'pointerdown',
+  'pointermove',
+  'keydown',
+  'touchstart',
+  'wheel',
+  'scroll',
+  KIOSK_ACTIVITY_EVENT,
+];
 
 /**
- * Remise à zéro d'une **borne de démonstration** (`?kiosque=1`) : après `idleMs` sans
+ * Remise à zéro d'une **borne** (`?kiosque=1` : G&L, Visite sans compte, Plan) : après `idleMs` sans
  * geste, `onIdle` est appelé une fois. Le compte à rebours repart à chaque interaction.
  *
  * Le hook ne décide pas de la remise à zéro elle-même (rechargement de la page, en
@@ -12,7 +26,7 @@ const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 
  *
  * @param {{ enabled: boolean, idleMs: number, onIdle: () => void }} options
  */
-export function useGlKioskIdleReset({ enabled = false, idleMs = 120_000, onIdle }) {
+export function useKioskIdleReset({ enabled = false, idleMs = 120_000, onIdle }) {
   const onIdleRef = useRef(onIdle);
   onIdleRef.current = onIdle;
 

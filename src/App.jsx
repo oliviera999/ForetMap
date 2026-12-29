@@ -3,7 +3,8 @@ import { getAuthClaims, getStoredSession } from './services/api';
 import { useForetmapRealtime } from './hooks/useForetmapRealtime';
 import { useNotificationCenter } from './hooks/useNotificationCenter';
 import { useForumUnread } from './hooks/useForumUnread';
-import { usePwaInstall } from './hooks/usePwaInstall';
+import { IOS_INSTALL_HINT_DISMISSED_KEY } from './constants/app-runtime';
+import { usePwaInstall } from './shared/pwa/usePwaInstall.js';
 import { useViewportLayout } from './hooks/useViewportLayout';
 import { getRoleTerms } from './utils/n3-terminology';
 import { isLtiArrivalLocation, resolveAppShellTexts } from './utils/appShellTexts';
@@ -26,6 +27,7 @@ import { useStudentSessionRef } from './hooks/useStudentSessionRef';
 import { usePasswordChangeRequired } from './hooks/usePasswordChangeRequired';
 import { useShellDialogs } from './hooks/useShellDialogs';
 import { useGuestVisit } from './hooks/useGuestVisit';
+import { useBorneVisite } from './hooks/useBorneVisite.js';
 import { useAppTabNavigation } from './hooks/useAppTabNavigation';
 import { useForetBrandTheme } from './hooks/useForetBrandTheme';
 import { useAppAccess } from './hooks/useAppAccess';
@@ -137,7 +139,10 @@ function App() {
   const { appVersion, publicSettings, publicSettingsReady } = useAppBootstrap();
   const { brand: foretBrand, style: foretBrandStyle } = useForetBrandTheme(publicSettings);
   const { isTabVisible, shouldUseDesktopSplit } = useViewportLayout();
-  const pwa = usePwaInstall({ onToast: setToast });
+  const pwa = usePwaInstall({
+    onToast: setToast,
+    iosHintDismissedKey: IOS_INSTALL_HINT_DISMISSED_KEY,
+  });
   /** Incrémenté après succès modale PIN / login prof : déclenche un `fetchAll` sans s’accrocher à chaque changement de `authClaims`. */
   const [pinSuccessFetchAllTick, setPinSuccessFetchAllTick] = useState(0);
 
@@ -189,6 +194,15 @@ function App() {
    * cycle n'a pas fini) et le jeton n'était plus prolongé.
    */
   const hasAuthenticatedShell = !!(student || isTeacherAccount);
+
+  // Mode borne (`?kiosque=1`) : avant les données, qui lisent la dernière carte vue.
+  const borne = useBorneVisite({
+    connecte: hasAuthenticatedShell,
+    showPublicVisit,
+    ouvrirVisite: guestVisit.handleVisitAsGuest,
+    publicSettings,
+    publicSettingsReady,
+  });
 
   // D4 — données partagées, cycle de rechargement et choix du plan (cf. `useShellMapData`).
   const dataSync = useShellMapData({
@@ -405,9 +419,9 @@ function App() {
   });
 
   useEffect(() => {
-    if (hasAuthenticatedShell || showPublicVisit) return undefined;
+    if (hasAuthenticatedShell || showPublicVisit || borne.active) return undefined;
     return scheduleIdlePreload();
-  }, [hasAuthenticatedShell, showPublicVisit]);
+  }, [hasAuthenticatedShell, showPublicVisit, borne.active]);
 
   if (isLtiArrivalLocation()) {
     return (
@@ -439,6 +453,7 @@ function App() {
         onOauthFeedbackDismiss={() => setOauthFeedback(null)}
         mfaChallenge={oauthMfaChallenge}
         onMfaChallengeConsumed={() => setOauthMfaChallenge(null)}
+        borne={borne}
         showPublicVisit={showPublicVisit}
         visitInitialMapId={visitInitialMapId}
         guestVisitNeedsMascotChoice={guestVisitNeedsMascotChoice}
