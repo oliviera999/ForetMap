@@ -564,7 +564,8 @@ d'observation** pour l'écriture naturaliste libre.
   automatique) : aperçu regroupé par élève, ouverture du carnet complet en fil chronologique
   (articles et éléments ajoutés), impression / PDF, et export texte (Markdown). La lecture
   d’un carnet est réservée à son propriétaire et aux professeurs selon leur périmètre
-  (groupe ou global).
+  (groupe ou global). Pendant une prise de contrôle (« voir comme cet élève »), c’est
+  encore ce périmètre qui compte : hors de ses groupes, le professeur n’ouvre pas le carnet.
 - Chaque action est faite au nom du compte connecté : on ne peut pas modifier le carnet d’un
   camarade. Les **photos** d’un article ne sont visibles que par son auteur et par les
   professeurs autorisés à lire ce carnet — pas par un lien public.

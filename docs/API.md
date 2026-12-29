@@ -4247,6 +4247,12 @@ Module `ui.modules.observations_enabled` ; sinon **503**. Détail : `docs/FORETM
 | GET     | `/api/user-journal/feed`                            | `observations.read.*`                 | articles récents (max 100)                                                       |
 | GET     | `/api/user-journal/users/:userId`                   | propriétaire ou `observations.read.*` | lecture staff (`.all` : profil à vue globale seulement) |
 
+**Prise de contrôle** : pendant un « Voir comme », `/me`, `/me/articles*`, `/me/imports*`,
+`GET /users/:userId`, `/feed` et `GET /assets/:assetId/file` appliquent la règle de lecture au
+compte qui tient la session, pas à l’élève emprunté. Hors périmètre : **403**
+`JOURNAL_OUT_OF_SCOPE`. L’administrateur, et le professeur pour un élève de ses groupes, ouvrent
+encore le carnet.
+
 **Idempotence de la création d'article (migration `299`, carnet hors ligne)** : `client_uuid`
 facultatif (8 à 64 caractères `[A-Za-z0-9-]`, sinon **400** `client_uuid invalide`), clé
 propre au compte. Un renvoi de la même clé ne crée pas de second article : la réponse est

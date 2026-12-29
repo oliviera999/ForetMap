@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Carnet : la prise de contrôle respecte le périmètre du professeur
+
+- Un compte qui peut « voir comme » un élève ne lit plus, par ce biais, le texte ni les photos d’un
+  carnet hors de ses groupes. La lecture directe était déjà refusée ; la session empruntée ne
+  contourne plus cette règle. L’administrateur, et le professeur pour un élève de son périmètre,
+  continuent d’ouvrir le carnet pendant l’assistance.
+
 ### Ajouté — G&L : la forêt s'entend (pilote du paysage sonore)
 
 - **Dans la forêt caducifoliée**, pendant le tour, la projection joue le vent, un pic épeiche, un merle noir, des crapauds

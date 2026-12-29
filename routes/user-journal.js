@@ -4,6 +4,7 @@ const express = require('express');
 const crypto = require('node:crypto');
 const { queryOne, queryAll, execute, withTransaction } = require('../database');
 const { requireAuth } = require('../middleware/requireTeacher');
+const { buildAuthzPayload } = require('../lib/rbac');
 const { writeBufferToDisk, deleteFile, getAbsolutePath } = require('../lib/uploads');
 const { sendFilePrivateImageOptions } = require('../lib/httpImageCache');
 const { decodeUserContentImageBuffer } = require('../lib/userContentImages');
@@ -86,7 +87,53 @@ async function assertCanReadUserJournal(auth, targetUserId) {
   return { ok: true };
 }
 
+/**
+ * Pendant une prise de contrôle, `req.auth` est l'élève : `assertCanReadUserJournal` le
+ * prend pour le propriétaire et ouvre tout le carnet. La règle de lecture doit suivre le
+ * compte qui tient la session, comme pour « Mon journal » G&L (`lib/glJournalAccess.js`).
+ */
+async function journalReaderAuth(req) {
+  if (!req.auth?.impersonating || !req.auth.impersonatedBy) return req.auth;
+  const actorType = req.auth.impersonatedBy.userType;
+  const actorId = req.auth.impersonatedBy.userId;
+  const authz = await buildAuthzPayload(actorType, actorId);
+  if (!authz) return null;
+  return {
+    userType: actorType,
+    userId: actorId,
+    roleSlug: authz.roleSlug,
+    roleRank: authz.roleRank,
+    permissions: authz.permissions,
+  };
+}
+
+async function assertJournalReadableByActor(req, targetUserId) {
+  if (!req.auth?.impersonating) return { ok: true };
+  const actorAuth = await journalReaderAuth(req);
+  if (!actorAuth) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'Accès refusé à ce carnet',
+      code: 'JOURNAL_OUT_OF_SCOPE',
+    };
+  }
+  const access = await assertCanReadUserJournal(actorAuth, targetUserId);
+  if (access.ok) return access;
+  return { ...access, code: 'JOURNAL_OUT_OF_SCOPE' };
+}
+
+const requireReadableJournal = asyncHandler(async (req, res, next) => {
+  const access = await assertJournalReadableByActor(req, authUserId(req));
+  if (access.ok) return next();
+  return res.status(access.status).json({
+    error: access.error,
+    ...(access.code ? { code: access.code } : {}),
+  });
+});
+
 router.use(requireAuth);
+router.use('/me', requireReadableJournal);
 
 router.get(
   '/assets/:assetId/file',
@@ -99,7 +146,10 @@ router.get(
       [assetId],
     );
     if (!asset?.asset_path) return res.status(404).json({ error: 'Illustration introuvable' });
-    const access = await assertCanReadUserJournal(req.auth, asset.user_id);
+    const reader = await journalReaderAuth(req);
+    const access = reader
+      ? await assertCanReadUserJournal(reader, asset.user_id)
+      : { ok: false, status: 403, error: 'Accès refusé à ce carnet' };
     if (!access.ok) return res.status(access.status).json({ error: access.error });
     const absolutePath = getAbsolutePath(asset.asset_path);
     res.sendFile(absolutePath, sendFilePrivateImageOptions(), (err) => {
@@ -574,7 +624,8 @@ router.get(
   '/feed',
   asyncHandler(async (req, res) => {
     if (!(await ensureJournalModuleEnabled(res))) return;
-    const perms = Array.isArray(req.auth?.permissions) ? req.auth.permissions : [];
+    const reader = await journalReaderAuth(req);
+    const perms = Array.isArray(reader?.permissions) ? reader.permissions : [];
     const canReadAll = perms.includes('observations.read.all');
     const canReadGroup = perms.includes('observations.read.group');
     if (!canReadAll && !canReadGroup) {
@@ -583,7 +634,7 @@ router.get(
     await migrateObservationLogsOnce();
     const { getScopedStudentIds } = require('../lib/groupScope');
     const requestedGroupId = String(req.query?.group_id || '').trim();
-    const scope = await getScopedStudentIds(req.auth, { groupId: requestedGroupId || null });
+    const scope = await getScopedStudentIds(reader, { groupId: requestedGroupId || null });
     if (scope.unauthorizedGroup) return res.status(403).json({ error: 'Groupe hors périmètre' });
 
     const where = scope.all
@@ -626,13 +677,16 @@ router.get(
     if (!(await ensureJournalModuleEnabled(res))) return;
     // Identifiants `VARCHAR(64)` (UUID) : `Number()` donnait NaN des deux côtés, et un compte
     // sans permission de lecture se voyait refuser la lecture de son propre carnet.
+    const reader = await journalReaderAuth(req);
     if (
-      !canReadObservations(req.auth) &&
-      String(req.auth?.userId || '') !== String(req.params.userId || '')
+      !canReadObservations(reader) &&
+      String(reader?.userId || '') !== String(req.params.userId || '')
     ) {
       return res.status(403).json({ error: 'Permission insuffisante' });
     }
-    const access = await assertCanReadUserJournal(req.auth, req.params.userId);
+    const access = reader
+      ? await assertCanReadUserJournal(reader, req.params.userId)
+      : { ok: false, status: 403, error: 'Accès refusé à ce carnet' };
     if (!access.ok) return res.status(access.status).json({ error: access.error });
 
     await migrateObservationLogsOnce();
