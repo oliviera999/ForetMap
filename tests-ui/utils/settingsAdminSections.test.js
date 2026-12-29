@@ -144,6 +144,7 @@ describe('réglages du verrou pédagogique (learning.gating.*)', () => {
     'learning.gating.lock_mode',
     'learning.gating.cooldown_scope',
     'learning.gating.max_questions_per_session',
+    'learning.gating.reflection_seconds',
     'learning.gating.announce_on_button',
   ];
 

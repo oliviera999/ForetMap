@@ -13,7 +13,7 @@ import {
   selectionStorageKey,
   toggleInSelection,
   writeStoredSelection,
-} from '../../../src/components/pedago/foodWebSelectionModel.js';
+} from '../../../src/shared/food-web/foodWebSelectionModel.js';
 
 /** Chantier collège du 22/11/2026, lot 2 : sélection de plusieurs espèces (logique pure). */
 

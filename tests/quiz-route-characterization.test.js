@@ -438,7 +438,11 @@ test('present — forme de la présentation (code en minuscules accepté)', asyn
     [0, 1, 2],
   );
   assert.deepEqual(res.body.glossaryTerms, []);
-  assert.equal(res.body.photoUrl, Q.lyceeMedium.photo);
+  // Image distante : adresse neutre, sans le nom du fichier d'origine (souvent la réponse).
+  assert.match(
+    res.body.photoUrl,
+    new RegExp(`^/api/quiz/questions/${Q.lyceeMedium.code}/photo\\?v=[0-9a-f]{10}$`),
+  );
   assert.equal(res.body.photoCredit, null);
   assert.equal(res.body.wikipediaUrl, null);
   // Le jeton ne contient jamais l'index de la bonne réponse en clair.

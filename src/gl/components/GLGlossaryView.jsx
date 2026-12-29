@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { useLatestRequest } from '../../shared/hooks/useLatestRequest.js';
+import { glGlossaryDepthMax } from '../utils/glGlossaryDepth.js';
 import { GLListeDeMots, grouperLesMots } from './GLListeDeMots.jsx';
 
 const CATEGORY_OPTIONS = [
@@ -46,6 +47,8 @@ export function GLGlossaryView({
   learningProgress,
   /** Session d'équipe : on lui dit « vous ». */
   enEquipe = false,
+  /** Écran du prof : la liste s'ouvre sur tous les niveaux. */
+  staff = false,
 }) {
   // Mémoïsé (audit 2026-11-30, E22) : sans partie chargée, un `[]` neuf à chaque rendu
   // relançait le chargement en boucle. La clé texte des slugs garde aussi la liste stable
@@ -72,8 +75,11 @@ export function GLGlossaryView({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [categorie, setCategorie] = useState('');
-  const [niveau, setNiveau] = useState('');
+  const [niveauChoisi, setNiveauChoisi] = useState(null);
   const [search, setSearch] = useState('');
+  // Sans choix du lecteur : les mots de son niveau. Une recherche porte sur tous les mots, pour
+  // qu'aucun ne paraisse absent du glossaire ; le menu le montre.
+  const niveau = niveauChoisi ?? (search.trim() ? '' : (glGlossaryDepthMax(staff) ?? ''));
 
   // « Dernière réponse gagne » (E22) : un filtre changé pendant un chargement en vol ne doit
   // pas être écrasé par la réponse du filtre précédent.
@@ -107,6 +113,8 @@ export function GLGlossaryView({
 
   useEffect(() => {
     if (!focusCode) return;
+    // Venu d'un mot précis (« Voir tous les mots de la nature », journal) : il est dans la liste.
+    setNiveauChoisi('');
     onOpenPopover?.(focusCode);
     onFocusHandled?.();
   }, [focusCode, onFocusHandled, onOpenPopover]);
@@ -125,23 +133,24 @@ export function GLGlossaryView({
     <GLListeDeMots
       titre="Les mots de la nature"
       intro={
-        biomeLabel ? (
-          <>
-            Les biomes de ce monde : <strong>{biomeLabel}</strong>.{' '}
-            {enEquipe ? 'Touchez' : 'Touche'} un mot pour lire sa définition.
-          </>
-        ) : (
-          <>
-            Tous les mots sont là. {enEquipe ? 'Touchez' : 'Touche'} un mot pour lire sa définition.
-          </>
-        )
+        <>
+          {biomeLabel ? (
+            <>
+              Les biomes de ce monde : <strong>{biomeLabel}</strong>.{' '}
+            </>
+          ) : null}
+          {enEquipe ? 'Touchez' : 'Touche'} un mot pour lire sa définition.
+          {niveau
+            ? ` ${enEquipe ? 'Choisissez' : 'Choisis'} « Tous niveaux » pour en voir d’autres.`
+            : null}
+        </>
       }
       data-gl-tour="glossary-filters"
       recherche={search}
       onRecherche={setSearch}
       filtres={[
         { label: 'Catégorie', value: categorie, onChange: setCategorie, options: CATEGORY_OPTIONS },
-        { label: 'Niveau', value: niveau, onChange: setNiveau, options: NIVEAU_OPTIONS },
+        { label: 'Niveau', value: niveau, onChange: setNiveauChoisi, options: NIVEAU_OPTIONS },
       ]}
       groupes={groupes}
       codeDe={codeDe}

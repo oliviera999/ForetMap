@@ -15,6 +15,7 @@ import {
   oluSeriesDoneOpener,
   oluSeriesProgressSentence,
 } from './oluLearningVoice.js';
+import { consigneRelecture, phraseReponsesARevoir } from '../gatingRelectureCore.js';
 
 /** Voix des textes du conditionnement côté G&L (option `voix: 'gl'`, lot contenu-3). */
 export const GATING_VOICE_GL = 'gl';
@@ -102,7 +103,7 @@ export function isCooldownLocked(cooldown) {
 // ---------------------------------------------------------------------------------------------
 // Voix Gnomes & Licornes (`voix: 'gl'`, lot contenu-3) : toutes les ressources conditionnées de
 // G&L disent le délai en clair, avant de répondre et après une erreur, au ton « Pas encore ».
-// Sans l'option, les textes de ForêtMap ne changent pas.
+// Sans l'option : les textes de ForêtMap, au même ton (audit des transferts, T4).
 // ---------------------------------------------------------------------------------------------
 
 function isGlVoice(options) {
@@ -194,40 +195,61 @@ export function buildGlLockedPageMessage(cooldown) {
 }
 
 /**
- * Message de verrou après une erreur au QCM de validation.
- * @param {object} cooldown bloc { locked, remaining_days, ... }
+ * Quand réessayer (ForetMap), fin de phrase : « dans 40 min », « à 14 h 30 », « demain à 9 h 05 »,
+ * « le 3 janvier à 14 h 30 ». Le délai peut durer des jours : l'heure seule tromperait. Arrondi à
+ * la minute suivante, pour ne jamais promettre trop tôt. Sans échéance : le temps qui reste.
+ */
+export function momentDeReprise(cooldown, nowMs = Date.now()) {
+  const echeance = cooldownDeadline(cooldown, nowMs);
+  if (!echeance || echeance.getTime() <= nowMs) {
+    return `dans ${cooldownRemainingLabel(cooldown) || 'quelques minutes'}`;
+  }
+  const minutes = minutesRestantes(echeance, nowMs);
+  if (minutes) return `dans ${minutes} min`;
+  const fin = new Date(Math.ceil(echeance.getTime() / 60000) * 60000);
+  const heure = `à ${formatRetryClock(fin)}`;
+  const jour = new Date(nowMs);
+  if (fin.toDateString() === jour.toDateString()) return heure;
+  jour.setDate(jour.getDate() + 1);
+  if (fin.toDateString() === jour.toDateString()) return `demain ${heure}`;
+  const date = fin.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  return `le ${date.replace(/^1 /, '1er ')} ${heure}`;
+}
+
+/**
+ * Message de verrou après une erreur au QCM de validation, sous « Pas encore ».
+ * @param {object} cooldown bloc { locked, locked_until, remaining_label, ... }
  * @param {string} [itemTitle]
+ * @param {{ voix?: string, resourceType?: string }} [options] `resourceType` accorde le mot
  */
 export function buildCooldownLockMessage(cooldown, itemTitle = '', options = {}) {
   if (isGlVoice(options)) return buildGlLockedPageMessage(cooldown);
-  // Temps restant calculé par le serveur (« 5 h », « 1 j 2 h », « 40 min ») ; repli sur
-  // l'ancien champ en jours pour un serveur antérieur.
-  const remaining = cooldownRemainingLabel(cooldown) || 'quelques minutes';
-  const label = itemTitle ? `« ${itemTitle} »` : 'cette ressource';
+  const relis = `${consigneRelecture(options?.resourceType, itemTitle)} : tu pourras réessayer ${momentDeReprise(cooldown)}.`;
   if (isQuestionScopedLock(cooldown)) {
-    // Portée « question seule » : la fiche n'est bloquée que parce que plus aucune question
-    // n'est posable ; le délai est celui de la question qui se libère en premier.
+    // Portée « question seule » : la fiche n'attend que parce que plus aucune question n'est
+    // posable ; le délai est celui de la question qui se libère en premier.
     const locked = Math.max(
       1,
       Array.isArray(cooldown?.locked_questions) ? cooldown.locked_questions.length : 1,
     );
-    const ratees =
+    const enPause =
       locked === 1
-        ? 'Une question ratée est encore bloquée'
-        : `${locked} questions ratées sont encore bloquées`;
-    return (
-      `${ratees}, et il n'en reste aucune autre à passer. ` +
-      `Tu pourras réessayer de valider ${label} dans ${remaining}.`
-    );
+        ? 'Une question est encore en pause'
+        : `${locked} questions sont encore en pause`;
+    return `${enPause}, et il n’en reste aucune autre à passer. ${relis}`;
   }
-  // Avec une tolérance, il a fallu PLUSIEURS erreurs : annoncer « une erreur » laissait
-  // croire que la tolérance réglée par le professeur n'avait pas joué.
-  const wrong = Math.max(0, Number(cooldown?.wrong_attempts) || 0);
-  const commises =
-    wrong > 1
-      ? `${wrong} erreurs ont été commises sur le contrôle de compréhension.`
-      : 'Une erreur a été commise sur le contrôle de compréhension.';
-  return `${commises} Tu pourras réessayer de valider ${label} dans ${remaining}.`;
+  return `${phraseReponsesARevoir(cooldown?.wrong_attempts)}${relis}`;
+}
+
+/**
+ * Ce que coûte la prochaine erreur, dit par ForetMap avant de répondre et entre deux essais :
+ * ce qu'il reste comme erreurs possibles, puis l'attente — jamais « bloquée ».
+ */
+function phraseProchaineErreur({ left, attente, questionSeule }) {
+  const reprise = questionSeule ? 'reprendre cette question' : 'réessayer';
+  if (left <= 0) return `si tu te trompes, tu pourras ${reprise} dans ${attente}.`;
+  const erreurs = left === 1 ? '1 erreur possible' : `${left} erreurs possibles`;
+  return `il te reste ${erreurs} ; à la suivante, il faudra attendre ${attente} avant de ${reprise}.`;
 }
 
 /** Le verrou ne porte-t-il que sur une question (portée « question seule ») ? */
@@ -240,7 +262,13 @@ export function isQuestionScopedLock(cooldown) {
  * continuer avec les autres questions de la fiche.
  * @param {object} cooldown bloc renvoyé par `…/answer`
  */
-export function buildQuestionLockMessage(cooldown, { hasOtherQuestions = true } = {}) {
+export function buildQuestionLockMessage(cooldown, { hasOtherQuestions = true, voix = '' } = {}) {
+  if (!isGlVoice({ voix })) {
+    const suite = hasOtherQuestions
+      ? 'Tu peux continuer avec les autres questions.'
+      : 'Voyons s’il reste une autre question à passer.';
+    return `Cette question est en pause : tu pourras y répondre de nouveau ${momentDeReprise(cooldown)}. ${suite}`;
+  }
   const remaining = cooldownRemainingLabel(cooldown) || 'quelques minutes';
   // Promettre « continue avec les autres » alors que la série n'en comptait qu'une était
   // faux : l'écran enchaînait aussitôt sur le verrou de la fiche entière.
@@ -315,13 +343,17 @@ export function buildGatingQuizIntroMessage(
     consequence = `Prends ton temps : si tu te trompes, tu pourras réessayer dans ${formatRetryDelayWords(secondes == null ? hours : secondes / 3600)}.`;
   } else if (hours <= 0) {
     consequence = "Tu pourras réessayer tout de suite en cas d'erreur.";
-  } else if (left > 0) {
+  } else if (!isGlVoice(options)) {
+    consequence = `Prends ton temps : ${phraseProchaineErreur({
+      left,
+      attente: lockLabel,
+      questionSeule: isQuestionScopedPolicy(source),
+    })}`;
+  } else {
     consequence =
       left === 1
         ? `Attention : il te reste 1 erreur possible ; la suivante bloquera ${target} pendant ${lockLabel}.`
         : `Attention : il te reste ${left} erreurs possibles ; au-delà, ${target} sera bloquée pendant ${lockLabel}.`;
-  } else {
-    consequence = `Attention : une erreur bloquera ${target} pendant ${lockLabel}.`;
   }
   // L'annonce est d'OLU ; la conséquence ne l'est pas. Un avertissement se dit à plat
   // (charte §2.2bis-4) — c'est précisément parce qu'il ne plaisante jamais là-dessus qu'on
@@ -411,18 +443,13 @@ export function buildGatingRules(challenge, options = {}) {
   const questionScoped = isQuestionScopedPolicy(challenge) && hours > 0;
   // En portée « question seule », c'est la QUESTION qui se ferme, pas la validation :
   // annoncer « la validation sera bloquée » contredisait la règle suivante.
-  const target = questionScoped
-    ? glVoice
-      ? 'cette question'
-      : 'la question ratée'
-    : 'la validation';
+  const target = questionScoped ? 'cette question' : 'la validation';
   const { tolerance, left } = readToleranceState(challenge);
-  if (glVoice && tolerance <= 0) {
-    // G&L : le délai est déjà dit, en clair, par l'introduction (« Prends ton temps… »).
+  if (glVoice ? tolerance <= 0 : hours > 0) {
+    // Le coût d'une erreur est déjà dit, en clair, par l'introduction (« Prends ton temps… ») :
+    // toujours dans ForetMap, sans tolérance dans G&L.
   } else if (hours <= 0) {
     rules.push('En cas d’erreur, tu peux réessayer tout de suite.');
-  } else if (tolerance <= 0) {
-    rules.push(`Une seule erreur et ${target} sera bloquée ${lockLabel}.`);
   } else if (left === 0) {
     // Le compteur de la série en cours est renvoyé par le serveur même hors verrou (A6) :
     // un élève qui a déjà consommé ses fautes ne relit plus la tolérance neuve.
@@ -436,28 +463,18 @@ export function buildGatingRules(challenge, options = {}) {
   }
   if (questionScoped) {
     rules.push(
-      glVoice
-        ? 'Une erreur ne met en pause que cette question : tu peux continuer avec les autres.'
-        : 'Une erreur ne bloque que la question ratée : tu peux continuer avec les autres questions.',
+      'Une erreur ne met en pause que cette question : tu peux continuer avec les autres.',
     );
   }
   const lockedNow = Array.isArray(challenge.cooldown?.locked_questions)
     ? challenge.cooldown.locked_questions.length
     : 0;
   if (lockedNow > 0 && !challenge.cooldown?.locked) {
-    if (glVoice) {
-      rules.push(
-        lockedNow === 1
-          ? 'Une question est encore en pause ; elle te sera reposée plus tard.'
-          : `${lockedNow} questions sont encore en pause ; elles te seront reposées plus tard.`,
-      );
-    } else {
-      rules.push(
-        lockedNow === 1
-          ? 'Une question ratée est encore bloquée ; elle te sera reposée plus tard.'
-          : `${lockedNow} questions ratées sont encore bloquées ; elles te seront reposées plus tard.`,
-      );
-    }
+    rules.push(
+      lockedNow === 1
+        ? 'Une question est encore en pause ; elle te sera reposée plus tard.'
+        : `${lockedNow} questions sont encore en pause ; elles te seront reposées plus tard.`,
+    );
   }
   const lockMode = String(challenge.lock_mode || '').toLowerCase();
   if (lockMode === 'strict') {
@@ -528,14 +545,23 @@ export function buildCorrectAnswerNotice({
  * « Réessayer » : rien ne disait que l'essai suivant était le dernier.
  *
  * @param {object|null} cooldown bloc renvoyé par `…/answer` (absent = aucun verrou possible)
+ * @param {{ voix?: string }} [options]
  */
-export function buildWrongAnswerNotice(cooldown) {
+export function buildWrongAnswerNotice(cooldown, options = {}) {
   if (!cooldown || cooldown.locked) return '';
   const hours = cooldownRetryHours(cooldown);
   if (hours <= 0) return '';
   const { tolerance, left } = readToleranceState(cooldown);
   if (tolerance <= 0) return '';
   const lockLabel = cooldownRetryLabel(cooldown);
+  if (!isGlVoice(options)) {
+    const phrase = phraseProchaineErreur({
+      left,
+      attente: lockLabel,
+      questionSeule: isQuestionScopedLock(cooldown),
+    });
+    return phrase.charAt(0).toUpperCase() + phrase.slice(1);
+  }
   const target = isQuestionScopedLock(cooldown) ? 'cette question' : 'la validation';
   if (left <= 0) {
     return `Attention : la prochaine erreur bloquera ${target} pendant ${lockLabel}.`;

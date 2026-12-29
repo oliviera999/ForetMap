@@ -24,7 +24,7 @@ import {
   EDIT_CONFLICT_CONFIRM_OPTIONS,
   EDIT_CONFLICT_DECLINED_MESSAGE,
   isEditConflictError,
-} from '../../utils/editRevision.js';
+} from '../../shared/editRevision.js';
 
 /**
  * Panneau d'édition visite (zone / repère) réservé enseignant, extrait de `visit-views.jsx` (O6).

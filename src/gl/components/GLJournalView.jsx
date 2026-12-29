@@ -10,6 +10,8 @@ import { GLTextarea } from './ui/GLTextarea.jsx';
 
 import { GLJournalEventCard } from './GLJournalEventCard.jsx';
 
+import { GLNotionsTravaillees } from './mj/GLNotionsTravaillees.jsx';
+
 import { GLImageInlineInsertControls } from './GLImageInlineInsertControls.jsx';
 
 import { useGlGameJournal } from '../hooks/useGlGameJournal.js';
@@ -162,6 +164,8 @@ export function GLJournalView({
           {loading ? 'Chargement…' : 'Rafraîchir'}
         </GLButton>
       </div>
+
+      {canEmit ? <GLNotionsTravaillees gameId={gameId} /> : null}
 
       {canEmit && narrationEnabled ? (
         <form className="gl-journal-compose fade-in" onSubmit={sendNarration}>

@@ -707,12 +707,11 @@ function TutorialsView({ isTeacher, onRefresh, onForceLogout, maps = [] }) {
                 {gatingCounts.locked > 0 ? (
                   <>
                     {' · '}
-                    <IconLock size={12} /> {gatingCounts.locked} bloqué
+                    <IconLock size={12} /> {gatingCounts.locked} à réessayer plus tard
                   </>
                 ) : (
                   ''
                 )}
-                {gatingCounts.locked > 1 ? 's' : ''}
               </span>
             ) : null}
           </h2>

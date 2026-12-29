@@ -411,6 +411,8 @@ const WRITE_ROUTES = Object.freeze({
   'DELETE /api/visit/media/:id': 'permission:visit.manage',
   'PUT /api/visit/media/:id': 'permission:visit.manage',
   'PUT /api/visit/media/reorder': 'permission:visit.manage',
+  'POST /api/visit/progress/new-visitor':
+    'publique : oublie le cookie de visite sans compte (borne), refus d’un compte connecté (authenticate)',
   'POST /api/visit/rebuild-from-map': 'permission:visit.manage',
   'POST /api/visit/seen':
     'publique : suivi de visite, anonyme par cookie ou compte élève contrôlé (authenticate)',

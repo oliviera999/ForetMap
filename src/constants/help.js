@@ -219,7 +219,7 @@ const HELP_PANELS = {
         text: 'Glisse une carte de ta main sur la table, ou touche-la puis touche la table. Une carte touchée s’affiche en grand sous la table : c’est là qu’on lit le verso.',
       },
       {
-        text: 'Pour relier deux cartes, touche « Relier à… » puis la carte provoquée. Une flèche se retire d’un toucher : rien n’est gravé tant que tu n’as pas comparé avec la correction.',
+        text: 'Pour relier deux cartes, touche « Relier à… » puis la carte où arrive la flèche. Une flèche se retire d’un toucher : rien n’est gravé tant que tu n’as pas comparé avec la correction.',
       },
       {
         text: '« Un indice » colle un post-it, gratuit et sans limite. « Point d’étape » fait le compte des flèches retrouvées — je compte, je ne note pas.',
@@ -228,7 +228,7 @@ const HELP_PANELS = {
         text: 'Ta fresque s’enregistre toute seule, et tu peux changer de niveau à tout moment sans rien perdre. Si la connexion saute, j’en garde une copie sur l’appareil.',
       },
       {
-        text: 'Les cartes sont celles de La Fresque du Climat, sous licence CC BY-NC-ND : on les montre telles quelles, et leur crédit reste visible en bas du plateau.',
+        text: 'Chaque jeu garde son crédit en bas du plateau. Les cartes de La Fresque du Climat, sous licence CC BY-NC-ND, sont montrées telles quelles.',
       },
       {
         textTeacher:
@@ -236,7 +236,7 @@ const HELP_PANELS = {
       },
       {
         textTeacher:
-          'Une séance peut ouvrir la fresque directement (étape « Fresque du Climat »). Le module se coupe dans les paramètres, réglage « Fresques ».',
+          'Une séance peut ouvrir la fresque directement : choisis l’étape « Fresque », puis le jeu de cartes. Le module se coupe dans les paramètres, réglage « Fresques ».',
       },
     ],
   },

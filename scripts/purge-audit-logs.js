@@ -61,11 +61,8 @@
  * À BLANC PAR DÉFAUT : une purge est irréversible. Prévu pour un cron mensuel une fois la
  * durée validée (voir docs/CRONTAB.md — la ligne de purge n'y est PAS optionnelle).
  *
- * Subtilité de fuseau, assumée : `audit_log.created_at` est comparé à une borne ISO-8601 UTC,
- * tandis que `security_events.occurred_at` et `gl_game_events.created_at` sont des DATETIME
- * en heure locale serveur ; `zone_history.harvested_at` est une DATE (`YYYY-MM-DD`) dans un
- * VARCHAR. Chaque table est donc filtrée dans SON référentiel — sur une borne exprimée en
- * jours, l'écart d'une heure ou deux est sans portée.
+ * Toutes les dates sont en UTC, `NOW()` compris (`docs/DATES_UTC.md`). `zone_history.harvested_at`
+ * est une DATE (`YYYY-MM-DD`) dans un VARCHAR.
  */
 
 const DEFAULT_RETENTION_DAYS = 365;
@@ -164,7 +161,6 @@ const TARGETS = [
   {
     table: 'security_events',
     retention: 'security',
-    // DATETIME en heure locale serveur (voir routes/audit.js).
     where: 'occurred_at < (NOW() - INTERVAL ? DAY)',
   },
   {
@@ -181,7 +177,6 @@ const TARGETS = [
   {
     table: 'gl_game_events',
     retention: 'history',
-    // DATETIME en heure locale serveur (migration 081).
     where: 'created_at < (NOW() - INTERVAL ? DAY)',
   },
   {

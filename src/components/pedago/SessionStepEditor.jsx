@@ -93,6 +93,7 @@ function PayloadFields({
   individuals,
   mapRoutes,
   tutorials,
+  fresqueDecks,
 }) {
   const type = step.action?.type;
   const payload = step.action?.payload || {};
@@ -233,14 +234,25 @@ function PayloadFields({
     );
   }
   if (type === A.OPEN_FRESQUE) {
+    const current = payload.deckId || '';
     return (
       <label className="form-field">
-        <span>Jeu de cartes (identifiant, vide = jeu unique)</span>
-        <input
-          value={payload.deckId || ''}
-          onChange={(e) => onPayload({ deckId: e.target.value.trim() || null })}
-          placeholder="climat-junior-fr-v7-5"
-        />
+        <span>Jeu de cartes</span>
+        <select
+          value={current}
+          onChange={(e) => onPayload({ deckId: e.target.value || null })}
+          data-testid="pedago-step-fresque-deck"
+        >
+          <option value="">— premier jeu de la liste —</option>
+          {fresqueDecks.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.title}
+            </option>
+          ))}
+          {current && !fresqueDecks.some((d) => d.id === current) ? (
+            <option value={current}>{current}</option>
+          ) : null}
+        </select>
       </label>
     );
   }
@@ -308,6 +320,7 @@ export function SessionStepEditor({
   individuals = [],
   mapRoutes = [],
   tutorials = [],
+  fresqueDecks = [],
 }) {
   const update = (index, patch) =>
     onChange(steps.map((s, i) => (i === index ? { ...s, ...patch } : s)));
@@ -387,6 +400,7 @@ export function SessionStepEditor({
               individuals={individuals}
               mapRoutes={mapRoutes}
               tutorials={tutorials}
+              fresqueDecks={fresqueDecks}
               onPayload={(patch) =>
                 update(index, {
                   action: {

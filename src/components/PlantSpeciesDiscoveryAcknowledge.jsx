@@ -16,6 +16,7 @@ import { LearningQuizPopover } from '../shared/components/LearningQuizPopover.js
 import { createFmGatingHandlers } from '../shared/utils/learningGatingChallengeClient.js';
 import { IconCheck } from '../shared/icons.jsx';
 import { FmLearnAndImportSlot } from './journal/FmLearnAndImportSlot.jsx';
+import { useDelaiReflexion } from '../hooks/useDelaiReflexion.js';
 import { withPedagoSessionScope } from '../utils/pedagoSessionScope.js';
 import { chunkIds, normalizePlantIds } from '../utils/biodivCatalogLoad.js';
 import {
@@ -78,6 +79,7 @@ export function PlantSpeciesDiscoveryAcknowledgeButton({
   const offlineAllowedRef = useRef(false);
   offlineAllowedRef.current = hasObserved || (!!gatingSummary && gatingSummary.required === false);
 
+  const delaiReflexionSecondes = useDelaiReflexion();
   const gatingHandlers = useMemo(() => {
     const base = createFmGatingHandlers(gatingApi);
     return {
@@ -300,6 +302,7 @@ export function PlantSpeciesDiscoveryAcknowledgeButton({
       gatingHandlers={gatingHandlers}
       gatingResource={gatingResource}
       gatingSummary={gatingSummary}
+      delaiReflexionSecondes={delaiReflexionSecondes}
       enableGating
       // Même popover que le tutoriel : la question surgit par-dessus la fiche.
       Shell={LearningQuizPopover}

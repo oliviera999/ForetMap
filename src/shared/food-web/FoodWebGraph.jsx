@@ -101,6 +101,11 @@ export function FoodWebGraph({
   onToggleSelection = null,
   /** Mode `'panel'` : étiquette simple d'une espèce (`usage_label`), ou chaîne vide. */
   usageLabelOf = null,
+  /**
+   * Nombre d'espèces dessinées au-delà duquel les photos laissent la place aux emojis : chaque
+   * photo est une image à charger. Isoler ou choisir des espèces les fait revenir.
+   */
+  photosMax = Infinity,
 }) {
   const svgRef = useRef(null);
   const dragRef = useRef(null);
@@ -909,9 +914,12 @@ export function FoodWebGraph({
     return <p className="section-sub">Aucun nœud à afficher.</p>;
   }
 
-  const creditsPhotos = [...new Set(renderedNodes.map(creditDuNoeud).filter(Boolean))].sort(
-    (a, b) => a.localeCompare(b, 'fr'),
-  );
+  const avecPhotos = renderedNodes.length <= photosMax && renderedNodes.some((node) => node.photo);
+  const creditsPhotos = avecPhotos
+    ? [...new Set(renderedNodes.map(creditDuNoeud).filter(Boolean))].sort((a, b) =>
+        a.localeCompare(b, 'fr'),
+      )
+    : [];
   const transform = `translate(${view.tx}, ${view.ty}) scale(${view.scale})`;
 
   return (
@@ -1054,7 +1062,7 @@ export function FoodWebGraph({
         onPointerLeave={onPointerUp}
       >
         <defs>
-          {renderedNodes.some((node) => node.photo) ? (
+          {avecPhotos ? (
             <clipPath id={PHOTO_CLIP_ID}>
               <circle r={PHOTO_R} />
             </clipPath>
@@ -1254,7 +1262,7 @@ export function FoodWebGraph({
                 y={pos.y}
                 circleClass={`pedago-foodweb-graph__node${isEnv ? ' pedago-foodweb-graph__node--env' : ''}${node.outOfScope ? ' pedago-foodweb-graph__node--outside' : ''}${highlighted || focused ? ' highlight' : ''}${dim ? ' dim' : ''}`}
                 emoji={node.emoji || '🌱'}
-                photo={node.photo}
+                photo={avecPhotos ? node.photo : null}
                 photoCredit={creditDuNoeud(node)}
                 dim={dim}
                 showLabel={showLabel}
@@ -1350,7 +1358,8 @@ export function FoodWebGraph({
           {panelMode ? (
             <li>
               Touche une espèce : un petit panneau propose de l’ajouter à ta sélection (ou de l’en
-              retirer) et d’ouvrir sa fiche. Une espèce grisée vit sur une autre carte.
+              retirer) et d’ouvrir sa fiche. Une espèce grisée vit{' '}
+              {variant === 'gl' ? 'dans un autre biome' : 'sur une autre carte'}.
             </li>
           ) : (
             <>

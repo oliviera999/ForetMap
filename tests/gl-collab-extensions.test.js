@@ -5,13 +5,12 @@ const { test, before } = require('node:test');
 const assert = require('node:assert');
 const request = require('supertest');
 const { app } = require('../server');
-const { initSchema, queryOne } = require('../database');
+const { initSchema, queryOne, execute } = require('../database');
 const {
   createGlAdmin,
   createGlClass,
   createGlPlayer,
   createGlGameWithTeams,
-  assignPlayerToGameTeam,
   signTokens,
 } = require('./helpers/glFixtures');
 
@@ -19,9 +18,6 @@ let adminToken = '';
 let playerToken = '';
 let gameId = null;
 let chapterId = null;
-const TINY_PNG =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO6pJkQAAAAASUVORK5CYII=';
-
 const stamp = Date.now();
 
 before(async () => {
@@ -50,15 +46,15 @@ before(async () => {
     pseudo: `collab-player-${stamp}`,
     password: 'motdepasse123',
   });
-  // Commentaires de partie : réservés aux joueurs de la partie (audit 2026-09-30, GL6).
-  await assignPlayerToGameTeam({
-    gameId,
-    teamId: gameSeed.teams[0].id,
-    playerId: player.id,
-  });
   const tokens = await signTokens({
     adminId: admin.id,
-    adminPermissions: ['gl.read', 'gl.content.manage', 'gl.team.manage', 'gl.game.manage'],
+    adminPermissions: [
+      'gl.read',
+      'gl.content.manage',
+      'gl.team.manage',
+      'gl.game.manage',
+      'gl.settings.manage',
+    ],
     playerId: player.id,
     playerPseudo: `collab-player-${stamp}`,
     playerPermissions: ['gl.read', 'gl.action.request'],
@@ -67,65 +63,37 @@ before(async () => {
   playerToken = tokens.playerToken;
 });
 
-test('GL context-comments: crée et liste sur gl_game', async () => {
-  const created = await request(app)
-    .post('/api/gl/context-comments')
-    .set('Authorization', `Bearer ${playerToken}`)
-    .send({ contextType: 'gl_game', contextId: String(gameId), body: 'Coucou la partie' })
-    .expect(201);
-  assert.strictEqual(created.body?.context_type, 'gl_game');
+test('commentaires de contexte retirés : route absente, ancien réglage sans effet', async () => {
+  const cle = 'modules.context_comments_enabled';
+  const staff = (method, url) =>
+    request(app)[method](url).set('Authorization', `Bearer ${adminToken}`);
+  await staff('get', `/api/gl/context-comments?contextType=gl_game&contextId=${gameId}`).expect(
+    404,
+  );
+  await staff('post', '/api/gl/context-comments')
+    .send({ contextType: 'gl_game', contextId: String(gameId), body: 'Coucou' })
+    .expect(404);
 
-  const list = await request(app)
-    .get(`/api/gl/context-comments?contextType=gl_game&contextId=${gameId}`)
-    .set('Authorization', `Bearer ${playerToken}`)
-    .expect(200);
-  assert.ok(Array.isArray(list.body?.items));
-  assert.ok(list.body.items.some((item) => item.id === created.body.id));
-});
-
-test('GL context-comments: réactions, signalement et image jointe', async () => {
-  const created = await request(app)
-    .post('/api/gl/context-comments')
-    .set('Authorization', `Bearer ${playerToken}`)
-    .send({
-      contextType: 'gl_game',
-      contextId: String(gameId),
-      body: 'Commentaire avec image',
-      images: [TINY_PNG],
-    })
-    .expect(201);
-
-  assert.ok(Array.isArray(created.body?.image_urls));
-  assert.ok(created.body.image_urls.length >= 1);
-
-  await request(app)
-    .post(`/api/gl/context-comments/${created.body.id}/reactions`)
-    .set('Authorization', `Bearer ${playerToken}`)
-    .send({ emoji: '👍' })
-    .expect(200);
-
-  const listed = await request(app)
-    .get(`/api/gl/context-comments?contextType=gl_game&contextId=${gameId}`)
-    .set('Authorization', `Bearer ${playerToken}`)
-    .expect(200);
-  const found = (listed.body?.items || []).find((item) => item.id === created.body.id);
-  assert.ok(found);
-  assert.ok(Array.isArray(found.reactions));
-  assert.ok(found.reactions.some((reaction) => reaction.emoji === '👍'));
-
-  await request(app)
-    .post(`/api/gl/context-comments/${created.body.id}/report`)
-    .set('Authorization', `Bearer ${adminToken}`)
-    .send({ reason: 'A verifier' })
-    .expect(201);
-});
-
-test('GL context-comments: refuse contextType non GL', async () => {
-  await request(app)
-    .post('/api/gl/context-comments')
-    .set('Authorization', `Bearer ${playerToken}`)
-    .send({ contextType: 'task', contextId: '1', body: 'tentative ForetMap' })
-    .expect(400);
+  // Valeur laissée en base par une version d'avant.
+  await execute(
+    `INSERT INTO gl_settings (\`key\`, value_json, updated_by, updated_at)
+     VALUES (?, 'false', NULL, NOW()) ON DUPLICATE KEY UPDATE value_json = VALUES(value_json)`,
+    [cle],
+  );
+  try {
+    const config = await request(app).get('/api/gl/auth/config').expect(200);
+    assert.ok(config.body.modules && !('contextCommentsEnabled' in config.body.modules));
+    await staff('get', '/api/gl/admin/settings').expect(200);
+    await staff('put', '/api/gl/admin/settings/modules.forum_enabled')
+      .send({ value: true })
+      .expect(200);
+    // La clé retirée est inconnue, comme toute autre, et la ligne ancienne n'est pas touchée.
+    await staff('put', `/api/gl/admin/settings/${cle}`).send({ value: true }).expect(400);
+    const row = await queryOne('SELECT value_json FROM gl_settings WHERE `key` = ?', [cle]);
+    assert.equal(row.value_json, 'false');
+  } finally {
+    await execute('DELETE FROM gl_settings WHERE `key` = ?', [cle]);
+  }
 });
 
 test('GL forum: crée un sujet, ajoute un post, verrouille en MJ', async () => {

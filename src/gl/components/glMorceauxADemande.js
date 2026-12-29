@@ -33,6 +33,11 @@ export const GLCarnetClasseViewADemande = nomme(
   () => import('./tenir/GLCarnetClasseView.jsx'),
   'GLCarnetClasseView',
 );
+// Le tiroir « L'équipe », ses présences, son Bestiaire et ses badges : rien tant qu'il est fermé.
+export const GLTenirTiroirADemande = nomme(
+  () => import('./tenir/GLTenirTiroir.jsx'),
+  'GLTenirTiroir',
+);
 export const GLFeuilletPopoverADemande = nomme(
   () => import('./GLFeuilletPopover.jsx'),
   'GLFeuilletPopover',
@@ -101,6 +106,14 @@ export const GLProjectionViewADemande = nomme(
   'GLProjectionView',
 );
 
+// L'invitation à installer le jeu : facultative, un échec de chargement ne montre rien.
+export const GLInstallInviteADemande = morceauADemande(() =>
+  import('./GLInstallInvite.jsx').then(
+    (m) => ({ default: m.GLInstallInvite }),
+    () => ({ default: () => null }),
+  ),
+);
+
 /**
  * Ce que la tablette d'équipe peut ouvrir d'elle-même pendant le tour : préchargé au repos, une
  * fois le plateau affiché, pour que rien n'attende quand une question ou une fouille s'ouvre.
@@ -109,6 +122,7 @@ export const MORCEAUX_DE_LA_TABLETTE = Object.freeze([
   GLQcmPopoverADemande,
   GLZoneContentPopoverADemande,
   GLPageFeuilleADemande,
+  GLTenirTiroirADemande,
   GLCarnetClasseViewADemande,
   GLFeuilletPopoverADemande,
   GLSpeciesDetailModalADemande,

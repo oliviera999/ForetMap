@@ -24,6 +24,7 @@ import '../shared/styles/map-category-chips.css';
 import '../shared/styles/bottom-sheet.css';
 import './styles/plan.css';
 import { AppPlan } from './AppPlan.jsx';
+import { PlanKiosk } from './components/PlanKiosk.jsx';
 import { ErrorBoundary } from '../shared/components/ErrorBoundary.jsx';
 import { AppDialogsProvider } from '../shared/components/AppDialogsProvider.jsx';
 import { isPrivacyNoticePath } from '../shared/privacy/privacyNoticePath.js';
@@ -45,7 +46,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <PrivacyNoticePage product="plan" />
     ) : (
       <AppDialogsProvider>
-        <AppPlan />
+        <PlanKiosk>
+          <AppPlan />
+        </PlanKiosk>
       </AppDialogsProvider>
     )}
   </ErrorBoundary>,

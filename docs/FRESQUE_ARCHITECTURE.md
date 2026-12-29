@@ -1,7 +1,8 @@
 # Fresques — Architecture
 
-Moteur générique **« cartes + flèches cause → effet + correction »**, alimenté par des fichiers de
-données, dont **La Fresque du Climat – version Enfant (FR, v7.5)** est le premier jeu. Ce
+Moteur générique **« cartes + flèches + correction »**, alimenté par des fichiers de données. Deux
+jeux : **La Fresque du Climat – version Enfant (FR, v7.5)** (`cause_effect`) et **« Qui mange qui au
+jardin ? »** (`eaten_by`, flèche de celui qui est mangé vers celui qui mange). Ce
 document décrit le modèle de données, le cœur partagé, les composants, l'API, et le plan de
 portage vers Gnomes & Licornes (non codé). Côté fonctionnel (non technique) :
 `docs/reference/foretmap/fresque-du-climat.md`.
@@ -27,7 +28,7 @@ public/fresques/<deckId>/
   correction.json    foretmap.fresque.correction/1 : liens officiels, degrés, disposition
   hints.json         foretmap.fresque.hints/1 : textes originaux ForetMap (indices, retours…)
   LICENCE-NOTICE.md
-  cards/*.webp       recto/verso pleine taille (1719 × 1168) + vignettes .sm.webp (640 px)
+  cards/*            .webp (1719 × 1168, + vignettes .sm.webp 640 px) ou .svg (mêmes proportions)
 ```
 
 - `lib/fresqueDecks.js` : lit chaque dossier au démarrage (`server.js`), valide la structure
@@ -36,6 +37,15 @@ public/fresques/<deckId>/
   registre est refusé : **aucun chemin n'est construit depuis une saisie**.
 - `lib/staticCacheHeaders.js` : `dist/fresques/*` en cache long borné (30 j, sans `immutable` —
   justification dans le fichier). Vite copie `public/` dans `dist/`.
+- **Verbe et textes du jeu** : `deck.linkVerb` (défaut « provoque »), `card.linkVerb` pour l'accord,
+  `hints.ui` pour les textes d'écran. Les défauts (`FRESQUE_UI_TEXTS`, cœur) sont ceux de La Fresque
+  du Climat, dont les fichiers ne changent pas. Une clé `hints.ui` inconnue est refusée.
+- **`eaten_by`** : `linkVerb` et la `source` de chaque flèche sont obligatoires (`crossCheck`).
+- `scripts/fresques/generer_cartes_jardin.js` : écrit les SVG de « Qui mange qui au jardin ? » depuis
+  `deck.json`, `correction.json` et `dessins_jardin.js`. Le test de contenu
+  `tests/content/fresque-qui-mange-qui.test.js` tombe si une image n'est plus à jour.
+- **Ajouter un jeu** : un dossier versionné, un test dans `tests/content/`. Un badge de fin demande une
+  entrée dans `DECK_REWARD_KEYS` (`lib/fresqueBoards.js`) ; sans elle, le jeu n'en donne pas.
 - `scripts/fresques/extraire_cartes.py` : extraction reproductible depuis le PDF officiel
   (SHA-256 contrôlé).
 
@@ -59,9 +69,10 @@ public/fresques/<deckId>/
 | `markCorrectionViewed`, `revealNextMissing`, `revealAllMissing`                                                | étape Comprendre                                                                                                                              |
 | `recordCheckpoint`, `checkpointMessage`                                                                        | points d'étape                                                                                                                                |
 | `setLevel`, `setShowBands`, `setTutorialDone`, `setViewport`, `setCreative`                                    | réglages persistés                                                                                                                            |
-| `isComplete`, `summarize`, `diffStates`, `stampAuthor`, `fillTemplate`                                         | fin (21 cartes + correction ouverte), colonnes de suivi, journal, auteur réécrit                                                              |
+| `isComplete`, `summarize`, `diffStates`, `stampAuthor`, `fillTemplate`                                         | fin (toutes les cartes + correction ouverte), colonnes de suivi, journal, auteur réécrit                                                      |
+| `linkVerb`, `uiText`                                                                                           | verbe et textes d'écran du jeu                                                                                                                |
 
-Tests : `tests/fresque-core.test.js` (52 cas, dont les six pièges et chaque catégorie).
+Tests : `tests/fresque-core.test.js` (dont les six pièges et chaque catégorie).
 
 ## 4. État du plateau (JSON v1)
 

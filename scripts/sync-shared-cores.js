@@ -71,12 +71,15 @@ const PAIRS = Object.freeze([
   ['src/shared/glTenirCaseEffetCore.js', 'glTenirCaseEffetCore.js'],
   // « Tenir à deux » : liste unique des chaînes jamais visibles d'un élève (garde-fous § 1).
   ['src/shared/glGardeFousCore.js', 'glGardeFousCore.js'],
+  // Temps de réflexion avant de répondre (G&L : délai de débat ; ForetMap : contrôle).
+  ['src/shared/tempsDeReflexionCore.js', 'tempsDeReflexionCore.js'],
   // « Tenir à deux », ensemble unifié (M13) : la main et la version d'état (plusieurs appareils).
   ['src/shared/glMainCore.js', 'glMainCore.js'],
   // « Tenir à deux », lot 2 : sorts rangés par moment du tour, rôles en conseil.
   ['src/shared/glSortMomentsCore.js', 'glSortMomentsCore.js'],
   // « Tenir à deux » : sabliers (durée, pause, temps restant), même calcul serveur et client.
   ['src/shared/glSablierCore.js', 'glSablierCore.js'],
+  ['src/shared/glSablierFormatCore.js', 'glSablierFormatCore.js'],
   // « Tenir à deux » : Olu dit la phrase qui correspond à l'évènement (`quand` d'une ligne, lot L1).
   ['src/shared/glOluQuandCore.js', 'glOluQuandCore.js'],
   // « Tenir à deux » : les rôles du jour, distribués par l'app (chantier projection, roles-1).
@@ -91,6 +94,8 @@ const PAIRS = Object.freeze([
   ['src/shared/glossary/termAutolinkCore.js', 'termAutolinkCore.js'],
   // Recherche de glossaire sans accents (ForetMap + G&L) ; `lib/glossarySearch.js` réexporte.
   ['src/shared/glossary/glossarySearchCore.js', 'glossarySearchCore.js'],
+  // Barrière de vocabulaire selon le palier de l'élève (ForetMap + G&L).
+  ['src/shared/glossary/glossaryDepthCore.js', 'glossaryDepthCore.js'],
   // Table de visibilité pédagogique (profil collège / lycée / université, règles de palier).
   ['src/shared/pedagoVisibilityCore.js', 'pedagoVisibilityCore.js'],
   // Copies front ↔ serveur auparavant tenues à la main (audit du 20/12/2026, § 3.3).
@@ -100,13 +105,15 @@ const PAIRS = Object.freeze([
   ['src/gl/utils/glMarkerEffects.js', 'glMarkerEffectsCore.js'],
   // Durées du verrou de re-tentative (ForetMap + G&L).
   ['src/shared/utils/cooldownDuration.js', 'cooldownDurationCore.js'],
+  // ForetMap : que relire après une erreur au contrôle de compréhension.
+  ['src/shared/gatingRelectureCore.js', 'gatingRelectureCore.js'],
   // Règles du pseudo utilisateur (ForetMap + G&L).
   ['src/utils/pseudoValidation.js', 'pseudo.js'],
   // Cellules CSV sûres pour un tableur (neutralisation des formules, règle AP3).
   ['src/shared/utils/csvCell.js', 'csvCell.js'],
-  // Échelles de niveau ; `lib/pedagoScales.js` réexporte. Requis par le glossaire ci-dessous.
+  // Échelles de niveau ; `lib/pedagoScales.js` réexporte.
   ['src/utils/pedagoScales.js', 'pedagoScales.js'],
-  // Glossaire ForetMap : réglages de l'auto-lien et barrière de vocabulaire du collège.
+  // Glossaire ForetMap : réglages de l'auto-lien.
   ['src/utils/foretmapGlossaryAutolinkCore.js', 'foretmapGlossaryAutolinkCore.js'],
   // Emojis de réaction ; `lib/shared/reactionEmojiCore.js` ajoute la lecture du réglage en base.
   ['src/shared/reactionEmojiListCore.js', 'reactionEmojiListCore.js'],

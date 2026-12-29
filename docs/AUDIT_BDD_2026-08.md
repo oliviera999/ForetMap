@@ -480,6 +480,7 @@ Restent deux défauts réels, tous deux corrigés dans le lot d'exécution :
   n'enregistraient rien : c'est par ce silence que les deux journaux auraient pu diverger
   sans que personne ne le sache. Ils journalisent maintenant en `warn`.
 
+_(Décembre 2026 : la colonne est passée en UTC avec toute la base, voir [`DATES_UTC.md`](DATES_UTC.md).)_
 `security_events.occurred_at` **reste en heure locale**, à dessein : rien ne permet de
 recaler son historique — contrairement à `audit_log`, elle n'a pas de second horodatage de
 référence — et une colonne homogène en local vaut mieux qu'une discontinuité de fuseau au

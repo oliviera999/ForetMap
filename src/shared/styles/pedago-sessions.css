@@ -528,3 +528,66 @@ body.fm-map-fullscreen-active #app .pedago-session-banner {
   font-weight: 650;
   color: var(--leaf);
 }
+
+/* Sablier du professeur (`SessionTimerPanel`) : dans l'onglet, et en plein écran à projeter. */
+.session-timer {
+  margin-bottom: 1rem;
+}
+
+.session-timer__durees,
+.session-timer__gestes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.session-timer .shared-btn,
+.session-timer-ecran .shared-btn {
+  min-height: 44px;
+}
+
+.session-timer__temps {
+  margin: 0.5rem 0 0;
+  font-size: clamp(2.5rem, 12vw, 4rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--forest);
+}
+
+.session-timer__temps--fini {
+  color: var(--accent-danger-deep);
+}
+
+.session-timer__etat {
+  min-height: 1.5em;
+  margin: 0 0 0.5rem;
+  font-weight: 650;
+}
+
+.session-timer-ecran {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fm-z-fullscreen);
+  background: var(--surface-plain);
+}
+
+.session-timer-ecran__cadre {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 1rem calc(1rem + var(--fm-session-banner-reserve, 0px));
+  text-align: center;
+}
+
+.session-timer-ecran .session-timer__temps {
+  font-size: min(32vw, 60vh);
+  line-height: 1;
+}
+
+.session-timer-ecran .session-timer__etat {
+  font-size: min(8vw, 12vh);
+  line-height: 1.2;
+}

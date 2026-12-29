@@ -3,6 +3,7 @@ import { TutorialReadAcknowledgeButton } from './TutorialReadAcknowledge';
 import { DialogShell } from '../shared/components/DialogShell.jsx';
 import { IconClose, IconTuto } from '../shared/icons.jsx';
 import { useGatingSummary } from '../hooks/useGatingSummary';
+import { KIOSK_ACTIVITY_EVENT } from '../shared/kiosk/useKioskIdleReset.js';
 import { privacyNoticeHref } from '../shared/privacy/privacyNoticePath.js';
 import { grantEmbedConsentForHost, hasEmbedConsentForHost } from '../utils/embedConsent.js';
 import { toYoutubeNocookieEmbed } from '../utils/youtubeNocookie.js';
@@ -100,6 +101,14 @@ export function TutorialPreviewModal({
       return;
     }
     if (!doc) return;
+    // Borne : lire et faire défiler le tutoriel compte comme un geste (`useKioskIdleReset`).
+    for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+      doc.addEventListener(
+        type,
+        () => window.dispatchEvent(new CustomEvent(KIOSK_ACTIVITY_EVENT)),
+        { passive: true },
+      );
+    }
     doc.addEventListener('click', (ev) => {
       const anchor = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
       if (!anchor) return;

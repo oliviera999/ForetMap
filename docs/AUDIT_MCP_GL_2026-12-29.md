@@ -107,17 +107,9 @@ puisque `foretmap_api` refuse le jeu. Manquent surtout :
 
 ## 7. Lot 4 : les dates (F5)
 
-**Ce qui est fait.** Les outils G&L et `foretmap_cron_status` remettent leurs dates en vrai UTC au moment de répondre
-(`lib/mcp/heuresVraies.js`). Ni les données ni le jeu ne changent. `foretmap_sql_select` rend toujours la valeur brute.
+**Fait, choix C.** Toutes les connexions sont en UTC et l'historique a été converti, dans une PR à part :
+[`DATES_UTC.md`](DATES_UTC.md). La remise à l'heure posée d'abord à la sortie du connecteur n'avait plus d'objet et a été
+retirée.
 
-**Ce qui reste.** Dans l'application elle-même, une date écrite par `NOW()` est relue comme de l'UTC : elle avance de
-l'écart du serveur avec l'heure UTC, une heure en décembre. Environ 670 `NOW()` ou `CURRENT_TIMESTAMP` dans `lib/`, `routes/` et `middleware/`, contre 26 `UTC_TIMESTAMP`.
-
-| Choix                                           | Effet                                                                                                                                                          |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A. Ne rien changer                              | Les heures affichées par l'application restent décalées. Les durées et les ordres sont justes.                                                                 |
-| B. Mettre les connexions en UTC, sans reprise   | Les nouvelles dates sont justes, les anciennes restent décalées. Au passage, sessions de tablette et délais en cours durent une heure de plus.                 |
-| C. Mettre en UTC **et** convertir les anciennes | Tout est juste. Il faut trier, colonne par colonne, ce que `NOW()` a écrit et ce que Node a écrit (déjà en UTC), puis convertir hors séance, sauvegarde faite. |
-
-**Avis.** C, dans une PR à part, pendant des vacances. B seul mélangerait deux conventions dans les mêmes colonnes, ce que
-`docs/AUDIT_BDD_2026-08.md` § 4.4 avait voulu éviter pour `security_events`. En attendant, A ne casse rien.
+Les autres choix étaient de ne rien changer (heures affichées décalées, durées justes) ou de passer les connexions en UTC
+sans reprise (deux conventions dans les mêmes colonnes).

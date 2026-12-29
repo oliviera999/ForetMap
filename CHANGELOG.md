@@ -17,8 +17,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   ni sur une page écrite par un élève.
 - **Le copiste** : les titres de ses notes et de ses enveloppes sont dans son écriture (`DEC-203`), dans « Mon sac » et
   dans la fenêtre du prof.
-- « Le pacte du seuil » est signé « — S. », et non plus « le passeur » (`DEC-204`, migration `441`).
+- « Le pacte du seuil » est signé « — S. », et non plus « le passeur » (`DEC-204`, migration `447`).
 - Les deux polices (licence OFL) ne se chargent qu'avec ces écrans : rien de plus à la connexion, ni dans ForêtMap.
+### Corrigé — les heures affichées sont justes partout
+
+- Une partie des dates (forum, journal, tours de jeu, connexions, historique…) s'affichait **une heure trop tard en hiver,
+  deux en été**. Toute la base est maintenant en UTC, et chaque écran montre l'heure de l'appareil.
+- Les anciennes dates sont **converties une seule fois** au déploiement (migration `441`, registre `schema_dates_utc`).
+  À déployer **hors séance**, sauvegarde faite : `docs/DATES_UTC.md`.
 
 ### Corrigé — G&L : le premier monde, espèces, faits et images
 
@@ -75,7 +81,6 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - `gl_game_journal` et `gl_rewards` : la lecture de données privées est **tracée**, et `sans_donnees_privees: true` permet
   de s'en passer. Les bourses d'une équipe de moins de trois élèves ne montrent plus celle de chacun.
-- Les **dates** des outils G&L et des tâches planifiées ne sont plus en avance de l'écart du serveur avec l'heure UTC.
 - Une lecture ratée est nommée (`lectures_ratees`) au lieu de passer pour une liste vide.
 - `gl_content_snapshot` ne rend que le contenu en jeu et compte le reste ; `inactifs: true` le montre.
 - Rapport de santé : les connexions du connecteur sur 24 h sont enfin comptées ; l'écart de schéma couvre les tables
@@ -255,6 +260,71 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   abonné à celle de l'ouverture : les changements de la carte affichée n'arrivaient plus qu'au rafraîchissement périodique.
 - **Parcours G&L de la nuit et E2E complet** : la base d'essai charge les catalogues « Tenir à deux » (`GL_TENIR_SYNC=1`).
   Sans eux, cinq scénarios échouaient chaque nuit, faute de défi du soir et de phrases d'Olu.
+
+### Ajouté — Ce que ForetMap et G&L s'échangent (audit du 29/12, T1 à T19)
+
+Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12-29.md`. Les dix-neuf premiers sont faits.
+
+**Contenus**
+
+- **Glossaire** : les 96 termes communs ont la même définition, la plus simple, et le même niveau dans les deux
+  applications (`data/glossaire-commun/termes.json`, migration `445`). Deux doublons de G&L retirés.
+- **Statuts UICN** : ramenés au statut mondial, avec les fiches périmées de G&L (même migration).
+- **Liens trophiques** : six liens ajoutés à ForetMap, un à G&L, chacun avec sa source ; quatre sources manquantes de
+  G&L remplies (migration `443`).
+
+**ForetMap**
+
+- **Fresque : un deuxième jeu, « Qui mange qui au jardin ? »** (6e). Quinze cartes dessinées et quinze flèches « est
+  mangé par », chacune avec sa source. L'élève et le prof choisissent le jeu en haut de l'onglet ; dans une séance,
+  l'étape « Fresque » propose la liste. Les cartes et les textes de jeu de La Fresque du Climat ne changent pas.
+- **Réseau trophique** : chaque espèce porte la photo de sa fiche, avec les crédits sous le graphe et dans l'image
+  exportée. Sans photo, ou au-delà de 80 espèces, l'emoji reste.
+- **Contrôle de compréhension** : après une erreur, l'écran dit « Pas encore », donne la piste, puis quoi relire et quand
+  réessayer (« à 14 h 30 »). Le délai ne change pas. Le bouton « Valider ma réponse » s'allume après 3 secondes, durée
+  réglable de 0 à 30 s dans Validation des lectures ; le Quiz libre n'est pas concerné.
+- **Quiz** : l'éditeur propose de reprendre la photo d'une fiche liée, avec son crédit et sa licence, et prévient quand
+  elle risque de donner la réponse. Nouveau filtre « Sans photo, photo disponible ». L'adresse de la photo ne montre plus
+  à l'élève le nom du fichier d'origine, qui nommait souvent l'espèce.
+- **Mode borne** pour la Visite et le Plan : avec `?kiosque=1`, l'écran attend un visiteur et revient à l'accueil après
+  deux minutes sans geste ; le suivant ne retrouve rien du précédent. Aucun effet si un compte est connecté.
+- **Projeter une séance ou un quiz au tableau** : un bouton « Projeter » (onglets Séances et Quiz, côté professeur) ouvre
+  un écran à part, en grand, sans menu ni nom d'élève. On avance au clavier ou avec les boutons. La réponse et son
+  explication n'apparaissent qu'avec « Montrer la réponse », et rien n'est enregistré.
+- **Sablier du professeur** dans l'onglet Séances : 1, 2, 5 ou 10 minutes, pause, remise à zéro, plein écran à projeter.
+- **iPad récents** : la consigne d'installation s'y affiche aussi.
+
+**G&L**
+
+- **Statistiques par question** : le prof voit le nombre de réponses, le taux de réussite et la part de chaque choix, les
+  questions à relire en tête, à partir de cinq réponses ; aucun chiffre par élève ni par équipe. Une réponse faite avec un
+  compte garde désormais le choix retenu et la version de la question (migration `446`) ; les anciennes ne comptent que
+  dans le taux. La notice « Vos données » le dit aux élèves. Les réponses des tablettes d'équipe comptent aussi, dans un
+  compteur anonyme : ni partie, ni équipe, ni date (migration `444`).
+- **Réseau trophique** : on peut choisir une ou plusieurs espèces ; le graphe et la liste ne montrent plus que leurs
+  voisins ou leur chaîne. Un joueur ne voit que les relations du programme de 6e ; le MJ et l'admin voient tout.
+- **Mots de science** : dans les textes, un élève ne voit soulignés que ceux du niveau « Base ». « Les mots de la nature »
+  s'ouvrent sur ce niveau ; « Tous niveaux » et la recherche donnent toute la liste.
+- **Installer le jeu** : une invitation discrète, que l'on peut masquer pour de bon, avec la marche à suivre sur iPhone et
+  iPad. Jamais pendant une partie, même en pause, ni en projection, en découverte ou à la borne. « Mon profil » garde la
+  proposition, même après « Masquer », dès que l'appareil peut installer.
+- **Notions du programme** : les questions de science sont reliées aux notions de cycle 3 et 4 quand le lien est clair
+  (425 sur 1 027, migration `442`). L'administration des QCM les affiche et permet de filtrer par notion. Le bilan du MJ
+  « Ce que la partie a fait travailler » donne les notions des questions posées, pour la partie entière : rien par élève
+  ni par équipe, aucun taux. Le tirage ne change pas.
+- **Éditeurs de contenus** : si une espèce, un sort, un terme du glossaire, un feuillet ou une question a été modifié
+  ailleurs (collègue, import, connecteur Claude) pendant que la fiche est ouverte, l'enregistrement ne l'écrase plus en
+  silence. La fenêtre « Fiche modifiée entre-temps », la même que dans ForetMap, propose d'écraser ou de ne pas
+  enregistrer ; la saisie reste à l'écran.
+- **Commentaires de contexte**, qu'aucun écran n'utilisait : route et interrupteur retirés. Rien n'est supprimé en base ;
+  l'export et l'effacement des comptes les couvrent toujours.
+
+**Technique**
+
+- Imports de questions : un seul cœur pour trois fichiers (`lib/shared/questionImportCore.js`). Rien ne change à l'usage.
+- Premier chargement allégé : le mode borne de ForetMap, l'invitation à installer G&L et le tiroir « L'équipe » ne partent
+  plus d'emblée. L'écran de connexion de ForetMap est plus léger de 6 Ko qu'avant ce lot, celui de G&L de 4 Ko et l'écran
+  de jeu de 20 Ko.
 
 ### Documentation — G&L : audit de « Découvrir sans compte »
 

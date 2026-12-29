@@ -78,19 +78,20 @@ describe('GLFoodWebPanel — sens des liens et liste', () => {
   });
 
   test('la liste dit les mêmes liens, avec un verbe simple et le biome d’une espèce venue d’ailleurs', async () => {
-    render(<GLFoodWebPanel biomes={BIOMES} />);
+    const { container } = render(<GLFoodWebPanel biomes={BIOMES} />);
     fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
     const titre = await screen.findByRole('heading', { name: /mange des animaux morts/ });
     expect(within(titre.closest('section')).getByRole('listitem')).toHaveTextContent(
       /Vautour.*mange des animaux morts/,
     );
+    const liste = within(container.querySelector('.gl-food-web-liste'));
     expect(screen.getByText('vit ailleurs : Taïga')).toBeInTheDocument();
     // Une fiche qui s'ouvre est un bouton ; une espèce sans fiche ici reste du texte.
-    expect(await screen.findByRole('button', { name: 'Lion' })).toBeInTheDocument();
-    expect(screen.getByText('Zèbre')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Zèbre' })).toBeNull();
+    expect(await liste.findByRole('button', { name: 'Lion' })).toBeInTheDocument();
+    expect(liste.getByText('Zèbre')).toBeInTheDocument();
+    expect(liste.queryByRole('button', { name: 'Zèbre' })).toBeNull();
     fireEvent.change(screen.getByLabelText('Relation'), { target: { value: 'necrophagie' } });
-    expect(screen.queryByText('Zèbre')).toBeNull();
+    expect(liste.queryByText('Zèbre')).toBeNull();
   });
 
   test('« Tous les biomes » ne montre que les biomes du chapitre', async () => {

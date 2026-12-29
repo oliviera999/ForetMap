@@ -164,6 +164,13 @@ lieu d'une erreur du navigateur. **Le jeu lui-même a besoin du réseau** (sauf 
 fiches et le marché passent par le serveur ; seuls l'aide et la liste des chapitres restent
 lisibles un moment sans connexion.
 
+Une petite invitation le propose à la personne connectée avec son compte : un bouton « Installer »
+quand le navigateur le permet, la marche à suivre sur iPhone et iPad (Safari → Partager → « Sur
+l'écran d'accueil »). « Masquer » la retire pour de bon sur cet appareil. Elle ne paraît jamais
+pendant une partie, même en pause, à la projection, sur la tablette d'équipe, en mode découverte, à la
+borne, ni quand le jeu est déjà installé. La même proposition reste, en bas de « Mon profil », même
+pendant une partie et après « Masquer ».
+
 Sur une tablette partagée, **se déconnecter efface ce que l'appareil gardait pour ce compte**
 (copies de l'aide et des chapitres lues avec le compte, photos du carnet) : l'élève suivant
 ne retrouve rien du précédent. Une nouvelle version du jeu est prise en compte dès qu'on

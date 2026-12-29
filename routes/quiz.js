@@ -20,6 +20,12 @@ const asyncHandler = require('../lib/asyncHandler');
 const { z, validate } = require('../lib/validate');
 const { normalizeQuestionCode } = require('../lib/shared/questionRouteHelpers');
 const quizService = require('../lib/pedago/quizService');
+const { getRemoteMedia } = require('../lib/remoteMedia');
+const {
+  setInertImageHeaders,
+  sendRemoteMediaError,
+  loadRemoteMediaPolicy,
+} = require('../lib/remoteMediaHttp');
 
 const router = express.Router();
 
@@ -132,6 +138,32 @@ router.get(
   ),
 );
 
+/**
+ * GET /api/quiz/questions/:code/photo — photo distante d'une question active, sous une adresse
+ * qui ne montre pas le nom du fichier d'origine (souvent le nom de l'espèce).
+ */
+router.get(
+  '/questions/:code/photo',
+  validate({ params: questionCodeParamsSchema }),
+  quizHandler(async (req, res) => {
+    const { urls, version } = await quizService.getQuestionPhotoSource(req.validatedParams.code);
+    const policy = await loadRemoteMediaPolicy();
+    let lastError;
+    for (const url of urls) {
+      try {
+        const media = await getRemoteMedia(url, { clientKey: req.ip || null, policy });
+        setInertImageHeaders(res, media.contentType);
+        // Sans l'empreinte à jour, l'adresse ne change pas avec la photo : pas de copie durable.
+        if (req.query.v !== version) res.setHeader('Cache-Control', 'no-cache');
+        return res.sendFile(media.filePath, { dotfiles: 'deny' });
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    return sendRemoteMediaError(res, lastError);
+  }),
+);
+
 /** POST /api/quiz/questions/:code/answer */
 router.post(
   '/questions/:code/answer',
@@ -142,6 +174,24 @@ router.post(
         code: req.validatedParams.code,
         body: req.body,
         getAuth: () => tryHydrateAuth(req),
+      }),
+    ),
+  ),
+);
+
+/**
+ * GET /api/quiz/questions/:code/projection — question à projeter au tableau, sans sa réponse ;
+ * `?reponse=1` l'ajoute. Réservé à qui voit les réponses du catalogue ; n'enregistre rien.
+ */
+router.get(
+  '/questions/:code/projection',
+  requirePermission(quizService.QUIZ_MANAGE_PERMISSION),
+  validate({ params: questionCodeParamsSchema }),
+  quizHandler(async (req, res) =>
+    res.json(
+      await quizService.projectQuizQuestion({
+        code: req.validatedParams.code,
+        withAnswer: req.query.reponse === '1',
       }),
     ),
   ),
@@ -194,6 +244,7 @@ router.get(
         q: req.query?.q,
         statut: req.query?.statut,
         sort: req.query?.sort,
+        photo: req.query?.photo,
       }),
     ),
   ),
@@ -213,6 +264,16 @@ router.get(
   validate({ params: questionCodeParamsSchema }),
   quizHandler(async (req, res) =>
     res.json(await quizService.getAdminQuestion(req.validatedParams.code)),
+  ),
+);
+
+/** GET /api/quiz/admin/questions/:code/plant-photos — photos des fiches liées, à reprendre. */
+router.get(
+  '/admin/questions/:code/plant-photos',
+  quizManagePermission,
+  validate({ params: questionCodeParamsSchema }),
+  quizHandler(async (req, res) =>
+    res.json(await quizService.listQuestionPlantPhotos(req.validatedParams.code)),
   ),
 );
 

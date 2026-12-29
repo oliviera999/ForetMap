@@ -114,6 +114,11 @@ en bas :
   enregistrement du bilan de la séance, la projection montre six secondes les cartes gardées par la classe (« La
   caravane garde 18 cartes : la Lumière grandit. »), jamais le compte d'une équipe ; une correction du bilan ne le
   rejoue pas.
+- **Ce que la partie a fait travailler** (au voile ou tour clos, sous le bilan Team Spirit) : les notions du programme
+  des questions de science posées depuis le début de la partie, avec leur nombre. C'est un bilan de la partie
+  entière : rien par élève, rien par équipe, aucun taux de réussite. Une question peut compter pour plusieurs
+  notions, et certaines n'en ont pas : l'écran dit combien. Les questions du récit et de lecture ne comptent pas.
+  Le bloc n'est que dans votre console. Si vous projetez la console elle-même, la classe le voit aussi.
 
 ### La tablette d'équipe, en trois choses
 
@@ -364,6 +369,7 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
 
 ## Après la séance
 
+- **Ce que la partie a fait travailler** se relit dans le « Journal de partie » : ouvrez le volet en haut du journal.
 - **L'aperçu des honneurs** : tant que le chapitre n'est pas clos, le bloc « Tenir à deux — honneurs, missions,
   exports » (onglet « Jeu en direct ») dit « Si le chapitre se fermait maintenant » : pour chaque honneur et chaque sceau,
   l'équipe en tête et sa valeur (« Avant-garde : Licornes A (arrivée au tour 3) », « Gardiens du carnet : Gnomes B
@@ -493,6 +499,21 @@ désigne à l'écran reste fixé.
 
 Les commandes en pictogramme (dés, plein écran, cloche) montrent leur libellé au survol, au clavier ou à l'appui long.
 À la première connexion, Olu se présente en trois bulles, puis s'efface ; il ne raconte pas l'histoire.
+
+## Deux personnes sur la même fiche
+
+Un collègue, un import ou l'assistant connecté au site peut modifier une fiche pendant qu'elle est ouverte chez vous.
+Votre enregistrement ne remplace alors pas son travail en silence. Une fenêtre « Fiche modifiée entre-temps » vous
+laisse choisir :
+
+- **Écraser sa version** : la vôtre remplace la sienne.
+- **Ne pas enregistrer** : votre saisie reste à l'écran, mais plus rien ne part. Copiez ce que vous voulez garder, puis
+  fermez et rouvrez la fiche pour repartir de la version à jour. Pour un sort du grimoire, le bouton « Recharger la
+  version à jour » fait la même chose.
+
+Cette protection vaut pour les espèces, les sorts, le glossaire, les feuillets et les questions (science et récit). Elle
+ne vaut pas pour les chapitres et leur plateau, les zones du royaume, les pages de contenu, les tutoriels et les
+documents de référence : là, le dernier enregistrement l'emporte.
 
 ## Lire et amender cette documentation depuis le jeu
 

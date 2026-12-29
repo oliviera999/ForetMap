@@ -196,7 +196,10 @@ test('mode « une suffit » — Q1 ratée ne bloque que Q1 : Q2 est posée, réu
   // Q1 verrouillée : ni présentable ni répondable dans le flux.
   const refused = await present(q1).expect(403);
   assert.equal(refused.body.cooldown?.locked, true);
-  assert.match(refused.body.error, /bloquée/);
+  assert.match(
+    refused.body.error,
+    /^Cette question est en pause : tu pourras y répondre de nouveau dans /,
+  );
   await present(q1, '').expect(200); // hors flux (Quiz libre), rien n'est refusé
 
   const item = await summaryItem();
@@ -228,7 +231,7 @@ test('mode « toutes » — Q1 ratée, Q2 réussie : la fiche attend la levée d
   assert.equal(item.pending_count, 1);
 
   const refused = await acknowledge().expect(403);
-  assert.match(refused.body.error, /question ratée est bloquée/);
+  assert.match(refused.body.error, /question est encore en pause : tu pourras réessayer dans /);
   assert.deepEqual(refused.body.missing_question_codes, [q1]);
   assert.equal(refused.body.cooldown.scope, 'question');
 

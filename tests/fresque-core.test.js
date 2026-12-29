@@ -13,7 +13,13 @@ const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 
 const core = require('../lib/shared/fresqueCore');
-const { loadFresqueDecks, resetFresqueDecksForTests } = require('../lib/fresqueDecks');
+const {
+  crossCheck,
+  deckSchema,
+  hintsSchema,
+  loadFresqueDecks,
+  resetFresqueDecksForTests,
+} = require('../lib/fresqueDecks');
 
 resetFresqueDecksForTests();
 const entry = loadFresqueDecks({ strict: true, reset: true }).get('climat-junior-fr-v7-5');
@@ -624,5 +630,48 @@ describe('fillTemplate', () => {
   test('remplace les variables connues, laisse les autres', () => {
     assert.equal(core.fillTemplate('{a} et {b} {c}', { a: 1, b: 'deux' }), '1 et deux {c}');
     assert.equal(core.fillTemplate(null, {}), '');
+  });
+});
+
+describe('verbe et textes propres au jeu', () => {
+  const garden = loadFresqueDecks({ strict: true }).get('qui-mange-qui-jardin-v1');
+  const gardenModel = core.buildDeckModel(garden.deck, garden.correction, garden.hints);
+
+  test('sans verbe ni texte : « provoque » et les textes de La Fresque du Climat', () => {
+    assert.equal(entry.deck.linkVerb, undefined);
+    assert.equal(entry.hints.ui, undefined);
+    assert.equal(core.linkVerb(model, 'c04'), 'provoque');
+    assert.equal(
+      core.uiText(model, 'pickerTitle', 'c07'),
+      `« ${model.cardsById.c07.title} » provoque…`,
+    );
+    assert.equal(core.uiText(model, 'openCorrection'), 'Voir la correction officielle');
+  });
+
+  test('« est mangé par » : verbe du jeu, accordé par la carte', () => {
+    assert.equal(core.uiText(gardenModel, 'pickerTitle', 'c01'), '« Chou » est mangé par…');
+    assert.equal(core.linkVerb(gardenModel, 'c07'), 'est mangée par');
+    assert.equal(core.linkVerb(gardenModel, 'c08'), 'sont mangés par');
+    for (const key of Object.keys(core.FRESQUE_UI_TEXTS)) {
+      const text = core.uiText(gardenModel, key, 'c01');
+      assert.doesNotMatch(text, /climat|officiel|provoque|\{/i, key);
+    }
+  });
+});
+
+describe('registre : jeu « est mangé par »', () => {
+  const garden = loadFresqueDecks({ strict: true }).get('qui-mange-qui-jardin-v1');
+  const check = (patch) => crossCheck({ dir: garden.dir, ...garden, ...patch });
+
+  test('chaque flèche doit porter une source, et le jeu un verbe', () => {
+    assert.deepEqual(check({}), []);
+    const links = garden.correction.links.map((l, i) => (i ? l : { from: l.from, to: l.to }));
+    assert.match(check({ correction: { ...garden.correction, links } }).join(), /sans source/);
+    assert.match(check({ deck: { ...garden.deck, linkVerb: undefined } }).join(), /linkVerb/);
+  });
+
+  test('un texte d’écran inconnu ou un type de jeu inconnu est refusé', () => {
+    assert.equal(hintsSchema.safeParse({ ...garden.hints, ui: { inconnu: 'x' } }).success, false);
+    assert.equal(deckSchema.safeParse({ ...garden.deck, kind: 'autre' }).success, false);
   });
 });

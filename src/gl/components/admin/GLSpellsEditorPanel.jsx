@@ -61,6 +61,7 @@ export function GLSpellsEditorPanel() {
     startNew,
     closeItem,
     runAction,
+    saveWithRevision,
   } = useGlAdminCrud({
     listPath,
     basePath: '/api/gl/admin/spells',
@@ -104,6 +105,10 @@ export function GLSpellsEditorPanel() {
   const bulk = useGlSpellsBulkEdit({
     visibleCodes,
     reloadList: loadList,
+    // Sort ouvert : sa révision suit l'édition en masse, sinon la frappe suivante passerait pour
+    // un conflit avec soi-même.
+    openCode: selectedIsTenir ? null : selectedCode,
+    saveWithRevision,
     onApplyStart: () => setInfo(''),
     onApplySuccess: (message, { field, value, codes } = {}) => {
       setInfo(message);

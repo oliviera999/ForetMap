@@ -543,7 +543,7 @@ describe('FoodWebGraph — photos des nœuds', () => {
     }
   });
 
-  test('sans photo (ForetMap) : que des emojis, ni image ni découpe', () => {
+  test('sans photo : que des emojis, ni image ni découpe', () => {
     const { container } = render(<FoodWebGraph items={ITEMS} />);
     expect(container.querySelector('image, clipPath')).toBeNull();
     expect(container.querySelector('.pedago-foodweb-graph__node-emoji').textContent).toBe('🦊');
@@ -568,6 +568,17 @@ describe('FoodWebGraph — photos des nœuds', () => {
     expect(getByTestId('foodweb-credits')).toHaveTextContent('Une photographe · CC BY 4.0');
     rerender(<FoodWebGraph items={ITEMS} />);
     expect(queryByTestId('foodweb-credits')).toBeNull();
+  });
+
+  test('trop d’espèces dessinées (`photosMax`) : les emojis, sans photo ni crédit', () => {
+    const { container, queryByTestId, rerender } = render(
+      <FoodWebGraph items={AVEC_PHOTO} photosMax={1} />,
+    );
+    expect(container.querySelector('image, clipPath')).toBeNull();
+    expect(queryByTestId('foodweb-credits')).toBeNull();
+    rerender(<FoodWebGraph items={AVEC_PHOTO} photosMax={2} />);
+    expect(container.querySelectorAll('image')).toHaveLength(1);
+    expect(queryByTestId('foodweb-credits')).toBeInTheDocument();
   });
 
   test('export : photo incorporée, emoji à défaut ; aucune adresse du site dans le fichier', () => {

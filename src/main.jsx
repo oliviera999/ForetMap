@@ -8,6 +8,7 @@ import './shared/styles/presence-badge.css';
 import './index.css';
 import { App } from './App.jsx';
 import { ErrorBoundary } from './shared/components/ErrorBoundary.jsx';
+import { ScreenLoadBoundary } from './shared/components/ScreenLoadBoundary.jsx';
 import { ImageLightboxProvider } from './shared/components/ImageLightboxProvider.jsx';
 import { lazyScreen } from './shared/lazyScreen.jsx';
 import { withAppBase } from './services/api';
@@ -26,15 +27,41 @@ const PrivacyNoticePage = lazyScreen(() =>
   import('./shared/privacy/PrivacyNoticePage.jsx').then((m) => ({ default: m.PrivacyNoticePage })),
 );
 
+// Mode borne (`?kiosque=1`) : chargé à la demande. Ce test ne fait que choisir le code à
+// charger ; `useBorneVisite` lit la valeur, et décide.
+const AppBorne = lazyScreen(() =>
+  import('./components/app/AppBorne.jsx').then((m) => ({ default: m.AppBorne })),
+);
+const borneDemandee = /[?&]kios(que|k)=/.test(window.location.search);
+
+// Projection au tableau (`/?projeter=…`, `utils/projectionLink.js`) : montée à la place de
+// l'application, pour ne montrer à la classe ni menu, ni nom, ni outil du professeur.
+const showProjection = new URLSearchParams(window.location.search).has('projeter');
+const ProjectionPage = lazyScreen(() =>
+  import('./components/pedago/ProjectionPage.jsx').then((m) => ({ default: m.ProjectionPage })),
+);
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <ErrorBoundary>
     {showPrivacyNotice ? (
       <Suspense fallback={null}>
         <PrivacyNoticePage product="foret" />
       </Suspense>
+    ) : showProjection ? (
+      <Suspense fallback={null}>
+        <ProjectionPage />
+      </Suspense>
     ) : (
       <ImageLightboxProvider>
-        <App />
+        {borneDemandee ? (
+          <ScreenLoadBoundary>
+            <Suspense fallback={null}>
+              <AppBorne />
+            </Suspense>
+          </ScreenLoadBoundary>
+        ) : (
+          <App />
+        )}
       </ImageLightboxProvider>
     )}
   </ErrorBoundary>,

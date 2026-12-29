@@ -257,6 +257,33 @@ describe('GLSpeciesDetailModal', () => {
     expect(onOpenGlossaryTerm).toHaveBeenCalledWith('GL0001');
   });
 
+  test('élève : un terme lié trop difficile n’est pas souligné, sa puce l’ouvre toujours', async () => {
+    const onOpenGlossaryTerm = vi.fn();
+    const props = {
+      species: {
+        ...fullSpecies,
+        description_courte: 'Un biome où le stomate se ferme.',
+        glossaryTerms: [
+          { glossary_code: 'GL0001', terme: 'Biome', niveau: 'base' },
+          { glossary_code: 'GL0002', terme: 'Stomate', niveau: 'approfondissement' },
+        ],
+      },
+      onClose: vi.fn(),
+      onOpenGlossaryTerm,
+    };
+    const soulignes = () =>
+      [...document.querySelectorAll('[data-gl-glossary-code]')].map((el) =>
+        el.getAttribute('data-gl-glossary-code'),
+      );
+    const { rerender } = render(<GLSpeciesDetailModal {...props} />);
+    expect(soulignes()).toContain('GL0001');
+    expect(soulignes()).not.toContain('GL0002');
+    await userEvent.click(screen.getByRole('button', { name: 'Stomate' }));
+    expect(onOpenGlossaryTerm).toHaveBeenCalledWith('GL0002');
+    rerender(<GLSpeciesDetailModal {...props} staff />);
+    expect(soulignes()).toContain('GL0002');
+  });
+
   test('affiche le badge étudiée si learningProgress indique appris', () => {
     const learningProgress = {
       isSpeciesLearned: (code) => code === 'SP0001',

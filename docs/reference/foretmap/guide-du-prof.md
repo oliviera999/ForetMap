@@ -122,9 +122,10 @@ L'onglet **Séances** sert à dérouler une activité étape par étape avec la 
 - Un élève qui arrive par le lien ou le QR code sans être connecté voit sur l'écran de
   connexion qu'**une séance l'attend** : elle s'ouvre après la connexion. La visite sans
   compte ne lance pas les séances.
-- L'onglet **Fresque** propose **La Fresque du Climat (version Enfant)** en autonomie : l'élève
-  la fait seul, quand il veut ; vous suivez l'avancement en lecture seule, sans classement. Une
-  étape de séance peut la lancer. Détail : [La Fresque du Climat](fresque-du-climat.md).
+- L'onglet **Fresque** propose deux jeux en autonomie : **La Fresque du Climat (version Enfant)**
+  et **Qui mange qui au jardin ?** (6e). L'élève joue seul, quand il veut ; vous suivez l'avancement
+  en lecture seule, sans classement. Une étape de séance peut lancer le jeu de votre choix.
+  Détail : [Les fresques](fresque-du-climat.md).
 - **Étape « Tutoriel ».** Dans une séance libre, l'outil « Tutoriel » ouvre un tutoriel
   par-dessus la séance. Choisissez-le dans la liste des tutoriels actifs. L'élève le lit,
   confirme sa lecture s'il est connecté, le ferme, puis passe à l'étape suivante avec le
@@ -159,6 +160,38 @@ Les élèves voient les tâches sur la carte et dans leur liste. Sur une tâche,
 
 La tâche passe alors dans la section **« ⏳ En attente de validation »** de votre côté. Les
 tâches dont l'échéance approche s'affichent dans l'encart **« 🚨 Urgent ! »**.
+
+### Donner un temps de travail
+
+En haut de l'onglet **Séances**, le **Sablier** compte 1, 2, 5 ou 10 minutes : « Départ »,
+« Pause », « Remise à zéro ». **« Plein écran »** affiche le temps en très grand, à projeter
+(touche Échap pour en sortir). À la fin, l'écran dit « Temps écoulé », sans son.
+
+Le sablier est sur votre écran seulement : les élèves ne le voient pas sur le leur, et rien ne
+s'arrête chez eux à la fin. Il reste juste si vous changez d'onglet pendant ce temps.
+
+### Projeter une séance ou un quiz
+
+Dans l'onglet **Séances**, **« Projeter »** ouvre un nouvel onglet, à glisser sur le
+vidéoprojecteur. Il montre en grand le titre de la séance, l'étape en cours et sa consigne.
+Aucun nom d'élève, aucun résultat et aucun menu n'y figure.
+
+- **Avancer** : touches → et ←, ou les boutons du bas. Les touches ↓ et ↑ font défiler un texte
+  trop long pour l'écran.
+- **Étape de quiz** : une question à la fois, avec sa photo et ses choix. La réponse et son
+  explication n'apparaissent qu'avec **« Montrer la réponse »**. « Question suivante » en tire
+  une autre.
+- **Barre d'espace** : elle fait ce que dit le bouton vert foncé.
+- **« Sablier »** affiche le temps sous la consigne. C'est celui de cet onglet : il ne suit pas
+  celui de l'onglet Séances.
+- **« Page en plein écran »** cache le navigateur (touche Échap pour en sortir).
+
+Projeter n'enregistre aucune réponse et ne fait pas avancer la séance des élèves. Si vous
+rechargez la page, elle revient à la même étape et à la même question, réponse cachée. Le lien
+ne marche qu'avec votre compte : un élève qui l'ouvre ne voit pas les questions.
+
+Dans l'onglet **Quiz**, « Projeter », à côté de « Tirer une question », fait la même chose sans
+séance. Il garde les filtres choisis et la question déjà tirée.
 
 ### Suivre en direct
 

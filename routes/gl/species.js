@@ -27,6 +27,7 @@ const asyncHandler = require('../../lib/asyncHandler');
 const { avecPhotoLocale } = require('../../lib/glSpeciesPhoto');
 const { listVisitedWorlds } = require('../../lib/glVisitedWorlds');
 const { sendSafeError, looksInternal, isBusinessError } = require('../../lib/safeErrorResponse');
+const { glEditRevision, withGlEditRevision } = require('../../lib/glEditRevision');
 const { normalizeOptionalString } = require('../../lib/shared/httpHelpers');
 /** Filtres de requête optionnels (`?q=`, `?categorie=`…) : chaîne rognée ou `null`. */
 const normalizeOptionalFilter = normalizeOptionalString;
@@ -255,8 +256,10 @@ router.post(
       const result = await upsertSpeciesRow({ queryAll, execute }, req.body || {}, {
         requireNew: Boolean(explicitCode),
       });
-      const species = await loadAdminSpeciesDetail(result.payload.species_code);
-      return res.status(201).json({ ok: true, created: result.created, species });
+      const code = result.payload.species_code;
+      const edit_revision = await glEditRevision('gl_species', code);
+      const species = await loadAdminSpeciesDetail(code);
+      return res.status(201).json({ ok: true, created: result.created, species, edit_revision });
     } catch (err) {
       return handleSpeciesCrudError(res, err);
     }
@@ -376,9 +379,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const code = String(req.params.code || '').trim();
     if (!code) return res.status(400).json({ error: 'Code invalide' });
+    const edit_revision = await glEditRevision('gl_species', code);
     const species = await loadAdminSpeciesDetail(code);
     if (!species) return res.status(404).json({ error: 'Espèce introuvable' });
-    return res.json({ species });
+    return res.json({ species, edit_revision });
   }),
 );
 
@@ -391,12 +395,12 @@ router.put(
     const code = String(req.params.code || '').trim();
     if (!code) return res.status(400).json({ error: 'Code invalide' });
     try {
-      const result = await upsertSpeciesRow({ queryAll, execute }, req.body || {}, {
-        species_code: code,
-        requireExisting: true,
-      });
-      const species = await loadAdminSpeciesDetail(result.payload.species_code);
-      return res.json({ ok: true, created: false, species });
+      const saved = await withGlEditRevision('gl_species', code, req.body, (body, tx) =>
+        upsertSpeciesRow(tx, body, { species_code: code, requireExisting: true }),
+      );
+      if (saved.error) return res.status(saved.error.status).json(saved.error.body);
+      const species = await loadAdminSpeciesDetail(code);
+      return res.json({ ok: true, created: false, species, edit_revision: saved.edit_revision });
     } catch (err) {
       return handleSpeciesCrudError(res, err);
     }
@@ -417,12 +421,15 @@ router.patch(
     );
     if (!existing) return res.status(404).json({ error: 'Espèce introuvable' });
     const statut = normalizeOptionalFilter(req.body?.statut) || 'inactif';
-    await execute('UPDATE gl_species SET statut = ?, updated_at = NOW() WHERE species_code = ?', [
-      statut,
-      code,
-    ]);
+    const saved = await withGlEditRevision('gl_species', code, req.body, (_body, tx) =>
+      tx.execute('UPDATE gl_species SET statut = ?, updated_at = NOW() WHERE species_code = ?', [
+        statut,
+        code,
+      ]),
+    );
+    if (saved.error) return res.status(saved.error.status).json(saved.error.body);
     const species = await loadAdminSpeciesDetail(code);
-    return res.json({ ok: true, species });
+    return res.json({ ok: true, species, edit_revision: saved.edit_revision });
   }),
 );
 

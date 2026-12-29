@@ -1,0 +1,218 @@
+{
+  "schema": "foretmap.fresque.hints/1",
+  "deck": "qui-mange-qui-jardin-v1",
+  "authorship": "Textes originaux écrits pour ce jeu.",
+  "tone": "Tutoiement, phrases courtes, jamais « faux » ni « erreur » : on parle de pistes, d’étapes et de flèches à discuter. Aucune invitation à cueillir, toucher ou goûter.",
+  "tutorial": [
+    {
+      "id": "deplacer",
+      "text": "Glisse une carte de ta main vers la table pour la poser. Tu peux aussi la toucher, puis toucher l’endroit où tu la veux."
+    },
+    {
+      "id": "retourner",
+      "text": "Touche une carte : elle s’affiche en grand sous la table, recto et verso. Le verso dit souvent qui mange quoi."
+    },
+    {
+      "id": "relier",
+      "text": "Touche « Relier à… », puis la carte de celui qui mange. La flèche se lit « est mangé par »."
+    },
+    {
+      "id": "retirer",
+      "text": "Tu changes d’avis sur une flèche ? Touche-la pour la retirer, rien n’est gravé."
+    },
+    {
+      "id": "aide",
+      "text": "Coincé ? « Un indice » colle un post-it sur la table, et ça ne coûte rien. Je m’en sers aussi, surtout sous les feuilles mortes."
+    }
+  ],
+  "lotIntros": {
+    "1": "Une première chaîne : une plante, une chenille, un petit oiseau, un rapace. Qui nourrit qui ?",
+    "2": "D’autres plantes, d’autres mangeurs : la chaîne devient un réseau.",
+    "3": "On descend au sol : les feuilles mortes nourrissent tout un petit monde."
+  },
+  "ladder": [
+    {
+      "level": 1,
+      "id": "lire",
+      "label": "Lire",
+      "source": "readingHints"
+    },
+    {
+      "level": 2,
+      "id": "structure",
+      "label": "Structure",
+      "source": "templates.structure"
+    },
+    {
+      "level": 3,
+      "id": "piste",
+      "label": "Piste",
+      "source": "templates.piste"
+    },
+    {
+      "level": 4,
+      "id": "revelation",
+      "label": "Révélation",
+      "source": "templates.revelation"
+    }
+  ],
+  "readingHints": {
+    "c01": "Regarde ses grandes feuilles vertes. Quel petit animal du jeu mange des feuilles ?",
+    "c02": "Retourne la carte : la chenille ne mange pas la même chose que le papillon. Et qui mange la chenille ?",
+    "c03": "Au printemps, ses petits mangent des insectes. Et quel oiseau du jeu chasse les moineaux ?",
+    "c04": "Des flèches arrivent ici, aucune n’en repart dans ce jeu. Quels petits oiseaux peut-il attraper ?",
+    "c05": "Une fleur fanée porte des graines. Quel oiseau du jeu en mange ?",
+    "c06": "Son bec fin attrape des graines. Sur quelle plante du jeu ? Et quel rapace le chasse ?",
+    "c07": "Deux flèches partent d’elle : un animal mange ses feuilles, un autre boit sa sève.",
+    "c08": "Ils boivent la sève d’une plante du jeu. Et quel insecte se nourrit d’eux ?",
+    "c09": "Elle a l’air paisible, et pourtant elle chasse. Quel petit insecte mange-t-elle ?",
+    "c10": "C’est la carte carrefour du sol : quatre flèches en partent. Qui vit dans les feuilles mortes et s’en nourrit ?",
+    "c11": "Leurs filaments poussent dans la litière. Et quel petit animal du sol mange ces filaments ?",
+    "c12": "Deux flèches arrivent sur lui. Retourne la carte : que mange-t-il ?",
+    "c13": "Il vit caché dans les endroits humides. Que trouve-t-il à manger sous les arbres ?",
+    "c14": "Il se nourrit de débris de feuilles. Et quel oiseau le cherche dans la pelouse ?",
+    "c15": "Observe son bec : que tire-t-il du sol ? Et quel rapace du jeu chasse des oiseaux ?"
+  },
+  "templates": {
+    "structure": {
+      "carrefour": "La carte {number} « {title} » est un carrefour : {count} flèches en partent.",
+      "convergence": "{count} flèches arrivent sur la carte {number} « {title} ».",
+      "sansConsequence": "Dans ce lot, au moins une carte n’est mangée par personne. Cherche laquelle ou lesquelles.",
+      "arrivee": "La carte {number} « {title} » est une arrivée : dans ce jeu, personne ne la mange.",
+      "resteDuLot": "Il te reste {count} flèche(s) à trouver avec les cartes déjà posées."
+    },
+    "piste": {
+      "depuis": "Cherche qui se nourrit de la carte {number} « {title} ».",
+      "vers": "De quoi se nourrit la carte {number} « {title} » ?"
+    },
+    "revelation": "Voici une flèche que tu n’avais pas encore trouvée : de la carte {fromNumber} vers la carte {toNumber}."
+  },
+  "feedback": {
+    "trouvee": "Bien vu : cette flèche est dans la correction.",
+    "inversee": "Les deux cartes sont bien liées… mais dans l’autre sens. La flèche part de celui qui est mangé et va vers celui qui mange.",
+    "raccourci": "Tu sautes une étape : au moins une autre carte se glisse entre les deux.",
+    "a_discuter": "Cette flèche n’est pas dans la correction. Sais-tu où tu l’as vue ou lue ? Garde-la si tu peux l’expliquer.",
+    "doublon": "Cette flèche existe déjà.",
+    "boucle": "Une flèche relie deux cartes différentes."
+  },
+  "traps": {
+    "c01>c10": {
+      "category": "piege",
+      "text": "Les feuilles mortes viennent des plantes, c’est vrai. Mais elles ne mangent pas : ici, la flèche se lit « est mangé par »."
+    },
+    "c05>c10": {
+      "category": "piege",
+      "text": "Une plante perd des feuilles, mais les feuilles mortes ne mangent pas. Ici, la flèche se lit « est mangé par »."
+    },
+    "c07>c10": {
+      "category": "piege",
+      "text": "Une plante perd des feuilles, mais les feuilles mortes ne mangent pas. Ici, la flèche se lit « est mangé par »."
+    },
+    "c10>c01": {
+      "category": "piege",
+      "text": "Le chou ne mange pas les feuilles mortes. Il prend dans le sol de l’eau et des sels minéraux. Ces sels sont libérés par les décomposeurs."
+    },
+    "c11>c01": {
+      "category": "piege",
+      "text": "Le chou ne mange pas les champignons. Il profite des sels minéraux qu’ils libèrent : c’est un autre lien que « est mangé par »."
+    },
+    "c02>c06": {
+      "category": "a_discuter",
+      "text": "Le chardonneret mange surtout des graines. Cette flèche n’est pas dans la correction : garde-la si tu trouves un livre ou une étude qui le dit."
+    },
+    "c08>c03": {
+      "category": "a_discuter",
+      "text": "La piste est sérieuse, mais il nous manque encore un livre ou une étude qui le dit pour la mettre dans la correction. Garde-la si tu peux l’expliquer."
+    },
+    "c11>c13": {
+      "category": "a_discuter",
+      "text": "La piste est sérieuse, mais il nous manque encore un livre ou une étude qui le dit pour la mettre dans la correction. Garde-la si tu peux l’expliquer."
+    },
+    "c01>c03": {
+      "category": "raccourci",
+      "text": "Presque : entre le chou et le moineau se glisse un animal qui mange les feuilles."
+    },
+    "c07>c09": {
+      "category": "raccourci",
+      "text": "Presque : la coccinelle ne mange pas la capucine. Elle y cherche de petits insectes : lesquels ?"
+    },
+    "c10>c15": {
+      "category": "raccourci",
+      "text": "Presque : le merle fouille les feuilles mortes, mais il y cherche un animal. Lequel ?"
+    },
+    "c10>c05": {
+      "category": "piege",
+      "text": "Le cosmos ne mange pas les feuilles mortes. Il prend dans le sol de l’eau et des sels minéraux. Ces sels sont libérés par les décomposeurs."
+    },
+    "c11>c05": {
+      "category": "piege",
+      "text": "Le cosmos ne mange pas les champignons. Il profite des sels minéraux qu’ils libèrent : c’est un autre lien que « est mangé par »."
+    },
+    "c10>c07": {
+      "category": "piege",
+      "text": "La capucine ne mange pas les feuilles mortes. Elle prend dans le sol de l’eau et des sels minéraux. Ces sels sont libérés par les décomposeurs."
+    },
+    "c11>c07": {
+      "category": "piege",
+      "text": "La capucine ne mange pas les champignons. Elle profite des sels minéraux qu’ils libèrent : c’est un autre lien que « est mangé par »."
+    },
+    "c14>c01": {
+      "category": "piege",
+      "text": "Le chou ne mange pas le ver de terre. Les galeries du ver laissent passer l’air et l’eau jusqu’aux racines : c’est un autre lien que « est mangé par »."
+    },
+    "c14>c05": {
+      "category": "piege",
+      "text": "Le cosmos ne mange pas le ver de terre. Les galeries du ver laissent passer l’air et l’eau jusqu’aux racines : c’est un autre lien que « est mangé par »."
+    },
+    "c14>c07": {
+      "category": "piege",
+      "text": "La capucine ne mange pas le ver de terre. Les galeries du ver laissent passer l’air et l’eau jusqu’aux racines : c’est un autre lien que « est mangé par »."
+    },
+    "c05>c02": {
+      "category": "a_discuter",
+      "text": "Le papillon boit le nectar des fleurs, c’est vrai. La correction, elle, suit la chenille, qui mange des feuilles. Garde ta flèche si tu peux l’expliquer."
+    },
+    "c05>c03": {
+      "category": "a_discuter",
+      "text": "Le moineau mange des graines, c’est vrai. Pour celles du cosmos, il nous manque un livre ou une étude qui le dit. Garde ta flèche si tu peux l’expliquer."
+    }
+  },
+  "checkpoint": {
+    "found": "{found} flèche(s) sur {expected} retrouvée(s) avec les cartes posées.",
+    "allFound": "Toutes les flèches de ce lot sont là. Je les ai suivies du premier mangé au dernier mangeur, et rien ne manque.",
+    "encourage": "Tu peux continuer, demander un indice ou passer au lot suivant : rien n’est perdu.",
+    "nextLot": "Prêt pour le lot suivant ? Les cartes que tu as posées restent à leur place."
+  },
+  "completion": {
+    "title": "Ton réseau du jardin",
+    "text": "Tu as relié les plantes, les animaux et le petit peuple du sol. Regarde les cartes où aucune flèche n’arrive : je n’y vois que des plantes et des feuilles mortes. Que se passe-t-il si une carte disparaît ?",
+    "notePrompt": "Une question, une observation, une carte à ajouter ?"
+  },
+  "levels": {
+    "eclaireur": {
+      "label": "Éclaireur",
+      "summary": "Guidé : bandes sur la table, nombre de flèches par carte, chaque flèche vérifiée tout de suite."
+    },
+    "explorateur": {
+      "label": "Explorateur",
+      "summary": "Placement libre. Au point d’étape, tu sais combien de flèches tu as trouvées."
+    },
+    "expert": {
+      "label": "Expert",
+      "summary": "Pas d’aide pendant le jeu, la correction à la fin."
+    }
+  },
+  "ui": {
+    "chooseTarget": "Choisis la carte de celui qui mange : « {title} » {verb}…",
+    "compareIntro": "Compare maintenant tes flèches avec la correction : chaque flèche reçoit un repère, et rien n’est perdu.",
+    "openCorrection": "Voir la correction",
+    "correctionCaption": "Correction",
+    "layoutButton": "Disposition de la correction",
+    "expertHint": "En Expert, la correction vient à la fin. Tu peux passer en Explorateur à tout moment : rien ne sera perdu.",
+    "noteButton": "Coller un post-it",
+    "notePlaceholder": "Une question, une observation…",
+    "exportNote": "L’image exportée porte toujours le crédit du jeu.",
+    "exportAnnounce": "Image exportée, avec le crédit du jeu",
+    "journalNote": "Image exportée depuis le jeu « Qui mange qui au jardin ? »."
+  }
+}

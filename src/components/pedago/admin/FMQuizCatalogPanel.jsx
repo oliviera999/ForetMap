@@ -3,7 +3,13 @@ import { quizApiPaths } from '../../../services/quizApi.js';
 import { downloadApiFile } from '../../../utils/downloadApiFile.js';
 import { PedagoQcmFeedbackBlock } from '../PedagoQcmFeedbackBlock.jsx';
 import { QcmCatalogPanel } from '../../../shared/qcm/QcmCatalogPanel.jsx';
-import { FmButton, FmField, FmInput, FmSelect } from './fmQuizFormControls.jsx';
+import {
+  FmButton,
+  FmField,
+  FmInput,
+  FmSelect,
+  PHOTO_FILTER_OPTIONS,
+} from './fmQuizFormControls.jsx';
 
 const FM_QCM_CLASS_NAMES = {
   section: 'card pedago-qcm-admin fade-in',
@@ -29,6 +35,8 @@ const FM_QCM_CLASS_NAMES = {
   },
 };
 
+const FM_QCM_EXTRA_FILTERS = [{ param: 'photo', label: 'Photo', options: PHOTO_FILTER_OPTIONS }];
+
 export function FMQuizCatalogPanel({ showQuestionList = true, onEditQuestion = null }) {
   return (
     <QcmCatalogPanel
@@ -53,6 +61,7 @@ export function FMQuizCatalogPanel({ showQuestionList = true, onEditQuestion = n
       exportFilename="foretmap-export-qcm.xlsx"
       showQuestionList={showQuestionList}
       enableAdminFilters={showQuestionList}
+      extraFilters={FM_QCM_EXTRA_FILTERS}
       onEditQuestion={onEditQuestion}
       request={api}
       downloadFile={downloadApiFile}

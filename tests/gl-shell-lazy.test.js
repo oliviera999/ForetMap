@@ -47,9 +47,15 @@ const FORBIDDEN_MODULES = [
   'src/gl/components/GLPageFeuille.jsx',
   // Les listes de pages (chantier « pages », lot carnets-1).
   'src/gl/components/tenir/GLCarnetClasseView.jsx',
+  // Le tiroir « L'équipe » (chargé à l'ouverture, préchargé au repos).
+  'src/gl/components/tenir/GLTenirTiroir.jsx',
+  'src/gl/components/tenir/GLBestiairePanel.jsx',
   'src/gl/components/GLSpeciesDetailModal.jsx',
   'src/gl/components/GLGlossaryPopover.jsx',
   'src/gl/components/GLPageTexte.jsx',
+  // L'invitation à installer le jeu.
+  'src/gl/components/GLInstallInvite.jsx',
+  'src/shared/pwa/usePwaInstall.js',
   // L'éditeur du plateau et l'éditeur riche.
   'src/gl/components/GLPlateauMapEditor.jsx',
   'src/gl/components/ui/GLRichTextEditor.jsx',

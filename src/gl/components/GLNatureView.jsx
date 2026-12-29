@@ -72,6 +72,7 @@ export function GLNatureView({
             onFocusHandled={onGlossaryFocusHandled}
             learningProgress={learningProgress}
             enEquipe={enEquipe}
+            staff={canManageContent}
           />
         ) : null}
       </div>

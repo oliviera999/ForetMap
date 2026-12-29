@@ -180,8 +180,8 @@ export function creditDuNoeud(node) {
  * décomposition vers la litière…) sont rattachées à un nœud « environnement »
  * explicite — sans lui, la flèche pointait vers un point vide de la scène.
  *
- * Une ligne peut porter la photo d'une extrémité (`from_photo` / `to_photo`, G&L) : le nœud reçoit
- * alors `photo`, et `photoCredit` (`from_photo_credit`). Sans elle (ForetMap), ces clés sont absentes.
+ * Une ligne peut porter la photo d'une extrémité (`from_photo` / `to_photo`) : le nœud reçoit
+ * alors `photo`, et `photoCredit` (`from_photo_credit`). Sans elle, ces clés sont absentes.
  *
  * Un nœud hors périmètre (`outOfScope`) porte `elsewhere` (cartes où il vit, ou `null`).
  */

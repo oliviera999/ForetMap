@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { PublicSettingsProvider } from '../../src/contexts/PublicSettingsContext.jsx';
 
 // Le composant appelle l'API au montage (jeton) et au clic (challenge) : on la remplace.
 const apiMock = vi.fn();
@@ -165,5 +166,45 @@ describe('« Espèce observée » sans réseau', () => {
     expect(replay[0][2]).toEqual({ confirm: true, client_uuid: 'cle-idem-0001' });
     // L'observation d'un autre compte attend que son auteur se reconnecte.
     expect(loadPlantObservationQueue()[0].user_id).toBe('autre-eleve');
+  });
+});
+
+describe('temps de réflexion — réglage public `learning.gating.reflection_seconds`', () => {
+  async function ouvrirQuestion(publicSettings) {
+    apiMock.mockImplementation(async (path) => {
+      if (String(path).includes('/gating/challenge')) return CHALLENGE;
+      if (String(path).includes('/present')) {
+        return {
+          presentationToken: 'tok',
+          question: 'Quelle odeur ?',
+          choices: [{ id: 'a', text: 'Fraîche' }],
+        };
+      }
+      return {};
+    });
+    render(
+      <PublicSettingsProvider value={publicSettings}>
+        <PlantSpeciesDiscoveryAcknowledgeButton
+          plantId={42}
+          speciesName="Menthe"
+          myObservationCount={0}
+        />
+      </PublicSettingsProvider>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Espèce découverte/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Commencer' }));
+    await userEvent.click(await screen.findByLabelText('Fraîche'));
+    return screen.getByRole('button', { name: 'Valider ma réponse' });
+  }
+
+  it('sans réglage reçu, le bouton attend (3 s par défaut)', async () => {
+    expect(await ouvrirQuestion({})).toBeDisabled();
+    expect(screen.getByText(/Prends le temps de lire/)).toBeVisible();
+  });
+
+  it('réglage à 0 : le bouton répond tout de suite', async () => {
+    const bouton = await ouvrirQuestion({ learning: { gating: { reflection_seconds: 0 } } });
+    expect(bouton).toBeEnabled();
+    expect(screen.queryByText(/Prends le temps de lire/)).toBeNull();
   });
 });

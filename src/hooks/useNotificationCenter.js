@@ -12,8 +12,7 @@ import {
   subscribeSessionAccountChanges,
 } from '../utils/sessionAccountIdentity.js';
 import { assignmentMatchesStudent } from '../utils/task-assignments.js';
-import { taskAcceptsEnrollment } from '../utils/taskStatus.js';
-import { daysUntil } from '../utils/badges.jsx';
+import { daysUntil, taskAcceptsEnrollment } from '../utils/taskStatus.js';
 import {
   isServerNotificationId,
   notificationFromServer,

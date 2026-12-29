@@ -361,6 +361,10 @@
   color: var(--ink-lichen);
   margin-top: 4px;
 }
+.learning-gating-quiz__verdict {
+  margin: 0 0 6px;
+  font-weight: var(--fw-semibold);
+}
 .learning-gating-quiz__feedback {
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -398,6 +402,12 @@
 .learning-gating-quiz__notice {
   color: var(--learning-gating-muted);
   font-style: italic;
+}
+
+.learning-gating-quiz__reflexion {
+  margin: 8px 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted, var(--ink-soft));
 }
 
 /* Progression du contrôle : ce que le feedback de la question ne dit pas — combien de

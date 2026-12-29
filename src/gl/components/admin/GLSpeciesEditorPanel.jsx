@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { AutoSaveStatus } from '../../../shared/components/AutoSaveStatus.jsx';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
+import { withExpectedRevision } from '../../../shared/editRevision.js';
 import { useGlAdminCrud } from '../../hooks/useGlAdminCrud.js';
 import { mergeAutoSaveForm } from '../../utils/mergeAutoSaveForm.js';
 import { GL_SPECIES_DETAIL_SECTIONS } from '../../utils/glSpeciesFieldLabels.js';
@@ -50,6 +51,7 @@ export function GLSpeciesEditorPanel() {
     startNew,
     closeItem,
     runAction,
+    saveWithRevision,
   } = useGlAdminCrud({
     listPath,
     basePath: '/api/gl/admin/species',
@@ -103,7 +105,13 @@ export function GLSpeciesEditorPanel() {
     )
       return;
     await runAction(async () => {
-      await apiGL(itemPath(selectedCode), 'PATCH', { statut: 'inactif' });
+      await saveWithRevision((expected) =>
+        apiGL(
+          itemPath(selectedCode),
+          'PATCH',
+          withExpectedRevision({ statut: 'inactif' }, expected),
+        ),
+      );
       setInfo('Espèce archivée.');
       await loadList();
       setForm((prev) => ({ ...prev, statut: 'inactif' }));
