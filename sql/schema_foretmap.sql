@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS schema_migration_files (
   recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- schema_dates_utc (registre de la conversion des dates en UTC — lib/datesUtc.js, migration 433)
+-- schema_dates_utc (registre de la conversion des dates en UTC — lib/datesUtc.js, migration 441)
 -- Une ligne par table convertie, `*` quand tout est fait. Ne pas le vider. Aucune donnée personnelle.
 CREATE TABLE IF NOT EXISTS schema_dates_utc (
   table_name VARCHAR(64) NOT NULL PRIMARY KEY,

@@ -13,7 +13,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Une partie des dates (forum, journal, tours de jeu, connexions, historique…) s'affichait **une heure trop tard en hiver,
   deux en été**. Toute la base est maintenant en UTC, et chaque écran montre l'heure de l'appareil.
-- Les anciennes dates sont **converties une seule fois** au déploiement (migration `433`, registre `schema_dates_utc`).
+- Les anciennes dates sont **converties une seule fois** au déploiement (migration `441`, registre `schema_dates_utc`).
   À déployer **hors séance**, sauvegarde faite : `docs/DATES_UTC.md`.
 
 ### Corrigé — G&L : le premier monde, espèces, faits et images

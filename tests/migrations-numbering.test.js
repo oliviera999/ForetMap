@@ -14,17 +14,22 @@ const path = require('node:path');
 
 const FIRST_CONTIGUOUS = 252;
 
+// Numéros réservés par des PR parallèles puis abandonnés : la PR suivante a été fusionnée avant
+// elles (#947 le 29/12/2026, avec 439 et 440). Le compteur de production les a dépassés : un
+// fichier qui les reprendrait ne serait jamais appliqué, le second test le refuse.
+const NUMEROS_ABANDONNES = [433, 434, 435, 436, 437, 438];
+
+function numerosDeMigration() {
+  return fs
+    .readdirSync(path.join(__dirname, '..', 'migrations'))
+    .map((name) => /^(\d+)_.*\.sql$/.exec(name))
+    .filter(Boolean)
+    .map((m) => Number(m[1]));
+}
+
 test('migrations : numérotation continue à partir de 252', () => {
-  const numbers = [
-    ...new Set(
-      fs
-        .readdirSync(path.join(__dirname, '..', 'migrations'))
-        .map((name) => /^(\d+)_.*\.sql$/.exec(name))
-        .filter(Boolean)
-        .map((m) => Number(m[1]))
-        .filter((n) => n >= FIRST_CONTIGUOUS),
-    ),
-  ].sort((a, b) => a - b);
+  const presents = numerosDeMigration().filter((n) => n >= FIRST_CONTIGUOUS);
+  const numbers = [...new Set([...presents, ...NUMEROS_ABANDONNES])].sort((a, b) => a - b);
   assert.ok(numbers.length > 0);
   const gaps = [];
   for (let i = 1; i < numbers.length; i += 1) {
@@ -32,4 +37,9 @@ test('migrations : numérotation continue à partir de 252', () => {
   }
   assert.deepEqual(gaps, [], `trou(s) dans la numérotation des migrations : ${gaps.join(', ')}`);
   assert.equal(numbers[0], FIRST_CONTIGUOUS);
+});
+
+test('migrations : aucun fichier ne reprend un numéro abandonné', () => {
+  const repris = numerosDeMigration().filter((n) => NUMEROS_ABANDONNES.includes(n));
+  assert.deepEqual(repris, [], `numéros déjà dépassés en production : ${repris.join(', ')}`);
 });
