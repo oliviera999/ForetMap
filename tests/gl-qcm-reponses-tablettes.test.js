@@ -15,6 +15,7 @@ const { createTenirGame, ouvrirTourEnJeu, ouvrirTablette } = require('./helpers/
 const { serializeEventConfig } = require('../lib/glMarkerEventConfig');
 const { computeQuestionFingerprint } = require('../lib/quizQuestionFingerprint');
 const { countGlTeamAnswer, recordGlQcmAttempt } = require('../lib/glQcmAttempts');
+const { recordGlQcmAttemptForReader } = require('../lib/learningGatingRuntime');
 const { listGlQuestionStats } = require('../lib/gl/qcmQuestionStats');
 
 const court = String(Date.now()).slice(-6);
@@ -181,5 +182,12 @@ test('la partie de démonstration n’est pas comptée', async () => {
     gameId: ctx.game.id,
   });
   assert.equal(comptee, false);
+  // Hors partie, l'appel ne nomme pas la partie : celle de la session de la tablette fait foi.
+  await recordGlQcmAttemptForReader(db, {
+    glAuth: { actor: { kind: 'team', gameId: ctx.game.id, teamId: ctx.teams[0].id } },
+    dataset: 'qcm',
+    questionCode: CODE,
+    isCorrect: true,
+  });
   assert.equal((await ligne()).attempts, 6);
 });

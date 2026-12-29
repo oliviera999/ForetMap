@@ -65,7 +65,7 @@ export function GLInstallInvite({ installPromptRef, staff = false, permanente = 
 
   if (permanente) {
     return (
-      <GLSurface className="gl-form fade-in" variant="flat">
+      <GLSurface className="gl-form gl-install-carte fade-in" variant="flat">
         <h3>Installer le jeu</h3>
         <p className="gl-hint">{texte}</p>
         {boutonInstaller}

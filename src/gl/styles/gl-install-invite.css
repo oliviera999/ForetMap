@@ -24,3 +24,7 @@
 .gl-install-invite__gestes .gl-btn {
   min-height: 44px;
 }
+/* Dans « Mon profil » : même écart qu'entre les autres cartes. */
+.gl-install-carte {
+  margin-top: var(--gl-space-3);
+}

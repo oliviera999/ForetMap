@@ -220,7 +220,7 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
   s'ouvrent sur ce niveau ; « Tous niveaux » et la recherche donnent toute la liste.
 - **Installer le jeu** : une invitation discrète, que l'on peut masquer pour de bon, avec la marche à suivre sur iPhone et
   iPad. Jamais pendant une partie, même en pause, ni en projection, en découverte ou à la borne. « Mon profil » garde la
-  proposition en permanence.
+  proposition, même après « Masquer », dès que l'appareil peut installer.
 - **Notions du programme** : les questions de science sont reliées aux notions de cycle 3 et 4 quand le lien est clair
   (425 sur 1 027, migration `434`). L'administration des QCM les affiche et permet de filtrer par notion. Le bilan du MJ
   « Ce que la partie a fait travailler » donne les notions des questions posées, pour la partie entière : rien par élève

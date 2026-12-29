@@ -118,8 +118,9 @@ monde rate est plus souvent mal écrite que difficile.
 - Il faut **cinq réponses** pour juger une question ; en dessous, l'écran le dit et ne montre que leur nombre.
 - Le détail des choix existe pour les réponses données depuis la fin décembre 2026. Les plus anciennes comptent dans
   le taux seulement. Une question réécrite repart de zéro pour ses choix, pas pour son taux.
-- Comptent : les réponses d'un compte d'élève, et celles que le prof valide pour une équipe. Ne comptent pas : les
-  essais du prof avec « Présenter », les tablettes d'équipe, les questions de zone et de lecture.
+- Comptent : les réponses d'un compte d'élève, celles d'une tablette d'équipe (sans garder ni la partie, ni l'équipe, ni
+  la date), et celles que le prof valide pour une équipe. Ne comptent pas : les essais du prof avec « Présenter », les
+  questions de zone et de lecture, les tablettes de la partie de démonstration.
 - Aucun chiffre par élève ni par équipe ; les élèves ne voient pas cet écran.
 
 ### Les défis de case
