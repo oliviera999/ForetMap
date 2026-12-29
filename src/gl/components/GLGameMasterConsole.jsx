@@ -40,6 +40,9 @@ const GLDefisConsolePanel = lazyAvecReprise(() =>
 const GLCopisteMargesProf = lazyAvecReprise(() =>
   import('./mj/GLCopisteMargesProf.jsx').then((m) => ({ default: m.GLCopisteMargesProf })),
 );
+const GLAlbumOluProf = lazyAvecReprise(() =>
+  import('./mj/GLAlbumOluProf.jsx').then((m) => ({ default: m.GLAlbumOluProf })),
+);
 
 /** Clé `sessionStorage` du filtre de classe de la liste des parties. */
 export const CLE_FILTRE_CLASSE_PARTIES = 'gl.console.filtreClasseParties';
@@ -103,6 +106,8 @@ export function GLGameMasterConsole({
   const { confirm, prompt } = useAppDialogs();
   // « Marges du copiste » : la partie dont le prof lit les notes en grand texte (lot contenu-6).
   const [copisteGameId, setCopisteGameId] = useState(null);
+  // « L'album d'Olu » (`DEC-198`) : la partie dont le prof montre l'album à la classe.
+  const [albumGameId, setAlbumGameId] = useState(null);
   const seance = useGlModeSeance();
   const [mjSection, setMjSection] = useState('parties');
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -897,6 +902,14 @@ export function GLGameMasterConsole({
         <GLButton
           type="button"
           size="sm"
+          variant="secondary"
+          onClick={() => setAlbumGameId(Number(item.id))}
+        >
+          L&apos;album d&apos;Olu
+        </GLButton>
+        <GLButton
+          type="button"
+          size="sm"
           variant="danger"
           onClick={() => removeGame(item.id)}
           disabled={busy}
@@ -1236,6 +1249,11 @@ export function GLGameMasterConsole({
       {copisteGameId ? (
         <Suspense fallback={null}>
           <GLCopisteMargesProf gameId={copisteGameId} onClose={() => setCopisteGameId(null)} />
+        </Suspense>
+      ) : null}
+      {albumGameId ? (
+        <Suspense fallback={null}>
+          <GLAlbumOluProf gameId={albumGameId} onClose={() => setAlbumGameId(null)} />
         </Suspense>
       ) : null}
     </section>

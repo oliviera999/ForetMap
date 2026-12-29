@@ -135,6 +135,7 @@ const REGISTRE_ELEVE = [
   'src/shared/glPageEtats.js',
   'src/gl/components/GLTracePassage.jsx', // traces de passage (lot contenu-5)
   'src/gl/components/GLCopisteMarges.jsx', // les marges du copiste (lot contenu-6)
+  'src/gl/components/GLAlbumOlu.jsx', // l'album d'Olu (DEC-198)
   'src/gl/components/GLProfileModal.jsx',
   'src/gl/utils/glTenirMoment.js',
   'src/gl/utils/glJournalImportMeta.js',
@@ -253,6 +254,8 @@ const LISTE_BLANCHE = [
     'Feuillette ton journal',
     'le verbe feuilleter, pas une page de Sélène',
   ],
+  // — L'album d'Olu : qui répond à Olu (DEC-198), libellé posé par Oliv
+  ['src/gl/components/GLAlbumOlu.jsx', 'La classe', 'le nom de qui répond à Olu (DEC-198)'],
   // — Prof : écrans ou branches que seul le prof voit ————————————————————————
   [
     'src/gl/constants/app-runtime.js',
