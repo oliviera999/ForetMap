@@ -1,6 +1,6 @@
 'use strict';
 
-/** `foretmap_describe_schema` (lot C) : structure, gl_* exclues, colonnes secrètes masquées. */
+/** `foretmap_describe_schema` (lot C) : structure, gl_* comprises, colonnes secrètes masquées. */
 
 require('./helpers/setup');
 const test = require('node:test');
@@ -22,12 +22,12 @@ test.before(async () => {
 
 test.after(() => fx.cleanupAccounts());
 
-test('résumé : gl_* exclues, migration courante', async () => {
+test('résumé : tables gl_* comprises, migration courante', async () => {
   const r = await fx.callTool(app, adminToken, 'foretmap_describe_schema', {});
   assert.equal(r.isError, false, r.text);
   assert.ok(r.data.count > 20);
   assert.ok(Number.isInteger(r.data.migration_courante));
-  assert.ok(r.data.tables.every((t) => !/^gl_/.test(t.name)));
+  assert.ok(r.data.tables.some((t) => t.name === 'gl_games'));
   assert.ok(r.data.tables.some((t) => t.name === 'tasks'));
 });
 
@@ -49,5 +49,22 @@ test('détail d’une table : colonnes, clés, index ; colonne secrète masquée
 test('filtre q', async () => {
   const r = await fx.callTool(app, adminToken, 'foretmap_describe_schema', { q: 'tutorial' });
   assert.ok(r.data.tables.length > 0);
-  assert.ok(r.data.tables.every((t) => !/^gl_/.test(t.name)));
+});
+
+test('tables G&L : détail, préfixe, réglages toujours masqués ; table inconnue signalée', async () => {
+  const one = await fx.callTool(app, adminToken, 'foretmap_describe_schema', { table: 'gl_games' });
+  assert.equal(one.isError, false, one.text);
+  assert.deepEqual(one.data.tables[0].primary_key, ['id']);
+  const some = await fx.callTool(app, adminToken, 'foretmap_describe_schema', {
+    prefix: 'gl_game_',
+  });
+  assert.ok(some.data.count > 3);
+  assert.ok(some.data.tables.every((t) => t.name.startsWith('gl_game_')));
+  const secret = await fx.callTool(app, adminToken, 'foretmap_describe_schema', {
+    table: 'gl_settings',
+  });
+  assert.equal(secret.data.tables[0].table_masquee, true);
+  const none = await fx.callTool(app, adminToken, 'foretmap_describe_schema', { table: 'gl_gam' });
+  assert.equal(none.isError, true);
+  assert.match(none.text, /introuvable.*gl_games/);
 });

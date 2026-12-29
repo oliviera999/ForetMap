@@ -17,6 +17,28 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Chez le prof**, « L'album d'Olu » dans la liste des parties : le même album en grand texte, pour le vidéoprojecteur.
 - **La dernière page est vide.** En juin, une fois le double fond ouvert, le prof y colle ce que la classe montre à Olu.
 - Une classe qui a déjà une partie terminée voit tout de suite la page de ce monde.
+### Ajouté — connecteur Claude : écritures directes en base plus sûres, toutes les routes G&L
+
+- **`foretmap_sql_batch`** : jusqu'à 200 écritures en une fois, tout ou rien. **`foretmap_rows`** : créer, modifier ou
+  supprimer des lignes par table et clé, sans écrire de SQL.
+- `foretmap_sql_execute` accepte des **paramètres** (`params`) et un nombre de lignes attendu (`expect_rows`), et rend
+  de quoi **revenir en arrière** (`undo`) quand l'inverse est exact ; sinon il dit pourquoi.
+- **`gl_api`** et **`gl_api_catalog`** : toute route du jeu, avec ses règles. Sessions, mots de passe et codes de classe
+  restent refusés. Mêmes droits qu'avant pour tous ces outils ; aucun réglage ne change.
+- `foretmap_describe_schema` montre les tables `gl_*` et signale une table inconnue.
+
+### Corrigé — connecteur Claude : tri, export, diagnostic et journal G&L
+
+- `foretmap_sql_select` et `foretmap_export` **gardent le tri demandé** ; l'export ne peut plus répéter ou sauter une ligne.
+- `gl_game_journal` : le filtre par tour retrouve les évènements sans numéro (jets, réponses, dons…).
+- `gl_game_diagnostic` : plus de faux écart de bourse quand un élève joue deux parties ; les durées moyennes ignorent
+  un tour laissé ouvert entre deux séances.
+- `gl_seance` : `apres` prend le dernier tour joué, `avant` signale deux parties ouvertes dans la même classe.
+
+### Documentation — audit du connecteur MCP, outils G&L
+
+- [`docs/AUDIT_MCP_GL_2026-12-29.md`](docs/AUDIT_MCP_GL_2026-12-29.md) : réponses fausses ou incomplètes relevées, dont le
+  tri perdu par `foretmap_sql_select`, et six lots de correction proposés. Aucun changement de code.
 
 ### Modifié — G&L : un seul Olu, et l'otocyon
 
