@@ -114,6 +114,8 @@ import { GLVoyageurGainToast } from '../GLVoyageurGainToast.jsx';
 import { setVoyageurSoundsAllowed } from '../../utils/glVoyageurSounds.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLAppBanners } from '../GLAppBanners.jsx';
+import { GLInstallInvite } from '../GLInstallInvite.jsx';
+import { installInviteAllowed } from '../../utils/glInstallInvite.js';
 import { GLKioskAttractOverlay } from '../GLKioskAttractOverlay.jsx';
 import { useKioskIdleReset } from '../../../shared/kiosk/useKioskIdleReset.js';
 import {
@@ -198,7 +200,7 @@ export function GLConnectedApp(props) {
  * @param {(notice?: string) => void} props.onOpenClassLink
  * @param {string|null} [props.initialTab]
  */
-export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
+export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, pwa = null }) {
   const { session, auth, token, updateSession, logout } = sessionApi;
   const isGuest = isGlGuest(auth);
   const isProjection = isGlProjection(auth);
@@ -1311,6 +1313,15 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null }) {
               }
               onGoToTour={() => navigateTab('maps')}
             />
+            {installInviteAllowed({
+              sansCompte: isGuest,
+              demoDemandee: isGlDemoRequested(demoMode),
+              profilCharge: !!glProfile || isStaff,
+              activeGameId,
+              game: gameState?.game,
+            }) ? (
+              <GLInstallInvite pwa={pwa} />
+            ) : null}
 
             <main className="gl-main" id="gl-main-content">
               {/* Titre de niveau 1 de la visite : les écrans commencent au niveau 2 (D11). */}

@@ -1,6 +1,7 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { lazyScreen } from '../shared/lazyScreen.jsx';
 import { consumeOauthHash } from '../shared/platform/oauthHash.js';
+import { usePwaInstall } from '../shared/pwa/usePwaInstall.js';
 import { useGLSession } from './hooks/useGLSession.js';
 import { apiGL } from './services/apiGL.js';
 import { defaultTabForGlAuth, readGlOauthReturn } from './utils/glAppShellHelpers.js';
@@ -72,6 +73,9 @@ const inLoginFrame = (content) => <GLLoginFrame>{content}</GLLoginFrame>;
 export function AppGL() {
   const sessionApi = useGLSession();
   const { session, updateSession, visiteFinie } = sessionApi;
+  // Écoute posée dès l'ouverture : le navigateur propose l'installation une seule fois, souvent
+  // avant que le jeu soit chargé. L'invitation, elle, est montrée par le shell.
+  const pwa = usePwaInstall();
   // Lien de classe (« Tenir à deux », lot 2) : `gl.html?classe=<jeton>` (QR) ou le bouton
   // « J'ai le code de la classe » ouvrent l'entrée d'une tablette d'équipe. Le jeton est lu une
   // fois puis retiré de l'adresse.
@@ -199,6 +203,7 @@ export function AppGL() {
           sessionApi={sessionApi}
           onOpenClassLink={openClassLink}
           initialTab={initialTab}
+          pwa={pwa}
         />
       </Suspense>
     </GLShellLoadBoundary>

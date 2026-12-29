@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 
-import { usePwaInstall } from '../../src/hooks/usePwaInstall';
+import { usePwaInstall } from '../../src/shared/pwa/usePwaInstall.js';
 import { IOS_INSTALL_HINT_DISMISSED_KEY } from '../../src/constants/app-runtime';
 
 const detectIosDeviceMock = vi.fn(() => false);
-vi.mock('../../src/utils/appShellHelpers', () => ({
+vi.mock('../../src/shared/pwa/iosDevice.js', () => ({
   detectIosDevice: () => detectIosDeviceMock(),
 }));
 
@@ -66,7 +66,9 @@ describe('usePwaInstall', () => {
   it('n’affiche pas le hint iOS si déjà rejeté en localStorage', () => {
     detectIosDeviceMock.mockReturnValue(true);
     localStorage.setItem(IOS_INSTALL_HINT_DISMISSED_KEY, '1');
-    const { result } = renderHook(() => usePwaInstall({ onToast: vi.fn() }));
+    const { result } = renderHook(() =>
+      usePwaInstall({ onToast: vi.fn(), iosHintDismissedKey: IOS_INSTALL_HINT_DISMISSED_KEY }),
+    );
     expect(result.current.showIosInstallHint).toBe(false);
   });
 

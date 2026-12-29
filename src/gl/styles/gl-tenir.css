@@ -5425,3 +5425,29 @@
     animation: none !important;
   }
 }
+
+/* Invitation à installer le jeu (`GLInstallInvite`) : une ligne discrète, sous la barre. */
+.gl-install-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gl-space-2) var(--gl-space-3);
+  margin: var(--gl-space-2) var(--gl-space-3) 0;
+  padding: var(--gl-space-2) var(--gl-space-3);
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-sm);
+  background: var(--gl-surface);
+  color: var(--gl-color-text);
+  font-size: var(--text-sm);
+}
+.gl-install-invite__texte {
+  flex: 1 1 220px;
+  margin: 0;
+}
+.gl-install-invite__gestes {
+  display: flex;
+  gap: var(--gl-space-2);
+}
+.gl-install-invite__gestes .gl-btn {
+  min-height: 44px;
+}

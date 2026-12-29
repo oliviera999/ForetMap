@@ -3,7 +3,8 @@ import { getAuthClaims, getStoredSession } from './services/api';
 import { useForetmapRealtime } from './hooks/useForetmapRealtime';
 import { useNotificationCenter } from './hooks/useNotificationCenter';
 import { useForumUnread } from './hooks/useForumUnread';
-import { usePwaInstall } from './hooks/usePwaInstall';
+import { IOS_INSTALL_HINT_DISMISSED_KEY } from './constants/app-runtime';
+import { usePwaInstall } from './shared/pwa/usePwaInstall.js';
 import { useViewportLayout } from './hooks/useViewportLayout';
 import { getRoleTerms } from './utils/n3-terminology';
 import { isLtiArrivalLocation, resolveAppShellTexts } from './utils/appShellTexts';
@@ -138,7 +139,10 @@ function App() {
   const { appVersion, publicSettings, publicSettingsReady } = useAppBootstrap();
   const { brand: foretBrand, style: foretBrandStyle } = useForetBrandTheme(publicSettings);
   const { isTabVisible, shouldUseDesktopSplit } = useViewportLayout();
-  const pwa = usePwaInstall({ onToast: setToast });
+  const pwa = usePwaInstall({
+    onToast: setToast,
+    iosHintDismissedKey: IOS_INSTALL_HINT_DISMISSED_KEY,
+  });
   /** Incrémenté après succès modale PIN / login prof : déclenche un `fetchAll` sans s’accrocher à chaque changement de `authClaims`. */
   const [pinSuccessFetchAllTick, setPinSuccessFetchAllTick] = useState(0);
 

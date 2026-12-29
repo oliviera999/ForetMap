@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { detectIosDevice } from '../utils/appShellHelpers';
-import { safeLocalStorageGetItem } from '../shared/platform/browserStorage.js';
-import { IOS_INSTALL_HINT_DISMISSED_KEY } from '../constants/app-runtime';
+import { safeLocalStorageGetItem } from '../platform/browserStorage.js';
+import { detectIosDevice } from './iosDevice.js';
 
 /**
  * Gestion autonome de l'installation PWA (extrait de App.jsx, O5/O6) :
@@ -14,9 +13,13 @@ import { IOS_INSTALL_HINT_DISMISSED_KEY } from '../constants/app-runtime';
  * externe est un callback de notification (`onToast`). Iso-comportement avec
  * l'ancien état inline d'App.jsx (mêmes valeurs/setters exposés).
  *
- * @param {{ onToast?: (msg: string) => void }} [options]
+ * Partagé par ForêtMap et G&L ; chaque produit passe sa propre clé de refus.
+ *
+ * @param {object} [options]
+ * @param {(msg: string) => void} [options.onToast]
+ * @param {string} [options.iosHintDismissedKey] clé locale où le refus de l'astuce iOS est retenu
  */
-export function usePwaInstall({ onToast } = {}) {
+export function usePwaInstall({ onToast, iosHintDismissedKey = '' } = {}) {
   const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
   const [showIosInstallHint, setShowIosInstallHint] = useState(false);
   const [isStandaloneMode, setIsStandaloneMode] = useState(() => {
@@ -72,9 +75,10 @@ export function usePwaInstall({ onToast } = {}) {
       setShowIosInstallHint(false);
       return;
     }
-    const dismissed = safeLocalStorageGetItem(IOS_INSTALL_HINT_DISMISSED_KEY, null) === '1';
+    const dismissed =
+      !!iosHintDismissedKey && safeLocalStorageGetItem(iosHintDismissedKey, null) === '1';
     setShowIosInstallHint(!dismissed);
-  }, [isIosDevice, isStandaloneMode]);
+  }, [isIosDevice, isStandaloneMode, iosHintDismissedKey]);
 
   const handleInstallClick = useCallback(async () => {
     if (!deferredInstallPrompt) return;
