@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { imageDeLaTable } from '../../utils/glTableDeJeu.js';
 import { useGlAssetsReady } from '../GLFeuilletIllustration.jsx';
+import { GLSignatureDeSelene, classeDuTitreDeSelene } from '../GLMainDeSelene.jsx';
 import { GLPageTexte } from '../GLPageTexte.jsx';
+import { joinClassNames } from '../../../shared/utils/classNames.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import '../../styles/gl-recit.css';
 
@@ -102,10 +104,15 @@ function PlanchePage({ page }) {
       style={feuille}
       data-testid="gl-recit-page"
     >
-      {page.titre ? <h2 className="gl-recit__page-titre">{page.titre}</h2> : null}
+      {page.titre ? (
+        <h2 className={joinClassNames('gl-recit__page-titre', classeDuTitreDeSelene(page))}>
+          {page.titre}
+        </h2>
+      ) : null}
       <div ref={texteRef} className="gl-recit__page-texte">
         <GLPageTexte texte={ponctuationTenue(page.texte)} />
       </div>
+      <GLSignatureDeSelene page={page} />
     </div>
   );
 }
@@ -283,8 +290,11 @@ export function GLRecitListe({ moments }) {
                 style={feuille}
                 data-testid="gl-recit-liste-page"
               >
-                {p.page.titre ? <h4>{p.page.titre}</h4> : null}
+                {p.page.titre ? (
+                  <h4 className={classeDuTitreDeSelene(p.page) || undefined}>{p.page.titre}</h4>
+                ) : null}
                 <GLPageTexte texte={ponctuationTenue(p.page.texte)} />
+                <GLSignatureDeSelene page={p.page} />
               </article>
             ) : (
               <SceneDeListe key={p.code} planche={p} />

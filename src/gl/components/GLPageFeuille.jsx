@@ -26,6 +26,7 @@ import {
 } from './GLFeuilletIllustration.jsx';
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
 import { GLLearningAcknowledgeButton } from './GLLearningAcknowledgeButton.jsx';
+import { GLSignatureDeSelene, classeDuTitreDeSelene } from './GLMainDeSelene.jsx';
 import { htmlDeLaPhrase } from './GLPageTexte.jsx';
 import { GLButton } from './ui/GLButton.jsx';
 import '../styles/gl-page-feuille.css';
@@ -347,7 +348,12 @@ function Contenu({
             {provenance}
           </p>
         ) : null}
-        <h2 id={titreId} tabIndex={-1} data-feuille-focus="">
+        <h2
+          id={titreId}
+          className={variante === 'simple' ? undefined : classeDuTitreDeSelene(page) || undefined}
+          tabIndex={-1}
+          data-feuille-focus=""
+        >
           {page?.titre || 'Page'}
         </h2>
       </header>
@@ -404,6 +410,10 @@ function Contenu({
                 />
               ))}
             </div>
+          ) : null}
+          {/* Sous l'encre, pas dedans : une signature ne se choisit pas comme « ma phrase ». */}
+          {deroulee && blocs.length && variante !== 'simple' ? (
+            <GLSignatureDeSelene page={page} />
           ) : null}
           {!deroulee ? (
             <div className="gl-page-feuille__bas">
@@ -527,6 +537,8 @@ function memeDebut(texte, incipit) {
  *
  * - Première ouverture : le rouleau, sa ficelle, puis la page se déroule bloc par bloc. Une page
  *   déjà lue, déjà dénouée ici, ou ouverte par le prof, s'ouvre entière.
+ * - Le titre est de la main de Sélène, sa signature au bas du texte déroulé (`DEC-202`) ; ni l'un ni
+ *   l'autre en « plus simple » : ce résumé n'est pas d'elle.
  * - Un geste : la question passée par l'appelant (`question`), le bouton de validation quand la
  *   page a une question de compréhension, sinon « Garde une phrase » (compte d'élève seulement).
  *   Sans rien de tout cela, « J'ai lu » si l'appelant le demande (`onMarkRead`).

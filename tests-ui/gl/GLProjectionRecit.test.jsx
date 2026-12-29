@@ -19,7 +19,7 @@ import {
 } from '../../src/gl/components/tenir/projection/GLProjectionRecit.jsx';
 import { GLMomentFort } from '../../src/gl/components/tenir/GLMomentFort.jsx';
 import { GLProjectionRolesDuJour } from '../../src/gl/components/tenir/projection/GLProjectionRolesDuJour.jsx';
-import '../../src/gl/components/tenir/GLRecitPlanches.jsx';
+import { GLRecitListe } from '../../src/gl/components/tenir/GLRecitPlanches.jsx';
 import { createGlOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
 import {
   cleDuRecit,
@@ -225,6 +225,42 @@ describe('GLProjectionRecit', () => {
     expect(planche.dataset.image).toBe('non');
     expect(planche.className).toContain('gl-recit__scene--texte');
     expect(planche.textContent).toBe('Texte ouverture 1.');
+  });
+
+  test('la page est titrée de la main de Sélène ; signée, sa signature est sous le texte', async () => {
+    const signee = {
+      code: 'camp-1',
+      page: { feuilletCode: 'ep-IV-08', titre: 'Allez', texte: 'Voilà.', signature: '— S.' },
+    };
+    const planches = [page, signee];
+    apiGlMock.mockResolvedValue({
+      enPlanches: true,
+      moments: [{ moment: 'ouverture', nom: 'Ouverture', planches }],
+    });
+    monter();
+    await patienter();
+    expect(screen.getByRole('heading', { name: 'L’arrivée' })).toHaveClass('gl-main-selene');
+    expect(screen.queryByTestId('gl-page-signature')).toBeNull();
+    await suite();
+    expect(screen.getByRole('heading', { name: 'Allez' })).toHaveClass('gl-main-selene');
+    const signature = screen.getByTestId('gl-page-signature');
+    expect(signature).toHaveTextContent('— S.');
+    expect(signature.previousElementSibling).toHaveClass('gl-recit__page-texte');
+  });
+
+  test('« Le récit » : la liste suit la même règle', () => {
+    const planches = [
+      page,
+      {
+        code: 'c',
+        page: { feuilletCode: 'ep-IV-08', titre: 'Allez', texte: 'V.', signature: '— S.' },
+      },
+    ];
+    render(<GLRecitListe moments={[{ moment: 'ouverture', nom: 'Ouverture', planches }]} />);
+    const [sans, avec] = screen.getAllByTestId('gl-recit-liste-page');
+    expect(sans.querySelector('h4')).toHaveClass('gl-main-selene');
+    expect(sans.textContent).not.toContain('— S.');
+    expect(avec.lastElementChild).toHaveTextContent('— S.');
   });
 
   test('récit qui n’arrive pas : la place est rendue, le tour continue', async () => {

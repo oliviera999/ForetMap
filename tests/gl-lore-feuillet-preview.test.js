@@ -38,6 +38,7 @@ test('maskLockedFeuillet : masque le contenu, garde titre + champs autorisés', 
     texte: 'texte intégral MJ',
     texteAccessible: 'texte accessible',
     displayText: 'texte accessible',
+    signature: '— S.',
     ancrageScientifique: 'succession écologique',
     imageUrl: '/uploads/x.png',
     imageCoupeUrl: '/uploads/coupe.png',
@@ -53,6 +54,7 @@ test('maskLockedFeuillet : masque le contenu, garde titre + champs autorisés', 
   // Contenu masqué.
   assert.strictEqual(masked.displayText, null);
   assert.strictEqual(masked.texteAccessible, null);
+  assert.strictEqual(masked.signature, null);
   assert.strictEqual(masked.ancrageScientifique, null);
   assert.strictEqual(masked.imageUrl, null);
   assert.strictEqual(masked.imageCoupeUrl, null);
