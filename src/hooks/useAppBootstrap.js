@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { api } from '../services/api';
 import { DEFAULT_PUBLIC_SETTINGS, mergePublicSettings } from '../shared/appPublicSettings.js';
-import { useAppVersion } from './useAppVersion.js';
+import { useAppVersion } from '../shared/hooks/useAppVersion.js';
 
 /**
  * Amorçage applicatif autonome (extrait de App.jsx, O5) : deux lectures réseau
@@ -26,7 +26,7 @@ import { useAppVersion } from './useAppVersion.js';
  * }}
  */
 export function useAppBootstrap() {
-  const appVersion = useAppVersion();
+  const appVersion = useAppVersion(api);
   const [publicSettings, setPublicSettings] = useState(DEFAULT_PUBLIC_SETTINGS);
   const [publicSettingsReady, setPublicSettingsReady] = useState(false);
 

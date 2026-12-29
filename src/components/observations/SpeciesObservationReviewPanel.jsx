@@ -8,6 +8,7 @@ import {
   listSpeciesObservationsForReview,
 } from '../../services/observationsApi';
 import { IconEye } from '../../shared/icons.jsx';
+import { formatJourEcritFr } from '../../shared/utils/dateFr.js';
 import { AuthedImage } from '../AuthedImage.jsx';
 import {
   OBSERVATION_STATUS_LABELS,
@@ -23,11 +24,6 @@ const STATUS_FILTERS = Object.freeze([
   { value: 'refusee', label: 'Non retenues' },
   { value: 'all', label: 'Toutes' },
 ]);
-
-function formatDate(value) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
-}
 
 function speciesLabel(o) {
   return o.plant_name
@@ -179,7 +175,7 @@ function ReviewCard({ observation: o, plantOptions, onDecided, onOpenPlant, onTo
         </span>
       </div>
       <p className="species-obs-card__meta">
-        {o.observer_name || 'Élève'} · {formatDate(o.observed_at)}
+        {o.observer_name || 'Élève'} · {formatJourEcritFr(o.observed_at)}
         {o.map_label ? ` · ${o.map_label}` : ''}
         {o.zone_name || o.marker_label ? ` · ${o.zone_name || o.marker_label}` : ''}
         {o.detection_mode ? ` · ${detectionModeLabel(o.detection_mode)}` : ''}
@@ -196,7 +192,7 @@ function ReviewCard({ observation: o, plantOptions, onDecided, onOpenPlant, onTo
         <p className="species-obs-card__note">
           {OBSERVATION_STATUS_LABELS[o.status]}
           {o.validator_name ? ` par ${o.validator_name}` : ''}
-          {o.decided_at ? ` le ${formatDate(o.decided_at)}` : ''}
+          {o.decided_at ? ` le ${formatJourEcritFr(o.decided_at)}` : ''}
           {o.decision_note ? ` — ${o.decision_note}` : ''}
         </p>
       ) : (

@@ -1,4 +1,4 @@
-import { formatDateTimeFr } from '../../shared/platform/datetime-fr';
+import { formatDateTimeFr } from '../../shared/utils/dateFr.js';
 import { UserContentImagesGrid } from '../../shared/components/AttachmentImagesPicker.jsx';
 import { MarkdownContent } from '../MarkdownContent.jsx';
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../ui/Button.jsx';
 import { renderMarkdownToSafeHtml } from '../platform/markdown.js';
-import { formatDateTime } from '../utils/formatDateTime.js';
+import { formatDateTime } from '../utils/dateFr.js';
 import { buildJournalTimeline } from './journalFeed.js';
 import { filterRowsByLocalPeriod } from './journalPeriod.js';
 import { useJournalEmbedTitles } from './useJournalEmbedTitles.js';

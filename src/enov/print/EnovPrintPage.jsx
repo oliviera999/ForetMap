@@ -6,6 +6,7 @@ import { brandText } from '../../shared/brand/brandText.js';
 import { withAppBase } from '../../shared/appBase.js';
 import { importerAvecReprise } from '../../shared/importerAvecReprise.js';
 import { parsePctPolygonPoints } from '../../shared/pct-map/pctPolygon.js';
+import { compteFr } from '../../shared/utils/pluralFr.js';
 import { fetchPlanContent, reportPlanUsage, submitPlanAccessCode } from '../../plan/planApi.js';
 import { planPlacesFromContent } from '../../plan/utils/planPlaces.js';
 import { PLAN_SCHOOL_LOGO_URL } from '../../plan/utils/planBrand.js';
@@ -40,10 +41,6 @@ function sheetHasHighlights(content) {
   return [...(content?.zones || []), ...(content?.markers || [])].some(
     (place) => place?.is_enov === true,
   );
-}
-
-function plural(count, singular, pluralForm) {
-  return `${count} ${count > 1 ? pluralForm : singular}`;
 }
 
 /**
@@ -149,14 +146,14 @@ function AnnotatedSheet({ content, options, orgName, dateLabel, planUrl }) {
   };
   const subtitle = [
     plan.primaryCount
-      ? `${plural(plan.primaryCount, 'espace retenu', 'espaces retenus')}${
+      ? `${compteFr(plan.primaryCount, 'espace retenu', 'espaces retenus')}${
           plan.typeCount > 0
-            ? ` (${plural(plan.typeCount, 'type d’espace', 'types d’espace')})`
+            ? ` (${compteFr(plan.typeCount, 'type d’espace', 'types d’espace')})`
             : ''
         }`
       : '',
     plan.secondaryCount
-      ? plural(plan.secondaryCount, 'autre lieu d’innovation', 'autres lieux d’innovation')
+      ? compteFr(plan.secondaryCount, 'autre lieu d’innovation', 'autres lieux d’innovation')
       : '',
   ]
     .filter(Boolean)

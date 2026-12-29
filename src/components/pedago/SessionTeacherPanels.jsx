@@ -3,13 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../services/api.js';
 import { copyTextToClipboard } from '../../shared/platform/clipboardText.js';
 import { Button } from '../../shared/ui/Button.jsx';
-
-function formatDate(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
+import { formatDateFr } from '../../shared/utils/dateFr.js';
 
 /** Lien direct + QR code à imprimer (affiche sur le terrain). */
 export function SessionSharePanel({ session, onClose }) {
@@ -182,7 +176,9 @@ export function SessionRunsPanel({ session, onClose }) {
                           ? 'En cours'
                           : 'Pas commencée'}
                     </td>
-                    <td>{formatDate(s.lastCompletedAt)}</td>
+                    <td>
+                      {formatDateFr(s.lastCompletedAt, 'dateCourte', { vide: '—', illisible: '—' })}
+                    </td>
                   </tr>
                 ))}
               </tbody>

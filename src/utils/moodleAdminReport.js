@@ -4,6 +4,7 @@
  */
 
 import { brandText } from '../shared/brand/brandText.js';
+import { formatDateFr } from '../shared/utils/dateFr.js';
 
 /** « côté … » des libellés ci-dessous : le nom du logiciel. */
 const APP_SIDE = brandText('{app}', 'application');
@@ -214,8 +215,5 @@ export function rowsToChapterCourses(rows) {
 }
 
 export function formatDateTime(value) {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  return formatDateFr(value, 'dateHeureCourte', { vide: '—', illisible: String });
 }

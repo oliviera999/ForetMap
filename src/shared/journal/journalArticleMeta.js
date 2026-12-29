@@ -1,4 +1,4 @@
-import { formatDateTime } from '../utils/formatDateTime.js';
+import { formatDateTime } from '../utils/dateFr.js';
 
 /** Article gardé sur l'appareil (`journalDraftQueue.js`) : ce que l'élève doit savoir. */
 export function draftStatusLine(article) {

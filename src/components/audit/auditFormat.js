@@ -3,6 +3,7 @@
  * Fonctions pures : testées sans monter de composant (`tests-ui/audit-journal.test.jsx`).
  */
 
+import { formatDateFr } from '../../shared/utils/dateFr.js';
 import { localDateInput } from '../../utils/localDateInput.js';
 import { currentLocalDateOnly } from '../../utils/taskListHelpers.js';
 
@@ -25,23 +26,11 @@ export function presetRange(days) {
 }
 
 export function formatDateTime(value) {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleString('fr-FR', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return formatDateFr(value, 'dateHeureMoisAbrege', { vide: '—', illisible: String });
 }
 
 export function formatTime(value) {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return formatDateFr(value, 'heure', { vide: '—', illisible: '—' });
 }
 
 /** Libellé de jour pour regrouper la liste (« Aujourd’hui », « Hier », « mardi 17 sept. »). */
