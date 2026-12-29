@@ -1185,3 +1185,125 @@
   background: var(--surface-plain);
   color: var(--ink-strong);
 }
+
+/* L'album d'Olu (`DEC-198`) : des pages repliées sous leur titre ; un portrait, puis des mots. */
+.gl-album-olu {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-album-olu__page {
+  min-width: 0;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+}
+
+.gl-seuil.gl-table .gl-album-olu__page {
+  border-color: var(--gl-filet);
+}
+
+.gl-album-olu__titre {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.gl-album-olu__corps {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 4px 16px 16px;
+  line-height: var(--lh-relaxed, 1.6);
+}
+
+.gl-album-olu__corps[hidden] {
+  display: none;
+}
+
+.gl-album-olu__corps p {
+  margin: 0;
+}
+
+.gl-album-olu__portrait {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+}
+
+.gl-album-olu__alt {
+  font-style: italic;
+}
+
+.gl-album-olu__question,
+.gl-album-olu__voix {
+  font-weight: var(--fw-bold);
+}
+
+.gl-album-olu__reponse {
+  display: grid;
+  gap: 4px;
+}
+
+.gl-album-olu__reponse p + .gl-album-olu__voix {
+  margin-top: 8px;
+}
+
+/* Ce que la classe a mis : ses retours à la ligne sont gardés. */
+.gl-album-olu__mot {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.gl-album-olu__signature {
+  overflow-wrap: anywhere;
+}
+
+/* Grand texte : lisible au vidéoprojecteur (console du prof). */
+.gl-album-olu--grand-texte .gl-album-olu__titre,
+.gl-album-olu--grand-texte .gl-album-olu__corps {
+  font-size: var(--text-xl);
+}
+
+.gl-album-olu--grand-texte .gl-album-olu__portrait {
+  width: 224px;
+  height: 224px;
+}
+
+@media (min-width: 900px) {
+  .gl-album-olu--grand-texte .gl-album-olu__corps:has(.gl-album-olu__portrait) {
+    grid-template-columns: 224px 1fr;
+    column-gap: 24px;
+  }
+
+  .gl-album-olu--grand-texte .gl-album-olu__portrait {
+    grid-row: 1 / span 4;
+  }
+
+  .gl-album-olu--grand-texte .gl-album-olu__portrait ~ * {
+    grid-column: 2;
+  }
+}
+
+.log-modal.gl-album-olu-prof {
+  max-width: min(1100px, calc(100vw - 32px));
+  background: var(--surface-plain);
+}
+
+.gl-album-olu-prof__titre {
+  margin: 0 52px 12px 0;
+  font-size: var(--text-2xl);
+}
+
+.gl-album-olu-prof__form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 16px;
+}
+
+.gl-album-olu-prof__form > :not(button) {
+  width: 100%;
+}
