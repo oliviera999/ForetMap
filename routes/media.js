@@ -11,48 +11,21 @@
 
 const express = require('express');
 const asyncHandler = require('../lib/asyncHandler');
-const { getSettingValue } = require('../lib/settings');
 const {
   RemoteMediaError,
   getRemoteMedia,
   fetchCommonsCategoryPreviewUrl,
   normalizeRemoteMediaUrl,
-  normalizeHostList,
   isRemoteMediaRequestAllowed,
 } = require('../lib/remoteMedia');
+const {
+  setInertImageHeaders,
+  sendRemoteMediaError,
+  loadRemoteMediaPolicy,
+} = require('../lib/remoteMediaHttp');
 const { buildLocalFontsCss, resolveLocalFontFile } = require('../lib/localFonts');
 
 const mediaRouter = express.Router();
-
-/** Une image servie depuis notre origine ne doit jamais pouvoir s'y exécuter (SVG). */
-function setInertImageHeaders(res, contentType) {
-  res.setHeader('Content-Type', contentType);
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'none'; style-src 'unsafe-inline'; sandbox",
-  );
-  res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
-  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-}
-
-function sendRemoteMediaError(res, err) {
-  if (err instanceof RemoteMediaError) return res.status(err.status).json({ error: err.message });
-  throw err;
-}
-
-async function loadRemoteMediaPolicy() {
-  const [hostsMode, allowRaw, blockedRaw] = await Promise.all([
-    getSettingValue('privacy.remote_media_hosts_mode', 'any_public'),
-    getSettingValue('privacy.remote_media_hosts', ''),
-    getSettingValue('privacy.remote_media_blocked_hosts', ''),
-  ]);
-  return {
-    hostsMode: hostsMode === 'allowlist' ? 'allowlist' : 'any_public',
-    allowHosts: normalizeHostList(allowRaw),
-    blockedHosts: normalizeHostList(blockedRaw),
-  };
-}
 
 mediaRouter.get(
   '/remote',
