@@ -1,7 +1,7 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- =====================================================================
--- Migration 433 : notions du programme dans Gnomes & Licornes (T17 de
+-- Migration 434 : notions du programme dans Gnomes & Licornes (T17 de
 -- docs/AUDIT_TRANSFERTS_FM_GL_2026-12-29.md).
 --
 -- Même modèle que le quiz ForetMap (migration 273) : une question hérite des notions de sa

@@ -142,7 +142,7 @@ identifiant nouveau ; finalité : améliorer les questions (distracteurs, discri
 lignes nominatives restent lisibles, comme le reste des tentatives, par le SQL de lecture sous
 bypass. Durée de conservation inchangée : celle du compte (suppression en cascade avec lui).
 
-Réponse choisie aux QCM de G&L (29/12/2026, migration `432`) : même finalité, deux colonnes
+Réponse choisie aux QCM de G&L (29/12/2026, migration `433`) : même finalité, deux colonnes
 seulement sur `gl_qcm_attempts`, la **lettre du choix retenu** et l'empreinte de version de la
 question (ni durée, ni ordre, ni contexte). Les routes `…/admin/qcm/question-stats` n'en renvoient
 que des agrégats par question, et l'effectif seul sous 5 réponses. Export et purge inchangés : les

@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : un seul Olu, et l'otocyon
+
+- **Olu est le même renard roux dans les quatre mondes** (`DEC-196`) : son médaillon ne change plus avec le chapitre.
+- **L'otocyon** (`SP0279`) entre au bestiaire de la savane (`DEC-197`), avec sa question et son lien avec les termites.
+  Migration `431`.
+- **Deux textes** : la correction de la bêtise sur les oreilles du fennec, et le critère du défi « La loi des oreilles »,
+  disent aussi que de grandes oreilles servent à entendre.
+- **Après le déploiement** : copier la photo de l'otocyon (`node scripts/gl-rapatrier-photos.js --apply`).
+
 ### Modifié — G&L : les animaux passent de temps à autre, avec la musique
 
 - **Un seul animal à la fois**, quelques secondes, discrètement ; puis deux à quatre minutes de musique seule. Avant, tous
@@ -149,10 +158,10 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
 **Contenus**
 
 - **Glossaire** : les 96 termes communs ont la même définition, la plus simple, et le même niveau dans les deux
-  applications (`data/glossaire-commun/termes.json`, migration `431`). Deux doublons de G&L retirés.
+  applications (`data/glossaire-commun/termes.json`, migration `432`). Deux doublons de G&L retirés.
 - **Statuts UICN** : ramenés au statut mondial, avec les fiches périmées de G&L (même migration).
 - **Liens trophiques** : six liens ajoutés à ForetMap, un à G&L, chacun avec sa source ; quatre sources manquantes de
-  G&L remplies (migration `434`).
+  G&L remplies (migration `435`).
 
 **ForetMap**
 
@@ -179,7 +188,7 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
 
 - **Statistiques par question** : le prof voit le nombre de réponses, le taux de réussite et la part de chaque choix, les
   questions à relire en tête, à partir de cinq réponses ; aucun chiffre par élève ni par équipe. Une réponse faite avec un
-  compte garde désormais le choix retenu et la version de la question (migration `432`) ; les anciennes ne comptent que
+  compte garde désormais le choix retenu et la version de la question (migration `433`) ; les anciennes ne comptent que
   dans le taux.
 - **Réseau trophique** : on peut choisir une ou plusieurs espèces ; le graphe et la liste ne montrent plus que leurs
   voisins ou leur chaîne. Un joueur ne voit que les relations du programme de 6e ; le MJ et l'admin voient tout.
@@ -188,7 +197,7 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
 - **Installer le jeu** : une invitation discrète, que l'on peut masquer pour de bon, avec la marche à suivre sur iPhone et
   iPad. Jamais pendant une partie, en projection, en découverte ou à la borne.
 - **Notions du programme** : les questions de science sont reliées aux notions de cycle 3 et 4 quand le lien est clair
-  (425 sur 1 027, migration `433`). L'administration des QCM les affiche et permet de filtrer par notion. Le bilan du MJ
+  (425 sur 1 027, migration `434`). L'administration des QCM les affiche et permet de filtrer par notion. Le bilan du MJ
   « Ce que la partie a fait travailler » donne les notions des questions posées, pour la partie entière : rien par élève
   ni par équipe, aucun taux. Le tirage ne change pas.
 - **Éditeurs de contenus** : si une espèce, un sort, un terme du glossaire, un feuillet ou une question a été modifié

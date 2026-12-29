@@ -467,7 +467,7 @@ export function GLTenirEcranEquipe({
   else if (lectureOuverte) reflexion = 'lecture';
   else if (moment.etat === 'sonde') reflexion = 'sonde';
   else if (moment.fouille) reflexion = 'fouille';
-  // DEC-142 : le médaillon d'Olu est celui du monde du chapitre (`plateau`).
+  // `plateau` : l'entrée des défis de la carte du moment s'en sert.
   const oluDuMoment = {
     ...olu,
     line: ligneDOluPendant(reflexion, olu, teamId),

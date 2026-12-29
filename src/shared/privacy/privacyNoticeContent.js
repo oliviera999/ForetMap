@@ -225,7 +225,7 @@ export function buildPrivacyNotice({
     gl: [
       'ton identité de joueur : pseudo, et prénom, nom ou adresse e-mail si ton compte en a ;',
       'ta progression : chapitres, réponses aux QCM, points, échanges au marché, sorts ;',
-      // Migration 432 : choix fait à chaque réponse d'un joueur (pas de durée côté G&L).
+      // Migration 433 : choix fait à chaque réponse d'un joueur (pas de durée côté G&L).
       'à chaque réponse à un QCM, le choix que tu as fait : il sert à améliorer les questions, et les statistiques qui en sont tirées ne portent aucun nom d’élève ;',
       'ce que tu produis : journal, messages et commentaires, avatar ;',
       'des journaux de sécurité : date et heure de connexion, adresse IP et type de navigateur lors de certains événements.',
