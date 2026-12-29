@@ -1,4 +1,4 @@
-# La Fresque du Climat (version Enfant) — ForetMap
+# Les fresques : le climat et « Qui mange qui au jardin ? » — ForetMap
 
 > **Public de ce document : professeurs et administrateurs.**
 > Il décrit ce que l'application fait aujourd'hui, sans jargon technique.
@@ -6,14 +6,27 @@
 
 ## À quoi ça sert
 
-L'onglet **Fresque** propose aux élèves **La Fresque du Climat – version Enfant** : 21 cartes
+L'onglet **Fresque** propose deux jeux de cartes à relier par des flèches :
+
+| Jeu                                       | Cartes | Flèches | La flèche se lit  |
+| ----------------------------------------- | ------ | ------- | ----------------- |
+| **La Fresque du Climat – version Enfant** | 21     | 30      | « provoque »      |
+| **Qui mange qui au jardin ?**             | 15     | 14      | « est mangé par » |
+
+L'élève choisit son jeu en haut de l'onglet. Le bouton « Ma fresque ▾ » ramène à ce choix. Chaque
+jeu garde sa propre table : passer de l'un à l'autre ne fait rien perdre.
+
+Les étapes, les gestes, les niveaux et les indices sont les mêmes dans les deux jeux. Ce document
+les décrit avec La Fresque du Climat ; ce qui change pour le jardin est dit dans
+[« Qui mange qui au jardin ? »](#qui-mange-qui-au-jardin-).
+
+**La Fresque du Climat – version Enfant** réunit 21 cartes
 illustrées, à poser sur une table et à relier par des flèches « cause → effet », des gestes du
 quotidien jusqu'aux conséquences pour le vivant et pour nous. L'élève la fait **seul, quand il
 veut, à son rythme**, sur tablette en classe ou sur téléphone et ordinateur à la maison. Le prof
 n'est pas nécessaire pour jouer ; il dispose d'une vue de suivi en lecture seule.
 
-C'est la première activité d'un moteur plus général « cartes + flèches + correction » : d'autres
-jeux de cartes pourront s'y brancher plus tard (fresque de l'océan, jeux d'espèces).
+D'autres jeux de cartes peuvent s'ajouter au même moteur « cartes + flèches + correction ».
 
 ## Ce que voit l'élève
 
@@ -113,7 +126,7 @@ carte.
 - **« Voir la correction officielle »** ouvre la carte correction du jeu, telle quelle.
 - **« Disposition officielle »** déplace les cartes, en aperçu animé, vers la disposition de
   l'atelier ; « Revenir à ma fresque » rend la disposition de l'élève, qui n'a pas été modifiée.
-- La fresque est **terminée** dès que les 21 cartes sont posées **et** que la correction a été
+- La fresque est **terminée** dès que toutes les cartes sont posées **et** que la correction a été
   ouverte — quel que soit le nombre de flèches trouvées et le niveau. L'écran de fin invite à
   coller des post-it « que peut-on faire ? ». Le badge 🌍 **Fresque du Climat** est attribué,
   une seule fois.
@@ -148,15 +161,72 @@ retient qui a posé quoi. Le badge de fin va à chaque membre qui a contribué. 
 recommence, les autres écrans quittent l'ancienne fresque et ouvrent la nouvelle. Ce qui n'était
 pas encore enregistré sur l'ancienne n'est pas recopié.
 
+## « Qui mange qui au jardin ? »
+
+Ce jeu pour la **6e** fait construire un réseau alimentaire : 15 cartes, en trois lots.
+
+1. **Lot 1** — une chaîne : chou, piéride de la rave, moineau domestique, épervier d'Europe.
+2. **Lot 2** — le réseau : cosmos, chardonneret élégant, capucine, pucerons, coccinelle à sept
+   points.
+3. **Lot 3** — le sol : feuilles mortes, champignons de litière, collembole, cloporte, ver de
+   terre, merle noir.
+
+**La flèche part de celui qui est mangé et va vers celui qui mange.** Si l'élève la trace à
+l'envers, le retour rappelle ce sens. Chaque carte porte son rôle, écrit et coloré : producteur,
+consommateur, détritivore, décomposeur, matière morte. En Éclaireur, les bandes de la table rangent
+les cartes selon ce qu'elles mangent.
+
+Les retours traitent les idées les plus courantes : une plante ne mange pas les feuilles mortes, les
+feuilles mortes ne mangent personne, le merle ne mange pas les feuilles mortes mais le ver.
+
+Les cartes demandent d'observer avec les yeux : on ne cueille pas, on ne touche pas, on ne goûte pas.
+
+### Les flèches et leurs sources
+
+Chaque flèche existe dans la base biodiversité du site, avec une référence bibliographique :
+
+| Flèche                                   | Source                                                           |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| Chou → Piéride de la rave                | HOSTS (Robinson et al. 2010, Natural History Museum)             |
+| Piéride de la rave → Moineau domestique  | Cramp, Simmons et Perrins, _The Birds of the Western Palearctic_ |
+| Moineau domestique → Épervier d’Europe   | Cramp, Simmons et Perrins, _The Birds of the Western Palearctic_ |
+| Cosmos → Chardonneret élégant            | Cramp, Simmons et Perrins, _The Birds of the Western Palearctic_ |
+| Chardonneret élégant → Épervier d’Europe | Cramp, Simmons et Perrins, _The Birds of the Western Palearctic_ |
+| Capucine → Piéride de la rave            | HOSTS (Robinson et al. 2010, Natural History Museum)             |
+| Capucine → Pucerons                      | Blackman et Eastop, _Aphids on the World's Plants_               |
+| Pucerons → Coccinelle à sept points      | INRAE, Ephytia                                                   |
+| Feuilles mortes → Champignons de litière | Gobat, Aragno et Matthey 2010, _Le sol vivant_                   |
+| Feuilles mortes → Collembole             | Gobat, Aragno et Matthey 2010, _Le sol vivant_                   |
+| Feuilles mortes → Cloporte               | Gobat, Aragno et Matthey 2010, _Le sol vivant_                   |
+| Feuilles mortes → Ver de terre           | Gobat, Aragno et Matthey 2010, _Le sol vivant_                   |
+| Champignons de litière → Collembole      | Gobat, Aragno et Matthey 2010, _Le sol vivant_                   |
+| Ver de terre → Merle noir                | Cramp, Simmons et Perrins, _The Birds of the Western Palearctic_ |
+
+La carte « crédits » cite ces ouvrages. Trois autres flèches sont annoncées « à discuter », car la
+base n'a pas encore de source pour elles : pucerons → moineau, champignons → cloporte et
+merle → épervier.
+
+### Ce qui diffère du climat
+
+- Pas de badge : terminer ce jeu n'en donne aucun.
+- La correction n'est pas « officielle » : les boutons disent « Voir la correction » et
+  « Disposition de la correction ».
+- Les cartes sont des **dessins originaux** de l'établissement, sans photo. Ils aident à
+  reconnaître, pas à identifier une espèce.
+
 ## Ce que voit le professeur
 
+- Les deux jeux se choisissent aussi en haut du **suivi** : la liste ne montre que les fresques du
+  jeu choisi.
+
 - L'onglet **Fresque** (pôle Contenus) ouvre le **suivi** : une ligne par fresque (élève ou
-  équipe), avec le niveau, l'étape, les cartes posées sur 21, les flèches trouvées sur 30, les
+  équipe), avec le niveau, l'étape, les cartes posées, les flèches trouvées, les
   indices demandés, la dernière activité et l'état. Filtre par groupe, dans le périmètre du prof.
   **Pas de classement** : la liste est triée par nom.
 - **« Voir »** ouvre la fresque telle que l'élève l'a laissée, en **lecture seule**.
 - **« Essayer la fresque »** ouvre le plateau personnel du prof, pour se faire la main.
-- Une étape de **séance pédagogique** peut lancer la fresque (action « Fresque du Climat »).
+- Une étape de **séance pédagogique** peut lancer la fresque (outil « Fresque »). Le jeu se
+  choisit dans une liste ; sans choix, c'est La Fresque du Climat qui s'ouvre.
 
 ### OLU, le narrateur
 
@@ -184,7 +254,10 @@ restent, sans portrait. Les textes de la visite et de l'aide se modifient depuis
 
 ## Licence et crédit
 
-Les cartes sont l'œuvre de **Cédric Ringenbach**, diffusée par l'**Association La Fresque du
+« Qui mange qui au jardin ? » est un contenu original de l'établissement, tous droits réservés.
+Son crédit reste visible lui aussi pendant le jeu et sur l'image exportée.
+
+Les cartes de **La Fresque du Climat** sont l'œuvre de **Cédric Ringenbach**, diffusée par l'**Association La Fresque du
 Climat** sous licence **Creative Commons BY-NC-ND** (usage non commercial, attribution, **aucune
 modification**). En conséquence :
 

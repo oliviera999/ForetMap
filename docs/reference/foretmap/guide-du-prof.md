@@ -122,9 +122,10 @@ L'onglet **Séances** sert à dérouler une activité étape par étape avec la 
 - Un élève qui arrive par le lien ou le QR code sans être connecté voit sur l'écran de
   connexion qu'**une séance l'attend** : elle s'ouvre après la connexion. La visite sans
   compte ne lance pas les séances.
-- L'onglet **Fresque** propose **La Fresque du Climat (version Enfant)** en autonomie : l'élève
-  la fait seul, quand il veut ; vous suivez l'avancement en lecture seule, sans classement. Une
-  étape de séance peut la lancer. Détail : [La Fresque du Climat](fresque-du-climat.md).
+- L'onglet **Fresque** propose deux jeux en autonomie : **La Fresque du Climat (version Enfant)**
+  et **Qui mange qui au jardin ?** (6e). L'élève joue seul, quand il veut ; vous suivez l'avancement
+  en lecture seule, sans classement. Une étape de séance peut lancer le jeu de votre choix.
+  Détail : [Les fresques](fresque-du-climat.md).
 - **Étape « Tutoriel ».** Dans une séance libre, l'outil « Tutoriel » ouvre un tutoriel
   par-dessus la séance. Choisissez-le dans la liste des tutoriels actifs. L'élève le lit,
   confirme sa lecture s'il est connecté, le ferme, puis passe à l'étape suivante avec le

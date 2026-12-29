@@ -152,7 +152,7 @@
     "nextLot": "Prêt pour le lot suivant ? Les cartes que tu as posées restent à leur place."
   },
   "completion": {
-    "title": "Ton réseau est complet",
+    "title": "Ton réseau du jardin",
     "text": "Tu as relié les plantes, les animaux et le petit peuple du sol. Regarde les départs : je n’y vois que des plantes et des feuilles mortes. Que se passe-t-il si une carte disparaît ?",
     "notePrompt": "Une question, une observation, une carte à ajouter ?"
   },

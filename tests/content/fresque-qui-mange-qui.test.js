@@ -13,7 +13,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
 const { FRESQUES_DIR, getFresqueDeckModel, loadFresqueDecks } = require('../../lib/fresqueDecks');
-const { classifyLink } = require('../../lib/shared/fresqueCore');
+const { CARD_W_PCT, classifyLink } = require('../../lib/shared/fresqueCore');
 const { buildCards } = require('../../scripts/fresques/generer_cartes_jardin');
 
 const DECK_ID = 'qui-mange-qui-jardin-v1';
@@ -121,6 +121,15 @@ test('degrés et cumul par lot recalculés = expected', () => {
       (l) => byId[l.from].lot <= number && byId[l.to].lot <= number,
     ).length;
     assert.equal(expected.cumulativeByLot[number], n, `lot ${number}`);
+  }
+});
+
+test('disposition de la correction : chaque carte dans la colonne de sa bande', () => {
+  const order = [...deck.guideBands].sort((a, b) => a.order - b.order).map((b) => b.id);
+  const width = 100 / order.length;
+  for (const card of deck.cards) {
+    const center = correction.officialLayout.cards[card.id].x + CARD_W_PCT / 2;
+    assert.equal(order[Math.floor(center / width)], card.guideBand, card.title);
   }
 });
 
