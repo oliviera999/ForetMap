@@ -137,7 +137,7 @@ Modèle unifié qui relie n'importe quelle ressource aux questions des deux sets
 - **`gl_qcm_attempts`** : tentatives **par lecteur** (`reader_user_type/id`, `is_correct`,
   `game_id`/`team_id` nullables) — nécessaire à la granularité `player` (les scores de partie
   ne vivaient jusque-là que par équipe dans `gl_game_events`) ; `choix_lettre` et
-  `question_empreinte` (migration 433, NULL avant) ne servent qu'aux statistiques par question
+  `question_empreinte` (migration 438, NULL avant) ne servent qu'aux statistiques par question
   (`lib/gl/qcmQuestionStats.js`).
 - **`gl_qcm_team_answers`** (migration 436) : compteur anonyme des réponses des tablettes d'équipe
   (question, version, choix, effectif, justes). Lu par ces seules statistiques, jamais par le

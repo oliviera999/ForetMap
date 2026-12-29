@@ -171,7 +171,7 @@ after(async () => {
   await execute('DELETE FROM gl_qcm_lore_questions WHERE categorie_slug = ?', [CAT]);
 });
 
-test('migration 433 rejouable : deux colonnes NULL', async () => {
+test('migration 438 rejouable : deux colonnes NULL', async () => {
   await execute(
     `ALTER TABLE gl_qcm_attempts
        ADD COLUMN IF NOT EXISTS choix_lettre ENUM('A','B','C','D','E') NULL DEFAULT NULL,

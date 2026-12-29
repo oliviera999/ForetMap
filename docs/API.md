@@ -6326,7 +6326,7 @@ action `stats`) sert les mêmes champs (`docs/MCP.md`).
 
 ### Réponse choisie et statistiques par question (G&L)
 
-Migration `433`. Chaque tentative de `gl_qcm_attempts` garde `choix_lettre` (lettre **en base** du
+Migration `438`. Chaque tentative de `gl_qcm_attempts` garde `choix_lettre` (lettre **en base** du
 choix retenu, jamais la position affichée) et `question_empreinte` (même calcul que le quiz
 ForetMap). Les deux sont NULL pour les anciennes tentatives. Aucune règle du jeu ne les lit et
 aucune réponse servie à un joueur ne change.

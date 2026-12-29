@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Migration `432_glossaire_commun_uicn` : mécanique de rejeu.
+ * Migration `437_glossaire_commun_uicn` : mécanique de rejeu.
  *
  * Une base de test fraîche ne porte presque rien des deux glossaires : ce test pose donc
  * l'ancienne forme des 96 termes communs (`data/glossaire-commun/termes.json`) et des deux
@@ -16,7 +16,7 @@ const path = require('node:path');
 const { initSchema, execute, queryOne, queryAll, splitSqlStatements } = require('../database');
 
 const ROOT = path.join(__dirname, '..');
-const SQL = fs.readFileSync(path.join(ROOT, 'migrations', '432_glossaire_commun_uicn.sql'), 'utf8');
+const SQL = fs.readFileSync(path.join(ROOT, 'migrations', '437_glossaire_commun_uicn.sql'), 'utf8');
 const { termes } = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'data', 'glossaire-commun', 'termes.json'), 'utf8'),
 );

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "436_gl_qcm_reponses_tablettes.sql",
+  "migration": "438_gl_qcm_attempts_choix.sql",
   "tables": {
     "app_settings": {
       "columns": {
@@ -16130,6 +16130,37 @@
         "idx_scheduled_job_runs_job": {
           "unique": false,
           "columns": ["job", "started_at"]
+        }
+      },
+      "foreignKeys": {}
+    },
+    "schema_dates_utc": {
+      "columns": {
+        "table_name": {
+          "type": "varchar(64)",
+          "nullable": false,
+          "default": null
+        },
+        "fuseau_source": {
+          "type": "varchar(64)",
+          "nullable": true,
+          "default": null
+        },
+        "lignes": {
+          "type": "int unsigned",
+          "nullable": false,
+          "default": "0"
+        },
+        "converted_at": {
+          "type": "datetime",
+          "nullable": false,
+          "default": null
+        }
+      },
+      "indexes": {
+        "PRIMARY": {
+          "unique": true,
+          "columns": ["table_name"]
         }
       },
       "foreignKeys": {}

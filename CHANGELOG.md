@@ -9,6 +9,20 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — les heures affichées sont justes partout
+
+- Une partie des dates (forum, journal, tours de jeu, connexions, historique…) s'affichait **une heure trop tard en hiver,
+  deux en été**. Toute la base est maintenant en UTC, et chaque écran montre l'heure de l'appareil.
+- Les anciennes dates sont **converties une seule fois** au déploiement (migration `433`, registre `schema_dates_utc`).
+  À déployer **hors séance**, sauvegarde faite : `docs/DATES_UTC.md`.
+
+### Corrigé — G&L : cinq tournures sur les oreilles, l'otocyon et le fennec
+
+- **L'otocyon** : son anecdote ne le dit plus « cousin éloigné » des renards, son lien avec les termites et un retour de
+  sa question sont plus clairs. Migration `432` ; un texte déjà retouché à la main reste.
+- **Défi « La loi des oreilles »** (lu par le prof) : entendre s'accepte en plus de la chaleur, pas à sa place.
+- **La Trame, « Le bon pays »** : l'indice du fennec ne convient plus aussi à l'otocyon, qui vit dans la savane.
+
 ### Ajouté — connecteur Claude : préparer, conduire et clore une séance G&L
 
 - **`gl_preparation`** : créer une partie, proposer des équipes sans rien écrire, puis les appliquer.
@@ -21,7 +35,6 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - `gl_game_journal` et `gl_rewards` : la lecture de données privées est **tracée**, et `sans_donnees_privees: true` permet
   de s'en passer. Les bourses d'une équipe de moins de trois élèves ne montrent plus celle de chacun.
-- Les **dates** des outils G&L et des tâches planifiées ne sont plus en avance de l'écart du serveur avec l'heure UTC.
 - Une lecture ratée est nommée (`lectures_ratees`) au lieu de passer pour une liste vide.
 - `gl_content_snapshot` ne rend que le contenu en jeu et compte le reste ; `inactifs: true` le montre.
 - Rapport de santé : les connexions du connecteur sur 24 h sont enfin comptées ; l'écart de schéma couvre les tables
@@ -209,7 +222,7 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
 **Contenus**
 
 - **Glossaire** : les 96 termes communs ont la même définition, la plus simple, et le même niveau dans les deux
-  applications (`data/glossaire-commun/termes.json`, migration `432`). Deux doublons de G&L retirés.
+  applications (`data/glossaire-commun/termes.json`, migration `437`). Deux doublons de G&L retirés.
 - **Statuts UICN** : ramenés au statut mondial, avec les fiches périmées de G&L (même migration).
 - **Liens trophiques** : six liens ajoutés à ForetMap, un à G&L, chacun avec sa source ; quatre sources manquantes de
   G&L remplies (migration `435`).
@@ -239,7 +252,7 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
 
 - **Statistiques par question** : le prof voit le nombre de réponses, le taux de réussite et la part de chaque choix, les
   questions à relire en tête, à partir de cinq réponses ; aucun chiffre par élève ni par équipe. Une réponse faite avec un
-  compte garde désormais le choix retenu et la version de la question (migration `433`) ; les anciennes ne comptent que
+  compte garde désormais le choix retenu et la version de la question (migration `438`) ; les anciennes ne comptent que
   dans le taux. La notice « Vos données » le dit aux élèves. Les réponses des tablettes d'équipe comptent aussi, dans un
   compteur anonyme : ni partie, ni équipe, ni date (migration `436`).
 - **Réseau trophique** : on peut choisir une ou plusieurs espèces ; le graphe et la liste ne montrent plus que leurs
