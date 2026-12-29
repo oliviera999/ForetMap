@@ -1,0 +1,56 @@
+/* Photo d'une question du quiz : reprise depuis une fiche liée. */
+.fm-photo-field {
+  display: grid;
+  gap: 10px;
+}
+.fm-photo-picker {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line-sage);
+  border-radius: 10px;
+  background: var(--surface-plain);
+}
+.fm-photo-picker h5,
+.fm-photo-picker p {
+  margin: 0;
+}
+.fm-photo-picker__plant {
+  display: grid;
+  gap: 6px;
+}
+.fm-photo-picker__alerte {
+  font-weight: var(--fw-semibold);
+  color: #b42318;
+}
+.fm-photo-picker__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.fm-photo-picker__photo {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid var(--line-sage);
+  border-radius: 8px;
+  background: var(--surface-plain);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.fm-photo-picker__photo[aria-pressed='true'] {
+  border-color: #5a9a72;
+  background: #f3faf6;
+}
+.fm-photo-picker__photo img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 6px;
+}
