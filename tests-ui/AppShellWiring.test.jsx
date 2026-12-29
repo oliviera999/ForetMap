@@ -132,6 +132,7 @@ vi.mock('../src/hooks/useAppBootstrap', () => ({
 
 const { App } = await import('../src/App.jsx');
 const { AppBorne } = await import('../src/components/app/AppBorne.jsx');
+const { AppVisite } = await import('../src/components/app/AppVisite.jsx');
 
 const STUDENT_SESSION = {
   stored: { student: { id: 'S1', first_name: 'Ada', last_name: 'L' } },
@@ -260,6 +261,40 @@ describe('App — mode borne de la Visite', () => {
     await renderAppWith(STUDENT_SESSION, AppBorne);
     expect(probes.unauthenticated).toHaveLength(0);
     expect(window.localStorage.getItem('foretmap_active_map')).toBe('n3');
+  });
+});
+
+describe('App — entrée par le QR code de la Visite (?visite=1)', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/?visite=1'));
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  test('sans session : la Visite s’ouvre, le paramètre quitte l’adresse', async () => {
+    session.stored = null;
+    session.claims = null;
+    render(<AppVisite />);
+    await waitFor(() => expect(probes.unauthenticated.at(-1)?.showPublicVisit).toBe(true));
+    expect(window.location.search).toBe('');
+  });
+
+  test('module Visite éteint : écran de connexion', async () => {
+    session.stored = null;
+    session.claims = null;
+    const modules = bootstrap.modules;
+    bootstrap.modules = { ...modules, visit_enabled: false };
+    try {
+      render(<AppVisite />);
+      await waitFor(() => expect(window.location.search).toBe(''));
+      expect(probes.unauthenticated.at(-1)).toMatchObject({ showPublicVisit: false });
+      expect(probes.unauthenticated.at(-1).borne.active).toBe(false);
+    } finally {
+      bootstrap.modules = modules;
+    }
+  });
+
+  test('compte connecté : l’application s’ouvre comme d’habitude', async () => {
+    await renderAppWith(STUDENT_SESSION, AppVisite);
+    expect(probes.unauthenticated).toHaveLength(0);
+    expect(window.location.search).toBe('');
   });
 });
 

@@ -85,7 +85,7 @@ describe('ComposeTeamsDialog', () => {
     mount();
     fireEvent.click(screen.getByLabelText('Zoé Test'));
     expect(screen.getByText(/Élèves présents \(2 sur 3\)/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: 'Nombre d’équipes' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'équipes' }));
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Nombre d’équipes' }), {
       target: { value: '2' },
     });

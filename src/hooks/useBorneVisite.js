@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api, getStoredSession } from '../services/api';
+import { isGuestVisitOpen } from '../shared/appPublicSettings.js';
 import { KioskAttractScreen } from '../shared/kiosk/KioskAttractScreen.jsx';
 import { readKioskModeFromSearch } from '../shared/kiosk/kioskMode.js';
 import { restaurerAccueilBorne } from '../shared/kiosk/kioskReset.js';
@@ -45,11 +46,7 @@ export function useBorneVisite({
     return lu;
   });
   const active = mode.kiosk && !connecte;
-  const fermee =
-    active &&
-    publicSettingsReady &&
-    (publicSettings?.auth?.allow_guest_visit === false ||
-      publicSettings?.modules?.visit_enabled === false);
+  const fermee = active && publicSettingsReady && !isGuestVisitOpen(publicSettings);
   const [depart, setDepart] = useState(false);
 
   const revenirALAccueil = useKioskScreen({

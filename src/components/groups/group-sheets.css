@@ -8,14 +8,14 @@
   font-size: var(--text-base);
 }
 .group-sheet-dialog fieldset {
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
   border: 0;
   min-width: 0;
 }
 .group-sheet-dialog legend {
   padding: 0;
-  margin: 16px 0 8px;
+  margin: 0 0 8px;
   font-size: var(--text-base);
   font-weight: var(--fw-semibold);
 }
@@ -37,6 +37,10 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
+}
+
+.group-sheet-dialog .btn {
+  min-height: 44px;
 }
 
 /* Cases et boutons radio : toute la ligne se touche. */
@@ -96,6 +100,7 @@
 }
 .compose-teams__pairs li {
   display: flex;
+  margin-bottom: 4px;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -150,12 +155,12 @@
     margin: 0;
     padding: 0;
     overflow: visible;
-    background: #fff;
+    background: var(--surface-plain);
   }
   html:has(> body > .fm-print-sheet) {
     height: auto;
     overflow: visible;
-    background: #fff;
+    background: var(--surface-plain);
   }
   body:has(> .fm-print-sheet) > :not(.fm-print-sheet) {
     display: none !important;
@@ -163,15 +168,15 @@
   .fm-print-sheet {
     page: fm-sheet;
     display: block;
-    color: #000;
-    background: #fff;
+    color: var(--ink-strong);
+    background: var(--surface-plain);
     font-family: var(--font-sans);
     font-size: 13pt;
     line-height: 1.4;
   }
   .fm-print-sheet h1 {
     margin: 0 0 8mm;
-    color: #000;
+    color: var(--ink-strong);
     font-size: 24pt;
     overflow-wrap: anywhere;
   }
@@ -180,9 +185,76 @@
     gap: 6mm;
   }
   .fm-print-sheet .group-teams > li {
-    border-color: #000;
+    border-color: var(--ink-strong);
   }
   .fm-print-sheet .group-teams__name {
     font-size: 15pt;
+  }
+}
+
+/* Feuille de QR codes : aperçu à l'écran, puis la même feuille sur le papier. */
+.access-sheet {
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  text-align: center;
+}
+.access-sheet h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+  overflow-wrap: anywhere;
+}
+.access-sheet__intro {
+  margin: 4px 0 16px;
+}
+.access-sheet__entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 24px;
+}
+.access-sheet__entry h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.access-sheet__entry p {
+  margin: 4px 0;
+  font-size: var(--text-sm);
+}
+.access-sheet__entry img {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 8px auto;
+}
+.access-sheet__entry .access-sheet__url {
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+@media print {
+  .fm-print-sheet:has(.access-sheet__entries) {
+    text-align: center;
+  }
+  .fm-print-sheet .access-sheet__intro {
+    margin: -4mm 0 8mm;
+  }
+  .fm-print-sheet .access-sheet__entries {
+    grid-template-columns: 1fr;
+    gap: 10mm;
+  }
+  .fm-print-sheet .access-sheet__entry {
+    break-inside: avoid;
+  }
+  .fm-print-sheet .access-sheet__entry h2 {
+    color: var(--ink-strong);
+    font-size: 20pt;
+  }
+  .fm-print-sheet .access-sheet__entry p {
+    font-size: 13pt;
+  }
+  .fm-print-sheet .access-sheet__entry img {
+    width: 62mm;
+    max-width: none;
+    margin: 2mm auto;
   }
 }

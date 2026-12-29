@@ -525,6 +525,7 @@ c'est le signal que les deux cas ne sont pas le même problème.
 | B1  | `src/shared/richtext/richTextCore.js` consommé par les deux éditeurs riches                                                                                                        | test d'isolation des instances Turndown                                                         |
 | T18 | `lib/shared/questionImportCore.js` : cœur des 3 imports de questions (tables et règles restent dans chaque import)                                                                 | `tests/question-imports-characterization.test.js`                                               |
 | T25 | `lib/shared/teamCompositionCore.js` : moteur de composition d'équipes ; G&L garde recettes, rôles, vitalité et peuples (`extraTerms`), ForetMap l'emploie dans `lib/groupTeams.js` | `tests/team-composition-core.test.js` (tirages G&L figés), `tests/groups-compose-teams.test.js` |
+| T26 | `src/shared/qrCodeImage.js` : QR code dessiné sur l'appareil, pour la feuille de la classe (G&L) et la feuille d'un groupe (ForetMap)                                              | `tests-ui/components/AccessSheetDialog.test.jsx`, `tests-ui/gl/GLClassLinkPanel.test.jsx`       |
 
 Non-régression vérifiée : suite UI complète (397 fichiers, 2580 tests) au vert ; tests backend
 sans base de données au vert ; panneaux GL consommateurs (`GLSpeciesEditorPanel`,

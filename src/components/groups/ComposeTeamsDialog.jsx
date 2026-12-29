@@ -78,6 +78,7 @@ export function ComposeTeamsDialog({ group, groups, onClose }) {
   };
 
   const compose = async () => {
+    if (busy) return; // bouton laissé actif pendant l'appel, pour qu'il garde le focus
     setBusy(true);
     setError('');
     setCopyState('');
@@ -135,26 +136,8 @@ export function ComposeTeamsDialog({ group, groups, onClose }) {
       ) : (
         <>
           <fieldset>
-            <legend style={{ marginTop: 0 }}>Répartition</legend>
+            <legend>Répartition</legend>
             <div className="compose-teams__split">
-              <label className="group-sheet-check">
-                <input
-                  type="radio"
-                  name="compose-teams-mode"
-                  checked={mode === 'size'}
-                  onChange={() => change(setMode)('size')}
-                />
-                <span>Élèves par équipe, au plus</span>
-              </label>
-              <label className="group-sheet-check">
-                <input
-                  type="radio"
-                  name="compose-teams-mode"
-                  checked={mode === 'count'}
-                  onChange={() => change(setMode)('count')}
-                />
-                <span>Nombre d’équipes</span>
-              </label>
               <input
                 type="number"
                 inputMode="numeric"
@@ -165,6 +148,24 @@ export function ComposeTeamsDialog({ group, groups, onClose }) {
                 aria-invalid={!amountOk}
                 onChange={(e) => change(setAmount)(e.target.value)}
               />
+              <label className="group-sheet-check">
+                <input
+                  type="radio"
+                  name="compose-teams-mode"
+                  checked={mode === 'size'}
+                  onChange={() => change(setMode)('size')}
+                />
+                <span>élèves par équipe, au plus</span>
+              </label>
+              <label className="group-sheet-check">
+                <input
+                  type="radio"
+                  name="compose-teams-mode"
+                  checked={mode === 'count'}
+                  onChange={() => change(setMode)('count')}
+                />
+                <span>équipes</span>
+              </label>
             </div>
             {!amountOk && <p className="group-sheet-hint">Un nombre entier, 2 au moins.</p>}
           </fieldset>
@@ -261,7 +262,8 @@ export function ComposeTeamsDialog({ group, groups, onClose }) {
             <button
               type="button"
               className="btn btn-primary"
-              disabled={busy || !amountOk || presentCount < 2}
+              disabled={!amountOk || presentCount < 2}
+              aria-busy={busy}
               onClick={compose}
             >
               {result ? 'Refaire un tirage' : 'Composer les équipes'}

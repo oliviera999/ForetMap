@@ -24,6 +24,11 @@ familles.
   L'accueil n'a plus de barre d'onglets quand l'inscription est fermée (un seul onglet n'était
   pas un choix), et le sous-titre ne répète plus le nom du logiciel. Le crédit de l'auteur est
   au **prénom seul** par défaut (_Réglages → Accueil_, « Crédit — auteur »).
+- **Entrer par un QR code** : l'adresse de l'application suivie de **`?visite=1`** ouvre la Visite
+  sans passer par l'écran d'accueil. C'est l'adresse de la feuille imprimable d'un groupe (voir
+  [Imprimer la feuille de QR codes](comptes-roles-et-groupes.md#imprimer-la-feuille-de-qr-codes)).
+  Si la Visite sans compte est fermée, l'écran de connexion s'affiche ; si un compte est déjà
+  connecté sur l'appareil, l'application s'ouvre comme d'habitude.
 - **Quitter** : le bouton **« Quitter la visite »** ramène à l'écran d'accueil.
 - **Tutoiement** : toute l'interface de la Visite tutoie le visiteur, comme le reste de
   l'application (les fiches de lieux sont rédigées au tutoiement depuis le 20/11/2026).

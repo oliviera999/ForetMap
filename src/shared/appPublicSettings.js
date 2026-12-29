@@ -85,6 +85,11 @@ export const DEFAULT_PUBLIC_SETTINGS = {
   },
 };
 
+/** Visite sans compte ouverte : la porte « Découvrir le lieu », et le module Visite. */
+export function isGuestVisitOpen(settings) {
+  return settings?.auth?.allow_guest_visit !== false && settings?.modules?.visit_enabled !== false;
+}
+
 /**
  * Fusionne la réponse de `/api/settings/public` (`d.settings`) dans les réglages courants.
  * Les sections legacy sous `ui.*` (modules/help/map/auth/visit) sont fusionnées champ à
