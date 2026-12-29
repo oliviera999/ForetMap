@@ -2445,6 +2445,19 @@
   font-size: 1.8em;
   line-height: 1.1;
 }
+/* De la main de Sélène (`DEC-202`) : plus grand, son écriture est fine. En `em` du tableau. */
+.gl-projection__parchemin .gl-main-selene.gl-main-selene--titre {
+  font-size: 2.1em;
+}
+/* À la clôture et au camp, il partage la carte : plus petit, il ne pousse pas le texte dehors. */
+.gl-projection__parchemin strong.gl-main-selene.gl-main-selene--titre {
+  display: block;
+  font-size: 1.4em;
+}
+:is(.gl-projection__parchemin, .gl-projection-commande__page)
+  .gl-main-selene.gl-main-selene--signature {
+  font-size: 1.8em;
+}
 .gl-projection__carte-corps {
   display: flex;
   flex: 1 1 auto;
@@ -2453,10 +2466,21 @@
   min-height: 0;
   overflow: hidden;
 }
+/* Dans la console du prof, à la taille du panneau. */
+.gl-tour-souffle strong.gl-main-selene.gl-main-selene--titre {
+  display: block;
+  font-size: 1.6em;
+}
+.gl-tour-souffle .gl-main-selene.gl-main-selene--signature {
+  font-size: 1.5em;
+}
 .gl-projection__carte .gl-tour-passeur {
   margin: 0;
   padding-inline-start: 0.8em;
   border-inline-start: 0.2em solid var(--gl-color-accent);
+}
+.gl-projection__carte .gl-tour-passeur--serre {
+  font-size: 0.88em;
 }
 .gl-projection__carte .gl-tour-passeur p {
   white-space: pre-line;
@@ -4539,6 +4563,11 @@
 .gl-projection-commande__page h3 {
   margin: 0 0 0.2em;
   font-size: 1.1em;
+}
+.gl-projection-commande__page .gl-main-selene.gl-main-selene--titre {
+  margin: 0;
+  padding-top: 0.15em;
+  font-size: 1.6em;
 }
 
 /* Projection — commande (L6) */

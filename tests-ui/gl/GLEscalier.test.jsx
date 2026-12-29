@@ -98,6 +98,27 @@ describe('escalier du chapitre 1 — écrans', () => {
     expect(screen.getByText('Dé gris')).toBeInTheDocument();
   });
 
+  test.each([true, false])(
+    'console du prof : la page du jour titrée et signée de la main de Sélène (voile fermé : %s)',
+    (voileFerme) => {
+      const passeur = {
+        feuilletCode: 'ep-V-01',
+        titre: 'Premier pays',
+        texte: 'Le chemin continue.',
+        signature: '— S.',
+      };
+      const ecran = (page) => (
+        <GLTourSouffle round={{ phase: 'souffle', passeur: page }} voileFerme={voileFerme} />
+      );
+      const { rerender } = render(ecran(passeur));
+      expect(screen.getByText('Premier pays')).toHaveClass('gl-main-selene--titre');
+      expect(screen.getByTestId('gl-page-signature')).toHaveTextContent('— S.');
+      expect(screen.getByText('Le chemin continue.')).not.toHaveClass('gl-main-selene');
+      rerender(ecran({ ...passeur, titre: null, signature: null }));
+      expect(document.querySelector('.gl-main-selene')).toBeNull();
+    },
+  );
+
   test('profil de la partie : la séance atteinte, ce qui vient, « Ouvrir la suite », et couper l’escalier', async () => {
     apiGlMock.mockResolvedValue({ ok: true });
     const onChanged = vi.fn();

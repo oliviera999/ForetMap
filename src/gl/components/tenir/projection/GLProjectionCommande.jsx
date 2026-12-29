@@ -17,6 +17,7 @@ import { GLCoupDeMain } from '../GLCoupDeMain.jsx';
 import { GLTenirQuestionCard } from '../GLTenirQuestionCard.jsx';
 import { GLTourDesSaisie } from '../../mj/GLTourDesSaisie.jsx';
 import { GLPageTexte } from '../../GLPageTexte.jsx';
+import { GLSignatureDeSelene, classeDuTitreDeSelene } from '../../GLMainDeSelene.jsx';
 import { useIconePeinte } from '../../GLIconePeinte.jsx';
 import { vignetteDeRole } from '../../../utils/glCartesEnPapier.js';
 import { prenomsDuGeste } from '../../../../shared/glRolesDuJourCore.js';
@@ -515,8 +516,11 @@ export function GLProjectionCommande({
       <div className="gl-projection-commande__lecture" data-testid="gl-projection-commande-lecture">
         {feuillet?.texte ? (
           <div className="gl-projection-commande__page">
-            {feuillet.titre ? <h3>{feuillet.titre}</h3> : null}
+            {feuillet.titre ? (
+              <h3 className={classeDuTitreDeSelene(feuillet) || undefined}>{feuillet.titre}</h3>
+            ) : null}
             <GLPageTexte texte={feuillet.texte} />
+            <GLSignatureDeSelene page={feuillet} />
           </div>
         ) : null}
         <GLTenirQuestionCard
