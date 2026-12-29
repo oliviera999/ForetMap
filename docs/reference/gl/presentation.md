@@ -94,6 +94,12 @@ Cinq onglets, dans l'ordre du voyage, et un bouton « Comprendre le jeu » :
 l'intro » et « Refaire la visite d'Olu » ; il est en haut à droite de l'écran, à côté de la cloche. Sur téléphone, les
 cinq onglets tiennent dans la barre du bas. Olu, le narrateur, accompagne l'élève : il dit le geste, jamais de morale.
 
+**La cloche** garde ce qui est adressé à l'élève : un badge, un cadeau reçu au Marché, une page offerte à la caravane,
+une réponse du prof (Lettre, Mentorat, chimère, sujet du forum). Il la retrouve sur un autre appareil, même s'il n'était
+pas en classe. Un cadeau du Marché n'y dit ni qui l'a fait, ni combien. « Tout marquer lu » et « Vider » valent partout ;
+un avis disparaît de lui-même après 60 jours. La narration du prof y passe aussi, sur l'appareil du moment seulement. Rien
+sur une tablette d'équipe, la projection ou en découverte.
+
 ### Pour la classe
 
 - **La tablette d'équipe** : un seul écran, en trois choses — le plateau, la carte du moment (le geste à faire), le

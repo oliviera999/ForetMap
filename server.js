@@ -608,6 +608,8 @@ app.use('/api/gl/stats', glStatsRouter);
 app.use('/api/gl/voyageur', glVoyageurRouter);
 // « Tenir à deux » : badges individuels sur le moteur commun (joueur, vitrine et badge décerné du MJ).
 app.use('/api/gl/rewards', require('./routes/gl/rewards'));
+// Notifications gardées par le serveur, pour le joueur connecté seulement.
+app.use('/api/gl/notifications', require('./routes/gl/notifications'));
 app.use('/api/gl/journal', glJournalRouter);
 app.use('/api/gl/player-journal', glPlayerJournalRouter);
 app.use('/api/gl/kingdom-map', glKingdomMapRouter);

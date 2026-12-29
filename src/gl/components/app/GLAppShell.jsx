@@ -845,8 +845,11 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   );
 
   // Centre mémorisé par compte : sur une tablette partagée, l'élève suivant ne voit pas les
-  // narrations du précédent.
-  const notifications = useGLNotificationCenter(glNotificationAccountKey(auth));
+  // narrations du précédent. Ce qui est adressé au joueur vient du serveur (module allumé).
+  const notifications = useGLNotificationCenter(
+    glNotificationAccountKey(auth),
+    isModuleEnabled(modules, 'notificationsEnabled') ? token : null,
+  );
   const pushNotification = notifications.push;
   // Une narration = une entrée : l'effet ne dépend que de la narration et de `push` (stable), et
   // l'id est tiré de l'horodatage de la narration pour que la déduplication par id joue.

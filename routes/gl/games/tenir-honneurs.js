@@ -33,6 +33,11 @@ const {
 const { glRewards } = require('../../../lib/glRewards');
 const { awardGlManualToTeam } = require('../../../lib/glRewardsHooks');
 const { RewardAwardError } = require('../../../lib/rewards/core/engine');
+const {
+  annoncerBadges,
+  annoncerReponseDuProf,
+  fireAndForget,
+} = require('../../../lib/glNotifications');
 const { listPlumes, validerPlumeTx } = require('../../../lib/glVoyageurPlume');
 const { listMentorats, jugerMentoratTx } = require('../../../lib/glLettreMentorat');
 const { findForbiddenString } = require('../../../lib/glTenirImport');
@@ -315,6 +320,7 @@ router.post(
         note: note || LEGACY_DEFAULT_NOTES[type] || 'Badge décerné par le prof.',
         awardedBy: String(req.glAuth.userId),
       });
+      fireAndForget(() => annoncerBadges(playerId, [reward]), { kind: 'badge' });
       const evt = await withTransaction((tx) =>
         insertGameEvent(tx, {
           gameId,
@@ -511,6 +517,9 @@ router.put(
         }),
       );
       emitGlGameEvent(gameId, evt);
+      fireAndForget(() => annoncerReponseDuProf(row.proposee_par_player_id, 'chimere', statut), {
+        kind: 'chimere',
+      });
     }
     const updated = await queryOne(
       'SELECT c.*, p.pseudo FROM gl_game_chimeres c LEFT JOIN gl_players p ON p.id = c.proposee_par_player_id WHERE c.id = ?',
@@ -560,7 +569,10 @@ router.put(
         }),
       );
       for (const evt of result.events || []) emitGlGameEvent(gameId, evt);
-      const { events, ...rest } = result; // eslint-disable-line no-unused-vars
+      const { events, playerId, ...rest } = result; // eslint-disable-line no-unused-vars
+      fireAndForget(() => annoncerReponseDuProf(playerId, 'lettre', result.statut), {
+        kind: 'lettre',
+      });
       return res.json(rest);
     } catch (err) {
       return sendErr(res, err);
@@ -607,6 +619,10 @@ router.put(
         }),
       );
       for (const evt of result.events || []) emitGlGameEvent(gameId, evt);
+      const { playerId, statut } = result.mentorat;
+      fireAndForget(() => annoncerReponseDuProf(playerId, 'mentorat', statut), {
+        kind: 'mentorat',
+      });
       return res.json({ mentorat: result.mentorat });
     } catch (err) {
       return sendErr(res, err);

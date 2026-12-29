@@ -385,6 +385,8 @@ Tables GL préfixées `gl_` :
     suppression). Le client (`GLForumView`) recharge sans « Chargement… », après un
     délai aléatoire (`jitteredRefreshDelay`) pour étaler la charge. Les sockets ForetMap ne
     rejoignent pas cette room, et une socket GL ne reçoit pas `forum:changed` ForetMap.
+  - room `gl:player:{id}` : salle personnelle, rejointe d'office par la socket d'un **compte
+    joueur** seulement ; émission `gl:notifications:new` via `emitGlNotificationToPlayers()`
 - **Revérification des sockets GL** (audit G&L du 30/11, A13) : le middleware garde les claims
   vérifiés (`socket.data.claims`). `revalidateGlSocket(socket)` ré-hydrate le compte
   (`hydrateGlAuthFromClaims`) : `null` → `disconnect(true)` ; sinon `socket.data.auth` est
@@ -440,21 +442,42 @@ capabilities })`. `GLForumView` fournit `apiGL`, `/api/gl/forum/config` et le te
 
 ### Surcouches UI transverses : notifications et fiches
 
-Ces surcouches vivent côté client : elles n'ajoutent pas de canal serveur et ne doivent pas
-contourner les droits rejoués par les routes `/api/gl/*`.
+Ces surcouches ne doivent pas contourner les droits rejoués par les routes `/api/gl/*`.
 
 #### Centre de notifications
 
 Le centre de notifications GL est monté par `GLAppShell` seulement si le module
-`modules.notifications_enabled` est actif et si l'utilisateur n'est pas un invité. Les éléments
-sont stockés dans `localStorage` **par compte**, sous `gl_notifications:<userType>:<userId>`, par
+`modules.notifications_enabled` est actif et si l'utilisateur n'est pas un invité. Il réunit deux
+sources, triées par date.
+
+**Serveur** (`gl_notifications`, migration 449 ; `lib/glNotifications.js`, `GET /api/gl/notifications`,
+`useGLServerNotifications`) : ce qui est adressé à **un joueur** et reste utile hors séance.
+
+| Gardé (`kind`)                                                 | Pourquoi                                                                                  |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `badge`                                                        | il arrive souvent la nuit, à la clôture ou de la main du prof                             |
+| `don`                                                          | celui qui reçoit n'est pas forcément là                                                   |
+| `page_offerte`                                                 | l'offre se fait tour clos ; l'absent la découvre ainsi                                    |
+| `lettre`, `mentorat`, `chimere`, `forum`                       | le prof relit et répond après la séance                                                   |
+| **Non gardé**                                                  |                                                                                           |
+| narration, dés, Souffle, page lue par le Passeur ou page tenue | moments de la classe entière : direct, journal de partie, « pages neuves » de « Mon sac » |
+| page ou chimère non retenue                                    | rien à annoncer : l'état se lit là où l'élève peut agir                                   |
+| annonces et échanges à deux du Marché                          | éteints par défaut, et suivis dans le Marché                                              |
+
+Une annonce s'écrit **après** la transaction, par `fireAndForget` : jamais bloquante. Rien pour une
+tablette d'équipe, la projection ou un invité. Le rangement (liste, « lu », purge) est commun avec
+ForetMap (`lib/shared/notificationStore.js`). Le signal `gl:notifications:new`, dans la salle
+personnelle `gl:player:{id}`, ne porte que le genre : l'écran relit la liste.
+
+**Direct** : la narration du prof, sur l'appareil. Un avis local dont l'`id` est la `key` d'un avis du
+serveur s'efface devant lui. Ces éléments locaux sont stockés dans `localStorage` **par compte**, sous `gl_notifications:<userType>:<userId>`, par
 `useGLNotificationCenter(glNotificationAccountKey(auth))`. Sur une tablette partagée, un élève ne voit donc pas les
 notifications du précédent. Sans compte ou en session invitée, rien n'est écrit sur l'appareil. L'ancienne clé commune
 `gl_notifications` est supprimée au premier montage, sans être attribuée à personne :
 
 - format attendu : `id`, `category`, `title`, `body`, `ts`, `read` ;
-- limite client : 50 entrées, les plus récentes en tête ;
-- actions locales : « Tout marquer lu » et « Vider » ;
+- limite : 50 entrées par source, les plus récentes en tête ;
+- « Tout marquer lu » et « Vider » agissent sur les deux sources ;
 - rendu : `GLNotificationsCenter`, regroupement et dates relatives via
   `src/shared/notifications/notificationCenterCore.js`.
 

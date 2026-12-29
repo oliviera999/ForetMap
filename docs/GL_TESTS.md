@@ -141,7 +141,9 @@ Principales zones :
   `GLSortPrix.test.jsx`, `GLVoyageurGainToast.test.jsx`,
   `GLLoupeButton.test.jsx`, `glVoyageurSounds.test.js`
 - **Notifications** : `useGLNotificationCenter.test.jsx` (narration MJ dédupliquée par id stable,
-  absence de boucle de rendu, identité stable du hook, stockage par compte)
+  absence de boucle de rendu, identité stable du hook, stockage par compte),
+  `useGLServerNotifications.test.jsx` (fusion avec le serveur, sans doublon ; signal, « lu », « Vider »)
+  et, côté serveur, `tests/gl-notifications.test.js` (occasions, isolement, purge, cascade)
 - **API client** : `apiGL.test.js`
 
 Liste complète : `Get-ChildItem tests-ui/gl -Recurse -Include *.test.js,*.test.jsx`.

@@ -1715,6 +1715,27 @@ Les routes `POST /api/gl/games/:id/tenir/missions` et `…/tenir/tour/olu-corrig
 d'elles-mêmes Chuchoteuse / Chuchoteur et Correctrice / Correcteur du renard aux membres présents de l'équipe (mot par
 défaut).
 
+### Notifications G&L (`/api/gl/notifications`)
+
+Centre de notifications gardé par le serveur (`lib/glNotifications.js`, table `gl_notifications`,
+migration 449). **Joueur connecté seulement** (`gl_player`) : tablette d'équipe, projection, invité et
+staff reçoivent `403` ; un jeton ForetMap est refusé. Le compte vient du jeton, jamais de la requête.
+Module `modules.notifications_enabled` (sinon `503`, et rien ne s'écrit).
+
+| Méthode | Route                                       | Réponse                                                                                                                                                                                                |
+| ------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET     | `/api/gl/notifications?limit=30&before=:id` | `{ items: [{ id, key, kind, title, body, read, created_at }], unread_count }`, de la plus récente à la plus ancienne. `limit` borné à 100 (défaut 30) ; `before` (id) pagine. `key` : clé stable de l'évènement, ou `null` |
+| POST    | `/api/gl/notifications/read-all`            | Tout marquer lu → `{ ok: true, updated }`                                                                                                                                                              |
+| DELETE  | `/api/gl/notifications`                     | Tout effacer → `{ ok: true, deleted }`                                                                                                                                                                 |
+
+`kind` : `badge` (obtenu, décerné ou arrivé la nuit ; jamais par la seule ouverture de « Mes badges » ;
+module `modules.rewards_enabled` allumé), `don` (page, gemmes ou cœurs reçus au Marché, sans nom ni montant),
+`page_offerte` (une équipe a offert une page à la caravane, absents compris), `lettre` et `mentorat` (relus
+ou écoutés par le prof : retenus ou « pas encore », sans recopier la piste), `chimere` (validée), `forum`
+(le prof a répondu dans un sujet ouvert par le joueur, sans recopier le message). L'émission part après la
+transaction et ne fait jamais échouer l'action. Temps réel : `gl:notifications:new` `{ ts, kind }` dans la
+salle personnelle `gl:player:<id>`. Suppression après 60 jours (tâche `notifications_purge`) et avec le compte.
+
 ### Administration GL
 
 | Méthode | URL | Body | Permission |
