@@ -9,6 +9,12 @@ image qui remplace garde donc sa clé, et l'application l'affiche aux mêmes end
 | `biome-realiste_jungle`         | Page de la jungle, biotope du chapitre 1, planche d'ouverture         |
 | `biocenose_jungle`              | Coupe de la jungle, dans la biocénose du chapitre 1 (migration `433`) |
 | `biome-realiste_jungle-riviere` | Nouvelle clé : page « Les petits riens. » (`ep-quot-1`)               |
+| `biome_jungle`                  | Carte illustrée de la jungle, avec son titre                          |
+| `recit_01-chap1_point-d-eau-tari` | Récit du chapitre 1 : le rebondissement, en savane                  |
+| `recit_01-chap1_lecture-du-carnet-nuit` | Récit du chapitre 1 : la lecture au camp, dans la jungle      |
+| `recit_01-chap1_page-se-recolore` | Récit du chapitre 1 : la page reprend ses couleurs                  |
+| `recit_01-chap1_le-carnet-dans-la-savane` | Récit du chapitre 1 : le carnet dans l'herbe                |
+| `joie_jungle_lianes-chimpanzes` | Moment de joie de la jungle                                           |
 | `biocenose_sahara` | Coupe du Sahara : légendes corrigées, dessin inchangé |
 | `biocenose_toundra-hiver_legendee` | Coupe de la toundra en hiver : légendes corrigées, dessin inchangé |
 | `biocenose_toundra-ete_legendee` | Coupe de la toundra en été : légendes corrigées, dessin inchangé |

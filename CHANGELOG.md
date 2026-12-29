@@ -20,7 +20,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **83 photos de fiches remplacées**, dans tous les milieux : mauvaise espèce, planche ancienne, zoo, animal mort ou pris au
   piège laissent la place à l'espèce vivante, avec l'auteur et la licence. Le yack au harnais à croix gammées en fait partie.
 - **L'équipe avance, la caravane est toute la classe** : cases de question, effets des cases et une ligne d'Olu le disent.
-- **Trois illustrations de la jungle refaites**, posées au déploiement (`data/gl/medias-mondes/`), et une coupe de la jungle
+- **Neuf illustrations du premier monde refaites** (jungle et savane, sans espèce d'ailleurs), posées au déploiement (`data/gl/medias-mondes/`), et une coupe de la jungle
   dans la biocénose. Quatre pages dont l'image avait disparu la retrouvent.
 - **Légendes corrigées sur trois coupes** : Sahara (« fernec », « Satiara », oryx nommé), toundra d'hiver et d'été (mots
   anglais ou sans sens). Le dessin ne change pas.

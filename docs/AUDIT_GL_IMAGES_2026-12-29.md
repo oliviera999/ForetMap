@@ -22,7 +22,7 @@ jamais une créature.
 
 ## 2. Ce que cette livraison corrige déjà
 
-- **Trois illustrations de la jungle refaites** (`data/gl/medias-mondes/`) ; six autres du premier monde suivront.
+- **Neuf illustrations du premier monde refaites** (`data/gl/medias-mondes/`), jungle et savane.
 - **Les légendes de trois coupes** (Sahara, toundra d'hiver et d'été) : textes repris, dessin inchangé.
 - **83 photos de fiches** (migration `433`) : huit de la jungle et de la savane, 75 des autres milieux. Toutes celles que les
   lots E et F signalent comme fausses, peu lisibles ou à changer sont remplacées, avec auteur et licence (iNaturalist).

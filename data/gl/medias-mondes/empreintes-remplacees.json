@@ -5,9 +5,33 @@
       "7c025ce559e93c2ddc872a93719a98cb399200bda4523190608960fd4c33ee25",
       "c6a5374cc109be0aa46c3d28aeea753d516f7921ba243675a2aff3869e625430"
     ],
+    "biome_jungle": [
+      "c175f999c9c930ddfc75fd5b48cef8e821fc619bcdb24276863f8202a622b664",
+      "7526c0e0d9d047eca4b631260c1d94491cc17db2b83856e90ac85701a20dd251"
+    ],
     "biocenose_jungle": [
       "a82f2fc1a42e7081c4445bea694221ebd885f0fe5ad4e6daefcb9e283876d561",
       "af2e1f153f56b36ab55231da89bd3f779219589885e0db3336f30bcb25974df7"
+    ],
+    "recit_01-chap1_point-d-eau-tari": [
+      "ef92817b5eeccc34559051857531a7359cdfb1716e1ad0b36588f8a124fa93e3",
+      "c2611ccb6780f7b81826d3987a47df310bc6082d9455d1da0b562f351750a9b6"
+    ],
+    "recit_01-chap1_lecture-du-carnet-nuit": [
+      "fa920584c6c12c157fbcf36afae01894dbe16ababf203984d6c4ff304f04d735",
+      "9d810d385b6d51d1a173ef857761b9f628ec5f8fdf7579eae6613038d9416268"
+    ],
+    "recit_01-chap1_page-se-recolore": [
+      "19a84c38b97313fa00464c1bd48d280e796aeda72e634440ac628ab7780d0d7e",
+      "7d6bd70767a6423e6fdd9a37c367e028181aafbdefe88f030fa28cbf2993413f"
+    ],
+    "joie_jungle_lianes-chimpanzes": [
+      "7f18eeb53c5d15a227925539648aa627d731f8275713e6c65d8122ce359b7992",
+      "18e3cbe3a9df085b7da683d7447d67460a860aff7bd9655ca5c8402b08027994"
+    ],
+    "recit_01-chap1_le-carnet-dans-la-savane": [
+      "be5dfce8b9153ef318e4248455de606c528d5b55d1b8a367fa8f14d9228c8124",
+      "3dc3fae59ed3c6128e5883bd90d03fd28e3c2e0a6baef9b41ca13acc9ecb71d4"
     ],
     "biocenose_sahara": [
       "4253c4a8576f965c1c8f54483701eb11794069c4b2105b473c44a7f5008e3840",
