@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — G&L : audit du premier monde
+
+- `docs/AUDIT_GL_MONDE_1_2026-12-29.md` : textes, images, questions et fiches de la jungle et de la savane. La jungle vient
+  bien d'abord ; le récit projeté montre l'inverse. Constat seul, rien n'est corrigé.
+
 ### Modifié — G&L : un seul Olu, et l'otocyon
 
 - **Olu est le même renard roux dans les quatre mondes** (`DEC-196`) : son médaillon ne change plus avec le chapitre.

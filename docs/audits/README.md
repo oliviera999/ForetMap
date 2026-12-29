@@ -161,6 +161,7 @@ hors plan listés à son § 8.
 | [`AUDIT_MECANIQUES_GL_2026-08.md`](../AUDIT_MECANIQUES_GL_2026-08.md)               |
 | [`AUDIT_UI_BOUTONS_GL_2026-08.md`](../AUDIT_UI_BOUTONS_GL_2026-08.md)               |
 | [`AUDIT_SONS_GL_2026-12-28.md`](../AUDIT_SONS_GL_2026-12-28.md)                     |
+| [`AUDIT_GL_MONDE_1_2026-12-29.md`](../AUDIT_GL_MONDE_1_2026-12-29.md)               |
 
 ## Archivage physique (optionnel, plus tard)
 
