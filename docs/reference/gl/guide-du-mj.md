@@ -114,6 +114,11 @@ en bas :
   enregistrement du bilan de la séance, la projection montre six secondes les cartes gardées par la classe (« La
   caravane garde 18 cartes : la Lumière grandit. »), jamais le compte d'une équipe ; une correction du bilan ne le
   rejoue pas.
+- **Ce que la partie a fait travailler** (au voile ou tour clos, sous le bilan Team Spirit) : les notions du programme
+  des questions de science posées depuis le début de la partie, avec leur nombre. C'est un bilan de la partie
+  entière : rien par élève, rien par équipe, aucun taux de réussite. Une question peut compter pour plusieurs
+  notions, et certaines n'en ont pas : l'écran dit combien. Les questions du récit et de lecture ne comptent pas.
+  Vous seul le voyez.
 
 ### La tablette d'équipe, en trois choses
 
@@ -364,6 +369,7 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
 
 ## Après la séance
 
+- **Ce que la partie a fait travailler** se relit dans le « Journal de partie » : ouvrez le volet en haut du journal.
 - **L'aperçu des honneurs** : tant que le chapitre n'est pas clos, le bloc « Tenir à deux — honneurs, missions,
   exports » (onglet « Jeu en direct ») dit « Si le chapitre se fermait maintenant » : pour chaque honneur et chaque sceau,
   l'équipe en tête et sa valeur (« Avant-garde : Licornes A (arrivée au tour 3) », « Gardiens du carnet : Gnomes B

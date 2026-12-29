@@ -24,6 +24,7 @@ const {
 const { presentQuestion, verifyPresentationAnswer } = require('../../lib/qcmChoices');
 const { resoudreRetour } = require('../../lib/glRetourQcm');
 const { listGlQuestionStats } = require('../../lib/gl/qcmQuestionStats');
+const { listGlNotions } = require('../../lib/gl/notionsProgramme');
 const { consumeFreePresentationJti } = require('../../lib/qcmPresentationUse');
 const { sendSafeError } = require('../../lib/safeErrorResponse');
 const { glEditRevision, withGlEditRevision } = require('../../lib/glEditRevision');
@@ -542,6 +543,13 @@ router.post(
   }),
 );
 
+/** GET /api/gl/admin/qcm/notions — notions du programme travaillées par les questions actives. */
+router.get(
+  '/admin/qcm/notions',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (_req, res) => res.json(await listGlNotions({ queryAll }))),
+);
+
 /** GET /api/gl/admin/qcm/questions — liste complète (catalogue admin). */
 router.get(
   '/admin/qcm/questions',
@@ -554,6 +562,7 @@ router.get(
         categorieSlug: req.query?.categorieSlug,
         niveau: req.query?.niveau,
         usageTenir: req.query?.usageTenir,
+        notionId: req.query?.notionId,
         q: req.query?.q,
         statut: req.query?.statut,
         sort: req.query?.sort,
@@ -581,7 +590,7 @@ router.get(
     const code = normalizeQuestionCode(req.params.code);
     if (!code) return res.status(400).json({ error: 'Code invalide' });
     const edit_revision = await glEditRevision('gl_qcm_questions', code);
-    const question = await loadAdminQuestionDetail({ queryOne }, code);
+    const question = await loadAdminQuestionDetail({ queryAll, queryOne }, code);
     if (!question) return res.status(404).json({ error: 'Question introuvable' });
     return res.json({ question, edit_revision });
   }),

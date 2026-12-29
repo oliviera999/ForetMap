@@ -30,6 +30,26 @@ const PHOTO_FIELD_UI = {
   hintClassName: 'gl-hint',
 };
 
+/** Notions du programme de la question enregistrée (lecture seule). */
+function QuestionNotions({ question }) {
+  if (!Array.isArray(question?.notions)) return null;
+  if (question.notions.length === 0) {
+    return <p className="gl-hint">Notions du programme : aucune.</p>;
+  }
+  return (
+    <div className="gl-hint">
+      Notions du programme :
+      <ul>
+        {question.notions.map((n) => (
+          <li key={n.id}>
+            {n.notion} ({n.niveau_label})
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 const NIVEAU_OPTIONS = [
   { value: 'base', label: 'Base' },
   { value: 'approfondissement', label: 'Approfondissement' },
@@ -51,6 +71,7 @@ const GL_QCM_EDITOR_CONFIG = {
   references: [
     { key: 'biomes', load: (api) => api('/api/gl/biomes') },
     { key: 'categories', load: (api) => api('/api/gl/qcm/categories') },
+    { key: 'notions', load: (api) => api('/api/gl/admin/qcm/notions') },
   ],
   filters: [
     {
@@ -100,6 +121,19 @@ const GL_QCM_EDITOR_CONFIG = {
         { value: '', label: 'Toutes' },
         { value: '1', label: 'Oui' },
         { value: '0', label: 'Non' },
+      ],
+    },
+    {
+      key: 'notion',
+      label: 'Notion du programme',
+      param: 'notionId',
+      initial: '',
+      options: ({ refs }) => [
+        { value: '', label: 'Toutes' },
+        ...refs.notions.map((n) => ({
+          value: n.id,
+          label: `${n.niveau_label} — ${n.notion} (${n.questions})`,
+        })),
       ],
     },
   ],
@@ -159,6 +193,7 @@ const GL_QCM_EDITOR_CONFIG = {
       </GLField>
     ),
   },
+  renderFormIntro: (question) => <QuestionNotions question={question} />,
   itemMeta: (item) => `${item.biome_slug} / ${item.categorie_slug}`,
   ui: { Button: GLButton, Field: GLField, Input: GLInput, Select: GLSelect, Textarea: GLTextarea },
   classes: {

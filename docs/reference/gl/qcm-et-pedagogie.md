@@ -98,6 +98,17 @@ vide le crédit et la licence de l'ancienne photo et affiche « Crédit et licen
 photo. » ; à l'enregistrement, les autres informations de l'ancien fichier (version haute définition, nom du fichier,
 lien de licence…) sont effacées. La légende et le lien Wikipédia restent.
 
+**Voir les notions du programme.** Dans l'écran des questions des biomes (onglet « Contenus »), chaque fiche affiche en
+tête les notions du programme que la question travaille. Le filtre « Notion du programme » ne garde que les questions
+d'une notion ; le nombre entre parenthèses est celui des questions actives.
+
+- Les notions sont surtout de cycle 3 (la 6e), avec quelques-unes de cycle 4.
+- Beaucoup de questions n'ont pas de notion : noms d'espèces, records, géographie des biomes, roches. C'est voulu :
+  mieux vaut rien qu'un lien forcé.
+- Une question ajoutée dans « Écosystèmes » ou « Perturbations » reçoit les notions de sa catégorie. Dans les autres
+  catégories, elle n'en a pas. Ces liens ne se modifient pas encore depuis l'écran.
+- Les notions ne changent rien au tirage des questions.
+
 **Repérer les questions à relire.** Dans l'écran d'import et d'export des questions (onglet « Contenus »), la section
 « Réponses par question » montre, pour chaque question, le nombre de réponses, le taux de réussite et la part de chaque
 choix. Les questions à relire sont en tête, avec la raison : rarement réussie, un choix qui attire plus que la bonne

@@ -516,8 +516,10 @@
 .gl-tour-screen__main > div:empty {
   display: none;
 }
-/* Volets de l'écran du tour (absences, rôles du jour) : la flèche du navigateur reste visible. */
-.gl-tour-volet > summary {
+/* Volets de l'écran du tour (absences, rôles du jour) et bilan des notions : la flèche du
+   navigateur reste visible. */
+.gl-tour-volet > summary,
+.gl-notions-travaillees > summary {
   line-height: 44px;
   cursor: pointer;
 }

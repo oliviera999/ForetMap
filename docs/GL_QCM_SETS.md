@@ -38,6 +38,8 @@ Catalogue : **`gl_qcm_questions`** (`migrations/096_gl_qcm.sql`).
 Rattachements :
 
 - **Biome** : direct, colonne `biome_slug`.
+- **Notions du programme** (mig. 433) : `gl_qcm_category_notions` (héritées de la catégorie) et
+  `gl_qcm_question_notions` (ajouts et exclusions) ; règle dans `lib/gl/notionsProgramme.js`.
 - **Espèce** : _indirect_ (pas de colonne) — via le `biome_slug` partagé (les `gl_species`
   portent aussi un biome) et, pour le gating, via `gl_resource_question_links`
   (`resource_type='species'`).
