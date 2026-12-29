@@ -137,6 +137,18 @@ describe('ProjectionPage', () => {
     expect(chemins().some((p) => p.includes('/draw'))).toBe(false);
   });
 
+  it('touche pressée dès que la question paraît : elle n’est pas perdue', async () => {
+    // L'observateur réagit au tout premier affichage, avant les effets différés de React.
+    const presse = new MutationObserver(() => {
+      if (!screen.queryByText('Énoncé Q1')) return;
+      presse.disconnect();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    });
+    presse.observe(document.body, { childList: true, subtree: true });
+    ouvrir('/?projeter=quiz');
+    expect(await screen.findByText('✓ Bonne réponse')).toBeInTheDocument();
+  });
+
   it('quiz libre : filtres repris de l’adresse, une question déjà vue est retirée au sort', async () => {
     tirages = ['Q1', 'Q1', 'Q2'];
     ouvrir('/?projeter=quiz&niveau=lycee&illustrated=1');

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { api, getAuthClaims } from '../../services/api.js';
 import { drawQuizQuestion, fetchProjectedQuestion } from '../../services/quizApi.js';
@@ -88,7 +88,7 @@ function Projection() {
   const cle = `${etape}/${rang}/${code || ''}/${essai}`;
   const contenuRef = useRef(null);
   const cleRef = useRef(cle);
-  useEffect(() => {
+  useLayoutEffect(() => {
     cleRef.current = cle;
     if (contenuRef.current) contenuRef.current.scrollTop = 0;
   }, [cle]);
@@ -168,8 +168,9 @@ function Projection() {
     geste = { nom: 'Montrer la réponse', agir: montrerReponse, inactif: !question || occupe };
   } else if (autreQuestion) geste = { nom: 'Question suivante', agir: questionSuivante };
 
+  // Avant l'affichage : une touche pressée dès que la question paraît fait le bon geste.
   const gestesRef = useRef({});
-  useEffect(() => {
+  useLayoutEffect(() => {
     gestesRef.current = { avancer, reculer, principal: geste.inactif ? () => {} : geste.agir };
   });
   useEffect(() => {
