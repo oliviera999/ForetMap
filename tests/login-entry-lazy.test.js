@@ -39,6 +39,9 @@ const FORBIDDEN_MODULES = [
   // Mode borne (`?kiosque=1`) : chargé seulement quand l'adresse le demande.
   'src/components/app/AppBorne.jsx',
   'src/hooks/useBorneVisite.js',
+  // Entrée directe dans la Visite (`?visite=1`) : même principe.
+  'src/components/app/AppVisite.jsx',
+  'src/hooks/useVisitLinkEntry.jsx',
   'src/shared/kiosk/kioskMode.js',
   // Réseau trophique : seul le tri des types (`foodWebTypesForLevel.js`) sert au contexte.
   'src/shared/food-web/foodWebProfileModel.js',

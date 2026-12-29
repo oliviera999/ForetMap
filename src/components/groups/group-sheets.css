@@ -1,0 +1,260 @@
+/*
+ * Fenêtres « Composer des équipes » et « Feuille de QR codes » d'un groupe, et leurs feuilles
+ * imprimées (`PrintSheet.jsx`). Chargé à la demande avec l'administration des groupes.
+ */
+
+.group-sheet-dialog h4 {
+  margin: 16px 0 8px;
+  font-size: var(--text-base);
+}
+.group-sheet-dialog fieldset {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.group-sheet-dialog legend {
+  padding: 0;
+  margin: 0 0 8px;
+  font-size: var(--text-base);
+  font-weight: var(--fw-semibold);
+}
+.group-sheet-hint {
+  margin: 4px 0 8px;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+.group-sheet-warning {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--ink-warning);
+  border-radius: 8px;
+  color: var(--ink-warning);
+  font-size: var(--text-sm);
+}
+.group-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.group-sheet-dialog .btn {
+  min-height: 44px;
+}
+
+/* Cases et boutons radio : toute la ligne se touche. */
+.group-sheet-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.group-sheet-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.group-sheet-check span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.compose-teams__split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+.compose-teams__split input[type='number'] {
+  width: 88px;
+  min-height: 44px;
+}
+.compose-teams__students {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 0 12px;
+  max-height: 268px;
+  overflow-y: auto;
+  padding: 0 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+}
+.compose-teams__pair-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.compose-teams__pair-form select {
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: 44px;
+}
+.compose-teams__pairs {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.compose-teams__pairs li {
+  display: flex;
+  margin-bottom: 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+.compose-teams__pairs li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Équipes : même grille à l'écran et sur le papier. */
+.group-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group-teams > li {
+  padding: 10px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  break-inside: avoid;
+}
+.group-teams__name {
+  display: block;
+  margin-bottom: 4px;
+}
+.group-teams__members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group-teams__members li {
+  overflow-wrap: anywhere;
+}
+
+.fm-print-sheet {
+  display: none;
+}
+
+@page fm-sheet {
+  size: A4 portrait;
+  margin: 15mm;
+}
+@media print {
+  body:has(> .fm-print-sheet) {
+    display: block;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: var(--surface-plain);
+  }
+  html:has(> body > .fm-print-sheet) {
+    height: auto;
+    overflow: visible;
+    background: var(--surface-plain);
+  }
+  body:has(> .fm-print-sheet) > :not(.fm-print-sheet) {
+    display: none !important;
+  }
+  .fm-print-sheet {
+    page: fm-sheet;
+    display: block;
+    color: var(--ink-strong);
+    background: var(--surface-plain);
+    font-family: var(--font-sans);
+    font-size: 13pt;
+    line-height: 1.4;
+  }
+  .fm-print-sheet h1 {
+    margin: 0 0 8mm;
+    color: var(--ink-strong);
+    font-size: 24pt;
+    overflow-wrap: anywhere;
+  }
+  .fm-print-sheet .group-teams {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6mm;
+  }
+  .fm-print-sheet .group-teams > li {
+    border-color: var(--ink-strong);
+  }
+  .fm-print-sheet .group-teams__name {
+    font-size: 15pt;
+  }
+}
+
+/* Feuille de QR codes : aperçu à l'écran, puis la même feuille sur le papier. */
+.access-sheet {
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  text-align: center;
+}
+.access-sheet h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+  overflow-wrap: anywhere;
+}
+.access-sheet__intro {
+  margin: 4px 0 16px;
+}
+.access-sheet__entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 24px;
+}
+.access-sheet__entry h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.access-sheet__entry p {
+  margin: 4px 0;
+  font-size: var(--text-sm);
+}
+.access-sheet__entry img {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 8px auto;
+}
+.access-sheet__entry .access-sheet__url {
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+@media print {
+  .fm-print-sheet:has(.access-sheet__entries) {
+    text-align: center;
+  }
+  .fm-print-sheet .access-sheet__intro {
+    margin: -4mm 0 8mm;
+  }
+  .fm-print-sheet .access-sheet__entries {
+    grid-template-columns: 1fr;
+    gap: 10mm;
+  }
+  .fm-print-sheet .access-sheet__entry {
+    break-inside: avoid;
+  }
+  .fm-print-sheet .access-sheet__entry h2 {
+    color: var(--ink-strong);
+    font-size: 20pt;
+  }
+  .fm-print-sheet .access-sheet__entry p {
+    font-size: 13pt;
+  }
+  .fm-print-sheet .access-sheet__entry img {
+    width: 62mm;
+    max-width: none;
+    margin: 2mm auto;
+  }
+}

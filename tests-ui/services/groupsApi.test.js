@@ -56,6 +56,11 @@ const CASES = [
     ['/api/groups/g1/members/u1', 'DELETE'],
   ],
   [
+    'composeTeams',
+    () => groupsApi.composeTeams('g 1', { team_count: 4 }),
+    ['/api/groups/g%201/teams/compose', 'POST', { team_count: 4 }],
+  ],
+  [
     'addMembersBulk',
     () => groupsApi.addMembersBulk('g1', ['u1', 'u2']),
     ['/api/groups/g1/members/bulk', 'POST', { user_ids: ['u1', 'u2'] }],

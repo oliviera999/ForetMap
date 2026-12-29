@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx';
+import { qrCodeDataUrl } from '../../../shared/qrCodeImage.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { absoluteClassLinkUrl } from '../../utils/glTeamSession.js';
 import { MESSAGE_REFUS_MS } from './glMessageRefus.js';
@@ -128,10 +129,7 @@ export function GLClassLinkPanel({ game, teams = [], refreshKey = 0 }) {
         const url = absoluteClassLinkUrl(data.url);
         setLink({ ...data, url });
         setOpen(true);
-        // `qrcode` (MIT, https://github.com/soldair/node-qrcode) : déjà au dépôt, chargé à la
-        // demande pour ne pas alourdir la console.
-        const { default: QRCode } = await import('qrcode');
-        setQr(await QRCode.toDataURL(url, { margin: 1, width: 640 }));
+        setQr(await qrCodeDataUrl(url));
         await loadSessions();
       } catch (err) {
         setError(err.message || 'Lien de classe indisponible');
