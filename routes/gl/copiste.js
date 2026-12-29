@@ -246,3 +246,4 @@ router.post(
 module.exports = router;
 module.exports.chargerPartie = chargerPartie;
 module.exports.decrirePartie = decrirePartie;
+module.exports.lireSurcharges = lireSurcharges;
