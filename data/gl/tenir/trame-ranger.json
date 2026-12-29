@@ -553,9 +553,9 @@
         {
           "code": "SP0033",
           "nom": "Calao à casque noir",
-          "indice": "Cueille de gros fruits tout en haut des arbres.",
+          "indice": "Cueille des fruits tout en haut des arbres.",
           "categorie": "jungle_afc",
-          "pourquoi": "Les gros fruits poussent dans la canopée de la forêt équatoriale."
+          "pourquoi": "Beaucoup de fruits poussent dans la canopée de la forêt équatoriale."
         },
         {
           "code": "SP0023",

@@ -283,11 +283,11 @@ UPDATE gl_qcm_questions SET feedback_e = 'En saison sèche, il ne pleut presque 
  WHERE question_code = 'QCM0266' AND BINARY feedback_e = BINARY 'Non, l''eau ne monte pas au ciel : le cours d''eau s''assèche, laissant un lit caillouteux.';
 UPDATE gl_qcm_questions SET feedback_c = 'Un baobab n''a pas de durée de vie fixe : il vit des centaines d''années, parfois plus de 1000.'
  WHERE question_code = 'QCM0252' AND BINARY feedback_c = BINARY 'Non, ce n''est pas une durée fixe : un baobab vit des centaines d''années, souvent plus de 1000.';
-UPDATE gl_qcm_questions SET feedback_d = 'Un baobab peut vivre des siècles, parfois plus de 1000 ans : il traverse des centaines d''étés.'
+UPDATE gl_qcm_questions SET feedback_d = 'Un baobab peut vivre des siècles, parfois plus de 1000 ans : il traverse des centaines de saisons sèches.'
  WHERE question_code = 'QCM0252' AND BINARY feedback_d = BINARY 'Non, c''est beaucoup plus : un baobab peut vivre plus de 1000 ans, pas un seul été.';
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'C''est un type de milieu universel.', 'Partout, il y fait chaud, avec une saison sèche et une saison des pluies.')
  WHERE question_code = 'QCM0284' AND LOCATE(BINARY 'C''est un type de milieu universel.', feedback_correct) > 0;
-UPDATE gl_qcm_questions SET feedback_e = 'Il existe des savanes sur plusieurs continents tropicaux : l''Afrique, l''Amérique du Sud, l''Australie et l''Asie.'
+UPDATE gl_qcm_questions SET feedback_e = 'On trouve des savanes dans les régions chaudes de plusieurs continents : l''Afrique, l''Amérique du Sud, l''Australie et l''Asie.'
  WHERE question_code = 'QCM0284' AND BINARY feedback_e = BINARY 'Non, c''est faux : il existe des savanes sur quatre continents tropicaux.';
 UPDATE gl_qcm_questions SET question = REPLACE(question, 'les termites régulent-elles', 'les termites régulent-ils')
  WHERE question_code = 'QCM0250' AND LOCATE(BINARY 'les termites régulent-elles', question) > 0;
@@ -327,15 +327,15 @@ UPDATE gl_qcm_questions SET choix_b = 'L''oiseau mange des tiques : tous deux y 
  WHERE question_code = 'QCM0275' AND BINARY choix_b = BINARY 'L''oiseau mange parasites et tiques, le mammifère bénéficie d''un nettoyage : c''est une symbiose';
 UPDATE gl_qcm_questions SET choix_c = 'L''oiseau vient seulement s''y reposer'
  WHERE question_code = 'QCM0275' AND BINARY choix_c = BINARY 'L''oiseau parasite l''animal';
-UPDATE gl_qcm_questions SET feedback_c = 'Il fait bien plus que se reposer : il picore des tiques toute la journée.'
+UPDATE gl_qcm_questions SET feedback_c = 'Il fait bien plus que se reposer : il cherche des tiques dans le pelage.'
  WHERE question_code = 'QCM0275' AND BINARY feedback_c = BINARY 'Non, l''oiseau ne parasite pas : au contraire, il débarrasse l''animal de ses parasites.';
-UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Les deux y gagnent : c''est une symbiose.', 'Le plus souvent, les deux y gagnent : c''est une symbiose. L''oiseau boit pourtant aussi un peu de sang, sur les plaies.')
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Les deux y gagnent : c''est une symbiose.', 'Souvent, les deux y gagnent : c''est une symbiose. L''oiseau boit pourtant aussi un peu de sang, sur les plaies.')
  WHERE question_code = 'QCM0275' AND LOCATE(BINARY 'Les deux y gagnent : c''est une symbiose.', feedback_correct) > 0;
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'les plus anciens fossiles humains (comme Lucy)', 'de très anciens fossiles de notre grande famille (comme Lucy)')
  WHERE question_code = 'QCM0263' AND LOCATE(BINARY 'les plus anciens fossiles humains (comme Lucy)', feedback_correct) > 0;
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Il occupe ainsi une « niche » différente du lion, plus actif à d''autres moments.', 'Le lion chasse souvent la nuit, lui aussi, mais il vise de plus grosses proies.')
  WHERE question_code = 'QCM0279' AND LOCATE(BINARY 'Il occupe ainsi une « niche » différente du lion, plus actif à d''autres moments.', feedback_correct) > 0;
-UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'environ 30 000 éléphants sont tués chaque année, malgré l''interdiction du commerce international.', 'vers 2011, plus de 30 000 éléphants étaient tués chaque année. Le braconnage a baissé depuis, mais il continue.')
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'environ 30 000 éléphants sont tués chaque année, malgré l''interdiction du commerce international.', 'vers 2011, plus de 30 000 éléphants d''Afrique, de savane et de forêt, étaient tués chaque année. Le braconnage a baissé depuis, mais il continue.')
  WHERE question_code = 'QCM0291' AND LOCATE(BINARY 'environ 30 000 éléphants sont tués chaque année, malgré l''interdiction du commerce international.', feedback_correct) > 0;
 UPDATE gl_qcm_questions SET feedback_d = REPLACE(feedback_d, 'Non. Les termites ne produisent pas de sucre : elles enrichissent', 'Les termites ne produisent pas de sucre : ils enrichissent')
  WHERE question_code = 'QCM0276' AND LOCATE(BINARY 'Non. Les termites ne produisent pas de sucre : elles enrichissent', feedback_d) > 0;
@@ -383,8 +383,10 @@ UPDATE gl_species
        photo_licence_url = 'https://creativecommons.org/licenses/by-sa/4.0',
        photo_locale = NULL
  WHERE species_code = 'SP0108' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Struthio_camelus_distribution.svg/960px-Struthio_camelus_distribution.svg.png';
-UPDATE gl_species SET description_courte = 'Grande herbe du sous-bois, aux larges feuilles. La photo montre une de ses cousines du Gabon, Megaphrynium macrostachyum.'
+UPDATE gl_species SET description_courte = 'Grande herbe du sous-bois, aux larges feuilles. La photo montre une de ses cousines du Gabon.'
  WHERE species_code = 'SP0045' AND BINARY description_courte = BINARY 'Genre de Marantacées tropicales ; l’identification à l’espèce nécessite des caractères complémentaires.';
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'sur plusieurs continents tropicaux : en Afrique', 'dans les régions chaudes de plusieurs continents : en Afrique')
+ WHERE question_code = 'QCM0284' AND LOCATE(BINARY 'sur plusieurs continents tropicaux : en Afrique', feedback_correct) > 0;
 
 -- 13) Les retours qui répétaient l'ancien texte d'une fiche corrigée, et le texte de la bonne réponse quand elle change.
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Le plus grand singe au monde, herbivore', 'Un des deux plus grands singes du monde, herbivore')
@@ -433,3 +435,611 @@ UPDATE gl_qcm_questions SET feedback_d = REPLACE(feedback_d, 'Non. ', '')
  WHERE question_code = 'GQCM0693' AND LOCATE(BINARY 'Non. ', feedback_d) > 0;
 UPDATE gl_lore_feuillets SET contexte = 'Premier matin dans la savane, encore basse dans la lumière.'
  WHERE feuillet_code = 'ep-I-01' AND BINARY contexte = BINARY 'Premier matin. La savane, encore basse dans la lumière.';
+
+-- 14) 75 fiches montrent l'espèce vivante, dans son milieu : planches anciennes, zoos, spécimens de musée et voisines s'en vont (iNaturalist).
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/771170746/large.jpg',
+       photo_credit = 'Chaym Turak (iNaturalist)',
+       photo_licence = 'CC BY-SA 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by-sa/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0007' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Vip%C3%A8re_%C3%A0_cornes_%28Cerastes_cerastes%29.jpg/960px-Vip%C3%A8re_%C3%A0_cornes_%28Cerastes_cerastes%29.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/463077669/large.jpg',
+       photo_credit = 'karim Attouche (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0010' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Cataglyphis_bombycinus_casent0102114_dorsal_1.jpg/960px-Cataglyphis_bombycinus_casent0102114_dorsal_1.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/616904896/large.jpg',
+       photo_credit = 'Mehdi Chetibi (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0013' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Dattiers.jpg/960px-Dattiers.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/332622779/large.jpeg',
+       photo_credit = 'Mitch Van Dyke (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0017' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/8/8b/Citrullus_colocynthis_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-040.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/544106118/large.jpg',
+       photo_credit = 'Ingvild Riska (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0056' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/7/7c/Bombus_polaris_2.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/146878937/large.jpg',
+       photo_credit = 'Piotr Lukasik (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0057' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/9/94/Aedes_albopictus.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/9014228/large.jpeg',
+       photo_credit = 'Matt Bowser (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0059' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Salix_arctica_USFWS.jpg/960px-Salix_arctica_USFWS.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/232441123/large.jpg',
+       photo_credit = 'Ida B D Jacobsen (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0063' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/c/c5/Eriophorum_spp_Sturm16.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/186013159/large.jpg',
+       photo_credit = 'carnifex (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0080' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Salamandra_salamandra_MHNT_1.jpg/960px-Salamandra_salamandra_MHNT_1.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/691121128/large.jpg',
+       photo_credit = 'Diego González Dopico (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0081' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Cerf-volant_MHNT_male_et_femelle.jpg/960px-Cerf-volant_MHNT_male_et_femelle.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/657458359/large.jpg',
+       photo_credit = 'Nat Zacarías (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0083' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/0/05/Quercus_petraea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-118.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/577399180/large.jpg',
+       photo_credit = 'Mason Heberling (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0084' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/3/37/Fagus_sylvatica_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-060.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/287678148/large.jpeg',
+       photo_credit = 'Daniel Cahen (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0085' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Illustration_Carpinus_betulus_1.jpg/960px-Illustration_Carpinus_betulus_1.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/195277670/large.jpeg',
+       photo_credit = 'Ellyne Geurts (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0086' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/f/fb/Acer_pseudoplatanusAA.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/663959250/large.jpg',
+       photo_credit = 'Alex Press (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0087' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/0/03/Ask_lindman.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/50812162/large.jpeg',
+       photo_credit = 'Quentin Groom (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0088' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Illustration_Castanea_sativa0_clean.jpg/960px-Illustration_Castanea_sativa0_clean.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/438932192/large.jpeg',
+       photo_credit = 'ahabo (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0090' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Ilex_aquifolium_range.svg/960px-Ilex_aquifolium_range.svg.png';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/38428455/large.jpeg',
+       photo_credit = 'Marianna Boi (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0091' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Illustration_Hedera_helix0_correct.jpg/960px-Illustration_Hedera_helix0_correct.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/513934572/large.jpg',
+       photo_credit = 'Kieran Roy Powell (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0092' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/9/92/Hyacinthoides_non-scripta_Sturm39.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/499514133/large.jpeg',
+       photo_credit = 'Tom Scavo (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0093' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/6/6b/Cleaned-Illustration_Anemone_nemorosa.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/706279525/large.jpg',
+       photo_credit = 'Yannick Pochon (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0119' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/0/0c/Gelasimus_maracoani_%28YPM_IZ_001818.CR%29.jpeg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/429595919/large.jpeg',
+       photo_credit = 'Stefan Curth (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0120' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/b/b1/Periophthalmus_argentilineatus_Thailand.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/312071554/large.jpeg',
+       photo_credit = 'Huey (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0123' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Macaque_a_longue_queue.jpg/960px-Macaque_a_longue_queue.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/220297214/large.jpeg',
+       photo_credit = 'Samuel Lee (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0125' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Proboscis_monkey_%28Nasalis_larvatus%29_composite.jpg/960px-Proboscis_monkey_%28Nasalis_larvatus%29_composite.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/439575292/large.jpeg',
+       photo_credit = 'Lindolfo Souto (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0126' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Naturalis_Biodiversity_Center_-_ZMA.MOLL.415599_-_Crassostrea_rhizophorae_%28Guilding%2C_1828%29_-_Ostreidae_-_Mollusc_shell.jpeg/960px-Naturalis_Biodiversity_Center_-_ZMA.MOLL.415599_-_Crassostrea_rhizophorae_%28Guilding%2C_1828%29_-_Ostreidae_-_Mollusc_shell.jpeg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/107105775/large.jpeg',
+       photo_credit = 'Jay Horn (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0136' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/e/eb/Acros_aure_080627_0097_smlu.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/158976746/large.jpeg',
+       photo_credit = 'Norrland (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0147' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/20070818-0001-strolling_reindeer.jpg/960px-20070818-0001-strolling_reindeer.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/757156674/large.jpg',
+       photo_credit = 'Ксения Волянская (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0148' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/c/ca/Bubo_bubo_1_%28Martin_Mecnarowski%29.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/99952999/large.jpg',
+       photo_credit = 'Frank Sengpiel (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0150' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/8/82/Wst_atlantischer_lachs_stoer_001.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/155561420/large.jpeg',
+       photo_credit = 'Igor Balashov (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0151' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Illustration_Picea_abies0_clean.jpg/960px-Illustration_Picea_abies0_clean.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/9958868/large.jpeg',
+       photo_credit = 'Jason Grant (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0152' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Illustration_Abies_alba0_clean.jpg/960px-Illustration_Abies_alba0_clean.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/400671360/large.jpeg',
+       photo_credit = 'Jo Roberts (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0157' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/1/1c/Aspen_leaves-750px.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/124365840/large.jpeg',
+       photo_credit = 'Randal (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0158' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Sphagnum_sp.jpg/960px-Sphagnum_sp.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/563057987/large.jpg',
+       photo_credit = 'Linda Lötjönen (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0160' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Common_Bilberry_%28Vaccinium_myrtillus%29_-_Bergen%2C_Norway_2021-07-31_%2803%29.jpg/960px-Common_Bilberry_%28Vaccinium_myrtillus%29_-_Bergen%2C_Norway_2021-07-31_%2803%29.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/333422518/large.jpeg',
+       photo_credit = 'Ashwin Viswanathan (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0167' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Genetta_genetta_01_by-dpc.jpg/960px-Genetta_genetta_01_by-dpc.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/413370510/large.jpg',
+       photo_credit = 'Artemy Savko (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0171' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/c/ca/Bubo_bubo_1_%28Martin_Mecnarowski%29.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/187008813/large.jpg',
+       photo_credit = 'Oleg Kosterin (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0172' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Cigale_france.jpg/960px-Cigale_france.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/54552083/large.jpeg',
+       photo_credit = 'Duarte Frade (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0174' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/1/16/Olea_europaea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-229.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/154800833/large.jpg',
+       photo_credit = 'Thibaud Aronson (iNaturalist)',
+       photo_licence = 'CC BY-SA 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by-sa/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0176' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/2/27/Quercus_suber_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-254.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/613179093/large.jpg',
+       photo_credit = 'Mourad Harzallah (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0180' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/d/d2/Cedrus_atlantica.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/581192709/large.jpg',
+       photo_credit = 'John Barkla (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0183' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Eristalinus_aeneus_on_Thymus_vulgaris%2C_S%C3%A8te_03.jpg/960px-Eristalinus_aeneus_on_Thymus_vulgaris%2C_S%C3%A8te_03.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/447962790/large.jpeg',
+       photo_credit = 'zebedeugalinha (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0184' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/0/00/Rosmarinus_officinalis_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-258.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/297923496/large.jpg',
+       photo_credit = 'Kathlin Simpkins (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0188' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Bison_bison_009.jpg/960px-Bison_bison_009.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/6367395/large.jpg',
+       photo_credit = 'Robbie Hannawacker (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0189' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Eurasian_wolf_2.jpg/960px-Eurasian_wolf_2.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/77839476/large.jpg',
+       photo_credit = 'Oleg Kosterin (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0202' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/a/a5/Stipa_pennata2.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/155296308/large.jpg',
+       photo_credit = 'Jay Pruett (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0203' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Helianthus_annuus_0001.JPG/960px-Helianthus_annuus_0001.JPG';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/21227754/large.jpg',
+       photo_credit = 'Greg Ulreich (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0204' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/a/a9/The_Botanical_Magazine-Vol_I_Pl._2.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/7599574/large.jpeg',
+       photo_credit = 'Sandino Guerrero (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0206' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Salsola_australis.jpg/960px-Salsola_australis.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/42004266/large.jpg',
+       photo_credit = 'Conway Hawn (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0209' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/5/56/Yucca_filamentosa.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/330460339/large.jpg',
+       photo_credit = 'Andrew Bazdyrev (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0210' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Camel_seitlich_trabend.jpg/960px-Camel_seitlich_trabend.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/47604060/large.jpg',
+       photo_credit = 'Subhadra Devi (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0211' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Bos_grunniens_at_Yundrok_Yumtso_Lake.jpg/960px-Bos_grunniens_at_Yundrok_Yumtso_Lake.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/474774180/large.png',
+       photo_credit = 'Biray Pinar (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0212' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Uncia_uncia_-_A_tail_and_a_cat_cropped.jpg/960px-Uncia_uncia_-_A_tail_and_a_cat_cropped.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/353280392/large.jpg',
+       photo_credit = 'Kudaibergen Amirekul (iNaturalist)',
+       photo_licence = 'CC BY-SA 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by-sa/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0213' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Equus_hemionus_kulan.JPG/960px-Equus_hemionus_kulan.JPG';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/474764208/large.jpeg',
+       photo_credit = 'Biray Pinar (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0214' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Rook_goat.jpg/960px-Rook_goat.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/671090724/large.jpg',
+       photo_credit = 'avocat (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0215' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Sand_gazelle_%28gazella_subgutturosa_marica%29.jpg/960px-Sand_gazelle_%28gazella_subgutturosa_marica%29.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/593190035/large.jpg',
+       photo_credit = 'Sara Navarro (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0216' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Manoel.jpg/960px-Manoel.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/381343504/large.jpeg',
+       photo_credit = 'Jan Ebr &amp; Ivana Ebrová (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0218' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/c/c6/Allactaga_sibirica_Museum_de_Gen%C3%A8ve.JPG';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/99957511/large.jpg',
+       photo_credit = 'Konstantin Grebennikov (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0227' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Calligonum_polygonoides.JPG/960px-Calligonum_polygonoides.JPG';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/582835133/large.jpg',
+       photo_credit = 'Urgamal Magsar (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0228' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Illustration_Stipa_pennata0.jpg/960px-Illustration_Stipa_pennata0.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/604885720/large.jpg',
+       photo_credit = 'Federico Biguzzi (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0230' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Prof._Dr._Thom%C3%A9%27s_Flora_von_Deutschland%2C_%C3%96sterreich_und_der_Schweiz%2C_in_Wort_und_Bild%2C_f%C3%BCr_Schule_und_Haus%3B_mit_..._Tafeln_..._von_Walter_M%C3%BCller_%28Pl._118%29_%287845385972%29.jpg/960px-thumbnail.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/546798722/large.jpg',
+       photo_credit = 'Helen Kitson (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0231' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/L%C3%A9zard_vivipaire.jpg/960px-L%C3%A9zard_vivipaire.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/669820148/large.jpg',
+       photo_credit = 'Lucas Fleury (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0240' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Euphydryas_aurinia_MHNT_CUT_2013_3_26_Clermont_le_Fort_Dorsal.jpg/960px-Euphydryas_aurinia_MHNT_CUT_2013_3_26_Clermont_le_Fort_Dorsal.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/202530362/large.jpeg',
+       photo_credit = 'Johan Kjær Prehn (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0242' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Ixodes_ricinus_08.jpg/960px-Ixodes_ricinus_08.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/684249443/large.jpg',
+       photo_credit = 'zebedeugalinha (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0244' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/e/e9/Erica_spp_Sturm47.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/8956283/large.jpeg',
+       photo_credit = 'Sigitas Juzėnas (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0245' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/5/55/146_Erica_tetralix.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/275450371/large.jpeg',
+       photo_credit = 'Stephen James McWilliam (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0246' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Illustration_Ulex_europaeus0.jpg/960px-Illustration_Ulex_europaeus0.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/701498035/large.jpg',
+       photo_credit = 'zebedeugalinha (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0247' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Ajoncs_nains.JPG/960px-Ajoncs_nains.JPG';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/221670066/large.jpg',
+       photo_credit = 'John Kenrick Gibson (iNaturalist)',
+       photo_licence = 'CC0',
+       photo_licence_url = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+       photo_locale = NULL
+ WHERE species_code = 'SP0250' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Eriophorum_angustifolium_-_Burgwald_002.jpg/960px-Eriophorum_angustifolium_-_Burgwald_002.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/291198285/large.jpeg',
+       photo_credit = 'Filipi Miranda Soares (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0253' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Common_Bilberry_%28Vaccinium_myrtillus%29_-_Bergen%2C_Norway_2021-07-31_%2803%29.jpg/960px-Common_Bilberry_%28Vaccinium_myrtillus%29_-_Bergen%2C_Norway_2021-07-31_%2803%29.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/259144120/large.jpeg',
+       photo_credit = 'Kurt Miller (iNaturalist)',
+       photo_licence = 'CC BY-SA 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by-sa/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0261' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/2/20/Vesicular_Arbuscular_Mycorrhizae_40X0031_07.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/385643236/large.jpg',
+       photo_credit = 'Alexis Tinker-Tsavalas (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0263' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/0/05/20140424Sambucus_nigra1.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/655282023/large.jpg',
+       photo_credit = 'Nova Patch (iNaturalist)',
+       photo_licence = 'CC BY-SA 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by-sa/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0265' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/0/0a/Plantago_lanceolata.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/54139849/large.jpg',
+       photo_credit = 'Анатолий Озерной /Anatoly Ozernoy (iNaturalist)',
+       photo_licence = 'CC BY-SA 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by-sa/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0271' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/d/d9/Pipistrellus_pipistrellus.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/73477643/large.jpeg',
+       photo_credit = 'Troy B (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0272' AND BINARY photo_url = BINARY 'https://inaturalist-open-data.s3.amazonaws.com/photos/606335842/large.jpg';
+UPDATE gl_species
+   SET photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/144713284/large.jpeg',
+       photo_credit = 'Igor Balashov (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_locale = NULL
+ WHERE species_code = 'SP0273' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/5/56/Culex_cf._pipiens.jpg';
+
+-- 15) Les questions sur les espèces remplacées montrent la bonne photo, et les restes d'anciens textes suivent.
+UPDATE gl_qcm_questions
+   SET photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Potamochoerus_porcus_1.jpg/960px-Potamochoerus_porcus_1.jpg',
+       photo_url_hd = 'https://upload.wikimedia.org/wikipedia/commons/e/e0/Potamochoerus_porcus_1.jpg',
+       photo_description_url = 'https://commons.wikimedia.org/wiki/File:Potamochoerus_porcus_1.jpg',
+       photo_filename = 'Potamochoerus_porcus_1.jpg',
+       photo_credit = 'Mark Evans',
+       photo_licence = 'CC BY 2.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/2.0',
+       photo_legende = 'Potamochère roux (Potamochoerus porcus) — Suidés, Jungle d''Afrique centrale',
+       photo_sujet = 'Potamochère roux',
+       wikipedia_title = 'Potamochoerus_porcus',
+       wikipedia_url = 'https://fr.wikipedia.org/wiki/Potamochoerus_porcus'
+ WHERE question_code = 'GQCM0690' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/5/58/Choeropsis-liberiensis_Hexaprotodon-liberiensis_Area.png';
+UPDATE gl_qcm_questions
+   SET photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Ceratogymna_atrata_660519141.jpg/960px-Ceratogymna_atrata_660519141.jpg',
+       photo_url_hd = 'https://upload.wikimedia.org/wikipedia/commons/0/0f/Ceratogymna_atrata_660519141.jpg',
+       photo_description_url = 'https://commons.wikimedia.org/wiki/File:Ceratogymna_atrata_660519141.jpg',
+       photo_filename = 'Ceratogymna_atrata_660519141.jpg',
+       photo_credit = 'avocat (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_legende = 'Calao à casque noir (Ceratogymna atrata) — Bucerotidés, Jungle d''Afrique centrale',
+       photo_sujet = 'Calao à casque noir',
+       wikipedia_title = 'Ceratogymna_atrata',
+       wikipedia_url = 'https://fr.wikipedia.org/wiki/Ceratogymna_atrata'
+ WHERE question_code = 'GQCM0693' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Yellow-casqued_Hornbill_-_Ghana_S4E1937_%2816220847298%29.jpg/960px-Yellow-casqued_Hornbill_-_Ghana_S4E1937_%2816220847298%29.jpg';
+UPDATE gl_qcm_questions
+   SET photo_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Ceratogymna_atrata_660519141.jpg/960px-Ceratogymna_atrata_660519141.jpg',
+       photo_url_hd = 'https://upload.wikimedia.org/wikipedia/commons/0/0f/Ceratogymna_atrata_660519141.jpg',
+       photo_description_url = 'https://commons.wikimedia.org/wiki/File:Ceratogymna_atrata_660519141.jpg',
+       photo_filename = 'Ceratogymna_atrata_660519141.jpg',
+       photo_credit = 'avocat (iNaturalist)',
+       photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0',
+       photo_legende = 'Calao à casque noir (Ceratogymna atrata), grand oiseau forestier',
+       photo_sujet = 'Calao à casque noir'
+ WHERE question_code = 'QCM0068' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Great_hornbill_Photograph_by_Shantanu_Kuveskar.jpg';
+UPDATE gl_qcm_questions SET notes_pedagogiques = 'Classification : rattacher une espèce à sa famille. Potamochère roux — Suidés, groupe mammifère, biome Jungle d''Afrique centrale.'
+ WHERE question_code = 'GQCM0690' AND BINARY notes_pedagogiques = BINARY 'Classification : rattacher une espèce à sa famille. Hippopotame pygmée — Hippopotamidés, groupe mammifère, biome Jungle d''Afrique centrale.';
+UPDATE gl_qcm_questions SET tags = 'potamochère roux, mammifère, suidés, jungle_afc, classification'
+ WHERE question_code = 'GQCM0690' AND BINARY tags = BINARY 'hippopotame pygmée, mammifère, hippopotamidés, jungle_afc, classification';
+UPDATE gl_qcm_questions SET mots_cles = 'Potamochère roux, Potamochoerus porcus, Potamochoerus, mammifère, Suidés, faune, Jungle d''Afrique centrale'
+ WHERE question_code = 'GQCM0690' AND BINARY mots_cles = BINARY 'Hippopotame pygmée, Choeropsis liberiensis, Choeropsis, mammifère, Hippopotamidés, faune, Jungle d''Afrique centrale';
+UPDATE gl_qcm_questions SET notes_pedagogiques = 'Nomenclature binomiale : genre + espèce. Espèce de référence : Calao à casque noir — Bucerotidés, biome Jungle d''Afrique centrale.'
+ WHERE question_code = 'GQCM0693' AND BINARY notes_pedagogiques = BINARY 'Nomenclature binomiale : genre + espèce. Espèce de référence : Calao à casque jaune — Bucerotidés, biome Jungle d''Afrique centrale.';
+UPDATE gl_qcm_questions SET tags = 'calao à casque noir, oiseau, bucerotidés, jungle_afc, nomenclature'
+ WHERE question_code = 'GQCM0693' AND BINARY tags = BINARY 'calao à casque jaune, oiseau, bucerotidés, jungle_afc, nomenclature';
+UPDATE gl_qcm_questions SET mots_cles = 'Calao à casque noir, Ceratogymna atrata, Ceratogymna, oiseau, Bucerotidés, faune, Jungle d''Afrique centrale'
+ WHERE question_code = 'GQCM0693' AND BINARY mots_cles = BINARY 'Calao à casque jaune, Ceratogymna elata, Ceratogymna, oiseau, Bucerotidés, faune, Jungle d''Afrique centrale';
+UPDATE gl_qcm_questions SET notes_pedagogiques = 'Nomenclature binomiale : genre + espèce. Espèce de référence : Hyparrhenia — Poacées, biome Savane tropicale.'
+ WHERE question_code = 'GQCM0775' AND BINARY notes_pedagogiques = BINARY 'Nomenclature binomiale : genre + espèce. Espèce de référence : Andropogon (herbe à éléphant) — Poacées, biome Savane tropicale.';
+UPDATE gl_qcm_questions SET tags = 'hyparrhenia, graminée, poacées, savane, nomenclature'
+ WHERE question_code = 'GQCM0775' AND BINARY tags = BINARY 'andropogon (herbe à éléphant), graminée, poacées, savane, nomenclature';
+UPDATE gl_qcm_questions SET mots_cles = 'Hyparrhenia, Hyparrhenia rufa, Hyparrhenia, graminée, Poacées, flore, Savane tropicale'
+ WHERE question_code = 'GQCM0775' AND BINARY mots_cles = BINARY 'Andropogon (herbe à éléphant), Hyparrhenia rufa, Hyparrhenia, graminée, Poacées, flore, Savane tropicale';
+UPDATE gl_qcm_questions SET mots_cles = 'calao, oiseau, casque, forêt, grand, bec, surmonté, osseux, servant, caisse, résonance, cris, noir, emblématique, équatoriale, particularité'
+ WHERE question_code = 'QCM0068' AND BINARY mots_cles = BINARY 'calao, oiseau, casque, forêt, grand, bec, surmonté, osseux, servant, caisse, résonance, cris, jaune, emblématique, équatoriale, particularité';
+UPDATE gl_qcm_questions
+   SET photo_legende = 'Hyparrhenia (Hyparrhenia rufa) — Poacées, Savane tropicale',
+       photo_sujet = 'Hyparrhenia'
+ WHERE question_code = 'GQCM0775' AND BINARY photo_legende = BINARY 'Andropogon (herbe à éléphant) (Hyparrhenia rufa) — Poacées, Savane tropicale';
+UPDATE gl_qcm_questions SET feedback_e = REPLACE(feedback_e, 'autre espèce : Andropogon (herbe à éléphant) (Poacées)', 'autre espèce : une grande herbe de savane (Poacées)')
+ WHERE question_code = 'GQCM0699' AND LOCATE(BINARY 'autre espèce : Andropogon (herbe à éléphant) (Poacées)', feedback_e) > 0;
+UPDATE gl_qcm_questions SET feedback_d = REPLACE(feedback_d, 'autre espèce : Andropogon (herbe à éléphant) (Poacées)', 'autre espèce : une grande herbe de savane (Poacées)')
+ WHERE question_code = 'GQCM0907' AND LOCATE(BINARY 'autre espèce : Andropogon (herbe à éléphant) (Poacées)', feedback_d) > 0;
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'porte le nom scientifique Marantochloa : le genre (Marantochloa) puis l''espèce (), toujours en deux mots latins.', 'porte le nom de genre Marantochloa.')
+ WHERE question_code = 'GQCM0705' AND LOCATE(BINARY 'porte le nom scientifique Marantochloa : le genre (Marantochloa) puis l''espèce (), toujours en deux mots latins.', feedback_correct) > 0;
+UPDATE gl_species SET mots_cles = 'Hyène tachetée, Crocuta crocuta, Crocuta, mammifère, Hyaenidés, Carnivore, Prédateur et charognard, ingénieur (creuse, ouvre les os, Mâchoires extrêmement puissantes, vie en clan matriarcal, social, intelligent, mâchoire, broyer, savane, morsure, puissante, Savanes, africaines, observée, près, sites, lions'
+ WHERE species_code = 'SP0101' AND BINARY mots_cles = BINARY 'Hyène tachetée, Crocuta crocuta, Crocuta, mammifère, Hyaenidés, Carnivore, Prédateur et charognard, ingénieur (creuse, ouvre les os, Mâchoires extrêmement puissantes, vie en clan matriarcal, social, intelligent, mâchoire, broyer, savane, morsure, exerce, force, comparable, crocodile, Savanes, africaines, observée, près, sites, lions';
+UPDATE gl_species SET mots_cles = 'Baobab africain, Adansonia digitata, Adansonia, arbre, Malvacées, Plante, Producteur, abri, garde-manger, source d''eau, Tronc-réservoir d''eau, fruit nutritif, longévité extrême, gigantesque, tronc, renflé, stocke, litres, vieux, baobab, Zimbabwe, Afrique, Sénégal, Géant, absolument'
+ WHERE species_code = 'SP0111' AND BINARY mots_cles = BINARY 'Baobab africain, Adansonia digitata, Adansonia, arbre, Malvacées, Plante, Producteur, abri, garde-manger, source d''eau, Tronc-réservoir d''eau, fruit nutritif, longévité extrême, gigantesque, tronc, renflé, stocke, litres, vieux, baobab, connu, mourir, Zimbabwe, Madagascar, Afrique, Sénégal, Géant, absolument';
+UPDATE gl_species SET mots_cles = 'Acacia karoo, Vachellia karroo, Vachellia, arbre, Fabacées, Plante, Producteur, fixateur d''azote, Épines, fleurs jaunes parfumées, gomme comestible, Acacia, blanches, fleurs, jaunes, pompons, parfumés, écorce, gomme, Savanes, Afrique, répandu'
+ WHERE species_code = 'SP0114' AND BINARY mots_cles = BINARY 'Acacia karoo, Vachellia karroo, Vachellia, arbre, Fabacées, Plante, Producteur, fixateur d''azote, Épines, fleurs jaunes parfumées, gomme arabique, Acacia, blanches, fleurs, jaunes, pompons, parfumés, écorce, produit, gomme, arabique, utilisée, sodas, industrie, alimentaire, Savanes, Afrique, répandu';
+UPDATE gl_species SET mots_cles = 'Hyparrhenia rufa, Hyparrhenia, graminée, Poacées, Plante, Producteur (base de la chaîne alimentaire, Croissance rapide, tolère le feu, repousse depuis la base, africaine, couvre, immenses, étendues, nourrit, troupeaux, migrateurs, brousse, repousse, quelques, grâce, racines, profondes, Savanes, africaines, alimentaire'
+ WHERE species_code = 'SP0115' AND BINARY mots_cles = BINARY 'Andropogon, Hyparrhenia rufa, Hyparrhenia, graminée, Poacées, Plante, Producteur (base de la chaîne alimentaire, Croissance rapide, tolère le feu, repousse depuis la base, africaine, couvre, immenses, étendues, nourrit, troupeaux, migrateurs, brousse, repousse, quelques, grâce, racines, profondes, Savanes, africaines, alimentaire';
+UPDATE gl_species SET mots_cles = 'Combretum, arbre, Combrétacées, Plante, Producteur, fruits, bois, Diversité d''espèces, fruits ailés, écorce épaisse, Genre, arbres, savane, ailés, caractéristiques, quatre ailes, papier, africaine, espèces'
+ WHERE species_code = 'SP0118' AND BINARY mots_cles = BINARY 'Combretum, arbre, Combrétacées, Plante, Producteur, fruits, bois, Diversité d''espèces, fruits ailés, écorce épaisse, Genre, arbres, savane, ailés, caractéristiques, donné, arabe, koom-bretai, ancêtre, gum-arabic, africaine, espèces';
+UPDATE gl_species SET regime_alimentaire = 'Carnivore (antilopes, potamochères, singes, oiseaux)'
+ WHERE species_code = 'SP0031' AND BINARY regime_alimentaire = BINARY 'Carnivore (antilopes, singes, oiseaux)';
