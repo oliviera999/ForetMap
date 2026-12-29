@@ -53,12 +53,12 @@ export const GL_SPECIES_PREFILL_FIELDS = Object.freeze([
 /** `sources` (liste de liens) alimente les liens Wikipédia et GBIF de la fiche. */
 export const GL_SPECIES_PREFILL_SOURCES_KEY = 'sources';
 
-const CLASSEMENT = 'le groupe d’une fiche G&L est une catégorie en français, choisie à la main';
-const JARDIN = 'propre aux fiches du jardin, sans colonne dans G&L';
+const CLASSEMENT = 'le groupe d’une fiche du jeu est une catégorie en français, choisie à la main';
+const JARDIN = 'propre aux fiches du jardin, sans colonne dans le jeu';
 
 /** Champs de la pré-saisie sans place dans une fiche G&L, avec la raison. */
 export const GL_SPECIES_PREFILL_IGNORED = Object.freeze({
-  second_name: 'une fiche G&L n’a qu’un nom commun',
+  second_name: 'une fiche du jeu n’a qu’un nom commun',
   group_1: CLASSEMENT,
   group_2: CLASSEMENT,
   group_3: CLASSEMENT,
