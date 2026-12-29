@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Migration 435 (liens trophiques communs) : rejouable, sans écraser un lien ni une source déjà
+ * Migration 443 (liens trophiques communs) : rejouable, sans écraser un lien ni une source déjà
  * saisis. Tout se joue dans une transaction annulée : la base partagée ne garde rien.
  */
 
@@ -14,7 +14,7 @@ const { initSchema, withTransaction, splitSqlStatements } = require('../database
 
 const INSTRUCTIONS = splitSqlStatements(
   fs.readFileSync(
-    path.join(__dirname, '..', 'migrations', '435_liens_trophiques_communs.sql'),
+    path.join(__dirname, '..', 'migrations', '443_liens_trophiques_communs.sql'),
     'utf8',
   ),
 ).filter((s) => !/^SET NAMES/i.test(s.trim()));

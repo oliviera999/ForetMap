@@ -267,11 +267,11 @@ seuls les mots changent (T4) ; les commentaires de contexte sont retirés (T6). 
 
 T1 à T19 : traités le 29/12/2026, détail dans `CHANGELOG.md`. Ce que le travail a corrigé dans l'audit, ou laissé ouvert :
 
-- **T7.** Les réponses des tablettes d'équipe comptent aussi, dans un compteur anonyme (migration `436`) ; celles d'avant
+- **T7.** Les réponses des tablettes d'équipe comptent aussi, dans un compteur anonyme (migration `444`) ; celles d'avant
   ne sont pas récupérées.
 - **T9.** 436 questions sont sans photo alors qu'une fiche liée en a une, et non 510.
 - **T10.** Deux flèches écartées, faute de source : pucerons → moineau, champignons → cloporte. Merle → épervier, absent
-  de la base, a été sourcé et ajouté (migration `435`).
+  de la base, a été sourcé et ajouté (migration `443`).
 - **T12.** L'invitation se tait tant qu'une partie est en cours ou en pause. Comme une partie dure des semaines, « Mon
   profil » porte la même proposition, en permanence.
 - **T16.** Encore sans protection dans G&L : chapitres et plateau, zones du royaume, pages de contenu, tutoriels, réseau

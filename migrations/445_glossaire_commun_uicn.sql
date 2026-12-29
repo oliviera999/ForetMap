@@ -1,6 +1,6 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- Migration 437 : ForetMap et G&L disent la même chose (lots T1 et T2 de
+-- Migration 445 : ForetMap et G&L disent la même chose (lots T1 et T2 de
 -- docs/AUDIT_TRANSFERTS_FM_GL_2026-12-29.md).
 --
 -- 1) Glossaire : les 96 termes présents dans les deux produits reçoivent la même définition courte

@@ -127,7 +127,7 @@ test('notice ForêtMap : choix fait au quiz et temps de réponse (finalité, agr
   assert.match(line, /servent à améliorer les questions/);
   assert.match(line, /aucun nom d’élève/);
   assert.doesNotMatch(line, /\bvous\b/i, 'texte élève tutoyé');
-  // G&L garde le choix du joueur (migration 438), jamais le temps mis à répondre.
+  // G&L garde le choix du joueur (migration 446), jamais le temps mis à répondre.
   const gl = JSON.stringify(buildPrivacyNotice({ product: 'gl' }).sections);
   assert.match(gl, /à chaque réponse à un QCM, le choix que tu as fait/);
   assert.ok(!gl.includes('temps mis à répondre'));

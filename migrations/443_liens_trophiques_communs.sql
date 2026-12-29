@@ -1,6 +1,6 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- Migration 435 : liens trophiques présents dans un seul des deux produits
+-- Migration 443 : liens trophiques présents dans un seul des deux produits
 -- (docs/AUDIT_TRANSFERTS_FM_GL_2026-12-29.md, T15).
 --
 -- 1) ForetMap reçoit cinq liens que G&L avait déjà, chacun avec sa source.
@@ -10,7 +10,7 @@ SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 -- Mycorhizes avec la pâquerette et la violette : aucune source sûre trouvée, rien n'est ajouté.
 --
 -- Rien n'est écrasé : un lien déjà présent ou une source déjà saisie reste. Idempotente.
--- Test : tests/migration-435-liens-trophiques.test.js.
+-- Test : tests/migration-443-liens-trophiques.test.js.
 
 -- 1) ForetMap
 INSERT INTO species_interactions (from_plant_id, to_plant_id, interaction_type, description, evidence_level, source_ref)

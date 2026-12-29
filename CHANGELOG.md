@@ -16,6 +16,42 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Les anciennes dates sont **converties une seule fois** au déploiement (migration `433`, registre `schema_dates_utc`).
   À déployer **hors séance**, sauvegarde faite : `docs/DATES_UTC.md`.
 
+### Corrigé — G&L : le premier monde, espèces, faits et images
+
+- **Deux espèces remplacées** : le potamochère roux (`SP0030`) et le calao à casque noir (`SP0033`), qui vivent dans le bassin
+  du Congo. Fiches, questions, page « Le cri de la locomotive » et Trame suivent ; le raphia entre dans la Trame de la jungle.
+- **Le point d'eau tarit en savane**, bien avant la saison sèche. La page `ep-I-03` s'appelle « Une seule cause », et
+  `ep-I-01` « Premier matin dans l'herbe » : deux pages portaient le même titre.
+- **Des faits corrigés** dans les fiches, les questions et les pages des deux milieux (migration `440`). Seize questions trop
+  difficiles ou en double sortent du tirage.
+- **83 photos de fiches remplacées**, dans tous les milieux : mauvaise espèce, planche ancienne, zoo, animal mort ou pris au
+  piège laissent la place à l'espèce vivante, avec l'auteur et la licence. Le yack au harnais à croix gammées en fait partie.
+- **L'équipe avance, la caravane est toute la classe** : cases de question, effets des cases et une ligne d'Olu le disent.
+- **Neuf illustrations du premier monde refaites** (jungle et savane, sans espèce d'ailleurs), posées au déploiement (`data/gl/medias-mondes/`), et une coupe de la jungle
+  dans la biocénose. Quatre pages dont l'image avait disparu la retrouvent.
+- **Légendes corrigées sur trois coupes** : Sahara (« fernec », « Satiara », oryx nommé), toundra d'hiver et d'été (mots
+  anglais ou sans sens). Le dessin ne change pas.
+- **39 images de la table allégées** : la prod servait encore les PNG (5,3 Mo) ; leurs WebP (0,36 Mo) les remplaceront.
+- **Après le déploiement** : `node scripts/gl-rapatrier-photos.js --apply`.
+
+### Documentation — G&L : audit des images
+
+- `docs/AUDIT_GL_IMAGES_2026-12-29.md` : les images des autres mondes, de l'intro, des cartes et des fiches d'espèces, une par
+  une. Légendes et photos de fiches sont reprises ; une scène de toundra est à refaire en premier, le reste est un constat.
+
+### Corrigé — G&L : le premier monde se raconte dans l'ordre, jungle puis savane
+
+- **Les planches projetées** : trois images de jungle à l'ouverture, la savane de nuit au camp. Avant, c'était l'inverse.
+- **Le mot du Passeur** lit les deux pages de la jungle avant celles de la savane.
+- **Deux textes du chapitre** : la savane vient « au sortir de la jungle » et « plus au nord ».
+- **Trois faits** : l'étoile fixe est « encore basse » près de l'équateur (`ep-IV-08`) ; les termites emportent l'herbe morte
+  et ne mangent plus les carcasses (`page-savane`) ; la liane à eau n'est plus dite « buvable » (`SP0043`, `GQCM0703`).
+- Migration `439`. Les planches et le Passeur suivent leurs fichiers, à la synchronisation du déploiement.
+
+### Documentation — G&L : audit du premier monde
+
+- `docs/AUDIT_GL_MONDE_1_2026-12-29.md` : textes, images, questions et fiches de la jungle et de la savane. La jungle vient
+  bien d'abord ; le récit projeté montre l'inverse. Constat seul, rien n'est corrigé.
 ### Corrigé — G&L : cinq tournures sur les oreilles, l'otocyon et le fennec
 
 - **L'otocyon** : son anecdote ne le dit plus « cousin éloigné » des renards, son lien avec les termites et un retour de
@@ -222,10 +258,10 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
 **Contenus**
 
 - **Glossaire** : les 96 termes communs ont la même définition, la plus simple, et le même niveau dans les deux
-  applications (`data/glossaire-commun/termes.json`, migration `437`). Deux doublons de G&L retirés.
+  applications (`data/glossaire-commun/termes.json`, migration `445`). Deux doublons de G&L retirés.
 - **Statuts UICN** : ramenés au statut mondial, avec les fiches périmées de G&L (même migration).
 - **Liens trophiques** : six liens ajoutés à ForetMap, un à G&L, chacun avec sa source ; quatre sources manquantes de
-  G&L remplies (migration `435`).
+  G&L remplies (migration `443`).
 
 **ForetMap**
 
@@ -252,9 +288,9 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
 
 - **Statistiques par question** : le prof voit le nombre de réponses, le taux de réussite et la part de chaque choix, les
   questions à relire en tête, à partir de cinq réponses ; aucun chiffre par élève ni par équipe. Une réponse faite avec un
-  compte garde désormais le choix retenu et la version de la question (migration `438`) ; les anciennes ne comptent que
+  compte garde désormais le choix retenu et la version de la question (migration `446`) ; les anciennes ne comptent que
   dans le taux. La notice « Vos données » le dit aux élèves. Les réponses des tablettes d'équipe comptent aussi, dans un
-  compteur anonyme : ni partie, ni équipe, ni date (migration `436`).
+  compteur anonyme : ni partie, ni équipe, ni date (migration `444`).
 - **Réseau trophique** : on peut choisir une ou plusieurs espèces ; le graphe et la liste ne montrent plus que leurs
   voisins ou leur chaîne. Un joueur ne voit que les relations du programme de 6e ; le MJ et l'admin voient tout.
 - **Mots de science** : dans les textes, un élève ne voit soulignés que ceux du niveau « Base ». « Les mots de la nature »
@@ -263,7 +299,7 @@ Audit classé de 28 fonctions et contenus : `docs/AUDIT_TRANSFERTS_FM_GL_2026-12
   iPad. Jamais pendant une partie, même en pause, ni en projection, en découverte ou à la borne. « Mon profil » garde la
   proposition, même après « Masquer », dès que l'appareil peut installer.
 - **Notions du programme** : les questions de science sont reliées aux notions de cycle 3 et 4 quand le lien est clair
-  (425 sur 1 027, migration `434`). L'administration des QCM les affiche et permet de filtrer par notion. Le bilan du MJ
+  (425 sur 1 027, migration `442`). L'administration des QCM les affiche et permet de filtrer par notion. Le bilan du MJ
   « Ce que la partie a fait travailler » donne les notions des questions posées, pour la partie entière : rien par élève
   ni par équipe, aucun taux. Le tirage ne change pas.
 - **Éditeurs de contenus** : si une espèce, un sort, un terme du glossaire, un feuillet ou une question a été modifié

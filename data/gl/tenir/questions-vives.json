@@ -603,7 +603,7 @@
         "Il ne tient pas vraiment : il s'appuie sur les arbres plus petits"
       ],
       "reponse": "A",
-      "explication": "Le sol de la forêt est peu profond. Les contreforts élargissent la base de l'arbre, comme les pieds d'un trépied."
+      "explication": "Dans le sol de la forêt, seule la couche du dessus est fertile : les racines s'étalent. Les contreforts élargissent la base de l'arbre, comme les pieds d'un trépied."
     },
     {
       "question_code": "VQCM0044",
@@ -617,7 +617,7 @@
         "Le soleil est si fort qu'il la brûle dès qu'elle touche le sol"
       ],
       "reponse": "A",
-      "explication": "Chaleur et humidité font travailler les décomposeurs à toute vitesse. La matière retourne aux arbres presque aussitôt : le sol, lui, reste mince."
+      "explication": "Chaleur et humidité font travailler les décomposeurs à toute vitesse. La matière retourne aux arbres presque aussitôt : la couche fertile, elle, reste mince."
     },
     {
       "question_code": "VQCM0045",

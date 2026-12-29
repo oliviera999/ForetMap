@@ -145,7 +145,7 @@ after(async () => {
   await execute('DELETE FROM gl_qcm_categories WHERE slug IN (?, ?)', [CAT, CAT_VIDE]);
 });
 
-test('migration 434 rejouable : mêmes liaisons', async () => {
+test('migration 442 rejouable : mêmes liaisons', async () => {
   const lire = async () => ({
     categories: await queryAll(
       'SELECT * FROM gl_qcm_category_notions ORDER BY categorie_slug, notion_id',
@@ -155,7 +155,7 @@ test('migration 434 rejouable : mêmes liaisons', async () => {
     ),
   });
   const sql = fs.readFileSync(
-    path.join(__dirname, '../migrations/434_gl_notions_programme.sql'),
+    path.join(__dirname, '../migrations/442_gl_notions_programme.sql'),
     'utf8',
   );
   const rejouer = async () => {

@@ -1,10 +1,16 @@
 {
-  "description": "Empreintes SHA-256 des PNG livrés dans ce dossier (toutes versions de l'historique git, chantier « projection », lot medias-2, DEC-154). « fichier » : octets du PNG ; « pixels » : pixels RGBA 8 bits décodés (une image semée est ré-encodée à l'enregistrement, ses octets changent mais pas ses pixels). Une image de la médiathèque qui a l'une de ces empreintes est remplacée par le WebP du dépôt ; toute autre est gardée.",
+  "description": "Empreintes SHA-256 des PNG livrés dans ce dossier (toutes versions de l'historique git, chantier « projection », lot medias-2, DEC-154). « fichier » : octets du PNG ; « pixels » : pixels RGBA 8 bits décodés (une image semée est ré-encodée à l'enregistrement, ses octets changent mais pas ses pixels). Une image de la médiathèque qui a l'une de ces empreintes est remplacée par le WebP du dépôt ; toute autre est gardée. Le 29/12/2026, les empreintes des PNG réellement servis en prod ont été ajoutées (dernière version de chaque image) : aucune des précédentes n'y correspondait, et rien n'était remplacé.",
   "images": {
     "GL_cadre_gnome": [
       {
         "fichier": "8f29c421c8ee96cce13b6e9be925b026dfb8732e819c9f18e3b2267c2ba0513b",
         "pixels": "e4e97a3fc9adc7c267a8b10bd852306a21e4d11ecca904842ade9946b2e18b53",
+        "largeur": 948,
+        "hauteur": 498
+      },
+      {
+        "fichier": "ef1145c8ccffa8b8f6c5b75c0ca08405a2d837c4537af32e4e66678544c53450",
+        "pixels": "5f51a21892570502abe62400a5ebc4efda384794aacbf97de41d8329c72ede12",
         "largeur": 948,
         "hauteur": 498
       }
@@ -15,12 +21,24 @@
         "pixels": "249649d7a64dc7506f83702a5a38338c91981f3c773b42d54e864f43b8f2f077",
         "largeur": 948,
         "hauteur": 498
+      },
+      {
+        "fichier": "3a7d9c08f61f7ea454574107af0edfa9f8d6e521775069aaff9bf8f6236fa1a4",
+        "pixels": "814ead0bf027da734ea287950f83d2b6b04e070d45ef56429a0c45b051c8a6ce",
+        "largeur": 948,
+        "hauteur": 498
       }
     ],
     "GL_gemme_verre": [
       {
         "fichier": "55ec26bc88f3292fdcf3adfae64da87e8ef0917687d8a767b63af8df1241c64e",
         "pixels": "1a2b6c39115026abdfeba08a903d33e9ab731efa7a4de0150bd8d1b0fb600800",
+        "largeur": 235,
+        "hauteur": 243
+      },
+      {
+        "fichier": "2ee6d908051119c42cae63934e47f6c5ee7d0fd280130ef1030ccfd0138a210b",
+        "pixels": "4105ff158c2641f5aeb3c053985729451821c86997412baa4b386feff96556bd",
         "largeur": 235,
         "hauteur": 243
       }
@@ -31,12 +49,24 @@
         "pixels": "ae68d35304cf4164e60268e723f53f3912793922b8f67825094717bc05dbca70",
         "largeur": 150,
         "hauteur": 142
+      },
+      {
+        "fichier": "a001f33999dee9f5543cc6b4c106963e7d2c6546a4836921881158d6e58bb853",
+        "pixels": "b652ccc4cce5ece43abbaa9f6c385f89ece49f7355d9a6215946883571533ebf",
+        "largeur": 150,
+        "hauteur": 142
       }
     ],
     "GL_icone_caravane": [
       {
         "fichier": "d91f762fbe748805be041656a2487ea1c0ae3adcdf3537e0e6d957a5d8fc7d74",
         "pixels": "0a13e64485dd3c999ffaf8903d1964820e044bfa786cd62f7dfcaf8b69e4e6dd",
+        "largeur": 117,
+        "hauteur": 199
+      },
+      {
+        "fichier": "808bf052fa8d46e17503d0a7866b9f6c4f6a1c11d7370864f83df5f1a54ed080",
+        "pixels": "483d4ad5fa9da2ff5ad57b60e6bbd3202bd62470392c9172d0579e258f0e1a0a",
         "largeur": 117,
         "hauteur": 199
       }
@@ -47,12 +77,24 @@
         "pixels": "531c9efde7ff1f1e6e7781d6fc26975ed63cd738a189bdd75d5bacabea7042e3",
         "largeur": 157,
         "hauteur": 144
+      },
+      {
+        "fichier": "53a8b18bd7791b1f96917264417bafc16e81c44b81558039a2ee4f4087b8e963",
+        "pixels": "be7af071f7c9951dcd94165d3c65f76d5f9418b2fd58431e32969d8b1325511c",
+        "largeur": 157,
+        "hauteur": 144
       }
     ],
     "GL_icone_chemin": [
       {
         "fichier": "5deb34d8f9230cbac634e7b810f73d64ad09baa733eba307df67bbe0160a85f2",
         "pixels": "01209812eea2e3de3495775b61ce265e56604cdd60115155fc8d66517596531b",
+        "largeur": 163,
+        "hauteur": 120
+      },
+      {
+        "fichier": "4d7dce0b26db897883380515869b934674d7e222d6800a737f8af990505e1e1a",
+        "pixels": "331c1af549ee99853b7f1f168bc6a465e0b98b998756338e9c133a485c39393d",
         "largeur": 163,
         "hauteur": 120
       }
@@ -63,12 +105,24 @@
         "pixels": "eb7b0f71853d967d665add6268f4a6a0973a4a8c0861f64f24480900237187ba",
         "largeur": 161,
         "hauteur": 153
+      },
+      {
+        "fichier": "c1e8fda35ce8c929bfa576b8825601d01db31f33594917c20c8168af0ab7a046",
+        "pixels": "3e93cdb5c201cbe99ccf93ecfa9d447de74151df60ad9297d56bcb568c6664b8",
+        "largeur": 161,
+        "hauteur": 153
       }
     ],
     "GL_icone_gemme": [
       {
         "fichier": "d70a1252050fe6990db4ecaf95c64ed8594423a014d52272d0546f76792cc3a1",
         "pixels": "daf87bdd05540badbdbe9316cdbc02b2a812d8d92cbb9e29a3b9c8e440b5c8c8",
+        "largeur": 91,
+        "hauteur": 97
+      },
+      {
+        "fichier": "519ac9a9bc988a5e5cc0b6f999909918782615eed6a804b480fab938c7eabee1",
+        "pixels": "492f1a23d0b9d884e455865f1d02f09a959b4c597a1e825cb444351b4e047bc1",
         "largeur": 91,
         "hauteur": 97
       }
@@ -79,12 +133,24 @@
         "pixels": "c47542a462dce6dcfbac1fd3e79078d0a4a4bc3c71a709f23f50c27a0e273563",
         "largeur": 166,
         "hauteur": 140
+      },
+      {
+        "fichier": "8935184093e95d8f52ea5c66d22a40cc132a573f09385d28fd261778ad6ff017",
+        "pixels": "c85d9a2feaaf3e40fd8d7be8d6845cd87bd2f76e5afe65cd2150cba7274440b6",
+        "largeur": 166,
+        "hauteur": 140
       }
     ],
     "GL_icone_lumiere": [
       {
         "fichier": "d7b1a0882a115b18ef84b9b5bd4d31073389894149476bb39c79f2d45f70badc",
         "pixels": "881f7ea1c84d5aa67fc49b89645f45e92f872a77dbe6e575e4c487b09fe0c648",
+        "largeur": 118,
+        "hauteur": 172
+      },
+      {
+        "fichier": "19ba5028c140edd75f3ad417fe31f7b11f67349190fb9b40f8d8e0b86930234a",
+        "pixels": "49f9d5709265426aa903ba45a0ab8ef3c8bba1fbaf8e46277d18b8799a0d060e",
         "largeur": 118,
         "hauteur": 172
       }
@@ -95,12 +161,24 @@
         "pixels": "591241f35b5b6ef03169bd96ff9e01c9142e74d932fa4d5e7ba378002b6828b1",
         "largeur": 126,
         "hauteur": 151
+      },
+      {
+        "fichier": "70f80c626ddf10845e9ff340efc563cc06b80612072edec1acccd87b142473c6",
+        "pixels": "0bb3adb7361191415b810907bc99ba0c7fdab6206f811313f41dd564108e1f15",
+        "largeur": 126,
+        "hauteur": 151
       }
     ],
     "GL_icone_oiseau": [
       {
         "fichier": "24b32ff7ab877e07de851bf9a9c3e7534610f1bab840c0bf994aec59b6eb1150",
         "pixels": "93d73f73b2f62fc9b877036a2ba5ff8cc58db228b543c8208429f7f530fd855b",
+        "largeur": 174,
+        "hauteur": 120
+      },
+      {
+        "fichier": "95afcc1fd817eedb5a07f697b125ee5de16414c403e58be5bd9170dedb75472b",
+        "pixels": "e5e045b63828289d2387548656b85f3b41b440399eb1dd59ce6fe2f2da62331d",
         "largeur": 174,
         "hauteur": 120
       }
@@ -111,12 +189,24 @@
         "pixels": "08ee6a03c1fad6b425ce4ad8369c925d845d98ec343cfe20aef36b250730bc83",
         "largeur": 1024,
         "hauteur": 1024
+      },
+      {
+        "fichier": "a1fbffb9764f9e1e75b0e8499df594822b6f24d6954da7bcc9819b9b204eacef",
+        "pixels": "67005f651ee321d530a96ad60d412f470b24eb0f69a4b7c2c51b5159373578f9",
+        "largeur": 1024,
+        "hauteur": 1024
       }
     ],
     "GL_icone_seuil": [
       {
         "fichier": "67250d0e212b859bd88273b4ad9982a40a2a6f98ca9b2218252f12da4a2b5d8b",
         "pixels": "681a8fcb91277e4ec94a7c2c4d7ed61b787b98e379802f10ed387cfd70239071",
+        "largeur": 129,
+        "hauteur": 187
+      },
+      {
+        "fichier": "73307558816f84d3d89ca461c4dca466201c71bb6b19865185900b99b90b7b64",
+        "pixels": "34f3c4813ed85f3ab3bd8c691009d15f806baae02ffc8cfdc99f5ef8afea8d23",
         "largeur": 129,
         "hauteur": 187
       }
@@ -127,12 +217,24 @@
         "pixels": "61550fef441699da2467a3edb1ac1a6dbce7f9e39feac27552d8bf6e8347dd84",
         "largeur": 133,
         "hauteur": 132
+      },
+      {
+        "fichier": "5471548fae7912b37a79e2e4e70a137e65d1444dff1bc4e5157c3318a5e7d3ed",
+        "pixels": "996454e2aa649e3cd0aab0af21ede9ad4ae85e8a23e39010f6abec1c3587059b",
+        "largeur": 133,
+        "hauteur": 132
       }
     ],
     "GL_olu_portrait": [
       {
         "fichier": "087b19d7ded71ad07dd555997dc5fa347948e5d09dec9655c247b10ea8bc87c1",
         "pixels": "f6eaadc44ed467f46536cff3a75eda360c09b8c0ee229c5c25f642f5411b0034",
+        "largeur": 512,
+        "hauteur": 512
+      },
+      {
+        "fichier": "e2e57f80054deead013e7d114bafe6bec3d314a603acacfb81f31f0b5b0296f4",
+        "pixels": "6b414d8a46e621580a61ac1ca09161ae0d4884cbc0a218daae29e7390c8e1e67",
         "largeur": 512,
         "hauteur": 512
       }
@@ -189,12 +291,24 @@
         "pixels": "3342aa5dcf0feb560ec248d8e1171c47ce5436c9340da7bef306a9ce6e71b4aa",
         "largeur": 156,
         "hauteur": 156
+      },
+      {
+        "fichier": "2e4696c3157c0eea701325a1d14a4f59872084d6dce4b7f68fa8c79b2d54991b",
+        "pixels": "71483c9617456149102e1cd13211f23535fd4bea9834f11bc7085612e03f32a3",
+        "largeur": 156,
+        "hauteur": 156
       }
     ],
     "GL_plaque_laiton": [
       {
         "fichier": "2e185ff5cb9105e6da35cd2f753f39d5496eae59bf41978a87eb357c4ab0860a",
         "pixels": "da1e92a0250cf6e23320569f13e86103489280c7d0962c254335066f20c8c691",
+        "largeur": 337,
+        "hauteur": 120
+      },
+      {
+        "fichier": "f050810b69c381d84bb41715f2bbddb5f735dc5d0dfd6ae6177a90f919e3b994",
+        "pixels": "eaa055142a8cfdc78f237fb4092a5287b58c5015ec73ac33cef41a9bb163b532",
         "largeur": 337,
         "hauteur": 120
       }
@@ -205,12 +319,24 @@
         "pixels": "03a811c5cc1eca8d5c52e2351d5d15d3080a4ef72e98fc8a69c6852f3c375888",
         "largeur": 117,
         "hauteur": 424
+      },
+      {
+        "fichier": "8e254d02b8f82d823593e65e11468feba77d5768e0cad9f4cf1d6a2769097fce",
+        "pixels": "dbbc9c35c786b752196f02b62b0b560f77f5ad7fbbaf33cd22067bd3443bdcab",
+        "largeur": 117,
+        "hauteur": 424
       }
     ],
     "GL_plume_froid": [
       {
         "fichier": "6caecb364746c075d423503bc9ff0cf0c05f217a557d494072c0a7421a8a24ef",
         "pixels": "a30533a4d414e9ee16df4a33f9aebd19d035c39b3bbed1fdc4c59b63ab6a7596",
+        "largeur": 284,
+        "hauteur": 94
+      },
+      {
+        "fichier": "48dc42cd6bbd5c2e741b168c033e6cb84a8cd151c1eadc9276d4e94017b69177",
+        "pixels": "bf18c9a2fb58128c031a134795bbe774bbd5ffc9a8fb14b2c9cf183f46244437",
         "largeur": 284,
         "hauteur": 94
       }
@@ -221,12 +347,24 @@
         "pixels": "3450935139b81ceb1c337c71a1ece56c7474cf9eaa9c2d317acc2c5c2359598a",
         "largeur": 114,
         "hauteur": 419
+      },
+      {
+        "fichier": "4ef32b8e818f01c01177da608fc1d53205c0c72af5626972a4555e705dfa6bf4",
+        "pixels": "2253b3acecf1e92863a7f5cb17d302a091df446059081e33415301989be4bb89",
+        "largeur": 114,
+        "hauteur": 419
       }
     ],
     "GL_plume_tiede": [
       {
         "fichier": "1166c797f65f14f7f72d75bf7afc8b5218238063d141e84414adc29c48464be3",
         "pixels": "7f7c14e9faa664437414815ada029dac61bcd6e52ec6c4964b6b95a6c81c1cfc",
+        "largeur": 196,
+        "hauteur": 372
+      },
+      {
+        "fichier": "9226c06a6402942140a469df94bda4c82a6edcd6fd8768075e237ec4dc17b676",
+        "pixels": "a9c64e72f020881d06c22573dd31ceb5bdfef1063c5cb6ab611f6537bf4e0d12",
         "largeur": 196,
         "hauteur": 372
       }
@@ -237,12 +375,24 @@
         "pixels": "6f60208818f076d93ed2066741c27e1ac0048f5f20ad087fb5a0a20215a3ff07",
         "largeur": 1024,
         "hauteur": 1024
+      },
+      {
+        "fichier": "7f16065cfd1e21712d8503efcaf535f8eb066cc6da3e1de391253b69706b91d3",
+        "pixels": "fe0164c67f41bc0dc99766d8ec1dfd7add43f2451e8459fbcdd78ab5b37cae1b",
+        "largeur": 1024,
+        "hauteur": 1024
       }
     ],
     "GL_sac_gnome_ouvert": [
       {
         "fichier": "8d9ee04edc4051b2455b6b16d49b738effb1606e361f457dbc452d4aec56a0aa",
         "pixels": "518620189d3acb5b5058ac65b5cc8405af5e558339d7c7c099f1daa3e2c3fdf3",
+        "largeur": 1024,
+        "hauteur": 1024
+      },
+      {
+        "fichier": "c3f472c837476be122bea6acd77f5258710b65cf6e33b157f71c7ab7ed1707a3",
+        "pixels": "29b61fd08d68cbc06ec39ef78cfabf2e73e485d5fbd860116d9a0cad6274efa9",
         "largeur": 1024,
         "hauteur": 1024
       }
@@ -253,12 +403,24 @@
         "pixels": "11961cd651cc560422993dbeb42e303d793b8b0f3356d568daf6b5370db196f7",
         "largeur": 1024,
         "hauteur": 1024
+      },
+      {
+        "fichier": "65cbbf06b259ae443f9f997d5caa2a312ab7dc0c09579d5cc62abea407475e10",
+        "pixels": "2e5afb0e89b2024e9d62bf225637b23124ef20d162e7497a8fa36dcab1036f35",
+        "largeur": 1024,
+        "hauteur": 1024
       }
     ],
     "GL_sac_licorne_ouvert": [
       {
         "fichier": "382ed3965c055865712f1a9c213cfdb3fb265405985179261083a7ebeb5ccccb",
         "pixels": "95006d140d9982342dace496707656c7b88618690d2527afc2eb4568827deb63",
+        "largeur": 1024,
+        "hauteur": 1024
+      },
+      {
+        "fichier": "91486d64b739dbcb3b33a9ebe43cce67a0b622ee97a2c6676efaf1423b613cf1",
+        "pixels": "47fdcb761b51767f81922ecd869a4d63db899568c3ac30dc37982ef0aba9d813",
         "largeur": 1024,
         "hauteur": 1024
       }
@@ -269,12 +431,24 @@
         "pixels": "b4d92ea9e604ab18ea5eb91cffd7b0dd6bedf590c8e1f21d044ffbc6351910a0",
         "largeur": 280,
         "hauteur": 212
+      },
+      {
+        "fichier": "0d178a376223abc0ab92c8a3dceccd64c16940f096941a912f1c521a0efb1040",
+        "pixels": "bfb2a3cb663a81344b88140c74d1a00da5d995a7125774b5df0af17c7c734dd1",
+        "largeur": 280,
+        "hauteur": 212
       }
     ],
     "GL_symbole_camp": [
       {
         "fichier": "c9e23e80b90797e34ed3e4f36e7810bd1480097d5e222430d699160df93b1702",
         "pixels": "c2f69a32895b2980e079cadc73df2c785bedd1040e0fdec95190a7b49ea93e61",
+        "largeur": 155,
+        "hauteur": 155
+      },
+      {
+        "fichier": "1f92c92e76b91bacc7b8a7a2c83fdd0edae5763678c3844e57fdeb702ab79c99",
+        "pixels": "7952e332bf0e403bb8e4819844167661c9016f2a81e855fa152d829c50136904",
         "largeur": 155,
         "hauteur": 155
       }
@@ -285,12 +459,24 @@
         "pixels": "ff918de909c08f49292a20acc52d7c9408a71fee80b73c025645abff98a91f8b",
         "largeur": 156,
         "hauteur": 156
+      },
+      {
+        "fichier": "828a3a62f7671012fa8d1554627d700c456ca48dba03618e41c58453928b0446",
+        "pixels": "eccd47ffb40af62ca75b9091e8d54039da5eb619ac05d3ed130b322045057ef5",
+        "largeur": 156,
+        "hauteur": 156
       }
     ],
     "GL_symbole_depart": [
       {
         "fichier": "6a8f539e0ac737a2e9726a3e4c15c3bfb77c6520408af00a72b25494ff33394d",
         "pixels": "b9116454aeaf3dcfdbb0e7a716469494c4fd63c441787d55a208169bc56ada37",
+        "largeur": 156,
+        "hauteur": 156
+      },
+      {
+        "fichier": "c0f3661070a7b6779aa86776469618fa2b532ff80dc22c8086c85bccd7e8acfb",
+        "pixels": "6468de3a8fd235aeded4d2a6ba7c0f608275e901c6690aaa8a4600cb1cac25d8",
         "largeur": 156,
         "hauteur": 156
       }
@@ -301,12 +487,24 @@
         "pixels": "a2ad5879c83fc8c49ab0b572ceab3c6e5971f6d7953b1925196a97a482f8a02d",
         "largeur": 155,
         "hauteur": 155
+      },
+      {
+        "fichier": "b0a705b7cfe9feaf8ff2c462442041b5e541607a00df3692c5b95f916b01095f",
+        "pixels": "7d5a453e8a5cc0637c4adfa0abc41d68b203d5a3ba9bd65c3173898999261690",
+        "largeur": 155,
+        "hauteur": 155
       }
     ],
     "GL_symbole_frontiere": [
       {
         "fichier": "b6dc08ef48fa43be04d64a704a4087b4cccb7ad738324fc57fc56febdadc7862",
         "pixels": "ac94134a12059044d9224ef2c829ce39a0baa2f0e4f7625cccfb32596a088b2d",
+        "largeur": 156,
+        "hauteur": 156
+      },
+      {
+        "fichier": "be9d90f30e585dfe3bc2212b6073ca1f223f7ff1d175d8c425dc1a3c5c421174",
+        "pixels": "7d96624fd837945738a8399066f9eced0c67f8eb58469c7c825e3c9b8d74fe38",
         "largeur": 156,
         "hauteur": 156
       }
@@ -317,12 +515,24 @@
         "pixels": "133d90cfd331b2bd9a88edf202e1a658e59789f426ff5e3f6a305a9b9ad94d23",
         "largeur": 156,
         "hauteur": 156
+      },
+      {
+        "fichier": "da6eae9aae817acea495295cfeeb9b3619237a4a1c6ca4a97de3ea12fd6ff20d",
+        "pixels": "045c9619489432d6d84ebd4c275a3a81325eaefd77a26a559a70ea15d437bb92",
+        "largeur": 156,
+        "hauteur": 156
       }
     ],
     "GL_symbole_question": [
       {
         "fichier": "8b615ea82490dd6a8bcdd065f3070ab30fb14ecdb1aaa5675e18188ad88b1b9f",
         "pixels": "eb52631e7b04113f5a356cb8eb8cc0dfa2a482f1c818a5d2273bd891e63ab5bb",
+        "largeur": 156,
+        "hauteur": 156
+      },
+      {
+        "fichier": "92760b31b1f392d31024ea672b359fca71abade7b2ace1616cd4d3faead4c451",
+        "pixels": "6bfa6757beb3731a78f766310a5eb4c0f429c62a4a895c2fb594f003b026bf98",
         "largeur": 156,
         "hauteur": 156
       }
@@ -333,12 +543,24 @@
         "pixels": "bbb0a62bb4823e51f486faaddc044e5d63abd6250c2b7b5d964f9f1b9cef4065",
         "largeur": 155,
         "hauteur": 155
+      },
+      {
+        "fichier": "33af33ab4448cbd89ce90494f8310a4b0c7ae1c2da6ba576be7a927870b2dade",
+        "pixels": "d438c53950744748d520511157a389ddd8b41cf983967dbcc1e08bb045a2d951",
+        "largeur": 155,
+        "hauteur": 155
       }
     ],
     "GL_symbole_recit": [
       {
         "fichier": "0bbad92e758c78754af683f9eccdcb16897b16731aae6fbced199d10e4d6cde4",
         "pixels": "018eaccfef25846d921fc64fe9ac70963193f0f26cf5bbf3edc3736aed5793b6",
+        "largeur": 156,
+        "hauteur": 156
+      },
+      {
+        "fichier": "db7aa25ce2cb11c39394f87530f3c30fb878bd58fc0bc7ef1b6f258651abc3f2",
+        "pixels": "0ed5a82325c6d5ef8460699ef794404ca30ccc931ce1e8b21a6ac8889fafbf97",
         "largeur": 156,
         "hauteur": 156
       }
@@ -349,12 +571,24 @@
         "pixels": "79568a35c3bde41ca4d5b36730a94007a6545984f3e85cf80a79c5aa96ce16b6",
         "largeur": 157,
         "hauteur": 157
+      },
+      {
+        "fichier": "34ddf32e65c49357b1c09a75ca776553bbbb039b71cf04a61341dc47d9096493",
+        "pixels": "9cd12558fe83e4f6131115ba69ea187abd708d337fbbec121d1888132b3320c4",
+        "largeur": 157,
+        "hauteur": 157
       }
     ],
     "GL_symbole_trame": [
       {
         "fichier": "105360b6fe20c5f5dcfbdc8a3573ebea1cb3e2653f0848b2e305f231115b199a",
         "pixels": "1a6df2489292e33231b64232cb1bd801c2c882abb509a408b19a0f57d37ff9a0",
+        "largeur": 156,
+        "hauteur": 156
+      },
+      {
+        "fichier": "7e492d126ab33469e04cf1209aaa56871a0a98a880e39b0a9348bf2c885f10aa",
+        "pixels": "1f7dcd0aeeb4ae6dad6c8dc3c3bd06a1bd1693d34ec2d8644337ff67675265ff",
         "largeur": 156,
         "hauteur": 156
       }

@@ -6326,7 +6326,7 @@ action `stats`) sert les mêmes champs (`docs/MCP.md`).
 
 ### Réponse choisie et statistiques par question (G&L)
 
-Migration `438`. Chaque tentative de `gl_qcm_attempts` garde `choix_lettre` (lettre **en base** du
+Migration `446`. Chaque tentative de `gl_qcm_attempts` garde `choix_lettre` (lettre **en base** du
 choix retenu, jamais la position affichée) et `question_empreinte` (même calcul que le quiz
 ForetMap). Les deux sont NULL pour les anciennes tentatives. Aucune règle du jeu ne les lit et
 aucune réponse servie à un joueur ne change.
@@ -6372,14 +6372,14 @@ aucune réponse servie à un joueur ne change.
   version actuelle de la question (`choix_connus` réponses ; vide sous le même seuil).
 - Les essais du prof hors partie sont écartés. Les questions de zone et de lecture n'y entrent pas.
 - Une tablette d'équipe n'écrit pas dans `gl_qcm_attempts` : sa réponse ajoute 1 à
-  `gl_qcm_team_answers` (migration `436`), compteur par question, version et choix, sans partie,
+  `gl_qcm_team_answers` (migration `444`), compteur par question, version et choix, sans partie,
   équipe ni date. Il s'ajoute à `attempts`, `success_rate` et `repartition`, pas à la
   discrimination (aucun auteur). La partie de démonstration est écartée.
 - Aucun chiffre par élève ni par équipe.
 
 ### Notions du programme (G&L)
 
-Migration `434`. Une question des biomes hérite des notions de sa catégorie
+Migration `442`. Une question des biomes hérite des notions de sa catégorie
 (`gl_qcm_category_notions`), sauf exclusion, et peut en recevoir d'autres
 (`gl_qcm_question_notions`, `mode` = `ajout` ou `exclusion`). Une question `cycle 4` ou `lycee`
 n'hérite pas d'une notion d'un niveau plus bas. Les notions sont celles du référentiel commun

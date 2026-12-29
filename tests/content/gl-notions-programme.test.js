@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Notions du programme de G&L (migration 434) : contrôle des rattachements semés, contre
+ * Notions du programme de G&L (migration 442) : contrôle des rattachements semés, contre
  * l'instantané du corpus de production (`data/gl/sim/contenu-prod-2026-11-07.json`).
  */
 
@@ -13,7 +13,7 @@ const path = require('node:path');
 const { initSchema, queryAll } = require('../../database');
 
 const RACINE = path.join(__dirname, '../..');
-const SQL = fs.readFileSync(path.join(RACINE, 'migrations/434_gl_notions_programme.sql'), 'utf8');
+const SQL = fs.readFileSync(path.join(RACINE, 'migrations/442_gl_notions_programme.sql'), 'utf8');
 
 /** Blocs semés par question : `{ mode, notion, categorie, codes }`. */
 const BLOCS = [

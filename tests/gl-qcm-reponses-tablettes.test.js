@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Réponses des tablettes d'équipe dans les statistiques par question (migration 436) : comptées,
+ * Réponses des tablettes d'équipe dans les statistiques par question (migration 444) : comptées,
  * sans trace de la partie, de l'équipe ni de la date, et sans rien changer pour les comptes.
  */
 

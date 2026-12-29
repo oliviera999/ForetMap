@@ -69,7 +69,7 @@ test('comptes attendus par fichier', () => {
   );
   assert.deepEqual(
     passeur.plateaux['1'].pages.map((p) => p.feuillet_code),
-    ['ep-V-01', 'ep-I-sem', 'ep-V-02', 'ep-V-03', 'ep-seuil-1'],
+    ['ep-V-01', 'ep-V-02', 'ep-I-sem', 'ep-V-03', 'ep-seuil-1'],
   );
   // Ensemble unifié (M23) : la Plume est sortie du grimoire du voyageur.
   assert.deepEqual(
@@ -99,6 +99,20 @@ test('badges.json (hérité) : chaque badge relié au catalogue porte le titre d
   assert.deepEqual(ecarts, []);
   for (const b of fichier.badges)
     assert.doesNotMatch(b.nom, /·/, `${b.code} : pas de point médian`);
+});
+
+test('Passeur, monde 1 : les pages de la jungle avant celles de la savane, comme le chemin', () => {
+  const { pages } = readJson('passeur-plateau4').plateaux['1'];
+  assert.deepEqual(
+    pages.map((p) => p.biome_slug),
+    ['jungle_afc', 'jungle_afc', 'savane', 'savane', 'savane'],
+  );
+  const voyage = pages.map((p) => p.ordre_voyage);
+  assert.deepEqual(
+    voyage,
+    [...voyage].sort((x, y) => x - y),
+    'ordre de voyage croissant',
+  );
 });
 
 test('Passeur : aucune page n’est la page d’une zone active (DEC-175)', () => {
