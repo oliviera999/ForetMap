@@ -1,0 +1,213 @@
+{
+  "schema": "foretmap.fresque.correction/1",
+  "deck": "qui-mange-qui-jardin-v1",
+  "source": "Relations alimentaires de la base biodiversité du site, niveau de preuve « bibliographie » (table species_interactions).",
+  "note": "Une flèche absente de cette liste n’est pas forcément fausse : elle est « à discuter ».",
+  "links": [
+    {
+      "from": "c01",
+      "to": "c02",
+      "interactionId": 1285,
+      "interactionType": "plante_hote",
+      "source": "Robinson G.S. et al. 2010. HOSTS, a database of the world's lepidopteran hostplants. Natural History Museum, Londres."
+    },
+    {
+      "from": "c02",
+      "to": "c03",
+      "interactionId": 1292,
+      "interactionType": "predation",
+      "source": "Cramp S., Simmons K.E.L., Perrins C.M. (dir.) 1977-1994. The Birds of the Western Palearctic. Oxford University Press (régime alimentaire)."
+    },
+    {
+      "from": "c03",
+      "to": "c04",
+      "interactionId": 328,
+      "interactionType": "predation",
+      "source": "Cramp S., Simmons K.E.L., Perrins C.M. (dir.) 1977-1994. The Birds of the Western Palearctic. Oxford University Press (régime alimentaire)."
+    },
+    {
+      "from": "c05",
+      "to": "c06",
+      "interactionId": 343,
+      "interactionType": "granivorie",
+      "source": "Cramp S., Simmons K.E.L., Perrins C.M. (dir.) 1977-1994. The Birds of the Western Palearctic. Oxford University Press (régime alimentaire)."
+    },
+    {
+      "from": "c06",
+      "to": "c04",
+      "interactionId": 1279,
+      "interactionType": "predation",
+      "source": "Cramp S., Simmons K.E.L., Perrins C.M. (dir.) 1977-1994. The Birds of the Western Palearctic. Oxford University Press (régime alimentaire)."
+    },
+    {
+      "from": "c07",
+      "to": "c02",
+      "interactionId": 1288,
+      "interactionType": "plante_hote",
+      "source": "Robinson G.S. et al. 2010. HOSTS, a database of the world's lepidopteran hostplants. Natural History Museum, Londres."
+    },
+    {
+      "from": "c07",
+      "to": "c08",
+      "interactionId": 167,
+      "interactionType": "herbivorie",
+      "source": "Blackman R.L., Eastop V.F. Aphids on the World's Plants, aphidsonworldsplants.info."
+    },
+    {
+      "from": "c08",
+      "to": "c09",
+      "interactionId": 113,
+      "interactionType": "predation",
+      "source": "INRAE. Ephytia, identification et biologie des maladies et ravageurs des cultures, ephytia.inrae.fr."
+    },
+    {
+      "from": "c10",
+      "to": "c11",
+      "interactionId": 124,
+      "interactionType": "decomposition",
+      "source": "Gobat J.-M., Aragno M., Matthey W. 2010. Le sol vivant, 3e éd. Presses polytechniques et universitaires romandes."
+    },
+    {
+      "from": "c10",
+      "to": "c12",
+      "interactionId": 139,
+      "interactionType": "detritivorie",
+      "source": "Gobat J.-M., Aragno M., Matthey W. 2010. Le sol vivant, 3e éd. Presses polytechniques et universitaires romandes."
+    },
+    {
+      "from": "c10",
+      "to": "c13",
+      "interactionId": 107,
+      "interactionType": "detritivorie",
+      "source": "Gobat J.-M., Aragno M., Matthey W. 2010. Le sol vivant, 3e éd. Presses polytechniques et universitaires romandes."
+    },
+    {
+      "from": "c10",
+      "to": "c14",
+      "interactionId": 226,
+      "interactionType": "detritivorie",
+      "source": "Gobat J.-M., Aragno M., Matthey W. 2010. Le sol vivant, 3e éd. Presses polytechniques et universitaires romandes."
+    },
+    {
+      "from": "c11",
+      "to": "c12",
+      "interactionId": 140,
+      "interactionType": "mycophagie",
+      "source": "Gobat J.-M., Aragno M., Matthey W. 2010. Le sol vivant, 3e éd. Presses polytechniques et universitaires romandes."
+    },
+    {
+      "from": "c14",
+      "to": "c15",
+      "interactionId": 212,
+      "interactionType": "predation",
+      "source": "Cramp S., Simmons K.E.L., Perrins C.M. (dir.) 1977-1994. The Birds of the Western Palearctic. Oxford University Press (régime alimentaire)."
+    }
+  ],
+  "expected": {
+    "total": 14,
+    "cumulativeByLot": {
+      "1": 3,
+      "2": 8,
+      "3": 14
+    },
+    "outDegree": {
+      "c01": 1,
+      "c02": 1,
+      "c03": 1,
+      "c04": 0,
+      "c05": 1,
+      "c06": 1,
+      "c07": 2,
+      "c08": 1,
+      "c09": 0,
+      "c10": 4,
+      "c11": 1,
+      "c12": 0,
+      "c13": 0,
+      "c14": 1,
+      "c15": 0
+    },
+    "inDegree": {
+      "c01": 0,
+      "c02": 2,
+      "c03": 1,
+      "c04": 2,
+      "c05": 0,
+      "c06": 1,
+      "c07": 0,
+      "c08": 1,
+      "c09": 1,
+      "c10": 0,
+      "c11": 1,
+      "c12": 2,
+      "c13": 1,
+      "c14": 1,
+      "c15": 1
+    }
+  },
+  "officialLayout": {
+    "unit": "percent",
+    "cards": {
+      "c01": {
+        "x": 4,
+        "y": 18
+      },
+      "c02": {
+        "x": 30,
+        "y": 21
+      },
+      "c03": {
+        "x": 57,
+        "y": 21
+      },
+      "c04": {
+        "x": 84,
+        "y": 11
+      },
+      "c05": {
+        "x": 4,
+        "y": 3
+      },
+      "c06": {
+        "x": 30,
+        "y": 3
+      },
+      "c07": {
+        "x": 4,
+        "y": 33
+      },
+      "c08": {
+        "x": 30,
+        "y": 38
+      },
+      "c09": {
+        "x": 57,
+        "y": 38
+      },
+      "c10": {
+        "x": 4,
+        "y": 72
+      },
+      "c11": {
+        "x": 30,
+        "y": 66
+      },
+      "c12": {
+        "x": 57,
+        "y": 75
+      },
+      "c13": {
+        "x": 30,
+        "y": 53
+      },
+      "c14": {
+        "x": 30,
+        "y": 87
+      },
+      "c15": {
+        "x": 84,
+        "y": 87
+      }
+    }
+  }
+}

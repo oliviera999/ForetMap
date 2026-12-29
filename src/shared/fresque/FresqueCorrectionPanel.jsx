@@ -1,4 +1,4 @@
-import { ARROW_COLORS, FRESQUE_LIMITS, LINK_CATEGORY_MARKS } from './fresqueCore.js';
+import { ARROW_COLORS, FRESQUE_LIMITS, LINK_CATEGORY_MARKS, uiText } from './fresqueCore.js';
 
 const SUMMARY_ORDER = ['trouvee', 'inversee', 'raccourci', 'piege', 'a_discuter'];
 
@@ -45,8 +45,7 @@ export function FresqueCorrectionPanel({
         <div className="fm-fresque-panel__block">
           <h2>Comprendre</h2>
           <p>
-            Tes {placedIds.length} cartes sont posées. Compare maintenant tes flèches avec la
-            correction officielle : chaque flèche reçoit un repère, et rien n’est perdu.
+            Tes {placedIds.length} cartes sont posées. {uiText(model, 'compareIntro')}
           </p>
           {!readOnly ? (
             <button
@@ -135,7 +134,7 @@ export function FresqueCorrectionPanel({
                   onClick={onOpenOfficial}
                   data-testid="fm-fresque-open-official"
                 >
-                  Voir la correction officielle
+                  {uiText(model, 'openCorrection')}
                 </button>
                 <button
                   type="button"
@@ -144,7 +143,7 @@ export function FresqueCorrectionPanel({
                   onClick={onTogglePreview}
                   data-testid="fm-fresque-preview-toggle"
                 >
-                  {previewActive ? 'Revenir à ma fresque' : 'Disposition officielle'}
+                  {previewActive ? 'Revenir à ma fresque' : uiText(model, 'layoutButton')}
                 </button>
               </div>
             </div>
@@ -226,7 +225,7 @@ export function FresqueCorrectionPanel({
                   onClick={onAddNote}
                   data-testid="fm-fresque-add-note-panel"
                 >
-                  Coller un post-it « que peut-on faire ? »
+                  {uiText(model, 'noteButton')}
                 </button>
                 <button
                   type="button"
@@ -259,10 +258,7 @@ export function FresqueCorrectionPanel({
                   </button>
                 ) : null}
               </div>
-              <p className="fm-fresque-panel__hint">
-                L’image exportée porte toujours le crédit de La Fresque du Climat (licence CC
-                BY-NC-ND).
-              </p>
+              <p className="fm-fresque-panel__hint">{uiText(model, 'exportNote')}</p>
             </div>
           ) : null}
         </>

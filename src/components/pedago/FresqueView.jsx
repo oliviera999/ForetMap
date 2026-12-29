@@ -6,14 +6,14 @@ import { useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
 import { HelpPanel } from '../HelpPanel.jsx';
 import { useHelp } from '../../hooks/useHelp.js';
 import { resolveHelpPanelSection } from '../../utils/helpResolve.js';
-import { buildDeckModel } from '../../shared/fresque/fresqueCore.js';
+import { buildDeckModel, uiText } from '../../shared/fresque/fresqueCore.js';
 import { FresqueBoard } from '../../shared/fresque/FresqueBoard.jsx';
 import { ModuleLearnerOffBanner } from './ModuleLearnerOffBanner.jsx';
 import { FresqueTeacherPanel } from './FresqueTeacherPanel.jsx';
 
 /**
- * Onglet « Fresque » de ForetMap : choix du jeu (un seul aujourd'hui : La Fresque du Climat,
- * version Enfant), du plateau personnel ou d'équipe, puis le plateau partagé `FresqueBoard`
+ * Onglet « Fresque » de ForetMap : choix du jeu (le premier est présélectionné), du plateau
+ * personnel ou d'équipe, puis le plateau partagé `FresqueBoard`
  * avec l'appel réseau injecté. Le prof dispose d'une vue de suivi en lecture seule
  * (`FresqueTeacherPanel`, lot 6).
  */
@@ -58,23 +58,28 @@ export function FresqueView({
   // « Ajouter à mon carnet » : réutilise la création d'article + l'envoi d'image du carnet
   // (`POST /api/user-journal/me/articles`, puis `/assets`), si le module carnet est allumé.
   const journalEnabled = publicSettings?.modules?.observations_enabled !== false;
-  const exportToJournal = useCallback(async ({ dataUrl, title }) => {
-    const created = await api('/api/user-journal/me/articles', 'POST', {
-      title: `Fresque : ${title}`.slice(0, 180),
-      bodyMarkdown: [
-        '## Ma fresque',
-        '',
-        'Image exportée depuis l’activité Fresque du Climat.',
-        '',
-        '## Ce que je retiens :',
-        '',
-        '',
-      ].join('\n'),
-    });
-    const articleId = created?.article?.id;
-    if (!articleId) throw new Error('Article du carnet non créé');
-    await api(`/api/user-journal/me/articles/${articleId}/assets`, 'POST', { imageData: dataUrl });
-  }, []);
+  const exportToJournal = useCallback(
+    async ({ dataUrl, title }) => {
+      const created = await api('/api/user-journal/me/articles', 'POST', {
+        title: `Fresque : ${title}`.slice(0, 180),
+        bodyMarkdown: [
+          '## Ma fresque',
+          '',
+          uiText(detail.model, 'journalNote'),
+          '',
+          '## Ce que je retiens :',
+          '',
+          '',
+        ].join('\n'),
+      });
+      const articleId = created?.article?.id;
+      if (!articleId) throw new Error('Article du carnet non créé');
+      await api(`/api/user-journal/me/articles/${articleId}/assets`, 'POST', {
+        imageData: dataUrl,
+      });
+    },
+    [detail],
+  );
   const restartBoard = useCallback(async () => {
     if (!board?.id) return;
     const ok = await confirm({
@@ -131,7 +136,7 @@ export function FresqueView({
         if (cancelled) return;
         const list = Array.isArray(d?.decks) ? d.decks : [];
         setDecks(list);
-        setDeckId((prev) => prev || (list.length === 1 ? list[0].id : null));
+        setDeckId((prev) => prev || list[0]?.id || null);
       })
       .catch((err) => !cancelled && setError(err?.message || 'Chargement impossible'));
     return () => {
@@ -249,8 +254,33 @@ export function FresqueView({
           </button>
         </div>
       ) : null}
+      {decks.length > 1 && (mode === 'follow' || !board) ? (
+        <div
+          className="fm-fresque-levels fm-fresque-decks"
+          role="radiogroup"
+          aria-label="Jeu de cartes"
+        >
+          {decks.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              role="radio"
+              aria-checked={d.id === deckId ? 'true' : 'false'}
+              className="fm-fresque-level__option"
+              onClick={() => setDeckId(d.id)}
+              data-testid={`fm-fresque-deck-${d.id}`}
+            >
+              <strong>{d.title}</strong>
+              <small>
+                {d.audience} · {d.cardCount} cartes
+              </small>
+            </button>
+          ))}
+        </div>
+      ) : null}
       {mode === 'follow' && canFollow ? (
         <FresqueTeacherPanel
+          key={deckId}
           deckId={deckId}
           model={detail?.model || null}
           publicBase={detail?.publicBase || ''}
@@ -259,23 +289,6 @@ export function FresqueView({
       ) : null}
       {mode === 'play' ? (
         <>
-          {decks.length > 1 && !board ? (
-            <div className="fm-fresque-levels" role="radiogroup" aria-label="Jeu de cartes">
-              {decks.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={d.id === deckId ? 'true' : 'false'}
-                  className="fm-fresque-level__option"
-                  onClick={() => setDeckId(d.id)}
-                >
-                  <strong>{d.title}</strong>
-                  <small>{d.audience}</small>
-                </button>
-              ))}
-            </div>
-          ) : null}
           {deckId && detail && !board ? (
             <div className="fm-panel" data-testid="fm-fresque-picker">
               <h2 style={{ marginTop: 0 }}>{deckSummary?.title}</h2>

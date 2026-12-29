@@ -42,6 +42,7 @@ import {
   setTutorialDone,
   setViewport,
   stepForLot,
+  uiText,
   updateNote,
 } from './fresqueCore.js';
 import { pctToSvg } from './fresqueGeometry.js';
@@ -534,7 +535,7 @@ export function FresqueBoard({
       }
       setLinkSourceId(cardId);
       if (opts.keyboard) setLinkPicker({ from: cardId });
-      setAnnounce(`Choisis la carte que « ${model.cardsById[cardId]?.title} » provoque`);
+      setAnnounce(uiText(model, 'chooseTarget', cardId));
     },
     [linkSourceId, model],
   );
@@ -678,7 +679,7 @@ export function FresqueBoard({
     const licence = model.deck.specialCards.licence;
     setLightbox({
       gallery: [
-        { src: `${publicBase}${licence.verso}`, caption: 'Correction officielle' },
+        { src: `${publicBase}${licence.verso}`, caption: uiText(model, 'correctionCaption') },
         { src: `${publicBase}${licence.recto}`, caption: licence.alt },
       ],
       index: 0,
@@ -710,13 +711,13 @@ export function FresqueBoard({
     try {
       const { blob, filename } = await buildPng();
       downloadBlob(blob, filename);
-      setAnnounce('Image exportée, avec le crédit de la Fresque du Climat');
+      setAnnounce(uiText(model, 'exportAnnounce'));
     } catch (err) {
       showToast(err?.message || 'Export impossible');
     } finally {
       setExporting(false);
     }
-  }, [buildPng, showToast]);
+  }, [buildPng, model, showToast]);
   const exportToJournal = useCallback(async () => {
     if (!onExportToJournal) return;
     setExporting(true);
@@ -1061,7 +1062,7 @@ export function FresqueBoard({
           dialogClassName="fm-fresque-dialog"
           ariaLabel="Relier à une carte"
         >
-          <h2>« {model.cardsById[linkPicker.from]?.title} » provoque…</h2>
+          <h2>{uiText(model, 'pickerTitle', linkPicker.from)}</h2>
           <div className="fm-fresque-levels">
             {Object.keys(state.cards)
               .filter((id) => id !== linkPicker.from)
@@ -1143,6 +1144,7 @@ export function FresqueBoard({
       <FresqueNoteDialog
         open={Boolean(noteDialog)}
         note={noteDialog?.note || null}
+        placeholder={uiText(model, 'notePlaceholder')}
         prompt={noteDialog && !noteDialog.note ? model.hints.completion?.notePrompt || '' : ''}
         onSave={saveNote}
         onDelete={deleteNote}
@@ -1169,7 +1171,7 @@ export function FresqueBoard({
           <FresqueOlu
             narrator={narrator}
             expression="complice"
-            text="Comme à l’atelier officiel, la correction vient à la fin. Tu peux passer en Explorateur à tout moment : rien ne sera perdu."
+            text={uiText(model, 'expertHint')}
           />
           <div className="fm-fresque-dialog__actions">
             <button
@@ -1223,7 +1225,7 @@ export function FresqueBoard({
                 setNoteDialog({ note: null });
               }}
             >
-              Coller un post-it « que peut-on faire ? »
+              {uiText(model, 'noteButton')}
             </button>
             <button
               type="button"

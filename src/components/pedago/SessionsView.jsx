@@ -518,6 +518,26 @@ function useTutorials(enabled) {
   return tutorials;
 }
 
+/** Jeux de cartes installés, proposés à l'étape « Fresque » d'une séance libre. */
+function useFresqueDecks(enabled) {
+  const [decks, setDecks] = useState([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    api('/api/fresques/decks')
+      .then((res) => {
+        if (!cancelled) setDecks(Array.isArray(res?.decks) ? res.decks : []);
+      })
+      .catch(() => {
+        if (!cancelled) setDecks([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+  return decks;
+}
+
 function useMapRoutes(mapId, enabled) {
   const [routes, setRoutes] = useState([]);
   useEffect(() => {
@@ -611,6 +631,7 @@ export function SessionConfigForm({
   const individuals = useIndividuals(isC || isCustom);
   const mapRoutes = useMapRoutes(mapId, isCustom);
   const tutorials = useTutorials(isCustom);
+  const fresqueDecks = useFresqueDecks(isCustom);
 
   const plantOptions = useMemo(
     () =>
@@ -768,6 +789,7 @@ export function SessionConfigForm({
           individuals={individuals}
           mapRoutes={mapRoutes}
           tutorials={tutorials}
+          fresqueDecks={fresqueDecks}
         />
       )}
 
