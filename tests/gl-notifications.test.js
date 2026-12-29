@@ -31,6 +31,7 @@ const { issueProjectionToken } = require('../lib/glProjection');
 const { initRealtime, shutdownRealtime } = require('../lib/realtime');
 const { evaluateManyGl } = require('../lib/glRewardsBatch');
 const notifs = require('../lib/glNotifications');
+const { REPONSES_DU_PROF } = require('../lib/glNotificationTextes');
 
 const stamp = Date.now();
 const ROUTE = '/api/gl/notifications';
@@ -447,7 +448,7 @@ test('temps réel : le signal ne part qu’aux écrans du joueur, sans contenu',
 });
 
 test('garde-fous : aucun mot interdit dans les textes fixes', () => {
-  for (const [cle, { title, body }] of Object.entries(notifs.REPONSES_DU_PROF)) {
+  for (const [cle, { title, body }] of Object.entries(REPONSES_DU_PROF)) {
     assert.equal(findForbiddenString(`${title} ${body}`), null, cle);
     assert.doesNotMatch(`${title} ${body}`, /faux|raté|perdu|classement|corbeau|partie|MJ/i, cle);
   }
