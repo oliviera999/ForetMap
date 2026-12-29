@@ -2,7 +2,7 @@
 
 /**
  * Migration 448 : QCM0653 donnait la griffe de sorcière pour américaine ; elle vient d'Afrique du
- * Sud. Les textes d'origine sont remplacés, un second passage ne change rien, une retouche à la
+ * Sud. Deux questions changent aussi de notion du programme. Les textes d'origine sont remplacés, un second passage ne change rien, une retouche à la
  * main reste. Tout se joue dans une transaction annulée : la base partagée ne garde rien.
  */
 
@@ -16,7 +16,7 @@ const { findForbiddenString } = require('../lib/shared/glGardeFousCore');
 
 const MIGRATION = splitSqlStatements(
   fs.readFileSync(
-    path.join(__dirname, '..', 'migrations', '448_gl_qcm0653_griffe_de_sorciere.sql'),
+    path.join(__dirname, '..', 'migrations', '448_gl_qcm_griffe_et_notions.sql'),
     'utf8',
   ),
 ).filter((s) => !/^SET NAMES/i.test(s.trim()));
@@ -107,4 +107,71 @@ test('448 : une retouche faite à la main reste', async () => {
     await corriger();
     assert.deepEqual(await lire(), prof);
   });
+});
+
+/** Joue la migration sur les notions données, dans une transaction annulée ; rend l'état final. */
+async function notionsApres(depart, passages = 1) {
+  const annuler = new Error('annuler');
+  let etat;
+  await assert.rejects(
+    withTransaction(async (tx) => {
+      await tx.execute("INSERT IGNORE INTO gl_biomes (slug, nom) VALUES ('landes', 'Landes')");
+      await tx.execute("INSERT IGNORE INTO gl_qcm_categories (slug, nom) VALUES ('t448', 'Test')");
+      let numero = 0;
+      for (const code of ['QCM0337', 'GQCM9256']) {
+        numero += 1;
+        await tx.execute('DELETE FROM gl_qcm_questions WHERE question_code = ?', [code]);
+        await tx.execute(
+          `INSERT INTO gl_qcm_questions
+             (question_code, biome_slug, categorie_slug, numero_dans_categorie, question, choix_a,
+              choix_b, choix_c, choix_d, choix_e, reponse_correcte, reponse_texte, statut,
+              created_at, updated_at)
+           VALUES (?, 'landes', 't448', ?, 'Q', 'a', 'b', 'c', 'd', 'e', 'A', 'a', 'actif', NOW(), NOW())`,
+          [code, numero],
+        );
+      }
+      for (const ligne of depart) {
+        await tx.execute(
+          'INSERT INTO gl_qcm_question_notions (question_code, notion_id, mode) VALUES (?, ?, ?)',
+          ligne,
+        );
+      }
+      for (let i = 0; i < passages; i += 1) {
+        for (const instruction of MIGRATION) await tx.execute(instruction);
+      }
+      etat = (
+        await tx.queryAll(
+          `SELECT question_code, notion_id, mode FROM gl_qcm_question_notions
+            WHERE question_code IN ('QCM0337', 'GQCM9256') ORDER BY question_code, notion_id`,
+        )
+      ).map((r) => [r.question_code, r.notion_id, r.mode]);
+      throw annuler;
+    }),
+    (e) => e === annuler,
+  );
+  return etat;
+}
+
+test('448 : le carbone bleu et le lombric rejoignent leur notion, une seule fois', async () => {
+  const depart = [
+    ['QCM0337', 'C3-ENV', 'exclusion'],
+    ['QCM0337', 'C3-MATORG', 'ajout'],
+    ['GQCM9256', 'C4-VIV', 'ajout'],
+  ];
+  const attendu = [
+    ['GQCM9256', 'C3-MATORG', 'ajout'],
+    ['GQCM9256', 'C4-VIV', 'ajout'],
+    ['QCM0337', 'C3-ENV', 'exclusion'],
+    ['QCM0337', 'C4-TERRE', 'ajout'],
+  ];
+  assert.deepEqual(await notionsApres(depart), attendu);
+  assert.deepEqual(await notionsApres(depart, 2), attendu);
+});
+
+test('448 : des notions déjà changées à la main restent', async () => {
+  const prof = [
+    ['GQCM9256', 'C3-ENV', 'ajout'],
+    ['QCM0337', 'C4-RESS', 'ajout'],
+  ];
+  assert.deepEqual(await notionsApres(prof), prof);
 });
