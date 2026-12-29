@@ -6,19 +6,22 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
   apiGL: (...args) => apiGLMock(...args),
 }));
 
-import { useGlJournalEmbedTitles } from '../../src/gl/hooks/useGlJournalEmbedTitles.js';
+import { playerJournalAdapter } from '../../src/gl/services/playerJournalAdapter.js';
+import { useJournalEmbedTitles } from '../../src/shared/journal/useJournalEmbedTitles.js';
 
 const EMBED_HTML =
   '<aside class="gl-journal-embed" data-gl-embed-type="spell" data-gl-ref="SL001"></aside>';
 
-describe('useGlJournalEmbedTitles', () => {
+describe('titres des éléments insérés dans le journal G&L', () => {
   beforeEach(() => {
     apiGLMock.mockReset();
   });
 
   test('injecte data-gl-title une fois les titres résolus', async () => {
     apiGLMock.mockResolvedValue({ titles: { 'spell|SL001': 'Flamme protectrice' } });
-    const { result } = renderHook(() => useGlJournalEmbedTitles(EMBED_HTML));
+    const { result } = renderHook(() =>
+      useJournalEmbedTitles(EMBED_HTML, playerJournalAdapter.resolveEmbeds),
+    );
 
     // Avant résolution : HTML d'origine (pas de titre)
     expect(result.current).toBe(EMBED_HTML);
@@ -33,14 +36,18 @@ describe('useGlJournalEmbedTitles', () => {
 
   test('sans encart, ne fait aucun appel et renvoie le HTML tel quel', () => {
     const html = '<p>Bonjour</p>';
-    const { result } = renderHook(() => useGlJournalEmbedTitles(html));
+    const { result } = renderHook(() =>
+      useJournalEmbedTitles(html, playerJournalAdapter.resolveEmbeds),
+    );
     expect(result.current).toBe(html);
     expect(apiGLMock).not.toHaveBeenCalled();
   });
 
   test('titre non résolu : conserve le HTML d’origine (repli CSS type · ref)', async () => {
     apiGLMock.mockResolvedValue({ titles: {} });
-    const { result } = renderHook(() => useGlJournalEmbedTitles(EMBED_HTML));
+    const { result } = renderHook(() =>
+      useJournalEmbedTitles(EMBED_HTML, playerJournalAdapter.resolveEmbeds),
+    );
     await waitFor(() => expect(apiGLMock).toHaveBeenCalled());
     expect(result.current).toBe(EMBED_HTML);
   });

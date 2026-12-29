@@ -143,8 +143,7 @@ describe.each(PRODUITS)('carte d’article — $nom', (p) => {
     const { container } = editer({ limits: { maxChars: 10 } });
     fireEvent.change(corps(), { target: { value: 'Beaucoup trop long' } });
     await waitFor(
-      () =>
-        expect(container.querySelector(p.erreur)).toHaveTextContent('Texte trop long (18 / 10'),
+      () => expect(container.querySelector(p.erreur)).toHaveTextContent('Texte trop long (18 / 10'),
       { timeout: 3000 },
     );
     expect(adapter.updateArticle).not.toHaveBeenCalled();
@@ -166,9 +165,18 @@ describe.each(PRODUITS)('carte d’article — $nom', (p) => {
     await waitFor(() => expect(corps().value).not.toContain('triton.jpg'));
   });
 
+  test('« Ajouter une image » est un bouton, donc accessible au clavier', () => {
+    const { container } = editer();
+    const ouvrir = vi.spyOn(container.querySelector('input[type="file"]'), 'click');
+    expect(bouton('Ajouter une image')).toHaveClass(...p.bouton);
+    fireEvent.click(bouton('Ajouter une image'));
+    expect(ouvrir).toHaveBeenCalledTimes(1);
+  });
+
   test('nombre d’images atteint : plus d’ajout possible', () => {
     const { container } = editer({ limits: { maxAssets: 1 } });
     expect(container.querySelector('input[type="file"]')).toBeDisabled();
+    expect(bouton('Ajouter une image')).toBeDisabled();
   });
 
   test('aperçu, et sélecteur d’éléments de l’application', async () => {
@@ -255,7 +263,9 @@ describe('ce qui reste propre à chaque application', () => {
       />,
     );
     const carte = screen.getByTestId('journal-article-edit');
-    expect(carte.querySelector('.gl-player-journal__article-meta')).toHaveTextContent(/Aride chaud/);
+    expect(carte.querySelector('.gl-player-journal__article-meta')).toHaveTextContent(
+      /Aride chaud/,
+    );
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(carte).not.toHaveTextContent(/carnet/i);
   });
