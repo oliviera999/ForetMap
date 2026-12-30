@@ -66,3 +66,37 @@ test('audit médias GL — les images requises de l’intro sont celles que l’
   assert.ok(requises.includes('intro_01_la-boite'));
   assert.ok(!requises.includes('intro_02_le-copiste'));
 });
+
+/** Les noms d'origine sous lesquels la médiathèque de prod porte les musiques (30/12/2026). */
+const MUSIQUES_DE_PROD = [
+  ...['jungle', 'jungle (1)', 'savane', 'savane (1)', 'desert', 'desert (2)'],
+  ...['mediterranee (1)', 'mediterranee (2)', 'foret caducifolie', 'foret caducifolie (2)'],
+  ...['landes', 'landes (2)', 'taiga', 'taiga (2)', 'toundra jour', 'toundra jour (2)'],
+  ...['toundra nuit', 'toundra nuit (2)'],
+];
+const son = (cle) => [cle, { relativePath: `media-library/audio/2026/06/${cle}.mp3` }];
+const musiques = (rows) => rows.filter((row) => row.category === 'audio-plateau');
+
+test('audit médias GL — les musiques sous leur nom d’origine sont reconnues, aucune ne manque', () => {
+  const report = audit(Object.fromEntries(MUSIQUES_DE_PROD.map(son)));
+  assert.deepEqual(musiques(report.missing), []);
+  assert.deepEqual(
+    musiques(report.ok)
+      .map((row) => row.slug)
+      .sort(),
+    [...MUSIQUES_DE_PROD].sort(),
+  );
+  assert.deepEqual(report.unwired, []);
+});
+
+test('audit médias GL — un milieu sans aucune musique est signalé, lui seul', () => {
+  // Une image homonyme n'est pas une musique.
+  const index = Object.fromEntries(MUSIQUES_DE_PROD.map(son));
+  delete index['landes (2)'];
+  index.landes = IMAGE_ENTRY;
+  assert.deepEqual(
+    musiques(audit(index).missing).map(({ ref, slug }) => ({ ref, slug })),
+    [{ ref: 'monde 3, landes', slug: 'plateau-3_landes' }],
+  );
+  assert.equal(musiques(audit({}).missing).length, 9, 'les neuf milieux du voyage');
+});

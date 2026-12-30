@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : la médiathèque reconnaît les musiques du jeu
+
+- Le contrôle de la médiathèque signalait dix musiques « obligatoires manquantes » alors que le jeu les joue sous leur nom
+  d'origine (`jungle`, `desert (2)`…). Il ne signale plus qu'un milieu du voyage sans aucune musique.
+- Ces musiques portent maintenant le badge « Utilisée » : elles passaient pour inutiles, et donc bonnes à supprimer.
+
 ### Ajouté — G&L : onze indices peints sur les plateaux
 
 - Onze zones de chasse ont enfin leur dessin : okapi, fourmis et suricates (monde 1) ; fennec, oryx, pins après le feu
@@ -195,6 +201,7 @@ Suite de l'audit du 30 décembre 2026 (`docs/AUDIT_GL_INTERFACE_2026-12-30.md`).
   dans la fenêtre du prof.
 - « Le pacte du seuil » est signé « — S. », et non plus « le passeur » (`DEC-204`, migration `447`).
 - Les deux polices (licence OFL) ne se chargent qu'avec ces écrans : rien de plus à la connexion, ni dans ForêtMap.
+
 ### Corrigé — les heures affichées sont justes partout
 
 - Une partie des dates (forum, journal, tours de jeu, connexions, historique…) s'affichait **une heure trop tard en hiver,
@@ -245,6 +252,7 @@ Suite de l'audit du 30 décembre 2026 (`docs/AUDIT_GL_INTERFACE_2026-12-30.md`).
 
 - `docs/AUDIT_GL_MONDE_1_2026-12-29.md` : textes, images, questions et fiches de la jungle et de la savane. La jungle vient
   bien d'abord ; le récit projeté montre l'inverse. Constat seul, rien n'est corrigé.
+
 ### Corrigé — G&L : cinq tournures sur les oreilles, l'otocyon et le fennec
 
 - **L'otocyon** : son anecdote ne le dit plus « cousin éloigné » des renards, son lien avec les termites et un retour de
@@ -359,6 +367,7 @@ Suite de l'audit du 30 décembre 2026 (`docs/AUDIT_GL_INTERFACE_2026-12-30.md`).
 - **Intro sans son** sur les appareils des élèves (♪ l'allume) ; ses 9 Mo de musique ne se téléchargent que si on les joue.
 - `data/gl/audio-pack/PISTES.json` : provenance de chaque musique ; un test refuse une piste jouée sans l'être.
   Audit : `docs/AUDIT_SONS_GL_2026-12-28.md`.
+
 ### Corrigé — Réseau trophique : les constats restants de l'audit
 
 - **Lemming** (toundra, G&L) : sa photo était un dessin du lemming de Norvège, une autre espèce. Elle montre maintenant
@@ -407,6 +416,7 @@ Suite de l'audit du 30 décembre 2026 (`docs/AUDIT_GL_INTERFACE_2026-12-30.md`).
   au lieu de « Chapitre 1 — … ». L'encart d'un monde pas encore atteint ne montre ni son titre ni son récit.
 - Le « +1 » du journal G&L compte 40 caractères écrits par l'élève. La couverture du livre G&L porte son nom, et les
   textes disent « journal ».
+
 ### Modifié — G&L : des totaux à la mesure des plateaux visités
 
 - **« Ma bourse et mes progrès »** (en touchant ses gemmes) : espèces et mots se comptent sur les mondes des parties de
@@ -416,6 +426,7 @@ Suite de l'audit du 30 décembre 2026 (`docs/AUDIT_GL_INTERFACE_2026-12-30.md`).
 - **Tutoriels** : la carte disparaît tant qu'aucun n'est publié ; les brouillons ne comptent plus.
 - **« Les espèces »** : l'élève rouvre le catalogue des mondes qu'il a déjà visités et peut finir de les étudier. Une
   fiche d'un monde quitté compte comme les autres.
+
 ### Corrigé — Réseau trophique de G&L, et le mot « nécrophagie » dans les deux jeux
 
 - **« La trame altérée », landes** : la chenille du damier mange la succise, pas la callune. La succise entre dans le

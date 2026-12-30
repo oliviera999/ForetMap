@@ -133,6 +133,25 @@ function morceauxDuBiome(canon, saison) {
   return Array.isArray(mapped) ? mapped : [];
 }
 
+/** Le milieu canonique et ses morceaux (`toundra_hiver` : la nuit polaire). */
+function morceauxDuMilieu(biomeSlug, saison = null) {
+  const biome = biomeSlug ? resolveBiome(biomeSlug) : null;
+  const canon = biome?.slugCanonique || normalizeBiomeSlugKey(biomeSlug);
+  return morceauxDuBiome(canon, saison || inferSaisonFromBiomeSlug(biomeSlug));
+}
+
+/**
+ * Les musiques propres à un milieu, sans le repli sur celles du plateau : `cles` présentes dans la
+ * médiathèque, `attendue` la première clé cherchée (contrôle de la médiathèque).
+ */
+export function musiquesDuMilieu(biomeSlug, keyIndex) {
+  const morceaux = morceauxDuMilieu(biomeSlug);
+  const cles = clesDesMorceaux(morceaux, new Set(Object.keys(keyIndex || {})), (slug) =>
+    isAudioMediaKey(slug, keyIndex, { strict: true }),
+  );
+  return { cles, attendue: morceaux[0]?.[0] || null };
+}
+
 /**
  * Clés audio de la musique de plateau, dans l'ordre où les morceaux se relaient (vide : aucune).
  *
@@ -159,11 +178,7 @@ export function resolvePlateauAudioSlugs(
   const set = toSet(knownSlugs);
   const isAudio = (slug) => isAudioMediaKey(slug, keyIndex);
 
-  const biome = biomeSlug ? resolveBiome(biomeSlug) : null;
-  const canon = biome?.slugCanonique || normalizeBiomeSlugKey(biomeSlug);
-  const effectiveSaison = saison || inferSaisonFromBiomeSlug(biomeSlug);
-
-  const duBiome = clesDesMorceaux(morceauxDuBiome(canon, effectiveSaison), set, isAudio);
+  const duBiome = clesDesMorceaux(morceauxDuMilieu(biomeSlug, saison), set, isAudio);
   if (duBiome.length) return duBiome;
   const parDefaut = clesDesMorceaux(
     morceauxDuBiome(DEFAULT_BIOME_BY_PLATEAU[n] || null, null),
