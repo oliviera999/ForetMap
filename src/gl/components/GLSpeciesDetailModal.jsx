@@ -21,6 +21,7 @@ import { GLLearningAcknowledgeButton } from './GLLearningAcknowledgeButton.jsx';
 import { GLJournalImportButton } from './GLJournalImportButton.jsx';
 import { GLFeuilletDiscoveryPopover } from './GLFeuilletDiscoveryPopover.jsx';
 import { GLTracePassage } from './GLTracePassage.jsx';
+import { GLSpeciesClades } from './GLSpeciesClades.jsx';
 import { apiGL } from '../services/apiGL.js';
 import { readGlDemoModeFromUrl } from '../utils/glDemoMode.js';
 
@@ -371,6 +372,7 @@ export function GLSpeciesDetailModal({
         ) : null}
 
         <div className="gl-species-detail-modal__scroll">
+          <GLSpeciesClades key={speciesCode} species={species} staff={staff} />
           {sectionsDeLaFicheGl(species, { staff }).map((section) => (
             <SpeciesDetailFieldsSection
               key={section.id}

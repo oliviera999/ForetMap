@@ -484,6 +484,44 @@ Les groupes structurent la vie pédagogique :
   l'administrateur pour trancher. Une activité du cours peut aussi ouvrir ForetMap déjà
   connecté (voir [La rentrée avec Moodle](rentree-moodle.md)).
 
+### Composer des équipes
+
+Dans la liste des groupes, le bouton **« Équipes »** ouvre la fenêtre « Composer des
+équipes ». L'application répartit les élèves du groupe et de ses sous-groupes :
+
+1. Choisir le **nombre d'équipes**, ou le nombre d'**élèves par équipe, au plus** (4 au
+   départ). Les équipes ont la même taille, à un élève près.
+2. Décocher les **absents**.
+3. Au besoin, demander que deux élèves soient **ensemble** ou **séparés**. Si une demande ne
+   peut pas être tenue, la fenêtre le dit et propose quand même des équipes.
+4. Au besoin, cocher **« Répartir aussi les élèves selon leurs tâches validées »**, pour ne
+   pas réunir tous les plus actifs. Ce compte ne sert qu'au tirage : aucun chiffre n'est
+   affiché ni imprimé, et aucune équipe n'est classée.
+5. **« Composer les équipes »**, puis **« Refaire un tirage »** autant de fois qu'on veut.
+
+**« Copier »** donne la liste en texte ; **« Imprimer »** sort une feuille à afficher, avec les
+prénoms suivis de l'initiale du nom (« Lina B. »). Deux élèves au même prénom et à la même
+initiale sont départagés par une ou plusieurs lettres de plus.
+
+> ⚠️ **Point d'attention** — les équipes et les demandes « ensemble » / « séparés » ne sont
+> **pas enregistrées** : copiez ou imprimez avant de fermer la fenêtre. Un élève n'y a pas
+> accès, et un prof de classe ne compose que dans ses groupes.
+
+### Imprimer la feuille de QR codes
+
+Dans la liste des groupes, le bouton **« QR codes »** ouvre une feuille A4 à imprimer et à
+afficher en classe. Elle porte le nom du groupe et, avec leurs adresses en clair :
+
+- **« Me connecter »** : l'écran de connexion. Chaque élève y entre avec son propre compte ;
+  le code ne connecte personne à sa place.
+- **« Faire la visite »** : la Visite sans compte, qui s'ouvre directement.
+
+Si la Visite sans compte est fermée dans les réglages, son QR code n'est pas proposé et la fenêtre
+le dit. Une feuille déjà imprimée mène alors à l'écran de connexion.
+
+Les adresses sont les mêmes pour toutes les classes : le nom du groupe est écrit sur la feuille,
+jamais dans une adresse. Les QR codes sont dessinés sur votre appareil, sans service extérieur.
+
 ## Un seul compte pour ForetMap et Gnomes & Licornes
 
 Depuis septembre 2026, un élève qui joue à Gnomes & Licornes n'a **qu'un seul compte** :

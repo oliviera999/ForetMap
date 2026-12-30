@@ -1,7 +1,7 @@
 # Audit — ce qui peut être partagé ou transféré entre ForetMap et Gnomes & Licornes — 29 décembre 2026
 
-Instantané daté, code en v1.299.0, production lue le 29/12/2026. **Suites : T1 à T19 traités dans la même
-livraison** (§ 9) ; T20 à T28 restent ouverts. Cet audit prolonge [`PARTAGE_FM_GL.md`](./PARTAGE_FM_GL.md) (grille de décision,
+Instantané daté, code en v1.299.0, production lue le 29/12/2026. **Suites : T1 à T28
+traités** (§ 9) ; de T27, les clés de détermination ne sont pas reprises. Cet audit prolonge [`PARTAGE_FM_GL.md`](./PARTAGE_FM_GL.md) (grille de décision,
 lots A et B livrés) et [`AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md`](./AUDIT_SHARED_REFACTO_BUGS_2026-12-20.md) ;
 il ne les remplace pas.
 
@@ -282,6 +282,22 @@ T1 à T19 : traités le 29/12/2026, détail dans `CHANGELOG.md`. Ce que le trava
 - **T18.** Défauts anciens des imports de G&L, gardés tels quels : une question importée sur un emplacement déjà pris
   (biome, catégorie, numéro) remplace l'autre sans prévenir ; un statut vide réactive une question désactivée ; le
   réimport d'un export du lore remet l'ordre des chapitres à 0.
+
+T20 à T28 : traités le 29/12/2026, dans une seconde livraison.
+
+- **T20.** Dates et pluriels ont un module commun ; six homonymes restent à part, car ils ne rendent pas la même chose.
+- **T21.** Retrait complet du module. La table `gl_tutorials` reste en base, vide de tout usage.
+- **T22.** 13 animaux du jardin ont un son : 3 repris de G&L, 10 nouveaux (iNaturalist, CC0 ou CC BY). La cigale de G&L
+  n'est pas celle du jardin, son enregistrement n'est pas repris.
+- **T23.** Réutilise le service de ForetMap. Le poids adulte ne se pré-remplit pas.
+- **T24.** Une seule carte d'édition ; ses deux habillages gardent leurs mots et leurs classes.
+- **T25.** Rien n'est enregistré et aucun chiffre d'élève n'est montré : ForetMap n'a toujours qu'une équipe.
+- **T26.** Deux adresses publiques, sans jeton : la connexion et la Visite. Pas de vitrine comme dans G&L.
+- **T27.** Les 279 espèces de G&L sont rattachées aux groupes emboîtés (migration `451`). **Clés de détermination non
+  reprises** : 37 clés dans ForetMap et aucun parcours enregistré, l'usage est à voir d'abord. Une espèce ajoutée dans
+  l'éditeur de G&L reste sans groupe, faute de champ de saisie.
+- **T28.** Les avis adressés à un élève sont gardés 60 jours (migration `450`). Un avis ne s'ouvre pas encore sur l'écran
+  qu'il annonce.
 
 ## 10. Sources
 

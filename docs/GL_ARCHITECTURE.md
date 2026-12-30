@@ -31,7 +31,7 @@ Couches **autorisées** (sans fusionner auth, thème `gl-theme` ni catalogues m�
 | Miroir serveur visite | `lib/visit-pack/` via **`npm run sync:visit-pack-lib`**                                                                                         | Validation packs visite                                                                                                                                                                                                                                                                                  |
 | Renderer mascotte     | `src/shared/mascot/VisitMapMascotRenderer.jsx` via `GLMascotRenderer`                                                                           | Mascottes `foretmap` dans le plateau GL                                                                                                                                                                                                                                                                  |
 | Collab                | `lib/shared/contextCommentsCore.js` (qui s'appuie sur `lib/shared/reactionEmojiCore.js`, lui-même aussi requis par `routes/forum.js`)           | Routeur fin `routes/context-comments.js` (ForetMap) et `routes/staff-plan.js` (Plan)                                                                                                                                                                                                                     |
-| Progression lecture   | `lib/shared/learningAckCore.js`, `src/shared/components/LearningAcknowledgeButton.jsx`                                                          | Accusés « lu / appris / étudié » (ForêtMap tutos + GL espèces, glossaire, tutos via `routes/gl/learning.js` et table `gl_learning_acknowledgements`)                                                                                                                                                     |
+| Progression lecture   | `lib/shared/learningAckCore.js`, `src/shared/components/LearningAcknowledgeButton.jsx`                                                          | Accusés « lu / appris / étudié » (ForêtMap tutos + GL espèces, glossaire via `routes/gl/learning.js` et table `gl_learning_acknowledgements`)                                                                                                                                                            |
 | Statistiques joueurs  | `lib/glPlayerStats.js`, `routes/gl/stats.js`, `src/gl/components/GLStatsView.jsx`                                                               | Stats perso (`GET /api/gl/stats/me`) et collectives classe (`GET /api/gl/stats/class`, permission `gl.players.manage`) — vitalité + apprentissages                                                                                                                                                       |
 | Identité / groupes    | `lib/glGroupBridge.js`, `lib/glPlayerIdentity.js`, `lib/glIdentityReconcile.js`, `groups` + `group_members`, `gl_classes.foretmap_group_id`     | **Identités unifiées** (migration 211) : chaque joueur GL a un compte `users` lié (FK `fk_gl_players_user`), qui porte mot de passe, e-mail, `google_sub`, `password_must_reset`, `token_epoch` ; `gl_players` ne garde que le gameplay. Classe GL ↔ groupe ForetMap miroir. Rapport / rattrapage : `GET | POST /api/gl/admin/players/reconcile` |
 
@@ -42,6 +42,14 @@ Le noyau `contextCommentsCore` sert ForetMap et le Plan. La table commune `conte
 garder d'anciennes lignes `gl_*` : aucune route ne les sert, et la purge comme l'export d'un compte
 joueur continuent de les traiter. Un ancien réglage `modules.context_comments_enabled` resté dans
 `gl_settings` est ignoré.
+
+**Tutoriels** : G&L n'en a plus (T21 de l'audit des transferts, 29/12/2026 : module coupé en production,
+aucune ligne). La table `gl_tutorials` (migration 086) **reste en place, sans migration de
+suppression** : revenir à une version antérieure du code doit rester possible. Une ancienne valeur
+`tutorial` (accusé, lien ou politique de conditionnement, verrou, import du journal, canal de
+feuillets, réglage `modules.tutorials_enabled`) est ignorée ou affichée avec son libellé figé ; elle
+ne se crée plus. Test : `tests/gl-tutoriels-retires.test.js`. Les tutoriels de ForetMap
+(`/api/tutorials`) ne sont pas concernés.
 
 ## Routage produit
 
@@ -302,7 +310,7 @@ Composition automatique (conception : [GL_EQUIPES_AUTO_CONCEPTION.md](GL_EQUIPES
 
 | Couche          | Emplacement                                                                                                                                                                                                                                    | Rôle                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Moteur pur      | `lib/gl/teamComposition.js`                                                                                                                                                                                                                    | Graine déterministe (FNV-1a + xorshift), fonction de coût pondérée par recette (`RECIPE_WEIGHTS`), recherche locale par échanges (`computeComposition`), verrous/épingles                                                                                                                                                                                                                                                                                                                     |
+| Moteur pur      | `lib/shared/teamCompositionCore.js` (commun avec ForetMap), `lib/gl/teamComposition.js` (recettes, rôles, vitalité, peuples)                                                                                                                   | Graine déterministe (FNV-1a + xorshift), fonction de coût pondérée par recette (`RECIPE_WEIGHTS`), recherche locale par échanges (`computeComposition`), verrous/épingles                                                                                                                                                                                                                                                                                                                     |
 | Nommage pur     | `lib/gl/teamNaming.js`                                                                                                                                                                                                                         | Noms tirés du vocabulaire du chapitre (titre, biomes, plateau, repli « Équipe N »), palette de couleurs, mascottes parmi les packs publiés typés (gnome/licorne) sans doublon, alternance des peuples                                                                                                                                                                                                                                                                                         |
 | Profils (v2)    | `lib/gl/teamProfileAxes.js`                                                                                                                                                                                                                    | Six axes (savoir, exploration, échange, générosité, initiative, assiduité) : `loadProfileSignals` (une requête par table source existante) puis `normalizeAxes` pur — scores 0–1 relatifs à la classe, shrinkage k = 10, rôle dominant. Calcul à la volée, jamais persisté ni renvoyé ; recettes `mixed` / `roles` / `homogeneous`, réglage `gameplay.team_composition_profile_recipes_enabled`                                                                                               |
 | Historique      | `lib/glTeamCompositionHistory.js`                                                                                                                                                                                                              | Paires de coéquipiers des parties passées de la classe (`gl_team_members ⋈ gl_games ⋈ gl_teams`, pondération `0.8^rang`, 12 parties max), taux de brassage (`computeMixingRate`)                                                                                                                                                                                                                                                                                                              |
@@ -377,6 +385,8 @@ Tables GL préfixées `gl_` :
     suppression). Le client (`GLForumView`) recharge sans « Chargement… », après un
     délai aléatoire (`jitteredRefreshDelay`) pour étaler la charge. Les sockets ForetMap ne
     rejoignent pas cette room, et une socket GL ne reçoit pas `forum:changed` ForetMap.
+  - room `gl:player:{id}` : salle personnelle, rejointe d'office par la socket d'un **compte
+    joueur** seulement ; émission `gl:notifications:new` via `emitGlNotificationToPlayers()`
 - **Revérification des sockets GL** (audit G&L du 30/11, A13) : le middleware garde les claims
   vérifiés (`socket.data.claims`). `revalidateGlSocket(socket)` ré-hydrate le compte
   (`hydrateGlAuthFromClaims`) : `null` → `disconnect(true)` ; sinon `socket.data.auth` est
@@ -432,21 +442,42 @@ capabilities })`. `GLForumView` fournit `apiGL`, `/api/gl/forum/config` et le te
 
 ### Surcouches UI transverses : notifications et fiches
 
-Ces surcouches vivent côté client : elles n'ajoutent pas de canal serveur et ne doivent pas
-contourner les droits rejoués par les routes `/api/gl/*`.
+Ces surcouches ne doivent pas contourner les droits rejoués par les routes `/api/gl/*`.
 
 #### Centre de notifications
 
 Le centre de notifications GL est monté par `GLAppShell` seulement si le module
-`modules.notifications_enabled` est actif et si l'utilisateur n'est pas un invité. Les éléments
-sont stockés dans `localStorage` **par compte**, sous `gl_notifications:<userType>:<userId>`, par
+`modules.notifications_enabled` est actif et si l'utilisateur n'est pas un invité. Il réunit deux
+sources, triées par date.
+
+**Serveur** (`gl_notifications`, migration 450 ; `lib/glNotifications.js`, `GET /api/gl/notifications`,
+`useGLServerNotifications`) : ce qui est adressé à **un joueur** et reste utile hors séance.
+
+| Gardé (`kind`)                                                 | Pourquoi                                                                                  |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `badge`                                                        | il arrive souvent la nuit, à la clôture ou de la main du prof                             |
+| `don`                                                          | celui qui reçoit n'est pas forcément là                                                   |
+| `page_offerte`                                                 | l'offre se fait tour clos ; l'absent la découvre ainsi                                    |
+| `lettre`, `mentorat`, `chimere`, `forum`                       | le prof relit et répond après la séance                                                   |
+| **Non gardé**                                                  |                                                                                           |
+| narration, dés, Souffle, page lue par le Passeur ou page tenue | moments de la classe entière : direct, journal de partie, « pages neuves » de « Mon sac » |
+| page ou chimère non retenue                                    | rien à annoncer : l'état se lit là où l'élève peut agir                                   |
+| annonces et échanges à deux du Marché                          | éteints par défaut, et suivis dans le Marché                                              |
+
+Une annonce s'écrit **après** la transaction, par `fireAndForget` : jamais bloquante. Rien pour une
+tablette d'équipe, la projection ou un invité. Le rangement (liste, « lu », purge) est commun avec
+ForetMap (`lib/shared/notificationStore.js`). Le signal `gl:notifications:new`, dans la salle
+personnelle `gl:player:{id}`, ne porte que le genre : l'écran relit la liste.
+
+**Direct** : la narration du prof, sur l'appareil. Un avis local dont l'`id` est la `key` d'un avis du
+serveur s'efface devant lui. Ces éléments locaux sont stockés dans `localStorage` **par compte**, sous `gl_notifications:<userType>:<userId>`, par
 `useGLNotificationCenter(glNotificationAccountKey(auth))`. Sur une tablette partagée, un élève ne voit donc pas les
 notifications du précédent. Sans compte ou en session invitée, rien n'est écrit sur l'appareil. L'ancienne clé commune
 `gl_notifications` est supprimée au premier montage, sans être attribuée à personne :
 
 - format attendu : `id`, `category`, `title`, `body`, `ts`, `read` ;
-- limite client : 50 entrées, les plus récentes en tête ;
-- actions locales : « Tout marquer lu » et « Vider » ;
+- limite : 50 entrées par source, les plus récentes en tête ;
+- « Tout marquer lu » et « Vider » agissent sur les deux sources ;
 - rendu : `GLNotificationsCenter`, regroupement et dates relatives via
   `src/shared/notifications/notificationCenterCore.js`.
 
@@ -504,7 +535,7 @@ biomes. Les contraintes à conserver :
 
 - Hook partagé : [`src/shared/hooks/usePrefersReducedMotion.js`](../src/shared/hooks/usePrefersReducedMotion.js) (popovers, plateau, etc.).
 - Variables modale/toast thématisées sous `.gl-app` : `--fm-modal-*`, `--fm-toast-*`.
-- Les modules GL (forum, tutoriels, journal de partie, **carnet personnel** `my-journal`, musique de zones, notifications, aide) ont des styles dédiés dans `gl-theme.css` pour rester homogènes avec le shell GL. (Les styles `.gl-context-comments` ont été retirés en v1.90.1 avec le composant jamais monté ; à réécrire le jour où l’UI sera câblée.)
+- Les modules GL (forum, journal de partie, **carnet personnel** `my-journal`, musique de zones, notifications, aide) ont des styles dédiés dans `gl-theme.css` pour rester homogènes avec le shell GL. (Les styles `.gl-context-comments` ont été retirés en v1.90.1 avec le composant jamais monté ; à réécrire le jour où l’UI sera câblée.)
 
 ### Carnet personnel joueur
 
@@ -517,9 +548,9 @@ biomes. Les contraintes à conserver :
 
 #### Import d'éléments appris
 
-- Le joueur peut **importer dans son carnet** un élément du site une fois **marqué appris/lu/découvert** (`gl_learning_acknowledgements`), marquage éventuellement **quiz-gaté** (`gl_resource_question_links` / `gl_resource_gating_policy`). Types couverts : espèce, glossaire, tutoriel, **glossaire lore, feuillet, page de contenu, écosystème (biome)**.
+- Le joueur peut **importer dans son carnet** un élément du site une fois **marqué appris/lu/découvert** (`gl_learning_acknowledgements`), marquage éventuellement **quiz-gaté** (`gl_resource_question_links` / `gl_resource_gating_policy`). Types couverts : espèce, glossaire, **glossaire lore, feuillet, page de contenu, écosystème (biome)**.
 - Backend : accusé générique `POST /api/gl/learning/mark/:resourceType/:ref` (types étendus dans `GL_MARKABLE`, `GL_RESOURCE_TYPES`, `LEARNING_TARGET_TYPES`) ; registre d'existence/titre `lib/glLearnableResources.js` ; import gaté sur l'acquisition (`POST /api/gl/player-journal/me/imports`).
-- Front : contrôle réutilisable `GLLearnAndImport` (marquer + importer) et `GLJournalImportButton`, déposés sur les pages d'éléments (écosystèmes, biodiversité, glossaires, tutoriels, feuillets, pages de contenu). L'onglet cible du lien « Voir » est mappé dans `utils/glJournalImportMeta.js`.
+- Front : contrôle réutilisable `GLLearnAndImport` (marquer + importer) et `GLJournalImportButton`, déposés sur les pages d'éléments (écosystèmes, biodiversité, glossaires, feuillets, pages de contenu). L'onglet cible du lien « Voir » est mappé dans `utils/glJournalImportMeta.js`.
 
 ### Lore — Carnet de Sélène et glossaire narratif
 

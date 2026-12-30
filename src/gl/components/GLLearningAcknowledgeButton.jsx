@@ -12,7 +12,7 @@ function renderLoupeAid({ presentationToken, onEliminate }) {
 }
 
 /**
- * Accusé de progression GL (espèce, glossaire, tutoriel) avec confirmation explicite.
+ * Accusé de progression GL (espèce, glossaire, page…) avec confirmation explicite.
  *
  * Le popover du contrôle de compréhension était réservé à ForetMap : G&L ouvrait une
  * modale pleine largeur, alors que le composant sous-jacent est le même. Il est désormais

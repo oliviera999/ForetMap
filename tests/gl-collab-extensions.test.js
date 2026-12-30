@@ -130,38 +130,6 @@ test('GL forum: crée un sujet, ajoute un post, verrouille en MJ', async () => {
     .expect(409);
 });
 
-test('GL tutorials: CRUD admin + accusé de lecture joueur', async () => {
-  const created = await request(app)
-    .post('/api/gl/tutorials')
-    .set('Authorization', `Bearer ${adminToken}`)
-    .send({
-      slug: `tuto-collab-${stamp}`,
-      title: 'Tutoriel collab',
-      bodyMarkdown: '# Bienvenue',
-      chapterId,
-    })
-    .expect(201);
-  const tutorialId = created.body?.id;
-  assert.ok(tutorialId);
-
-  await request(app)
-    .post(`/api/gl/learning/tutorials/${tutorialId}`)
-    .set('Authorization', `Bearer ${playerToken}`)
-    .send({ confirm: true })
-    .expect(200);
-
-  const reads = await request(app)
-    .get('/api/gl/tutorials/me/read-ids')
-    .set('Authorization', `Bearer ${playerToken}`)
-    .expect(200);
-  assert.ok((reads.body?.ids || []).includes(tutorialId));
-
-  await request(app)
-    .delete(`/api/gl/tutorials/${tutorialId}`)
-    .set('Authorization', `Bearer ${adminToken}`)
-    .expect(200);
-});
-
 test('GL journal: GET /api/gl/journal/games/:id liste les évènements', async () => {
   const res = await request(app)
     .get(`/api/gl/journal/games/${gameId}`)

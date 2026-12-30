@@ -86,7 +86,6 @@ test('descripteurs : tables, types, capacités, source des questions (inchangés
     'glossary',
     'lore_glossary',
     'species',
-    'tutorial',
   ]);
   assert.deepEqual(fm.capabilities, {
     levelFilter: true,

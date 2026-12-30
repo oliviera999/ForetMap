@@ -28,6 +28,7 @@ import {
   PlantPedagoFetchedSections,
 } from './PlantSummaryBlocks.jsx';
 import { PlantBiodivHeroPhoto, PlantMetaSections } from './PlantMetaSections.jsx';
+import { SpeciesSound } from './SpeciesSound.jsx';
 import { PlantDeterminationSection } from './PlantDeterminationSection.jsx';
 import { PlantCladeBreadcrumb } from './PlantCladeBreadcrumb.jsx';
 import { PlantHazardSection, PlantHealthRiskSection } from './PlantHazardSection.jsx';
@@ -219,6 +220,7 @@ export function PlantBiodiversityCatalogPreviewCard({
             Une ou plusieurs photos de cette fiche attendent une confirmation professeur.
           </p>
         ) : null}
+        <SpeciesSound plant={displayPlant} />
         {/* Le danger passe avant tout le reste, et hors d'un <details> : un avertissement
             de toxicité derrière un repli fermé n'avertit personne. */}
         <PlantHazardSection plant={displayPlant} onOpenGlossaryTerm={onOpenGlossaryTerm} />

@@ -207,7 +207,6 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
       'caravane',
       'journal',
       'stats',
-      'tutorials',
       'spells',
       'administrer',
     ]);
@@ -235,7 +234,6 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
     const modules = {
       ...allModules,
       journalEnabled: false,
-      tutorialsEnabled: false,
       forumEnabled: false,
       playerJournalEnabled: false,
       loreCarnetEnabled: false,
@@ -248,7 +246,6 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
     expect(eleve.map((t) => t.id)).toEqual(['maps', 'nature']);
     const prof = filterGlTabs({ modules, vitalityEnabled: true, showStaffAdminUi: true });
     expect(prof.map((t) => t.id)).not.toContain('journal');
-    expect(prof.map((t) => t.id)).not.toContain('tutorials');
     expect(prof.map((t) => t.id)).toContain('stats');
   });
 
@@ -398,11 +395,13 @@ describe('table de correspondance des anciens identifiants d’onglet', () => {
   });
 
   test('prof : il garde toutes ses vues', () => {
-    for (const id of ['journal', 'stats', 'tutorials', 'spells', 'mj', 'contents', 'settings']) {
+    for (const id of ['journal', 'stats', 'spells', 'mj', 'contents', 'settings']) {
       expect(resolveGlTabDestination(id, prof), id).toBe(id);
     }
     expect(resolveGlTabDestination('adventure', prof)).toBe('pages-caravane');
     expect(resolveGlTabDestination('joueurs', prof)).toBe('market');
+    // Onglet « Tutoriels » retiré (T21) : un onglet mémorisé mène aux règles.
+    expect(resolveGlTabDestination('tutorials', prof)).toBe('rules');
   });
 
   test('onglet inconnu, ou fermé pour la session → null (l’appelant prend l’accueil)', () => {

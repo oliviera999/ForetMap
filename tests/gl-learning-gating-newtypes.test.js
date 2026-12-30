@@ -3,7 +3,7 @@
 // A.1 — Quiz-gating des « nouveaux » types marquables du carnet joueur GL.
 // Prouve de bout en bout que « marquer appris » peut exiger un quiz pour
 // `content_page` et `ecosystem` (via l'endpoint générique /learning/mark),
-// exactement comme pour species/glossary/tutorial. Le core acceptait déjà ces
+// exactement comme pour species/glossary. Le core acceptait déjà ces
 // types ; ce test verrouille le comportement (consulter → quiz → confirmer → appris).
 
 require('./helpers/setup');

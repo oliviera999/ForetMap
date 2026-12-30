@@ -1,7 +1,5 @@
 import { IconCheck } from '../../shared/icons.jsx';
-
-/** Accord au pluriel français (suffixe vide ou « s »). */
-const plural = (n) => (n > 1 ? 's' : '');
+import { accordFr } from '../../shared/utils/pluralFr.js';
 
 /**
  * Invite « éléments validés masqués » de la vue Tâches.
@@ -23,11 +21,11 @@ export function TasksValidatedHiddenNotice({ tasksCount = 0, projectsCount = 0, 
   if (tasksCount <= 0 && projectsCount <= 0) return null;
   const parts = [];
   if (tasksCount > 0) {
-    const s = plural(tasksCount);
+    const s = accordFr(tasksCount, '');
     parts.push(`${tasksCount} tâche${s} validée${s} masquée${s}`);
   }
   if (projectsCount > 0) {
-    const s = plural(projectsCount);
+    const s = accordFr(projectsCount, '');
     parts.push(`${projectsCount} projet${s} validé${s} masqué${s}`);
   }
   return (

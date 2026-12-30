@@ -141,7 +141,6 @@ const GL_DISCOVERY_TOUR_TAB_KEYS = [
   'world',
   'rules',
   'lore-glossary',
-  'tutorials',
   'forum',
   'market',
   'stats',

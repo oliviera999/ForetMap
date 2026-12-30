@@ -123,7 +123,7 @@ Ce document centralise les commandes et la matrice de couverture pour Gnomes & L
 ### Validation Zod (O7) et utilitaires
 
 - `gl-learning.test.js`, `gl-learning-validation.test.js`
-- `gl-forum-query-validation.test.js`, `gl-tutorials-query-validation.test.js`, `gl-stats-query-validation.test.js`
+- `gl-forum-query-validation.test.js`, `gl-stats-query-validation.test.js`
 - `gl-marker-appearance.test.js`, `gl-marker-effects.test.js`, `gl-marker-lore-question-pool.test.js`, `gl-marker-present-question.test.js`, `gl-marker-question-pool.test.js`
 - `gl-norm-map-coords.test.js`, `gl-point-in-polygon.test.js`, `gl-pack-lib-mirror.test.js`, `gl-collab-extensions.test.js`
 
@@ -141,7 +141,9 @@ Principales zones :
   `GLSortPrix.test.jsx`, `GLVoyageurGainToast.test.jsx`,
   `GLLoupeButton.test.jsx`, `glVoyageurSounds.test.js`
 - **Notifications** : `useGLNotificationCenter.test.jsx` (narration MJ dédupliquée par id stable,
-  absence de boucle de rendu, identité stable du hook, stockage par compte)
+  absence de boucle de rendu, identité stable du hook, stockage par compte),
+  `useGLServerNotifications.test.jsx` (fusion avec le serveur, sans doublon ; signal, « lu », « Vider »)
+  et, côté serveur, `tests/gl-notifications.test.js` (occasions, isolement, purge, cascade)
 - **API client** : `apiGL.test.js`
 
 Liste complète : `Get-ChildItem tests-ui/gl -Recurse -Include *.test.js,*.test.jsx`.

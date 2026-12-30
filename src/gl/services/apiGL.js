@@ -10,8 +10,12 @@ import {
 import { sansIdRequete } from '../../shared/apiErrorText.js';
 import { fetchJsonWithRetry } from '../../shared/fetchJsonWithRetry.js';
 import { networkFailureMessageFor } from '../../shared/networkFailureMessages.js';
+import { configureReachabilityProbe } from '../../shared/networkStatus.js';
 import { isGlStaffAuth } from '../utils/glStaffView.js';
 import { GL_PANNE_RESEAU_EQUIPE } from '../constants/glPanneReseau.js';
+
+// Sonde de retour du réseau, sous le préfixe de l'application (même réglage que ForetMap).
+configureReachabilityProbe(withAppBase('/api/health'));
 
 const GL_SESSION_KEY = 'gl_session';
 /**

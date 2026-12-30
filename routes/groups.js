@@ -1,7 +1,7 @@
 const express = require('express');
 const crypto = require('node:crypto');
 const { queryAll, queryOne, execute, withTransaction } = require('../database');
-const { requireAuth } = require('../middleware/requireTeacher');
+const { requireAuth, hasPermission } = require('../middleware/requireTeacher');
 const asyncHandler = require('../lib/asyncHandler');
 const { publicErrorMessage } = require('../lib/shared/publicError');
 const { rethrowSlugConflict } = require('../lib/slugConflict');
@@ -14,6 +14,7 @@ const {
   findUsersOutsideManageScope,
   getAllGroups,
   getUserAccessibleGroupIds,
+  getScopedStudentIds,
 } = require('../lib/groupScope');
 const { z, validate } = require('../lib/validate');
 const { recomputeGroupMembersRoles, recomputeUsersRoles } = require('../lib/effectiveRole');
@@ -36,6 +37,14 @@ const { logAudit } = require('../lib/auditLog');
 const { slugify } = require('../lib/shared/slug');
 const { normalizeLearnerNiveau, LEARNER_NIVEAU_VALUES } = require('../lib/pedagoScales');
 const { groupNiveauAnnotations } = require('../lib/pedago/groupLevel');
+const {
+  BALANCES,
+  MIN_TEAM_COUNT,
+  MAX_STUDENTS,
+  MAX_PAIRS,
+  GroupTeamsError,
+  buildGroupTeams,
+} = require('../lib/groupTeams');
 
 const CURRICULUM_NIVEAU_ERROR = `curriculum_niveau invalide (${LEARNER_NIVEAU_VALUES.join('|')})`;
 
@@ -1020,6 +1029,82 @@ router.put(
       members: membersByGroup.get(groupId) || [],
       scopes: scopesByGroup.get(groupId) || [],
     });
+  }),
+);
+
+const studentIdSchema = z.coerce.string().trim().min(1).max(64);
+const studentPairsSchema = z
+  .array(
+    z.tuple([studentIdSchema, studentIdSchema]).refine(([a, b]) => a !== b, {
+      message: 'deux élèves différents attendus',
+    }),
+  )
+  .max(MAX_PAIRS)
+  .default([]);
+const TEAM_NUMBER_ERROR = `entier entre ${MIN_TEAM_COUNT} et ${MAX_STUDENTS} attendu`;
+const teamNumberSchema = z.coerce
+  .number(TEAM_NUMBER_ERROR)
+  .int(TEAM_NUMBER_ERROR)
+  .min(MIN_TEAM_COUNT, TEAM_NUMBER_ERROR)
+  .max(MAX_STUDENTS, TEAM_NUMBER_ERROR)
+  .optional();
+const composeTeamsBodySchema = z
+  .object({
+    team_count: teamNumberSchema,
+    team_size: teamNumberSchema,
+    absent_user_ids: z.array(studentIdSchema).max(1000).default([]),
+    together: studentPairsSchema,
+    apart: studentPairsSchema,
+    balance: z.enum(BALANCES).default('size'),
+    seed: z.string().trim().max(40).optional(),
+  })
+  .refine((b) => (b.team_count == null) !== (b.team_size == null), {
+    message: 'Indiquez soit le nombre d’équipes (team_count), soit leur taille (team_size)',
+  });
+
+/**
+ * « Composer des équipes » : tirage équilibré des élèves du groupe (sous-groupes compris), sans
+ * aucune écriture (`lib/groupTeams.js`). Les tâches validées ne servent qu'au calcul : jamais
+ * renvoyées, et réservées à qui peut déjà lire les statistiques du groupe.
+ */
+router.post(
+  '/:id/teams/compose',
+  requireGroupManagement,
+  validate({ body: composeTeamsBodySchema }),
+  asyncHandler(async (req, res) => {
+    const id = normalizeId(req.params.id);
+    const group = await queryOne('SELECT id, name FROM `groups` WHERE id = ? LIMIT 1', [id]);
+    if (!group) return res.status(404).json({ error: 'Groupe introuvable' });
+    if (!(await isGroupInManageScope(req.auth, id))) {
+      return res.status(403).json({ error: 'Groupe hors périmètre' });
+    }
+    const body = req.body;
+    if (
+      body.balance === 'participation' &&
+      !hasPermission(req.auth, 'stats.read.all') &&
+      !hasPermission(req.auth, 'stats.read.group')
+    ) {
+      return res
+        .status(403)
+        .json({ error: 'L’équilibre sur la participation demande la lecture des statistiques' });
+    }
+    const scope = await getScopedStudentIds(req.auth, { groupId: id });
+    try {
+      const result = await buildGroupTeams(scope, {
+        teamCount: body.team_count ?? null,
+        teamSize: body.team_size ?? null,
+        absentIds: body.absent_user_ids,
+        together: body.together,
+        apart: body.apart,
+        balance: body.balance,
+        seed: body.seed || null,
+      });
+      return res.json({ group: { id: group.id, name: group.name }, ...result });
+    } catch (err) {
+      if (err instanceof GroupTeamsError)
+        return res.status(err.status).json({ error: err.message });
+      throw err;
+    }
   }),
 );
 

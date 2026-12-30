@@ -26,7 +26,6 @@ const TAB_LABELS = {
   'tab:world': 'Introduction',
   'tab:spells': 'Sorts',
   'tab:rules': 'Règles du jeu',
-  'tab:tutorials': 'Tutoriels',
   'tab:forum': 'Forum',
   'tab:market': 'Marché',
   'tab:journal': 'Journal',

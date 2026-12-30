@@ -10,8 +10,7 @@ import {
 /**
  * Lot ecrans-8, étape 3, règle 5 — un geste fermé est absent, pas grisé, **y compris un
  * sous-onglet vide** : un forum sans aucun message ne se montre pas à un élève (le prof le
- * garde : c'est lui qui y écrit le premier) ; « Mon journal » suit son module ; les tutoriels ne
- * sont plus un sous-onglet d'élève.
+ * garde : c'est lui qui y écrit le premier) ; « Mon journal » suit son module.
  */
 
 const allModules = Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((k) => [k, true]));
@@ -36,14 +35,9 @@ describe('sous-onglets vides', () => {
     ).toBeNull();
   });
 
-  test('« Mon journal » tant que son module est éteint, et les tutoriels : absents', () => {
+  test('« Mon journal » tant que son module est éteint : absent', () => {
     const modules = { ...allModules, playerJournalEnabled: false };
     const ids = filterGlSubTabs('caravane', modules, { vitalityEnabled: true }).map((t) => t.id);
     expect(ids).not.toContain('my-journal');
-    for (const hub of ['carnet', 'nature', 'caravane', 'monde-gl']) {
-      expect(filterGlSubTabs(hub, allModules, { vitalityEnabled: true, chasse: true })).not.toEqual(
-        expect.arrayContaining([expect.objectContaining({ id: 'tutorials' })]),
-      );
-    }
   });
 });

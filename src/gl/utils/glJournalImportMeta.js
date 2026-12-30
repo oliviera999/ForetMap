@@ -1,14 +1,15 @@
 // Métadonnées d'affichage des éléments importés dans le carnet : libellé FR,
 // icône et onglet GL cible (navigation « Voir »). Les onglets GL sont plats
 // (cf. app-runtime : 'biodiversite', 'ecosystemes', 'glossary', 'lore-glossary',
-// 'tutorials', 'selene-carnet', 'world'/'rules'…).
+// 'selene-carnet', 'world'/'rules'…).
 
 export const IMPORT_TYPE_META = {
   species: { label: 'Fiche biodiversité', tab: 'biodiversite', icon: '🦋' },
   ecosystem: { label: 'Écosystème', tab: 'ecosystemes', icon: '🌍' },
   glossary: { label: 'Définition', tab: 'glossary', icon: '📖' },
   lore_glossary: { label: 'Le lexique du voyage', tab: 'lore-glossary', icon: '✨' },
-  tutorial: { label: 'Tutoriel', tab: 'tutorials', icon: '🎓' },
+  // Module retiré (12/2026) : un import d'avant garde son libellé, sans « Voir ».
+  tutorial: { label: 'Tutoriel', tab: null, icon: '🎓' },
   feuillet: { label: 'Page de Sélène', tab: 'selene-carnet', icon: '📜' },
   content_page: { label: 'Page du monde', tab: null, icon: '📄' },
 };

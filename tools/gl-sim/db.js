@@ -69,7 +69,7 @@ function valeurSql(v) {
  * identifiant). Les catalogues `gl_trame_*` restent.
  */
 const TABLES_JEU_RE =
-  /^(gl_games|gl_teams|gl_team_members|gl_team_scores|gl_game_.*|gl_players|gl_player_.*|gl_classes|gl_class_.*|gl_admins|gl_market_.*|gl_spell_cast_.*|gl_action_requests|gl_qcm_attempts|gl_qcm_presentation_uses|gl_learning_acknowledgements|gl_resource_gating_cooldowns|gl_resource_ledger|gl_voyageur_.*|gl_forum_.*|gl_tutorial_reads|gl_mascot_assignments|gl_trame_defis|gl_trame_reussites)$/;
+  /^(gl_games|gl_teams|gl_team_members|gl_team_scores|gl_game_.*|gl_players|gl_player_.*|gl_classes|gl_class_.*|gl_admins|gl_market_.*|gl_spell_cast_.*|gl_action_requests|gl_qcm_attempts|gl_qcm_presentation_uses|gl_learning_acknowledgements|gl_resource_gating_cooldowns|gl_resource_ledger|gl_voyageur_.*|gl_forum_.*|gl_notifications|gl_tutorial_reads|gl_mascot_assignments|gl_trame_defis|gl_trame_reussites)$/;
 
 /** Tables à vider : contenu remplacé par l'instantané + jeu / personnes. */
 async function listerTablesGl(db, dbName) {

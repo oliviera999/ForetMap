@@ -13,25 +13,10 @@ import {
   parseCommonsCategoryFromUrl,
 } from './plantSourceLinks.js';
 
+export { pickPlantnetVernacularName } from '../shared/biodiv/plantnetIdentify.js';
+
 /** Champs candidats pour la vignette « photo principale » sous la description (ordre de priorité). */
 export const BIODIV_HERO_PHOTO_KEYS = ['photo', 'photo_species'];
-
-/**
- * Choisit un nom vernaculaire dans une liste : privilégie ceux « à consonance française »
- * (accents ou articles élidés), sinon le premier. Retourne '' si la liste est vide.
- */
-export function pickPlantnetVernacularName(commonNames) {
-  const list = Array.isArray(commonNames)
-    ? commonNames.map((x) => String(x || '').trim()).filter(Boolean)
-    : [];
-  if (!list.length) return '';
-  const frHint = (s) =>
-    /[àâäéèêëïîôùûüçœæ]/i.test(s) || /\b(l'|d'|de la |des |le |la |les |du |au )\b/i.test(` ${s} `);
-  const scored = list.map((s) => ({ s, score: frHint(s) ? 2 : 0 }));
-  scored.sort((a, b) => b.score - a.score);
-  if (scored[0].score > 0) return scored[0].s;
-  return list[0];
-}
 
 /** Clé stable d'un emplacement de pré-saisie photo : `field:idx`. */
 export function prefillPhotoSlotKey(field, idx) {

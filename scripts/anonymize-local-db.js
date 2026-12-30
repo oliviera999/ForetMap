@@ -164,6 +164,8 @@ const PURGE_TABLES = [
   'audit_log',
   'gl_player_journal_imports',
   'user_journal_imports',
+  // Texte libre (mot du prof sur un badge, titre d'un sujet) : rien à garder pour une mesure.
+  'gl_notifications',
 ];
 
 /**

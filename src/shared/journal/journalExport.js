@@ -1,4 +1,4 @@
-import { formatDateTime } from '../utils/formatDateTime.js';
+import { formatDateTime } from '../utils/dateFr.js';
 import { IMAGE_TAG_RE, assetsNotInBody } from './journalImages.js';
 import { parseJournalEmbeds } from './useJournalEmbedTitles.js';
 

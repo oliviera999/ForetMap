@@ -5,7 +5,6 @@ import { LEARNING_TYPE_TO_FIELD as TYPE_TO_FIELD } from '../utils/glLearningFiel
 const EMPTY = Object.freeze({
   species_codes: [],
   glossary_codes: [],
-  tutorial_ids: [],
   lore_glossary_codes: [],
   feuillet_codes: [],
   content_page_slugs: [],
@@ -32,7 +31,6 @@ export function useGlLearningProgress(authToken) {
       setData({
         species_codes: pick('species_codes'),
         glossary_codes: pick('glossary_codes'),
-        tutorial_ids: pick('tutorial_ids'),
         lore_glossary_codes: pick('lore_glossary_codes'),
         feuillet_codes: pick('feuillet_codes'),
         content_page_slugs: pick('content_page_slugs'),
@@ -73,11 +71,6 @@ export function useGlLearningProgress(authToken) {
     if (!field || !key) return;
     setData((prev) => {
       const current = prev[field] || [];
-      if (type === 'tutorial') {
-        const id = Number(key);
-        if (!Number.isFinite(id) || current.includes(id)) return prev;
-        return { ...prev, [field]: [...current, id] };
-      }
       if (current.includes(key)) return prev;
       return { ...prev, [field]: [...current, key] };
     });
@@ -85,7 +78,6 @@ export function useGlLearningProgress(authToken) {
 
   const isSpeciesLearned = useCallback((code) => isLearned('species', code), [isLearned]);
   const isGlossaryLearned = useCallback((code) => isLearned('glossary', code), [isLearned]);
-  const isTutorialRead = useCallback((id) => isLearned('tutorial', id), [isLearned]);
 
   return {
     loading,
@@ -94,9 +86,7 @@ export function useGlLearningProgress(authToken) {
     isLearned,
     isSpeciesLearned,
     isGlossaryLearned,
-    isTutorialRead,
     speciesCodes: data.species_codes,
     glossaryCodes: data.glossary_codes,
-    tutorialIds: data.tutorial_ids,
   };
 }

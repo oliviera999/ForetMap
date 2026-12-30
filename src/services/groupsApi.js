@@ -35,6 +35,8 @@ export const groupsApi = {
   /** Rattachement groupé : rend `{ added, failed, results }`. */
   addMembersBulk: (groupId, userIds) =>
     api(`${BASE}/${enc(groupId)}/members/bulk`, 'POST', { user_ids: userIds }),
+  /** Tirage d'équipes, sans rien enregistrer : rend `{ teams, warnings, seed, student_count }`. */
+  composeTeams: (groupId, body) => api(`${BASE}/${enc(groupId)}/teams/compose`, 'POST', body),
   /** Import de groupes : `{ fileName, fileDataBase64, dryRun }`. */
   importGroups: (body) => api(`${BASE}/import`, 'POST', body),
 };

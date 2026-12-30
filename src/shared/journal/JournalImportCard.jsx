@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAppDialogs } from '../components/AppDialogsProvider.jsx';
 import { Button } from '../ui/Button.jsx';
-import { formatDateTime } from '../utils/formatDateTime.js';
+import { formatDateTime } from '../utils/dateFr.js';
 
 /**
  * Carte d'un élément du site importé dans le carnet : type, titre réel, « Voir » vers

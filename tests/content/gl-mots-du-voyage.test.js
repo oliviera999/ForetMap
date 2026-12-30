@@ -84,6 +84,8 @@ const REGISTRE_ELEVE = [
   ...lister('src/gl/components/defis', ['GLDefisConsolePanel.jsx']),
   ...lister('src/gl/components/spell-cast', []),
   'src/gl/constants/tempsReel.js',
+  // La cloche : avis gardés par le serveur (T28).
+  'lib/glNotificationTextes.js',
   // « Mon journal » : son éditeur et ses mots (avis sans réseau, filtre par monde).
   'src/gl/components/GLPlayerJournalArticleCard.jsx',
   'src/gl/components/journalUi.js',
@@ -92,6 +94,7 @@ const REGISTRE_ELEVE = [
   'src/shared/journal/journalArticleMeta.js',
   'src/shared/journal/JournalFeedToolbar.jsx',
   'src/shared/journal/JournalArticleReadCard.jsx',
+  'src/shared/journal/JournalArticleEditCard.jsx',
   'src/shared/journal/JournalBookView.jsx',
   'src/shared/glMondeCore.js',
   // Déconnexion avec des articles pas encore envoyés.
@@ -339,11 +342,6 @@ const LISTE_BLANCHE = [
   [
     'src/gl/components/GLStatsView.jsx',
     'Termes du glossaire scientifique (classe)',
-    'vue « classe », réservée au prof',
-  ],
-  [
-    'src/gl/components/GLStatsView.jsx',
-    'Tutoriels lus (classe)',
     'vue « classe », réservée au prof',
   ],
   [

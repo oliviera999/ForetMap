@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { formatDateTimeFr } from '../platform/datetime-fr';
+import { formatDateTimeFr } from '../utils/dateFr.js';
 import { UserContentImagesGrid } from '../components/AttachmentImagesPicker.jsx';
 import { CopyDeepLinkButton } from '../components/CopyDeepLinkButton.jsx';
 import { SharedForumMarkdown } from './SharedForumMarkdown.jsx';

@@ -15,6 +15,7 @@ import { PHASE_AUCUN_TOUR } from '../constants/tenirPhases.js';
 import { TENIR_SONDE_TEXTES, TENIR_VERDICT_TEXTES } from '../constants/tenirTextes.js';
 import { MESSAGE_SPECTATEUR } from '../../shared/glMainCore.js';
 import { libelleCase, numeroCase } from '../../shared/glCaseNumeroCore.js';
+import { compteFr } from '../../shared/utils/pluralFr.js';
 
 /**
  * Les états de la carte du moment, du plus pressant au moins pressant : la carte affiche le
@@ -117,8 +118,6 @@ export const TEXTES_DE_FIN = Object.freeze({
 /** Les gestes du voile que le bouton de la dernière équipe peut reprendre. */
 const FINS_DE_L_ORDRE = Object.freeze(['voile', 'suite', 'dort']);
 
-const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-
 /**
  * Libellé du bouton d'un geste, et la précision qui l'accompagne (`detail`, ou `null`).
  * `court` est le libellé d'une puce : le bouton en plus petit.
@@ -135,7 +134,7 @@ function habillerGeste(m, { des = 2, fouillesRestantes = null, sortsOuverts = fa
       return { ...base, libelle: 'Répondre à la question', detail: null, court: 'Répondre' };
     case 'fouiller': {
       const n = fouillesRestantes == null ? null : Math.max(0, Number(fouillesRestantes) || 0);
-      const detail = n == null ? null : pluriel(n, 'fouille');
+      const detail = n == null ? null : compteFr(n, 'fouille');
       return {
         ...base,
         libelle: 'Fouiller',

@@ -8,15 +8,13 @@
  * libellés de provenance sobres.
  */
 
+import { accordFr } from '../shared/utils/pluralFr.js';
+
 export const PRESENCE_SOURCES = Object.freeze({
   REGISTRY: 'registre',
   ZONE: 'zone',
   MARKER: 'repere',
 });
-
-function pluralize(count, singular, plural) {
-  return count > 1 ? plural : singular;
-}
 
 /**
  * Liste d'entrées de présence → `Map<plantId:number, entrée>`.
@@ -57,11 +55,11 @@ export function describePresenceSources(entry) {
   if (sources.includes(PRESENCE_SOURCES.REGISTRY)) parts.push('au registre du site');
   if (sources.includes(PRESENCE_SOURCES.ZONE)) {
     const n = Array.isArray(entry?.zones) ? entry.zones.length : 0;
-    parts.push(n > 0 ? `dans ${n} ${pluralize(n, 'zone', 'zones')}` : 'dans une zone');
+    parts.push(n > 0 ? `dans ${n} ${accordFr(n, 'zone')}` : 'dans une zone');
   }
   if (sources.includes(PRESENCE_SOURCES.MARKER)) {
     const n = Array.isArray(entry?.markers) ? entry.markers.length : 0;
-    parts.push(n > 0 ? `sur ${n} ${pluralize(n, 'repère', 'repères')}` : 'sur un repère');
+    parts.push(n > 0 ? `sur ${n} ${accordFr(n, 'repère')}` : 'sur un repère');
   }
   return parts.join(' · ');
 }

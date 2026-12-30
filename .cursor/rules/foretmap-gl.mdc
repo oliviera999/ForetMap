@@ -39,7 +39,7 @@ alwaysApply: false
 
 ## Modules activables (feature flags)
 - Source de vérité : `lib/glSettings.js` (clés `modules.*_enabled` : `forum`, `notifications`,
-  `tutorials`, `help`, `intro`, `narration`, `turns`, `scoring`, `player_actions`,
+  `help`, `intro`, `narration`, `turns`, `scoring`, `player_actions`,
   `journal`, `player_journal`, `mascot_packs`, `market`, `spell_cast`,
   `virtual_dice`, `vitality`, `zone_music`, `lore_carnet`, `lore_glossary`,
   `lore_effacement`, `lore_gemme_costs`, `lore_heart_rewards`).
@@ -54,7 +54,7 @@ alwaysApply: false
 ## Contenus & gameplay
 - Domaines servis sous `routes/gl/*` : `chapters`, `kingdom-map`, `lore`, `glossary`, `market`,
   `spells`, `qcm`, `journal` / `player-journal`, `learning`, `forum`,
-  `tutorials`, `species`, `stats`, `games`, `mascots`, `content`, `admin`, `auth`.
+  `species`, `stats`, `games`, `mascots`, `content`, `admin`, `auth`.
 - **Seed de contenu** : utiliser les scripts dédiés `npm run gl:import:*` (`chapters`, `species`,
   `spells`, `glossary`, `qcm`, `qcm-lore`, `lore-feuillets`, `lore-glossary`, `wp`, `media`) ;
   ne pas écrire de contenu en dur dans le code applicatif.

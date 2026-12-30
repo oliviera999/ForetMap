@@ -16,6 +16,7 @@ const WORDS = Object.freeze({
   draftRefused: (message) =>
     `Un article écrit sans réseau n’a pas pu être envoyé : ${message}. Il reste dans ton carnet pour que tu le corriges.`,
   draftsSent,
+  assets: 'Illustrations',
   place: 'Zone',
   placeFilter: 'Filtrer par zone',
   allPlaces: 'Toutes',

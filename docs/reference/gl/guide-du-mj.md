@@ -388,8 +388,7 @@ Comment une page se lit : [Chapitres et progression](chapitres-et-progression.md
 - **Les totaux** d'« Espèces étudiées » et de « Termes du glossaire », dans les statistiques, sont propres à chaque
   élève : ce qu'on trouve sur les plateaux de ses parties, celle en cours comprise (pas les parties en brouillon). Un
   élève arrivé au plateau 2 n'a donc pas le plateau 1 dans son total. Le total de la classe additionne ceux des
-  élèves. L'élève lit le même total en touchant ses gemmes ; il grandit à chaque nouveau plateau. Les tutoriels
-  n'apparaissent que s'il y en a.
+  élèves. L'élève lit le même total en touchant ses gemmes ; il grandit à chaque nouveau plateau.
 - **Les statistiques** : la progression de chaque élève et de la classe. Chaque élève porte une pastille de niveau du
   voyageur, que les élèves ne voient pas entre eux : il n'y a pas de classement. « Gemmes gagnées » et « Gemmes
   dépensées » comptent tout ce qui est passé par la bourse de l'élève (pages tenues, Trame, carnet complet, dons,
@@ -512,7 +511,7 @@ laisse choisir :
   version à jour » fait la même chose.
 
 Cette protection vaut pour les espèces, les sorts, le glossaire, les feuillets et les questions (science et récit). Elle
-ne vaut pas pour les chapitres et leur plateau, les zones du royaume, les pages de contenu, les tutoriels et les
+ne vaut pas pour les chapitres et leur plateau, les zones du royaume, les pages de contenu et les
 documents de référence : là, le dernier enregistrement l'emporte.
 
 ## Lire et amender cette documentation depuis le jeu
@@ -538,7 +537,7 @@ compte au développement suivant.
 - **Réglages de la plateforme du lycée.** Ce guide décrit les réglages livrés ; la plateforme du lycée en change
   quelques-uns. Dés : tirés par l'application sur les deux
   surfaces (livré : dés physiques au tableau). Sablier du tour : 8 minutes (livré : sans). Marché pendant le tour :
-  fermé (livré : ouvert). Délai après une erreur à une fiche : dix minutes (livré : aucun). Tutoriels et musique de zone : éteints. Le pack de l'oiseau témoin est
+  fermé (livré : ouvert). Délai après une erreur à une fiche : dix minutes (livré : aucun). Musique de zone : éteinte. Le pack de l'oiseau témoin est
   posé.
 - **Dix minutes d'attente après une erreur.** La règle du jeu veut qu'une erreur ne coûte rien, pas même du temps ; la
   plateforme du lycée fait attendre dix minutes avant de retenter une fiche. L'écart est voulu, à juger

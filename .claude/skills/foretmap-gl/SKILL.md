@@ -40,7 +40,7 @@ l'élève s'appelle « Mon sac » à l'écran (identifiant `seuil` dans le code)
 - Feature flags `modules.*_enabled` dans `lib/glSettings.js` (validation booléenne stricte côté
   `routes/gl/admin.js`, lus via `GET /api/gl/auth/config`). Tout nouvel onglet → flag + validation.
 - Domaines `routes/gl/*` : chapters, kingdom-map, lore, glossary, market, spells, qcm, journal,
-  learning, forum, tutorials, species, games, mascots, content, admin, auth. Seed via `npm run gl:import:*`.
+  learning, forum, species, games, mascots, content, admin, auth. Seed via `npm run gl:import:*`.
 
 ## Mascottes / cadres / styles
 

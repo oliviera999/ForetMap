@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import { BackupCodesPanel, TotpEnrollment } from '../../shared/auth/TotpChallenge.jsx';
+import { formatDateFr } from '../../shared/utils/dateFr.js';
 
 /** Profils soumis connus du navigateur (le serveur fait foi, via `/api/auth/totp/status`). */
 const SUBJECT_ROLE_SLUGS = ['admin', 'prof'];
@@ -9,13 +10,6 @@ function mayBeSubject(account) {
   const roleSlug = String(account?.auth?.roleSlug || '').toLowerCase();
   const userType = String(account?.user_type || account?.auth?.userType || '').toLowerCase();
   return SUBJECT_ROLE_SLUGS.includes(roleSlug) || userType === 'teacher';
-}
-
-function formatDate(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 /**
@@ -129,8 +123,8 @@ export function TotpProfileSection({ account, request, onUpdated }) {
     body = (
       <>
         <p>
-          Active depuis le {formatDate(status.enabledAt)}. Codes de secours restants :{' '}
-          {status.backupCodesRemaining}.
+          Active depuis le {formatDateFr(status.enabledAt, 'dateLongue')}. Codes de secours restants
+          : {status.backupCodesRemaining}.
         </p>
         {status.backupCodesRemaining <= 2 && (
           <p className="totp-profile__warning" role="status">

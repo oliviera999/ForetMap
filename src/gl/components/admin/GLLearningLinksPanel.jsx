@@ -20,7 +20,6 @@ const RESOURCE_TYPE_LABELS = {
   species: 'Fiche espèce',
   glossary: 'Glossaire scientifique',
   lore_glossary: 'Lexique lore',
-  tutorial: 'Tutoriel',
   feuillet: 'Feuillet Sélène',
   content_page: 'Page de contenu',
   ecosystem: 'Écosystème',
@@ -268,9 +267,9 @@ export function GLLearningLinksPanel() {
   return (
     <GLAdminSection id="conditionnement" title="Conditionnement par QCM">
       <p className="gl-hint">
-        Relie une ressource pédagogique (espèce, terme du glossaire, tutoriel, feuillet…) à une
-        question. Quand le conditionnement est actif, l'élève doit réussir la question avant de
-        pouvoir marquer la ressource comme apprise.
+        Relie une ressource pédagogique (espèce, terme du glossaire, feuillet…) à une question.
+        Quand le conditionnement est actif, l'élève doit réussir la question avant de pouvoir
+        marquer la ressource comme apprise.
       </p>
       {gating ? (
         <p className="gl-hint">
@@ -384,7 +383,7 @@ export function GLLearningLinksPanel() {
               type="text"
               value={createForm.resource_ref}
               onChange={(e) => setCreateForm({ ...createForm, resource_ref: e.target.value })}
-              placeholder="code espèce / terme / id tutoriel…"
+              placeholder="code espèce / terme / feuillet…"
               required
             />
           </label>

@@ -1,27 +1,15 @@
 /**
- * Helpers purs d'identification Pl@ntNet (formulaire de fiche plante) — extraits de
- * `foretmap-views.jsx` (O6).
+ * Pl@ntNet dans le formulaire de fiche plante de ForetMap. Les emplacements d'images et le nom
+ * usuel sont communs avec G&L (`src/shared/biodiv/plantnetIdentify.js`) ; ici, les champs propres
+ * à une fiche plante.
  */
 
-import { pickPlantnetVernacularName } from './biodivPlantForm.js';
+import { pickPlantnetVernacularName } from '../shared/biodiv/plantnetIdentify.js';
 
-/** Slots d'identification ayant une image (imageData non vide après trim). */
-export function filterNonEmptyIdentifySlots(slots) {
-  return (Array.isArray(slots) ? slots : []).filter(
-    (r) => String(r?.imageData || '').trim().length > 0,
-  );
-}
-
-/**
- * Construit la liste d'images `{ organ, imageData }` envoyée à `/api/plants/plantnet-identify`
- * à partir des slots : ne garde que ceux avec image, `organ` par défaut `'auto'`.
- */
-export function buildPlantnetIdentifyImages(slots) {
-  return filterNonEmptyIdentifySlots(slots).map((r) => ({
-    organ: r.organ || 'auto',
-    imageData: r.imageData,
-  }));
-}
+export {
+  filterNonEmptyIdentifySlots,
+  buildPlantnetIdentifyImages,
+} from '../shared/biodiv/plantnetIdentify.js';
 
 /**
  * Dérive la mise à jour `{ scientific_name, name }` du formulaire à partir d'une prédiction

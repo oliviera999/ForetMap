@@ -6,6 +6,7 @@ import { getAppCredits } from '../utils/appCredits.js';
 import { TotpChallenge, TotpSetupSuggestion } from '../shared/auth/TotpChallenge.jsx';
 import { startGoogleAuth } from '../shared/auth/startGoogleAuth.js';
 import { IconWarning } from '../shared/icons.jsx';
+import { isGuestVisitOpen } from '../shared/appPublicSettings.js';
 import { importerAvecReprise } from '../shared/importerAvecReprise.js';
 import { lazyScreen } from '../shared/lazyScreen.jsx';
 import { PrivacyNoticeLink } from '../shared/privacy/PrivacyNoticeLink.jsx';
@@ -97,8 +98,7 @@ function AuthScreen({
   const allowRegister = uiSettings?.auth?.allow_register !== false;
   const allowGoogleStudent = uiSettings?.auth?.allow_google_student !== false;
   // Module Visite éteint : le serveur ne sert plus son contenu, la porte n'est donc pas proposée.
-  const allowGuestVisit =
-    uiSettings?.auth?.allow_guest_visit !== false && uiSettings?.modules?.visit_enabled !== false;
+  const allowGuestVisit = isGuestVisitOpen(uiSettings);
   const welcomeMessage = String(uiSettings?.auth?.welcome_message || '').trim();
   // Replis sans marque en dur : le nom affiché vient de la marque du build
   // (`src/shared/brand/brandNames.js`, alimentée par `lib/brand.js`).
