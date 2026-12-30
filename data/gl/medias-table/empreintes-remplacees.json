@@ -1,0 +1,68 @@
+{
+  "note": "SHA-256 des octets servis en prod le 30/12/2026 pour les matières retouchées (détourage, gravure foncée, accent, poids). Une image d'une autre empreinte n'est jamais touchée.",
+  "images": {
+    "carte_ts_gnome_equipe": [
+      "fc2763c0dc78ade1cc5c3b4ca7d0ba18ef5c5ac06cb41bfcbc9dcbb44bc3bb1b"
+    ],
+    "carte_ts_licorne_equipe": [
+      "1563c9cc9b7dd27c5eebe92ef85135dbaa0ff832147941de6f963e7e759a28b6"
+    ],
+    "icone_camp": [
+      "9ee0f600586479fb748b202b0097596d402f0c20571cc8821d41c3625d95a96b"
+    ],
+    "icone_chemin": [
+      "3787a81cd664f6baf708a51b829bd6e71115ab7f979254884403466372bfb42a"
+    ],
+    "icone_gemme": [
+      "70933c1125e14820bbcb28727b2a3e2d688ea3f8d8d1e26efade6b7bf54225b3"
+    ],
+    "icone_grimoire": [
+      "6ae76ab0101585f6b0b3cda91b43b196117470f3535997ef7efe03975e2ee74d"
+    ],
+    "icone_nature": [
+      "8fedee987dea21b28afde442a9a1c769415c9061a4df3b84f2b9963395bcfb66"
+    ],
+    "icone_sac": [
+      "647837a0186cd28155a31c004cf5671025407200b5c982d122447f48816f0634"
+    ],
+    "plume_chaud": [
+      "4cb961b50a34522b932a0d4a1b18ef2b18dc6f61c2b7f5fb4a5470930bd903d3"
+    ],
+    "symbole_camp": [
+      "da689511df86ef2cfe5c3abefbfad41bd376e7d3719ba1eec87d1256034b8170"
+    ],
+    "symbole_defi": [
+      "db4ac100e0b90a0da0c611019c849bf18bf0c4154c86f957fee75185555632ef"
+    ],
+    "symbole_depart": [
+      "f2d75ab74237bf1ff6ca026d3b73d487f7bba43e23562b8c8aa141a3ee23896a"
+    ],
+    "symbole_etape": [
+      "9c728c7c02c90ee070120ba778c21e3d17070a36a41116367fcbb6892cef0beb"
+    ],
+    "symbole_frontiere": [
+      "50a5c13de087e79e6ba54cea0638f579eeb31e84ae0c4ba10f0af58a3a894f26"
+    ],
+    "symbole_peripetie": [
+      "331be2959acd064d56715d09ec398b03aa90053cd1e1306321208594eeb85193"
+    ],
+    "symbole_question": [
+      "53eb2bf4875a78c2cac794d9678ee22b80b229fb4d7548f037e09a9698df8150"
+    ],
+    "symbole_raccourci": [
+      "3e6968de87ca742d656559fff412ac81abaf61d2b318c0d2c7a845144a3bcbf8"
+    ],
+    "symbole_recit": [
+      "254562daee110039a2f73c795eea58637c8a4b8b29faf19147d2a592608c8639"
+    ],
+    "symbole_souffle": [
+      "2eafae96316b0dabd16b40c92679959efd2f2eb0a8b2c0457f55dfd760a3268e"
+    ],
+    "symbole_trame": [
+      "f8d227ee92b5e8cf57a7110a971e93251bb14e4229896509e7ec63fb405bdc85"
+    ],
+    "table_p4": [
+      "2c97cf67876b54b8a1e3f3ae8eebf5dbbf1da89d5361b3c34b2432b10670e89b"
+    ]
+  }
+}

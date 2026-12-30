@@ -71,13 +71,20 @@ désactive le semis ; en `NODE_ENV=test`, il ne tourne que si `GL_MEDIAS_TABLE_S
 Le même passage pose les scènes des pages de Sélène refaites sans son visage (`data/gl/medias-scenes/README.md`) et les
 illustrations des mondes refaites sans erreur (`data/gl/medias-mondes/README.md`).
 
+**Matières retouchées** (30/12/2026). Vingt et une images ont été corrigées sans changer de nom : sept icônes
+redétourées (`plume_chaud`, `icone_gemme`, `icone_grimoire`, `icone_camp`, `icone_nature`, `icone_chemin`, `icone_sac` :
+taches de fond opaques), les onze `symbole_*` dont la gravure beige sur beige se lisait mal de loin (contraste de 2 à 3
+avant, 6 ou plus après, à 48 px), l'accent du « É » sur les deux cartes « Équipe », et `table_p4` allégée.
+`empreintes-remplacees.json` garde l'empreinte des octets servis en prod avant la retouche : le semis remplace l'image
+seulement si la médiathèque sert encore cette version (ligne `retouchedKeys` du journal).
+
 ## Remplacer une image
 
 - **Sur un site en service** : téléverser la nouvelle image dans la médiathèque G&L (administration → médiathèque)
   sous le **même nom de fichier** (`GL_table_bois.webp`, par exemple). La clé pointe alors vers le nouvel envoi, et le
   semis ne la réécrit plus jamais.
 - **Pour les installations à venir** : remplacer le fichier ici, sous le même nom, et committer. Une installation
-  qui a déjà la clé garde son image (le remplacement prudent ne vaut que pour les anciens PNG livrés) ; pour lui faire
-  prendre la nouvelle, la téléverser comme ci-dessus.
+  qui a déjà la clé garde son image ; pour lui faire prendre la nouvelle, inscrire l'empreinte SHA-256 du fichier qu'elle
+  sert dans `empreintes-remplacees.json`, ou la téléverser comme ci-dessus.
 - Supprimer une image de la médiathèque la fait semer de nouveau au démarrage suivant : pour s'en passer, en
   téléverser une autre sous le même nom plutôt que de la supprimer.
