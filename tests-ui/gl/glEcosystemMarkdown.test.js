@@ -20,7 +20,8 @@ const nomDuBiome = (slug) =>
 
 describe('collectBiomeIllustrationKeys', () => {
   test('inclut les clés catalogue et alias legacy pour le Sahara', () => {
-    const keys = collectBiomeIllustrationKeys('sahara', ['biome', 'biocenose']);
+    const keys = collectBiomeIllustrationKeys('sahara', ['biome', 'realiste', 'biocenose']);
+    expect(keys.has('biome_sahara')).toBe(true);
     expect(keys.has('biome-realiste_sahara')).toBe(true);
     expect(keys.has('biocenose_sahara')).toBe(true);
     expect(keys.has('biome-sahara-01')).toBe(true);
@@ -30,7 +31,7 @@ describe('collectBiomeIllustrationKeys', () => {
 
 describe('stripMarkdownCatalogImages', () => {
   test('retire une image legacy déjà affichée par le registre', () => {
-    const keys = collectBiomeIllustrationKeys('sahara', ['biome']);
+    const keys = collectBiomeIllustrationKeys('sahara', ['biome', 'realiste']);
     const raw =
       'Milieu aride.\n\n![Biome](/uploads/media-library/image/gl-biome-sahara-01.png)\n\nSuite.';
     const cleaned = stripMarkdownCatalogImages(raw, keys);

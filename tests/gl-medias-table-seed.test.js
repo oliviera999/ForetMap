@@ -40,6 +40,7 @@ const {
   loadReplacedFingerprints,
 } = require('../lib/glMediasScenesSeed');
 const sharp = require('sharp');
+const { biomeAssetSlug } = require('../lib/glBiomesRegistry');
 
 const KEYS_PATH = path.join(UPLOADS_DIR, 'media-library', '_keys.json');
 const PNG_1PX = Buffer.from(
@@ -455,6 +456,26 @@ test('mondes : chaque empreinte à remplacer a son image dans le dépôt', () =>
   for (const [key, hashes] of empreintes) {
     assert.ok(mondesKeys.includes(key), `${key} : image absente de data/gl/medias-mondes/`);
     for (const hash of hashes) assert.match(hash, /^[0-9a-f]{64}$/, key);
+  }
+});
+
+test('mondes : une image du dépôt n’est jamais celle qu’elle remplace, et reste légère', () => {
+  for (const [key, hashes] of loadReplacedFingerprints(MONDES_DIR)) {
+    const octets = fs.readFileSync(path.join(MONDES_DIR, `GL_${key}.webp`));
+    const hash = crypto.createHash('sha256').update(octets).digest('hex');
+    assert.ok(![...hashes].includes(hash), `${key} : l’image livrée est celle à remplacer`);
+    assert.ok(octets.length <= 300 * 1024, `${key} : plus de 300 Ko`);
+  }
+});
+
+test('Écosystèmes : Sahara, Méditerranée et lande montrent leur carte illustrée refaite', () => {
+  for (const [biome, key] of [
+    ['sahara', 'biome_sahara'],
+    ['foret_mediterraneenne', 'biome_foret-mediterraneenne'],
+    ['landes', 'biome_landes-atlantiques'],
+  ]) {
+    assert.strictEqual(biomeAssetSlug(biome, 'biome'), key);
+    assert.ok(mondesKeys.includes(key), `${key} : image absente du dépôt`);
   }
 });
 
