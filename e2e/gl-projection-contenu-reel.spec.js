@@ -349,7 +349,9 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     const repondre = commande.locator('button[data-geste="repondre"]');
     await expect(repondre).toBeVisible();
     await expect(page.getByTestId('gl-projection-action')).toContainText('répondez à la question');
-    // En grand, « Répondre » est déjà là ; la suite se mesure une fois la mise en page revenue.
+    // Le déplacement passe en grand, « Répondre » déjà là ; la suite se mesure une fois la mise en
+    // page revenue.
+    await expect(page.getByTestId('gl-projection')).toHaveAttribute('data-grand', 'deplacement');
     await expect(page.getByTestId('gl-projection')).not.toHaveAttribute('data-grand', /./, {
       timeout: 20_000,
     });

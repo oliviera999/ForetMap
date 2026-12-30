@@ -209,7 +209,8 @@ export function useGrandPlateau({
         });
   const verdictAt = verdictDuPaysage(verdict) ? Number(verdict.at) || 0 : 0;
   const verdictALire = verdictAt > verdictLu;
-  const pionArrive = jetsFinis > jetsLus;
+  // Sans animation, l'évènement du jet a déjà donné sa durée (`actionDuPlateau`).
+  const pionArrive = jetsAnimes && jetsFinis > jetsLus;
   const actionId = action?.id ?? 0;
   const actionDuree = action?.duree ?? 0;
   useEffect(() => {
@@ -238,7 +239,7 @@ export function useGrandPlateau({
     arme,
     action: verdictALire
       ? 'fouille'
-      : jetEnCours || pionArrive
+      : (jetsAnimes && jetEnCours) || pionArrive
         ? 'deplacement'
         : action?.type || null,
     surcouche,
