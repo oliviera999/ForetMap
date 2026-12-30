@@ -25,6 +25,11 @@ describe('collectSpriteCutFrameUrls', () => {
     expect(urls).toEqual(['/a.png', '/b.png', '/c.png']);
   });
 
+  it('se limite aux états demandés', () => {
+    const cut = { stateFrames: { idle: { srcs: ['/a.png'] }, dig: { srcs: ['/d.png'] } } };
+    expect(collectSpriteCutFrameUrls(cut, ['idle', 'absent'])).toEqual(['/a.png']);
+  });
+
   it('tolère un pack vide ou mal formé', () => {
     expect(collectSpriteCutFrameUrls(null)).toEqual([]);
     expect(collectSpriteCutFrameUrls({})).toEqual([]);

@@ -137,6 +137,25 @@ describe('GLKraaWitness — table de jeu : l’oiseau vole et se pose', () => {
     expect(oiseau()).toHaveAttribute('data-sens', 'droite');
   });
 
+  test('première fouille de la partie : il arrive du bord ; les vols suivants partent du perchoir', async () => {
+    const vue = (k) => <GLKraaWitness kraa={k} table pack={pack} packEntries={entrees} />;
+    const { rerender } = render(vue(null));
+    // En coulisse : monté pour préparer ses images, invisible.
+    expect(screen.queryByTestId('gl-kraa')).toBeNull();
+    expect(screen.getByTestId('gl-kraa-coulisse')).toHaveClass('is-attente');
+    const sprite = screen.getByTestId('kraa-sprite');
+    await avancer(0);
+    rerender(vue(kraa('froid', 'a')));
+    expect(oiseau()).toHaveClass('is-vol', 'is-entree');
+    expect(oiseau()).not.toHaveClass('is-attente');
+    expect(screen.getByTestId('kraa-sprite')).toBe(sprite);
+    await avancer(KRAA_VOL_MS);
+    expect(oiseau()).not.toHaveClass('is-entree');
+    rerender(vue(kraa('froid', 'b', 0.8)));
+    expect(oiseau()).toHaveClass('is-vol');
+    expect(oiseau()).not.toHaveClass('is-entree');
+  });
+
   test('deux verdicts rapprochés : le second vol repart entier, le premier ne le coupe pas', async () => {
     const vue = (k) => <GLKraaWitness kraa={k} table pack={pack} packEntries={entrees} />;
     const { rerender } = render(vue(kraa('froid', 'a')));

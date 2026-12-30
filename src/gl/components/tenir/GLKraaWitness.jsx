@@ -92,8 +92,8 @@ export function GLKraaWitness({
   const [playing, setPlaying] = useState(false);
   /** Table de jeu : `perche` (posé, au repos), `vol`, puis `pose` (l'état du verdict). */
   const [phase, setPhase] = useState('perche');
-  /** Le vol en cours : sens du regard, hauteur de l'arc, et s'il monte encore. */
-  const [vol, setVol] = useState({ sens: 1, arc: 0, monte: false });
+  /** Le vol en cours : sens du regard, hauteur de l'arc, s'il monte encore, et si c'est le premier. */
+  const [vol, setVol] = useState({ sens: 1, arc: 0, monte: false, entree: false });
   const premierRendu = useRef(true);
   const perchoir = useRef(null);
   const etat = kraa && ETATS.has(kraa.etat) ? kraa.etat : null;
@@ -130,6 +130,8 @@ export function GLKraaWitness({
       sens: sensDuVol(depart, arrivee, avant.sens),
       arc: arcDuVol(depart || arrivee, arrivee),
       monte: true,
+      // Première fouille de la partie : sans perchoir, il arrive du bord du plateau.
+      entree: !depart,
     }));
     freezeOlu(KRAA_VOL_MS + DUREE_MS);
     const minuteurs = [
@@ -142,9 +144,13 @@ export function GLKraaWitness({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etat, at]);
 
-  if (!kraa || !Number.isFinite(Number(kraa.x)) || !Number.isFinite(Number(kraa.y))) return null;
-  const left = `${enPart(kraa.x) * 100}%`;
-  const top = `${enPart(kraa.y) * 100}%`;
+  const present = !!kraa && Number.isFinite(Number(kraa.x)) && Number.isFinite(Number(kraa.y));
+  const avecPack = Boolean(entree) && images.statut !== 'echec';
+  // Avant la première fouille, le personnage du pack attend déjà en coulisse, invisible : ses
+  // images sont prêtes quand il entre en scène.
+  if (!present && !avecPack) return null;
+  const left = `${enPart(present ? kraa.x : 0.5) * 100}%`;
+  const top = `${enPart(present ? kraa.y : 0.5) * 100}%`;
 
   if (!table) {
     const classes = [
@@ -168,10 +174,9 @@ export function GLKraaWitness({
     );
   }
 
-  const avecPack = Boolean(entree) && images.statut !== 'echec';
-  const invisible = avecPack ? images.statut === 'attente' : attente;
+  const invisible = !present || (avecPack ? images.statut === 'attente' : attente);
   // Perché, un petit geste de son répertoire ; le vol et le verdict priment toujours.
-  let etatDuPack = (phase === 'perche' && !prefersReducedMotion && geste) || 'idle';
+  let etatDuPack = (present && phase === 'perche' && !prefersReducedMotion && geste) || 'idle';
   if (phase === 'vol') etatDuPack = ETAT_DU_VOL;
   else if (phase === 'pose' && etat) etatDuPack = KRAA_ETATS_DU_PACK[etat] || 'idle';
   const classes = [
@@ -180,6 +185,7 @@ export function GLKraaWitness({
     etat ? `gl-kraa--${etat}` : '',
     phase === 'vol' ? 'is-vol' : '',
     phase === 'vol' && vol.monte ? 'is-monte' : '',
+    phase === 'vol' && vol.entree ? 'is-entree' : '',
     phase === 'pose' ? 'is-playing' : '',
     avecPack ? 'gl-kraa--pack' : '',
     vol.sens < 0 ? 'gl-kraa--gauche' : '',
@@ -193,7 +199,7 @@ export function GLKraaWitness({
       className={classes}
       style={{ '--gl-kraa-x': left, '--gl-kraa-y': top, '--gl-kraa-arc': `${vol.arc}%` }}
       aria-hidden="true"
-      data-testid="gl-kraa"
+      data-testid={present ? 'gl-kraa' : 'gl-kraa-coulisse'}
       data-etat={etat || ''}
       data-phase={phase}
       data-sens={vol.sens < 0 ? 'gauche' : 'droite'}

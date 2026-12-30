@@ -25,6 +25,22 @@
   visibility: hidden;
 }
 
+/* Son premier vol : aucun perchoir d'où partir, il arrive de la gauche en regardant devant
+   lui. `translate` s'ajoute au `transform` de la boîte. */
+.gl-kraa.gl-kraa--table.is-entree {
+  animation: gl-kraa-entree 0.9s ease-out;
+  transition: none;
+}
+@keyframes gl-kraa-entree {
+  from {
+    opacity: 0;
+    translate: -260% -40%;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
 /* L'arc : il monte la première moitié du vol, redescend la seconde. Une transition, pas une
    animation : un second verdict le reprend là où il est. */
 .gl-kraa__arc,
@@ -113,6 +129,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .gl-kraa.gl-kraa--table.is-entree,
   .gl-kraa.is-vol .gl-kraa__aile {
     animation: none;
   }
