@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — de vrais sons dans G&L
+
+- **Les dés, les pages, la fouille et douze sorts** ont un son enregistré à la place d'un son calculé : bois pour les
+  Gnomes, verre pour les Licornes, papier, terre, allumette de la Lanterne, pas du Sentier… 14 fichiers du domaine
+  public (CC0, 212 Ko), sources dans `data/gl/audio-pack/PISTES.json`.
+- **Les dés sonnent quand ils se posent**, et non plus quand ils partent.
+- Pendant le tour, un son qui manque ou tarde est remplacé par l'ancien.
+
 ### Corrigé et allégé — l'interface de jeu de G&L
 
 Suite de l'audit du 30 décembre 2026 (`docs/AUDIT_GL_INTERFACE_2026-12-30.md`).

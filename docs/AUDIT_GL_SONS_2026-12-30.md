@@ -7,7 +7,9 @@ Suite de l'audit du 28/12 (provenance, volumes, défauts, tous corrigés). Ici :
 mesures, les partitions et l'intention. 👂 marque ce qui reste à juger à l'oreille, en salle.
 La page d'écoute (avant / après) a été remise à part, elle n'est pas dans le dépôt.
 
-> **État (30/12/2026)** : propositions, **rien n'est changé dans le jeu**.
+> **État (30/12/2026)** : les dés, la page, la fouille et les sorts sont **remplacés par des enregistrements** du domaine
+> public, choisis par Oliv après écoute ; les dés sonnent quand ils se posent (constat 1). Voir `docs/GL_TABLE_DE_JEU.md`,
+> « Les sons enregistrés ». Le reste (réponses, oiseau, camp, sac de l'élève, musique) est encore à l'état de proposition.
 
 ## 1. Verdict
 

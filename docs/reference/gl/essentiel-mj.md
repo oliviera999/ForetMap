@@ -173,7 +173,8 @@ Juste avant les marges, au camp : « L'album d'Olu » (même liste), la classe r
 
 Le plateau gravé, les plumes de l'oiseau (couchée : froid ; penchée : tiède ; droite : chaud ; dorée : une page dort
 ici), les moments forts et les sons. Interrupteur « Table de jeu » dans les réglages des modules : coupé, l'écran
-d'avant revient, sans rien changer aux règles. « Sons du jeu » coupe les sons. La musique se joue sur la projection
+d'avant revient, sans rien changer aux règles. « Sons du jeu » coupe les sons. Les dés, la page trouvée,
+la fouille et la plupart des sorts ont chacun un vrai bruit d'objet. La musique se joue sur la projection
 seule ; là, « Volumes » règle à part la musique et les sons. Pendant le tour, un animal du milieu
 traversé passe de temps à autre, avec la musique : le voile fait taire un son, une page tenue en ramène un.
 

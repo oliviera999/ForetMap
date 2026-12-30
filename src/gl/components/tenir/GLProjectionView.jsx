@@ -750,6 +750,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     teams,
     plateau: chapterPlateauNumber,
     verdictAuTableau: tour?.surface === 'tableau',
+    // Sous la carte, aucun cube : les dés sonnent alors à l'évènement.
+    desMontres: tour?.surface === 'tableau' && !carteOuverte,
     onPalir: () => setPalir((n) => n + 1),
   });
   // Le plateau a le rapport de sa peinture (lot projection-4, étape 1) : sa boîte ne change plus

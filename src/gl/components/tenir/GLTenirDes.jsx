@@ -17,7 +17,7 @@ import { GL_BOARD_HOP_MAX_CASES } from '../../utils/glBoardHops.js';
 
 /** Roulement des dés tirés par l'application, compté depuis le toucher (ms). */
 export const TENIR_DES_ROULEMENT_MS = 1000;
-/** Les faces connues, les cubes roulent encore au moins ce temps (le son part avec eux) (ms). */
+/** Les faces connues, les cubes roulent encore au moins ce temps (ms). */
 export const TENIR_DES_ROULEMENT_APRES_MS = 400;
 /** Les faces posées, avant que le pion n'avance (ms). */
 export const TENIR_DES_RESULTAT_MS = 1200;
@@ -146,7 +146,7 @@ function positionDe(team) {
  * @param {number|string|null} [p.teamId]
  * @param {Array<object>|null} [p.teams] équipes servies (`gameState.teams`)
  * @param {boolean} [p.reducedMotion]
- * @returns {{ vue: null|{ etape: string, faces: number[], nombre: number, texte: string|null,
+ * @returns {{ vue: null|{ id?: number, etape: string, faces: number[], nombre: number, texte: string|null,
  *   total: number|null,
  *   reduit: boolean }, teams: Array<object>|null, attendre: Function, annuler: Function }}
  */
@@ -265,6 +265,7 @@ export function useGlTenirDes({
   if (jet && etapeCourante) {
     const nombre = jet.faces.length || 2;
     vue = {
+      id: jet.id,
       etape: etapeCourante,
       faces: jet.faces,
       nombre,

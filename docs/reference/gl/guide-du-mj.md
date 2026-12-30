@@ -312,6 +312,10 @@ une page tient, l'oiseau reprend les plumes autour de sa zone. La légende est d
 **L'interrupteur « Table de jeu »** (réglages des modules, admin) habille le plateau et les écrans : cases gravées,
 figurines, plumes, moments forts, lanterne pendant la fouille. Coupé, l'affichage d'avant revient, sans rien changer
 aux règles : c'est la voie de repli si l'habillage gêne en classe. Votre bloc « Équipe active » n'est jamais habillé.
+Les dés font un bruit de bois pour les Gnomes, de verre pour les Licornes, au moment où ils se posent. Une page fait un
+bruit de papier, une fouille un bruit de terre, et la plupart des sorts ont leur objet (une allumette pour la Lanterne,
+des pas pour le Sentier).
+
 **« Sons du jeu »** coupe tous les sons du jeu, ceux du tour compris ; chaque élève coupe ceux de son appareil depuis
 « Mon sac ».
 

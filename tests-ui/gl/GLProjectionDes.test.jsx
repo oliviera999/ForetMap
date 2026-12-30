@@ -6,8 +6,15 @@ import {
   DES_ROULEMENT_MS,
   GLProjectionDes,
 } from '../../src/gl/components/tenir/projection/GLProjectionDes.jsx';
+import { GL_PROJECTION_SON_KEY } from '../../src/gl/utils/glProjectionSon.js';
 import { createGlOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
+
+const playTourSoundMock = vi.hoisted(() => vi.fn(() => true));
+vi.mock('../../src/gl/utils/glVoyageurSounds.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  playTourSound: playTourSoundMock,
+}));
 
 /**
  * Lot L4a — les dés en projection : les cubes roulent (dés tirés par l'application) ou se posent
@@ -38,6 +45,57 @@ const valeurs = () =>
   screen.getAllByTestId('gl-dice-cube').map((c) => c.getAttribute('data-value'));
 
 describe('GLProjectionDes', () => {
+  test('les dés sonnent en se posant, une fois ; le dé gris se tait, le son coupé aussi', () => {
+    vi.useFakeTimers();
+    playTourSoundMock.mockClear();
+    localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
+    const queue = createGlOverlayQueue();
+    const { rerender } = render(
+      <GLProjectionDes jet={JET_SERVEUR} people="unicorn" queue={queue} />,
+    );
+    expect(playTourSoundMock).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(DES_ROULEMENT_MS);
+    });
+    expect(playTourSoundMock.mock.calls).toEqual([
+      ['des', { surface: 'projection', people: 'unicorn' }],
+    ]);
+    act(() => {
+      vi.advanceTimersByTime(DES_RESULTAT_MS);
+    });
+    rerender(<GLProjectionDes deGris={{ id: 50, face: 4, avance: 4 }} queue={queue} />);
+    act(() => {
+      vi.advanceTimersByTime(DES_ROULEMENT_MS + DES_RESULTAT_MS);
+    });
+    localStorage.setItem(GL_PROJECTION_SON_KEY, '0');
+    rerender(<GLProjectionDes jet={JET_PHYSIQUE} queue={queue} />);
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(playTourSoundMock).toHaveBeenCalledTimes(1);
+    localStorage.clear();
+  });
+
+  test('un jet derrière un autre roule d’abord : il ne sonne qu’une fois, à sa pose', () => {
+    vi.useFakeTimers();
+    playTourSoundMock.mockClear();
+    localStorage.setItem(GL_PROJECTION_SON_KEY, '1');
+    const queue = createGlOverlayQueue();
+    const { rerender } = render(<GLProjectionDes jet={JET_SERVEUR} queue={queue} />);
+    act(() => {
+      vi.advanceTimersByTime(DES_ROULEMENT_MS + DES_RESULTAT_MS);
+    });
+    expect(playTourSoundMock).toHaveBeenCalledTimes(1);
+    rerender(<GLProjectionDes jet={{ ...JET_SERVEUR, id: 60 }} queue={queue} />);
+    expect(screen.getByTestId('gl-projection-des')).toHaveAttribute('data-etape', 'roule');
+    expect(playTourSoundMock).toHaveBeenCalledTimes(1);
+    act(() => {
+      vi.advanceTimersByTime(DES_ROULEMENT_MS);
+    });
+    expect(playTourSoundMock).toHaveBeenCalledTimes(2);
+    localStorage.clear();
+  });
+
   test('dés tirés par l’application : roulement, puis les faces sans texte, puis onFini', () => {
     vi.useFakeTimers();
     const queue = createGlOverlayQueue();

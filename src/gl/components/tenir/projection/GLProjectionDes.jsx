@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { GLDiceCube } from '../../GLDiceCube.jsx';
+import { useGlSonDesDes } from '../../../hooks/useGlTourSons.js';
 import { useGlOverlay, glOverlayQueue } from '../../../utils/glOverlayQueue.js';
 import {
   additionDuJet,
@@ -41,6 +42,7 @@ export const DES_ATTENTE_MAX_MS = 10000;
  * @param {null|{ id: number, face: number|null, avance: number }} [p.deGris] montré quand il
  *   n'y a pas de jet
  * @param {boolean} [p.reducedMotion]
+ * @param {string|null} [p.people] peuple de l'équipe qui lance : le bois ou le verre des dés
  * @param {Function} [p.onFini]
  * @param {object} [p.queue] file des surcouches (tests)
  */
@@ -48,6 +50,7 @@ export function GLProjectionDes({
   jet = null,
   deGris = null,
   reducedMotion = false,
+  people = null,
   onFini = null,
   queue = glOverlayQueue,
 }) {
@@ -73,22 +76,31 @@ export function GLProjectionDes({
     !reducedMotion &&
     (courant.type === 'gris' ? courant.face != null : jet?.mode === 'serveur');
   // `roule` puis `pose` ; `null` tant que les dés ne sont pas montrés.
-  const [etape, setEtape] = useState(null);
+  // L'étape porte la clé de ses dés : celle d'un jet fini ne vaut pas pour le suivant.
+  const [etat, setEtat] = useState(null);
+  const etape = etat?.cle === cle ? etat.nom : null;
 
   useEffect(() => {
     if (!cle) return undefined;
     if (!visible) {
-      setEtape(null);
+      setEtat(null);
       const oubli = setTimeout(() => finir.current(), DES_ATTENTE_MAX_MS);
       return () => clearTimeout(oubli);
     }
-    setEtape(roule ? 'roule' : 'pose');
+    setEtat({ cle, nom: roule ? 'roule' : 'pose' });
     const timers = [];
     const pose = roule ? DES_ROULEMENT_MS : 0;
-    if (roule) timers.push(setTimeout(() => setEtape('pose'), pose));
+    if (roule) timers.push(setTimeout(() => setEtat({ cle, nom: 'pose' }), pose));
     timers.push(setTimeout(() => finir.current(), pose + DES_RESULTAT_MS));
     return () => timers.forEach(clearTimeout);
   }, [cle, visible, roule]);
+
+  // Les dés sonnent en se posant ; le dé gris du voile se tait.
+  useGlSonDesDes({
+    surface: 'projection',
+    pose: jet && visible && etape === 'pose' ? jet.id : null,
+    people,
+  });
 
   if (!courant || !visible || !etape) return null;
   const enRoulement = etape === 'roule';
