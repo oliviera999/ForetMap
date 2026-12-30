@@ -1,9 +1,8 @@
 import { MascotSpeaker } from '../../shared/components/MascotSpeaker.jsx';
 import { useGlNarrator } from '../hooks/useGlNarrator.js';
-import { useIconePeinte } from './GLIconePeinte.jsx';
+import { GL_OLU_PORTRAIT, useOluPeint } from '../hooks/useOluPeint.js';
 
-/** Clé de médiathèque du médaillon peint d'Olu (lot ecrans-11) ; sans elle, le portrait actuel. */
-export const GL_OLU_PORTRAIT = 'GL_olu_portrait';
+export { GL_OLU_PORTRAIT };
 
 /**
  * Le nom d'Olu devant une ligne dite **sans médaillon** (texte seul) : « Olu », jamais « OLU »
@@ -22,14 +21,15 @@ export function nomDOlu(speakerName) {
 /**
  * Le médaillon peint d'Olu (`GL_olu_portrait`) pour l'aide et « Comprendre le jeu » (lot
  * coherence-1) : le même portrait que la table de jeu, au lieu de la petite tête. Décoratif
- * (`aria-hidden`). Sans image dans la médiathèque : la petite tête d'avant, en repli.
+ * (`aria-hidden`). Le temps de lire la médiathèque : sa place, vide. Sans image dans la
+ * médiathèque : la petite tête d'avant, en repli.
  */
 export function GLOluMedaillonPeint({ className = '', expression = 'neutre' }) {
-  const portrait = useIconePeinte(GL_OLU_PORTRAIT);
+  const { url: portrait, attente, enPanne } = useOluPeint();
   const { narrator } = useGlNarrator();
   // L'interrupteur global du narrateur (partagé avec ForêtMap) éteint aussi le médaillon.
   if (narrator && narrator.enabled === false) return null;
-  if (!portrait) {
+  if (!portrait && !attente) {
     return narrator ? (
       <MascotSpeaker
         className={className}
@@ -43,9 +43,12 @@ export function GLOluMedaillonPeint({ className = '', expression = 'neutre' }) {
     <span
       className={`gl-olu-medaillon-peint${className ? ` ${className}` : ''}`}
       data-testid="gl-olu-medaillon-peint"
+      data-attente={attente ? 'true' : undefined}
       aria-hidden="true"
     >
-      <img src={portrait} alt="" decoding="async" draggable={false} />
+      {portrait ? (
+        <img src={portrait} alt="" decoding="async" draggable={false} onError={enPanne} />
+      ) : null}
     </span>
   );
 }

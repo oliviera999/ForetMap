@@ -67,11 +67,24 @@ export function MascotSpeaker({ narrator = null, expression, size = 'bust', clas
 
   const wantedExpression = resolveMascotExpression(expression);
   const wantedFraming = resolveMascotFraming(size);
-  const portrait = resolvePortraitSource(narrator?.portraits, wantedExpression, wantedFraming);
-  const box = FRAMING_BOX[wantedFraming] || FRAMING_BOX.bust;
+  // Médaillon unique du produit (G&L, DEC-196) : il passe devant les portraits du réglage.
+  // `url` absente : le produit la cherche encore, la place reste vide plutôt qu'un autre dessin.
+  const medaillon = narrator?.medaillon || null;
+  const portrait = medaillon
+    ? null
+    : resolvePortraitSource(narrator?.portraits, wantedExpression, wantedFraming);
+  const cadre = FRAMING_BOX[wantedFraming] || FRAMING_BOX.bust;
+  const box = medaillon ? { width: cadre.width, height: cadre.width } : cadre;
   const silhouette = narrator?.fallbackSilhouette || DEFAULT_SILHOUETTE;
 
-  const classes = ['fm-mascot-speaker', `fm-mascot-speaker--${wantedFraming}`, className]
+  const source = portrait ? 'portrait' : 'svg';
+
+  const classes = [
+    'fm-mascot-speaker',
+    `fm-mascot-speaker--${wantedFraming}`,
+    medaillon ? 'fm-mascot-speaker--medaillon' : '',
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -82,10 +95,21 @@ export function MascotSpeaker({ narrator = null, expression, size = 'bust', clas
       data-mascot-speaker={silhouette}
       data-expression={wantedExpression}
       data-framing={wantedFraming}
-      data-source={portrait ? 'portrait' : 'svg'}
+      data-source={medaillon ? 'medaillon' : source}
       style={{ width: box.width, height: box.height }}
     >
-      {portrait ? (
+      {medaillon?.url ? (
+        <img
+          className="fm-mascot-speaker__img"
+          src={medaillon.url}
+          alt=""
+          width={box.width}
+          height={box.height}
+          decoding="async"
+          onError={medaillon.enPanne}
+        />
+      ) : null}
+      {medaillon ? null : portrait ? (
         <img
           className="fm-mascot-speaker__img"
           src={portrait.src}

@@ -3,13 +3,16 @@ import '../../styles/gl-table-anim.css';
 import { useGlNarrator } from '../../hooks/useGlNarrator.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { typographieInsecable } from '../../utils/glGuillemets.js';
-import { useIconePeinte } from '../GLIconePeinte.jsx';
+import { useOluPeint } from '../../hooks/useOluPeint.js';
 import { GL_OLU_PORTRAIT, nomDOlu } from '../GLOluMedaillonPeint.jsx';
 
 export { GL_OLU_PORTRAIT };
 
-/** Taille du médaillon (px) : 72 sur la tablette, 112 en projection. */
-export const OLU_MEDAILLON_PX = Object.freeze({ tablette: 72, projection: 112 });
+/**
+ * Taille du médaillon : 72 px sur un petit écran, 88 px sur une tablette de 1 024 px, 104 px au
+ * plus. En projection, la bande sous le plateau fixe sa taille (`gl-tenir.css`).
+ */
+export const OLU_MEDAILLON = 'clamp(72px, 8.6vw, 104px)';
 
 /** En tête de la bulle de l'erreur du jour (DEC-107), mot pour mot. */
 export const TITRE_BETISE_DU_JOUR = 'La bêtise du jour';
@@ -66,29 +69,32 @@ export function GLOluBulle({
 }
 
 /**
- * Le médaillon d'Olu (table de jeu) : son portrait peint (`GL_olu_portrait`), sinon son portrait
- * actuel en repli.
+ * Le médaillon d'Olu (table de jeu) : son portrait peint (`GL_olu_portrait`), son cercle vide le
+ * temps de lire la médiathèque, son portrait actuel si l'image n'existe pas.
  */
 function GLOluMedaillon({ expression }) {
-  const portrait = useIconePeinte(GL_OLU_PORTRAIT);
+  const { url: portrait, attente, enPanne } = useOluPeint();
   const { narrator } = useGlNarrator();
+  const repli = !portrait && !attente;
   return (
     <span
-      className={`gl-olu-medaillon${portrait ? '' : ' gl-olu-medaillon--repli'}`}
+      className={`gl-olu-medaillon${repli ? ' gl-olu-medaillon--repli' : ''}`}
       data-testid="gl-olu-medaillon"
-      data-repli={portrait ? undefined : 'true'}
+      data-repli={repli ? 'true' : undefined}
+      data-attente={attente ? 'true' : undefined}
       aria-hidden="true"
     >
       {portrait ? (
-        <img src={portrait} alt="" decoding="async" draggable={false} />
-      ) : (
+        <img src={portrait} alt="" decoding="async" draggable={false} onError={enPanne} />
+      ) : null}
+      {repli ? (
         <MascotSpeaker
           className="gl-olu-medaillon__mascotte"
           narrator={narrator}
           expression={expression || 'neutre'}
           size="face"
         />
-      )}
+      ) : null}
     </span>
   );
 }
@@ -96,13 +102,12 @@ function GLOluMedaillon({ expression }) {
 /** Olu en portrait : le médaillon dans un coin, la note épinglée. */
 function GLOluNote({ line, surface }) {
   const reduit = usePrefersReducedMotion();
-  const taille = OLU_MEDAILLON_PX[surface] || OLU_MEDAILLON_PX.tablette;
   return (
     <div
       className={`gl-olu-portrait gl-olu-portrait--${surface === 'projection' ? 'projection' : 'tablette'}${
         reduit ? ' is-reduit' : ''
       }`}
-      style={{ '--gl-olu-medaillon': `${taille}px` }}
+      style={{ '--gl-olu-medaillon': OLU_MEDAILLON }}
       data-testid="gl-olu-portrait"
       data-reduit={reduit ? 'true' : undefined}
     >
@@ -150,7 +155,7 @@ function GLOluBetise({ line, table }) {
   return (
     <div
       className="gl-olu-portrait gl-olu-portrait--tablette gl-olu-portrait--betise"
-      style={{ '--gl-olu-medaillon': `${OLU_MEDAILLON_PX.tablette}px` }}
+      style={{ '--gl-olu-medaillon': OLU_MEDAILLON }}
       data-testid="gl-olu-portrait"
     >
       <GLOluMedaillon expression={line.expression} />
@@ -166,7 +171,7 @@ function GLOluRepliee({ line, table }) {
     return (
       <div
         className="gl-olu-portrait gl-olu-portrait--tablette gl-olu-portrait--repliee"
-        style={{ '--gl-olu-medaillon': `${OLU_MEDAILLON_PX.tablette}px` }}
+        style={{ '--gl-olu-medaillon': OLU_MEDAILLON }}
         data-testid="gl-olu-repliee"
         aria-hidden="true"
       >
