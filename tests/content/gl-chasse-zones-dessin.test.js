@@ -60,13 +60,8 @@ const RAPPORT_IMAGE = 16 / 9;
 const OCTOGONE_RAPPORT = 0.679;
 const OCTOGONE_TOLERANCE = 0.005;
 
-/** Octogones provisoires gardés exprès : ni le sujet ni le milieu de l'indice ne se lit sur le fond. */
-const OCTOGONES_LAISSES = {
-  'cz-p2-08':
-    "plantes endémiques : aucune plante « qui n'existe nulle part ailleurs » ne se distingue sur " +
-    "le fond ; l'arganier et le cèdre de l'Atlas, les deux endémiques dessinés, sont les sujets " +
-    'de cz-p2-05 et cz-p2-06 (rapport zones-1, « À relire par Oliv »)',
-};
+/** Octogones provisoires gardés exprès, avec leur raison (aucun depuis le 30/12/2026). */
+const OCTOGONES_LAISSES = {};
 
 /** Surfaces hors de [0,003 ; 0,012], avec leurs bornes propres et leur raison. */
 const SURFACES_HORS_BORNES = {
@@ -85,7 +80,6 @@ const SURFACES_HORS_BORNES = {
     max: 0.0135,
     raison: 'vieux cèdre de l’Atlas : le houppier seul fait déjà près de 0,012 du plateau',
   },
-  'cz-p2-08': { min: 0.0018, max: 0.0022, raison: 'octogone laissé (voir OCTOGONES_LAISSES)' },
   'cz-p4-07': {
     min: 0.0122,
     max: 0.0132,

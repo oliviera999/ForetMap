@@ -15,11 +15,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   de 360 à 1 920 px de large. Trois défauts importants (fiche d'espèce sans bouton de fermeture sur téléphone, barre du
   haut coupée sur tablette debout, cases du chemin qui se recouvrent), les autres constats, et six lots proposés.
 
-### Corrigé — la page des fourmis n'est plus sous les cases (G&L)
+### Corrigé — deux zones de fouille mal placées (G&L)
 
 - **Premier monde** : la zone de fouille de la colonne de fourmis (`cz-p1-04`) était posée sur les deux premières pierres
   du chemin, cachée à moitié à la projection. Elle suit maintenant la terre nue, juste en dessous. Un test refuse toute
   zone cachée à plus de 20 % par les cases.
+- **Deuxième monde** : la zone des plantes endémiques (`cz-p2-08`) était posée dans le ciel. Elle entoure maintenant
+  l'arbuste fleuri du rivage, près de la licorne.
 
 ### Ajouté et corrigé — la cloche de G&L, le groupe des espèces et la carte de la Visite
 

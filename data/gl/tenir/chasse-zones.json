@@ -854,40 +854,44 @@
       "zone_key": "cz-p2-08",
       "plateau": 2,
       "feuillet_code": "ep-I-06",
-      "titre_prive": "La Nature avec une majuscule — zone existante zf-p2-07 (haut droit du plateau 2)",
+      "titre_prive": "La Nature avec une majuscule — l'arbuste aux fleurs blanches du rivage, près de la licorne (jamais montré)",
       "indice": "Là où poussent des plantes qui n'existent nulle part ailleurs au monde : on les dit endémiques",
       "polygone": [
         [
           0.817,
-          0.3441
+          0.742
         ],
         [
-          0.8062,
-          0.3636
+          0.827,
+          0.716
         ],
         [
-          0.7908,
-          0.3636
+          0.844,
+          0.7
         ],
         [
-          0.78,
-          0.3441
+          0.86,
+          0.703
         ],
         [
-          0.78,
-          0.3165
+          0.867,
+          0.72
         ],
         [
-          0.7908,
-          0.297
+          0.865,
+          0.757
         ],
         [
-          0.8062,
-          0.297
+          0.858,
+          0.779
         ],
         [
-          0.817,
-          0.3165
+          0.84,
+          0.782
+        ],
+        [
+          0.82,
+          0.774
         ]
       ],
       "polygone_ref": null,
