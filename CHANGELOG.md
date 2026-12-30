@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : le contrôle de la médiathèque ne réclame plus l'image du copiste
+
+- L'image `intro_02_le-copiste`, retirée du site parce qu'elle montrait le visage du copiste, n'est plus signalée comme
+  « obligatoire manquante ». Un test vérifie que les images réclamées sont bien celles que l'intro montre.
+
 ### Ajouté et corrigé — la cloche de G&L, le groupe des espèces et la carte de la Visite
 
 - **La cloche de G&L mène au bon écran** : sous un avis, un bouton ouvre « Mon sac », « Mes pages », « Les pages de
