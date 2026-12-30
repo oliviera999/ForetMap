@@ -176,12 +176,14 @@ test('un clic agrandit le plateau, un second le rend ; Échap et le bouton aussi
 
   await page.getByRole('button', { name: 'Agrandir la carte' }).click();
   await enGrand(page, 'fixe');
+  expect(erreurs).toEqual([]);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Lancer les dés' })).toBeVisible({
     timeout: 40_000,
   });
   await auRepos(page);
-  expect(erreurs).toEqual([]);
+  // WebKit nomme ainsi une requête du temps réel que le rechargement vient de couper.
+  expect(erreurs.filter((e) => !/socket\.io.*access control checks/s.test(e))).toEqual([]);
   await context.close();
 });
 
