@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
+import { GLPageTexte } from '../GLPageTexte.jsx';
 import { GLSignatureDeSelene, classeDuTitreDeSelene } from '../GLMainDeSelene.jsx';
 
 /** La page du jour, à lire à la classe : titre et signature de la main de Sélène (`DEC-202`). */
@@ -9,7 +10,7 @@ function PageDuJour({ page }) {
       {page.titre ? (
         <strong className={classeDuTitreDeSelene(page) || undefined}>{page.titre}</strong>
       ) : null}
-      <p>{page.texte}</p>
+      <GLPageTexte texte={page.texte} />
       <GLSignatureDeSelene page={page} />
     </blockquote>
   );

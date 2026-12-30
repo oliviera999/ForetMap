@@ -2482,7 +2482,7 @@
 .gl-projection__carte .gl-tour-passeur--serre {
   font-size: 0.88em;
 }
-.gl-projection__carte .gl-tour-passeur p {
+:is(.gl-projection__carte, .gl-tour-souffle) .gl-tour-passeur p {
   white-space: pre-line;
 }
 .gl-projection__carte-repos {
