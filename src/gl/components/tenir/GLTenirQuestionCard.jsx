@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
 import { resteDeDebat } from '../../../shared/glMainCore.js';
-import { guillemetsInsecables } from '../../utils/glGuillemets.js';
+import { typographieInsecable } from '../../utils/glGuillemets.js';
 
 /**
  * Carte de question « Tenir à deux » (chasse ou lecture) : énoncé, choix, un bouton. Le
@@ -56,7 +56,7 @@ export function GLTenirQuestionCard({
     <section className="gl-tenir-question" data-testid="gl-tenir-question">
       <h4>{title}</h4>
       <p className="gl-tenir-question__enonce" id={enonceId}>
-        {question.question}
+        {typographieInsecable(question.question)}
       </p>
       <div className="gl-tenir-question__choix" role="radiogroup" aria-labelledby={enonceId}>
         {(question.choices || []).map((c) => {
@@ -79,14 +79,14 @@ export function GLTenirQuestionCard({
                 disabled={disabled}
                 onChange={() => setChoiceId(c.id)}
               />
-              <span className="gl-tenir-question__texte">{c.text}</span>
+              <span className="gl-tenir-question__texte">{typographieInsecable(c.text)}</span>
             </label>
           );
         })}
       </div>
       {feedback ? (
         <p className="gl-tenir-question__feedback" role="status">
-          {guillemetsInsecables(feedback)}
+          {typographieInsecable(feedback)}
         </p>
       ) : null}
       {reste > 0 ? (

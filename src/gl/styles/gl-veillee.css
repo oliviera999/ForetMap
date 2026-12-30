@@ -79,9 +79,11 @@
   border: 1px solid var(--gl-laiton-bord);
   border-bottom-width: 3px;
   border-radius: 10px;
-  background:
-    var(--gl-plaque-laiton-img, none) center / 100% 100% no-repeat,
-    var(--gl-laiton);
+  /* La plaque peinte en neuf tranches : ses vis et ses bords gardent leur forme à toute largeur ;
+     le titre et le bouton se posent entre les deux vis (B12). */
+  border-image: var(--gl-plaque-laiton-img, none) 26% 18% fill / 24px 40px stretch;
+  padding-inline: 44px;
+  background: var(--gl-laiton);
   color: var(--gl-grave);
   text-shadow: var(--gl-grave-ombre);
 }
@@ -90,13 +92,16 @@
 }
 /* « Fermer » sur un jeton de parchemin : lisible sur le laiton, au-dessus de ses ornements. */
 .gl-veillee-plein.gl-table .gl-veillee-plein__tete .gl-btn {
+  flex: none;
   border: 1px solid var(--gl-laiton-bord);
   background: var(--gl-parchemin);
   color: var(--gl-encre);
   text-shadow: none;
+  white-space: nowrap;
 }
 .gl-veillee-plein.gl-table .gl-defis-plein__corps {
   margin: var(--gl-space-2) var(--gl-space-3) var(--gl-space-3);
+  padding-inline: var(--gl-space-4);
   border-radius: 14px;
   background:
     var(--gl-veillee-lueur),
@@ -104,8 +109,23 @@
     var(--gl-veillee-toile-repli);
   box-shadow: var(--gl-ombre-carte);
 }
-.gl-veillee-plein.gl-table
-  :is(.gl-gameplay-block, .gl-veillee-soir, .gl-veillee-tiroir, .gl-veillee-colonne) {
+/* Un seul fond (B12) : le bloc des défis n'est pas une feuille de plus dans la feuille ; ses
+   marges sont celles du corps. */
+.gl-veillee-plein .gl-gameplay-block {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.gl-veillee-plein.gl-table .gl-hint {
+  color: var(--gl-encre);
+}
+.gl-veillee-plein.gl-table .gl-veillee-soir,
+.gl-veillee-plein.gl-table .gl-veillee-tiroir {
+  border-color: var(--gl-filet);
+  background: none;
+}
+.gl-veillee-plein.gl-table .gl-veillee-colonne {
   border-color: var(--gl-filet);
   background: var(--gl-parchemin-grain), var(--gl-parchemin);
   color: var(--gl-encre);
@@ -160,7 +180,7 @@
   color: var(--gl-color-text-muted);
 }
 .gl-veillee__olu {
-  margin-bottom: var(--gl-space-2);
+  margin-bottom: var(--gl-space-4);
 }
 
 /* ── Vérifier ensemble (DEC-132) ── */
@@ -292,8 +312,16 @@
     margin-left: var(--gl-space-1);
     margin-right: var(--gl-space-1);
   }
+  /* Une seule matière sous 640 px, comme sur la table : le parchemin. */
   .gl-veillee-plein.gl-table .gl-defis-plein__corps {
-    background: var(--gl-veillee-lueur), var(--gl-veillee-toile-repli);
+    background: var(--gl-parchemin-grain), var(--gl-parchemin);
+  }
+  .gl-veillee-plein.gl-table .gl-veillee-plein__tete {
+    border-image-width: 18px 22px;
+    padding-inline: 22px;
+  }
+  .gl-veillee-plein__symbole {
+    display: none;
   }
   .gl-veillee-colonnes {
     grid-template-columns: 1fr;

@@ -374,7 +374,7 @@ describe('chaînes interdites côté élève (spec § 2)', () => {
     );
     expect(piste.querySelector('button')).toBeNull();
     expect(container.querySelector('[data-testid="gl-tenir-retour"]').textContent).toContain(
-      'Pas encore : la page dort encore ici.',
+      'Pas encore\u00a0: la page dort encore ici.',
     );
     const onOuvrirPiste = vi.fn();
     rerender(ecran(avec, { onOuvrirPiste }));

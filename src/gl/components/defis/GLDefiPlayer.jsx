@@ -5,6 +5,7 @@ import { GLTrameBoard } from './GLTrameBoard.jsx';
 import { resteDeDebat } from '../../../shared/glMainCore.js';
 import { GLPageGagnee } from './GLPageGagnee.jsx';
 import { adresseDuMode, consigneDuDefi, texteDeReussite, textesVeillee } from './veilleeTextes.js';
+import { typographieInsecable } from '../../utils/glGuillemets.js';
 import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 
 const PREDICTIONS = Object.freeze([
@@ -72,7 +73,7 @@ function Tuile({ carte, choisie = false, fixee = false, verdict = null, onTouche
         </span>
         {carte.indice ? (
           <span className="gl-veillee-tuile__indice" data-testid={`gl-trame-indice-${carte.code}`}>
-            {carte.indice}
+            {typographieInsecable(carte.indice)}
           </span>
         ) : null}
       </button>
@@ -81,7 +82,7 @@ function Tuile({ carte, choisie = false, fixee = false, verdict = null, onTouche
           className={`gl-trame-prediction__retour${verdict.juste ? ' is-juste' : ''}`}
           data-testid={`gl-trame-retour-${carte.code}`}
         >
-          {verdict.message}
+          {typographieInsecable(verdict.message)}
         </p>
       ) : null}
     </div>
@@ -201,7 +202,7 @@ function Verification({ t, pret, compteur, toutPlacer, delaiSecondes, dernierGes
           </GLButton>
           {reste > 0 ? (
             <p className="gl-hint" role="status" data-testid="gl-trame-attente">
-              {t.attente(reste)}
+              {typographieInsecable(t.attente(reste))}
             </p>
           ) : null}
         </>
@@ -298,17 +299,17 @@ function Alteree({ defi, vue, jouer }) {
                   data-testid={`gl-trame-retour-${carte.code}`}
                 >
                   <span aria-hidden="true">{vu.juste ? '✓ ' : '… '}</span>
-                  {vu.message}
+                  {typographieInsecable(vu.message)}
                 </p>
               ) : null}
             </div>
           );
         }}
       />
-      {defi.message ? <p role="status">{defi.message}</p> : null}
+      {defi.message ? <p role="status">{typographieInsecable(defi.message)}</p> : null}
       {defi.pourAllerPlusLoin ? (
         <p className="gl-trame-plus-loin" data-testid="gl-trame-plus-loin">
-          <strong>Pour aller plus loin :</strong> {defi.pourAllerPlusLoin}
+          <strong>Pour aller plus loin :</strong> {typographieInsecable(defi.pourAllerPlusLoin)}
         </p>
       ) : null}
     </>
@@ -377,7 +378,7 @@ function Reparer({ defi, vue, jouer, adresse }) {
       {defi.lecon ? (
         <section className="gl-trame-reparer__lecon" data-testid="gl-trame-lecon">
           <h5>La leçon de ce monde</h5>
-          <p>{defi.lecon}</p>
+          <p>{typographieInsecable(defi.lecon)}</p>
           {!vue.leconLue ? (
             <GLButton
               type="button"
@@ -403,7 +404,7 @@ function Reparer({ defi, vue, jouer, adresse }) {
                   {e.nom}
                   {e.signalee ? <span className="gl-hint"> · signalée par une Licorne</span> : null}
                 </legend>
-                <p>{e.menace}</p>
+                <p>{typographieInsecable(e.menace)}</p>
                 <div className="gl-trame-reparer__choix">
                   {defi.mesures.map((m) => (
                     <label key={m.code}>
@@ -414,13 +415,13 @@ function Reparer({ defi, vue, jouer, adresse }) {
                         onChange={() => basculer(e.code, m.code)}
                         data-testid={`gl-trame-mesure-${e.code}-${m.code}`}
                       />{' '}
-                      {m.texte}
+                      {typographieInsecable(m.texte)}
                     </label>
                   ))}
                 </div>
                 {v?.message && (v.juste || !(choix[e.code] || []).length) ? (
                   <p className="gl-hint" role="status">
-                    {v.message}
+                    {typographieInsecable(v.message)}
                   </p>
                 ) : null}
               </fieldset>
@@ -467,7 +468,7 @@ function Ranger({ defi, vue, jouer }) {
       />
       {defi.bilan ? (
         <p className="gl-trame-plus-loin" data-testid="gl-trame-bilan">
-          {defi.bilan}
+          {typographieInsecable(defi.bilan)}
         </p>
       ) : null}
     </div>
@@ -645,11 +646,11 @@ export function GLDefiPlayer({
             {defi.niveau ? ` · ${defi.niveau} cartes` : ''}
           </h4>
           <p className="gl-defi__consigne" data-testid="gl-defi-consigne">
-            {consigneDuDefi(defi, adresse)}
+            {typographieInsecable(consigneDuDefi(defi, adresse))}
           </p>
           {defi.critere && (defi.type === 'retisser' || defi.type === 'adaptation') ? (
             <p className="gl-hint" data-testid="gl-defi-critere">
-              {t.critere(defi.critere)}
+              {typographieInsecable(t.critere(defi.critere))}
             </p>
           ) : null}
         </div>
@@ -675,7 +676,7 @@ export function GLDefiPlayer({
       {error ? <p className="gl-error-banner">{error}</p> : null}
       {coupDePouce ? (
         <div className="gl-defi__pouce" data-testid="gl-defi-coup-de-pouce">
-          <p>{t.coupDePouce}</p>
+          <p>{typographieInsecable(t.coupDePouce)}</p>
           <GLButton
             type="button"
             variant="primary"
@@ -688,7 +689,7 @@ export function GLDefiPlayer({
       ) : null}
       {indiceOuvert && indice ? (
         <p className="gl-defi__indice" role="status" data-testid="gl-defi-indice-texte">
-          <GLPicto {...GL_PICTOS.piste} /> {indice.message}
+          <GLPicto {...GL_PICTOS.piste} /> {typographieInsecable(indice.message)}
         </p>
       ) : null}
       {/* Au-dessus du plateau : la réussite se voit sans avoir à défiler. */}

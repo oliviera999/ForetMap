@@ -137,13 +137,12 @@ export function GLMarketPlaceRegles({ gemmesSeules = false, paruresEnabled = tru
             </li>
           ) : gemmesSeules ? (
             <li>
-              Tes <strong>gemmes</strong> restent à toi d’un chapitre à l’autre. Un don ne revient
-              pas.
+              Tes <strong>gemmes</strong> restent à toi d’un monde à l’autre. Un don ne revient pas.
             </li>
           ) : (
             <li>
-              Tes <strong>gemmes</strong> et tes <strong>cœurs</strong> restent à toi d’un chapitre
-              à l’autre : réfléchis avant de donner.
+              Tes <strong>gemmes</strong> et tes <strong>cœurs</strong> restent à toi d’un monde à
+              l’autre : réfléchis avant de donner.
             </li>
           )}
         </ul>

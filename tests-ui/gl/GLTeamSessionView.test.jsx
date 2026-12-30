@@ -473,7 +473,7 @@ describe('GLTeamSessionView — tablette d’équipe', () => {
       fireEvent.click(within(retour).getByRole('button', { name: 'Ouvrir la fiche' }));
       const repli = await screen.findByTestId('gl-tenir-piste-repli');
       expect(repli.textContent).toBe(
-        'La piste : la fiche «\u00A0Fourmi magnan\u00A0», dans La nature.',
+        'La piste\u00a0: la fiche «\u00A0Fourmi magnan\u00A0», dans La nature.',
       );
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Ouvrir la fiche' })).toBeNull();

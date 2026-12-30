@@ -61,6 +61,8 @@ const MOTS_REFUSES = [
   { re: /\bSeuil\b/u, conseil: '« Mon sac » (nom d’écran) ou « ton sac » dans une phrase' },
   // Corrections visuelles, étape 15 : un seul mot, « sort ».
   { re: /sortilège/iu, conseil: '« sort »' },
+  // Corrections d'interface du 30/12/2026 (T2) : après le miroir, un chapitre est un monde.
+  { re: /\bchapitres?\b/iu, conseil: '« le monde » (« ce monde », « d’un monde à l’autre »)' },
 ];
 
 /**
@@ -167,6 +169,11 @@ const REGISTRE_ELEVE = [
   'src/gl/components/GLSousOnglets.jsx',
   'src/gl/components/GLMobileNav.jsx',
   'src/gl/components/GLNatureView.jsx',
+  'src/gl/components/GLHistoryView.jsx',
+  // Les biomes et les espèces (T2, T5 du 30/12/2026).
+  'src/gl/components/GLEcosystemsView.jsx',
+  'src/gl/components/GLBiodiversityView.jsx',
+  'src/gl/components/GLSpeciesCatalog.jsx',
   'src/gl/utils/glAppShellHelpers.js',
   // Le plateau de la table de jeu (lot ecrans-9) : cases gravées, figurines ; les calques du
   // voile et du fil doré (`glSymbolesGraves.jsx`, `GLVoileLayer.jsx`, `GLTrameFils.jsx`) sont
@@ -421,6 +428,22 @@ const LISTE_BLANCHE = [
     'Seuls ces joueurs peuvent alimenter',
     'à réécrire : ce sont les élèves d’un peuple, pas une équipe (proposition au rapport)',
   ],
+  // — « chapitre » (T2, 30/12/2026) : la branche du prof, à côté de « monde » pour l'élève ————
+  ...['Ce chapitre', 'Biomes du chapitre'].map((debut) => [
+    'src/gl/components/GLEcosystemsView.jsx',
+    debut,
+    'branche du prof (`staff`)',
+  ]),
+  ...['Aucun biome du catalogue', 'Contenus → Chapitres'].map((debut) => [
+    'src/gl/components/GLSpeciesCatalog.jsx',
+    debut,
+    'branche du prof (`isStaff`)',
+  ]),
+  ...['Aucun sort n’est lié à ce chapitre', 'Contenus → Chapitres'].map((debut) => [
+    'src/gl/components/GLSpellCatalog.jsx',
+    debut,
+    'message d’administration, réservé au prof',
+  ]),
   // — Récit : le nom commun garde sa place ————————————————————————————————————
 ];
 
@@ -436,6 +459,18 @@ const LISTE_BLANCHE_CATALOGUES = [
     'SL027',
     'Mentorat « tu expliques à la classe » : catalogue hors du lot, à relire par Oliv',
   ],
+  ...[
+    ['missions.json', 'mis-16'],
+    ['missions.json', 'mis-20'],
+    ['olu-lignes.json', 'olu-32'],
+    ['olu-lignes.json', 'olu-48'],
+    ['sorts.json', 'SL033'],
+    ['sorts.json', 'SL049'],
+  ].map(([fichier, id]) => [
+    fichier,
+    id,
+    '« chapitre » pour « monde » (T2, 30/12/2026) : catalogue hors du lot, à relire par Oliv',
+  ]),
   [
     'sorts.json',
     'SL050',
@@ -760,6 +795,40 @@ test('« sort », jamais « sortilège », dans ce que le serveur répond à un 
   for (const rel of SERVEUR_DES_SORTS) {
     for (const chaine of extraireChaines(fs.readFileSync(path.join(ROOT, rel), 'utf8'))) {
       if (estAffichee(chaine) && /sortilège/iu.test(chaine.texte))
+        fautes.push(`${rel}:${chaine.ligne} — ${reduire(chaine.texte).slice(0, 110)}`);
+    }
+  }
+  assert.deepEqual(fautes, [], fautes.join('\n'));
+});
+
+/** Ce que le serveur dit à un élève (journal de la partie, refus, badges) : « monde » aussi (T2). */
+const SERVEUR_DU_VOYAGE = [
+  'lib/glJournalPresentTenir.js',
+  'lib/glRewardsCatalog.js',
+  'lib/glSpellCast.js',
+  'lib/glSpellFenetres.js',
+  'lib/glTrameDefis.js',
+];
+
+test('« monde », jamais « chapitre », dans ce que le serveur dit à un élève', () => {
+  const fautes = [];
+  for (const rel of SERVEUR_DU_VOYAGE) {
+    for (const chaine of extraireChaines(fs.readFileSync(path.join(ROOT, rel), 'utf8'))) {
+      // Une phrase, pas une clé (`voyage.chapitres`) ni une valeur de réglage (`chapitre`).
+      if (!/\s/.test(chaine.texte.trim()) || !estAffichee(chaine)) continue;
+      if (/\bchapitres?\b/iu.test(chaine.texte))
+        fautes.push(`${rel}:${chaine.ligne} — ${reduire(chaine.texte).slice(0, 110)}`);
+    }
+  }
+  assert.deepEqual(fautes, [], fautes.join('\n'));
+});
+
+test('une page ne se « gagne » pas : elle se reçoit ou se trouve (DEC-178, T1)', () => {
+  const fautes = [];
+  for (const rel of REGISTRE_ELEVE) {
+    for (const chaine of extraireChaines(fs.readFileSync(path.join(ROOT, rel), 'utf8'))) {
+      if (!estAffichee(chaine)) continue;
+      if (/\bpages?\b[^.!?]*\bgagn|\bgagn[^.!?]*\bpages?\b/iu.test(chaine.texte))
         fautes.push(`${rel}:${chaine.ligne} — ${reduire(chaine.texte).slice(0, 110)}`);
     }
   }

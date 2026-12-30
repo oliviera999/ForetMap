@@ -79,7 +79,7 @@ describe('visite guidée GL', () => {
   test('lancé à la demande, il affiche la bulle signée du narrateur', async () => {
     renderTour();
     await userEvent.click(screen.getByRole('button', { name: '?' }));
-    expect(await screen.findByText(/Voilà le monde de ce chapitre/)).toBeTruthy();
+    expect(await screen.findByText(/Voilà le monde que ton équipe traverse/)).toBeTruthy();
     await waitFor(() => expect(screen.getByText('OLU')).toBeTruthy());
     expect(document.querySelector('.discovery-tour')).toBeTruthy();
   });
@@ -158,14 +158,14 @@ describe('accueil GL — OLU se présente à la première connexion', () => {
   test('à la toute première venue, l’accueil passe avant le parcours de l’onglet', async () => {
     renderTour({ enabled: true });
     expect(await screen.findByText('Salut, moi c’est OLU', {}, { timeout: 2000 })).toBeTruthy();
-    expect(screen.queryByText(/Voilà le monde de ce chapitre/)).toBeNull();
+    expect(screen.queryByText(/Voilà le monde que ton équipe traverse/)).toBeNull();
   });
 
   test('une fois vu, l’onglet reprend son propre parcours', async () => {
     localStorage.setItem('gl_discovery_seen_v1', JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true }));
     renderTour({ enabled: true });
     expect(
-      await screen.findByText(/Voilà le monde de ce chapitre/, {}, { timeout: 2000 }),
+      await screen.findByText(/Voilà le monde que ton équipe traverse/, {}, { timeout: 2000 }),
     ).toBeTruthy();
   });
 
@@ -214,7 +214,7 @@ describe('la visite d’Olu se tient (lot ecrans-6.2)', () => {
     localStorage.setItem('gl_discovery_seen_v1', JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true }));
     const { rerender } = renderTour({ enabled: true });
     expect(
-      await screen.findByText(/Voilà le monde de ce chapitre/, {}, { timeout: 2000 }),
+      await screen.findByText(/Voilà le monde que ton équipe traverse/, {}, { timeout: 2000 }),
     ).toBeTruthy();
     rerender(
       <GLTourProvider tab="maps" enabled paused>
@@ -229,14 +229,16 @@ describe('la visite d’Olu se tient (lot ecrans-6.2)', () => {
     localStorage.setItem('gl_discovery_seen_v1', JSON.stringify({ [GL_WELCOME_TOUR_KEY]: true }));
     const { rerender } = renderTour({ enabled: true });
     expect(
-      await screen.findByText(/Voilà le monde de ce chapitre/, {}, { timeout: 2000 }),
+      await screen.findByText(/Voilà le monde que ton équipe traverse/, {}, { timeout: 2000 }),
     ).toBeTruthy();
     rerender(
       <GLTourProvider tab="world" enabled>
         <Probe />
       </GLTourProvider>,
     );
-    await waitFor(() => expect(screen.queryByText(/Voilà le monde de ce chapitre/)).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByText(/Voilà le monde que ton équipe traverse/)).toBeNull(),
+    );
     await waitFor(() => expect(vus().maps).toBeUndefined());
     // De retour sur l'onglet, la visite repart.
     rerender(
@@ -245,7 +247,7 @@ describe('la visite d’Olu se tient (lot ecrans-6.2)', () => {
       </GLTourProvider>,
     );
     expect(
-      await screen.findByText(/Voilà le monde de ce chapitre/, {}, { timeout: 2000 }),
+      await screen.findByText(/Voilà le monde que ton équipe traverse/, {}, { timeout: 2000 }),
     ).toBeTruthy();
     await waitFor(() => expect(vus().maps).toBe(true));
   });
@@ -278,7 +280,7 @@ describe('la visite d’Olu se tient (lot ecrans-6.2)', () => {
       </GLTourProvider>,
     );
     await userEvent.click(screen.getByRole('button', { name: '?' }));
-    expect(await screen.findByText(/Voilà le monde de ce chapitre/)).toBeTruthy();
+    expect(await screen.findByText(/Voilà le monde que ton équipe traverse/)).toBeTruthy();
   });
 });
 

@@ -30,7 +30,7 @@ export function GLCeQuiChange({ gameId }) {
       aria-labelledby="gl-ce-qui-change-titre"
       data-testid="gl-ce-qui-change"
     >
-      <h4 id="gl-ce-qui-change-titre">Ce qui change au prochain chapitre</h4>
+      <h4 id="gl-ce-qui-change-titre">Ce qui change au prochain monde</h4>
       <ul>
         {lignes.map((l) => (
           <li key={l.cle} data-ligne={l.cle}>

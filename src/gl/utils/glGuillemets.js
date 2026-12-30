@@ -25,3 +25,24 @@ export function guillemetsInsecables(texte) {
     .replace(APRES_OUVRANT, `«${ESPACE_INSECABLE}`)
     .replace(AVANT_FERMANT, `${ESPACE_INSECABLE}»`);
 }
+
+/**
+ * L'espace ordinaire devant un « : », « ; », « ! » ou « ? » qui finit un mot (suivi d'une espace,
+ * d'un signe fermant ou de la fin du texte). Une adresse, une heure (« 8:30 ») ou l'alignement
+ * d'un tableau Markdown (`| :---`) ne changent pas.
+ */
+const AVANT_PONCTUATION = /[ \t](?=[:;!?]+(?:[\s»)\]*_"”.,…]|$))/g;
+
+/**
+ * Typographie française d'un texte affiché (B9, 30/12/2026) : `guillemetsInsecables`, et une
+ * espace insécable devant les signes doubles — aucun ne commence plus une ligne, seul. À appeler
+ * **au rendu** d'un texte servi (indice, ligne d'Olu, retour, piste, question) ; la donnée, elle,
+ * n'est jamais réécrite. Idempotent.
+ * @template T
+ * @param {T} texte
+ * @returns {T|string}
+ */
+export function typographieInsecable(texte) {
+  if (texte == null || texte === '') return texte;
+  return guillemetsInsecables(texte).replace(AVANT_PONCTUATION, ESPACE_INSECABLE);
+}

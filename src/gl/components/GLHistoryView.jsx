@@ -90,7 +90,7 @@ function GLHistoryReading({ plateau }) {
         acknowledgePath={`/api/gl/learning/chapter-story/${encodeURIComponent(ref)}`}
         resourceType="chapter_story"
         resourceRef={ref}
-        itemTitle="l'histoire de ce chapitre"
+        itemTitle="le récit de ce monde"
         labelAction="J'ai lu"
         labelDone="✓ Lu"
         titleDone="Récit lu"
@@ -235,8 +235,8 @@ function GLHistoryGallery({ chapterNumber, assetsReady }) {
     assetsReady && chapterNumber != null && chapterIllustrations(chapterNumber).length > 0;
   if (!hasScenes) return null;
   return (
-    <section className="gl-history__gallery" aria-label="Images du chapitre">
-      <h3>Images du chapitre</h3>
+    <section className="gl-history__gallery" aria-label="Images du récit">
+      <h3>Images du récit</h3>
       <GLChapterScenes
         chapterNumber={chapterNumber}
         alt="Scène du récit"

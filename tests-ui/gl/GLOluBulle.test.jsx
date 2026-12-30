@@ -90,7 +90,7 @@ describe('GLOluBulle — Olu en portrait', () => {
     expect(bulle.tagName).toBe('P');
     expect(bulle).not.toHaveClass('gl-olu-note');
     // Sans médaillon : « Olu : », jamais « OLU : » (lot coherence-1).
-    expect(bulle.textContent).toBe('Olu : On fouille.');
+    expect(bulle.textContent).toBe('Olu\u00a0: On fouille.');
     expect(screen.queryByTestId('gl-olu-medaillon')).toBeNull();
     expect(imgMock).not.toHaveBeenCalled();
   });
@@ -135,13 +135,17 @@ describe('GLOluBulle — la bêtise du jour et la bulle repliée (DEC-107)', () 
     expect(screen.getByTestId('gl-olu-medaillon')).toBeInTheDocument();
   });
 
-  test('l’équipe désignée : sa ligne suit la phrase, inchangée', () => {
+  test('l’équipe désignée : sa ligne suit la phrase, espaces insécables comprises', () => {
     const trouvee = 'Gnomes A a trouvé : Ce ne sont pas des plantes.';
     render(<GLOluBulle line={{ ...betise, trouvee }} />);
     const lignes = [...screen.getByTestId('gl-olu-bulle').querySelectorAll('p')].map(
       (p) => p.textContent,
     );
-    expect(lignes).toEqual(['La bêtise du jour', 'Les champignons sont des plantes.', trouvee]);
+    expect(lignes).toEqual([
+      'La bêtise du jour',
+      'Les champignons sont des plantes.',
+      'Gnomes A a trouvé\u00a0: Ce ne sont pas des plantes.',
+    ]);
   });
 
   test('repliée : la tête d’Olu, aucun texte, aucune bulle', () => {

@@ -11,7 +11,7 @@ vi.mock('../../src/gl/components/GLFoodWebPanel.jsx', () => ({
 }));
 
 describe('GLBiodiversityView', () => {
-  test('affiche le titre Biodiversité et le catalogue espèces', () => {
+  test('affiche le titre « Les espèces », comme l’onglet, et le catalogue espèces', () => {
     render(
       <GLBiodiversityView
         gameState={{
@@ -23,7 +23,7 @@ describe('GLBiodiversityView', () => {
       />,
     );
 
-    expect(screen.getByRole('heading', { name: 'Biodiversité' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Les espèces' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Catalogue' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Réseau' })).toBeInTheDocument();
     expect(screen.getByTestId('species-catalog')).toBeInTheDocument();

@@ -109,7 +109,7 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
     expect(screen.queryByTestId('gl-trame-verifier')).toBeNull();
     // Critère en minuscule après « Pour finir : ».
     expect(screen.getByTestId('gl-defi-critere').textContent).toBe(
-      'Pour finir : chaque animal a trouvé quelque chose à manger, chaque plante a une suite, et une flèche au moins va vers les décomposeurs.',
+      'Pour finir\u00a0: chaque animal a trouvé quelque chose à manger, chaque plante a une suite, et une flèche au moins va vers les décomposeurs.',
     );
     fireEvent.click(screen.getByTestId('gl-trame-carte-H'));
     fireEvent.click(screen.getByTestId('gl-trame-carte-P'));
@@ -238,7 +238,7 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
       expect(bouton.textContent).toBe('Vérifier ensemble');
       expect(bouton.disabled).toBe(true);
       expect(screen.getByTestId('gl-trame-attente').textContent).toBe(
-        'Mettez-vous d’accord : le bouton s’allume dans 8 s.',
+        'Mettez-vous d’accord\u00a0: le bouton s’allume dans 8 s.',
       );
       await act(async () => {
         vi.advanceTimersByTime(5000);
@@ -284,7 +284,9 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
     });
     render(<GLDefiPlayer gameId={7} cible={{ type: 'retisser', unite: 'savane:6' }} />);
     const pouce = await waitFor(() => screen.getByTestId('gl-defi-coup-de-pouce'));
-    expect(pouce.textContent).toContain('Besoin d’un coup de pouce ? Un indice ne coûte rien.');
+    expect(pouce.textContent).toContain(
+      'Besoin d’un coup de pouce\u00a0? Un indice ne coûte rien.',
+    );
     // Un seul bouton « Un indice », au premier plan.
     expect(screen.getAllByTestId('gl-defi-indice')).toHaveLength(1);
     fireEvent.click(screen.getByTestId('gl-defi-indice'));
@@ -298,7 +300,7 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
     );
     await waitFor(() => screen.getByTestId('gl-defi-consigne'));
     expect(screen.getByTestId('gl-defi-consigne').textContent).toBe(
-      'Reliez les cartes : chaque flèche va de celui qui est mangé vers celui qui mange. Touchez une carte, puis celle qui la mange.',
+      'Reliez les cartes\u00a0: chaque flèche va de celui qui est mangé vers celui qui mange. Touchez une carte, puis celle qui la mange.',
     );
     expect(screen.getByTestId('gl-defi').getAttribute('data-adresse')).toBe('vous');
     unmount();
@@ -306,7 +308,7 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
     render(<GLDefiPlayer gameId={7} cible={{ type: 'retisser', unite: 'savane:5' }} />);
     await waitFor(() => screen.getByTestId('gl-defi-consigne'));
     expect(screen.getByTestId('gl-defi-consigne').textContent).toBe(
-      'Relie les cartes : chaque flèche va de celui qui est mangé vers celui qui mange. Touche une carte, puis celle qui la mange.',
+      'Relie les cartes\u00a0: chaque flèche va de celui qui est mangé vers celui qui mange. Touche une carte, puis celle qui la mange.',
     );
   });
 
@@ -368,7 +370,7 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
     fireEvent.click(await screen.findByTestId('gl-trame-verifier'));
     const reussi = await screen.findByTestId('gl-defi-reussi');
     expect(reussi.querySelector('p').textContent).toBe(
-      'Défi réussi. Une page rejoint ton carnet : «\u00a0La mare\u00a0».',
+      'Défi réussi. Une page rejoint ton carnet\u00a0: «\u00a0La mare\u00a0».',
     );
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Lire la page' }));
@@ -389,8 +391,8 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
       expect(dit(null, adresse)).toBe('Défi réussi. La Trame se resserre.');
     }
     // La série épuisée se dit après, et n'annonce aucune page.
-    expect(dit({ message: 'Le carnet de ce chapitre n’a plus de page en attente.' }, 'tu')).toBe(
-      'Défi réussi. La Trame se resserre. Le carnet de ce chapitre n’a plus de page en attente.',
+    expect(dit({ message: 'Le carnet de ce monde n’a plus de page en attente.' }, 'tu')).toBe(
+      'Défi réussi. La Trame se resserre. Le carnet de ce monde n’a plus de page en attente.',
     );
     // Une page du Passeur marquée « avertissement » n'a pas de titre servi.
     expect(dit({ page: true, pageGagnee: { feuilletCode: 'x', titre: null } }, 'tu')).toBe(
@@ -448,7 +450,7 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
     await waitFor(() => screen.getByTestId('gl-defi-reussi'));
     const texte = screen.getByTestId('gl-defi-reussi').textContent;
     expect(texte).toBe(
-      'Défi réussi. La Trame se resserre : une page de veillée se révèle sur le paysage. Elle dort encore : ta caravane peut la trouver !',
+      'Défi réussi. La Trame se resserre\u00a0: une page de veillée se révèle sur le paysage. Elle dort encore\u00a0: ta caravane peut la trouver\u00a0!',
     );
     expect(texte).not.toMatch(/rejoint les pages|gemme|cœur|point/i);
     expect(onReussi).toHaveBeenCalledWith(expect.objectContaining({ piste: 'z1' }));
@@ -660,7 +662,7 @@ describe('GLDefiPlayer — « Vérifier ensemble » (DEC-132)', () => {
       'Relie chaque contrainte du milieu au problème qu’elle pose, puis à l’espèce qui a la solution.',
     );
     expect(screen.getByTestId('gl-defi-critere').textContent).toBe(
-      'Pour finir : chaque contrainte du milieu mène à son problème.',
+      'Pour finir\u00a0: chaque contrainte du milieu mène à son problème.',
     );
     // Une carte de texte : le nom seul, sans icône ni rôle.
     expect(screen.getByTestId('gl-trame-carte-A').textContent).toBe('La saison sèche dure');
@@ -751,7 +753,7 @@ describe('GLDefisView — la veillée (DEC-133, DEC-135)', () => {
     render(<GLDefisView gameId={7} />);
     await waitFor(() => screen.getByTestId('gl-defis'));
     expect(screen.queryByTestId('gl-defis-pages')).toBeNull();
-    expect(screen.getByTestId('gl-defis').textContent).not.toMatch(/à gagner/);
+    expect(screen.getByTestId('gl-defis').textContent).not.toMatch(/cette semaine/);
   });
 
   test('le défi du soir et « Commencer » ; « Autres défis » ; aucun niveau fermé, seul le prochain', async () => {
@@ -762,7 +764,7 @@ describe('GLDefisView — la veillée (DEC-133, DEC-135)', () => {
     const soir = screen.getByTestId('gl-veillee-soir');
     expect(soir.querySelector('h3').textContent).toBe('Le défi du soir');
     expect(screen.getByTestId('gl-veillee-soir-nom').textContent).toBe(
-      'Retisser · Savane · 7 cartes',
+      'Retisser · Savane · 7\u00a0cartes',
     );
     expect(screen.getByTestId('gl-veillee-commencer').textContent).toBe('Commencer');
     const tiroir = screen.getByTestId('gl-veillee-tiroir');
@@ -777,9 +779,9 @@ describe('GLDefisView — la veillée (DEC-133, DEC-135)', () => {
       'Prochain niveau : 9 cartes',
     );
     expect(screen.getByTestId('gl-defis').textContent).not.toMatch(/s’ouvre quand|verrouill/);
-    // M8 : une seule limite de veillée — l'écran dit ce qu'il reste à gagner, pas un score.
+    // M8 : une seule limite de veillée — l'écran dit ce qu'il reste, pas un score.
     expect(screen.getByTestId('gl-defis-pages').textContent).toBe(
-      'Encore 1 page à gagner cette semaine.',
+      'Encore 1 page possible cette semaine.',
     );
     expect(screen.getByTestId('gl-defis-a-reparer').textContent).toContain('Gorille');
     expect(screen.getByTestId('gl-defis').textContent).not.toMatch(/classement|rang|score/i);

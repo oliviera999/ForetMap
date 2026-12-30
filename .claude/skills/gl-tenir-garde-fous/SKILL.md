@@ -74,7 +74,7 @@ passe par `GLSortPrix` (« 2 par case » pour la Progression). Contrôle :
 
 | Mot d'avant                                   | Mot d'après                                          |
 | --------------------------------------------- | ---------------------------------------------------- |
-| le plateau, comme lieu ou chapitre            | « le monde » (« ce monde », « le deuxième monde »)   |
+| le plateau ou le chapitre, comme lieu         | « le monde » (« ce monde », « le deuxième monde »)   |
 | le plateau, comme suite de cases              | « le chemin »                                        |
 | le plateau, comme dessin où dorment les pages | « le paysage »                                       |
 | la classe en jeu                              | « la caravane » (toute la classe, jamais une équipe) |

@@ -273,7 +273,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.queryByTestId('gl-tenir-debat')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     const retour = await screen.findByTestId('gl-tenir-case-retour');
-    expect(retour.textContent).toBe('Pas encore : le figuier compte sur un oiseau.');
+    expect(retour.textContent).toBe('Pas encore\u00a0: le figuier compte sur un oiseau.');
     expect(etatDuMoment()).toBe('retour');
     // Répondue : le plateau redevient net.
     expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
@@ -1377,7 +1377,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       );
       await waitFor(() => expect(etatDuMoment()).toBe('camp'));
       expect(screen.getByTestId('gl-tenir-moment-camp')).toHaveTextContent(
-        'Vous êtes au camp : le chapitre est terminé.',
+        'Vous êtes au camp : ce monde est traversé.',
       );
       expect(await screen.findByTestId('gl-ce-qui-change')).toHaveTextContent('Un nouveau monde.');
     });

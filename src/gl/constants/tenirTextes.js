@@ -63,9 +63,10 @@ export const TENIR_SONDE_TEXTES = Object.freeze({
 });
 
 /**
- * Une seule limite de veillée (ensemble unifié, M8) : pages tenues en veillée et pages gagnées
- * par un défi de la Trame partagent le même compteur hebdomadaire. Une réussite compte toujours
- * (regard, badge), même la semaine pleine.
+ * Une seule limite de veillée (ensemble unifié, M8) : pages tenues en veillée, pages d'un défi de
+ * la Trame et pages d'une fiche étudiée partagent le même compteur hebdomadaire
+ * (`countPagesSemaine`). Une réussite compte toujours (regard, badge), même la semaine pleine.
+ * Une page se reçoit ou se trouve, elle ne se « gagne » pas (`DEC-178`).
  * @param {{ utilisees?: number, plafond?: number, restantes?: number }} pages
  */
 export function encorePagesDeVeillee(pages, { suite = false } = {}) {
@@ -74,6 +75,7 @@ export function encorePagesDeVeillee(pages, { suite = false } = {}) {
       ? Math.max(0, Number(pages.restantes) || 0)
       : Math.max(0, (Number(pages?.plafond) || 0) - (Number(pages?.utilisees) || 0));
   if (n === 0)
-    return `${suite ? 'tu' : 'Tu'} as gagné toutes tes pages de la semaine. Tes réussites comptent toujours.`;
-  return `${suite ? 'encore' : 'Encore'} ${n} page${n > 1 ? 's' : ''} à gagner cette semaine.`;
+    return `${suite ? 'tes' : 'Tes'} pages de la semaine sont toutes là. Tes réussites comptent toujours.`;
+  const pl = n > 1 ? 's' : '';
+  return `${suite ? 'encore' : 'Encore'} ${n} page${pl} possible${pl} cette semaine.`;
 }
