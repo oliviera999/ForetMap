@@ -130,7 +130,7 @@
       },
       "cible": "eleve",
       "execution": "auto",
-      "effet_court": "lègue 2 gemmes à un élève pour le chapitre suivant",
+      "effet_court": "lègue 2 gemmes à un élève pour le monde suivant",
       "effet_auto_json": {
         "type": "heritage",
         "montant": 2,
@@ -600,7 +600,7 @@
       },
       "cible": "composition_equipes",
       "execution": "prof",
-      "effet_court": "Tu choisis ton équipe pour le prochain chapitre.",
+      "effet_court": "Tu choisis ton équipe pour le prochain monde.",
       "effet_auto_json": null,
       "chapitre_ouverture": 3,
       "nouveau": true

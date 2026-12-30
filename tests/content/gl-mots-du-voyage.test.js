@@ -392,42 +392,6 @@ const LISTE_BLANCHE = [
     'Voir le plateau',
     'bouton de la carte « À la prochaine séance » (projection-3) : à relire par Oliv',
   ],
-  // — À relire par Oliv : phrases à réécrire au-delà du mot (rapport du lot ecrans-6) ——
-  [
-    'src/gl/components/GLMarketView.jsx',
-    'Joueur',
-    'repli d’un pseudo absent : à relire (proposition au rapport)',
-  ],
-  [
-    'src/gl/components/GLMarketPlacePanels.jsx',
-    'Joueur',
-    'repli d’un pseudo absent : à relire (proposition au rapport)',
-  ],
-  [
-    'src/gl/components/GLMarketView.jsx',
-    'Dès qu’un joueur coche',
-    'à réécrire (« joueur » = l’une des deux parties)',
-  ],
-  [
-    'src/gl/components/GLMarketView.jsx',
-    'Les offres sont figées : un joueur',
-    'à réécrire (proposition au rapport)',
-  ],
-  [
-    'src/gl/components/GLMarketView.jsx',
-    'L’autre joueur a accepté.',
-    'à réécrire (proposition au rapport)',
-  ],
-  [
-    'src/gl/components/GLMarketView.jsx',
-    'En attente de l’autre joueur.',
-    'à réécrire (proposition au rapport)',
-  ],
-  [
-    'src/gl/components/spell-cast/GLSpellCastRosterSection.jsx',
-    'Seuls ces joueurs peuvent alimenter',
-    'à réécrire : ce sont les élèves d’un peuple, pas une équipe (proposition au rapport)',
-  ],
   // — « chapitre » (T2, 30/12/2026) : la branche du prof, à côté de « monde » pour l'élève ————
   ...['Ce chapitre', 'Biomes du chapitre'].map((debut) => [
     'src/gl/components/GLEcosystemsView.jsx',
@@ -450,36 +414,14 @@ const LISTE_BLANCHE = [
 /** Exceptions des catalogues : [fichier, chemin du champ, raison]. */
 const LISTE_BLANCHE_CATALOGUES = [
   [
-    'questions-lecture.json',
-    'ep-III-03',
-    '« un feuillet vide » dans le carnet de la voyageuse : à relire par Oliv',
-  ],
-  [
     'sorts.json',
     'SL027',
-    'Mentorat « tu expliques à la classe » : catalogue hors du lot, à relire par Oliv',
+    'Mentorat « tu expliques à la classe » : l’exposé se fait en vrai, devant la classe',
   ],
-  ...[
-    ['missions.json', 'mis-16'],
-    ['missions.json', 'mis-20'],
-    ['olu-lignes.json', 'olu-32'],
-    ['olu-lignes.json', 'olu-48'],
-    ['sorts.json', 'SL033'],
-    ['sorts.json', 'SL049'],
-  ].map(([fichier, id]) => [
-    fichier,
-    id,
-    '« chapitre » pour « monde » (T2, 30/12/2026) : catalogue hors du lot, à relire par Oliv',
-  ]),
   [
     'sorts.json',
     'SL050',
-    '« la classe choisit… sort de classe libre » : catalogue hors du lot, à relire par Oliv',
-  ],
-  [
-    'trame-reparer.json',
-    'classement.consigne',
-    '« les 6 espèces du plateau » : catalogue hors du lot, à relire par Oliv',
+    'note de règle d’un sort inactif, jamais servie (`gl-tenir-sort-retire-hors-ecran`)',
   ],
 ];
 

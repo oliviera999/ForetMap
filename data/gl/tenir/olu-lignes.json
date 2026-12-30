@@ -330,7 +330,7 @@
       "id": "olu-32",
       "moment": "tenir",
       "expression": "joie",
-      "texte": "{n} pages tenues. Le carnet du chapitre est complet, le voile recule, et je n'ai rien à redire.",
+      "texte": "{n} pages tenues. Le carnet de ce monde est complet, le voile recule, et je n'ai rien à redire.",
       "variables": [
         "n"
       ],
@@ -498,7 +498,7 @@
       "id": "olu-48",
       "moment": "seuil",
       "expression": "joie",
-      "texte": "{equipe} est au camp ! Avant-garde du chapitre. Maintenant, elle tire les autres.",
+      "texte": "{equipe} est au camp ! C'est l'avant-garde. Maintenant, elle tire les autres.",
       "variables": [
         "equipe"
       ]

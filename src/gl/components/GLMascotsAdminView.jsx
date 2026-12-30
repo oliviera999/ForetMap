@@ -143,9 +143,10 @@ export function GLMascotsAdminView({ gameState, onReloadGame }) {
         <h3 id="gl-mascot-assign-heading">Assignation catalogue</h3>
 
         <div className="gl-mascots-controls">
-          <label className="gl-champ-en-ligne">
+          <label className="gl-champ-en-ligne" htmlFor="gl-mascot-equipe">
             Équipe
             <GLSelect
+              id="gl-mascot-equipe"
               value={selectedTeamId}
               onChange={(event) => setSelectedTeamId(event.target.value)}
               disabled={teams.length === 0}
@@ -171,9 +172,10 @@ export function GLMascotsAdminView({ gameState, onReloadGame }) {
               </button>
             ))}
           </div>
-          <label className="gl-champ-en-ligne">
+          <label className="gl-champ-en-ligne" htmlFor="gl-mascot-apercu">
             Aperçu
             <GLSelect
+              id="gl-mascot-apercu"
               value={previewState}
               onChange={(event) => setPreviewState(event.target.value)}
               disabled={previewEligibleCount === 0}

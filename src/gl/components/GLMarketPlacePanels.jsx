@@ -271,7 +271,7 @@ export function GLMarketPlacePanel({
           return (
             <li key={a.id} className={`gl-market-annonce gl-market-annonce--${a.type}`}>
               <div>
-                <strong>{a.pseudo || 'Joueur'}</strong>
+                <strong>{a.pseudo || 'Quelqu’un'}</strong>
                 {a.teamName ? <span className="gl-hint"> · {a.teamName}</span> : null}
                 <p>
                   {a.type === 'cherche' ? 'Cherche ' : a.type === 'offre' ? 'Offre ' : 'Propose '}
