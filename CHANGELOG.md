@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : la page du jour dans la console du prof
+
+- Les passages en italique s'y affichaient avec leurs astérisques, et les retours à la ligne disparaissaient. Elle se
+  lit maintenant comme au tableau (`DEC-116`).
+
 ### Modifié — G&L : l'écriture de Sélène, aussi au tableau et dans la console
 
 - **À la projection**, le titre de la page du jour et celui de « Tenir la page » sont dans l'écriture de Sélène ; une page

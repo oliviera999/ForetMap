@@ -114,6 +114,10 @@ describe('escalier du chapitre 1 — écrans', () => {
       expect(screen.getByText('Premier pays')).toHaveClass('gl-main-selene--titre');
       expect(screen.getByTestId('gl-page-signature')).toHaveTextContent('— S.');
       expect(screen.getByText('Le chemin continue.')).not.toHaveClass('gl-main-selene');
+      // L'italique d'une page se lit en italique, sans ses astérisques (`DEC-116`).
+      rerender(ecran({ ...passeur, texte: 'Le chemin *(encore)* continue.' }));
+      expect(screen.getByText('(encore)').tagName).toBe('EM');
+      expect(document.querySelector('.gl-tour-passeur').textContent).not.toContain('*');
       rerender(ecran({ ...passeur, titre: null, signature: null }));
       expect(document.querySelector('.gl-main-selene')).toBeNull();
     },
