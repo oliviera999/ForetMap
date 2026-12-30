@@ -319,7 +319,8 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     await expect(page.getByTestId('gl-projection-lecteurs')).toHaveCount(0);
     await mesurer('5-lecture', ['[data-testid="gl-projection-commande-lecture"]']);
     await expect(page.getByTestId('gl-projection-action')).toContainText('répondez à la question');
-    const texte = await lecture.innerText();
+    // L'écran pose des espaces insécables devant la ponctuation ; le fichier, des ordinaires.
+    const texte = (await lecture.innerText()).replace(/\u00a0/g, ' ');
     const q = QUESTIONS_LECTURE.questions.find((x) => texte.includes(x.question));
     await lecture.getByTestId('gl-tenir-choix').filter({ hasText: q.choix[q.reponse] }).click();
     await lecture.getByRole('button', { name: 'Tenir' }).click();
