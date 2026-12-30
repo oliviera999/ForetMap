@@ -2116,8 +2116,9 @@
 .gl-projection .gl-projection__olu-bulle .gl-olu-medaillon {
   position: static;
   flex: none;
-  width: 2.3em;
-  height: 2.3em;
+  /* La hauteur garantie de la bande (`--gl-pj-sous`) : le plateau n'y perd rien. */
+  width: 3.4em;
+  height: 3.4em;
 }
 .gl-projection .gl-projection__olu-bulle :is(.gl-olu-note, .gl-olu-betise) {
   flex: 1 1 auto;

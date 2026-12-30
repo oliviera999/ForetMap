@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { apiGL } from '../services/apiGL.js';
 import { useOluFrozen } from '../utils/glOluFreeze.js';
+import { useOluPeint } from './useOluPeint.js';
 
 /**
  * Configuration du narrateur OLU pour GL (`GET /api/gl/content/narrator`).
@@ -55,7 +56,14 @@ export function invalidateGlNarratorCache() {
  *   bulle se passe alors d'étiquette de locuteur sans autre changement.
  */
 export function useGlNarrator() {
-  const [narrator, setNarrator] = useState(cachedNarrator);
+  const [reglage, setNarrator] = useState(cachedNarrator);
+  // Un seul portrait d'Olu dans tout le jeu (DEC-196) : le médaillon peint, joint au réglage
+  // partagé, passe devant ses portraits (`MascotSpeaker`). Sans lui, le réglage seul.
+  const { url, attente, enPanne } = useOluPeint();
+  const narrator = useMemo(
+    () => (reglage && (url || attente) ? { ...reglage, medaillon: { url, enPanne } } : reglage),
+    [reglage, url, attente, enPanne],
+  );
   // « Tenir à deux » : Olu se fige tant que l'oiseau témoin joue (état ARRÊT, aucune bulle).
   const frozen = useOluFrozen();
 

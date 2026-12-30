@@ -42,3 +42,17 @@
 .fm-mascot-speaker--face {
   border-radius: 999px;
 }
+
+/* Médaillon unique d'un produit (`narrator.medaillon`) : une image ronde qui porte déjà son anneau.
+   Ni bord ni fond des écrans autour ; un peu plus grande que son cercle, son bord reste dehors. */
+.fm-mascot-speaker--medaillon.fm-mascot-speaker--medaillon.fm-mascot-speaker--medaillon {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.fm-mascot-speaker--medaillon .fm-mascot-speaker__img {
+  width: 103%;
+  height: 103%;
+}
