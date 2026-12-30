@@ -132,7 +132,7 @@ test.describe('GL — Le Seuil (voyageur)', () => {
     );
     await loginGlPlayer(page, seeded, { tab: 'maps' });
 
-    await page.getByRole('button', { name: 'Notifications (1 non lues)' }).click();
+    await page.getByRole('button', { name: 'Notifications (1 non lue)' }).click();
     const ouvrir = page
       .getByRole('dialog', { name: 'Centre de notifications' })
       .getByRole('button', { name: 'Ouvrir « Mon sac »' });
@@ -142,7 +142,7 @@ test.describe('GL — Le Seuil (voyageur)', () => {
     const ligne = page.getByTestId('gl-seuil-badges-ligne');
     await expect(ligne).toHaveAttribute('aria-expanded', 'true');
     await expect(ligne).toBeInViewport();
-    await expect(page.getByRole('button', { name: 'Notifications (0 non lues)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Notifications (0 non lue)' })).toBeVisible();
     // Retour du navigateur : l'écran d'où l'on venait.
     await page.goBack();
     await expect(page.locator('.gl-seuil')).toHaveCount(0);
