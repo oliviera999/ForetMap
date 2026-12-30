@@ -764,27 +764,35 @@ export function casesEnPastilles(cases = []) {
   });
 }
 
-/** Longueur d'un pseudo dans une pastille de bourse. */
+/** Longueur d'un nom dans une pastille de bourse du bandeau. */
 export const PSEUDO_MAX = 12;
 
 /**
- * Les bourses de l'équipe, une pastille par membre : pseudo coupé à `PSEUDO_MAX` caractères,
- * gemmes servies (`null` quand le serveur les tait : la pastille ne montre alors que le nom).
+ * Les bourses de l'équipe, une pastille par membre : le prénom, comme les rôles du jour — le
+ * pseudo sans prénom, ou quand deux membres portent le même —, et les gemmes servies (`null` quand
+ * le serveur les tait : la pastille ne montre alors que le nom). `nom` est coupé à `PSEUDO_MAX`
+ * caractères pour le bandeau, `entier` ne l'est pas (tiroir), `complet` est l'infobulle.
  *
  * @param {Array<{ playerId?: number, pseudo?: string, firstName?: string, lastName?: string,
  *   powerPoints?: number|null }>} membres membres de **l'équipe** : `gameState.roster` déjà
  *   filtré sur elle (le roster brut d'un compte élève porte toute la classe)
- * @returns {Array<{ id: number|string, nom: string, complet: string, gemmes: number|null }>}
+ * @returns {Array<{ id: number|string, nom: string, entier: string, complet: string,
+ *   gemmes: number|null }>}
  */
 export function boursesDeLEquipe(membres = []) {
-  return (Array.isArray(membres) ? membres : []).map((m, i) => {
+  const liste = Array.isArray(membres) ? membres : [];
+  const prenomDe = (m) => String(m?.firstName || '').trim();
+  const cleDe = (m) => prenomDe(m).toLocaleLowerCase('fr');
+  return liste.map((m, i) => {
     const complet =
-      String(m?.pseudo || '').trim() ||
-      `${m?.firstName || ''} ${m?.lastName || ''}`.trim() ||
-      'Élève';
+      String(m?.pseudo || '').trim() || `${prenomDe(m)} ${m?.lastName || ''}`.trim() || 'Élève';
+    const seulAPorterSonPrenom =
+      !!prenomDe(m) && liste.filter((autre) => cleDe(autre) === cleDe(m)).length === 1;
+    const entier = seulAPorterSonPrenom ? prenomDe(m) : complet;
     return {
       id: m?.playerId ?? `m${i}`,
-      nom: couper(complet, PSEUDO_MAX),
+      nom: couper(entier, PSEUDO_MAX),
+      entier,
       complet,
       gemmes: m?.powerPoints == null ? null : Number(m.powerPoints),
     };

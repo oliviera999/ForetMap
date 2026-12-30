@@ -13,6 +13,7 @@ import {
   resolveGlMainTabChange,
   resolveGlSubTab,
   resolveGlTabDestination,
+  glOngletEnAttente,
 } from '../../src/gl/utils/glAppShellHelpers.js';
 import { parseOauthHash } from '../../src/shared/platform/oauthHash.js';
 import { GL_TAB_STORAGE_KEY } from '../../src/gl/constants/app-runtime.js';
@@ -473,5 +474,38 @@ describe('table de correspondance des anciens identifiants d’onglet', () => {
     } finally {
       Storage.prototype.getItem = original;
     }
+  });
+});
+
+describe('glOngletEnAttente (rechargement sur un onglet qui dépend du serveur)', () => {
+  const modules = { ...GL_MODULE_DEFAULTS, marketEnabled: true, loreCarnetEnabled: true };
+  const rien = { modules: false, reglages: false, partie: false };
+  const tout = { modules: true, reglages: true, partie: true };
+
+  test('le Marché attend les réglages, puis se replie s’ils le ferment', () => {
+    const ctx = { modules, options: { vitalityEnabled: false, chasse: false } };
+    expect(glOngletEnAttente('market', { ...ctx, connus: rien })).toBe(true);
+    expect(glOngletEnAttente('market', { ...ctx, connus: { ...tout, reglages: false } })).toBe(
+      true,
+    );
+    expect(glOngletEnAttente('market', { ...ctx, connus: { ...tout, partie: false } })).toBe(false);
+    expect(glOngletEnAttente('market', { ...ctx, connus: tout })).toBe(false);
+  });
+
+  test('« Les pages de la caravane » attendent la partie, pas les réglages', () => {
+    const ctx = { modules, options: { vitalityEnabled: true, chasse: false } };
+    expect(
+      glOngletEnAttente('pages-caravane', { ...ctx, connus: { ...tout, partie: false } }),
+    ).toBe(true);
+    expect(
+      glOngletEnAttente('pages-caravane', { ...ctx, connus: { ...tout, reglages: false } }),
+    ).toBe(false);
+  });
+
+  test('rien à attendre : onglet déjà là, écran du prof chez un élève, visiteur', () => {
+    const options = { vitalityEnabled: true, chasse: true };
+    expect(glOngletEnAttente('market', { modules, options, connus: rien })).toBe(false);
+    expect(glOngletEnAttente('mj', { modules, connus: rien })).toBe(false);
+    expect(glOngletEnAttente('market', { options: { invite: true }, connus: rien })).toBe(false);
   });
 });

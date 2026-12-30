@@ -86,6 +86,8 @@ vi.mock('../../src/gl/components/tenir/GLTenirEcranEquipe.jsx', () => ({
 }));
 
 import { AppGL } from '../../src/gl/AppGL.jsx';
+import { GL_ATTENTE_ONGLET_MS } from '../../src/gl/utils/glAppShellHelpers.js';
+import { noterPartieOuverte } from '../../src/gl/utils/glPartieOuverte.js';
 
 const ELEVE = {
   token: 'jeton-eleve',
@@ -220,6 +222,94 @@ describe('AppGL — montage du compte d’un élève (barre et commandes)', () =
     expect(container.querySelector('.fm-floating-dock')).toBeNull();
   });
 
+  test.each([
+    [768, true],
+    [844, true],
+    [899, true],
+    [900, false],
+  ])(
+    'élève à %i px : onglets en bas = %s (la barre du haut n’a pas leur place)',
+    async (l, bas) => {
+      vueTelephone(l);
+      render(<AppGL />);
+      const barre = await screen.findByRole('banner');
+      await waitFor(() =>
+        expect(
+          screen.getByRole('tablist', {
+            name: bas ? 'Navigation principale' : 'Navigation du jeu',
+          }),
+        ).toBeInTheDocument(),
+      );
+      expect(within(barre).queryByRole('tablist') === null).toBe(bas);
+      expect(within(barre).getByRole('button', { name: /^Notifications/ })).toBeInTheDocument();
+      expect(within(barre).getByText('lea30753')).toBeInTheDocument();
+    },
+  );
+
+  test('prof à 768 px : ses onglets restent en haut', async () => {
+    session.current = {
+      token: 'jeton-mj',
+      auth: { userType: 'gl_admin', userId: 3, displayName: 'Prof Test', roleSlug: 'gl_mj' },
+    };
+    vueTelephone(768);
+    render(<AppGL />);
+    const barre = await screen.findByRole('banner');
+    await waitFor(() => expect(within(barre).getByRole('tablist')).toBeInTheDocument());
+    expect(screen.queryByRole('tablist', { name: 'Navigation principale' })).toBeNull();
+  });
+
+  describe('rechargement sur « Le Marché »', () => {
+    let repondre;
+    const auMarche = () => {
+      localStorage.setItem('gl_active_tab', 'market');
+      vueTelephone(390);
+      routes.overrides = {
+        '/auth/config': {
+          title: 'Gnomes & Licornes',
+          modules: { ...MODULES, marketEnabled: true },
+          guestModeEnabled: false,
+        },
+        '/gameplay-settings': () =>
+          new Promise((resolve) => {
+            repondre = resolve;
+          }),
+      };
+      render(<AppGL />);
+    };
+
+    test('les réglages tardent : on attend, puis l’onglet est gardé', async () => {
+      auMarche();
+      expect(await screen.findByRole('status', { name: 'Chargement' })).toBeInTheDocument();
+      expect(localStorage.getItem('gl_active_tab')).toBe('market');
+      await act(async () => repondre({ settings: { vitalityEnabled: true } }));
+      await waitFor(() => expect(screen.queryByRole('status', { name: 'Chargement' })).toBeNull());
+      expect(localStorage.getItem('gl_active_tab')).toBe('market');
+    });
+
+    test('les réglages ferment le Marché : repli sur un onglet qui existe', async () => {
+      auMarche();
+      await screen.findByRole('status', { name: 'Chargement' });
+      await act(async () => repondre({ settings: { vitalityEnabled: false } }));
+      await waitFor(() => expect(localStorage.getItem('gl_active_tab')).not.toBe('market'));
+      await waitFor(() => expect(screen.queryByRole('status', { name: 'Chargement' })).toBeNull());
+    });
+
+    test('les réglages n’arrivent jamais : repli après l’attente, pas d’écran sans fin', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        auMarche();
+        await screen.findByRole('status', { name: 'Chargement' });
+        await act(async () => vi.advanceTimersByTimeAsync(GL_ATTENTE_ONGLET_MS + 50));
+        expect(localStorage.getItem('gl_active_tab')).not.toBe('market');
+        await waitFor(() =>
+          expect(screen.queryByRole('status', { name: 'Chargement' })).toBeNull(),
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   test('staff : ses commandes restent dans l’empilement flottant', async () => {
     session.current = {
       token: 'jeton-mj',
@@ -255,6 +345,9 @@ describe('AppGL — montage du compte d’un élève (barre et commandes)', () =
       token: 'jeton-mj-mots',
       auth: { userType: 'gl_admin', userId: 3, displayName: 'Prof Test', roleSlug: 'gl_mj' },
     };
+    // « Le chemin » du prof ne montre le plateau que d'une partie ouverte.
+    routes.overrides['/api/gl/games/7'] = { game: { id: 7, status: 'live' }, teams: [] };
+    noterPartieOuverte('gl_admin:3', 7);
     render(<AppGL />);
     await waitFor(() =>
       expect(screen.getByTestId('sonde-plateau')).toHaveTextContent('GL_BASE GL_PLUS GL_AVANCE'),

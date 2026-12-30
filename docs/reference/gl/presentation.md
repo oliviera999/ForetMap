@@ -91,8 +91,8 @@ Cinq onglets, dans l'ordre du voyage, et un bouton « Comprendre le jeu » :
 | **La caravane** | « Le Marché », « Mon journal », et le forum s'il a des messages                                                                                                              |
 
 « Comprendre le jeu » ouvre l'aide de l'écran, « Le monde », « Les règles », « Le lexique du voyage », « Revoir
-l'intro » et « Refaire la visite d'Olu » ; il est en haut à droite de l'écran, à côté de la cloche. Sur téléphone, les
-cinq onglets tiennent dans la barre du bas. Olu, le narrateur, accompagne l'élève : il dit le geste, jamais de morale.
+l'intro » et « Refaire la visite d'Olu » ; il est en haut à droite de l'écran, à côté de la cloche. Sur téléphone et
+sur tablette debout, les cinq onglets tiennent dans la barre du bas. Olu, le narrateur, accompagne l'élève : il dit le geste, jamais de morale.
 
 **La cloche** garde ce qui est adressé à l'élève : un badge, un cadeau reçu au Marché, une page offerte à la caravane,
 une réponse du prof (Lettre, Mentorat, chimère, sujet du forum). Il la retrouve sur un autre appareil, même s'il n'était

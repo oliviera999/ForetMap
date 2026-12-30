@@ -64,4 +64,10 @@ export const MEDIA = Object.freeze({
   desktop: mediaUp('lg'),
   /** Tout ce qui n'est pas « ordinateur » : sous `lg`. */
   belowDesktop: mediaDown('lg'),
+  /**
+   * Barre d'onglets du bas d'un élève de G&L : sous 900 px (décision du 30/12/2026). Hors échelle,
+   * parce qu'il suit la largeur de ses cinq onglets : en dessous, ils chassent l'aide et la cloche
+   * hors de l'écran. Aucune feuille ne l'écrit : le CSS suit les classes que pose le composant.
+   */
+  glBarreDuBasEleve: '(max-width: 899px)',
 });

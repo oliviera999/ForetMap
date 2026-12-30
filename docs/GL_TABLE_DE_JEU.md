@@ -194,8 +194,9 @@ l'identifiant d'un sous-onglet ; un regroupement se replie sur son premier sous-
   `GL_icone_caravane`, `GL_icone_comprendre` (28 px), montrées à un élève table allumée ; sans
   image, le libellé seul, sans emoji. Le prof, une session invitée et la table éteinte gardent
   les emoji.
-- **Téléphone** (640 px et moins) : Mon sac, Le chemin, Le carnet en bas ; « Plus » pour La nature
-  et La caravane.
+- **Téléphone et tablette debout** (moins de 900 px, `useGlBarreDuBas`) : les cinq onglets en bas,
+  sans « Plus » (`DEC-111`) ; barre de 56 px sur un téléphone couché. Le prof, un visiteur et la
+  table éteinte gardent leurs onglets en haut dès 641 px.
 - **Prof** : Console du prof, les cinq onglets, puis les vues qu'il garde seul — Journal,
   Statistiques, Sorts —, puis « Administrer » (`GL_ADMIN_TAB`), dont Contenus,
   Gestion utilisateurs, Gestion mascottes et Réglages plateforme sont les sous-onglets, sous leurs

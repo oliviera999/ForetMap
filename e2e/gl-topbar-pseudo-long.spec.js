@@ -5,6 +5,8 @@
  * (et lui seul) qui se raccourcit, avec des points de suspension, son nom complet restant
  * lisible au survol et par un lecteur d'écran ; aucun libellé d'onglet n'est coupé ni ne passe
  * à la ligne, à 1024 × 768, 1280 × 800 et 390 × 844 (et 360 × 740, sans capture demandée).
+ * Entre les deux (tablette debout, téléphone couché, 900 px) : tous les boutons de la barre sont
+ * dans l'écran, à 44 px, et le nom se lit (B2, audit du 30/12/2026).
  *
  * Captures : docs/captures/gl-finitions/tablette-4/topbar-pseudo-long-<taille>.png.
  */
@@ -22,6 +24,10 @@ const TAILLES = [
   { nom: '1280x800', width: 1280, height: 800 },
   { nom: '390x844', width: 390, height: 844 },
   { nom: '360x740', width: 360, height: 740 },
+  { nom: '700x900', width: 700, height: 900, sansCapture: true },
+  { nom: '768x1024', width: 768, height: 1024, sansCapture: true },
+  { nom: '844x390', width: 844, height: 390, sansCapture: true },
+  { nom: '900x800', width: 900, height: 800, sansCapture: true },
 ];
 
 async function seedEleveAuPseudoLong() {
@@ -102,8 +108,21 @@ async function mesurer(page) {
       tronque: el.scrollWidth > el.clientWidth,
       title: el.getAttribute('title') || el.closest('[title]')?.getAttribute('title') || '',
       label: el.closest('button')?.getAttribute('aria-label') || '',
+      largeur: el.clientWidth,
     }));
-    return { onglets, noms };
+    const boutons = [
+      ...document.querySelectorAll('[role="banner"] button, .gl-bottom-nav [role="tab"]'),
+    ]
+      .filter(visible)
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          nom: el.getAttribute('aria-label') || el.textContent.trim(),
+          dansLaVue: r.left >= -1 && r.right <= window.innerWidth + 1,
+          cible: Math.round(Math.min(r.width, r.height)),
+        };
+      });
+    return { onglets, noms, boutons };
   });
 }
 
@@ -149,6 +168,11 @@ test.describe('GL barre du haut — pseudo long (DEC-124)', () => {
         expect(o.dansLaBarre, `${taille.nom} « ${o.texte} » entier dans sa barre`).toBe(true);
         expect(o.dansLaVue, `${taille.nom} « ${o.texte} » entier dans l'écran`).toBe(true);
       }
+      for (const b of m.boutons) {
+        expect(b.dansLaVue, `${taille.nom} « ${b.nom} » dans l'écran`).toBe(true);
+        expect(b.cible, `${taille.nom} « ${b.nom} » à 44 px`).toBeGreaterThanOrEqual(44);
+      }
+      expect(m.noms[0]?.largeur, `${taille.nom} : le nom se lit`).toBeGreaterThanOrEqual(80);
       // Le pseudo complet reste lisible : au survol (title) et par un lecteur d'écran.
       const nom = m.noms[0];
       expect(nom, `${taille.nom} : le pseudo est dans la barre`).toBeTruthy();
@@ -158,7 +182,9 @@ test.describe('GL barre du haut — pseudo long (DEC-124)', () => {
           seeded.pseudo,
         );
       }
-      await page.screenshot({ path: `${CAPTURES}/topbar-pseudo-long-${taille.nom}.png` });
+      if (!taille.sansCapture) {
+        await page.screenshot({ path: `${CAPTURES}/topbar-pseudo-long-${taille.nom}.png` });
+      }
       await context.close();
     }
   });

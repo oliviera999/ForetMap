@@ -2883,6 +2883,24 @@
     display: block;
   }
 }
+/* Téléphone couché, compte d'un élève : le bandeau partage la ligne du compte (`gl-table.css`) et
+   tient lui-même en une ligne ; les bourses sont dans le tiroir, comme au téléphone debout. */
+@media (min-width: 641px) and (max-height: 480px) {
+  .gl-app--has-bottom-nav .gl-tenir-bandeau {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: 'equipe phase sablier actions';
+  }
+  .gl-app--has-bottom-nav .gl-tenir-bandeau__bourses {
+    display: none;
+  }
+  .gl-app--has-bottom-nav .gl-tenir-bandeau__phase {
+    max-width: 8rem;
+    white-space: normal;
+  }
+  .gl-app--has-bottom-nav .gl-tenir-tiroir__bourses {
+    display: block;
+  }
+}
 
 /* ── Carte du moment : une seule chose à faire, puis la bulle d'Olu ── */
 .gl-tenir-moment {
