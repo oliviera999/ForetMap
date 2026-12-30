@@ -19,6 +19,8 @@ import { GLPlateauMarkerScaleSettings } from './settings/GLPlateauMarkerScaleSet
 import { GLVitalityDefaultsSettings } from './settings/GLVitalityDefaultsSettings.jsx';
 import { GLLoreRetriggerSettings } from './settings/GLLoreRetriggerSettings.jsx';
 import { GLTenirSettings } from './settings/GLTenirSettings.jsx';
+import { GLAdminSection } from './ui/GLAdminSection.jsx';
+import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
 import { GLInput } from './ui/GLInput.jsx';
 import { GLSurface } from './ui/GLSurface.jsx';
@@ -294,11 +296,30 @@ export function GLSettingsView() {
         onToggle={toggleGameplayFlag}
       />
 
-      <GLSurface style={{ marginTop: 12 }} variant="inset">
-        <h3>Aperçu charte importée</h3>
-        <p className="gl-hint">
-          Couleurs, images hero/cartes et cadres de la charte plateforme (`platform.brand`).
+      {/* Hors des sections : un avertissement ne se cache pas dans un bloc replié. */}
+      {readGameplayFlag(settings, 'modules.market_enabled') &&
+      !readGameplayFlag(settings, 'gameplay.vitality_enabled') ? (
+        <p className="gl-error" data-testid="gl-market-vitality-warning">
+          ⚠️ Le Marché est activé mais la <strong>vitalité</strong> (cœurs/gemmes) ne l'est pas :
+          l'onglet Marché n'apparaîtra pas chez les joueurs.{' '}
+          <GLButton
+            type="button"
+            disabled={savingKey === 'gameplay.vitality_enabled'}
+            onClick={() => toggleGameplayFlag('gameplay.vitality_enabled', true)}
+          >
+            Activer la vitalité
+          </GLButton>
         </p>
+      ) : null}
+
+      {/* Repliées, les sections restent montées : une saisie en cours s'enregistre quand même, et
+          un échec s'annonce dans le bandeau d'état de l'application. */}
+      <GLAdminSection
+        id="reglages-charte"
+        title="Charte visuelle"
+        resume="Couleurs, images et cadres"
+        defaultOpen={false}
+      >
         <div className="gl-form">
           <GLBrandEditor
             value={brandDraft}
@@ -316,117 +337,157 @@ export function GLSettingsView() {
           <AutoSaveStatus status={brandSave.status} error={brandSave.error} className="gl-hint" />
         </div>
         <GLBrandHub slots={brandDraft?.slots} compact />
-      </GLSurface>
+      </GLAdminSection>
 
-      <h3>Gameplay</h3>
-      <p className="gl-hint">
-        Tous les toggles sont désactivés par défaut. Le MJ active progressivement les modes standard
-        puis complet selon la séance.
-      </p>
-
-      <GLGameplayPresetsPanel
-        presets={GAMEPLAY_PRESETS}
-        applyingPresetId={applyingPresetId}
-        onApply={applyGameplayPreset}
-      />
-
-      <GLGameplayTogglesList
-        toggles={GAMEPLAY_TOGGLES}
-        isChecked={readGameplayFlag}
-        settings={settings}
-        savingKey={savingKey}
-        onToggle={toggleGameplayFlag}
-      />
-
-      <GLMascotMoveSettings settings={settings} savingKey={savingKey} onSaveSetting={saveSetting} />
-
-      <h4>Affichage carte plateau</h4>
-      <p className="gl-hint">
-        Contrôle la visibilité des repères et des zones feuillets sur la carte en partie. Chaque
-        chapitre peut surcharger ces défauts.
-      </p>
-      <GLGameplayTogglesList
-        toggles={MAP_DISPLAY_TOGGLES}
-        isChecked={(currentSettings, key) => {
-          const toggle = MAP_DISPLAY_TOGGLES.find((item) => item.key === key);
-          return toggle?.readChecked?.(currentSettings) ?? readGameplayFlag(currentSettings, key);
-        }}
-        settings={settings}
-        savingKey={savingKey}
-        onToggle={toggleGameplayFlag}
-      />
-
-      <GLBoardFocusDurationSettings
-        settings={settings}
-        savingKey={savingKey}
-        onSaveSetting={saveSetting}
-      />
-
-      <GLPlateauMarkerScaleSettings
-        value={plateauMarkerSizePercent}
-        onChange={setPlateauMarkerSizePercent}
-        saveStatus={markerSizeSave.status}
-        saveError={markerSizeSave.error}
-      />
-
-      <GLMarkerBackgroundSettings settings={settings} savingKey={savingKey} onSave={saveSetting} />
-
-      <GLVitalityDefaultsSettings
-        healthValue={defaultHealthPoints}
-        powerValue={defaultPowerPoints}
-        onHealthChange={setDefaultHealthPoints}
-        onPowerChange={setDefaultPowerPoints}
-        saveStatus={vitalitySave.status}
-        saveError={vitalitySave.error}
-      />
-
-      <GLLoreRetriggerSettings
-        settings={settings}
-        savingKey={savingKey}
-        onSaveSetting={saveSetting}
-        onToggle={toggleGameplayFlag}
-      />
-
-      <GLSpellCastSettings settings={settings} savingKey={savingKey} onSaveSetting={saveSetting} />
-
-      <GLTenirSettings
-        settings={settings}
-        savingKey={savingKey}
-        onSaveSetting={saveSetting}
-        onToggle={toggleGameplayFlag}
-      />
-
-      <GLGatingSettings />
-
-      <h3>Modules GL</h3>
-      <p className="gl-hint">Ces drapeaux activent/désactivent les modules GL côté interface.</p>
-      <GLGameplayTogglesList
-        toggles={MODULE_TOGGLES}
-        isChecked={readGameplayFlag}
-        settings={settings}
-        savingKey={savingKey}
-        onToggle={toggleGameplayFlag}
-      />
-      {readGameplayFlag(settings, 'modules.market_enabled') &&
-      !readGameplayFlag(settings, 'gameplay.vitality_enabled') ? (
-        <p className="gl-error" data-testid="gl-market-vitality-warning">
-          ⚠️ Le Marché est activé mais la <strong>vitalité</strong> (cœurs/gemmes) ne l'est pas :
-          l'onglet Marché n'apparaîtra pas chez les joueurs.{' '}
-          <button
-            type="button"
-            className="gl-btn"
-            disabled={savingKey === 'gameplay.vitality_enabled'}
-            onClick={() => toggleGameplayFlag('gameplay.vitality_enabled', true)}
-          >
-            Activer la vitalité
-          </button>
+      <GLAdminSection
+        id="reglages-jeu"
+        title="Règles de la partie"
+        resume="Profils de séance, tours, dés, déplacements, points de départ"
+        defaultOpen={false}
+      >
+        <p className="gl-hint">
+          Ces interrupteurs sont éteints par défaut : allumez-les au fil des séances, ou d’un coup
+          avec un profil.
         </p>
-      ) : null}
 
-      <details>
-        <summary>État brut des réglages</summary>
+        <GLGameplayPresetsPanel
+          presets={GAMEPLAY_PRESETS}
+          applyingPresetId={applyingPresetId}
+          onApply={applyGameplayPreset}
+        />
+
+        <GLGameplayTogglesList
+          toggles={GAMEPLAY_TOGGLES}
+          isChecked={readGameplayFlag}
+          settings={settings}
+          savingKey={savingKey}
+          onToggle={toggleGameplayFlag}
+        />
+
+        <GLMascotMoveSettings
+          settings={settings}
+          savingKey={savingKey}
+          onSaveSetting={saveSetting}
+        />
+
+        <GLVitalityDefaultsSettings
+          healthValue={defaultHealthPoints}
+          powerValue={defaultPowerPoints}
+          onHealthChange={setDefaultHealthPoints}
+          onPowerChange={setDefaultPowerPoints}
+          saveStatus={vitalitySave.status}
+          saveError={vitalitySave.error}
+        />
+      </GLAdminSection>
+
+      <GLAdminSection
+        id="reglages-carte"
+        title="Affichage de la carte"
+        resume="Repères, zones, gros plan"
+        defaultOpen={false}
+      >
+        <p className="gl-hint">
+          Contrôle la visibilité des repères et des zones feuillets sur la carte en partie. Chaque
+          chapitre peut surcharger ces défauts.
+        </p>
+        <GLGameplayTogglesList
+          toggles={MAP_DISPLAY_TOGGLES}
+          isChecked={(currentSettings, key) => {
+            const toggle = MAP_DISPLAY_TOGGLES.find((item) => item.key === key);
+            return toggle?.readChecked?.(currentSettings) ?? readGameplayFlag(currentSettings, key);
+          }}
+          settings={settings}
+          savingKey={savingKey}
+          onToggle={toggleGameplayFlag}
+        />
+
+        <GLBoardFocusDurationSettings
+          settings={settings}
+          savingKey={savingKey}
+          onSaveSetting={saveSetting}
+        />
+
+        <GLPlateauMarkerScaleSettings
+          value={plateauMarkerSizePercent}
+          onChange={setPlateauMarkerSizePercent}
+          saveStatus={markerSizeSave.status}
+          saveError={markerSizeSave.error}
+        />
+
+        <GLMarkerBackgroundSettings
+          settings={settings}
+          savingKey={savingKey}
+          onSave={saveSetting}
+        />
+      </GLAdminSection>
+
+      <GLAdminSection
+        id="reglages-carnet-sorts"
+        title="Carnet et sorts"
+        resume="Feuillets, questions, lancement des sorts"
+        defaultOpen={false}
+      >
+        <GLLoreRetriggerSettings
+          settings={settings}
+          savingKey={savingKey}
+          onSaveSetting={saveSetting}
+          onToggle={toggleGameplayFlag}
+        />
+
+        <GLSpellCastSettings
+          settings={settings}
+          savingKey={savingKey}
+          onSaveSetting={saveSetting}
+        />
+      </GLAdminSection>
+
+      <GLAdminSection
+        id="reglages-tenir"
+        title="Tenir à deux"
+        resume="Tour, voile, Marché, sabliers, récompenses"
+        defaultOpen={false}
+      >
+        <GLTenirSettings
+          settings={settings}
+          savingKey={savingKey}
+          onSaveSetting={saveSetting}
+          onToggle={toggleGameplayFlag}
+        />
+      </GLAdminSection>
+
+      <GLAdminSection
+        id="reglages-qcm"
+        title="Conditionnement par QCM"
+        resume="Questions à réussir avant de valider une ressource"
+        defaultOpen={false}
+      >
+        <GLGatingSettings />
+      </GLAdminSection>
+
+      <GLAdminSection
+        id="reglages-modules"
+        title="Modules"
+        resume="Écrans allumés ou éteints"
+        defaultOpen={false}
+      >
+        <p className="gl-hint">Un module éteint disparaît de l’écran des joueurs et du vôtre.</p>
+        <GLGameplayTogglesList
+          toggles={MODULE_TOGGLES}
+          isChecked={readGameplayFlag}
+          settings={settings}
+          savingKey={savingKey}
+          onToggle={toggleGameplayFlag}
+        />
+      </GLAdminSection>
+
+      <GLAdminSection
+        id="reglages-brut"
+        title="État brut des réglages"
+        resume="Pour le dépannage"
+        defaultOpen={false}
+      >
         <pre>{JSON.stringify(settings, null, 2)}</pre>
-      </details>
+      </GLAdminSection>
     </GLSurface>
   );
 }

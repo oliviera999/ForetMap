@@ -130,16 +130,14 @@ export function GLGameMasterConsole({
   const [gamesStatusFilter, setGamesStatusFilter] = useState('');
   // Le filtre de classe de la liste des parties tient le temps de la session du navigateur
   // (recette du 15/12, `DEC-128`) : un choix gardé, « Toutes » compris, n'est plus remplacé par
-  // la première classe au chargement.
-  const [gamesClassFilter, setGamesClassFilterState] = useState(
-    () => lireFiltreClasseParties() ?? '',
-  );
-  const filtreClasseGarde = useRef(lireFiltreClasseParties() !== null);
+  // la classe proposée au chargement (`null` : rien de choisi).
+  const [classeChoisie, setClasseChoisie] = useState(lireFiltreClasseParties);
   const setGamesClassFilter = useCallback((valeur) => {
-    filtreClasseGarde.current = true;
     ecrireFiltreClasseParties(valeur);
-    setGamesClassFilterState(valeur);
+    setClasseChoisie(valeur);
   }, []);
+  // Classes qui ont une partie en cours, `null` tant qu'on ne le sait pas.
+  const [classesEnCours, setClassesEnCours] = useState(null);
   const [teamForm, setTeamForm] = useState({ ...DEFAULT_TEAM_FORM });
   const [editingTeamId, setEditingTeamId] = useState(null);
   // « Tous » : le menu mascotte montre aussi les packs de l'autre peuple et les packs sans peuple.
@@ -162,10 +160,36 @@ export function GLGameMasterConsole({
     setCreateClassId(String(activeClasses[0].id));
   }, [activeClasses, createClassId]);
 
+  const sansChoixDeClasse = classeChoisie === null;
   useEffect(() => {
-    if (filtreClasseGarde.current || gamesClassFilter !== '' || activeClasses.length === 0) return;
-    setGamesClassFilterState(String(activeClasses[0].id));
-  }, [activeClasses, gamesClassFilter]);
+    if (!sansChoixDeClasse) return undefined;
+    let annule = false;
+    apiGL('/api/gl/games?status=live')
+      .then((rows) => {
+        if (annule) return;
+        const enCours = (Array.isArray(rows) ? rows : []).filter(
+          (item) => item.status === 'live' && !item.isDemo && item.classId != null,
+        );
+        setClassesEnCours([...new Set(enCours.map((item) => String(item.classId)))]);
+      })
+      .catch(() => {
+        if (!annule) setClassesEnCours([]);
+      });
+    return () => {
+      annule = true;
+    };
+  }, [sansChoixDeClasse]);
+  // Classe proposée : celle de la partie ouverte, sinon la seule qui a une partie en cours, sinon
+  // la première. `null` tant que rien ne permet de trancher : la liste attend.
+  const classeProposee = useMemo(() => {
+    const active = (id) => activeClasses.some((item) => String(item.id) === String(id));
+    const ouverte = gameState?.game?.class_id;
+    if (ouverte != null && active(ouverte)) return String(ouverte);
+    if (!classesEnCours || activeClasses.length === 0) return null;
+    const enCours = classesEnCours.filter(active);
+    return enCours.length === 1 ? enCours[0] : String(activeClasses[0].id);
+  }, [activeClasses, classesEnCours, gameState?.game?.class_id]);
+  const gamesClassFilter = classeChoisie ?? classeProposee ?? '';
 
   const teams = useMemo(
     () => (Array.isArray(gameState?.teams) ? gameState.teams : []),
@@ -307,15 +331,20 @@ export function GLGameMasterConsole({
     setFeedback(null);
   }, []);
 
+  // « Dernière demande gagne » : la liste de toutes les classes, demandée avant que la classe
+  // proposée soit connue, peut revenir après la sienne.
+  const demandeDesParties = useRef(0);
   const loadGames = useCallback(async () => {
+    const demande = ++demandeDesParties.current;
     try {
       const params = new URLSearchParams();
       if (gamesClassFilter) params.set('classId', gamesClassFilter);
       if (gamesStatusFilter) params.set('status', gamesStatusFilter);
       const query = params.toString();
       const rows = await apiGL(`/api/gl/games${query ? `?${query}` : ''}`);
-      setGames(Array.isArray(rows) ? rows : []);
+      if (demande === demandeDesParties.current) setGames(Array.isArray(rows) ? rows : []);
     } catch (err) {
+      if (demande !== demandeDesParties.current) return;
       showFailure(err.message || 'Chargement des parties impossible');
     }
   }, [gamesClassFilter, gamesStatusFilter, showFailure]);

@@ -313,6 +313,81 @@ body.gl-body {
   justify-self: start;
 }
 
+/* Barre du prof, hors téléphone : deux rangées. Marque et compte, puis les onglets sur une seule
+   ligne, qui défile quand elle ne tient pas. */
+.gl-topbar--prof {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px 0;
+  align-items: center;
+  padding: 8px 16px;
+}
+
+.gl-topbar--prof > :not(.gl-tabs) {
+  grid-row: 1;
+}
+
+.gl-topbar--prof :is(.gl-brand-title, .gl-brand-subtitle) {
+  line-height: var(--lh-tight);
+}
+
+.gl-topbar--prof .gl-topbar-seance__replier {
+  margin-inline-start: 10px;
+}
+
+.gl-topbar--prof .gl-user {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.gl-topbar--prof .gl-user-name {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gl-topbar--prof .gl-tabs {
+  grid-area: 2 / 1 / auto / -1;
+  position: relative;
+  flex-wrap: nowrap;
+  min-width: 0;
+  /* Place du contour de sélection et du soulèvement au survol, que le défilement couperait. */
+  margin: -4px;
+  padding: 4px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.gl-topbar--prof .gl-tab {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 1279px) {
+  .gl-topbar--prof .gl-tabs {
+    gap: 4px;
+  }
+
+  .gl-topbar--prof .gl-tab {
+    padding: 6px 10px;
+  }
+
+  .gl-topbar--prof .gl-tab-icon {
+    display: none;
+  }
+}
+
+/* Tablette en portrait : le logo porte le nom, et le bord fondu dit que la rangée défile. */
+@media (max-width: 1023px) {
+  .gl-topbar--prof .gl-brand-header > div {
+    display: none;
+  }
+
+  .gl-topbar--prof .gl-tabs {
+    padding-inline-end: 32px;
+    mask-image: linear-gradient(to left, transparent, black 32px);
+  }
+}
+
 /* Identifiant de requête d'une erreur : pour le diagnostic, en petit, à part de la phrase. */
 .gl-erreur-requete {
   font-size: var(--text-xs);

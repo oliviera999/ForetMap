@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { VISIT_MASCOT_STATE } from './visitMascotState.js';
+import { VISIT_MASCOT_MISSING_SHEETS } from './visitMascotCatalog.js';
 
 function resolveStateSpec(spritesheetConfig = null, mascotState = VISIT_MASCOT_STATE.IDLE) {
   const spec = spritesheetConfig?.stateFrames?.[mascotState];
@@ -25,7 +26,11 @@ function VisitMapMascotSpritesheet({
   }, [mascotId, sheet?.src]);
   const stateSpec = useMemo(() => resolveStateSpec(sheet, mascotState), [sheet, mascotState]);
   const canRender =
-    !imgError && !!sheet?.src && Number(sheet?.frameWidth) > 0 && Number(sheet?.frameHeight) > 0;
+    !imgError &&
+    !!sheet?.src &&
+    !VISIT_MASCOT_MISSING_SHEETS.includes(sheet.src) &&
+    Number(sheet?.frameWidth) > 0 &&
+    Number(sheet?.frameHeight) > 0;
   const fallbackSilhouette = mascotConfig?.fallbackSilhouette || 'gnome';
   const spriteStartCol = Math.max(0, Number(stateSpec?.col) || 0);
   const spriteAnimKey = useMemo(

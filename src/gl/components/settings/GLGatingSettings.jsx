@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
+import { AdminSection } from '../../../shared/components/AdminSection.jsx';
 import { GatingPolicyEditor } from '../../../shared/components/GatingPolicyEditor.jsx';
 import {
   LOCK_MODE_OPTIONS,
@@ -120,10 +121,7 @@ export function GLGatingSettings() {
 
   if (!gating) {
     return (
-      <>
-        <h3>Conditionnement par QCM</h3>
-        {error ? <p className="gl-error">{error}</p> : <p className="gl-hint">Chargement…</p>}
-      </>
+      <>{error ? <p className="gl-error">{error}</p> : <p className="gl-hint">Chargement…</p>}</>
     );
   }
 
@@ -134,7 +132,6 @@ export function GLGatingSettings() {
 
   return (
     <div className="gating-settings">
-      <h3>Conditionnement par QCM</h3>
       <p className="gl-hint">
         Quand il est actif, un élève doit réussir la ou les questions liées à une ressource avant de
         pouvoir la marquer « apprise » ou « étudiée ». Les liens ressource ↔ question se gèrent dans{' '}
@@ -370,8 +367,11 @@ export function GLGatingSettings() {
       {TYPE_TABS.map((tab) => {
         const bundle = typeBundle[tab.type] || {};
         return (
-          <div key={tab.type} style={{ marginBottom: 16 }}>
-            <h5>{tab.label}</h5>
+          <AdminSection
+            key={tab.type}
+            id={`gl-reglages-qcm-${tab.type}`}
+            title={<h5>{tab.label}</h5>}
+          >
             <GatingPolicyEditor
               // Remonté quand la politique chargée change (audit validation quiz 2026-09, D2).
               key={`${tab.type}:${JSON.stringify(bundle.policy || null)}`}
@@ -386,7 +386,7 @@ export function GLGatingSettings() {
               onSave={(patch) => saveTypePolicy(tab.type, patch)}
               compact
             />
-          </div>
+          </AdminSection>
         );
       })}
     </div>

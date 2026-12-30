@@ -191,7 +191,7 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
     ]);
   });
 
-  test('prof : Console du prof d’abord, les cinq onglets, ses vues, puis l’administration', () => {
+  test('prof : Console du prof d’abord, les onglets sans « Mon sac », ses vues, l’administration', () => {
     const ids = filterGlTabs({
       modules: allModules,
       vitalityEnabled: true,
@@ -200,7 +200,6 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
     }).map((t) => t.id);
     expect(ids).toEqual([
       'mj',
-      'seuil',
       'maps',
       'carnet',
       'nature',
@@ -210,6 +209,18 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
       'spells',
       'administrer',
     ]);
+  });
+
+  test('« Mon sac » mémorisé : rien chez un prof, l’écran de l’élève dans sa vue', () => {
+    const prof = filterGlTabs({ modules: allModules, showStaffAdminUi: true });
+    expect(
+      resolveGlTabDestination('seuil', { tabs: prof, modules: allModules, staff: true }),
+    ).toBeNull();
+    // Prise de contrôle ou « vue joueur » : la barre de l'élève, « Mon sac » compris.
+    const vueJoueur = filterGlTabs({ modules: allModules, showStaffAdminUi: false });
+    expect(resolveGlTabDestination('seuil', { tabs: vueJoueur, modules: allModules })).toBe(
+      'seuil',
+    );
   });
 
   test('« Administrer » : quatre sous-onglets, leurs identifiants d’avant', () => {
