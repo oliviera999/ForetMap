@@ -1803,6 +1803,16 @@
   padding: 0 14px;
   font-size: var(--text-sm);
 }
+/* Sur un téléphone, le mot cachait un coin du paysage : l'icône seule, dans la même cible. */
+@media (max-width: 767px), (max-height: 599px) {
+  .gl-board-zoom-btn--nomme {
+    padding: 0 12px;
+    font-size: var(--text-lg);
+  }
+  .gl-board-zoom-btn__mot {
+    display: none;
+  }
+}
 
 /*
  * Projection, mode tableau — « le plateau d'abord » (chantier « projection », lot projection-4 ;
@@ -3342,6 +3352,20 @@
 }
 
 /*
+ * Sous 1 024 px : le sablier fini garde ses chiffres ; sa phrase, dite à un lecteur d'écran, poussait
+ * le nom de l'équipe hors du bandeau.
+ */
+@media (max-width: 1023px), (max-height: 599px) {
+  .gl-tenir-bandeau__sablier .gl-hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/*
  * Une question sur un écran étroit ou bas : le plateau, illisible exprès, cède toute la place. Il
  * est caché sans changer de taille (hors du flux, dans sa zone de grille) : son zoom et son
  * cadrage l'attendent, et la carte reprend sa place à la réponse.
@@ -3537,6 +3561,16 @@
   }
   .gl-tenir-tiroir__bourses {
     display: block;
+  }
+}
+/* Le plus petit téléphone couché : la mascotte et le fanion du plateau disent déjà l'équipe. */
+@media (max-width: 799px) and (max-height: 599px) and (orientation: landscape) {
+  .gl-tenir-bandeau__nom {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
