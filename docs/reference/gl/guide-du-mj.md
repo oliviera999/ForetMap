@@ -241,7 +241,8 @@ beaucoup, le voile ne fait plus rien taire. Une réponse à revoir n'en fait tai
 
 - « Les sons de la forêt », « Les sons de la savane »…, sous les pages tenues, montre lesquels s'entendent (♪) et lesquels
   se sont tus (pointillé), même quand le son du poste est coupé : une ou un élève qui n'entend pas suit la même chose que
-  les autres. Les animaux passent rarement : c'est cette ligne qui dit si l'un d'eux s'est tu.
+  les autres. Les animaux passent rarement : c'est cette ligne qui dit si l'un d'eux s'est tu. Sur un petit
+  écran, quand vous pilotez depuis la projection, elle se réduit à un mot par animal.
 - Cette ligne nomme les animaux. Quelques-uns sont aussi la réponse d'un indice de fouille (calao, fennec, engoulevent,
   harfang, bœuf musqué) : tendre l'oreille aide à chercher, mais il reste à trouver le bon endroit sur le dessin.
 - « Volumes » a un curseur de plus, « Nature ». À zéro, plus aucun animal ne passe et la ligne disparaît de l'écran ;

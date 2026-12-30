@@ -140,13 +140,18 @@ async function ensureFeuillet(
   );
 }
 
-/** Chapitre de plateau N avec 12 repères numérotés (start, quiz, behavior trame/souffle, finish). */
+/**
+ * Chapitre de plateau N avec 12 repères numérotés (start, quiz, behavior trame/souffle, finish).
+ * Son fond est nommé : sans adresse, l'écran prendrait l'image du monde posée par le semis des
+ * médias, au lieu du dessin que les e2e servent à la place de `map-foret.svg`.
+ */
 async function ensureChapter(plateau) {
   const slug = `tenir-ex-plateau-${plateau}`;
   await execute(
     `INSERT INTO gl_chapters (slug, title, biome, map_image_url, story_markdown, biotope_markdown, biocenose_markdown, plateau_number, order_index, created_at, updated_at)
-     VALUES (?, ?, ?, '', '# Story', '# Biotope', '# Biocenose', ?, ?, NOW(), NOW())
-     ON DUPLICATE KEY UPDATE plateau_number = VALUES(plateau_number), updated_at = NOW()`,
+     VALUES (?, ?, ?, '/maps/map-foret.svg', '# Story', '# Biotope', '# Biocenose', ?, ?, NOW(), NOW())
+     ON DUPLICATE KEY UPDATE plateau_number = VALUES(plateau_number),
+       map_image_url = VALUES(map_image_url), updated_at = NOW()`,
     [slug, `Plateau d'exemple ${plateau}`, BIOMES[plateau][0], plateau, 100 + plateau],
   );
   const chapter = await queryOne('SELECT * FROM gl_chapters WHERE slug = ? LIMIT 1', [slug]);

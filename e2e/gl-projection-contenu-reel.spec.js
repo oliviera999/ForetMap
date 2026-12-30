@@ -241,6 +241,36 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     await mesurer('2-apres-jet', ['[data-testid="gl-projection-page-a-lire"]']);
   });
 
+  // Le monde 1 n'a que trois animaux ; la lande en a quatre, aux noms plus longs. On écrit ses
+  // noms dans la liste, puis on remet ceux du monde 1.
+  await test.step('quatre animaux aux noms longs : « Activer le son » reste entier', async () => {
+    const liste = page.locator('.gl-projection__paysage ul');
+    await expect(liste).toBeVisible();
+    await liste.evaluate((ul) => {
+      const copie = ul.cloneNode(true);
+      while (copie.children.length < 4) copie.append(copie.lastElementChild.cloneNode(true));
+      [
+        ['Fauvette', 'pitchou'],
+        ['Tarier', 'pâtre'],
+        ['Grouse', 'rouge'],
+        ['Engoulevent', 'd’Europe'],
+      ].forEach(([nom, fin], i) => {
+        const suite = document.createElement('span');
+        suite.className = 'gl-projection__paysage-suite';
+        suite.textContent = ` ${fin}`;
+        copie.children[i].replaceChildren(`♪ ${nom}`, suite);
+      });
+      copie.dataset.essai = 'lande';
+      ul.style.display = 'none';
+      ul.after(copie);
+    });
+    await mesurer('2a-quatre-animaux', ['[data-essai="lande"] li']);
+    await page.evaluate(() => {
+      document.querySelector('[data-essai="lande"]').remove();
+      document.querySelector('.gl-projection__paysage ul').style.display = '';
+    });
+  });
+
   await test.step('huit pages attendent : elles tiennent toutes dans la bande', async () => {
     const avant = await queryAll(
       'SELECT zone_id, etat, trouvee_par_team_id FROM gl_game_chasse_pages WHERE game_id = ?',
