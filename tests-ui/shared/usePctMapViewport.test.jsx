@@ -639,6 +639,75 @@ describe('usePctMapViewport', () => {
       expect(apiRef.current.getViewSnapshot().zoom).toBeCloseTo(snap.zoom);
     });
 
+    // Visite, fiche refermée : le bandeau revient, le cadre rétrécit pendant le retour animé.
+    it('un cadre redimensionné en plein vol n’arrête pas le retour à la vue d’avant', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const { apiRef, canvas } = setup({ contentMode: 'stage', onResize: 'clamp' });
+      const snap = apiRef.current.getViewSnapshot();
+      act(() => {
+        apiRef.current.commit({ x: -300, y: -200, s: 2 });
+      });
+      let settled;
+      await act(async () => {
+        settled = apiRef.current.restoreViewAnimated(snap, { duration: 350 });
+      });
+      now += 130;
+      mockBox(canvas, 380, 285);
+      act(() => {
+        flushRaf();
+        window.dispatchEvent(new Event('resize'));
+        vi.advanceTimersByTime(130);
+      });
+      expect(apiRef.current.stageSize).toEqual({ w: 380, h: 285 });
+      now += 350;
+      let abouti;
+      await act(async () => {
+        flushRaf(8);
+        abouti = await Promise.race([settled, Promise.resolve('en cours')]);
+      });
+      expect(abouti).toBe(true);
+      expect(apiRef.current.committed).toEqual({ x: 0, y: 0, s: 1 });
+    });
+
+    it('un cadre redimensionné pendant le zoom sur un lieu : le lieu finit au centre', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const { apiRef, canvas } = setup({ contentMode: 'stage', onResize: 'clamp' });
+      await act(async () => {
+        apiRef.current.flyToPctBounds([{ xp: 50, yp: 50 }], { duration: 350, maxZoom: 2 });
+      });
+      now += 130;
+      mockBox(canvas, 360, 270);
+      act(() => {
+        flushRaf();
+        window.dispatchEvent(new Event('resize'));
+        vi.advanceTimersByTime(130);
+      });
+      now += 350;
+      await act(async () => {
+        flushRaf(8);
+      });
+      expect(apiRef.current.committed.s).toBeCloseTo(2);
+      expect(apiRef.current.committed.x).toBeCloseTo(-180);
+      expect(apiRef.current.committed.y).toBeCloseTo(-135);
+    });
+
+    it('« recentrer » pendant un vol : la carte entière, sans reprise du vol', async () => {
+      const { apiRef } = setup({ contentMode: 'stage', onResize: 'clamp' });
+      await act(async () => {
+        apiRef.current.flyToPctBounds([{ xp: 50, yp: 50 }], { duration: 350, maxZoom: 2 });
+      });
+      now += 100;
+      await act(async () => {
+        flushRaf();
+        apiRef.current.fitMap();
+      });
+      now += 350;
+      await act(async () => {
+        flushRaf(8);
+      });
+      expect(apiRef.current.committed).toEqual({ x: 0, y: 0, s: 1 });
+    });
+
     it('durée 0 (équivalent mouvement réduit) : pose immédiate sans promesse', () => {
       const { apiRef } = setup({ contentMode: 'stage' });
       let result;

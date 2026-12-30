@@ -224,8 +224,9 @@ l'ordre alphabétique, sans classement. Les réseaux se modifient dans les catal
   (« Êtres vivants › Animaux › Vertébrés… »). L'élève touche un groupe, ou l'ouvre au clavier, et lit ce que ses
   membres ont en commun. Il voit les grands groupes du collège ; le prof peut déplier tous les groupes par « Pour aller
   plus loin ». Ces groupes disent la parenté actuelle : un champignon n'est pas dans les plantes. Le lichen, association
-  d'un champignon et d'une algue, est rangé avec les champignons. Une espèce sans groupe n'affiche rien : c'est le cas
-  d'une espèce ajoutée dans l'éditeur ou par import, où le groupe ne se saisit pas.
+  d'un champignon et d'une algue, est rangé avec les champignons. Une espèce sans groupe n'affiche rien. Le prof
+  choisit le groupe dans la « Saisie manuelle » des espèces, champ « Groupe dans la classification » : il prend le plus
+  précis, la fiche montre aussi ceux qui le contiennent. Un import de tableur ne porte pas ce champ et ne le change pas.
 - **Remplir une fiche d'espèce plus vite** : dans la « Saisie manuelle » des espèces, le bloc « Pré-saisie » cherche
   l'espèce dans des sources publiques (Wikipédia, GBIF…). Le prof coche ce qu'il reprend ; rien ne s'écrit sans ce
   choix, et un champ déjà rempli montre la valeur qui serait remplacée. La source de chaque proposition reste visible.

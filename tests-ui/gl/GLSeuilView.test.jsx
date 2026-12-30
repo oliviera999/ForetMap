@@ -1,5 +1,5 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const apiGL = vi.fn();
@@ -13,7 +13,7 @@ const SEEN_KEY = 'gl_voyageur_seen_level:42';
 // « Mes badges » (la ligne repliée) a son propre test (GLSeuilBadges.test.jsx) : isolé ici pour
 // que la file de réponses `mockResolvedValueOnce` reste celle du Seuil.
 vi.mock('../../src/gl/components/GLSeuilBadges.jsx', () => ({
-  GLSeuilBadges: () => <div data-testid="stub-gl-rewards" />,
+  GLSeuilBadges: ({ ouvrir }) => <div data-testid="stub-gl-rewards" data-ouvrir={ouvrir} />,
 }));
 // Même raison pour les défis de la Trame (partie « Tenir à deux »).
 vi.mock('../../src/gl/components/defis/GLDefisEntree.jsx', () => ({
@@ -174,6 +174,42 @@ function vueLive(overrides = {}) {
     ...overrides,
   });
 }
+
+describe('GLSeuilView — arrivée depuis un avis de la cloche', () => {
+  const defiler = vi.fn();
+  beforeEach(() => {
+    defiler.mockReset();
+    Element.prototype.scrollIntoView = function scrollIntoView() {
+      defiler(this.id);
+    };
+  });
+  afterEach(() => {
+    delete Element.prototype.scrollIntoView;
+  });
+  const monter = (props) => {
+    const onEndroitAtteint = vi.fn();
+    render(<GLSeuilView modules={allModules} onEndroitAtteint={onEndroitAtteint} {...props} />);
+    return onEndroitAtteint;
+  };
+
+  test('« sorts » : descend à « Mes sorts », une fois ; « badges » : confié à la ligne', async () => {
+    apiGL.mockResolvedValue(makeView());
+    const atteint = monter({ endroit: 'sorts' });
+    await waitFor(() => expect(atteint).toHaveBeenCalledTimes(1));
+    expect(defiler).toHaveBeenCalledWith('gl-seuil-grimoire');
+    expect(screen.getByTestId('stub-gl-rewards')).toHaveAttribute('data-ouvrir', 'false');
+    cleanup();
+    monter({ endroit: 'badges' });
+    expect(await screen.findByTestId('stub-gl-rewards')).toHaveAttribute('data-ouvrir', 'true');
+  });
+
+  test('pendant un tour, sac fermé : l’endroit est oublié, rien ne s’ouvrira après', async () => {
+    apiGL.mockResolvedValue(vueLive());
+    const atteint = monter({ endroit: 'badges', tour: { ouvert: true, gameId: 1 } });
+    await waitFor(() => expect(atteint).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId('stub-gl-rewards')).toBeNull();
+  });
+});
 
 describe('GLSeuilView — les pages à la veillée (DEC-180, DEC-185)', () => {
   test('avant « Ce soir, tu peux… », avec la partie de l’élève', async () => {

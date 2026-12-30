@@ -119,7 +119,7 @@ export const PCT_MAP_FOLLOW_TAU_MS = 380;
  * Lance `animateTo` et rend son issue : booléen si elle est déjà connue (pas d'animation),
  * promesse sinon — `true` à l'arrivée, `false` si un geste l'interrompt.
  */
-function animateSettled(animateTo, target, { duration, easing }) {
+function animateSettled(animateTo, target, { duration, easing, resolveTarget = null }) {
   let settled = null;
   let resolveLater = null;
   const finish = (value) => {
@@ -129,6 +129,7 @@ function animateSettled(animateTo, target, { duration, easing }) {
   animateTo(target, {
     duration,
     easing,
+    resolveTarget,
     onDone: () => finish(true),
     onCancel: () => finish(false),
   });
@@ -202,6 +203,8 @@ export function usePctMapViewport({
   const pinchStart = useRef(null);
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
   const animRafRef = useRef(null);
+  /** Animation en vol, relue à chaque image : un redimensionnement peut la rediriger. */
+  const animRef = useRef(null);
   /** Rappel d'annulation de l'animation ponctuelle en vol (`animateTo({ onCancel })`). */
   const animCancelRef = useRef(null);
   const followRafRef = useRef(null);
@@ -382,6 +385,7 @@ export function usePctMapViewport({
       animRafRef.current = null;
       cancelled = true;
     }
+    animRef.current = null;
     const onCancel = animCancelRef.current;
     animCancelRef.current = null;
     onCancel?.();
@@ -392,9 +396,14 @@ export function usePctMapViewport({
    * Animation courte entre deux transformations, puis commit. `onCancel` est appelé si un
    * geste (ou une autre animation) l'interrompt avant la fin — jamais en plus de `onDone`.
    * `easing` : `'out'` (défaut, ease-out cubique) ou `'inOut'` (ease-in-out cubique).
+   * `resolveTarget` : recalcule la cible dans le cadre courant. Avec elle, un redimensionnement en
+   * plein vol redirige l'animation (`measure`) ; sans elle, il l'interrompt.
    */
   const animateTo = useCallback(
-    (target, { duration = 200, onDone = null, onCancel = null, easing = 'out' } = {}) => {
+    (
+      target,
+      { duration = 200, onDone = null, onCancel = null, easing = 'out', resolveTarget = null } = {},
+    ) => {
       cancelAnimation();
       const start = { ...tx.current };
       const end = { ...target };
@@ -411,23 +420,31 @@ export function usePctMapViewport({
       }
       setWorldWillChange(true);
       animCancelRef.current = onCancel;
-      const t0 = performance.now();
-      const ease = EASINGS[easing] || EASINGS.out;
+      const anim = {
+        start,
+        end,
+        ms,
+        t0: performance.now(),
+        ease: EASINGS[easing] || EASINGS.out,
+        resolveTarget,
+      };
+      animRef.current = anim;
       const step = (now) => {
-        const t = Math.min(1, (now - t0) / ms);
-        const u = ease(t);
+        const t = Math.min(1, (now - anim.t0) / anim.ms);
+        const u = anim.ease(t);
         tx.current = {
-          x: start.x + (end.x - start.x) * u,
-          y: start.y + (end.y - start.y) * u,
-          s: start.s + (end.s - start.s) * u,
+          x: anim.start.x + (anim.end.x - anim.start.x) * u,
+          y: anim.start.y + (anim.end.y - anim.start.y) * u,
+          s: anim.start.s + (anim.end.s - anim.start.s) * u,
         };
         applyTransform();
         if (t < 1) {
           animRafRef.current = requestAnimationFrame(step);
         } else {
           animRafRef.current = null;
+          animRef.current = null;
           animCancelRef.current = null;
-          commit(end);
+          commit(anim.end);
           onDone?.();
         }
       };
@@ -528,6 +545,28 @@ export function usePctMapViewport({
       if (rectChanged) setFitRect(nextFitRect);
       fitScaleRef.current = nextFitScale;
       setFitScale((prev) => (Math.abs(prev - nextFitScale) < 1e-4 ? prev : nextFitScale));
+
+      // Vol en cours vers un lieu ou vers la vue d'avant : le cadre change souvent à cause du geste
+      // même qui l'a lancé (la fiche se referme, le bandeau revient). Le couper laisserait la carte
+      // à mi-chemin : il continue vers sa cible, recalculée, pendant le temps qu'il lui restait.
+      const vol = mode !== 'fit' && !pendingViewRef.current ? animRef.current : null;
+      const cible = vol?.resolveTarget?.();
+      if (cible) {
+        const now = performance.now();
+        vol.ms = Math.max(1, vol.ms - (now - vol.t0));
+        vol.t0 = now;
+        vol.start = { ...tx.current };
+        vol.end = cible;
+        vol.ease = EASINGS.out;
+        applyTransform();
+        opt.onFit?.({
+          fitScale: nextFitScale,
+          fitRect: nextFitRect,
+          stage: { ...box },
+          transform: { ...tx.current },
+        });
+        return;
+      }
 
       const fitTx =
         opt.contentMode === 'stage'
@@ -817,51 +856,55 @@ export function usePctMapViewport({
         onPlan = null,
       } = {},
     ) => {
-      const st = stageRef.current;
-      if (!(st.w > 0) || !(st.h > 0)) return false;
-      const isStage = optionsRef.current.contentMode === 'stage';
-      const fr = isStage
-        ? fitRectRef.current
-        : { offsetX: 0, offsetY: 0, width: imgSizeRef.current.w, height: imgSizeRef.current.h };
-      const fit = fitScaleRef.current || 1;
-      const visibleW = Math.max(
-        1,
-        st.w - Math.max(0, Number(insets?.left) || 0) - Math.max(0, Number(insets?.right) || 0),
-      );
-      const visibleH = Math.max(
-        1,
-        st.h - Math.max(0, Number(insets?.top) || 0) - Math.max(0, Number(insets?.bottom) || 0),
-      );
-      const lo = Math.max(0.1, Number(minZoom) || 1);
-      const view = fitPctBoundsView(points, {
-        visibleW,
-        visibleH,
-        fitRect: fr,
-        paddingPx,
-        minScale: fit * lo,
-        maxScale: fit * Math.max(lo, Number(maxZoom) || lo),
-      });
-      if (!view) return false;
-      // Les bords que va recouvrir la fiche (pas encore ouverte) comptent déjà dans les
-      // bornes : sinon un lieu du bas du plan ne pourrait pas remonter au-dessus d'elle.
-      const b = currentBounds();
-      const merged = insets
-        ? {
-            top: Math.max(Number(b.insets?.top) || 0, Number(insets.top) || 0),
-            right: Math.max(Number(b.insets?.right) || 0, Number(insets.right) || 0),
-            bottom: Math.max(Number(b.insets?.bottom) || 0, Number(insets.bottom) || 0),
-            left: Math.max(Number(b.insets?.left) || 0, Number(insets.left) || 0),
-          }
-        : b.insets;
-      const target = centerPctMapTransformOnPct(
-        view.centerPct,
-        view.scale,
-        { ...b, insets: merged },
-        isStage ? fr : null,
-        insets,
-      );
+      const resolveTarget = () => {
+        const st = stageRef.current;
+        if (!(st.w > 0) || !(st.h > 0)) return null;
+        const isStage = optionsRef.current.contentMode === 'stage';
+        const fr = isStage
+          ? fitRectRef.current
+          : { offsetX: 0, offsetY: 0, width: imgSizeRef.current.w, height: imgSizeRef.current.h };
+        const fit = fitScaleRef.current || 1;
+        const visibleW = Math.max(
+          1,
+          st.w - Math.max(0, Number(insets?.left) || 0) - Math.max(0, Number(insets?.right) || 0),
+        );
+        const visibleH = Math.max(
+          1,
+          st.h - Math.max(0, Number(insets?.top) || 0) - Math.max(0, Number(insets?.bottom) || 0),
+        );
+        const lo = Math.max(0.1, Number(minZoom) || 1);
+        const view = fitPctBoundsView(points, {
+          visibleW,
+          visibleH,
+          fitRect: fr,
+          paddingPx,
+          minScale: fit * lo,
+          maxScale: fit * Math.max(lo, Number(maxZoom) || lo),
+        });
+        if (!view) return null;
+        // Les bords que va recouvrir la fiche (pas encore ouverte) comptent déjà dans les
+        // bornes : sinon un lieu du bas du plan ne pourrait pas remonter au-dessus d'elle.
+        const b = currentBounds();
+        const merged = insets
+          ? {
+              top: Math.max(Number(b.insets?.top) || 0, Number(insets.top) || 0),
+              right: Math.max(Number(b.insets?.right) || 0, Number(insets.right) || 0),
+              bottom: Math.max(Number(b.insets?.bottom) || 0, Number(insets.bottom) || 0),
+              left: Math.max(Number(b.insets?.left) || 0, Number(insets.left) || 0),
+            }
+          : b.insets;
+        return centerPctMapTransformOnPct(
+          view.centerPct,
+          view.scale,
+          { ...b, insets: merged },
+          isStage ? fr : null,
+          insets,
+        );
+      };
+      const target = resolveTarget();
+      if (!target) return false;
       announcePlan(onPlan, target, duration);
-      return animateSettled(animateTo, target, { duration, easing });
+      return animateSettled(animateTo, target, { duration, easing, resolveTarget });
     },
     [animateTo, currentBounds, announcePlan],
   );
@@ -873,13 +916,15 @@ export function usePctMapViewport({
   const restoreViewAnimated = useCallback(
     (snapshot, { duration = 350, easing = 'inOut', onPlan = null } = {}) => {
       if (!snapshot) return false;
-      const target = pctMapTransformFromViewSnapshot(snapshot, currentBounds(), {
-        fitScale: fitScaleRef.current,
-        fitRect: fitRectRef.current,
-      });
+      const resolveTarget = () =>
+        pctMapTransformFromViewSnapshot(snapshot, currentBounds(), {
+          fitScale: fitScaleRef.current,
+          fitRect: fitRectRef.current,
+        });
+      const target = resolveTarget();
       if (!target) return false;
       announcePlan(onPlan, target, duration);
-      return animateSettled(animateTo, target, { duration, easing });
+      return animateSettled(animateTo, target, { duration, easing, resolveTarget });
     },
     [animateTo, currentBounds, announcePlan],
   );
@@ -931,6 +976,7 @@ export function usePctMapViewport({
         cancelRaf(animRafRef.current);
         animRafRef.current = null;
       }
+      animRef.current = null;
       const onCancel = animCancelRef.current;
       animCancelRef.current = null;
       onCancel?.();

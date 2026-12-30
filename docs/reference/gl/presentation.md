@@ -97,7 +97,10 @@ cinq onglets tiennent dans la barre du bas. Olu, le narrateur, accompagne l'él�
 **La cloche** garde ce qui est adressé à l'élève : un badge, un cadeau reçu au Marché, une page offerte à la caravane,
 une réponse du prof (Lettre, Mentorat, chimère, sujet du forum). Il la retrouve sur un autre appareil, même s'il n'était
 pas en classe. Un cadeau du Marché n'y dit ni qui l'a fait, ni combien. « Tout marquer lu » et « Vider » valent partout ;
-un avis disparaît de lui-même après 60 jours. La narration du prof y passe aussi, sur l'appareil du moment seulement. Rien
+un avis disparaît de lui-même après 60 jours. Sous un avis, un bouton « Ouvrir « Mon sac » » (ou « Mes pages », « Les
+pages de la caravane », « Forum ») mène au bon écran : un badge déplie « Mes badges », une Lettre ou un Mentorat à reprendre descend
+à « Mes sorts ». L'avis ouvert est lu. Le bouton n'y est pas si l'écran est fermé pour
+l'élève, pendant une question, ou, pour les badges et les sorts, pendant un tour : l'avis attend la veillée. La narration du prof y passe aussi, sur l'appareil du moment seulement. Rien
 sur une tablette d'équipe, la projection ou en découverte.
 
 ### Pour la classe

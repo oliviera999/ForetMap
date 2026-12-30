@@ -16,6 +16,7 @@ import { GLButton } from '../ui/GLButton.jsx';
 import { GLField } from '../ui/GLField.jsx';
 import { GLInput } from '../ui/GLInput.jsx';
 import { GLSelect } from '../ui/GLSelect.jsx';
+import { GLSpeciesCladeField } from './GLSpeciesCladeField.jsx';
 import { GLSpeciesField } from './GLSpeciesField.jsx';
 import { GLSpeciesPrefillPanel } from './GLSpeciesPrefillPanel.jsx';
 
@@ -215,6 +216,7 @@ export function GLSpeciesEditorPanel() {
                 disabled={key === 'species_code' && Boolean(selectedCode)}
               />
             ))}
+            <GLSpeciesCladeField value={form.clade_id} onChange={setField} />
             <GLSpeciesField fieldKey="statut" value={form.statut} onChange={setField} />
 
             {/* Clé = code : une réponse arrivée après un changement de fiche ne la suit pas. */}

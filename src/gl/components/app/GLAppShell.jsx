@@ -16,6 +16,7 @@ import {
   GL_ADMIN_EXTRA_TABS,
   GL_ADMIN_TAB,
   GL_MONDE_TAB,
+  GL_SEUIL_TAB,
   GL_COMPRENDRE_LABEL,
 } from '../../constants/app-runtime.js';
 import { isModuleEnabled } from '../../constants/modules.js';
@@ -38,6 +39,7 @@ import {
   resolveGlSubTab,
   resolveGlTabDestination,
 } from '../../utils/glAppShellHelpers.js';
+import { resolveGlNotificationCible } from '../../utils/glNotificationCible.js';
 import { useTabBrowserHistory } from '../../../shared/platform/useTabBrowserHistory.js';
 import { computePlayerVitality, findPlayerMascotId } from '../../utils/glGameplayRules.js';
 import { gemmesSeules } from '../../utils/glMonnaie.js';
@@ -295,6 +297,8 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   const [ecosystemFocusSlug, setEcosystemFocusSlug] = useState(null);
   const [feuilletFocusCode, setFeuilletFocusCode] = useState(null);
   const [speciesFocusCode, setSpeciesFocusCode] = useState(null);
+  // Où descendre dans « Mon sac » depuis un avis de la cloche : `badges`, `sorts` ou rien.
+  const [endroitDuSac, setEndroitDuSac] = useState(null);
   const [spellPopoverCode, setSpellPopoverCode] = useState(null);
   const [spellCastOpen, setSpellCastOpen] = useState(false);
   const [spellCastInitialCode, setSpellCastInitialCode] = useState(null);
@@ -481,6 +485,11 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
 
   const clearEcosystemFocus = useCallback(() => setEcosystemFocusSlug(null), []);
   const clearFeuilletFocus = useCallback(() => setFeuilletFocusCode(null), []);
+  const oublierEndroitDuSac = useCallback(() => setEndroitDuSac(null), []);
+  // Sac quitté avant d'y être arrivé (badges illisibles) : rien ne se dépliera au retour.
+  useEffect(() => {
+    if (tab !== GL_SEUIL_TAB.id) setEndroitDuSac(null);
+  }, [tab]);
   const clearSpeciesFocus = useCallback(() => setSpeciesFocusCode(null), []);
 
   // Navigation « profonde » depuis le carnet : reçoit soit un id d'onglet (string, rétro-
@@ -1142,6 +1151,20 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
    * empilement flottant.
    */
   const commandesEnBarre = showsPlayerChrome;
+  const cibleDeLAvis = (avis) =>
+    resolveGlNotificationCible(avis.cible, {
+      tabs,
+      modules,
+      options: navOptions,
+      staff: showStaffAdminUi,
+      tour: tourDuSac.ouvert,
+      question: tourDuSac.question || surcoucheOuverte === 'question',
+    });
+  const ouvrirAvis = (avis, cible) => {
+    notifications.markRead(avis.id);
+    setEndroitDuSac(cible.tab === GL_SEUIL_TAB.id ? cible.endroit : null);
+    navigateTab(cible.tab);
+  };
   const cloche =
     isModuleEnabled(modules, 'notificationsEnabled') && !isGuest ? (
       <GLNotificationsCenter
@@ -1149,6 +1172,8 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
         unreadCount={notifications.unreadCount}
         onMarkAllRead={notifications.markAllRead}
         onClear={notifications.clear}
+        cibleDe={cibleDeLAvis}
+        onOuvrir={ouvrirAvis}
       />
     ) : null;
   const aide = helpDockVisible ? (
@@ -1405,6 +1430,8 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
                   {tab === 'seuil' && isModuleEnabled(modules, 'voyageurEnabled') && (
                     <GLSeuilView
                       onNavigateTab={navigateTab}
+                      endroit={endroitDuSac}
+                      onEndroitAtteint={oublierEndroitDuSac}
                       modules={modules}
                       sortsDuChapitre={sortsDuChapitre}
                       // Une ligne, pas la liste (`DEC-108`) : elle mène à « Le carnet ».

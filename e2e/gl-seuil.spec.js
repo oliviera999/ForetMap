@@ -112,4 +112,39 @@ test.describe('GL — Le Seuil (voyageur)', () => {
       '+1 regard du proche',
     );
   });
+
+  test('un avis de la cloche ouvre « Mon sac » à ses badges, et devient lu', async ({
+    page,
+    request,
+  }) => {
+    const seeded = await seedGlScenario('cloche');
+    for (const cle of ['voyageur_enabled', 'notifications_enabled', 'rewards_enabled']) {
+      const res = await request.put(`/api/gl/admin/settings/modules.${cle}`, {
+        headers: { Authorization: `Bearer ${seeded.adminToken}` },
+        data: { value: true },
+      });
+      expect(res.ok()).toBeTruthy();
+    }
+    await execute(
+      `INSERT INTO gl_notifications (player_id, kind, title, body, cible)
+       VALUES (?, 'badge', 'Nouveau badge : Esprit d’équipe', 'Merci pour ton aide.', 'seuil#badges')`,
+      [seeded.playerId],
+    );
+    await loginGlPlayer(page, seeded, { tab: 'maps' });
+
+    await page.getByRole('button', { name: 'Notifications (1 non lues)' }).click();
+    const ouvrir = page
+      .getByRole('dialog', { name: 'Centre de notifications' })
+      .getByRole('button', { name: 'Ouvrir « Mon sac »' });
+    expect((await ouvrir.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await ouvrir.click();
+
+    const ligne = page.getByTestId('gl-seuil-badges-ligne');
+    await expect(ligne).toHaveAttribute('aria-expanded', 'true');
+    await expect(ligne).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Notifications (0 non lues)' })).toBeVisible();
+    // Retour du navigateur : l'écran d'où l'on venait.
+    await page.goBack();
+    await expect(page.locator('.gl-seuil')).toHaveCount(0);
+  });
 });

@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import '../styles/gl-rewards.css';
 import { BottomSheet } from '../../shared/ui/BottomSheet.jsx';
 import { RewardsPanel } from '../../shared/rewards/RewardsPanel.jsx';
@@ -55,9 +55,12 @@ export function badgesLesPlusProches(data, n = BADGES_PROCHES) {
  * Un badge pas encore vu se fête toujours ici, ligne repliée ou non (célébration privée, file
  * des surcouches). Rien n'est rendu en projection, module éteint, ou sans catalogue.
  *
- * @param {{ modules?: object|null }} props
+ * `ouvrir` : déplie la ligne et y descend dès que les badges sont lus (avis de la cloche), puis
+ * `onOuvert` est appelé.
+ *
+ * @param {{ modules?: object|null, ouvrir?: boolean, onOuvert?: (() => void)|null }} props
  */
-export function GLSeuilBadges({ modules = null }) {
+export function GLSeuilBadges({ modules = null, ouvrir = false, onOuvert = null }) {
   const { data, enAttente, onSeen, narrator, extraPools } = useGlRewardsFete({ modules });
   const [deplie, setDeplie] = useState(false);
   const [vitrine, setVitrine] = useState(false);
@@ -66,10 +69,18 @@ export function GLSeuilBadges({ modules = null }) {
   const { pending, close } = useRewardsCelebration(enAttente ? [] : rewards, { onSeen });
   const proches = useMemo(() => badgesLesPlusProches(data), [data]);
   const catalogue = Array.isArray(data?.catalogue) ? data.catalogue : [];
+  const sectionRef = useRef(null);
+  const aOuvrir = ouvrir && catalogue.length > 0;
+  useEffect(() => {
+    if (!aOuvrir) return;
+    setDeplie(true);
+    sectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    onOuvert?.();
+  }, [aOuvrir, onOuvert]);
   if (!catalogue.length) return null;
   const obtenus = countEarnedEntries(catalogue, rewards);
   return (
-    <section className="gl-seuil-repli gl-rewards" data-testid="gl-rewards">
+    <section ref={sectionRef} className="gl-seuil-repli gl-rewards" data-testid="gl-rewards">
       {pending.length > 0 ? (
         <RewardCelebration
           rewards={pending}

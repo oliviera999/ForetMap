@@ -28,11 +28,38 @@ const GL_CATEGORY_LABELS = Object.freeze({
  * avec celui de ForetMap (`src/shared/notifications/notificationCenterCore.js`) et gagne ce
  * qui lui manquait : **dates relatives**, **niveaux** et **regroupement par catégorie**, les
  * groupes qui portent des non-lues en premier.
+ *
+ * `cibleDe(item)` : l'écran qu'ouvre un avis (`resolveGlNotificationCible`), `null` s'il se lit
+ * seulement ; `onOuvrir(item, cible)` y mène.
  */
-export function GLNotificationsCenter({ items, unreadCount, onMarkAllRead, onClear }) {
+export function GLNotificationsCenter({
+  items,
+  unreadCount,
+  onMarkAllRead,
+  onClear,
+  cibleDe = null,
+  onOuvrir = null,
+}) {
   const groups = useMemo(() => groupNotificationsByCategory(items, GL_CATEGORY_LABELS), [items]);
   const [open, setOpen] = useState(false);
   useOverlayHistoryBack(open, () => setOpen(false));
+  const boutonDe = (item) => {
+    const cible = onOuvrir ? cibleDe?.(item) : null;
+    if (!cible) return null;
+    return (
+      <GLButton
+        type="button"
+        variant="secondary"
+        className="gl-notifications-ouvrir"
+        onClick={() => {
+          setOpen(false);
+          onOuvrir(item, cible);
+        }}
+      >
+        {cible.label}
+      </GLButton>
+    );
+  };
   return (
     <div className="gl-notifications">
       <Tooltip
@@ -97,6 +124,7 @@ export function GLNotificationsCenter({ items, unreadCount, onMarkAllRead, onCle
                       >
                         {formatNotificationDateFr(item.ts)}
                       </time>
+                      {boutonDe(item)}
                     </li>
                   ))}
                 </ul>
