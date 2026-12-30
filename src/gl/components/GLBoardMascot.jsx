@@ -73,7 +73,7 @@ function Figurine({ team, sousVoile, nomme, faceRight, fanion }) {
         style={{
           '--gl-fanion-sens': faceRight ? 1 : -1,
           '--gl-fanion-x': (fanion.vers === 'gauche') === faceRight ? '26%' : '74%',
-          ...(fanion.hampe ? { '--gl-fanion-h': `${fanion.hampe}px` } : {}),
+          '--gl-fanion-h': fanion.hampe ? `${fanion.hampe}px` : undefined,
           '--gl-fanion-corps': `${fanion.corps}px`,
         }}
       >

@@ -748,8 +748,7 @@ export function GLGameBoard({
   };
 
   // L'épingle se cale sur la hauteur de son pion.
-  const taillePion =
-    pionPx > 0 ? { '--gl-board-mascot-h': `${Math.round(pionPx * PION_HAUTEUR)}px` } : null;
+  const hauteurDuPion = pionPx > 0 ? `${Math.round(pionPx * PION_HAUTEUR)}px` : undefined;
 
   const boardMapOverlays = (
     <>
@@ -912,7 +911,7 @@ export function GLGameBoard({
                 '--gl-pin-x': `${position.xp}%`,
                 '--gl-pin-y': `${position.yp}%`,
                 '--gl-team-color': team.color || '#22c55e',
-                ...taillePion,
+                '--gl-board-mascot-h': hauteurDuPion,
                 '--gl-eventail-x': place?.x,
                 '--gl-eventail-y': place?.y,
               }}
@@ -933,7 +932,7 @@ export function GLGameBoard({
               left: `${position.xp}%`,
               top: `${position.yp}%`,
               '--gl-team-color': team.color || '#22c55e',
-              ...taillePion,
+              '--gl-board-mascot-h': hauteurDuPion,
               '--gl-eventail-x': place?.x,
               '--gl-eventail-y': place?.y,
             }}
