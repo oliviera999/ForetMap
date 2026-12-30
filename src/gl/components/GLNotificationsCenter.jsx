@@ -15,7 +15,7 @@ const GL_CATEGORY_LABELS = Object.freeze({
   badge: 'Badges',
   cadeau: 'Cadeaux',
   prof: 'Réponses du prof',
-  game_event: 'Partie',
+  game_event: 'Le voyage',
   chapter: 'Le monde',
   market: 'Marché',
   spell: 'Sorts',

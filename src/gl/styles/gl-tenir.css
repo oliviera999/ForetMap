@@ -3597,8 +3597,13 @@
   .is-question .gl-tenir-question > * {
     grid-column: 1;
   }
+  /* Le titre se tait à l'écran, pas pour un lecteur d'écran. */
   .gl-tenir-ecran .gl-tenir-question > h4 {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .is-question .gl-tenir-question__choix {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

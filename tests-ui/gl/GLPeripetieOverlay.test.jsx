@@ -285,7 +285,7 @@ describe('GLSpellCastEffectParams', () => {
       />,
     );
     expect(screen.getByText(/Fenêtre : phase jeu/)).toBeInTheDocument();
-    expect(screen.getByText(/Limite : 1\/tour\/équipe/)).toBeInTheDocument();
+    expect(screen.getByText(/Limite : 1 fois par tour et par équipe/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Continuer' })).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Équipe visée'), { target: { value: '1' } });
     expect(onChange).toHaveBeenCalledWith({ targetTeamId: 1 });

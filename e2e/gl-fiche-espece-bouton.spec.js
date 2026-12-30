@@ -72,6 +72,11 @@ test('fiche d’espèce : « Revenir au jeu » est toujours dans l’écran', as
       bouton.after(p);
     }, PHRASE);
 
+    // La fiche grandit en s'ouvrant : mesurer avant la fin lirait un bouton trop petit.
+    await fiche.evaluate((el) =>
+      Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => null))),
+    );
+
     for (const [width, height] of TAILLES) {
       await page.setViewportSize({ width, height });
       for (const y of [0, 10_000]) {
