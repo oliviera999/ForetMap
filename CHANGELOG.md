@@ -99,6 +99,14 @@ Suite de l'audit du 30 décembre 2026 (`docs/AUDIT_GL_INTERFACE_2026-12-30.md`).
 - Les passages en italique s'y affichaient avec leurs astérisques, et les retours à la ligne disparaissaient. Elle se
   lit maintenant comme au tableau (`DEC-116`).
 
+### Corrigé — connecteur : le SQL d’écriture respecte le bypass RGPD
+
+- Sans bypass RGPD, `foretmap_sql_execute`, `foretmap_sql_batch` et `foretmap_rows` refusent
+  d’écrire dans une table nominative ou une trace d’élève, et refusent aussi de **lire** ces
+  tables par sous-requête. Avant, un `UPDATE plants SET description = (SELECT email FROM users …)`
+  recopiait un e-mail dans une fiche visible, alors que `foretmap_sql_select` refusait déjà
+  `users`.
+
 ### Corrigé — G&L : « Activer le son » entier à la projection pilotée
 
 - Sur un vidéoprojecteur de 1280 ou 1366 px de large, la liste des sons du milieu poussait « Activer le son » hors de

@@ -2240,7 +2240,8 @@ couverture du programme, audit du corpus, santé du site).
 « Connecteur Claude ») : variable d'environnement > base > défaut ouvert, une variable posée
 verrouille la clé ([MCP.md § 13](MCP.md)). Outils (catalogue complet : [MCP.md § 4](MCP.md)) :
 socle universel `foretmap_api` (pont API interne), `foretmap_api_catalog`,
-`foretmap_describe_schema`, `foretmap_sql_select` / `foretmap_sql_execute`, `foretmap_export`,
+`foretmap_describe_schema`, `foretmap_sql_select` / `foretmap_sql_execute` (sans bypass RGPD,
+l’écriture refuse les tables nominatives, y compris en sous-requête), `foretmap_export`,
 `foretmap_entity_history` ; outils de domaine (`foretmap_tasks`, `foretmap_task_projects`,
 `foretmap_students`, `foretmap_groups`, `foretmap_maps`, `foretmap_species`,
 `foretmap_settings`, `foretmap_ops`…). Confirmation par code e-mail selon
