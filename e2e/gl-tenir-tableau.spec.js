@@ -95,6 +95,12 @@ async function repondre(zone, { juste }) {
 async function toucher(page, zone, p) {
   const plateau = zone.getByTestId('gl-tenir-plateau');
   await plateau.scrollIntoViewIfNeeded();
+  // La carte remplit son cadre et déborde : la montrer entière met tout le paysage à portée.
+  const entiere = plateau.getByRole('button', { name: 'Voir toute la carte' });
+  if (await entiere.isVisible()) {
+    await entiere.click();
+    await page.waitForTimeout(500);
+  }
   const image = await plateau.locator('.gl-board-fit-layer img').first().boundingBox();
   await page.mouse.click(image.x + image.width * p.x, image.y + image.height * p.y);
 }

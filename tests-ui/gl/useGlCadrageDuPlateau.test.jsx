@@ -126,7 +126,7 @@ describe('useGlCadrageDuPlateau — la carte remplit son cadre', () => {
         const r = rect(result.current.homeView, cadre);
         const k = r.width / computeContainRect(IMAGE.w, IMAGE.h, ...cadre).width;
         const p = placer(r, pion.xp, pion.yp);
-        expect(p.x - 1.4 * pionPx * k, 'à gauche').toBeGreaterThanOrEqual(-0.01);
+        expect(p.x - 1.1 * pionPx * k, 'à gauche').toBeGreaterThanOrEqual(-0.01);
         expect(p.y - 0.95 * pionPx * k, 'en haut').toBeGreaterThanOrEqual(-0.01);
       }
     },

@@ -131,6 +131,19 @@ const manques = (page) =>
     );
   });
 
+/** De même pour la peinture utile, sans sa bordure de pierre ni sa plaque de titre (monde 1). */
+const pierreVisible = (page) =>
+  page.evaluate(() => {
+    const cadre = document.querySelector('.gl-board').getBoundingClientRect();
+    const image = document.querySelector('.gl-board-image').getBoundingClientRect();
+    return Math.max(
+      image.left + 0.044 * image.width - cadre.left,
+      image.top + 0.102 * image.height - cadre.top,
+      cadre.right - (image.left + 0.944 * image.width),
+      cadre.bottom - (image.top + 0.904 * image.height),
+    );
+  });
+
 /** Ce qui se trouve vraiment aux quatre coins de l'écran est le plateau. */
 const auxQuatreCoins = (page) =>
   page.evaluate(
@@ -160,6 +173,9 @@ test('la carte couvre tout son cadre, aux cinq formats, au repos comme en grand'
   for (const [width, height] of FORMATS) {
     await page.setViewportSize({ width, height });
     await expect.poll(() => manques(page), { message: `${width}×${height}` }).toBeLessThan(1);
+    await expect
+      .poll(() => pierreVisible(page), { message: `pierre, ${width}×${height}` })
+      .toBeLessThan(5);
     // Le pion de l'équipe et son nom sont dans le cadre.
     const dedans = () =>
       page.evaluate(() => {
