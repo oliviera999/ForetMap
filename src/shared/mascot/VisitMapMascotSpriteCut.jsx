@@ -19,14 +19,16 @@ function resolveSpriteCutStateSpec(spriteCutConfig = null, mascotState = VISIT_M
  * Sert au préchargement : sans ça, un changement d'état (marche → inspect) charge
  * la 1ʳᵉ frame trop tard et l'`<img>` remplacé laisse une phase vide/blanche.
  * @param {{ stateFrames?: Record<string, { srcs?: unknown[] }> } | null} spriteCut
+ * @param {string[]|null} [etats] seulement ces états (un écran qui ne joue pas les autres)
  * @returns {string[]}
  */
-export function collectSpriteCutFrameUrls(spriteCut) {
+export function collectSpriteCutFrameUrls(spriteCut, etats = null) {
   const frames = spriteCut?.stateFrames;
   if (!frames || typeof frames !== 'object') return [];
   const out = [];
   const seen = new Set();
-  for (const spec of Object.values(frames)) {
+  for (const [etat, spec] of Object.entries(frames)) {
+    if (etats && !etats.includes(etat)) continue;
     if (!Array.isArray(spec?.srcs)) continue;
     for (const raw of spec.srcs) {
       const url = String(raw || '').trim();
@@ -131,6 +133,11 @@ function VisitMapMascotSpriteCut({
   mascotConfig = null,
   fallback,
   mascotId = '',
+  /**
+   * Rythme propre (plateau de G&L) : `{ phase, vitesse, etats }` — départ dans la boucle de repos
+   * (0 à 1), vitesse de toutes les images, états à précharger. `null` : le rendu d'origine.
+   */
+  rythme = null,
 }) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const cut = mascotConfig?.spriteCut || null;
@@ -147,7 +154,10 @@ function VisitMapMascotSpriteCut({
     () => computeDwellMsForSrcs(stateSpec, srcs.length),
     [stateSpec, srcs.length],
   );
-  const [frameIndex, setFrameIndex] = useState(0);
+  const vitesse = rythme?.vitesse > 0 ? rythme.vitesse : 1;
+  const depart =
+    mascotState === VISIT_MASCOT_STATE.IDLE ? Math.floor((rythme?.phase || 0) * srcs.length) : 0;
+  const [frameIndex, setFrameIndex] = useState(depart);
   const [failedSrcs, setFailedSrcs] = useState(() => new Set());
   /** Dernière frame réellement peinte : on ne bascule qu'une fois la suivante prête. */
   const [displaySrc, setDisplaySrc] = useState('');
@@ -162,9 +172,10 @@ function VisitMapMascotSpriteCut({
     [mascotId, mascotState, srcs, fps, dwellKey],
   );
 
+  const etatsUtiles = rythme?.etats || null;
   const packPreloadKey = useMemo(
-    () => `${mascotId}::${collectSpriteCutFrameUrls(cut).join('|')}`,
-    [mascotId, cut],
+    () => `${mascotId}::${collectSpriteCutFrameUrls(cut, etatsUtiles).join('|')}`,
+    [mascotId, cut, etatsUtiles],
   );
 
   const workingSrcs = useMemo(() => srcs.filter((u) => !failedSrcs.has(u)), [srcs, failedSrcs]);
@@ -176,15 +187,15 @@ function VisitMapMascotSpriteCut({
   }, [srcs, failedSrcs, dwellMsFull]);
 
   useEffect(() => {
-    setFrameIndex(0);
+    setFrameIndex(depart);
     setFailedSrcs(new Set());
-  }, [spriteAnimKey]);
+  }, [spriteAnimKey, depart]);
 
-  // Précharge **tous** les états du pack dès le montage / changement de pack — pas seulement
+  // Précharge **tous** les états du pack (ou `rythme.etats`) dès le montage / changement de pack — pas seulement
   // l'état courant (sinon marche→inspect flash blanc sur la 1ʳᵉ frame non encore en cache).
   useEffect(() => {
-    collectSpriteCutFrameUrls(cut).forEach(preloadSpriteCutUrl);
-  }, [packPreloadKey, cut]);
+    collectSpriteCutFrameUrls(cut, etatsUtiles).forEach(preloadSpriteCutUrl);
+  }, [packPreloadKey, cut, etatsUtiles]);
 
   useEffect(() => {
     if (workingSrcs.length <= 1 || prefersReducedMotion) return undefined;
@@ -195,10 +206,10 @@ function VisitMapMascotSpriteCut({
       () => {
         setFrameIndex((i) => (i + 1) % n);
       },
-      Math.max(33, dwell),
+      Math.max(33, dwell / vitesse),
     );
     return () => window.clearTimeout(id);
-  }, [frameIndex, workingSrcs, workingDwells, prefersReducedMotion, fps, spriteAnimKey]);
+  }, [frameIndex, workingSrcs, workingDwells, prefersReducedMotion, fps, spriteAnimKey, vitesse]);
 
   const safeIndex =
     workingSrcs.length === 0 ? 0 : prefersReducedMotion ? 0 : frameIndex % workingSrcs.length;

@@ -1,10 +1,16 @@
 import { useMemo } from 'react';
+import '../styles/gl-mascottes-vivantes.css';
 import { resolveVisitMascotState } from '../../shared/mascot/visitMascotState.js';
 import { GLMascotRenderer } from './GLMascotRenderer.jsx';
 import { usePctAnchorTransform } from '../../shared/hooks/usePctAnchorTransform.js';
 import { useIconePeinte } from './GLIconePeinte.jsx';
 import { GLFanion } from './GLFanion.jsx';
+import { useMascotteVivante } from '../context/GLMascottesVivantesContext.jsx';
+import { etatsDuPlateau } from '../utils/glMascottesVivantes.js';
 import { composerLeNom, coteDuFanion } from '../utils/glFanion.js';
+
+/** Une respiration (`visitMascotIdleBreath`), à la vitesse de référence. */
+const SOUFFLE_S = 2.4;
 
 /** 7 % d'un plateau de 930 px : à cette taille, un fanion sans nom fait 20 × 12 px. */
 const FIGURINE_MIN_REFERENCE_PX = 65.1;
@@ -129,7 +135,7 @@ export function GLBoardMascot({
   /** Plusieurs pions sur la case : l'écart de celui-ci (`eventailDesPions`), ou `null`. */
   eventail = null,
 }) {
-  const animationState = useMemo(() => {
+  const etatDuMoteur = useMemo(() => {
     // L'état transitoire (déclenché par `triggerTransient`) peut être un état personnalisé
     // du pack (clé hors palette canonique) : on le respecte tel quel plutôt que de le
     // normaliser vers `idle`. Le reste passe par la résolution standard.
@@ -141,6 +147,14 @@ export function GLBoardMascot({
       happy: motion?.happy,
     });
   }, [mascotState, motion?.walking, motion?.happy, motion?.transientState]);
+
+  // Au repos seulement, un petit geste ; la marche, l'arrivée et les réactions du moteur priment.
+  const { geste, rythme } = useMascotteVivante(team.id);
+  const animationState = (etatDuMoteur === 'idle' && geste) || etatDuMoteur;
+  const rythmeDuPion = useMemo(
+    () => (rythme ? { ...rythme, etats: etatsDuPlateau(team.type) } : null),
+    [rythme, team.type],
+  );
 
   const walking = Boolean(motion?.walking);
   const happy = Boolean(motion?.happy);
@@ -169,6 +183,12 @@ export function GLBoardMascot({
     style: {
       ...anchor.style,
       zIndex,
+      ...(rythme
+        ? {
+            '--gl-souffle': `${(SOUFFLE_S / rythme.vitesse).toFixed(2)}s`,
+            '--gl-souffle-depart': `${(-SOUFFLE_S * rythme.phase).toFixed(2)}s`,
+          }
+        : {}),
       ...(largeurPx > 0
         ? {
             '--gl-pion-l': `${Math.round(largeurPx)}px`,
@@ -196,6 +216,7 @@ export function GLBoardMascot({
       <GLMascotRenderer
         mascotId={team.mascot_id}
         mascotState={animationState}
+        rythme={rythmeDuPion}
         fallbackType={team.type === 'unicorn' ? 'unicorn' : 'gnome'}
         boardMode
       />

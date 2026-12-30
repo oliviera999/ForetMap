@@ -51,6 +51,8 @@ export function GLMascotRenderer({
   boardMode = false,
   fallbackType,
   extraCatalogEntries: extraCatalogEntriesProp = null,
+  /** Départ et vitesse propres d'une mascotte du plateau (`useMascotteVivante`). */
+  rythme = null,
 }) {
   const {
     mascots,
@@ -78,6 +80,7 @@ export function GLMascotRenderer({
       mascotState={mascotState}
       mascotId={mascotId}
       extraCatalogEntries={extraCatalogEntries}
+      rythme={rythme}
     />
   );
 }

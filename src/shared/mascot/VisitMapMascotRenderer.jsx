@@ -23,6 +23,8 @@ function VisitMapMascotRenderer({
   mascotState = VISIT_MASCOT_STATE.IDLE,
   mascotId = '',
   extraCatalogEntries = [],
+  /** Rythme propre d'une mascotte du plateau de G&L (`VisitMapMascotSpriteCut`). */
+  rythme = null,
 }) {
   const selectedMascot =
     resolveVisitMascotEntry(mascotId, extraCatalogEntries) ||
@@ -53,6 +55,7 @@ function VisitMapMascotRenderer({
         mascotConfig={selectedMascot}
         fallback={fallback}
         mascotId={selectedMascotId}
+        rythme={rythme}
       />
     </Suspense>
   );

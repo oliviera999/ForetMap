@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
 import { acquireGlSocket, subscribeGlGame } from '../../realtime/glSocketClient.js';
 import { GLGameBoard } from '../GLGameBoard.jsx';
+import { GLMascottesCalmeProvider } from '../../context/GLMascottesVivantesContext.jsx';
 import { GLMascotAvatar } from '../GLMascotAvatar.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { numeroCase } from '../../../shared/glCaseNumeroCore.js';
@@ -911,36 +912,39 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               aria-hidden={questionOuverte ? 'true' : undefined}
             >
               {state?.game && markers.length ? (
-                <GLGameBoard
-                  presentation="projection"
-                  chapter={state.game}
-                  markers={markers}
-                  teams={teamsDuPlateau}
-                  gameId={state.game.id}
-                  watchTeamId={null}
-                  onMarkerClick={NOOP}
-                  onBoardClick={NOOP}
-                  onPlayerActionRequest={NOOP}
-                  onSelectTeam={NOOP}
-                  canMoveMascot={false}
-                  canRequestAction={false}
-                  markerArrivalEnabled={false}
-                  boardMovement={boardMovement}
-                  selectedTeamId={null}
-                  currentTeamId={round?.equipeActiveId ?? null}
-                  canSpellCast={false}
-                  canRollDice={false}
-                  showPlateauMarkers
-                  showPlateauZones={false}
-                  tenirLayers={tenirLayers}
-                  tableDeJeu={table.active}
-                  tourCourant={round?.number ?? null}
-                  // Projection pilotée (lot L6) : le plateau se touche pour la sonde et la
-                  // fouille armées par la commande, et pour rien d'autre. Lecture seule : rien.
-                  {...(commandeActive
-                    ? { fouilleMode: plateauArme, onFouille: fouillerDepuisLaProjection }
-                    : {})}
-                />
+                <GLMascottesCalmeProvider value={!!lecture || !!chasse.page}>
+                  <GLGameBoard
+                    presentation="projection"
+                    chapter={state.game}
+                    markers={markers}
+                    teams={teamsDuPlateau}
+                    gameId={state.game.id}
+                    watchTeamId={null}
+                    onMarkerClick={NOOP}
+                    onBoardClick={NOOP}
+                    onPlayerActionRequest={NOOP}
+                    onSelectTeam={NOOP}
+                    canMoveMascot={false}
+                    canRequestAction={false}
+                    markerArrivalEnabled={false}
+                    boardMovement={boardMovement}
+                    selectedTeamId={null}
+                    currentTeamId={round?.equipeActiveId ?? null}
+                    canSpellCast={false}
+                    canRollDice={false}
+                    showPlateauMarkers
+                    showPlateauZones={false}
+                    tenirLayers={tenirLayers}
+                    tableDeJeu={table.active}
+                    tourCourant={round?.number ?? null}
+                    evenements={state?.events}
+                    // Projection pilotée (lot L6) : le plateau se touche pour la sonde et la
+                    // fouille armées par la commande, et pour rien d'autre. Lecture seule : rien.
+                    {...(commandeActive
+                      ? { fouilleMode: plateauArme, onFouille: fouillerDepuisLaProjection }
+                      : {})}
+                  />
+                </GLMascottesCalmeProvider>
               ) : null}
               {/* La carte de la case (lot case-1, `DEC-138`) : à l'arrivée d'une équipe, ce que
                 dit sa case, accrochée à elle, après les dés et le pion. */}

@@ -139,6 +139,7 @@ export function GLMapView({
       tableDeJeu={tableDeJeu}
       tourCourant={tourCourant}
       equipeMiseEnAvant={equipeMiseEnAvant}
+      evenements={gameState?.events}
     />
   );
 }

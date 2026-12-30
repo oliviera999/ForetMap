@@ -2,6 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import '../../styles/gl-oiseau.css';
 import { useImagesDeLOiseau } from '../../hooks/useImagesDeLOiseau.js';
 import { ETAT_DU_VOL, arcDuVol, entreeDuTemoin, sensDuVol } from '../../utils/glOiseauTemoin.js';
+import { useMascotteVivante } from '../../context/GLMascottesVivantesContext.jsx';
+import { ID_OISEAU, REPERTOIRE_DE_LOISEAU } from '../../utils/glMascottesVivantes.js';
 import { freezeOlu } from '../../utils/glOluFreeze.js';
 import { GLMascotRenderer } from '../GLMascotRenderer.jsx';
 
@@ -47,8 +49,10 @@ function Silhouette() {
   );
 }
 
-/** États du pack joués par les verdicts, une fois chacun. */
-const ETATS_JOUES = [...new Set(Object.values(KRAA_ETATS_DU_PACK))];
+/** États du pack joués par les verdicts, et ses gestes au repos, une fois chacun. */
+const ETATS_JOUES = [
+  ...new Set([...Object.values(KRAA_ETATS_DU_PACK), ...Object.keys(REPERTOIRE_DE_LOISEAU)]),
+];
 
 const enPart = (v) => Math.max(0, Math.min(1, Number(v)));
 
@@ -100,6 +104,7 @@ export function GLKraaWitness({
     [table, packEntries, packId],
   );
   const images = useImagesDeLOiseau(entree);
+  const { geste, rythme } = useMascotteVivante(ID_OISEAU);
 
   // Avant la peinture : le point d'arrivée et la phase « vol » changent dans la même image.
   useLayoutEffect(() => {
@@ -165,7 +170,8 @@ export function GLKraaWitness({
 
   const avecPack = Boolean(entree) && images.statut !== 'echec';
   const invisible = avecPack ? images.statut === 'attente' : attente;
-  let etatDuPack = 'idle';
+  // Perché, un petit geste de son répertoire ; le vol et le verdict priment toujours.
+  let etatDuPack = (phase === 'perche' && !prefersReducedMotion && geste) || 'idle';
   if (phase === 'vol') etatDuPack = ETAT_DU_VOL;
   else if (phase === 'pose' && etat) etatDuPack = KRAA_ETATS_DU_PACK[etat] || 'idle';
   const classes = [
@@ -207,6 +213,7 @@ export function GLKraaWitness({
                 mascotState={etatDuPack}
                 boardMode
                 extraCatalogEntries={[entree]}
+                rythme={rythme}
               />
             </div>
           ) : (

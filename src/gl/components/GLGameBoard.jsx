@@ -23,7 +23,12 @@ import { useGLBoardMascotMotion } from '../hooks/useGLBoardMascotMotion.js';
 import { eventailDesPions } from '../utils/glEventail.js';
 import { coteDuFanion } from '../utils/glFanion.js';
 import { diametresMaxDesCases, largeurDuPion } from '../utils/glTailleDesCases.js';
-import { useGLBoardAmbientBehavior } from '../hooks/useGLBoardAmbientBehavior.js';
+import { useGLMascottesVivantes } from '../hooks/useGLMascottesVivantes.js';
+import {
+  GLMascottesVivantesProvider,
+  useGLMascottesCalme,
+} from '../context/GLMascottesVivantesContext.jsx';
+import { useGlOverlayActiveKind } from '../utils/glOverlayQueue.js';
 import { useGLMascotCatalog } from '../context/GLMascotCatalogContext.jsx';
 import { resolveVisitMascotEntry } from '../../shared/mascot/visitMascotCatalog.js';
 import { peutMenerAuCamp, useGLMarkerArrival } from '../hooks/useGLMarkerArrival.js';
@@ -51,6 +56,8 @@ import { GLButton } from './ui/GLButton.jsx';
 import { GLGameBoardHud } from './GLGameBoardHud.jsx';
 import { plateauBoardImg, chapterIllustration, GL_ASSET_PLACEHOLDER_URL } from '../assets/index.js';
 
+/** Surcouches pendant lesquelles les mascottes ne font que respirer : on y lit, on y répond. */
+const SURCOUCHES_CALMES = ['intro', 'visite', 'recit', 'peripetie', 'question'];
 /** Le nom d'une équipe touchée reste lisible quelques secondes sur son fanion (`DEC-195`). */
 const NOM_AU_TOUCHER_MS = 4000;
 import { resolveGlBoardImageUrl } from '../utils/glLegacyMediaUrl.js';
@@ -165,6 +172,8 @@ export function GLGameBoard({
    * projection (aucune mise en avant).
    */
   equipeMiseEnAvant = null,
+  /** Évènements servis de la partie : les mascottes réagissent à ceux qui arrivent. */
+  evenements = null,
 }) {
   const presentation = resolveBoardPresentation(presentationProp);
   const table = Boolean(tenirLayers) && tableDeJeu === true;
@@ -218,7 +227,7 @@ export function GLGameBoard({
   const mapGestures = useGlPctMapGestures({ enabled: !figee });
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  const { getPositionForTeam, getMotionForTeam, moveTeamTo, moveTeamAlongPath, triggerTransient } =
+  const { getPositionForTeam, getMotionForTeam, moveTeamTo, moveTeamAlongPath } =
     useGLBoardMascotMotion({
       teams,
       boardHeightPx,
@@ -227,18 +236,11 @@ export function GLGameBoard({
       boardMovement,
     });
 
-  // Comportements ambiants data-driven par équipe (moteur partagé FM/GL).
-  const { extraCatalogEntries: glMascotExtras } = useGLMascotCatalog();
-  const resolveTeamMascotEntry = useCallback(
-    (team) => resolveVisitMascotEntry(team?.mascot_id, glMascotExtras),
-    [glMascotExtras],
-  );
-  useGLBoardAmbientBehavior({
-    teams,
-    resolveEntry: resolveTeamMascotEntry,
-    triggerTransient,
-    prefersReducedMotion,
-  });
+  const {
+    extraCatalogEntries: glMascotExtras,
+    temoin = null,
+    temoinCatalogEntries = null,
+  } = useGLMascotCatalog();
 
   const handleEffectAutoMove = useCallback(
     async (autoMove, { teamId }) => {
@@ -691,6 +693,57 @@ export function GLGameBoard({
         projection: figee,
       })
     : 0;
+  // Mascottes vivantes : un petit geste par moments, chacune à son rythme ; rien que la respiration
+  // pendant qu'on lit, qu'on répond ou qu'on vise.
+  const surcouche = useGlOverlayActiveKind();
+  const lectureEnCours = useGLMascottesCalme();
+  const casesDuChemin = useMemo(
+    () => (enTenir ? sortMarkersByPath(markers) : null),
+    [enTenir, markers],
+  );
+  const estAuCamp = (team) =>
+    enTenir &&
+    (String(chapter?.status || '') === 'ended' ||
+      (casesDuChemin.length > 1 &&
+        teamPathIndex(team, casesDuChemin) === casesDuChemin.length - 1));
+  const kraa = table ? tenirLayers?.carnet?.kraa : null;
+  const vieDesMascottes = useGLMascottesVivantes({
+    graine: gameId,
+    activeId: currentTeamId,
+    equipes: teamList.map((team) => {
+      const motion = getMotionForTeam(team.id);
+      return {
+        id: team.id,
+        entree: resolveVisitMascotEntry(team.mascot_id, glMascotExtras),
+        peuple: team.type,
+        groupe: team.position_marker_id ?? null,
+        presDuVoile: (voileEcartForTeam(team) ?? Infinity) <= 1,
+        auCamp: estAuCamp(team),
+        occupee: Boolean(motion?.walking || motion?.happy || motion?.transientState),
+      };
+    }),
+    oiseau:
+      kraa && temoin?.id
+        ? {
+            entree: (temoinCatalogEntries || []).find((e) => e?.id === temoin.id) || null,
+            cle: `${kraa.etat}|${kraa.at}`,
+          }
+        : null,
+    evenements,
+    calme:
+      lectureEnCours ||
+      toucherArme ||
+      SURCOUCHES_CALMES.includes(surcouche) ||
+      Boolean(
+        modalOpen ||
+        zoneContentPopover ||
+        feuilletDiscovery ||
+        feuilletZonePopover ||
+        campGeste ||
+        pendingMarker,
+      ),
+    arret: prefersReducedMotion || Boolean(feuilletZoneEditMode),
+  });
   // Figurine : un seul fanion porte un nom ; l'épingle garde la sélection, `data-team-id` et le
   // nom pour un lecteur d'écran, avec le titre de l'équipe et le voile, qui ne s'écrivent plus.
   const etiquetteDEpingle = (team) => {
@@ -751,7 +804,7 @@ export function GLGameBoard({
   const hauteurDuPion = pionPx > 0 ? `${Math.round(pionPx * PION_HAUTEUR)}px` : undefined;
 
   const boardMapOverlays = (
-    <>
+    <GLMascottesVivantesProvider value={vieDesMascottes}>
       {feuilletZoneEditMode ? (
         <GLPlateauMapEditorMapLayer />
       ) : displayFeuilletZones ? (
@@ -840,7 +893,9 @@ export function GLGameBoard({
       {teamList.map((team) => {
         const position = getPositionForTeam(team.id);
         const motion = getMotionForTeam(team.id);
-        const mascotState = mascotStateMachine?.getStateForTeam?.(team.id);
+        // En « Tenir », la réaction à l'évènement servi remplace l'état du dernier évènement, qui
+        // durait jusqu'au suivant et se rejouait au rechargement.
+        const mascotState = enTenir ? undefined : mascotStateMachine?.getStateForTeam?.(team.id);
         const isSelected = selectedTeamId != null && Number(selectedTeamId) === Number(team.id);
         return (
           <GLBoardMascot
@@ -954,7 +1009,7 @@ export function GLGameBoard({
           </button>
         );
       })}
-    </>
+    </GLMascottesVivantesProvider>
   );
 
   /** Un toucher qui fouille (x, y en % du plateau) : le point part au serveur, une fois. */

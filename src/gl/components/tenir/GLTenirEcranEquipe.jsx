@@ -13,6 +13,7 @@ import { useGlTenirRetour } from '../../hooks/useGlTenirRetour.js';
 import { useGlTenirTiroir } from '../../hooks/useGlTenirTiroir.js';
 import { useGlTempsReelCoupe } from '../../hooks/useGlTempsReelCoupe.js';
 import { createPortal } from 'react-dom';
+import { GLMascottesCalmeProvider } from '../../context/GLMascottesVivantesContext.jsx';
 import { GLTenirBandeau } from './GLTenirBandeau.jsx';
 import { GLTenirMoment } from './GLTenirMoment.jsx';
 import { useGlTenirDes } from './GLTenirDes.jsx';
@@ -547,7 +548,8 @@ export function GLTenirEcranEquipe({
           data-testid="gl-tenir-plateau"
           aria-hidden={plateauFloute ? 'true' : undefined}
         >
-          {plateau}
+          {/* Une page ou le panneau « Lire » ouvert : les mascottes se tiennent tranquilles. */}
+          <GLMascottesCalmeProvider value={lectureOuverte}>{plateau}</GLMascottesCalmeProvider>
         </div>
         <div className="gl-tenir-ecran__action" ref={actionRef} data-testid="gl-tenir-action">
           <GLTenirMoment
