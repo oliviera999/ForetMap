@@ -143,9 +143,6 @@ function VitalityStatsGrid({ stats, highlightPossessed = false, gemmesSeules = f
   );
 }
 
-/** Aucun tutoriel publié pour ces mondes : la carte n'a rien à dire (jamais un « 0 » sans total). */
-const hasTutorials = (read, total) => (Number(read) || 0) > 0 || (Number(total) || 0) > 0;
-
 const CLASS_CATALOG_HINT =
   'Total : ce que contiennent les plateaux des parties de chaque élève, additionné pour la classe.';
 
@@ -171,13 +168,6 @@ function LearningStatsGrid({ stats, catalogTotals }) {
           value={formatRatio(stats?.glossary_learned, catalog.glossary_total)}
           label="Mots de la nature appris"
         />
-        {hasTutorials(stats?.tutorials_read, catalog.tutorials_total) ? (
-          <GlStatCard
-            icon="🎓"
-            value={formatRatio(stats?.tutorials_read, catalog.tutorials_total)}
-            label="Tutoriels lus"
-          />
-        ) : null}
       </StatsSummaryGrid>
     </>
   );
@@ -235,11 +225,6 @@ function ClassLeaderboardRow({
         <span title="Termes du glossaire scientifique, sur ceux de ses plateaux">
           📚 {formatRatio(s.glossary_learned, catalog.glossary_total)}
         </span>
-        {hasTutorials(s.tutorials_read, catalog.tutorials_total) ? (
-          <span title="Tutoriels lus">
-            🎓 {formatRatio(s.tutorials_read, catalog.tutorials_total)}
-          </span>
-        ) : null}
         {row.voyageur ? (
           <span
             className="gl-stats-voyageur"
@@ -469,14 +454,6 @@ export function GLStatsView({
           label="Termes du glossaire scientifique (classe)"
           title={CLASS_CATALOG_HINT}
         />
-        {hasTutorials(totals.tutorials_read, catalog.tutorials_total) ? (
-          <GlStatCard
-            icon="🎓"
-            value={formatRatio(totals.tutorials_read, catalog.tutorials_total)}
-            label="Tutoriels lus (classe)"
-            title={CLASS_CATALOG_HINT}
-          />
-        ) : null}
       </StatsSummaryGrid>
       {catalog.species_total != null ? <p className="gl-hint">{CLASS_CATALOG_HINT}</p> : null}
 

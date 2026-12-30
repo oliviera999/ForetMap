@@ -206,6 +206,7 @@ const WRITE_ROUTES = Object.freeze({
   'PATCH /api/groups/:id': 'auth',
   'POST /api/groups/:id/class-code': 'auth+requireGroupManagement',
   'PUT /api/groups/:id/members': 'auth',
+  'POST /api/groups/:id/teams/compose': 'auth+requireGroupManagement',
   'DELETE /api/groups/:id/members/:userId': 'auth+requireGroupManagement',
   'POST /api/groups/:id/members/:userId': 'auth+requireGroupManagement',
   'POST /api/groups/:id/members/bulk': 'auth+requireGroupManagement',

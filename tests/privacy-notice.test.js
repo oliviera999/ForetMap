@@ -50,6 +50,7 @@ test('notice : les durées de conservation affichées sont celles du code', asyn
     IDENTITY_SETTINGS['security.jwt_sliding_max_seconds'].default,
   );
   assert.equal(R.notificationsDays, readConst('lib/notifications.js', 'DEFAULT_RETENTION_DAYS'));
+  assert.equal(R.notificationsDays, readConst('lib/glNotifications.js', 'DEFAULT_RETENTION_DAYS'));
   assert.equal(
     R.passwordResetMinutes,
     readConst('lib/passwordReset.js', 'PASSWORD_RESET_TTL_MINUTES'),

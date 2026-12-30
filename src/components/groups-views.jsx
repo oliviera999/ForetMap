@@ -14,6 +14,8 @@ import {
   filterGroupDefaultRoles,
   isGroupDefaultRoleInert,
 } from '../utils/groupDefaultRoleOptions.js';
+import { AccessSheetDialog } from './groups/AccessSheetDialog.jsx';
+import { ComposeTeamsDialog } from './groups/ComposeTeamsDialog.jsx';
 import { IconClock, IconWarning } from '../shared/icons.jsx';
 import { LEARNER_NIVEAUX } from '../utils/curriculumNotions.js';
 import {
@@ -603,6 +605,8 @@ function GroupTreeNode({
   loading,
   onSettings,
   onMembers,
+  onTeams,
+  onAccessSheet,
   onToggleActive,
   onDelete,
 }) {
@@ -684,6 +688,12 @@ function GroupTreeNode({
             <button className="btn btn-ghost btn-sm" onClick={() => onMembers(node)}>
               Membres
             </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => onTeams(node)}>
+              Équipes
+            </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => onAccessSheet(node)}>
+              QR codes
+            </button>
             <button className="btn btn-ghost btn-sm" onClick={() => onToggleActive(node)}>
               {node.is_active ? 'Désactiver' : 'Activer'}
             </button>
@@ -728,6 +738,8 @@ function GroupTreeNode({
             loading={loading}
             onSettings={onSettings}
             onMembers={onMembers}
+            onTeams={onTeams}
+            onAccessSheet={onAccessSheet}
             onToggleActive={onToggleActive}
             onDelete={onDelete}
           />
@@ -745,6 +757,10 @@ export function GroupsAdminView({ onPendingCountChange } = {}) {
   const [projects, setProjects] = useState([]);
   const [editingGroup, setEditingGroup] = useState(null);
   const [settingsGroup, setSettingsGroup] = useState(null);
+  /** Groupe dont on compose les équipes (fenêtre « Composer des équipes »). */
+  const [teamsGroup, setTeamsGroup] = useState(null);
+  /** Groupe dont on imprime la feuille de QR codes. */
+  const [accessSheetGroup, setAccessSheetGroup] = useState(null);
   const [roles, setRoles] = useState([]);
   /** Chargement des profils refusé (droits) : le sélecteur le dit plutôt que de rester vide. */
   const [rolesUnavailable, setRolesUnavailable] = useState(false);
@@ -1229,6 +1245,8 @@ export function GroupsAdminView({ onPendingCountChange } = {}) {
               loading={loading}
               onSettings={setSettingsGroup}
               onMembers={setEditingGroup}
+              onTeams={setTeamsGroup}
+              onAccessSheet={setAccessSheetGroup}
               onToggleActive={toggleGroupActive}
               onDelete={deleteGroup}
             />
@@ -1261,6 +1279,16 @@ export function GroupsAdminView({ onPendingCountChange } = {}) {
         </div>
       )}
 
+      {teamsGroup && (
+        <ComposeTeamsDialog
+          group={teamsGroup}
+          groups={groups}
+          onClose={() => setTeamsGroup(null)}
+        />
+      )}
+      {accessSheetGroup && (
+        <AccessSheetDialog group={accessSheetGroup} onClose={() => setAccessSheetGroup(null)} />
+      )}
       <DialogShell
         open={createOpen}
         onClose={closeCreateGroup}

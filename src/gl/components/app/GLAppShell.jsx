@@ -102,9 +102,6 @@ import {
 const GLJournalView = lazy(() =>
   import('../GLJournalView.jsx').then((m) => ({ default: m.GLJournalView })),
 );
-const GLTutorialsView = lazy(() =>
-  import('../GLTutorialsView.jsx').then((m) => ({ default: m.GLTutorialsView })),
-);
 const GLSeuilView = lazy(() =>
   import('../GLSeuilView.jsx').then((m) => ({ default: m.GLSeuilView })),
 );
@@ -149,7 +146,7 @@ import { GlMapOverlaySettingsProvider } from '../../context/GlMapOverlaySettings
 import { loadGlAssetRuntime } from '../../assets/index.js';
 import { useGlFeuilletZones } from '../../hooks/useGlFeuilletZones.js';
 import { isFeuilletZoneEditMode } from '../../utils/glFeuilletZoneEditMode.js';
-import { useAppVersion } from '../../../hooks/useAppVersion.js';
+import { useAppVersion } from '../../../shared/hooks/useAppVersion.js';
 import { useGlLearningProgress } from '../../hooks/useGlLearningProgress.js';
 import { useGlGlossaryLinkIndex } from '../../hooks/useGlGlossaryLinkIndex.js';
 import { glGlossaryDepthMax } from '../../utils/glGlossaryDepth.js';
@@ -296,7 +293,6 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   // Cibles de « deep-link » depuis le carnet (« Voir » d'un élément importé) : on ouvre
   // l'élément précis dans sa vue (pas seulement l'onglet). null = aucune cible en attente.
   const [ecosystemFocusSlug, setEcosystemFocusSlug] = useState(null);
-  const [tutorialFocusId, setTutorialFocusId] = useState(null);
   const [feuilletFocusCode, setFeuilletFocusCode] = useState(null);
   const [speciesFocusCode, setSpeciesFocusCode] = useState(null);
   const [spellPopoverCode, setSpellPopoverCode] = useState(null);
@@ -306,7 +302,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   const [glViewMode, setGlViewMode] = useState('native'); // native | player
 
   const isAdmin = isGlAdminRole(auth);
-  const appVersion = useAppVersion();
+  const appVersion = useAppVersion(apiGL);
   const isImpersonating = !!auth?.impersonating;
   const isStaff = isGlStaffAuth(auth);
   const isStaffPlayerPreview = isStaff && glViewMode === 'player';
@@ -484,7 +480,6 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   }, []);
 
   const clearEcosystemFocus = useCallback(() => setEcosystemFocusSlug(null), []);
-  const clearTutorialFocus = useCallback(() => setTutorialFocusId(null), []);
   const clearFeuilletFocus = useCallback(() => setFeuilletFocusCode(null), []);
   const clearSpeciesFocus = useCallback(() => setSpeciesFocusCode(null), []);
 
@@ -506,9 +501,6 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
           break;
         case 'ecosystem':
           setEcosystemFocusSlug(t.focusRef || null);
-          break;
-        case 'tutorial':
-          setTutorialFocusId(t.focusRef || null);
           break;
         case 'feuillet':
           setFeuilletFocusCode(t.focusRef || null);
@@ -853,8 +845,11 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   );
 
   // Centre mémorisé par compte : sur une tablette partagée, l'élève suivant ne voit pas les
-  // narrations du précédent.
-  const notifications = useGLNotificationCenter(glNotificationAccountKey(auth));
+  // narrations du précédent. Ce qui est adressé au joueur vient du serveur (module allumé).
+  const notifications = useGLNotificationCenter(
+    glNotificationAccountKey(auth),
+    isModuleEnabled(modules, 'notificationsEnabled') ? token : null,
+  );
   const pushNotification = notifications.push;
   // Une narration = une entrée : l'effet ne dépend que de la narration et de `push` (stable), et
   // l'id est tiré de l'horodatage de la narration pour que la déduplication par id joue.
@@ -1545,18 +1540,6 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
                       modules={modules}
                     />
                   )}
-                  {tab === 'tutorials' &&
-                    showStaffAdminUi &&
-                    isModuleEnabled(modules, 'tutorialsEnabled') && (
-                      <GLTutorialsView
-                        canManage={showStaffAdminUi}
-                        learningProgress={learningProgress}
-                        glossaryLinkItems={glossaryLinkItems}
-                        onOpenGlossaryTerm={openGlossaryPopover}
-                        focusTutorialId={tutorialFocusId}
-                        onTutorialFocusHandled={clearTutorialFocus}
-                      />
-                    )}
                   {tab === 'spells' && showStaffAdminUi && (
                     <GLSpellsView
                       gameState={gameState}

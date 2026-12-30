@@ -94,6 +94,12 @@ Cinq onglets, dans l'ordre du voyage, et un bouton « Comprendre le jeu » :
 l'intro » et « Refaire la visite d'Olu » ; il est en haut à droite de l'écran, à côté de la cloche. Sur téléphone, les
 cinq onglets tiennent dans la barre du bas. Olu, le narrateur, accompagne l'élève : il dit le geste, jamais de morale.
 
+**La cloche** garde ce qui est adressé à l'élève : un badge, un cadeau reçu au Marché, une page offerte à la caravane,
+une réponse du prof (Lettre, Mentorat, chimère, sujet du forum). Il la retrouve sur un autre appareil, même s'il n'était
+pas en classe. Un cadeau du Marché n'y dit ni qui l'a fait, ni combien. « Tout marquer lu » et « Vider » valent partout ;
+un avis disparaît de lui-même après 60 jours. La narration du prof y passe aussi, sur l'appareil du moment seulement. Rien
+sur une tablette d'équipe, la projection ou en découverte.
+
 ### Pour la classe
 
 - **La tablette d'équipe** : un seul écran, en trois choses — le plateau, la carte du moment (le geste à faire), le
@@ -127,13 +133,13 @@ la découverte.
 ### Pour le prof
 
 La **console du prof** (onglets « Parties », « Équipes & effectifs », « Jeu en direct », « Jouer le tour », « Défis »),
-les cinq onglets des élèves, puis le journal, les statistiques, les tutoriels, les sorts, et « Administrer » : les
+les cinq onglets des élèves, puis le journal, les statistiques, les sorts, et « Administrer » : les
 contenus, la gestion des comptes et des mascottes, les réglages de la plateforme.
 
 ## Ce que règle l'admin
 
 - **Modules** : chaque brique s'allume ou s'éteint (« Mon sac », Marché, forum, sorts, journaux, intro, aide,
-  tutoriels, sons, notifications…). L'interrupteur « Table de jeu » habille le plateau et les écrans (plateau gravé,
+  sons, notifications…). L'interrupteur « Table de jeu » habille le plateau et les écrans (plateau gravé,
   plumes de l'oiseau, moments forts) ; coupé, l'affichage d'avant revient, sans rien changer aux règles.
 - **Réglages « Tenir à deux »** : surface proposée, dés, sabliers, Marché pendant le tour, chapardeur, délais,
   escalier, sort Relance… Chaque partie peut aussi être réglée à part, depuis la console.
@@ -179,8 +185,8 @@ recharge la page en ligne.
 ## ⚠️ Points d'attention
 
 - **Réglages de la plateforme du lycée** : ils diffèrent des réglages livrés sur quelques points (dés tirés par l'application partout, sablier du tour de 8 minutes, Marché fermé pendant le tour,
-  dix minutes d'attente après une erreur à une fiche, tutoriels et musique de zone
-  éteints). Le détail est dans le [guide du maître du jeu](guide-du-mj.md).
+  dix minutes d'attente après une erreur à une fiche, musique de zone
+  éteinte). Le détail est dans le [guide du maître du jeu](guide-du-mj.md).
 - **Images de la table de jeu** : tant que la médiathèque ne les a pas, les écrans montrent des dessins de repli.
 
 ## Pour aller plus loin

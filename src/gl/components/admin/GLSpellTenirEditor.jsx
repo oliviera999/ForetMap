@@ -4,6 +4,7 @@ import { useAppDialogs } from '../../../shared/components/AppDialogsProvider.jsx
 import { useEditConflictConfirm } from '../../../shared/hooks/useEditConflictConfirm.js';
 import { createEditRevisionSession, withExpectedRevision } from '../../../shared/editRevision.js';
 import { copyTextToClipboard } from '../../../shared/platform/clipboardText.js';
+import { formatDateFr } from '../../../shared/utils/dateFr.js';
 import {
   EFFECT_TEMPLATES,
   EFFECT_TYPE_LABELS,
@@ -34,14 +35,6 @@ function Options({ labels }) {
       {lab}
     </option>
   ));
-}
-
-function formatDate(value) {
-  if (!value) return '';
-  const d = new Date(value);
-  return Number.isNaN(d.getTime())
-    ? String(value)
-    : d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
 /**
@@ -226,7 +219,8 @@ export function GLSpellTenirEditor({ code = null, onSaved, onCreated, onDirtyCha
           </span>
         ) : spell?.modifie_interface_at ? (
           <span className="gl-badge">
-            Réglé ici le {formatDate(spell.modifie_interface_at)} —{' '}
+            Réglé ici le{' '}
+            {formatDateFr(spell.modifie_interface_at, 'dateHeureCourte', { illisible: String })} —{' '}
             {dansFichier ? 'protégé de sorts.json' : 'créé ici, absent de sorts.json'}
           </span>
         ) : (

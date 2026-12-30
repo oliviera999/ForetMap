@@ -21,7 +21,7 @@ const SETTINGS = {
     defaultRequiredCorrect: 1,
     retryCooldownHours: 6,
   },
-  resource_types: ['species', 'glossary', 'tutorial'],
+  resource_types: ['species', 'glossary', 'feuillet'],
   keys: [],
 };
 

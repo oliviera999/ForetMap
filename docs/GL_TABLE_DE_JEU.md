@@ -197,7 +197,7 @@ l'identifiant d'un sous-onglet ; un regroupement se replie sur son premier sous-
 - **Téléphone** (640 px et moins) : Mon sac, Le chemin, Le carnet en bas ; « Plus » pour La nature
   et La caravane.
 - **Prof** : Console du prof, les cinq onglets, puis les vues qu'il garde seul — Journal,
-  Statistiques, Tutoriels, Sorts —, puis « Administrer » (`GL_ADMIN_TAB`), dont Contenus,
+  Statistiques, Sorts —, puis « Administrer » (`GL_ADMIN_TAB`), dont Contenus,
   Gestion utilisateurs, Gestion mascottes et Réglages plateforme sont les sous-onglets, sous leurs
   identifiants d'avant. Il ne perd aucune vue.
 - **Sessions invitées** (Mode Découverte, vitrine des parents) : leur barre ne change pas ;
@@ -220,7 +220,7 @@ l'accueil de la session.
 | `joueurs`                                                                                              | La caravane (premier sous-onglet visible)            | idem                        |
 | `monde-gl`, `world`                                                                                    | Comprendre le jeu › Le monde                         | idem                        |
 | `rules`, `lore-glossary`                                                                               | Comprendre le jeu › Les règles, Le lexique du voyage | idem                        |
-| `tutorials`                                                                                            | Comprendre le jeu › Les règles                       | son onglet « Tutoriels »    |
+| `tutorials`                                                                                            | Comprendre le jeu › Les règles                       | idem (onglet retiré)        |
 | `spells`                                                                                               | Mon sac (les sorts qui se jouent d'ici y sont)       | son onglet « Sorts »        |
 | `stats`                                                                                                | Mon sac, et « Ma bourse et mes progrès » s'ouvre     | son onglet « Statistiques » |
 | `journal`                                                                                              | Mon sac (« Ce qui change » s'en nourrit)             | son onglet « Journal »      |
@@ -297,7 +297,7 @@ soit la surface) et sa bourse (celle de la barre). Sans partie « Tenir à deux 
    jeu » s'efface aussi, et « Mon sac » se réduit à la Loupe.
 5. **Un geste fermé est absent, pas grisé**, y compris un sous-onglet vide : forum sans aucun
    message (pour un élève ; le prof le garde, il y écrit le premier), « Mon journal » tant que
-   son module est éteint ; les tutoriels ne sont plus un sous-onglet d'élève.
+   son module est éteint.
 
 Branchés sur la file : `GLIntroOverlay` (intro), `GLTourContext` (visite), `GLPeripetieOverlay`
 (péripétie), `GLTenirEcranEquipe` (question, retour — deux lignes : ils tiennent la place, ils

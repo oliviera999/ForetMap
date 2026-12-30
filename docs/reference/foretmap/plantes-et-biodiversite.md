@@ -55,7 +55,8 @@ Chaque fiche peut porter (tous les champs sont facultatifs sauf le nom) :
 - des **photos multiples**, rangées en six cases : illustration principale, espèce,
   feuille, fleur, fruit, partie récoltée — chaque case peut contenir plusieurs images
   (téléversées ou par lien), et **chaque photo porte son auteur et sa licence** ;
-- les **sources** des informations (liens et références).
+- les **sources** des informations (liens et références) ;
+- pour treize animaux, un **enregistrement à écouter** (voir « Écouter l'animal »).
 
 La fiche affiche aussi automatiquement ses liens avec le reste de l'application : sa
 **présence sur la carte ouverte** et d'où elle vient (voir ci-dessous), les **mini-cartes**
@@ -207,8 +208,8 @@ fleurs…), choisis par l’administration du contenu. Les groupes intermédiair
 (Eucaryotes, Bilatériens, Amniotes…) disparaissent ; une espèce rangée dans un groupe retiré
 remonte au grand groupe le plus proche ; chaque boîte affiche son **nom simple** et son
 **caractère observable en mots simples** quand ils sont renseignés. Depuis le 22 novembre
-2026, la boîte **« Animaux à quatre membres »** (squelette à l’intérieur du corps et quatre
-membres) fait partie de ces grands groupes : mammifères, oiseaux, lézards et serpents,
+2026, la boîte **« Animaux à quatre membres »** (pattes, ailes ou nageoires ; les serpents
+n’en ont plus, mais leurs ancêtres en avaient) fait partie de ces grands groupes : mammifères, oiseaux, lézards et serpents,
 amphibiens s’y rangent, eux-mêmes dans les Vertébrés, comme l’attend la séance « Les grands
 groupes » de 6ᵉ. Les choix proposés à
 l’élève pour placer une espèce ne contiennent que ces grands groupes, et la correction
@@ -535,6 +536,29 @@ son auteur et sa licence.
 La fiche **Laitue** était illustrée par une planche de _Lactuca virosa_, la laitue vireuse —
 une espèce sauvage toxique — sur une fiche marquée comestible. La photo a été corrigée, et
 la confusion est désormais signalée dans les « confusions possibles » de la fiche.
+
+## Écouter l'animal
+
+Sous la photo, la fiche de treize animaux propose un bouton **« Écouter »** : merle noir,
+bulbul des jardins, moineau domestique, tourterelle turque, tourterelle des bois, tourterelle
+maillée, hirondelle rustique, tarier pâtre, cigogne blanche (ses claquements de bec),
+rainette méridionale, cigale (_Cicada orni_), abeille domestique (le bourdonnement d'un
+essaim) et sanglier.
+
+- **Rien ne se lance tout seul** : le son se télécharge et joue seulement quand on appuie. Le
+  même bouton l'arrête. Un seul son joue à la fois, et il s'arrête quand on change de fiche ou
+  qu'on la ferme. Chaque extrait dure de 6 à 30 secondes.
+- À côté du bouton, on lit toujours **ce qu'on entend**, l'**auteur** de l'enregistrement, sa
+  **licence** et un lien vers la **source** (iNaturalist).
+- Si le son ne se charge pas (réseau coupé), une ligne le dit et le reste de la fiche
+  fonctionne normalement.
+
+Le son est choisi d'après le **nom scientifique** de la fiche, jamais d'après son nom courant :
+deux « cigales » d'espèces différentes ne chantent pas de la même façon. Une fiche dont on
+change le nom scientifique perd donc son bouton, ou en gagne un.
+
+La liste des sons n'est pas modifiable depuis l'application : ajouter un animal demande une
+mise à jour du logiciel.
 
 ## Comment ça se passe — côté élève
 

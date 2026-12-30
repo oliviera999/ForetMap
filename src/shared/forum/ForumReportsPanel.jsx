@@ -1,4 +1,4 @@
-import { formatDateTimeFr } from '../platform/datetime-fr';
+import { formatDateTimeFr } from '../utils/dateFr.js';
 import { forumBtn } from './forumUi.js';
 
 /**

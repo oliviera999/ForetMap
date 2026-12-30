@@ -249,7 +249,6 @@ export const MODULE_TOGGLES = [
     label: 'Notifications',
     hint: 'Prépare le centre de notifications GL.',
   },
-  { key: 'modules.tutorials_enabled', label: 'Tutoriels', hint: 'Prépare le module tutoriels GL.' },
   { key: 'modules.help_enabled', label: 'Aide contextuelle', hint: 'Prépare l’onboarding GL.' },
   {
     key: 'modules.intro_enabled',
@@ -354,7 +353,6 @@ export const FEUILLET_ACQUISITION_CHANNEL_OPTIONS = Object.freeze([
   { value: 'species', label: 'Fiches espèces' },
   { value: 'glossary', label: 'Glossaire scientifique' },
   { value: 'lore_glossary', label: 'Lexique du lore' },
-  { value: 'tutorial', label: 'Tutoriels' },
   { value: 'content_page', label: 'Pages de contenu' },
   { value: 'ecosystem', label: 'Écosystèmes' },
 ]);

@@ -57,6 +57,8 @@ export const GL_LEGACY_TAB_ALIASES = Object.freeze({
   biocenose: 'biodiversite',
   adventure: GL_CARNET_TAB.id,
   joueurs: GL_CARAVANE_TAB.id,
+  // Onglet « Tutoriels » retiré (12/2026, T21) : « Comprendre le jeu », les règles.
+  tutorials: 'rules',
 });
 
 /**
@@ -67,13 +69,11 @@ export const GL_LEGACY_TAB_ALIASES = Object.freeze({
  *   « Mon sac » ;
  * - `stats` : « Ma bourse et mes progrès » s'ouvre par la bourse de la barre (`AppGL` l'ouvre en
  *   arrivant) ;
- * - `tutorials` : « Comprendre le jeu », les règles.
  */
 export const GL_PLAYER_TAB_ALIASES = Object.freeze({
   spells: GL_SEUIL_TAB.id,
   journal: GL_SEUIL_TAB.id,
   stats: GL_SEUIL_TAB.id,
-  tutorials: 'rules',
 });
 
 function hubById(hubId) {
@@ -227,7 +227,7 @@ export function toGameViewModel(raw) {
  * - **Élève** : les cinq onglets, dans l'ordre du parcours (un regroupement sans sous-onglet
  *   visible est absent ; « Mon sac » suit son module).
  * - **Prof** (`showStaffAdminUi`) : Console du prof d'abord, les cinq onglets dans le même ordre,
- *   puis les vues qu'il garde seul (journal, statistiques, tutoriels, sortilèges), puis
+ *   puis les vues qu'il garde seul (journal, statistiques, sortilèges), puis
  *   « Administrer ».
  * - **Session invitée** : sa barre d'avant (Mode Découverte, vitrine des parents).
  */

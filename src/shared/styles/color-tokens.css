@@ -107,6 +107,22 @@
   --accent-health-solid: #0369a1;
   --tint-health: #f0f9ff;
   --ink-info-deep: #0c4a6e;
+  /* Pré-saisie des espèces (`species-prefill.css`, ForetMap et G&L) : encres et filets repris
+     à l'octet près des styles en ligne d'origine, et les deux pastilles de source (violet pour
+     une proposition d'IA, cyan pour une base publique). */
+  --ink-prefill: #444;
+  --ink-prefill-strong: #333;
+  --ink-prefill-ok: #2a6a2a;
+  --ink-prefill-error: #a94442;
+  --line-prefill: #e2e2e2;
+  --line-prefill-soft: #e6e6e6;
+  --surface-faint: #fafafa;
+  --tint-violet-soft: #ede9fe;
+  --line-violet-soft: #c4b5fd;
+  --ink-violet: #5b21b6;
+  --tint-cyan-soft: #ecfeff;
+  --line-cyan-soft: #a5f3fc;
+  --ink-cyan: #155e75;
   /* Or des étincelles du zoom sur un lieu (`placeFocusFx.css`), partagé par tous les produits,
      et son halo. */
   --accent-sparkle: #ffd76a;

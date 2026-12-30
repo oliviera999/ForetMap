@@ -12,6 +12,8 @@
 // Un test compare encore les deux (tests-ui/shared/cooldownDuration.test.js).
 // =====================================================================
 
+import { accordFr } from './pluralFr.js';
+
 export const MS_PER_MINUTE = 60 * 1000;
 export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 export const MS_PER_DAY = 24 * MS_PER_HOUR;
@@ -50,10 +52,6 @@ export function remainingDays(remainingMs) {
   return Math.ceil(ms / MS_PER_DAY);
 }
 
-function plural(n, singular, pluralForm = `${singular}s`) {
-  return n > 1 ? pluralForm : singular;
-}
-
 /**
  * Libellé d'un DÉLAI réglé (heures entières) : « aucun délai », « 6 h », « 1 jour »,
  * « 2 jours », « 1 j 12 h ».
@@ -64,7 +62,7 @@ export function formatHoursLabel(hours) {
   if (h < 24) return `${h} h`;
   const days = Math.floor(h / 24);
   const rest = h % 24;
-  if (rest === 0) return `${days} ${plural(days, 'jour')}`;
+  if (rest === 0) return `${days} ${accordFr(days, 'jour')}`;
   return `${days} j ${rest} h`;
 }
 
@@ -94,7 +92,7 @@ export function formatRemainingLabel(remainingMs) {
   if (hours < 24) return `${hours} h`;
   const days = Math.floor(hours / 24);
   const rest = hours % 24;
-  if (rest === 0) return `${days} ${plural(days, 'jour')}`;
+  if (rest === 0) return `${days} ${accordFr(days, 'jour')}`;
   return `${days} j ${rest} h`;
 }
 

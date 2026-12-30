@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "449_gl_resumes_disent_pages.sql",
+  "migration": "451_gl_species_clades.sql",
   "tables": {
     "app_settings": {
       "columns": {
@@ -6556,6 +6556,77 @@
         }
       }
     },
+    "gl_notifications": {
+      "columns": {
+        "id": {
+          "type": "bigint unsigned",
+          "nullable": false,
+          "default": null
+        },
+        "player_id": {
+          "type": "int unsigned",
+          "nullable": false,
+          "default": null
+        },
+        "kind": {
+          "type": "varchar(48)",
+          "nullable": false,
+          "default": null
+        },
+        "title": {
+          "type": "varchar(200)",
+          "nullable": false,
+          "default": null
+        },
+        "body": {
+          "type": "varchar(500)",
+          "nullable": true,
+          "default": null
+        },
+        "dedupe_key": {
+          "type": "varchar(120)",
+          "nullable": true,
+          "default": null
+        },
+        "read_at": {
+          "type": "datetime",
+          "nullable": true,
+          "default": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "nullable": false,
+          "default": "current_timestamp"
+        }
+      },
+      "indexes": {
+        "PRIMARY": {
+          "unique": true,
+          "columns": ["id"]
+        },
+        "idx_gl_notifications_created": {
+          "unique": false,
+          "columns": ["created_at"]
+        },
+        "idx_gl_notifications_player_read": {
+          "unique": false,
+          "columns": ["player_id", "read_at"]
+        },
+        "uq_gl_notifications_player_dedupe": {
+          "unique": true,
+          "columns": ["player_id", "dedupe_key"]
+        }
+      },
+      "foreignKeys": {
+        "fk_gl_notifications_player": {
+          "columns": ["player_id"],
+          "references": "gl_players",
+          "referencedColumns": ["id"],
+          "onDelete": "CASCADE",
+          "onUpdate": "RESTRICT"
+        }
+      }
+    },
     "gl_player_badges": {
       "columns": {
         "player_id": {
@@ -8781,12 +8852,21 @@
           "type": "datetime",
           "nullable": false,
           "default": "current_timestamp"
+        },
+        "clade_id": {
+          "type": "varchar(64)",
+          "nullable": true,
+          "default": null
         }
       },
       "indexes": {
         "PRIMARY": {
           "unique": true,
           "columns": ["id"]
+        },
+        "fk_gl_species_clade": {
+          "unique": false,
+          "columns": ["clade_id"]
         },
         "idx_gl_species_biome_type_groupe": {
           "unique": false,
@@ -8808,6 +8888,13 @@
           "referencedColumns": ["slug"],
           "onDelete": "RESTRICT",
           "onUpdate": "CASCADE"
+        },
+        "fk_gl_species_clade": {
+          "columns": ["clade_id"],
+          "references": "clades",
+          "referencedColumns": ["id"],
+          "onDelete": "SET NULL",
+          "onUpdate": "RESTRICT"
         }
       }
     },

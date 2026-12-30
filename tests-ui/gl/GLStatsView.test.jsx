@@ -33,9 +33,8 @@ describe('GLStatsView', () => {
           gems_lost: 2,
           species_learned: 3,
           glossary_learned: 2,
-          tutorials_read: 1,
         },
-        catalogTotals: { species_total: 10, glossary_total: 20, tutorials_total: 5 },
+        catalogTotals: { species_total: 10, glossary_total: 20 },
       },
       loading: false,
       error: '',
@@ -65,7 +64,7 @@ describe('GLStatsView', () => {
     data: {
       pseudo: 'joueur-a',
       vitalityEnabled: false,
-      stats: { species_learned: 3, glossary_learned: 2, tutorials_read: 0, ...stats },
+      stats: { species_learned: 3, glossary_learned: 2, ...stats },
       catalogTotals,
     },
     loading: false,
@@ -73,20 +72,15 @@ describe('GLStatsView', () => {
     reload: vi.fn(),
   });
 
-  it('explique que le total suit les mondes visités, et tait les tutoriels absents', () => {
-    useGLPlayerStats.mockReturnValue(
-      donneesEleve({ species_total: 49, glossary_total: 213, tutorials_total: 0 }),
-    );
+  it('explique que le total suit les mondes visités', () => {
+    useGLPlayerStats.mockReturnValue(donneesEleve({ species_total: 49, glossary_total: 213 }));
     render(<GLStatsView mode="self" />);
     expect(screen.getByText('3 / 49')).toBeTruthy();
     expect(screen.getByText(/mondes que tu as visités/i)).toBeTruthy();
-    expect(screen.queryByText(/Tutoriels lus/i)).toBeNull();
   });
 
   it('sans monde visité, montre le nombre seul', () => {
-    useGLPlayerStats.mockReturnValue(
-      donneesEleve({ species_total: null, glossary_total: null, tutorials_total: 0 }),
-    );
+    useGLPlayerStats.mockReturnValue(donneesEleve({ species_total: null, glossary_total: null }));
     render(<GLStatsView mode="self" />);
     expect(screen.getByText('3')).toBeTruthy();
     expect(screen.queryByText(/mondes que tu as visités/i)).toBeNull();
@@ -96,10 +90,10 @@ describe('GLStatsView', () => {
     const eleve = (id, pseudo, total) => ({
       id,
       pseudo,
-      stats: { species_learned: 1, glossary_learned: 0, tutorials_read: 0 },
-      catalogTotals: { species_total: total, glossary_total: 200, tutorials_total: 0 },
+      stats: { species_learned: 1, glossary_learned: 0 },
+      catalogTotals: { species_total: total, glossary_total: 200 },
     });
-    const catalog = { species_total: 147, glossary_total: 400, tutorials_total: 0 };
+    const catalog = { species_total: 147, glossary_total: 400 };
     useGLPlayerStats.mockReturnValue({
       data: {
         classId: 1,
@@ -109,7 +103,6 @@ describe('GLStatsView', () => {
           active_players: 2,
           species_learned: 2,
           glossary_learned: 0,
-          tutorials_read: 0,
           catalog,
         },
         catalogTotals: catalog,
@@ -143,7 +136,6 @@ describe('GLStatsView', () => {
               gems_lost: 0,
               species_learned: 1,
               glossary_learned: 0,
-              tutorials_read: 0,
             },
           },
         ],
@@ -153,10 +145,9 @@ describe('GLStatsView', () => {
           gems: 2,
           species_learned: 1,
           glossary_learned: 0,
-          tutorials_read: 0,
-          catalog: { species_total: 5, glossary_total: 5, tutorials_total: 2 },
+          catalog: { species_total: 5, glossary_total: 5 },
         },
-        catalogTotals: { species_total: 5, glossary_total: 5, tutorials_total: 2 },
+        catalogTotals: { species_total: 5, glossary_total: 5 },
       },
       loading: false,
       error: '',

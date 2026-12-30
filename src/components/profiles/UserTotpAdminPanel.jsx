@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-function formatDate(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-}
+import { formatDateFr } from '../../shared/utils/dateFr.js';
 
 /**
  * Fiche d'un compte (administration) — double authentification : état et réinitialisation
@@ -57,7 +52,7 @@ export function UserTotpAdminPanel({ userId, request }) {
       <p style={{ margin: 0, fontWeight: 600 }}>Double authentification</p>
       <p style={{ margin: '4px 0' }}>
         {status.enrolled
-          ? `Active depuis le ${formatDate(status.enabledAt)} — ${status.backupCodesRemaining} codes de secours restants.`
+          ? `Active depuis le ${formatDateFr(status.enabledAt, 'dateLongue')} — ${status.backupCodesRemaining} codes de secours restants.`
           : 'Non activée.'}
       </p>
       {info && <div className="auth-success">{info}</div>}

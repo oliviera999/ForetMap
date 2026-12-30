@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGL } from '../../services/apiGL.js';
+import { formatDateFr } from '../../../shared/utils/dateFr.js';
 import { GLAdminSection } from '../ui/GLAdminSection.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 
@@ -51,13 +52,6 @@ const AVEC_COMPTES = new Set(['synchronise', 'dry_run', 'refuse']);
 function reste(total, affiches) {
   const n = (Number(total) || 0) - affiches;
   return n > 0 ? `… et ${n} autre${n > 1 ? 's' : ''}` : null;
-}
-
-function formatDate(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleString('fr-FR');
 }
 
 function RapportFichier({ fichier }) {
@@ -203,7 +197,9 @@ export function GLTenirCataloguesCard() {
         <details open={Boolean(dernier)}>
           <summary>
             Rapport {rapport.dryRun ? 'de vérification' : 'de synchronisation'}
-            {rapport.at ? ` du ${formatDate(rapport.at)}` : ''}
+            {rapport.at
+              ? ` du ${formatDateFr(rapport.at, 'dateHeureSecondes', { illisible: String })}`
+              : ''}
           </summary>
           <ul className="gl-tenir-catalogues__rapport">
             {(Array.isArray(rapport.files) ? rapport.files : [])

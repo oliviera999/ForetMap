@@ -366,7 +366,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     ],
   },
 
-  // — Comprendre le jeu (et, pour le prof, les tutoriels) ———————————————————————————————————————————————————————
+  // — Comprendre le jeu ————————————————————————————————————————————————————————————————————————————————————————
 
   world: {
     title: 'Le monde',
@@ -414,23 +414,6 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       GL_RELAUNCH_STEP,
     ],
   },
-  tutorials: {
-    title: 'Les tutoriels',
-    steps: [
-      {
-        key: 'liste',
-        title: 'Dans l’ordre que tu veux',
-        body: 'Des parcours courts, indépendants. Commence par celui qui correspond à ce que tu n’arrives pas à faire.',
-        bodyTeacher:
-          'Les parcours guidés proposés aux élèves. Modifiables depuis cette page avec les droits de contenu.',
-        target: '[data-gl-tour="tutorials-list"]',
-        placement: 'top',
-        expression: 'montre',
-      },
-      GL_RELAUNCH_STEP,
-    ],
-  },
-
   // — La caravane (et, pour le prof, les statistiques) ————————————————————————————————————————————————————————
 
   forum: {

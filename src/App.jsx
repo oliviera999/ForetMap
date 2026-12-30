@@ -107,7 +107,8 @@ function scheduleIdlePreload() {
  * - surcouches, bandeaux, modales globales .. `components/app/App{PedagoOverlays,NoticeBanners,GlobalModals}`
  * - table de rendu par onglet ............... `components/app/{Teacher,Student}MainContent`
  *
- * `useBorne` : mode borne (`?kiosque=1`), fourni par `components/app/AppBorne.jsx` ; il ne change
+ * `useBorne` : mode borne (`?kiosque=1`), fourni par `components/app/AppBorne.jsx`, ou entrée
+ * directe dans la Visite (`?visite=1`), fournie par `components/app/AppVisite.jsx` ; il ne change
  * jamais au cours de la vie du composant.
  *
  * L'ordre des hooks à effets est celui d'avant le découpage : ne pas le permuter.

@@ -248,7 +248,6 @@ describe('GLTopBar', () => {
         'Les joueurs',
         'Journal',
         'Statistiques',
-        'Tutoriels',
       ]) {
         expect(screen.queryByRole('tab', { name: retire })).not.toBeInTheDocument();
       }
@@ -279,7 +278,6 @@ describe('GLTopBar', () => {
         'La caravane',
         'Journal',
         'Statistiques',
-        'Tutoriels',
         'Sorts',
         'Administrer',
       ]);

@@ -131,7 +131,6 @@ describe('ancres de visite guidée GL', () => {
       ...GL_COMPRENDRE_SUB_TAB_IDS,
       'spells',
       'stats',
-      'tutorials',
     ];
     for (const tab of autres) {
       for (const step of GL_DISCOVERY_TOURS[tab]?.steps || []) {

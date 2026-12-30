@@ -32,6 +32,11 @@ const PrivacyNoticePage = lazyScreen(() =>
 const AppBorne = lazyScreen(() =>
   import('./components/app/AppBorne.jsx').then((m) => ({ default: m.AppBorne })),
 );
+// Visite ouverte par son adresse (`?visite=1`, QR code d'un groupe) : même principe.
+const AppVisite = lazyScreen(() =>
+  import('./components/app/AppVisite.jsx').then((m) => ({ default: m.AppVisite })),
+);
+const visiteDemandee = /[?&]visite=1/.test(window.location.search);
 const borneDemandee = /[?&]kios(que|k)=/.test(window.location.search);
 
 // Projection au tableau (`/?projeter=…`, `utils/projectionLink.js`) : montée à la place de
@@ -53,11 +58,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       </Suspense>
     ) : (
       <ImageLightboxProvider>
-        {borneDemandee ? (
+        {borneDemandee || visiteDemandee ? (
           <ScreenLoadBoundary>
-            <Suspense fallback={null}>
-              <AppBorne />
-            </Suspense>
+            <Suspense fallback={null}>{borneDemandee ? <AppBorne /> : <AppVisite />}</Suspense>
           </ScreenLoadBoundary>
         ) : (
           <App />

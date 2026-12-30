@@ -13,7 +13,6 @@ const TYPE_TABS = [
   { type: 'species', label: 'Fiches espèces' },
   { type: 'glossary', label: 'Glossaire scientifique' },
   { type: 'lore_glossary', label: 'Lexique lore' },
-  { type: 'tutorial', label: 'Tutoriels' },
   { type: 'feuillet', label: 'Feuillets' },
   { type: 'content_page', label: 'Pages de contenu' },
   { type: 'ecosystem', label: 'Écosystèmes' },

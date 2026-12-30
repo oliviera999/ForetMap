@@ -47,6 +47,7 @@ const {
   updateFeuilletFields,
 } = require('../../lib/glLoreFeuillets');
 const pageOfferte = require('../../lib/glPageOfferte');
+const { annoncerPageOfferte, fireAndForget } = require('../../lib/glNotifications');
 const pagePhrases = require('../../lib/glPagePhrases');
 const { maskLockedFeuillet } = require('../../lib/glLoreFeuilletPreview');
 const { getZoneFeuilletCodes } = require('../../lib/glFeuilletZonesCatalog');
@@ -935,6 +936,17 @@ router.post(
     }
     const { events, ...reponse } = resultat;
     for (const evt of events) emitGlGameEvent(gameId, evt);
+    if (!reponse.dejaOfferte) {
+      fireAndForget(
+        () =>
+          annoncerPageOfferte(gameId, {
+            feuilletCode: reponse.feuilletCode,
+            titre: reponse.titre,
+            equipe: reponse.apporteePar?.nom,
+          }),
+        { kind: 'page_offerte' },
+      );
+    }
     return res.json({ ok: true, offrable: false, ...reponse });
   }),
 );

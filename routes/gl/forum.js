@@ -4,6 +4,7 @@ const express = require('express');
 const { queryAll, queryOne } = require('../../database');
 const { requireGlAuth } = require('../../middleware/requireGlAuth');
 const { requireModuleEnabled } = require('../../lib/shared/moduleGate');
+const { annoncerReponseForum, fireAndForget } = require('../../lib/glNotifications');
 const { parsePageQuery } = require('../../lib/shared/httpHelpers');
 const { z, validate } = require('../../lib/validate');
 const { isReportsEnabled } = require('../../lib/settings');
@@ -201,6 +202,9 @@ router.post('/threads/:id/posts', async (req, res) => {
   await forumCore.touchThreadLastPost(FORUM, threadId);
   const post = await forumCore.loadPostForApi(FORUM, inserted.postId, actor);
   emitGlForumChanged({ reason: 'post_created', threadId, postId: inserted.postId });
+  if (canModerate(req.glAuth)) {
+    fireAndForget(() => annoncerReponseForum(threadId, inserted.postId), { kind: 'forum' });
+  }
   return res.status(201).json(post);
 });
 

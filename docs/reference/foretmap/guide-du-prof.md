@@ -161,6 +161,14 @@ Les élèves voient les tâches sur la carte et dans leur liste. Sur une tâche,
 La tâche passe alors dans la section **« ⏳ En attente de validation »** de votre côté. Les
 tâches dont l'échéance approche s'affichent dans l'encart **« 🚨 Urgent ! »**.
 
+### Faire des équipes
+
+Dans « n3boss & utilisateurs » (« Classe » pour un prof de classe) → **Groupes**, le bouton
+**« Équipes »** de la classe répartit les
+élèves présents en équipes de même taille. On peut décocher les absents, demander que deux élèves
+soient ensemble ou séparés, refaire un tirage, puis copier ou imprimer la feuille. Rien n'est
+enregistré. Détail : [Composer des équipes](comptes-roles-et-groupes.md#composer-des-équipes).
+
 ### Donner un temps de travail
 
 En haut de l'onglet **Séances**, le **Sablier** compte 1, 2, 5 ou 10 minutes : « Départ »,
@@ -257,6 +265,7 @@ Dans **Biodiversité** :
 | Je veux…                                         | Comment                                                                                              |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | Ajouter un élève oublié                          | Lui donner le code de classe, ou créer son compte dans « Comptes ».                                  |
+| Afficher en classe l'adresse de connexion        | « QR codes » sur le groupe, puis « Imprimer » : connexion et Visite.                                 |
 | Préparer une liste d'élèves similaires           | « Dupliquer » un compte existant.                                                                    |
 | Retirer un élève parti                           | « Supprimer » son compte (définitif, ses données de suivi disparaissent).                            |
 | Changer un élève de classe                       | Le rattacher au nouveau groupe dans « Groupes ».                                                     |

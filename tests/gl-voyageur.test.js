@@ -130,7 +130,7 @@ test('penchant : éveil, proche, loin, pacte du seuil', () => {
   assert.equal(affinityFor(5, 5).key, 'pacte');
 });
 
-test('regards : sources proche / loin et sources ignorées (tutoriels)', () => {
+test('regards : sources proche / loin et sources ignorées (type retiré)', () => {
   const p = buildVoyageurProgress({
     species: 3,
     qcm: 2,

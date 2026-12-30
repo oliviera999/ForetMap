@@ -103,6 +103,8 @@ const PAIRS = Object.freeze([
   ['src/gl/utils/glPointInPolygon.js', 'glPointInPolygon.js'],
   // G&L : effets d'une case ; `lib/glMarkerEffects.js` réexporte et ajoute la charge d'arrivée.
   ['src/gl/utils/glMarkerEffects.js', 'glMarkerEffectsCore.js'],
+  // Accord au pluriel d'un nom compté (noyau de `cooldownDuration` et de `glSortMomentsCore`).
+  ['src/shared/utils/pluralFr.js', 'pluralFrCore.js'],
   // Durées du verrou de re-tentative (ForetMap + G&L).
   ['src/shared/utils/cooldownDuration.js', 'cooldownDurationCore.js'],
   // ForetMap : que relire après une erreur au contrôle de compréhension.

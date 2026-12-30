@@ -17,7 +17,7 @@ const SETTINGS = {
     defaultRequiredCorrect: 1,
     retryCooldownDays: 3,
   },
-  resource_types: ['species', 'glossary', 'tutorial'],
+  resource_types: ['species', 'glossary', 'feuillet'],
   keys: [],
 };
 
@@ -66,7 +66,7 @@ describe('GLLearningLinksPanel', () => {
     render(<GLLearningLinksPanel />);
     await waitFor(() => expect(screen.getByText('QF001')).toBeInTheDocument());
 
-    fireEvent.change(screen.getByPlaceholderText('code espèce / terme / id tutoriel…'), {
+    fireEvent.change(screen.getByPlaceholderText('code espèce / terme / feuillet…'), {
       target: { value: 'ESP002' },
     });
     fireEvent.change(screen.getByPlaceholderText('QF001 / LQCM001…'), {
@@ -122,7 +122,7 @@ describe('GLLearningLinksPanel', () => {
 
     render(<GLLearningLinksPanel />);
     await screen.findByText('QF001');
-    fireEvent.change(screen.getByPlaceholderText('code espèce / terme / id tutoriel…'), {
+    fireEvent.change(screen.getByPlaceholderText('code espèce / terme / feuillet…'), {
       target: { value: 'ESP002' },
     });
     fireEvent.change(screen.getByPlaceholderText('QF001 / LQCM001…'), {
@@ -206,7 +206,7 @@ describe('GLLearningLinksPanel', () => {
     await waitFor(() =>
       expect(screen.getByText('Aucun lien pour ces filtres.')).toBeInTheDocument(),
     );
-    fireEvent.change(screen.getByPlaceholderText('code espèce / terme / id tutoriel…'), {
+    fireEvent.change(screen.getByPlaceholderText('code espèce / terme / feuillet…'), {
       target: { value: 'ESP404' },
     });
     fireEvent.change(screen.getByPlaceholderText('QF001 / LQCM001…'), {

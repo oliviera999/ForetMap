@@ -10,6 +10,7 @@ description: Pré-saisie biodiversité multi-sources (GET /api/plants/autofill) 
 - **Autofill (texte)** : `lib/speciesAutofill.js` et modules associés (`speciesAutofillGbif*`, dont **`speciesAutofillGbifMedia.js`** / source `gbif_media`, `speciesAutofillOpenAi.js`, etc.), `routes/plants.js` (`GET /api/plants/autofill`).
 - **Identification image (Pl@ntNet)** : `lib/speciesAutofillPlantnet.js` (proxy vers l’API v2 identify), `routes/plants.js` (`POST /api/plants/plantnet-identify`). **Aucune écriture BDD** ; clés **`PLANTNET_API_KEY`** / **`SPECIES_AUTOFILL_PLANTNET`** côté serveur uniquement.
 - **Frontend** : `src/components/foretmap-views.jsx` (pré-saisie, sources `sources=`, UI Pl@ntNet).
+- **G&L** : mêmes services sous `/api/gl/species/autofill` et `/api/gl/species/plantnet-identify` (`gl.content.manage`) ; correspondance des champs `src/gl/utils/glSpeciesPrefill.js`, front commun `src/shared/biodiv/`.
 - **Contrats** : `docs/API.md`, extensions et variables : `docs/SPECIES_AUTOFILL_EXTENSIONS.md`, `.env.example`.
 - **Tests** : `tests/species-autofill.test.js`, `tests/species-autofill-plantnet.test.js`, `tests/species-autofill-common-species.test.js`, `tests/species-autofill-extensions.test.js`, `tests/species-autofill-gap.test.js`, `tests/species-autofill-provider-selftest.test.js`, `tests/api.test.js` (autofill + plantnet-identify auth / validation).
 

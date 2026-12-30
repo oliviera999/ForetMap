@@ -33,7 +33,10 @@ export const PRIVACY_RETENTION = Object.freeze({
   sessionMinutes: 90,
   /** `security.jwt_sliding_max_seconds` (43200 s), même fichier. */
   sessionMaxHours: 12,
-  /** `DEFAULT_RETENTION_DAYS`, `lib/notifications.js` (purge quotidienne, `server.js`). */
+  /**
+   * `DEFAULT_RETENTION_DAYS`, `lib/notifications.js` et `lib/glNotifications.js` (purge
+   * quotidienne, `lib/dailyJobs.js`).
+   */
   notificationsDays: 60,
   /** `DEFAULT_ACTIVITY_RETENTION_DAYS`, `scripts/purge-audit-logs.js`. */
   activityDays: 90,
@@ -378,6 +381,7 @@ export function buildPrivacyNotice({
     gl: [
       'ton compte de joueur et ta progression : tant que ton compte existe ; ils sont effacés quand le compte est supprimé ;',
       session,
+      `les notifications : ${R.notificationsDays} jours, ou jusqu’à ce que tu les effaces ;`,
       `l’historique des parties : ${R.historyDays === 365 ? '1 an' : `${R.historyDays} jours`} ;`,
       securityYear,
       `un lien de réinitialisation du mot de passe : ${R.passwordResetMinutes === 60 ? '1 heure' : `${R.passwordResetMinutes} minutes`}.`,

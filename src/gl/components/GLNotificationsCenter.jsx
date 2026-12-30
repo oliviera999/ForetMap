@@ -11,6 +11,10 @@ import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
 /** Libellés lisibles des catégories G&L (la clé brute sinon). */
 const GL_CATEGORY_LABELS = Object.freeze({
+  narration: 'Narration',
+  badge: 'Badges',
+  cadeau: 'Cadeaux',
+  prof: 'Réponses du prof',
   game_event: 'Partie',
   chapter: 'Chapitre',
   market: 'Marché',

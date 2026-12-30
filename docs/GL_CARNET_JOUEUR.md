@@ -42,7 +42,7 @@ agissent **côté client** sur les données déjà chargées (aucun appel résea
 - Écrire du texte (markdown), y **associer des images**, ou publier un article **« média seul »**
   (corps vide + illustrations).
 - Insérer des **encarts** vers des éléments du site (sort, espèce, glossaire, monde…).
-- **Importer** un élément du site (feuillet, écosystème, fiche espèce, tutoriel, définition,
+- **Importer** un élément du site (feuillet, écosystème, fiche espèce, définition,
   page de contenu) — une fois cet élément **marqué appris/lu/découvert**, éventuellement après
   la réussite d'un **quiz**.
 - Retirer un article ou un import à tout moment.
@@ -116,7 +116,7 @@ repose sur le système d'apprentissage GL (`gl_learning_acknowledgements`, état
    pouvoir confirmer.
 4. Après confirmation explicite, l'acquisition est enregistrée (upsert idempotent).
 
-Types marquables (`GL_MARKABLE`) : `species`, `glossary`, `tutorial`, `lore_glossary`,
+Types marquables (`GL_MARKABLE`) : `species`, `glossary`, `lore_glossary`,
 `feuillet`, `content_page`, `ecosystem`.
 
 > **Biotope / biocénose** : il n'existe pas d'entité dédiée en base (ce sont des champs markdown
@@ -212,7 +212,6 @@ Le bouton **« Voir »** ouvre l'**élément précis** dans sa vue (pas seulemen
 | `ecosystem`     | Écosystème         | `ecosystemes`   | sélectionne l'onglet du biome (`focusEcosystemSlug`)                 |
 | `glossary`      | Définition         | `glossary`      | ouvre le terme (`focusCode` existant)                                |
 | `lore_glossary` | Lexique lore       | `lore-glossary` | ouvre le terme (`focusCode` existant)                                |
-| `tutorial`      | Tutoriel           | `tutorials`     | ouvre le tutoriel (`focusTutorialId`)                                |
 | `feuillet`      | Feuillet de Sélène | `selene-carnet` | ouvre le feuillet accessible (`focusFeuilletCode`)                   |
 | `content_page`  | Page du monde      | slug de la page | l'onglet **est** la page                                             |
 
@@ -290,7 +289,7 @@ le carnet est l'onglet **« Mon journal »**.
    ramène à l'onglet Écosystèmes.
 
 > Même principe pour les **feuillets** (onglet « L'aventure → Carnet de Sélène »), les **fiches
-> biodiversité** (« La nature → Biodiversité »), les **tutoriels** (« Le monde G&L → Tutoriels »),
+> biodiversité** (« La nature → Biodiversité »),
 > le **lexique lore** (« Le monde G&L → Lexique lore ») et les **pages du monde**.
 
 ### Flux F — Retirer une entrée
@@ -372,33 +371,33 @@ Toutes les routes sont préfixées `/api/gl` et exigent une auth GL. Détail exh
 
 **Apprentissage (pré-requis de l'import)**
 
-| Méthode | URL                                                              | Rôle                                                               |
-| ------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `GET`   | `/learning/me`                                                   | Progression du joueur (codes appris par type).                     |
-| `GET`   | `/learning/gating/challenge`                                     | Questions de gating restantes pour une ressource.                  |
-| `POST`  | `/learning/species/:code` · `/glossary/:code` · `/tutorials/:id` | Accusés dédiés (espèce/glossaire/tutoriel).                        |
-| `POST`  | `/learning/mark/:resourceType/:ref`                              | Accusé **générique** (feuillet, glossaire lore, page, écosystème). |
+| Méthode | URL                                           | Rôle                                                               |
+| ------- | --------------------------------------------- | ------------------------------------------------------------------ |
+| `GET`   | `/learning/me`                                | Progression du joueur (codes appris par type).                     |
+| `GET`   | `/learning/gating/challenge`                  | Questions de gating restantes pour une ressource.                  |
+| `POST`  | `/learning/species/:code` · `/glossary/:code` | Accusés dédiés (espèce/glossaire).                                 |
+| `POST`  | `/learning/mark/:resourceType/:ref`           | Accusé **générique** (feuillet, glossaire lore, page, écosystème). |
 
 ---
 
 ## 9. Frontend (composants clés)
 
-| Composant / fichier                                          | Rôle                                                                                      |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `GLPlayerJournalView`                                        | Onglet « Mon journal » : fil fusionné articles + imports, bouton « Nouvel article ».      |
-| `GLPlayerJournalArticleCard`                                 | Éditeur d'un article (titre, texte, images, encarts, aperçu, auto-save).                  |
-| `GLPlayerJournalImportCard`                                  | Carte d'un élément importé (titre, type, lien « Voir », retrait).                         |
-| `GLPlayerJournalEmbedPicker`                                 | Sélecteur d'encart à insérer dans un article.                                             |
-| `GLPlayerJournalReadModal`                                   | Lecture MJ (articles + imports).                                                          |
-| `GLLearnAndImport`                                           | Contrôle réutilisable « marquer appris » + « importer », déposé sur les pages d'éléments. |
-| `GLJournalImportButton`                                      | Bouton « Ajouter à mon journal » (masqué hors joueur).                                    |
-| `useGlLearningProgress`                                      | Progression « appris » du joueur (`isLearned(type, ref)`).                                |
-| `utils/glJournalImportMeta.js` · `utils/glLearningFields.js` | Métadonnées d'affichage des imports ; mapping des champs d'apprentissage.                 |
+| Composant / fichier                                          | Rôle                                                                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `GLPlayerJournalView`                                        | Onglet « Mon journal » : fil fusionné articles + imports, bouton « Nouvel article ».                    |
+| `GLPlayerJournalArticleCard`                                 | Article en lecture ou en édition : habillage G&L de `src/shared/journal/JournalArticle{Read,Edit}Card`. |
+| `GLPlayerJournalImportCard`                                  | Carte d'un élément importé (titre, type, lien « Voir », retrait).                                       |
+| `GLPlayerJournalEmbedPicker`                                 | Sélecteur d'encart à insérer dans un article.                                                           |
+| `GLPlayerJournalReadModal`                                   | Lecture MJ (articles + imports).                                                                        |
+| `GLLearnAndImport`                                           | Contrôle réutilisable « marquer appris » + « importer », déposé sur les pages d'éléments.               |
+| `GLJournalImportButton`                                      | Bouton « Ajouter à mon journal » (masqué hors joueur).                                                  |
+| `useGlLearningProgress`                                      | Progression « appris » du joueur (`isLearned(type, ref)`).                                              |
+| `utils/glJournalImportMeta.js` · `utils/glLearningFields.js` | Métadonnées d'affichage des imports ; mapping des champs d'apprentissage.                               |
 
 Les contrôles `GLLearnAndImport` / `GLJournalImportButton` sont câblés sur : **écosystèmes**
 (`GLEcosystemsView`), **biodiversité** (`GLSpeciesDetailModal`), **glossaire écologie**
-(`GLGlossaryPopover`), **glossaire lore** (`GLLoreGlossaryPopover`), **tutoriels**
-(`GLTutorialsView`), **feuillets** (`GLSeleneCarnetView`) et **pages de contenu**
+(`GLGlossaryPopover`), **glossaire lore** (`GLLoreGlossaryPopover`),
+**feuillets** (`GLSeleneCarnetView`) et **pages de contenu**
 (`GLContentPage`).
 
 ---

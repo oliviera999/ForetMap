@@ -133,7 +133,7 @@ test.describe('G&L — cinq onglets et « Comprendre le jeu »', () => {
       'true',
     );
 
-    // « Le monde G&L » et « Tutoriels » → Comprendre le jeu.
+    // « Le monde G&L » et « Tutoriels » (onglet retiré) → Comprendre le jeu.
     await ouvrirCompteEleve(page, seeded, 'monde-gl');
     await expect(
       page

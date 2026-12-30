@@ -31,6 +31,7 @@ const { insertGameEvent } = require('../../lib/glGameEvents');
 const { emitGlGameEvent } = require('../../lib/realtime');
 const { RewardAwardError } = require('../../lib/rewards/core/engine');
 const { glRewards, listGameMemberIds } = require('../../lib/glRewards');
+const { annoncerBadges, fireAndForget } = require('../../lib/glNotifications');
 
 const router = express.Router();
 
@@ -114,6 +115,7 @@ router.post(
         note: req.body?.note,
         awardedBy: String(req.glAuth.userId),
       });
+      fireAndForget(() => annoncerBadges(playerId, [reward]), { kind: 'badge' });
       // Journal de partie : le badge est privé (seul le nom du badge est public).
       try {
         const evt = await db.withTransaction((tx) =>

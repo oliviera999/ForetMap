@@ -37,7 +37,7 @@ const CONTENT_TABLES = Object.freeze([
 
 /** Tables qui ne doivent **jamais** figurer dans un instantané (personnes, parties, classes). */
 const TABLES_INTERDITES_RE =
-  /^(users|gl_players|gl_admins|gl_classes|gl_games|gl_teams|gl_team_members|gl_game_|gl_player_|gl_market_|gl_spell_cast|password_|audit_|students|teachers|gl_forum_)/i;
+  /^(users|gl_players|gl_admins|gl_classes|gl_games|gl_teams|gl_team_members|gl_game_|gl_player_|gl_market_|gl_spell_cast|password_|audit_|students|teachers|gl_forum_|gl_notifications)/i;
 
 /** Colonnes nominatives : un instantané qui en porte une est refusé. */
 /** Colonnes retirées de l'export (identifiants de comptes, aucun usage pour le banc). */

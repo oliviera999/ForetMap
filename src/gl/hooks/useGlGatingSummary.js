@@ -10,7 +10,7 @@ import { useLearningGatingSummary } from '../../shared/hooks/useLearningGatingSu
  * n'injecte que le client HTTP et le chemin de la route ; la logique est celle du hook
  * commun (`useLearningGatingSummary`).
  *
- * @param {string} resourceType 'species' | 'glossary' | 'tutorial' | 'feuillet' | …
+ * @param {string} resourceType 'species' | 'glossary' | 'feuillet' | …
  * @param {Array<number|string>} refs identifiants des ressources affichées
  * @param {boolean} [enabled] faux tant que la session G&L n'est pas établie.
  */

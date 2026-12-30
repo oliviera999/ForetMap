@@ -327,11 +327,6 @@ test('totaux d’un élève : mondes visités, plus ce qu’il a étudié ailleu
       { code: 'G2', partout: false, biomes: ['savane', 'sahara'] },
       { code: 'G3', partout: false, biomes: ['mangrove'] },
     ],
-    tutorials: [
-      { code: '1', chapterId: null },
-      { code: '2', chapterId: 7 },
-      { code: '3', chapterId: 8 },
-    ],
   };
   const worlds = (chapters, biomes) => ({
     chapterIds: new Set(chapters),
@@ -341,12 +336,11 @@ test('totaux d’un élève : mondes visités, plus ce qu’il a étudié ailleu
   assert.deepStrictEqual(computePlayerCatalogTotals(catalog, worlds([7], ['savane']), {}), {
     species_total: 2,
     glossary_total: 2,
-    tutorials_total: 2,
   });
   // Un mot de deux mondes visités ne compte qu'une fois.
   assert.deepStrictEqual(
     computePlayerCatalogTotals(catalog, worlds([7, 8], ['savane', 'sahara']), {}),
-    { species_total: 3, glossary_total: 2, tutorials_total: 3 },
+    { species_total: 3, glossary_total: 2 },
   );
   // Étudié hors des mondes visités, ou archivé depuis : jamais « 3 / 2 ».
   assert.strictEqual(
@@ -359,19 +353,17 @@ test('totaux d’un élève : mondes visités, plus ce qu’il a étudié ailleu
   assert.deepStrictEqual(computePlayerCatalogTotals(catalog, undefined, {}), {
     species_total: null,
     glossary_total: null,
-    tutorials_total: 1,
   });
 });
 
 test('totaux de la classe : somme des totaux des élèves', () => {
   const row = (total, learned) => ({
-    stats: { species_learned: learned, glossary_learned: 0, tutorials_read: 0 },
-    catalogTotals: { species_total: total, glossary_total: null, tutorials_total: 0 },
+    stats: { species_learned: learned, glossary_learned: 0 },
+    catalogTotals: { species_total: total, glossary_total: null },
   });
   assert.deepStrictEqual(sumCatalogTotals([row(49, 3), row(98, 1), row(null, 2)]), {
     species_total: 149,
     glossary_total: null,
-    tutorials_total: 0,
   });
 });
 

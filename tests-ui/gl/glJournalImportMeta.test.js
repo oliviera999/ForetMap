@@ -1,5 +1,9 @@
 import { describe, test, expect } from 'vitest';
-import { importTargetTab, importTargetNav } from '../../src/gl/utils/glJournalImportMeta.js';
+import {
+  importTargetTab,
+  importTargetNav,
+  importTypeMeta,
+} from '../../src/gl/utils/glJournalImportMeta.js';
 
 describe('glJournalImportMeta — cibles de navigation « Voir »', () => {
   test('importTargetTab reste rétro-compatible (onglet plat)', () => {
@@ -19,11 +23,6 @@ describe('glJournalImportMeta — cibles de navigation « Voir »', () => {
       focusType: 'feuillet',
       focusRef: 'F001',
     });
-    expect(importTargetNav('tutorial', 12)).toEqual({
-      tab: 'tutorials',
-      focusType: 'tutorial',
-      focusRef: '12',
-    });
     expect(importTargetNav('glossary', 'GL1')).toEqual({
       tab: 'glossary',
       focusType: 'glossary',
@@ -37,6 +36,11 @@ describe('glJournalImportMeta — cibles de navigation « Voir »', () => {
       focusType: null,
       focusRef: null,
     });
+  });
+
+  test('tutoriel importé avant le retrait du module : libellé gardé, pas de « Voir »', () => {
+    expect(importTypeMeta('tutorial').label).toBe('Tutoriel');
+    expect(importTargetNav('tutorial', 12)).toBe(null);
   });
 
   test('type inconnu → pas de cible', () => {

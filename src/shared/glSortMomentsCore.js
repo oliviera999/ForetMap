@@ -8,6 +8,8 @@
  * lit pas.
  */
 
+import { compteFr } from './utils/pluralFr.js';
+
 /**
  * Moments, dans l'ordre de l'écran (ensemble unifié, M6 : cinq moments ; l'écran d'équipe ne
  * montre que les sorts lançables et payables à cet instant).
@@ -99,8 +101,6 @@ export function roleDuGeste(geste, effectif = 5) {
   return ROLES_TENIR[g] || null;
 }
 
-const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-
 /**
  * « Maintenant, vous pouvez… » (ensemble unifié, M8) : le ou les gestes possibles à cet instant,
  * chacun avec l'appel du rôle. Un conseil : rien n'est bloqué par un rôle, et la liste ne montre
@@ -149,11 +149,11 @@ export function maintenantVousPouvez({
   if (enJeu && perms.fouiller && sondes > 0) dire('sonder', 'sonder le plateau');
   const fouilles = fouillesRestantes == null ? null : Math.max(0, Number(fouillesRestantes) || 0);
   if (enJeu && perms.fouiller && fouilles !== 0) {
-    dire('fouiller', fouilles == null ? 'fouiller' : pluriel(fouilles, 'fouille'));
+    dire('fouiller', fouilles == null ? 'fouiller' : compteFr(fouilles, 'fouille'));
   }
   const pages = Math.max(0, Number(pagesATenir) || 0);
   if (perms.tenir && pages > 0) {
-    dire('lire', `${pluriel(pages, 'page')} à lire et à faire tenir`);
+    dire('lire', `${compteFr(pages, 'page')} à lire et à faire tenir`);
   }
   if (enJeu && perms.jeter && sortsOuverts) dire('jeter', 'les sorts');
   // Hors tour : les défis de la Trame, pour toute l'équipe.

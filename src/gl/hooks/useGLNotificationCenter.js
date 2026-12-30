@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { readJsonStorage, writeJsonStorage } from '../../shared/notifications/storage.js';
 import { safeLocalStorageRemoveItem } from '../../shared/platform/browserStorage.js';
+import { useGLServerNotifications } from './useGLServerNotifications.js';
 
 /**
  * Ancienne clé, commune à tous les comptes de l'appareil : sur une tablette de classe, l'élève
@@ -48,11 +49,17 @@ function safeRead(storageKey) {
 }
 
 /**
- * Centre de notifications G&L, mémorisé **par compte** (`gl_notifications:<userType>:<userId>`).
+ * Centre de notifications G&L. Deux sources, triées par date :
+ * - **serveur** (`gl_notifications`, joueur seulement) : ce qui lui est adressé et reste utile hors
+ *   séance (badge, cadeau, page offerte, réponse du prof), retrouvé sur tout appareil ;
+ * - **locale**, mémorisée **par compte** (`gl_notifications:<userType>:<userId>`) : les moments du
+ *   direct (narration du prof).
+ * Un avis local dont l'`id` est la clé d'un avis du serveur s'efface devant lui : jamais deux fois.
  * @param {string|null} [accountKey] identité du compte connecté (`glNotificationAccountKey(auth)`) ;
  *   sans identité, le centre vit en mémoire et repart vide.
+ * @param {string|null} [token] jeton du compte ; sans lui (module éteint), rien n'est lu au serveur.
  */
-export function useGLNotificationCenter(accountKey = null) {
+export function useGLNotificationCenter(accountKey = null, token = null) {
   const storageKey = storageKeyFor(accountKey);
   const [state, setState] = useState(() => ({ storageKey, items: safeRead(storageKey) }));
 
@@ -102,15 +109,30 @@ export function useGLNotificationCenter(accountKey = null) {
     });
   }, []);
 
+  const serveur = useGLServerNotifications(
+    String(accountKey || '').startsWith('gl_player:') ? accountKey : null,
+    token,
+  );
+  const { items: serverItems, markAllRead: markServerRead, clear: clearServer } = serveur;
+
   const markAllRead = useCallback(() => {
     setState((prev) => ({ ...prev, items: prev.items.map((item) => ({ ...item, read: true })) }));
-  }, []);
+    markServerRead();
+  }, [markServerRead]);
 
   const clear = useCallback(() => {
     setState((prev) => ({ ...prev, items: [] }));
-  }, []);
+    clearServer();
+  }, [clearServer]);
 
-  const items = current.items;
+  const localItems = current.items;
+  const items = useMemo(() => {
+    if (!serverItems.length) return localItems;
+    const connues = new Set(serverItems.map((item) => item.key).filter(Boolean));
+    return [...serverItems, ...localItems.filter((item) => !connues.has(item.id))].sort(
+      (a, b) => b.ts - a.ts,
+    );
+  }, [localItems, serverItems]);
   const unreadCount = items.reduce((acc, item) => acc + (item.read ? 0 : 1), 0);
 
   // Objet de retour mémoïsé : un appelant peut le mettre dans les dépendances d'un effet sans

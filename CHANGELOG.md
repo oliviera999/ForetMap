@@ -13,6 +13,49 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Les passages en italique s'y affichaient avec leurs astérisques, et les retours à la ligne disparaissaient. Elle se
   lit maintenant comme au tableau (`DEC-116`).
+### Ajouté — des échanges entre ForetMap et Gnomes & Licornes (audit des transferts, T20 à T28)
+
+**ForetMap**
+
+- **Écouter l'animal sur sa fiche** : treize animaux du jardin (merle, bulbul, tourterelles, cigogne, rainette, cigale,
+  abeille, sanglier…) ont un bouton « Écouter ». Rien ne se lance tout seul ; l'auteur, la licence et la source sont
+  affichés à côté.
+- **Composer des équipes** : le bouton « Équipes » d'un groupe répartit les élèves présents en équipes de même taille. On
+  peut décocher les absents, demander que deux élèves soient ensemble ou séparés, refaire un tirage, copier ou imprimer.
+  Rien n'est enregistré et aucun chiffre sur les élèves n'est affiché.
+- **Feuille de QR codes** : le bouton « QR codes » d'un groupe prépare une feuille à imprimer, avec le nom de la classe et
+  deux codes : la page de connexion et la Visite sans compte. Si la Visite est fermée, son code n'est pas proposé.
+  L'adresse `?visite=1` ouvre maintenant la Visite directement.
+
+**Gnomes & Licornes**
+
+- **La cloche garde ce qui t'est adressé** : un badge, un cadeau du Marché, une page offerte à la caravane ou une réponse du
+  prof se retrouvent sur tous tes appareils, même après la séance, pendant 60 jours. Rien sur une tablette d'équipe ni en
+  découverte ; « Voir comme » lit la cloche sans pouvoir la changer (migration `450`).
+- **Les groupes d'une espèce** : chaque fiche montre les groupes de l'espèce parmi les êtres vivants. L'élève touche un
+  groupe et lit ce que ses membres ont en commun (migration `451`).
+- **Éditeur d'espèces** : un bloc « Pré-saisie » cherche l'espèce dans des sources publiques, et Pl@ntNet reconnaît une
+  plante sur des photos. Le prof coche ce qu'il reprend ; rien ne s'écrit sans ce choix et la source reste visible.
+
+### Modifié — textes des groupes d'êtres vivants, carnet, dates
+
+- **ForetMap et G&L, collège** : quatre groupes ont un texte qui ne contredit plus l'animal de la fiche. Les serpents
+  n'ont plus de membres mais leurs ancêtres en avaient ; presque tous les poissons, et non tous, vivent dans l'eau ; un
+  lichen est un champignon qui vit avec une algue ; la peau des amphibiens est « nue, sans écailles » (migration `451`).
+- **Carnet** : ForetMap et G&L partagent la même carte d'écriture d'article. « Ajouter une image » s'utilise au clavier.
+- **Technique** : un seul module écrit les dates et accorde les pluriels, à la place d'une vingtaine de copies.
+
+### Corrigé — pré-saisie d'espèce : une taille à décimales
+
+- « 1,5 à 2 cm » était lu « 5 à 2 cm » dans un article de Wikipédia.
+
+### Corrigé — G&L : l'anecdote de la dryade
+
+- Elle plaçait le Dryas au « début de notre ère ». Ce retour du froid date d'environ 12 000 ans (migration `451`).
+
+### Retiré — G&L : les tutoriels
+
+- L'onglet, la page et les réglages disparaissent du jeu, où le module était coupé et vide. ForetMap garde ses tutoriels.
 
 ### Modifié — G&L : l'écriture de Sélène, aussi au tableau et dans la console
 

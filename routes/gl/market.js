@@ -5,6 +5,7 @@ const { requireGlAuthOrTeam } = require('../../middleware/requireGlAuth');
 const { requireGlMarket, requireGlPlayer } = require('../../middleware/requireGlMarket');
 const { emitGlMarketTradeChanged } = require('../../lib/realtime');
 const { queueGlRewards } = require('../../lib/glRewardsHooks');
+const { annoncerDon, fireAndForget } = require('../../lib/glNotifications');
 const {
   resolveMarketError,
   listClassmates,
@@ -239,6 +240,8 @@ router.post(
         feuilletCode: req.body?.feuilletCode,
       });
       emitGlMarketTradeChanged(req.glAuth.classId, { action: 'don' });
+      const { receveurId, feuilletCode, gemmes } = req.body;
+      fireAndForget(() => annoncerDon(receveurId, { feuilletCode, gemmes }), { kind: 'don' });
       // Badge « Mains tendues » (hors transaction, jamais bloquant).
       queueGlRewards([req.glAuth.userId], {
         families: ['cooperation'],

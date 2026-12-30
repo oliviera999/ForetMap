@@ -12,7 +12,6 @@ const stamp = Date.now();
 let playerToken = '';
 let speciesCode = '';
 let glossaryCode = '';
-let tutorialId = null;
 
 before(async () => {
   await initSchema();
@@ -66,13 +65,6 @@ before(async () => {
     ) VALUES (?, 'Terme test learning', 'ecologie', 'base', 'Définition courte', 1, 'actif', NOW(), NOW())`,
     [glossaryCode],
   );
-
-  const tutoRes = await execute(
-    `INSERT INTO gl_tutorials (slug, title, body_markdown, is_published, created_at, updated_at)
-     VALUES (?, 'Tuto learning', '# Test', 1, NOW(), NOW())`,
-    [`tuto-learning-${stamp}`],
-  );
-  tutorialId = tutoRes.insertId;
 });
 
 test('POST learning exige confirm: true', async () => {
@@ -84,7 +76,7 @@ test('POST learning exige confirm: true', async () => {
   assert.match(String(res.body?.error || ''), /confirm/i);
 });
 
-test('POST species + glossary + tutorial puis GET /me', async () => {
+test('POST species + glossary puis GET /me', async () => {
   await request(app)
     .post(`/api/gl/learning/species/${speciesCode}`)
     .set('Authorization', `Bearer ${playerToken}`)
@@ -97,12 +89,6 @@ test('POST species + glossary + tutorial puis GET /me', async () => {
     .send({ confirm: true })
     .expect(200);
 
-  await request(app)
-    .post(`/api/gl/learning/tutorials/${tutorialId}`)
-    .set('Authorization', `Bearer ${playerToken}`)
-    .send({ confirm: true })
-    .expect(200);
-
   const me = await request(app)
     .get('/api/gl/learning/me')
     .set('Authorization', `Bearer ${playerToken}`)
@@ -110,15 +96,6 @@ test('POST species + glossary + tutorial puis GET /me', async () => {
 
   assert.ok(me.body.species_codes.includes(speciesCode));
   assert.ok(me.body.glossary_codes.includes(glossaryCode));
-  assert.ok(me.body.tutorial_ids.includes(tutorialId));
-});
-
-test('GET /api/gl/tutorials/me/read-ids aligné sur learning', async () => {
-  const res = await request(app)
-    .get('/api/gl/tutorials/me/read-ids')
-    .set('Authorization', `Bearer ${playerToken}`)
-    .expect(200);
-  assert.ok((res.body?.ids || []).includes(tutorialId));
 });
 
 test('GET species enrichit learned', async () => {
