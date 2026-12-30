@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Documentation — audit de l'interface de jeu de G&L
+
+- **`docs/AUDIT_GL_INTERFACE_2026-12-30.md`** : écrans d'élève, tablette d'équipe, projection et console du prof mesurés
+  de 360 à 1 920 px de large. Trois défauts importants (fiche d'espèce sans bouton de fermeture sur téléphone, barre du
+  haut coupée sur tablette debout, cases du chemin qui se recouvrent), les autres constats, et six lots proposés.
+
 ### Ajouté et corrigé — la cloche de G&L, le groupe des espèces et la carte de la Visite
 
 - **La cloche de G&L mène au bon écran** : sous un avis, un bouton ouvre « Mon sac », « Mes pages », « Les pages de
