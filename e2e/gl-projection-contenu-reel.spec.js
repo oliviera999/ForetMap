@@ -68,7 +68,8 @@ function releverLaScene() {
       for (let a = el; a && a !== racine.parentElement && !coupe; a = a.parentElement) {
         // Une surcouche (question) sort de la colonne exprès : la colonne ne la coupe pas.
         if (a.classList.contains('gl-projection__surcouche')) break;
-        if (getComputedStyle(a).overflow === 'visible') continue;
+        const style = getComputedStyle(a);
+        if (style.overflow === 'visible' || style.display === 'contents') continue;
         const b = a.getBoundingClientRect();
         // 3 px de jeu : la boîte d'une ligne dépasse un peu ses lettres.
         if (
@@ -86,13 +87,15 @@ function releverLaScene() {
     }
   }
   // 2. Boutons entiers à l'écran et dans la colonne.
+  // En grand plateau, la colonne se défait (`display: contents`) : ses boutons sont au bandeau.
+  const grand = racine.classList.contains('gl-projection--grand');
   const cote = document.querySelector('.gl-projection__cote').getBoundingClientRect();
   for (const b of racine.querySelectorAll('button')) {
     if (b.closest(hors) || !visible(b)) continue;
     const r = b.getBoundingClientRect();
     if (r.left < -1 || r.top < -1 || r.right > L + 1 || r.bottom > H + 1)
       fautes.push(`bouton hors de l'écran : ${nom(b)}`);
-    if (b.closest('.gl-projection__cote') && !b.closest('.gl-projection__surcouche'))
+    if (!grand && b.closest('.gl-projection__cote') && !b.closest('.gl-projection__surcouche'))
       if (r.bottom > cote.bottom + 1) fautes.push(`bouton hors de la colonne : ${nom(b)}`);
   }
   // Le cadre de la commande, bord du bas compris, tient dans sa place.
@@ -194,9 +197,11 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
       for (const faute of await page.evaluate(releverLaScene)) {
         bilan.push(`${scene} · ${taille} · ${faute}`);
       }
+      // Pendant la fouille, le plateau est en grand : l'équipe active se lit au bandeau seul.
+      const grand = (await page.getByTestId('gl-projection').getAttribute('data-grand')) || '';
       for (const selecteur of [
         '[data-testid="gl-projection-action"]',
-        '.gl-projection__team.is-active',
+        ...(grand ? [] : ['.gl-projection__team.is-active']),
         ...voir,
       ]) {
         const cibles = page.locator(selecteur);
@@ -208,11 +213,13 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
             bilan.push(`${scene} · ${taille} · pas entier à l'écran : ${selecteur}`);
         }
       }
-      // La taille du plateau ne change pas pendant le tour.
+      // Au repos, la taille du plateau ne change pas pendant le tour.
+      if (grand !== (scene === '3-fouille' ? 'fouille' : ''))
+        bilan.push(`${scene} · ${taille} · grand plateau : « ${grand} »`);
       const b = await page.getByTestId('gl-projection-board').boundingBox();
       const boite = `${Math.round(b.width)}x${Math.round(b.height)}`;
-      tailleDuPlateau[taille] ||= boite;
-      if (tailleDuPlateau[taille] !== boite)
+      if (!grand) tailleDuPlateau[taille] ||= boite;
+      if (!grand && tailleDuPlateau[taille] !== boite)
         bilan.push(
           `${scene} · ${taille} · le plateau passe de ${tailleDuPlateau[taille]} à ${boite}`,
         );
@@ -238,6 +245,10 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     await poster('/tenir/lancer', { mode: 'physique', teamId: active, faces: [1, 1] });
     await expect(commande.locator('button[data-geste="fouiller"]')).toBeVisible();
     await expect(page.getByTestId('gl-projection-page-a-lire')).toHaveCount(3, { timeout: 40_000 });
+    // Le déplacement se montre en grand, puis la mise en page revient.
+    await expect(page.getByTestId('gl-projection')).not.toHaveAttribute('data-grand', /./, {
+      timeout: 20_000,
+    });
     await mesurer('2-apres-jet', ['[data-testid="gl-projection-page-a-lire"]']);
   });
 
@@ -338,6 +349,10 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     const repondre = commande.locator('button[data-geste="repondre"]');
     await expect(repondre).toBeVisible();
     await expect(page.getByTestId('gl-projection-action')).toContainText('répondez à la question');
+    // En grand, « Répondre » est déjà là ; la suite se mesure une fois la mise en page revenue.
+    await expect(page.getByTestId('gl-projection')).not.toHaveAttribute('data-grand', /./, {
+      timeout: 20_000,
+    });
     await mesurer('7-question-due', ['[data-geste="repondre"]']);
     await repondre.click();
     const choix = commande.getByTestId('gl-tenir-choix');

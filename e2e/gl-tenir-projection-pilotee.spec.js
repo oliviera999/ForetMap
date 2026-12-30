@@ -244,7 +244,10 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
     // 3. La bonne réponse avance d'une case (rang 6, une péripétie) : « On passe » au tableau,
     //    puis la sonde arme le plateau projeté.
     const onPasse = page.getByRole('button', { name: 'On passe' });
-    const consigneSonde = commande.getByText('Sondez le paysage : touchez un dessin.');
+    // Plateau armé : il passe en grand, et la consigne se lit au bandeau.
+    const consigneSonde = page
+      .getByTestId('gl-projection-action')
+      .getByText('sondez le paysage', { exact: false });
     // La péripétie attend la fin du verdict (file des surcouches) : la consigne de la sonde peut
     // paraître avant elle, dans la colonne (projection-3). On attend la péripétie, on la passe.
     await expect(onPasse).toBeVisible({ timeout: 60_000 });
