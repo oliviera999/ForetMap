@@ -265,13 +265,15 @@ describe('GLTopBar', () => {
           tabs: filterGlTabs({ ...options, showStaffAdminUi: true }),
           activeTab: 'mj',
           auth: { displayName: 'MJ Test', userType: 'gl_admin' },
+          canSwitchGlPlayerView: true,
           table: false,
         }),
       );
+      // Sa barre tient sur deux rangées (marque et compte, puis onglets) : cf. `.gl-topbar--prof`.
+      expect(document.querySelector('.gl-topbar')).toHaveClass('gl-topbar--prof');
       const onglets = screen.getAllByRole('tab');
       expect(onglets.map((o) => o.querySelector('.gl-tab-label').textContent)).toEqual([
         'Console du prof',
-        'Mon sac',
         'Le chemin',
         'Le carnet',
         'La nature',

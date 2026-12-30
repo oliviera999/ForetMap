@@ -17,7 +17,7 @@ function renderSettings(props = {}) {
 describe('GLTenirSettings', () => {
   test('rend les interrupteurs, la surface et les plafonds', () => {
     renderSettings();
-    expect(screen.getByText(/Tenir à deux \(mouture v2\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Une seule monnaie, la gemme/)).toBeInTheDocument();
     // « Tenir à deux » est le seul jeu (décision 16) : la mouture ne se coupe plus d'ici.
     expect(screen.queryByText(/Mouture « Tenir à deux » active/)).toBeNull();
     expect(screen.getByText('Surface par défaut d’une nouvelle partie')).toBeInTheDocument();

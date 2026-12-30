@@ -80,7 +80,12 @@ en bas :
   clore ? ».
 - **« Menu »** rend tout le reste : la barre et ses onglets, la carte de la partie (« Démarrer », « Pause »,
   « Terminer »), les onglets de la console (« Parties », « Équipes & effectifs »…), « Actualiser », « Tout au
-  tableau » (ou « Rendre la main aux équipes ») et « Quitter l'écran du tour ». « Réduire le menu » les range.
+  tableau » (ou « Rendre la main aux équipes ») et « Quitter l'écran du tour ». « Réduire le menu » les range. La
+  barre tient sur deux rangées, le compte puis les onglets ; sur un écran étroit, la rangée des onglets défile.
+- **Une page rechargée rouvre votre partie**, tant que l'onglet du navigateur reste ouvert et que vous ne vous
+  déconnectez pas. À la première ouverture, la liste « Parties » montre la seule classe qui a une partie en cours ;
+  s'il y en a plusieurs, ou aucune, la première de vos classes. Une classe que vous choisissez reste choisie.
+- **« Le chemin » sans partie ouverte** le dit, et « Ouvrir la console du prof » y mène.
 - **Les demandes**, seulement s'il y en a : une ligne par chose qui attend votre geste, la plus ancienne en haut — dés à valider (dés
   physiques), sorts du Travail à honorer (« Honorer », ou « Refuser et rembourser »), défis de case à juger
   (« Relevé » recule le voile de deux cases, « Pas encore » ne fait rien), Lettres à relire, Mentorats à écouter,

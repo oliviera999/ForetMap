@@ -6,6 +6,7 @@ import { brandText } from '../../shared/brand/brandText.js';
 import { GLMascotRenderer } from './GLMascotRenderer.jsx';
 import { GL_MASCOT_STATE } from '../hooks/useGLMascotStateMachine.js';
 import { GLButton } from './ui/GLButton.jsx';
+import { GLSelect } from './ui/GLSelect.jsx';
 import { useGLMascotCatalog } from '../context/GLMascotCatalogContext.jsx';
 
 const TYPE_FILTERS = [
@@ -142,9 +143,9 @@ export function GLMascotsAdminView({ gameState, onReloadGame }) {
         <h3 id="gl-mascot-assign-heading">Assignation catalogue</h3>
 
         <div className="gl-mascots-controls">
-          <label>
+          <label className="gl-champ-en-ligne">
             Équipe
-            <select
+            <GLSelect
               value={selectedTeamId}
               onChange={(event) => setSelectedTeamId(event.target.value)}
               disabled={teams.length === 0}
@@ -152,10 +153,10 @@ export function GLMascotsAdminView({ gameState, onReloadGame }) {
               {teams.length === 0 ? <option value="">Aucune équipe</option> : null}
               {teams.map((team) => (
                 <option key={team.id} value={team.id}>
-                  {team.name} ({team.type})
+                  {team.name} ({mascotPeopleLabel(team.type)})
                 </option>
               ))}
-            </select>
+            </GLSelect>
           </label>
           <div className="gl-mascots-filters" role="group" aria-label="Filtres">
             {TYPE_FILTERS.map((f) => (
@@ -170,20 +171,20 @@ export function GLMascotsAdminView({ gameState, onReloadGame }) {
               </button>
             ))}
           </div>
-          <label>
-            État preview
-            <select
+          <label className="gl-champ-en-ligne">
+            Aperçu
+            <GLSelect
               value={previewState}
               onChange={(event) => setPreviewState(event.target.value)}
               disabled={previewEligibleCount === 0}
               title={previewEligibleCount === 0 ? 'Aucune mascotte animée dans le catalogue' : ''}
             >
-              <option value={GL_MASCOT_STATE.IDLE}>Idle</option>
-              <option value={GL_MASCOT_STATE.WALKING}>Walking</option>
-              <option value={GL_MASCOT_STATE.TALKING}>Talking</option>
-              <option value={GL_MASCOT_STATE.HAPPY}>Happy</option>
-              <option value={GL_MASCOT_STATE.SAD}>Sad</option>
-            </select>
+              <option value={GL_MASCOT_STATE.IDLE}>Au repos</option>
+              <option value={GL_MASCOT_STATE.WALKING}>Marche</option>
+              <option value={GL_MASCOT_STATE.TALKING}>Parle</option>
+              <option value={GL_MASCOT_STATE.HAPPY}>Contente</option>
+              <option value={GL_MASCOT_STATE.SAD}>Triste</option>
+            </GLSelect>
           </label>
         </div>
 

@@ -54,6 +54,31 @@ describe('GLSettingsView', () => {
     expect(screen.getByText('Complet libre')).toBeTruthy();
   });
 
+  test('sections repliées à l’arrivée ; une saisie s’enregistre même si sa section se referme', async () => {
+    window.localStorage.clear();
+    const { container } = render(<GLSettingsView />);
+    await waitFor(() => expect(screen.getByText('Profils de séance')).toBeTruthy());
+    const sections = [...container.querySelectorAll('details.admin-section')];
+    expect(sections.length).toBeGreaterThanOrEqual(8);
+    expect(sections.every((section) => !section.open)).toBe(true);
+    expect(screen.getByLabelText('Titre plateforme').closest('details')).toBeNull();
+
+    const regles = screen.getByText('Règles de la partie').closest('details');
+    regles.open = true;
+    const points = regles.querySelector('input[type="number"]');
+    fireEvent.change(points, { target: { value: '5' } });
+    regles.open = false;
+    await waitFor(
+      () =>
+        expect(apiGlMock).toHaveBeenCalledWith(
+          expect.stringMatching(/settings\/gameplay\.default_(health|power)_points$/),
+          'PUT',
+          { value: 5 },
+        ),
+      { timeout: 4000 },
+    );
+  });
+
   test('appliquer le profil MJ + tours envoie les PUT gameplay attendus', async () => {
     render(<GLSettingsView />);
     await waitFor(() => expect(screen.getByText('MJ + tours')).toBeTruthy());
@@ -108,6 +133,8 @@ describe('GLSettingsView', () => {
     await waitFor(() => {
       expect(screen.getByTestId('gl-market-vitality-warning')).toBeInTheDocument();
     });
+    // Visible d'emblée : pas dans une section repliée.
+    expect(screen.getByTestId('gl-market-vitality-warning').closest('details')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Activer la vitalité' }));
     await waitFor(() => {
       expect(

@@ -79,6 +79,79 @@ describe('useGlGameRuntime', () => {
     resetGlSocketClientForTests();
   });
 
+  describe('la partie ouverte par le prof survit au rechargement', () => {
+    const CLE = 'gl.console.partieOuverte';
+    const prof = (userId = '3') =>
+      defaultProps({
+        auth: { userType: 'gl_admin', userId, displayName: 'Prof Test' },
+        isAdmin: true,
+        showStaffAdminUi: true,
+        showsPlayerChrome: false,
+      });
+    const partie = (id) => ({ game: { id, status: 'live' }, teams: [] });
+
+    beforeEach(() => window.sessionStorage.clear());
+
+    it('notée à l’ouverture, rouverte au montage suivant', async () => {
+      mockApiRoutes({ '/api/gl/games/42': partie(42) });
+      const { result, unmount } = renderRuntime(prof());
+      expect(result.current.activeGameId).toBeNull();
+      act(() => result.current.setActiveGameId(42));
+      await waitFor(() => expect(result.current.gameState?.game?.id).toBe(42));
+      unmount();
+
+      const { result: suivant } = renderRuntime(prof());
+      expect(suivant.current.activeGameId).toBe(42);
+      await waitFor(() => expect(suivant.current.gameState?.game?.id).toBe(42));
+    });
+
+    it.each([403, 404])('refusée ou disparue (%i) : la liste, sans erreur', async (status) => {
+      window.sessionStorage.setItem(CLE, JSON.stringify({ compte: 'gl_admin:3', gameId: 42 }));
+      mockApiRoutes({
+        '/api/gl/games/42': () => {
+          throw Object.assign(new Error('Partie introuvable'), { status });
+        },
+      });
+      const props = prof();
+      const { result } = renderRuntime(props);
+      expect(result.current.activeGameId).toBe(42);
+      await waitFor(() => expect(result.current.activeGameId).toBeNull());
+      expect(window.sessionStorage.getItem(CLE)).toBeNull();
+      expect(props.setError).not.toHaveBeenCalledWith('Partie introuvable');
+    });
+
+    it('ne passe pas d’un compte à l’autre, ni à un élève', async () => {
+      window.sessionStorage.setItem(CLE, JSON.stringify({ compte: 'gl_admin:3', gameId: 42 }));
+      mockApiRoutes({ '/api/gl/games/42': partie(42) });
+      const { result: autreProf, unmount } = renderRuntime(prof('4'));
+      expect(autreProf.current.activeGameId).toBeNull();
+      unmount();
+      const { result: eleve, unmount: fermer } = renderRuntime(defaultProps());
+      expect(eleve.current.activeGameId).toBeNull();
+      fermer();
+
+      // Changement de compte sans démontage : la partie du premier quitte l'écran.
+      const { result, rerender } = renderRuntime(prof());
+      await waitFor(() => expect(result.current.gameState?.game?.id).toBe(42));
+      rerender(prof('4'));
+      await waitFor(() => expect(result.current.activeGameId).toBeNull());
+      expect(result.current.gameState).toBeNull();
+    });
+
+    it('la vue d’un élève prise par le prof garde la partie, et ne note rien', async () => {
+      mockApiRoutes({ '/api/gl/games/42': partie(42) });
+      const { result, rerender } = renderRuntime(prof());
+      act(() => result.current.setActiveGameId(42));
+      await waitFor(() => expect(result.current.gameState?.game?.id).toBe(42));
+      const note = window.sessionStorage.getItem(CLE);
+      rerender(defaultProps());
+      expect(result.current.activeGameId).toBe(42);
+      expect(window.sessionStorage.getItem(CLE)).toBe(note);
+      rerender(prof());
+      expect(result.current.activeGameId).toBe(42);
+    });
+  });
+
   it('joueur connecté : charge chapitres/config/profil, pose la partie active et gameState', async () => {
     mockApiRoutes({
       '/api/gl/chapters': [{ id: 1, slug: 'ch1', title: 'Chapitre 1' }],

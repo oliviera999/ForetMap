@@ -187,4 +187,29 @@ test.describe('GL — la console du prof', () => {
     await expect(page.getByRole('heading', { name: 'Gestion utilisateurs' })).toBeVisible();
     await context.close();
   });
+
+  test('la barre tient sur deux rangées, et un rechargement rouvre la partie', async ({
+    browser,
+  }) => {
+    const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 4 });
+    const { context, page } = await ouvrirConsole(browser, ctx);
+    const barre = page.getByRole('banner');
+    await expect(page.getByRole('tab', { name: 'Administrer' })).toBeVisible();
+    for (const width of [1366, 1024, 768]) {
+      await page.setViewportSize({ width, height: 768 });
+      const { height } = await barre.boundingBox();
+      expect(height, `hauteur de la barre à ${width} px`).toBeLessThanOrEqual(130);
+    }
+    await page.setViewportSize(POSTE);
+
+    await page
+      .locator('tr', { hasText: ctx.game.name })
+      .getByRole('button', { name: 'Ouvrir' })
+      .click();
+    const bandeau = page.getByTestId('gl-tour-bandeau');
+    await expect(bandeau).toBeVisible();
+    await page.reload();
+    await expect(bandeau).toBeVisible();
+    await context.close();
+  });
 });

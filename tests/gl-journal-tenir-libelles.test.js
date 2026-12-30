@@ -91,7 +91,8 @@ test('jet de dés : bénéficiaire au camp nommé ; côté MJ préfixé par l’
   assert.match(joueur.body, /profite à l’équipe « Licornes B »/);
   const mj = present('tour_phase', { phase: 'souffle', roundNumber: 2 }, 1, false);
   assert.match(mj.body, /^L’équipe « Gnomes A » — /);
-  assert.match(mj.body, /Le voile peut avancer/);
+  // Le nom de la phase tel que les écrans l'affichent, jamais la clé du moteur.
+  assert.match(mj.body, /passe à « Le voile avance »\.$/);
 });
 
 test('recette du 15/12 (DEC-128) : en cours de phrase, le nom de l’équipe garde sa casse', () => {

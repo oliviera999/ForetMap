@@ -502,9 +502,29 @@
 }
 .gl-tour-screen__geste {
   display: flex;
-  flex: 1 1 auto;
+  /* La phrase du geste se plie sur deux lignes dans son bouton, au lieu de renvoyer « Menu »
+     seul à la ligne (1024 px). */
+  flex: 1 1 14rem;
   flex-wrap: wrap;
   gap: 0.35rem;
+}
+.gl-tour-screen__geste .gl-btn {
+  max-width: 100%;
+  line-height: var(--lh-tight);
+}
+/* Sans la place pour tout, c'est le geste qui passe dessous : « Menu » reste sur la première
+   ligne. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .gl-tour-screen__geste {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .gl-tour-screen__banner:has(.gl-demandes__pastille) .gl-tour-screen__geste {
+    flex-basis: 100%;
+    order: 1;
+  }
 }
 .gl-tour-screen__outils:empty {
   display: none;

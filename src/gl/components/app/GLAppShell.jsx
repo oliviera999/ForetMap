@@ -7,6 +7,7 @@ import { apiGL, getGlSession } from '../../services/apiGL.js';
 import { useGlSessionState } from '../../hooks/useGlSessionState.js';
 import { useGlGameRuntime } from '../../hooks/useGlGameRuntime.js';
 import { useGlLogout } from '../../hooks/useGlLogout.js';
+import { oublierPartieOuverte } from '../../utils/glPartieOuverte.js';
 import {
   GL_TAB_STORAGE_KEY,
   GL_VALID_TABS,
@@ -17,6 +18,7 @@ import {
   GL_ADMIN_TAB,
   GL_MONDE_TAB,
   GL_SEUIL_TAB,
+  GL_MJ_TAB,
   GL_COMPRENDRE_LABEL,
 } from '../../constants/app-runtime.js';
 import { isModuleEnabled } from '../../constants/modules.js';
@@ -108,6 +110,7 @@ const GLSeuilView = lazy(() =>
   import('../GLSeuilView.jsx').then((m) => ({ default: m.GLSeuilView })),
 );
 import { GLSousOnglets, panneauDeSousOnglet } from '../GLSousOnglets.jsx';
+import { GLCheminSansPartie } from '../mj/GLCheminSansPartie.jsx';
 import { FloatingDock } from '../../../shared/components/FloatingDock.jsx';
 import { GLNotificationsCenter } from '../GLNotificationsCenter.jsx';
 import { GLVoyageurGainToast } from '../GLVoyageurGainToast.jsx';
@@ -933,6 +936,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
     clearLocalData: glConfig?.clearLocalDataOnLogout !== false,
     onLeave: () => {
       logout();
+      oublierPartieOuverte();
       setGameState(null);
       setActiveGameId(null);
       setGlProfile(null);
@@ -1454,7 +1458,16 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
                       }
                     />
                   )}
-                  {tab === 'maps' ? ongletDuPlateau() : null}
+                  {tab === 'maps' ? (
+                    showStaffAdminUi && !gameState?.game ? (
+                      <GLCheminSansPartie
+                        chargement={!!activeGameId && !error}
+                        onOuvrirLaConsole={() => navigateTab(GL_MJ_TAB.id)}
+                      />
+                    ) : (
+                      ongletDuPlateau()
+                    )
+                  ) : null}
                   {navActiveTab === GL_CARNET_TAB.id ? (
                     <GLCarnetView
                       activeSubTab={resolveGlSubTab(GL_CARNET_TAB.id, tab, modules, navOptions)}

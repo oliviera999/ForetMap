@@ -136,10 +136,15 @@ la découverte.
 ### Pour le prof
 
 La **console du prof** (onglets « Parties », « Équipes & effectifs », « Jeu en direct », « Jouer le tour », « Défis »),
-les cinq onglets des élèves, puis le journal, les statistiques, les sorts, et « Administrer » : les
-contenus, la gestion des comptes et des mascottes, les réglages de la plateforme.
+les onglets des élèves sauf « Mon sac » (« Le chemin », « Le carnet », « La nature », « La caravane »), puis le journal,
+les statistiques, les sorts, et « Administrer » : les contenus, la gestion des comptes et des mascottes, les réglages
+de la plateforme. « Mon sac » appartient à l'élève : le prof le voit en prenant la vue d'un élève.
 
 ## Ce que règle l'admin
+
+Dans « Administrer », « Réglages plateforme » : le titre et l'accès sans compte en haut, puis une section repliée par
+famille (charte visuelle, règles de la partie, affichage de la carte, carnet et sorts, « Tenir à deux »,
+conditionnement par QCM, modules). Un clic sur le titre l'ouvre ; l'appareil se souvient de ce choix.
 
 - **Modules** : chaque brique s'allume ou s'éteint (« Mon sac », Marché, forum, sorts, journaux, intro, aide,
   sons, notifications…). L'interrupteur « Table de jeu » habille le plateau et les écrans (plateau gravé,

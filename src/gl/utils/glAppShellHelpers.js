@@ -226,9 +226,10 @@ export function toGameViewModel(raw) {
  * Barre de la session.
  * - **Élève** : les cinq onglets, dans l'ordre du parcours (un regroupement sans sous-onglet
  *   visible est absent ; « Mon sac » suit son module).
- * - **Prof** (`showStaffAdminUi`) : Console du prof d'abord, les cinq onglets dans le même ordre,
- *   puis les vues qu'il garde seul (journal, statistiques, sortilèges), puis
- *   « Administrer ».
+ * - **Prof** (`showStaffAdminUi`) : Console du prof d'abord, les onglets de l'élève dans le même
+ *   ordre, sauf « Mon sac » (l'espace personnel d'un élève : le serveur le refuse au prof), puis
+ *   les vues qu'il garde seul (journal, statistiques, sortilèges), puis « Administrer ». En vue
+ *   joueur ou en prenant la place d'un élève, il a la barre de l'élève, sac compris.
  * - **Session invitée** : sa barre d'avant (Mode Découverte, vitrine des parents).
  */
 export function filterGlTabs({
@@ -262,5 +263,6 @@ export function filterGlTabs({
   const staffViews = GL_STAFF_VIEW_TABS.filter(
     (tab) => !tab.module || isModuleEnabled(modules, tab.module),
   );
-  return [GL_MJ_TAB, ...playerTabs, ...staffViews, GL_ADMIN_TAB];
+  const sansLeSac = playerTabs.filter((tab) => tab.id !== GL_SEUIL_TAB.id);
+  return [GL_MJ_TAB, ...sansLeSac, ...staffViews, GL_ADMIN_TAB];
 }
