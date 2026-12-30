@@ -39,7 +39,8 @@ la mascotte), configurable dans `interactionProfile` comme les autres événemen
 Runtime : le **moteur de comportement partagé** (`src/shared/mascot/mascotBehaviorEngine.js`,
 `resolveTriggerAction` / `runBehaviorAction`) est consommé par la visite
 (**`useAmbientMascotBehavior`** + tap) **et** par le plateau GL
-(**`useGLBoardAmbientBehavior`**, par équipe). Il lance les déclencheurs `periodic`
+(**`useGLMascottesVivantes`**, par équipe : les déclencheurs d'un pack y remplacent les petits
+gestes communs). Il lance les déclencheurs `periodic`
 (respecte `prefers-reduced-motion`) ; `resolveVisitMascotState({ extraStates })` accepte les états
 personnalisés du pack actif. Côté **GL**, le pack JSON accepte `states[].label` et un tableau
 `triggers` (mêmes types) ; les packs publiés du studio ForêtMap transmettent leurs `customStates` et
