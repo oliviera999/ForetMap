@@ -295,9 +295,10 @@ test('rows : refus lisibles, rien d’écrit', async () => {
   assert.deepEqual(await dump(), before);
 });
 
-test('hors bypass RGPD, l’annulation ne montre pas une ligne nominative', async () => {
+test('hors bypass RGPD, une écriture nominative est refusée avant toute lecture', async () => {
   fx.enableMcpEnv({ ...ENV, MCP_PRIVACY_BYPASS: 'false' });
   resetToolDefsForTests();
+  const before = await queryOne('SELECT display_name FROM users WHERE id = ?', [admin.id]);
   const r = await call('foretmap_rows', {
     action: 'update',
     table: 'users',
@@ -305,9 +306,11 @@ test('hors bypass RGPD, l’annulation ne montre pas une ligne nominative', asyn
     values: { display_name: 'Compte d’essai' },
     dry_run: true,
   });
-  assert.equal(r.isError, false, r.text);
-  assert.equal(r.data.undo_available, false);
-  assert.match(r.data.undo_reason, /nominatives/);
+  assert.equal(r.isError, true, r.text);
+  assert.match(r.text, /users/);
+  assert.match(r.text, /bypass RGPD/);
+  const after = await queryOne('SELECT display_name FROM users WHERE id = ?', [admin.id]);
+  assert.equal(after.display_name, before.display_name);
 });
 
 test('bourse écrite en direct : l’avertissement dit ce qui manque', async () => {

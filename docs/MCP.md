@@ -594,7 +594,8 @@ Trois voies d'écriture, de la plus sûre à la plus brute :
    Par défaut (`mcp.write_mode=direct`), `foretmap_content_change` écrit tout de suite ; en
    `plan`, seul plan → apply est exposé.
 3. **SQL d'écriture** (`foretmap_sql_execute`, § 13) : corrections de données seulement — il
-   contourne la logique métier.
+   contourne la logique métier. Sans bypass RGPD, il refuse les tables nominatives et les
+   traces d'élèves, y compris lues par sous-requête (`INSERT … SELECT`, `UPDATE … SET x = (SELECT …)`).
 
 ### Pont API interne (`foretmap_api`)
 
@@ -1338,6 +1339,9 @@ mêmes droits, refus, plafond, confirmation et journal (`lib/mcp/sqlWrite/`).
 - Réponse avec une **`migration_sql`** idempotente à verser par PR pour le corpus semé.
 - Colonnes secrètes refusées, y compris dans la liste d'un `INSERT` / `REPLACE` ; un `INSERT` /
   `REPLACE` **sans** liste de colonnes est refusé.
+- Sans bypass RGPD (`mcp.privacy_bypass` inactif ou permission absente), toute table de la liste
+  noire ou en agrégat seul est refusée à l'écriture, y compris si elle n'apparaît que dans une
+  sous-requête. Avec le bypass, l'admin peut encore corriger ces tables (hors secrets).
 - **Contourne la logique métier** : pour les tâches, projets, inscriptions et validations,
   utiliser `foretmap_tasks` / `foretmap_api`.
 

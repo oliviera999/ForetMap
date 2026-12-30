@@ -13,6 +13,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Les passages en italique s'y affichaient avec leurs astérisques, et les retours à la ligne disparaissaient. Elle se
   lit maintenant comme au tableau (`DEC-116`).
+### Corrigé — connecteur : le SQL d’écriture respecte le bypass RGPD
+
+- Sans bypass RGPD, `foretmap_sql_execute`, `foretmap_sql_batch` et `foretmap_rows` refusent
+  d’écrire dans une table nominative ou une trace d’élève, et refusent aussi de **lire** ces
+  tables par sous-requête. Avant, un `UPDATE plants SET description = (SELECT email FROM users …)`
+  recopiait un e-mail dans une fiche visible, alors que `foretmap_sql_select` refusait déjà
+  `users`.
+
 ### Corrigé — images et noms d'espèces des mondes de G&L (suite de l'audit du 29 décembre)
 
 - **La nuit polaire est refaite** : gnomes et licornes marchent côte à côte sous les aurores. L'ancienne image montrait un
