@@ -316,6 +316,7 @@ body.gl-body {
 /* Barre du prof, hors téléphone : deux rangées. Marque et compte, puis les onglets sur une seule
    ligne, qui défile quand elle ne tient pas. */
 .gl-topbar--prof {
+  container: gl-barre-prof / inline-size;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 8px 0;
   align-items: center;
@@ -362,7 +363,7 @@ body.gl-body {
   white-space: nowrap;
 }
 
-@media (max-width: 1279px) {
+@container gl-barre-prof (max-width: 1279px) {
   .gl-topbar--prof .gl-tabs {
     gap: 4px;
   }

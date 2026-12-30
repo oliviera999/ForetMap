@@ -186,8 +186,19 @@
   border: 1px solid var(--gl-border);
   border-radius: var(--gl-radius-md);
   background: var(--gl-accent-info);
-  /* Sur ce bleu clair, l'encre douce commune ne tient que 4,04:1 (4,5 demandé). */
-  --ink-soft: var(--gl-color-text-muted);
+}
+/* Sur ce bleu clair, l'encre douce commune ne tient que 4,04:1 (4,5 demandé). */
+.gl-gameplay-block
+  :is(
+    .hint,
+    .muted,
+    .fm-field__hint,
+    .fm-surface-field__hint,
+    .fm-label--filter,
+    .fm-table th,
+    .fm-data-card-label
+  ) {
+  color: var(--gl-color-text-muted);
 }
 
 .gl-gameplay-block h3 {
