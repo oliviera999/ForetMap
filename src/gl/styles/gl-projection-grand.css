@@ -245,7 +245,7 @@
   .gl-projection.gl-projection--grand-armee {
     /* Quatre lignes d'indices, ou le bandeau sur la commande. */
     --gl-pj-sous: max(
-      calc(4.9 * var(--gl-pj-bande-corps)),
+      calc(5.15 * var(--gl-pj-bande-corps)),
       calc(var(--gl-pj-geste) + 30px + var(--gl-pj-pad))
     );
     --gl-pj-haut-max: calc(100dvh - 3 * var(--gl-pj-pad) - var(--gl-pj-sous));
