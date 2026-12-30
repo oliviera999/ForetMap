@@ -4058,14 +4058,14 @@
  * 2. Les équipes en figurines : un socle de bois sous le sprite (`GL_socle`, sinon une ellipse),
  *    un fanion derrière, sur sa hampe, à la couleur de l'équipe (un seul nom). Sous le voile, le
  *    fanion pâlit. La taille du pion suit celle des cases (`--gl-pion-l`, posée par le plateau,
- *    7 % de sa largeur au moins) ; il marche case par case avec son socle (même élément).
+ *    8 % de sa largeur au moins) ; il marche case par case avec son socle (même élément).
  */
 .gl-board-mascot__socle {
   position: absolute;
-  left: 15%;
-  bottom: -6%;
+  left: 18%;
+  bottom: -8%;
   z-index: -1;
-  width: 70%;
+  width: 64%;
   aspect-ratio: 10 / 3;
   border-radius: 50%;
   /* Repli : #7a5535 → #3f2a17, du cuir et du chêne de la table. */
@@ -4077,6 +4077,8 @@
   pointer-events: none;
 }
 .gl-board-mascot__socle--image {
+  /* Les pieds au milieu du plateau de bois, sur l'image peinte. */
+  bottom: -20%;
   background: none;
   box-shadow: none;
   aspect-ratio: auto;
@@ -4088,9 +4090,9 @@
 }
 .gl-board-mascot__fanion {
   position: absolute;
-  left: var(--gl-fanion-x, 74%);
+  left: var(--gl-fanion-x, 80%);
   width: 2px;
-  bottom: 2%;
+  bottom: 0;
   z-index: -1;
   height: var(--gl-fanion-h, 125%);
   transform: scaleX(var(--gl-fanion-sens, 1));
