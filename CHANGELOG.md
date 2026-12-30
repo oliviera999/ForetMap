@@ -9,6 +9,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : la carte en plein écran et des mascottes vivantes
+
+- **La carte remplit son cadre**, sans sa bordure de pierre, et suit la mascotte de l'équipe. « Toute la carte » montre
+  le chemin entier. Une image de plateau déposée par le prof garde ses bords.
+- **Elle passe en plein écran** pendant un déplacement et une fouille, ou au toucher, sur l'écran d'équipe comme à la
+  projection ; « Fermer » ou Échap la referme. La projection a aussi un bouton plein écran (`DEC-207`).
+- **Des gestes au repos** pour chaque mascotte et pour l'oiseau, chacun à son rythme, sans jamais donner d'indice.
+  Ils s'arrêtent pendant une question, une lecture ou une fouille (`DEC-208`).
+
+### Corrigé — G&L : mascottes, oiseau et médaillon d'Olu
+
+- Les mascottes des équipes sont plus grandes, nettes et toutes à la même échelle ; un nom ne cache plus un visage.
+- L'oiseau vole avec ses vraies images au lieu de sa silhouette, et se pose sur le point touché.
+- Le médaillon d'Olu est plus grand, net, et le même partout ; une image manquée revient après une coupure réseau.
+
 ### Corrigé — G&L : la médiathèque reconnaît les musiques du jeu
 
 - Le contrôle de la médiathèque signalait dix musiques « obligatoires manquantes » alors que le jeu les joue sous leur nom
