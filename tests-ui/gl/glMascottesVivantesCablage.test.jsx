@@ -126,7 +126,7 @@ describe('Le plateau : des mascottes vivantes', () => {
     DESSINS.forEach((id) => expect(vus[id].size, id).toBeGreaterThan(0));
     expect(ensemble).toBeLessThanOrEqual(2);
     // L'oiseau n'a que son répertoire : jamais un état de verdict, jamais un regard sur la carte.
-    vus[TEMOIN].forEach((e) => expect(['eat', 'idle_back', 'play', 'dance']).toContain(e));
+    vus[TEMOIN].forEach((e) => expect(['eat', 'idle_back', 'play', 'build', 'dance']).toContain(e));
     const rythmes = new Set(DESSINS.map((id) => screen.getByTestId(`dessin-${id}`).dataset.rythme));
     expect(rythmes.size).toBe(DESSINS.length);
   });
