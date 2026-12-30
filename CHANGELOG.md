@@ -9,6 +9,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté et corrigé — la cloche de G&L, le groupe des espèces et la carte de la Visite
+
+- **La cloche de G&L mène au bon écran** : sous un avis, un bouton ouvre « Mon sac », « Mes pages », « Les pages de
+  la caravane » ou « Forum ». Un badge déplie « Mes badges », une Lettre ou un Mentorat à reprendre descend à « Mes sorts ». L'avis ouvert est
+  marqué lu. Pas de bouton si l'écran est fermé pour l'élève, pendant une question, ni sur les avis déjà reçus (migration `453`).
+- **Le groupe d'une espèce G&L se choisit dans l'éditeur** : champ « Groupe dans la classification » de la « Saisie
+  manuelle », avec les groupes de l'arbre commun. Un import de tableur garde le groupe déjà choisi.
+- **Visite, plan et plateau : la carte retrouve sa vue** quand on ferme une fiche. Si le cadre changeait de taille pendant
+  le retour (le bandeau qui revient), la carte s'arrêtait à mi-chemin et restait agrandie.
+
 ### Corrigé — images et noms d'espèces des mondes de G&L (suite de l'audit du 29 décembre)
 
 - **La nuit polaire est refaite** : gnomes et licornes marchent côte à côte sous les aurores. L'ancienne image montrait un

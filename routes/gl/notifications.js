@@ -6,6 +6,7 @@
  *
  *  - `GET    /`          les notifications du joueur connecté, les plus récentes d'abord ;
  *  - `POST   /read-all`  « Tout marquer lu » ;
+ *  - `POST   /:id/read`  l'avis que le joueur vient d'ouvrir ;
  *  - `DELETE /`          « Vider ».
  *
  * Le compte vient toujours du jeton, jamais de la requête. Réservé aux joueurs : une tablette
@@ -20,6 +21,7 @@ const { requireGlAuth } = require('../../middleware/requireGlAuth');
 const { requireModuleEnabled } = require('../../lib/shared/moduleGate');
 const {
   listGlNotifications,
+  markGlNotificationRead,
   markAllGlNotificationsRead,
   clearGlNotifications,
 } = require('../../lib/glNotifications');
@@ -57,6 +59,17 @@ router.post(
   asyncHandler(async (req, res) =>
     res.json({ ok: true, updated: await markAllGlNotificationsRead(req.glPlayerId) }),
   ),
+);
+
+router.post(
+  '/:id/read',
+  asyncHandler(async (req, res) => {
+    const id = String(req.params.id || '');
+    if (!/^[1-9]\d{0,18}$/.test(id) || !(await markGlNotificationRead(req.glPlayerId, id))) {
+      return res.status(404).json({ error: 'Notification introuvable' });
+    }
+    return res.json({ ok: true });
+  }),
 );
 
 router.delete(

@@ -5,6 +5,8 @@ import { apiGL } from '../services/apiGL.js';
 
 const PAGE_SIZE = 50;
 const AUCUNE = [];
+/** Les avis du serveur se distinguent ainsi des avis locaux du centre. */
+const PREFIXE = 'srv-';
 
 /** Groupe du centre pour chaque genre d'avis du serveur (`lib/glNotifications.js`). */
 const CATEGORIE_PAR_GENRE = Object.freeze({
@@ -19,11 +21,12 @@ const CATEGORIE_PAR_GENRE = Object.freeze({
 
 function depuisLeServeur(row) {
   return {
-    id: `srv-${row.id}`,
+    id: `${PREFIXE}${row.id}`,
     key: row.key || null,
     category: CATEGORIE_PAR_GENRE[row.kind] || 'system',
     title: String(row.title || ''),
     body: String(row.body || ''),
+    cible: row.cible || null,
     ts: Date.parse(row.created_at || '') || Date.now(),
     read: !!row.read,
   };
@@ -35,7 +38,8 @@ function depuisLeServeur(row) {
  * l'onglet. Une lecture qui n'aboutit pas laisse la liste en place.
  * @param {string|null} accountKey compte joueur (`gl_player:<id>`), sinon rien
  * @param {string|null} token
- * @returns {{ items: object[], markAllRead: () => void, clear: () => void }}
+ * @returns {{ items: object[], markRead: (id: string) => void, markAllRead: () => void,
+ *   clear: () => void }}
  */
 export function useGLServerNotifications(accountKey, token) {
   const compte = accountKey && token ? accountKey : null;
@@ -106,11 +110,22 @@ export function useGLServerNotifications(accountKey, token) {
     apiGL('/api/gl/notifications/read-all', 'POST').catch(() => setRelecture((n) => n + 1));
   }, [nonLues]);
 
+  const markRead = useCallback((id) => {
+    if (!String(id).startsWith(PREFIXE)) return;
+    setState((prev) => ({
+      ...prev,
+      items: prev.items.map((item) => (item.id === id ? { ...item, read: true } : item)),
+    }));
+    apiGL(`/api/gl/notifications/${String(id).slice(PREFIXE.length)}/read`, 'POST').catch(() =>
+      setRelecture((n) => n + 1),
+    );
+  }, []);
+
   const clear = useCallback(() => {
     if (!nonVide) return;
     setState((prev) => ({ ...prev, items: AUCUNE }));
     apiGL('/api/gl/notifications', 'DELETE').catch(() => setRelecture((n) => n + 1));
   }, [nonVide]);
 
-  return { items, markAllRead, clear };
+  return { items, markRead, markAllRead, clear };
 }

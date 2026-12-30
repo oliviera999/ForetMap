@@ -414,6 +414,9 @@ export function GLSeuilView({
    * tant que la partie se charge. Omis : sans partie, `GL_table_bois`.
    */
   plateau = undefined,
+  /** Où descendre à l'arrivée (un avis de la cloche) : `badges`, `sorts`, ou `null`. */
+  endroit = null,
+  onEndroitAtteint = null,
 }) {
   const {
     data,
@@ -455,6 +458,18 @@ export function GLSeuilView({
   const copiste = useCopisteMarges({ actif: !!data && !ferme });
   // L'album d'Olu (`DEC-198`) : de même, à la veillée seulement.
   const { album } = useAlbumOlu({ actif: !!data && !ferme });
+  // « Mes badges » attend sa propre lecture : c'est la ligne elle-même qui s'ouvre et défile.
+  const versLesSorts = !!data && endroit === 'sorts';
+  useEffect(() => {
+    if (!versLesSorts) return;
+    document.getElementById('gl-seuil-grimoire')?.scrollIntoView?.({ behavior: 'smooth' });
+    onEndroitAtteint?.();
+  }, [versLesSorts, onEndroitAtteint]);
+  // Sac fermé pendant un tour : rien à montrer, et rien ne s'ouvrira tout seul après.
+  const oublierEndroit = ferme && !!endroit;
+  useEffect(() => {
+    if (oublierEndroit) onEndroitAtteint?.();
+  }, [oublierEndroit, onEndroitAtteint]);
   const table = useGlTableDeJeu(tableDeJeuActive(modules), plateau);
   const [levelUp, setLevelUp] = useState(null);
   const [gesture, setGesture] = useState(null);
@@ -856,7 +871,11 @@ export function GLSeuilView({
       {/* En bas, deux lignes : les badges (repliés), les pages de la caravane (un lien). */}
       <div className="gl-seuil-lignes" data-testid="gl-seuil-lignes">
         {/* Badges individuels (moteur commun) : paliers Fil / Nœud / Étoffe, célébration privée. */}
-        <GLSeuilBadges modules={modules} />
+        <GLSeuilBadges
+          modules={modules}
+          ouvrir={endroit === 'badges'}
+          onOuvert={onEndroitAtteint}
+        />
         {pagesTotal > 0 ? (
           <div className="gl-seuil-repli">
             <button

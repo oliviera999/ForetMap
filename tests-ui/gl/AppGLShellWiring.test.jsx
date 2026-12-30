@@ -79,7 +79,7 @@ vi.mock('../../src/gl/components/GLMapView.jsx', () => ({
   ),
 }));
 vi.mock('../../src/gl/components/GLSeuilView.jsx', () => ({
-  GLSeuilView: () => <div data-testid="sonde-sac" />,
+  GLSeuilView: ({ endroit }) => <div data-testid="sonde-sac" data-endroit={endroit || ''} />,
 }));
 vi.mock('../../src/gl/components/tenir/GLTenirEcranEquipe.jsx', () => ({
   GLTenirEcranEquipe: () => <div data-testid="sonde-ecran-equipe" />,
@@ -157,6 +157,33 @@ describe('AppGL — montage du compte d’un élève (barre et commandes)', () =
     await waitFor(() =>
       expect(screen.getAllByRole('button', { name: /^Notifications/ })).toHaveLength(1),
     );
+  });
+
+  test('un avis de la cloche ouvre « Mon sac » à ses badges ; écran fermé : pas de bouton', async () => {
+    vueTelephone(1280);
+    const avis = (id, cible) => ({
+      id: String(id),
+      kind: 'badge',
+      title: `Avis ${id}`,
+      body: '',
+      cible,
+      read: false,
+      created_at: '2026-12-30T10:00:00Z',
+    });
+    // Le forum est éteint pour ce compte (`MODULES`).
+    routes.overrides['/api/gl/notifications'] = {
+      items: [avis(2, 'seuil#badges'), avis(1, 'forum')],
+    };
+    render(<AppGL />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Notifications (2 non lues)' }));
+    const panneau = screen.getByRole('dialog', { name: 'Centre de notifications' });
+    expect(within(panneau).getAllByRole('button', { name: /^Ouvrir/ })).toHaveLength(1);
+    fireEvent.click(within(panneau).getByRole('button', { name: 'Ouvrir « Mon sac »' }));
+    expect(await screen.findByTestId('sonde-sac')).toHaveAttribute('data-endroit', 'badges');
+    expect(screen.queryByRole('dialog', { name: 'Centre de notifications' })).toBeNull();
+    expect(
+      await screen.findByRole('button', { name: 'Notifications (1 non lues)' }),
+    ).toBeInTheDocument();
   });
 
   test('élève : « Comprendre le jeu » et la cloche dans la barre du haut, aucun flottant', async () => {

@@ -113,7 +113,7 @@ export function useGLNotificationCenter(accountKey = null, token = null) {
     String(accountKey || '').startsWith('gl_player:') ? accountKey : null,
     token,
   );
-  const { items: serverItems, markAllRead: markServerRead, clear: clearServer } = serveur;
+  const { items: serverItems, markRead, markAllRead: markServerRead, clear: clearServer } = serveur;
 
   const markAllRead = useCallback(() => {
     setState((prev) => ({ ...prev, items: prev.items.map((item) => ({ ...item, read: true })) }));
@@ -138,7 +138,7 @@ export function useGLNotificationCenter(accountKey = null, token = null) {
   // Objet de retour mémoïsé : un appelant peut le mettre dans les dépendances d'un effet sans
   // relancer l'effet à chaque rendu (boucle de rendu B4 avec `push` dans un effet).
   return useMemo(
-    () => ({ items, push, markAllRead, clear, unreadCount }),
-    [items, push, markAllRead, clear, unreadCount],
+    () => ({ items, push, markRead, markAllRead, clear, unreadCount }),
+    [items, push, markRead, markAllRead, clear, unreadCount],
   );
 }

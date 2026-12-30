@@ -450,7 +450,7 @@ Le centre de notifications GL est monté par `GLAppShell` seulement si le module
 `modules.notifications_enabled` est actif et si l'utilisateur n'est pas un invité. Il réunit deux
 sources, triées par date.
 
-**Serveur** (`gl_notifications`, migration 450 ; `lib/glNotifications.js`, `GET /api/gl/notifications`,
+**Serveur** (`gl_notifications`, migrations 450 et 453 ; `lib/glNotifications.js`, `GET /api/gl/notifications`,
 `useGLServerNotifications`) : ce qui est adressé à **un joueur** et reste utile hors séance.
 
 | Gardé (`kind`)                                                 | Pourquoi                                                                                  |
@@ -468,6 +468,10 @@ Une annonce s'écrit **après** la transaction, par `fireAndForget` : jamais blo
 tablette d'équipe, la projection ou un invité. Le rangement (liste, « lu », purge) est commun avec
 ForetMap (`lib/shared/notificationStore.js`). Le signal `gl:notifications:new`, dans la salle
 personnelle `gl:player:{id}`, ne porte que le genre : l'écran relit la liste.
+
+`cible` (migration 453) dit l'écran à ouvrir, « onglet » ou « onglet#endroit » (`selene-carnet`,
+`seuil#badges`, `seuil#sorts`). Elle s'écrit avec le texte (`lib/glNotificationTextes.js`) et se résout à
+l'écran par `resolveGlNotificationCible`, sur les onglets de la session : un écran fermé n'a pas de bouton.
 
 **Direct** : la narration du prof, sur l'appareil. Un avis local dont l'`id` est la `key` d'un avis du
 serveur s'efface devant lui. Ces éléments locaux sont stockés dans `localStorage` **par compte**, sous `gl_notifications:<userType>:<userId>`, par

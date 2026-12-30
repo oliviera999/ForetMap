@@ -170,6 +170,16 @@ describe('GLSeuilBadges (« Mes badges » en une ligne, DEC-108)', () => {
     expect(screen.getByTestId('gl-rewards').textContent).not.toContain('🔒');
   });
 
+  test('ouverte depuis la cloche : dépliée dès que les badges sont lus, une fois', async () => {
+    routeApi(makeMe());
+    const onOuvert = vi.fn();
+    render(<GLSeuilBadges modules={allOn} ouvrir onOuvert={onOuvert} />);
+    expect(onOuvert).not.toHaveBeenCalled();
+    const ligne = await screen.findByTestId('gl-seuil-badges-ligne');
+    await waitFor(() => expect(ligne).toHaveAttribute('aria-expanded', 'true'));
+    expect(onOuvert).toHaveBeenCalledTimes(1);
+  });
+
   test('dépliée : les trois badges les plus proches de leur palier, puis « Voir tous mes badges »', async () => {
     const user = userEvent.setup();
     routeApi(makeMe());

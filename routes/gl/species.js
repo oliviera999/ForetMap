@@ -270,6 +270,21 @@ function filterSpeciesAdminList(rows, { type, q }) {
   return items;
 }
 
+/** GET /api/gl/admin/clades — groupes proposés par l'éditeur d'espèces (ils se gèrent côté ForetMap). */
+router.get(
+  '/admin/clades',
+  requireGlPermission('gl.content.manage'),
+  asyncHandler(async (_req, res) => {
+    const items = (await loadAllClades()).map(({ id, parent_id, name, label_simple }) => ({
+      id,
+      parent_id,
+      name,
+      label_simple,
+    }));
+    return res.json({ items });
+  }),
+);
+
 /** GET /api/gl/admin/species/next-code — prochain code SP#### suggéré. */
 router.get(
   '/admin/species/next-code',
