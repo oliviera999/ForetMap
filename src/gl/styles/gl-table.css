@@ -634,6 +634,9 @@
   text-shadow: var(--gl-grave-ombre);
   box-shadow: inset 0 1px 0 var(--gl-reflet);
 }
+.gl-projection.gl-table {
+  --gl-pj-lisere: 8px;
+}
 .gl-projection.gl-table .gl-projection__board {
   border: 3px solid var(--gl-laiton-bord);
   box-shadow:

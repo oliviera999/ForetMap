@@ -249,6 +249,7 @@ function RoleDuGeste({ geste, vue, effectif, testId, carteTestId }) {
  * @param {number} [p.jetFiniJusqua] identifiant du dernier jet que la projection a joué en entier
  *   (dés, total, pion) ; `Infinity` quand elle ne l'anime pas (mouvement réduit, hors tableau).
  *   Après « Lancer », la commande attend ce jet-là pour montrer le geste suivant (`DEC-130`).
+ * @param {boolean} [p.enGrand] plateau en grand : la commande est dans le bandeau
  * @param {boolean} [p.derniereFinie] la dernière équipe de l'ordre a dit « Nous avons fini »
  * @param {Function} [p.onDerniereFinie] la dernière équipe touche « Nous avons fini »
  */
@@ -271,6 +272,7 @@ export function GLProjectionCommande({
   choixDePage = false,
   onLirePage = null,
   jetFiniJusqua = Number.POSITIVE_INFINITY,
+  enGrand = false,
 }) {
   const ouverte = commandeOuverte({ tour, teamId, api });
   const appel = api || apiGL;
@@ -423,7 +425,9 @@ export function GLProjectionCommande({
   // Un retour long (page tenue, question d'une page) se lit dans la bande de lecture : dans la
   // colonne, il pousserait les gestes hors de l'écran. Il s'efface seul, ou au geste suivant.
   const versLaBande = typeof onRetour === 'function';
-  const retourLong = retour && String(retour.texte).length > RETOUR_COURT_MAX ? retour.texte : '';
+  // En grand plateau, la commande tient sur une ligne : tout retour va dans la bande.
+  const retourLong =
+    retour && (enGrand || String(retour.texte).length > RETOUR_COURT_MAX) ? retour.texte : '';
   const retourDansLaBande = versLaBande && !questionOuverte ? retourLecture || retourLong : '';
   useEffect(() => {
     onRetour?.(retourDansLaBande);

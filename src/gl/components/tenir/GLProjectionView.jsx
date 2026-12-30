@@ -52,6 +52,12 @@ import { GLProjectionPagesEnAttente } from './projection/GLProjectionPagesEnAtte
 import { GLProjectionIndices } from './projection/GLProjectionIndices.jsx';
 import { GLProjectionQuestionNeutre } from './projection/GLProjectionQuestionNeutre.jsx';
 import { useRatioDuPlateau } from './projection/useRatioDuPlateau.js';
+import { useGrandPlateau } from './projection/useGrandPlateau.js';
+import {
+  GLProjectionAgrandir,
+  GLProjectionPleinEcran,
+} from './projection/GLProjectionPleinEcran.jsx';
+import { dureeDuTrajet } from '../../utils/glProjectionGrandPlateau.js';
 import {
   fouillesDeLEquipeActive,
   equipeEnsuite,
@@ -162,14 +168,8 @@ const MESSAGE_PROF_MS = 12000;
  */
 export const DES_RETENUE_MAX_MS = DES_ATTENTE_MAX_MS + DES_ROULEMENT_MS + DES_RESULTAT_MS + 2000;
 
-/** Un saut de pion d'une case (ms) : le pas de `useGLBoardMascotMotion` (`MAP_VIEW_MASCOT_MOVE_MS`). */
-const PION_CASE_MS = 550;
-
 /** Le temps que le pion met à avancer de `total` cases, case par case (ms, `DEC-130`). */
-export function dureeDuPion(total) {
-  const cases = Math.min(12, Math.max(1, Math.trunc(Math.abs(Number(total) || 0)) || 1));
-  return cases * PION_CASE_MS + 300;
-}
+export const dureeDuPion = dureeDuTrajet;
 
 /**
  * Ce que la projection montre de l'erreur du jour d'Olu (pur, décision 15), ou `null` :
@@ -755,14 +755,17 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     desMontres: tour?.surface === 'tableau' && !carteOuverte,
     onPalir: () => setPalir((n) => n + 1),
   });
-  // Le plateau a le rapport de sa peinture (lot projection-4, étape 1) : sa boîte ne change plus
-  // pendant le tour, quoi que la bande d'Olu ou la colonne montrent.
+  // Le plateau a le rapport de sa peinture utile, sans sa bordure (lot projection-4, étape 1 ;
+  // 30/12/2026) : sa boîte ne dépend ni de la bande d'Olu, ni de la colonne.
   const celluleDuPlateau = useRef(null);
-  const ratio = useRatioDuPlateau(celluleDuPlateau, carteOuverte);
+  const ratio = useRatioDuPlateau(celluleDuPlateau, {
+    plateau: chapterPlateauNumber,
+    markers: state?.markers,
+    cle: carteOuverte,
+  });
   const styleRacine = {
     ...(racine.style || {}),
-    '--gl-plateau-ratio': `${ratio.largeur} / ${ratio.hauteur}`,
-    '--gl-plateau-ratio-n': String(ratio.largeur / ratio.hauteur),
+    '--gl-plateau-ratio-n': String(ratio),
   };
   // La colonne (lot projection-4, étape 4) : les équipes dans l'ordre du tour, la suivante
   // marquée « ensuite ».
@@ -797,6 +800,35 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     if (pagesDeLActive.length === 1) lirePage(pagesDeLActive[0].zoneKey, equipeActive);
     else setChoixDePageDe(choixDePage ? null : cleDerniere);
   };
+  // Le grand plateau (30/12/2026) : pendant le déplacement et la fouille de l'équipe active, ou
+  // fixé d'un clic. Une surcouche qui se lit rend aussitôt la mise en page normale.
+  const {
+    grand,
+    page: pageDuGrand,
+    raison: raisonDuGrand,
+    basculer: basculerLeGrand,
+    lacher: lacherLeGrand,
+  } = useGrandPlateau({
+    cellule: celluleDuPlateau,
+    base: baseDes,
+    events: state?.events,
+    equipeActiveId,
+    cleMain: cleDerniere,
+    auTableau: auTableau && round?.phase === 'jeu' && !auCamp,
+    jetEnCours,
+    jetsFinis,
+    jetsAnimes: !reduit,
+    pilotee: commandeActive,
+    arme: plateauArme,
+    verdict: chasse.dernierVerdict,
+    carteOuverte,
+    question: questionOuverte || !!lecture,
+    recit: recitEnCours,
+    deGris: !!grisVu,
+    // Fixé, la bande ne garde sa place que pour un retour à lire ou les pages à choisir.
+    aLire: !!retourMontre || choixDePage,
+    reduit,
+  });
   const pagesDeLaBande =
     carnet && pagesEnAttenteDeLecteur(carnet).length > 0 ? (
       <GLProjectionPagesEnAttente
@@ -825,11 +857,14 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           // Pilotée : la bande d'Olu garde la place de « Qui l'a trouvée ? » (lot projection-4).
           // L'état ne change qu'avec l'interrupteur : la taille du plateau tient pendant le tour.
           profActif ? ' gl-projection--pilote' : ''
+        }${
+          grand ? ` gl-projection--grand gl-projection--grand-${pageDuGrand}` : ''
         }${table.active ? ` ${table.className}` : ''}`}
         style={styleRacine}
         {...racine.attributs}
         data-testid="gl-projection"
         data-vue={carteOuverte ? 'carte' : 'plateau'}
+        data-grand={raisonDuGrand || undefined}
       >
         {/* Le bandeau d'une ligne (lot projection-4, `DEC-137`) : le tour et sa phase, l'action de
           l'équipe active, la case du voile, les sabliers. Le titre du monde n'y est plus (le
@@ -882,6 +917,13 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             />
           ) : null}
           {error ? <p className="gl-error-banner gl-projection__erreur">{error}</p> : null}
+          {/* L'écran du navigateur, puis le plateau : deux icônes, jamais dans le plateau. */}
+          <div className="gl-projection__icones">
+            <GLProjectionPleinEcran onSortie={lacherLeGrand} />
+            {!carteOuverte && markers.length && pageDuGrand !== 'armee' ? (
+              <GLProjectionAgrandir grand={grand} onBasculer={basculerLeGrand} />
+            ) : null}
+          </div>
         </header>
         {carteOuverte ? (
           <ProjectionCarte
@@ -912,7 +954,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               aria-hidden={questionOuverte ? 'true' : undefined}
             >
               {state?.game && markers.length ? (
-                <GLMascottesCalmeProvider value={!!lecture || !!chasse.page}>
+                <GLMascottesCalmeProvider value={!!lecture || !!chasse.page || plateauArme}>
                   <GLGameBoard
                     presentation="projection"
                     chapter={state.game}
@@ -1075,9 +1117,14 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                   choixDePage={choixDePage}
                   onLirePage={toucherLireUnePage}
                   jetFiniJusqua={jetFiniJusqua}
+                  enGrand={grand}
                 />
               ) : null}
               {questionPilotee ? null : gesteProf}
+              {/* Fouille armée en grand : le bouton suit la commande, dans la bande basse. */}
+              {pageDuGrand === 'armee' ? (
+                <GLProjectionAgrandir grand onBasculer={basculerLeGrand} />
+              ) : null}
             </div>
           ) : null}
           {carteOuverte ? null : (

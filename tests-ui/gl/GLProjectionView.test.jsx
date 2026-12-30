@@ -641,7 +641,9 @@ describe('GLProjectionView', () => {
       // ecrans-5), et aucun mot interdit.
       expect(
         [...racine.querySelectorAll('button')].map((b) => b.getAttribute('data-testid')),
-      ).toEqual(['gl-projection-activer-son']);
+      ).toEqual(['gl-projection-agrandir', 'gl-projection-activer-son']);
+      // Le bouton du grand plateau est dans le bandeau, jamais dans le plateau.
+      expect(screen.getByTestId('gl-projection-board').querySelector('button')).toBeNull();
       expect(findForbiddenString(texteVisible())).toBeNull();
     });
 
@@ -803,8 +805,10 @@ describe('GLProjectionView', () => {
       render(<GLProjectionView gameId={9} token="t" />);
       await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
       expect(screen.queryByTestId('gl-projection-ouvrir-carte')).toBeNull();
-      // Seul « Activer le son » (lot ecrans-5), tant que le son n'a pas été activé sur ce poste.
-      expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Activer le son']);
+      // Le grand plateau (une icône nommée) et « Activer le son » (lot ecrans-5), tant que le son n'a pas été activé sur ce poste.
+      expect(
+        screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') || b.textContent),
+      ).toEqual(['Agrandir le plateau', 'Activer le son']);
     });
 
     test('au camp : la carte du camp d’office — le monde, la page du jour, « Ce qui change » (projection-4)', async () => {
@@ -2304,6 +2308,167 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     await waitFor(() => expect(position()).toBe(2), { timeout: 6000 });
     expect(await screen.findByRole('button', { name: /Fouiller/ }, { timeout: 4000 })).toBeTruthy();
   }, 15000);
+
+  // Le grand plateau (30/12/2026) : d'office pendant la fouille et le déplacement, fixé d'un clic.
+  describe('le grand plateau', () => {
+    const racine = () => screen.getByTestId('gl-projection');
+    const cellule = () => screen.getByTestId('gl-projection-board');
+    const fouiller = async () => {
+      fireEvent.click(await screen.findByRole('button', { name: /Fouiller/ }));
+      await waitFor(() => expect(racine()).toHaveAttribute('data-grand', 'fouille'));
+    };
+
+    test('un clic l’agrandit, un second le rend ; le plateau n’est jamais remonté', async () => {
+      partie({ tour: leTour({ aLance: true }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByRole('button', { name: /Fouiller/ });
+      const plateau = screen.getByTestId('stub-board');
+      expect(racine()).not.toHaveAttribute('data-grand');
+      fireEvent.click(cellule());
+      expect(racine()).toHaveAttribute('data-grand', 'fixe');
+      expect(racine()).toHaveClass('gl-projection--grand');
+      expect(racine()).not.toHaveClass('gl-projection--grand-bande');
+      // Les gestes de l'équipe restent là, tout de suite.
+      expect(screen.getByRole('button', { name: /Fouiller/ })).toBeEnabled();
+      fireEvent.click(cellule());
+      expect(racine()).not.toHaveAttribute('data-grand');
+      // Le bouton du bandeau et Échap font la même chose.
+      fireEvent.click(screen.getByRole('button', { name: 'Agrandir le plateau' }));
+      expect(racine()).toHaveAttribute('data-grand', 'fixe');
+      expect(screen.getByRole('button', { name: 'Réduire le plateau' })).toBeTruthy();
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(racine()).not.toHaveAttribute('data-grand');
+      expect(screen.getByTestId('stub-board')).toBe(plateau);
+    });
+
+    test('la fouille l’agrandit, les indices en bande basse ; son clic fouille, il ne réduit pas', async () => {
+      partie({ tour: leTour({ aLance: true }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await fouiller();
+      expect(racine()).toHaveClass('gl-projection--grand-armee');
+      // Le bouton suit la commande, dans la bande basse ; il n'y en a jamais deux.
+      expect(screen.getAllByTestId('gl-projection-agrandir')).toHaveLength(1);
+      fireEvent.click(cellule());
+      expect(racine()).toHaveAttribute('data-grand', 'fouille');
+      // « Arrêter de fouiller » : retour aussitôt.
+      fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
+      await waitFor(() => expect(racine()).not.toHaveAttribute('data-grand'));
+    });
+
+    test('après la fouille, le temps de lire le verdict, puis retour ; un second appui ne fixe rien', async () => {
+      partie({ tour: leTour({ aLance: true }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await fouiller();
+      vi.useFakeTimers();
+      try {
+        await act(async () => {
+          await boardMock.mock.calls.at(-1)[0].onFouille({ x: 0.4, y: 0.5 });
+        });
+        expect(cellule()).not.toHaveClass('is-armee');
+        expect(racine()).toHaveAttribute('data-grand', 'fouille');
+        fireEvent.click(cellule());
+        expect(racine()).toHaveAttribute('data-grand', 'fouille');
+        // La commande tient sur une ligne : le verdict en mots se lit dans la bande.
+        expect(screen.getByTestId('gl-projection-retour').textContent).toMatch(/froid/i);
+        act(() => vi.advanceTimersByTime(4600));
+        expect(racine()).not.toHaveAttribute('data-grand');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    test('rendu pendant une fouille : plus d’agrandissement d’office avant la main suivante', async () => {
+      partie({ tour: leTour({ aLance: true }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await fouiller();
+      fireEvent.click(screen.getByRole('button', { name: 'Réduire le plateau' }));
+      expect(racine()).not.toHaveAttribute('data-grand');
+      // La fouille reste armée : rien n'est perdu.
+      expect(cellule()).toHaveClass('is-armee');
+    });
+
+    test('une surcouche rend aussitôt la mise en page ; le plateau fixé revient après elle', async () => {
+      partie({ tour: leTour({ aLance: true }) });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByRole('button', { name: /Fouiller/ });
+      fireEvent.click(cellule());
+      let place;
+      act(() => {
+        place = glOverlayQueue.request('peripetie');
+      });
+      expect(racine()).not.toHaveAttribute('data-grand');
+      expect(racine()).not.toHaveClass('gl-projection--grand');
+      act(() => glOverlayQueue.release(place));
+      expect(racine()).toHaveAttribute('data-grand', 'fixe');
+    });
+
+    test('rechargée : rien ne se rejoue, rien ne reste fixé', async () => {
+      const deplacement = {
+        id: 40,
+        teamId: 3,
+        eventType: 'move',
+        payload: { markerId: 2, bonus: true },
+        createdAt: new Date().toISOString(),
+      };
+      partie({ tour: leTour({ aLance: true }), events: [deplacement] });
+      const { unmount } = render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByRole('button', { name: /Fouiller/ });
+      expect(racine()).not.toHaveAttribute('data-grand');
+      fireEvent.click(cellule());
+      expect(racine()).toHaveAttribute('data-grand', 'fixe');
+      unmount();
+      render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByRole('button', { name: /Fouiller/ });
+      expect(racine()).not.toHaveAttribute('data-grand');
+    });
+
+    test('un sort déplace l’équipe active : en grand, puis retour ; une autre équipe : rien', async () => {
+      const etat = { tour: leTour({ aLance: true }), events: [] };
+      partie(etat);
+      const { rerender } = render(<GLProjectionView gameId={9} token="t" />);
+      await screen.findByRole('button', { name: /Fouiller/ });
+      const move = (id, teamId) => ({
+        id,
+        teamId,
+        eventType: 'move',
+        payload: { markerId: 2, spell: 'SL037' },
+        createdAt: new Date().toISOString(),
+      });
+      partie({ ...etat, events: [move(50, 5)] });
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={1} />);
+      await act(async () => {});
+      expect(racine()).not.toHaveAttribute('data-grand');
+      partie({ ...etat, events: [move(50, 5), move(51, 3)] });
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={2} />);
+      await waitFor(() => expect(racine()).toHaveAttribute('data-grand', 'deplacement'));
+      await waitFor(() => expect(racine()).not.toHaveAttribute('data-grand'), { timeout: 4000 });
+    });
+
+    test('le plein écran du navigateur : proposé s’il existe, un refus ne dit rien, sa sortie rend le plateau', async () => {
+      const demander = vi.fn(() => Promise.reject(new TypeError('refusé')));
+      Object.defineProperty(document, 'fullscreenEnabled', { value: true, configurable: true });
+      document.documentElement.requestFullscreen = demander;
+      try {
+        partie({ tour: leTour({ aLance: true }) });
+        render(<GLProjectionView gameId={9} token="t" />);
+        await screen.findByRole('button', { name: /Fouiller/ });
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: 'Plein écran' }));
+        });
+        expect(demander).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole('alert')).toBeNull();
+        fireEvent.click(cellule());
+        expect(racine()).toHaveAttribute('data-grand', 'fixe');
+        act(() => {
+          document.dispatchEvent(new Event('fullscreenchange'));
+        });
+        expect(racine()).not.toHaveAttribute('data-grand');
+      } finally {
+        delete document.fullscreenEnabled;
+        delete document.documentElement.requestFullscreen;
+      }
+    });
+  });
 
   test('interrupteur éteint : ni cellule de commande, ni grille pilotée', async () => {
     sessionStorage.setItem('gl_projection_pilote_9', '0');
