@@ -5,10 +5,9 @@
  * `zones-2`).
  *
  * Les coordonnées de `data/gl/tenir/chasse-zones.json` sont des fractions de la largeur et de la
- * hauteur du fond de plateau servi en production (P1 : `GL_plateau-1_tropiques-africains.jpg`,
- * P2 : `GL_plateau-2_sahara-mediterranee.jpg`, P3 : `GL_plateau-3_forets-landes-atlantiques.jpg`,
- * P4 : le fond du chapitre « Grand Nord », `map_image_url` du chapitre, 1376 × 768, été et nuit
- * polaire sur la même image). Planches de contrôle : `docs/captures/tenir-v2/zones-plateau-N.jpg`.
+ * hauteur du fond de plateau servi en production (P1 : `GL_plateau-1_tropiques-africains.webp`,
+ * P2 : `GL_plateau-2_sahara-mediterranee.webp`, P3 : `GL_plateau-3_forets-landes-atlantiques.webp`,
+ * P4 : `GL_plateau-4_fond.webp`, été et nuit polaire sur la même image). Planches de contrôle : `docs/captures/tenir-v2/zones-plateau-N.jpg`.
  *
  * Pour les plateaux couverts (`PLATEAUX`) :
  * - aucune zone ne garde le gabarit octogonal provisoire (8 points dont les distances au centre
@@ -60,11 +59,17 @@ const RAPPORT_IMAGE = 16 / 9;
 const OCTOGONE_RAPPORT = 0.679;
 const OCTOGONE_TOLERANCE = 0.005;
 
-/** Octogones provisoires gardés exprès, avec leur raison (aucun depuis le 30/12/2026). */
+/** Octogones provisoires gardés exprès, avec leur raison. Plus aucun depuis le 30/12/2026. */
 const OCTOGONES_LAISSES = {};
 
 /** Surfaces hors de [0,003 ; 0,012], avec leurs bornes propres et leur raison. */
 const SURFACES_HORS_BORNES = {
+  'cz-p1-02': {
+    min: 0.0135,
+    max: 0.0145,
+    raison:
+      'okapi derrière sa grande plante : tête et croupe dépassent de chaque côté (30/12/2026)',
+  },
   'cz-p1-06': {
     min: 0.014,
     max: 0.0155,

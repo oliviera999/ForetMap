@@ -1,7 +1,7 @@
 {
   "format": 1,
   "description": "Empreinte du schéma attendu (base fraîche du dépôt), hors tables étrangères connues. Régénérer : node scripts/schema-fingerprint.js --write (sur une base fraîche à jour).",
-  "migration": "454_gl_pages_mots_du_voyage.sql",
+  "migration": "455_gl_indices_peints_plateaux.sql",
   "tables": {
     "app_settings": {
       "columns": {

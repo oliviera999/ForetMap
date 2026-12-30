@@ -515,6 +515,9 @@ Décisions appliquées par le chantier « interface joueurs » (onze lots, trois
   - `DEC-202` : dans l'app, le **titre** d'une page de Sélène est dans son écriture, et la page porte sa signature « — S. » en bas. Le texte reste en Caudex. Étendue le même jour à la projection (la page du jour et « Tenir la page ») et à la page du jour de la console du prof.
   - `DEC-203` : les **titres** des notes du copiste et de ses quatre enveloppes sont dans son écriture. Le texte reste en Caudex.
   - `DEC-204` : « Le pacte du seuil » (`GL2P-01`) est signé « — S. », et non plus « le passeur ».
+- Indices peints sur les plateaux (30/12/2026). Décisions d'Oliv :
+  - `DEC-205` : la zone `cz-p2-03` pose `QCM0664` (oryx algazelle), l'animal peint sur le plateau, au lieu de `QCM0005` (addax).
+  - `DEC-206` : la zone `cz-p2-08` a pour espèce le chêne-liège (`SP0176`), peint sur le plateau, au lieu de l'arganier et du cèdre de l'Atlas.
 
 **Réglages retirés par l'ensemble unifié** : `fouilles_reparation_gnome`, `fouille_sous_voile`, l'option `ressource_peuple` de `cases_positives`, `cartes_vers_cases` (PR 1a) ; le profil `prologue`, `pages_veillee_par_semaine` et `defis_pages_par_semaine` (PR 2) ; `max_health_points` (PR 4 : il a quitté le catalogue, les réglages résolus d'une partie et l'écran des réglages « Tenir »).
 
