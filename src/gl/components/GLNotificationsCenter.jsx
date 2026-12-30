@@ -16,7 +16,7 @@ const GL_CATEGORY_LABELS = Object.freeze({
   cadeau: 'Cadeaux',
   prof: 'Réponses du prof',
   game_event: 'Partie',
-  chapter: 'Chapitre',
+  chapter: 'Le monde',
   market: 'Marché',
   spell: 'Sorts',
   moderation: 'Modération',
@@ -74,7 +74,7 @@ export function GLNotificationsCenter({
           type="button"
           className="gl-notifications-bell"
           onClick={() => setOpen((v) => !v)}
-          aria-label={`Notifications (${unreadCount} non lues)`}
+          aria-label={`Notifications (${unreadCount} non ${unreadCount > 1 ? 'lues' : 'lue'})`}
         >
           <GLPicto {...GL_PICTOS.cloche} />
           {unreadCount > 0 ? <span className="gl-notifications-badge">{unreadCount}</span> : null}

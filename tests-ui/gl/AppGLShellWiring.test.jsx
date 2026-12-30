@@ -184,7 +184,7 @@ describe('AppGL — montage du compte d’un élève (barre et commandes)', () =
     expect(await screen.findByTestId('sonde-sac')).toHaveAttribute('data-endroit', 'badges');
     expect(screen.queryByRole('dialog', { name: 'Centre de notifications' })).toBeNull();
     expect(
-      await screen.findByRole('button', { name: 'Notifications (1 non lues)' }),
+      await screen.findByRole('button', { name: 'Notifications (1 non lue)' }),
     ).toBeInTheDocument();
   });
 
