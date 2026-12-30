@@ -808,7 +808,7 @@ describe('GLProjectionView', () => {
       // Le grand plateau (une icône nommée) et « Activer le son » (lot ecrans-5), tant que le son n'a pas été activé sur ce poste.
       expect(
         screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') || b.textContent),
-      ).toEqual(['Agrandir le plateau', 'Activer le son']);
+      ).toEqual(['Agrandir la carte', 'Activer le son']);
     });
 
     test('au camp : la carte du camp d’office — le monde, la page du jour, « Ce qui change » (projection-4)', async () => {
@@ -2333,9 +2333,9 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       fireEvent.click(cellule());
       expect(racine()).not.toHaveAttribute('data-grand');
       // Le bouton du bandeau et Échap font la même chose.
-      fireEvent.click(screen.getByRole('button', { name: 'Agrandir le plateau' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Agrandir la carte' }));
       expect(racine()).toHaveAttribute('data-grand', 'fixe');
-      expect(screen.getByRole('button', { name: 'Réduire le plateau' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Réduire la carte' })).toBeTruthy();
       fireEvent.keyDown(window, { key: 'Escape' });
       expect(racine()).not.toHaveAttribute('data-grand');
       expect(screen.getByTestId('stub-board')).toBe(plateau);
@@ -2381,7 +2381,7 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       partie({ tour: leTour({ aLance: true }) });
       render(<GLProjectionView gameId={9} token="t" />);
       await fouiller();
-      fireEvent.click(screen.getByRole('button', { name: 'Réduire le plateau' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Réduire la carte' }));
       expect(racine()).not.toHaveAttribute('data-grand');
       // La fouille reste armée : rien n'est perdu.
       expect(cellule()).toHaveClass('is-armee');

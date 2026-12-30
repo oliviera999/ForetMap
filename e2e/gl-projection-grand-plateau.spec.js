@@ -167,14 +167,14 @@ test('un clic agrandit le plateau, un second le rend ; Échap et le bouton aussi
   await cadre(page).click({ position: { x: 500, y: 60 } });
   await auRepos(page);
 
-  await page.getByRole('button', { name: 'Agrandir le plateau' }).click();
+  await page.getByRole('button', { name: 'Agrandir la carte' }).click();
   await enGrand(page, 'fixe');
   await page.keyboard.press('Escape');
   await auRepos(page);
   // Le plateau n'a jamais été démonté.
   await expect(page.locator('.gl-board-image')).toHaveAttribute('data-temoin', 'oui');
 
-  await page.getByRole('button', { name: 'Agrandir le plateau' }).click();
+  await page.getByRole('button', { name: 'Agrandir la carte' }).click();
   await enGrand(page, 'fixe');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Lancer les dés' })).toBeVisible({

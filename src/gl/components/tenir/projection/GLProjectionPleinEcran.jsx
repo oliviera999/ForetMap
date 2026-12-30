@@ -18,7 +18,7 @@ function Trait({ d }) {
  * plateau. Le clic du plateau fait la même chose ; ce bouton le dit, et se prend au clavier.
  */
 export function GLProjectionAgrandir({ grand = false, onBasculer }) {
-  const libelle = grand ? 'Réduire le plateau' : 'Agrandir le plateau';
+  const libelle = grand ? 'Réduire la carte' : 'Agrandir la carte';
   return (
     <button
       type="button"
