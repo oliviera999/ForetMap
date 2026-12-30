@@ -1825,8 +1825,8 @@
  *   et les pages, la commande à droite) ;
  * - sous 1024 px de large : tout s'empile.
  *
- * Le plateau a le rapport de sa peinture (`--gl-plateau-ratio`, posé par la vue d'après l'image
- * chargée, 1376 / 768 sinon) et une taille calculée une fois pour toutes : ni la bande, ni la
+ * Le plateau a le rapport de sa peinture utile (`--gl-plateau-ratio-n`, largeur / hauteur, posé par
+ * la vue : `useRatioDuPlateau`) et une taille calculée une fois pour toutes : ni la bande, ni la
  * colonne ne la font varier pendant le tour. Il prend toute la hauteur que la bande de lecture lui
  * laisse ; la colonne se serre pour lui, puis garde ce qui reste (24 vw au plus). Corps `clamp(14px, min(1.4vw, 2.5vh), 32px)` ;
  * tout le reste se règle en `em` de ce corps (plancher 0,85 em pour un texte qu'un élève lit).
@@ -1858,11 +1858,19 @@
       )
     )
   );
+  /* Le liseré autour de la peinture (le cadre et sa carte) : le rapport vaut à l'intérieur. */
+  --gl-pj-lisere: 2px;
   --gl-pj-plateau-h: min(
-    calc(var(--gl-pj-largeur) / var(--gl-plateau-ratio-n, 1.7917)),
+    calc(
+      (var(--gl-pj-largeur) - var(--gl-pj-lisere)) / var(--gl-plateau-ratio-n, 1.7917) +
+        var(--gl-pj-lisere)
+    ),
     var(--gl-pj-haut-max)
   );
-  --gl-pj-plateau-w: calc(var(--gl-pj-plateau-h) * var(--gl-plateau-ratio-n, 1.7917));
+  --gl-pj-plateau-w: calc(
+    (var(--gl-pj-plateau-h) - var(--gl-pj-lisere)) * var(--gl-plateau-ratio-n, 1.7917) +
+      var(--gl-pj-lisere)
+  );
   /* Les surcouches (questions, cartes neutres) couvrent le plateau et la bande d'Olu. */
   --gl-pj-surcouche-haut: calc(var(--gl-pj-pad) + var(--gl-pj-bandeau) + var(--gl-pj-gap));
   --gl-pj-surcouche-droite: calc(var(--gl-pj-pad) + var(--gl-pj-colonne) + var(--gl-pj-gap));
@@ -2894,7 +2902,7 @@
   .gl-projection__board {
     width: 100%;
     height: auto;
-    aspect-ratio: var(--gl-plateau-ratio, 1376 / 768);
+    aspect-ratio: var(--gl-plateau-ratio-n, 1.7917);
   }
   .gl-projection__surcouche,
   .gl-projection--carte .gl-projection__cote {

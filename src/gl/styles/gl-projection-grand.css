@@ -1,0 +1,377 @@
+/*
+ * La projection, plateau en grand (30/12/2026) : pendant le déplacement et la fouille de l'équipe
+ * active, ou fixé d'un clic (`useGrandPlateau`). Rien ne couvre jamais le paysage : une page peut
+ * dormir n'importe où. Trois mises en page :
+ *
+ *   --grand-pleine : tout l'écran sous le bandeau, la commande en ligne à sa droite ;
+ *   --grand-bande  : la même, et la bande de lecture sous le plateau (un retour, des pages) ;
+ *   --grand-armee  : le plateau attend un toucher. Le plateau monte en haut de l'écran ; le
+ *                    bandeau, la commande et les indices se partagent une seule bande basse.
+ *
+ * La colonne s'efface (elle reste montée : la musique ne s'interrompt pas) ; en 4:3, il reste assez
+ * de hauteur pour garder les équipes.
+ */
+
+/* Au bout du bandeau, deux icônes : l'écran du navigateur, le plateau. */
+.gl-projection__icones {
+  display: flex;
+  flex: none;
+  margin-inline-start: auto;
+  /* Le bandeau garde sa hauteur : la cible de 44 px mord sur sa marge. */
+  margin-block: -0.25em;
+}
+.gl-projection__icones:empty {
+  display: none;
+}
+.gl-projection-icone-bouton {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.gl-projection-icone-bouton:hover,
+.gl-projection-icone-bouton:focus-visible {
+  opacity: 1;
+}
+.gl-projection-icone-bouton:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: -4px;
+}
+.gl-projection-icone {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Le plateau se touche : un clic l'agrandit, un second le rend (sauf pendant une fouille). */
+.gl-projection__board:not(.is-armee, .is-question-ouverte) {
+  cursor: zoom-in;
+}
+.gl-projection--grand .gl-projection__board:not(.is-armee, .is-question-ouverte) {
+  cursor: zoom-out;
+}
+
+@media (min-width: 1024px) {
+  .gl-projection.gl-projection--grand {
+    --gl-pj-pad: 0.3em;
+    --gl-pj-gap: 0.3em;
+    --gl-pj-bandeau: max(2.1em, 46px);
+    --gl-pj-largeur: 100vw;
+    /* Au tableau, un geste se touche : 64 px, en grand comme au repos. */
+    --gl-pj-geste: 64px;
+    /* Ce que garde le bas de l'écran sous le plateau. */
+    --gl-pj-sous: 0px;
+    --gl-pj-haut-max: calc(
+      100dvh - var(--gl-pj-pad) - var(--gl-pj-bandeau) - var(--gl-pj-gap) - var(--gl-pj-sous)
+    );
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: var(--gl-pj-bandeau) var(--gl-pj-plateau-h) minmax(0, 1fr);
+    grid-template-areas:
+      'bandeau commande'
+      'plateau plateau'
+      'sous sous';
+    padding: var(--gl-pj-pad) 0 0;
+  }
+  .gl-projection.gl-projection--grand.gl-projection--pilote {
+    --gl-pj-bandeau: var(--gl-pj-geste);
+  }
+  .gl-projection.gl-projection--grand-bande {
+    --gl-pj-sous: calc(4.1 * var(--gl-pj-bande-corps) + 2 * var(--gl-pj-pad));
+  }
+  .gl-projection--grand .gl-projection__banner {
+    margin-inline: var(--gl-pj-pad);
+  }
+  /* Par-dessus le reste pendant qu'il grandit ou se retire. */
+  .gl-projection .gl-projection__board {
+    z-index: 1;
+  }
+  .gl-projection--grand .gl-projection__sous {
+    display: none;
+  }
+  .gl-projection:is(.gl-projection--grand-bande, .gl-projection--grand-armee) .gl-projection__sous {
+    display: flex;
+    margin: 0 var(--gl-pj-pad) var(--gl-pj-pad);
+  }
+
+  /* La colonne se défait : la commande près du bandeau, le reste s'efface. */
+  .gl-projection.gl-projection--grand .gl-projection__cote {
+    display: contents;
+  }
+  .gl-projection.gl-projection--grand
+    .gl-projection__cote.gl-projection__cote
+    > :is(.gl-projection__teams, .gl-projection__etat) {
+    display: none;
+  }
+  .gl-projection.gl-projection--grand .gl-projection__cote > .gl-projection__pilotage {
+    grid-area: commande;
+    display: flex;
+    align-items: stretch;
+    gap: 0.4em;
+    width: auto;
+    height: var(--gl-pj-geste);
+    max-height: none;
+    margin-inline-end: var(--gl-pj-pad);
+    overflow: hidden;
+  }
+  .gl-projection.gl-projection--grand .gl-projection__cote > .gl-projection__pilotage:empty {
+    display: none;
+  }
+  .gl-projection--grand .gl-projection-commande.gl-projection-commande {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0.4em;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .gl-projection--grand
+    .gl-projection-commande
+    > :is(.gl-projection-commande__bloc, .gl-projection-commande__fin) {
+    display: flex;
+    flex: none;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0.4em;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  /* Le rôle et les lignes d'aide se relisent dans la colonne ; la sonde se lit au bandeau. */
+  .gl-projection--grand
+    .gl-projection-commande
+    :is(.gl-projection-commande__role, .gl-projection-commande__suite, [data-geste='sonder']),
+  .gl-projection--grand .gl-projection-commande > .gl-projection-commande__sorts,
+  .gl-projection--grand-pleine .gl-projection-commande > .gl-projection-commande__retour {
+    display: none;
+  }
+  .gl-projection.gl-projection--grand
+    .gl-projection-commande
+    :is(.gl-projection-commande__geste, .gl-projection-commande__arreter) {
+    flex-flow: row nowrap;
+    gap: 0.4em;
+    width: auto;
+    height: 100%;
+    padding: 0 0.7em;
+    font-size: 1.2em;
+    white-space: nowrap;
+  }
+  /* Dés de la classe : les deux faces et « Saisir le jet » sur la même ligne. */
+  .gl-projection--grand
+    .gl-projection-commande
+    :is(.gl-projection-commande__saisie, .gl-tour-des, .gl-tour-des__saisie) {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0.4em;
+    width: auto;
+  }
+  .gl-projection.gl-projection--grand .gl-projection-commande .gl-tour-des__face select {
+    height: 100%;
+    min-height: var(--gl-pj-geste);
+  }
+  .gl-projection.gl-projection--grand .gl-projection-commande .gl-tenir-moment__gros {
+    flex: none;
+    width: auto;
+    padding: 0 0.7em;
+    white-space: nowrap;
+  }
+  /* Un refus du serveur : deux lignes, sur du parchemin (le bois est sombre). */
+  .gl-projection--grand .gl-projection-commande > .gl-projection-commande__message {
+    display: grid;
+    flex: 0 1 15em;
+    align-content: center;
+    min-width: 9em;
+    padding: 0 0.5em;
+    border: 1px solid var(--gl-border);
+    border-radius: 8px;
+    background: var(--gl-surface);
+    font-size: 0.8em;
+    line-height: 1.1;
+  }
+  .gl-projection--grand .gl-projection-commande__fouille {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4em;
+  }
+  /* Le bandeau dit déjà « fouillez le paysage » : reste le compte, sur du parchemin. */
+  .gl-projection--grand .gl-projection-commande__fouille > .gl-projection-commande__consigne {
+    display: grid;
+    align-content: center;
+    padding: 0 0.6rem;
+    border: 1px solid var(--gl-border);
+    border-radius: 8px;
+    background: var(--gl-surface);
+    font-size: 0;
+  }
+  .gl-projection--grand .gl-projection-commande__fouille .gl-projection-commande__detail {
+    display: block;
+    font-size: var(--gl-pj-bande-corps);
+    white-space: nowrap;
+  }
+  /* Une seule ligne pour le bandeau : l'action de l'équipe d'abord. */
+  .gl-projection--grand:has(.gl-projection-commande) .gl-projection__tour,
+  .gl-projection--grand-armee .gl-projection__tour {
+    display: none;
+  }
+
+  /* Trois gestes à côté : l'action passe sur deux lignes, sans se couper. */
+  .gl-projection--grand-pleine:has(.gl-projection-commande) .gl-projection__action,
+  .gl-projection--grand-bande:has(.gl-projection-commande) .gl-projection__action {
+    line-height: 1.08;
+  }
+  .gl-projection--grand-pleine:has(.gl-projection-commande) .gl-projection__action > span,
+  .gl-projection--grand-bande:has(.gl-projection-commande) .gl-projection__action > span {
+    font-size: clamp(17px, calc(100cqi / (var(--gl-pj-action-n, 30) * 0.5)), 33px);
+  }
+
+  /* Le plateau attend un toucher. */
+  .gl-projection.gl-projection--grand-armee {
+    /* Quatre lignes d'indices, ou le bandeau sur la commande. */
+    --gl-pj-sous: max(
+      calc(4.9 * var(--gl-pj-bande-corps)),
+      calc(var(--gl-pj-geste) + 30px + var(--gl-pj-pad))
+    );
+    --gl-pj-haut-max: calc(100dvh - 3 * var(--gl-pj-pad) - var(--gl-pj-sous));
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: var(--gl-pj-plateau-h) minmax(0, 1fr) var(--gl-pj-geste);
+    grid-template-areas:
+      'plateau plateau'
+      'bandeau sous'
+      'commande sous';
+    row-gap: var(--gl-pj-pad);
+    padding-bottom: var(--gl-pj-pad);
+  }
+  .gl-projection.gl-projection--grand-armee .gl-projection__banner {
+    height: auto;
+    min-height: 0;
+    margin-inline-end: 0;
+    padding-block: 0;
+  }
+  .gl-projection.gl-projection--grand-armee .gl-projection__action {
+    /* Sa largeur suit son texte : la bande laisse le reste aux indices. */
+    container-type: normal;
+    flex: none;
+  }
+  .gl-projection.gl-projection--grand-armee .gl-projection__action > span {
+    font-size: max(0.9em, 1.25vw);
+  }
+  .gl-projection.gl-projection--grand-armee .gl-projection__banner .gl-tour-sablier__time {
+    font-size: 1em;
+  }
+  .gl-projection--grand-armee .gl-projection__banner > .gl-projection__icones {
+    display: none;
+  }
+  .gl-projection.gl-projection--grand-armee .gl-projection__cote > .gl-projection__pilotage {
+    margin-inline: var(--gl-pj-pad) 0;
+  }
+  .gl-projection--grand-armee .gl-projection__pilotage > .gl-projection-icone-bouton {
+    align-self: center;
+    margin-inline-start: auto;
+    border: 1px solid var(--gl-border);
+    background: var(--gl-surface);
+    opacity: 1;
+  }
+  .gl-projection.gl-projection--grand-armee .gl-projection__sous {
+    margin: 0 var(--gl-pj-pad) 0 0;
+  }
+  .gl-projection.gl-projection--grand-armee .gl-projection__indices {
+    justify-content: center;
+    padding-block: 0;
+    line-height: 1.16;
+  }
+  /* Le titre se lit au repos ; ici, chaque ligne compte. */
+  .gl-projection.gl-projection--grand-armee .gl-projection__indices > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* 16:10 : les indices passent sur cinq lignes, et la hauteur le permet. */
+@media (min-width: 1024px) and (max-aspect-ratio: 5/3) {
+  .gl-projection.gl-projection--grand-armee {
+    --gl-pj-sous: calc(6 * var(--gl-pj-bande-corps));
+  }
+}
+
+/*
+ * 4:3 : le plateau prend la largeur, il reste de la hauteur. La commande passe sous le plateau ;
+ * dessous, les équipes ou la bande de lecture. Plateau armé : le bandeau et la commande côte à
+ * côte, les indices dessous sur toute la largeur.
+ */
+@media (min-width: 1024px) and (max-aspect-ratio: 3/2) {
+  /* Au repos : le verdict au-dessus des gestes ne pousse plus leur bas hors de l'écran. */
+  .gl-projection-commande > .gl-projection-commande__retour.gl-projection-commande__retour {
+    padding-block: 0;
+    line-height: 1.1;
+  }
+  .gl-projection.gl-projection--grand {
+    --gl-pj-sous: 7.2em;
+    grid-template-rows: var(--gl-pj-bandeau) var(--gl-pj-plateau-h) auto minmax(0, 1fr);
+    grid-template-areas:
+      'bandeau bandeau'
+      'plateau plateau'
+      'commande commande'
+      'sous sous';
+  }
+  .gl-projection.gl-projection--grand.gl-projection--pilote {
+    --gl-pj-bandeau: max(2.1em, 46px);
+  }
+  .gl-projection.gl-projection--grand-bande {
+    --gl-pj-sous: calc(
+      var(--gl-pj-geste) + 0.6em + 4.1 * var(--gl-pj-bande-corps) + 2 * var(--gl-pj-pad)
+    );
+  }
+  .gl-projection.gl-projection--grand .gl-projection__cote > .gl-projection__pilotage {
+    justify-content: center;
+    margin-inline-start: var(--gl-pj-pad);
+  }
+  .gl-projection.gl-projection--grand-pleine
+    .gl-projection__cote.gl-projection__cote
+    > .gl-projection__teams {
+    display: grid;
+    grid-area: sous;
+    margin-inline: var(--gl-pj-pad);
+  }
+  .gl-projection.gl-projection--grand-armee {
+    --gl-pj-bande-corps: clamp(17px, 2.9vh, 32px);
+    --gl-pj-sous: calc(var(--gl-pj-geste) + 6.4 * var(--gl-pj-bande-corps));
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: var(--gl-pj-plateau-h) var(--gl-pj-geste) minmax(0, 1fr);
+    grid-template-areas:
+      'plateau plateau'
+      'bandeau commande'
+      'sous sous';
+  }
+  .gl-projection.gl-projection--grand-armee .gl-projection__cote > .gl-projection__pilotage {
+    margin-inline: 0 var(--gl-pj-pad);
+  }
+  .gl-projection.gl-projection--grand-armee .gl-projection__sous {
+    margin-inline: var(--gl-pj-pad);
+  }
+  .gl-projection.gl-projection--grand-armee .gl-projection__indices > h2 {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
