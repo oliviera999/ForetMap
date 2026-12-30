@@ -4683,63 +4683,14 @@
   height: 1.75em;
   object-fit: contain;
 }
-.gl-kraa--table {
-  left: var(--gl-kraa-x);
-  top: var(--gl-kraa-y);
-}
-.gl-kraa--pack {
-  width: 4.2%;
-  height: auto;
-  aspect-ratio: 1;
-}
-.gl-kraa__sprite {
-  position: absolute;
-  inset: 0;
-}
-.gl-kraa__ombre {
-  position: absolute;
-  left: 50%;
-  bottom: -6%;
-  width: 60%;
-  height: 14%;
-  border-radius: 50%;
-  background: var(--gl-ombre);
-  opacity: 0.5;
-  transform: translateX(-50%);
-  transition:
-    transform 0.9s ease-in-out,
-    opacity 0.9s ease-in-out;
-}
-.gl-kraa.is-vol .gl-kraa__ombre {
-  opacity: 0.3;
-  transform: translateX(-50%) translateY(120%) scale(0.6);
-}
-.gl-kraa.is-vol .gl-kraa__svg {
-  translate: 0 -35%;
-}
-.gl-kraa.is-vol .gl-kraa__aile {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: gl-kraa-bat 0.2s ease-in-out infinite alternate;
-}
-@keyframes gl-kraa-bat {
-  to {
-    transform: scaleY(-0.6);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .gl-plume__eclat,
-  .gl-plume__anneau,
-  .gl-kraa.is-vol .gl-kraa__aile {
+  .gl-plume__anneau {
     animation: none;
   }
   .gl-plume.is-envol {
     animation: none;
     opacity: 0;
-  }
-  .gl-kraa--table,
-  .gl-kraa__ombre {
-    transition: none;
   }
 }
 

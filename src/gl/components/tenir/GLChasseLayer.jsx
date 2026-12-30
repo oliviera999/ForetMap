@@ -127,7 +127,11 @@ export function GLChasseLayer({
     for (const t of teams || []) if (t?.name) map.set(Number(t.id), String(t.name));
     return map;
   }, [teams]);
-  const { temoin = null, temoinCatalogEntries = null } = useGLMascotCatalog() || {};
+  const {
+    temoin = null,
+    temoinCatalogEntries = null,
+    loaded: catalogueLu = true,
+  } = useGLMascotCatalog() || {};
   const images = {
     froid: useIconePeinte(table ? PLUME_IMAGES.froid : null),
     tiede: useIconePeinte(table ? PLUME_IMAGES.tiede : null),
@@ -319,6 +323,7 @@ export function GLChasseLayer({
         table={table}
         pack={table ? temoin : null}
         packEntries={table ? temoinCatalogEntries : null}
+        attente={table && !catalogueLu}
       />
     </>
   );
