@@ -464,6 +464,28 @@
 .gl-app--ecran-equipe.gl-table .gl-tenir-ecran:not(:has(> .gl-tenir-bandeau)) {
   grid-template-rows: minmax(0, 1fr);
 }
+/* Téléphone couché, onglets en bas : le bandeau de l'équipe et le compte partagent une ligne. */
+@media (max-height: 599px) and (orientation: landscape) {
+  .gl-tenir-ecran.gl-table {
+    --gl-cadre-largeur: 6px;
+  }
+  .gl-app--has-bottom-nav.gl-table .gl-topbar--table:has(.gl-topbar__bandeau:not(:empty)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .gl-app--has-bottom-nav.gl-table .gl-topbar__bandeau:not(:empty) {
+    grid-area: 1 / 1;
+  }
+  .gl-app--has-bottom-nav.gl-table
+    .gl-topbar--table:has(.gl-topbar__bandeau:not(:empty))
+    .gl-user--table {
+    grid-area: 1 / 2;
+  }
+  .gl-app--has-bottom-nav.gl-table
+    .gl-topbar--table:has(.gl-topbar__bandeau:not(:empty))
+    > .gl-brand {
+    display: none;
+  }
+}
 /* La page d'un onglet : une feuille de parchemin posée sur la table. « Mon sac » et l'écran
    d'équipe ont leur matière. */
 .gl-app.gl-table {

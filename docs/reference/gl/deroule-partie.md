@@ -81,7 +81,7 @@ rien n'est annulé.
 Le tour d'une équipe, dans l'ordre :
 
 1. **Lancer les dés** · Gestionnaire (« Lancer le dé » après une case Souffle) : un seul toucher quand l'application
-   tire les dés, la saisie des faces avec de vrais dés. Les dés roulent sur la tablette, puis l'addition (« 5 + 3 = 8 »).
+   tire les dés, la saisie des faces avec de vrais dés. Les dés roulent sur la tablette ; leurs faces suffisent, rien ne s'écrit dessous.
    La mascotte avance ensuite de case en case, la carte dit où elle arrive (« Vous avancez de 7 cases : … »), et la
    case d'arrivée s'applique :
    - case **Trame** : une gemme à chaque membre ;
@@ -91,13 +91,15 @@ Le tour d'une équipe, dans l'ordre :
 2. **Répondre à la question de la case** (case question) · Opératrice ou Opérateur. Le plateau se floute pendant la
    question ; chaque réponse se touche sur toute sa ligne. « Valider » s'allume au bout de huit secondes : le temps d'en parler. Juste : l'équipe avance d'**une
    case** de plus (de **trois** si elle est sous le voile) et reçoit **une sonde**. « Pas encore » : rien n'est
-   perdu.
+   perdu, et la question et « Votre réponse : … » restent au-dessus du retour. Sur un téléphone, la question prend
+   la place du plateau, qui revient ensuite.
 3. **Sonder** · Opératrice ou Opérateur, après une bonne réponse. La carte dit « Sondez le paysage : touchez un
    dessin. » : l'équipe touche un dessin et lit « chaud », « tiède » ou « froid ». Ni question, ni page ; dans une
    zone où une page dort, au moins « chaud ». Les deux fouilles restent entières. Une sonde non jouée se perd à la
    clôture du tour.
 4. **Fouiller** · Éclaireuse ou Éclaireur (« Éclaireuse ou Éclaireur, à toi »). Deux fouilles par tour (une seule
-   sous le voile). L'équipe lit les indices sur la carte de fouille (ceux des pages qui dorment encore, numérotés),
+   sous le voile). L'équipe lit les indices sur la carte de fouille (ceux des pages qui dorment encore, numérotés ;
+   « Arrêter de fouiller » reste en vue),
    puis la carte dit « Touchez le paysage. » : l'équipe touche le dessin où l'un d'eux mène ; l'oiseau vole jusqu'au point touché et y laisse une plume :
    - à côté : « froid », « tiède » ou « chaud » ;
    - dans une zone : une question. Juste : **la page est trouvée**. « Pas encore » : rien n'est perdu, et une piste
@@ -108,7 +110,7 @@ Le tour d'une équipe, dans l'ordre :
    juste : la page tient, et chaque membre présent de l'équipe lectrice gagne une gemme.
 6. **Jeter un sort** · Assistante ou Assistant, au moment que le sort permet (« Avant de lancer », « Après le jet »,
    « Pendant le tour »). Le coût se partage seul entre les présents. Progression : l'équipe choisit le sens et le
-   nombre de cases, 2 gemmes la case.
+   nombre de cases, 2 gemmes la case. Sous chaque sort, une ligne dit ce qu'il fait.
 
 Quand l'équipe a tout joué, sa tablette dit « Votre tour est joué. Regardez les autres équipes. »
 

@@ -100,6 +100,33 @@ describe('GLTenirQuestionCard — les choix de réponse en boutons', () => {
     expect(valider).not.toBeDisabled();
   });
 
+  test('lecture : après un « pas encore », la réponse donnée se relit au-dessus du retour', () => {
+    const { rerender } = render(<GLTenirQuestionCard question={QUESTION} onAnswer={vi.fn()} />);
+    fireEvent.click(screen.getByText('Le vent seul'));
+    fireEvent.click(screen.getByRole('button', { name: 'Répondre' }));
+    expect(screen.queryByTestId('gl-tenir-reponse-donnee')).toBeNull();
+    rerender(
+      <GLTenirQuestionCard
+        question={QUESTION}
+        feedback="Pas encore… Relisez."
+        onAnswer={vi.fn()}
+      />,
+    );
+    const donnee = screen.getByTestId('gl-tenir-reponse-donnee');
+    // La question est encore là : seule la réponse est rappelée.
+    expect(donnee).toHaveTextContent(/^Votre réponse\s: Le vent seul$/);
+    expect(findForbiddenString(donnee.textContent)).toBeNull();
+    // Une autre question a pris sa place : l'énoncé d'avant revient avec la réponse.
+    rerender(
+      <GLTenirQuestionCard
+        question={{ ...QUESTION, questionCode: 'QCM0002', question: 'Et la nuit ?' }}
+        feedback="Pas encore… Relisez."
+        onAnswer={vi.fn()}
+      />,
+    );
+    expect(donnee).toHaveTextContent(QUESTION.question);
+  });
+
   test('pendant le décompte, rien de plus que lui ; carte occupée : ni consigne, ni choix possible', () => {
     render(<GLTenirQuestionCard question={QUESTION} disabled onAnswer={vi.fn()} />);
     expect(screen.queryByTestId('gl-tenir-choisir')).toBeNull();

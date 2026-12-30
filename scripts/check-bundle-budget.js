@@ -125,8 +125,11 @@ const BUNDLE_BUDGETS = Object.freeze({
     // fusionné le lot projection-4 (ses styles vont dans `gl-table.css`, que le shell charge).
     // Plafond = mesure + 4 % environ (5 % au plus, `DEC-155`) : les lots de la vague 2 ajoutent
     // du code et des styles à la tablette.
+    // 30/12/2026, audit de l'interface : 338,1 → 343,7 Ko de CSS (mise en page de l'écran
+    // d'équipe au téléphone, debout et couché). Ces styles servent au premier écran de la
+    // tablette : rien à charger à la demande. Plafond 342 → 346, le plus haut que permet `DEC-155` (5 %).
     jsKb: 950,
-    cssKb: 342,
+    cssKb: 346,
     // Pas d'objectif chiffré : le plafond seul fait foi (cliquet).
     targetJsKb: null,
   }),
