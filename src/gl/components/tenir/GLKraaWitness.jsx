@@ -139,9 +139,13 @@ export function GLKraaWitness({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [etat, at]);
 
-  if (!kraa || !Number.isFinite(Number(kraa.x)) || !Number.isFinite(Number(kraa.y))) return null;
-  const left = `${enPart(kraa.x) * 100}%`;
-  const top = `${enPart(kraa.y) * 100}%`;
+  const present = !!kraa && Number.isFinite(Number(kraa.x)) && Number.isFinite(Number(kraa.y));
+  const avecPack = Boolean(entree) && images.statut !== 'echec';
+  // Avant la première fouille, le personnage du pack attend déjà en coulisse, invisible : ses
+  // images sont prêtes quand il entre en scène.
+  if (!present && !avecPack) return null;
+  const left = `${enPart(present ? kraa.x : 0.5) * 100}%`;
+  const top = `${enPart(present ? kraa.y : 0.5) * 100}%`;
 
   if (!table) {
     const classes = [
@@ -165,8 +169,7 @@ export function GLKraaWitness({
     );
   }
 
-  const avecPack = Boolean(entree) && images.statut !== 'echec';
-  const invisible = avecPack ? images.statut === 'attente' : attente;
+  const invisible = !present || (avecPack ? images.statut === 'attente' : attente);
   let etatDuPack = 'idle';
   if (phase === 'vol') etatDuPack = ETAT_DU_VOL;
   else if (phase === 'pose' && etat) etatDuPack = KRAA_ETATS_DU_PACK[etat] || 'idle';
@@ -190,7 +193,7 @@ export function GLKraaWitness({
       className={classes}
       style={{ '--gl-kraa-x': left, '--gl-kraa-y': top, '--gl-kraa-arc': `${vol.arc}%` }}
       aria-hidden="true"
-      data-testid="gl-kraa"
+      data-testid={present ? 'gl-kraa' : 'gl-kraa-coulisse'}
       data-etat={etat || ''}
       data-phase={phase}
       data-sens={vol.sens < 0 ? 'gauche' : 'droite'}
