@@ -6,7 +6,8 @@ import { GLIndicesCaravane } from './GLIndicesCaravane.jsx';
  * Ce qui se pose sur le plateau de l'écran d'équipe pour le mettre en grand (`useGlGrandPlateau`) :
  * un seul bouton, « Agrandir la carte » puis « Fermer » au même endroit (le focus y revient de
  * lui-même), et, en grand, pendant une fouille ou une sonde, la barre qui remplace la carte du
- * moment : la phrase, le compte des fouilles, les indices, « Arrêter de fouiller ».
+ * moment : la phrase, le compte des fouilles, les indices, un refus éventuel (la colonne qui le dit
+ * d'ordinaire est recouverte), « Arrêter de fouiller ».
  */
 export function GLGrandPlateauCommandes({
   grand,
@@ -17,6 +18,7 @@ export function GLGrandPlateauCommandes({
   compte = null,
   carnet = null,
   occupe = false,
+  erreur = '',
   onArreterFouille = null,
 }) {
   if (cache) return null;
@@ -41,6 +43,11 @@ export function GLGrandPlateauCommandes({
             {visee === 'fouille' && compte ? ` · ${compte}` : ''}
           </p>
           <GLIndicesCaravane carnet={carnet} taille="carte" />
+          {erreur ? (
+            <p className="gl-grand-plateau__erreur" role="alert">
+              {erreur}
+            </p>
+          ) : null}
           {visee === 'fouille' ? (
             <GLButton
               type="button"

@@ -201,12 +201,16 @@ export function tirerGeste({ graine, id, rang, candidats, dernier = null }) {
  * Pack qui déclare ses propres gestes réguliers (`periodic`, studio des mascottes) : il les garde,
  * à la place du répertoire. Leur cadence est respectée au passage près : au passage de la mascotte,
  * le geste dû est celui dont l'intervalle s'est écoulé depuis le passage d'avant (le plus rare
- * d'abord). Le partage des départs reste donc le même pour tout le plateau.
+ * d'abord). Le partage des départs reste donc le même pour tout le plateau. Un état réservé
+ * (`ETATS_RESERVES`) ne se joue pas au repos, même déclaré par le pack.
  */
 export function gesteDuPack(actions, t, tAvant) {
   const dues = (actions || []).filter(
     (a) =>
-      a?.state && a.everyMs >= 1000 && Math.floor(t / a.everyMs) > Math.floor(tAvant / a.everyMs),
+      a?.state &&
+      !ETATS_RESERVES.includes(a.state) &&
+      a.everyMs >= 1000 &&
+      Math.floor(t / a.everyMs) > Math.floor(tAvant / a.everyMs),
   );
   return dues.sort((a, b) => b.everyMs - a.everyMs)[0] || null;
 }
@@ -350,9 +354,10 @@ const JOIES = {
   reponse: ['eureka', 'happy_jump'],
   fete: ['celebrate', 'happy_jump'],
 };
-/** « Pas encore » : la mascotte cherche ou relit la carte. Jamais triste, jamais en colère. */
-const CHERCHE = ['search', 'map_read'];
-
+/**
+ * « Pas encore » ne fait réagir personne : le plateau se voit de toute la classe, et en surface
+ * « Tablettes » la réponse à revoir d'une équipe reste entre elle et sa tablette.
+ */
 function reactionDe(evenement) {
   switch (evenement?.eventType) {
     case 'page_trouvee':
@@ -364,10 +369,7 @@ function reactionDe(evenement) {
     case 'defi_case_releve':
       return JOIES.fete;
     case 'qcm_answer':
-      return evenement.payload?.correct === true ? JOIES.reponse : CHERCHE;
-    case 'pas_encore':
-    case 'defi_case_pas_encore':
-      return CHERCHE;
+      return evenement.payload?.correct === true ? JOIES.reponse : null;
     default:
       return null;
   }
@@ -439,7 +441,9 @@ export function etatsDuPlateau(peuple, actions = []) {
     Object.keys(table).forEach((etat) => etats.add(etat));
   }
   Object.keys(PEUPLES[peuple] || {}).forEach((etat) => etats.add(etat));
-  [...Object.values(JOIES).flat(), ...CHERCHE].forEach((etat) => etats.add(etat));
+  Object.values(JOIES)
+    .flat()
+    .forEach((etat) => etats.add(etat));
   (actions || []).forEach((a) => a?.state && etats.add(a.state));
   return [...etats];
 }

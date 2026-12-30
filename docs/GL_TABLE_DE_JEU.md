@@ -462,7 +462,8 @@ Au repos, chaque mascotte et l'oiseau font de petits gestes (`useGLMascottesViva
 `glMascottesVivantes.js`). Tout se calcule depuis la partie, la mascotte et l'horloge : la tablette et la projection
 montrent la même scène sans rien envoyer au serveur. Un geste par mascotte toutes les 8 à 20 s, deux à la fois au plus,
 départs écartés d'1,5 s ; l'équipe qui joue bouge deux fois plus souvent. `ETATS_RESERVES` liste les images interdites au
-repos (elles feraient croire à un évènement) ; `REPERTOIRE_DE_LOISEAU` n'a aucun état d'un verdict. Rien ne bouge
+repos (elles feraient croire à un évènement) ; `REPERTOIRE_DE_LOISEAU` n'a aucun état d'un verdict. Une page
+trouvée ou une bonne réponse se fête ; « pas encore » ne fait réagir personne (le plateau se voit de toute la classe). Rien ne bouge
 pendant une question, une lecture ou une fouille, onglet caché, ni en mouvement réduit.
 
 ### Le tour sort du dessin

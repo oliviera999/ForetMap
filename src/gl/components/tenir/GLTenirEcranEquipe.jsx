@@ -607,6 +607,7 @@ export function GLTenirEcranEquipe({
             compte={moment.fouille ? moment.detail : null}
             carnet={chasse?.carnet || null}
             occupe={occupe}
+            erreur={chasse?.error || ''}
             onArreterFouille={() => chasse?.setFouilleMode(false)}
           />
           {/* Une page ou le panneau « Lire » ouvert : les mascottes se tiennent tranquilles. */}

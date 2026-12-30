@@ -267,6 +267,8 @@ describe('pack qui déclare ses gestes réguliers', () => {
     expect(joues.filter((e) => e === 'sleep').length).toBeCloseTo(HEURES / 60000, -1);
     expect(joues.filter((e) => e == null)).toEqual([]);
     expect(gesteDuPack([{ state: 'dance', everyMs: 60000 }], T0 + 9000, T0 + 1000)).toBeNull();
+    // Un coffre qui s'ouvre ferait croire à une page trouvée, même déclaré par le pack.
+    expect(gesteDuPack([{ state: 'treasure', everyMs: 1000 }], T0 + 9000, T0 + 1000)).toBeNull();
   });
 });
 
@@ -295,21 +297,19 @@ describe('réactions à l’évènement servi', () => {
     ];
     expect(reactionsNouvelles(evenements, 1).map((r) => [r.teamId, r.evenementId])).toEqual([
       [1, 6],
-      [2, 5],
     ]);
     expect(reactionsNouvelles(evenements, 8)).toEqual([]);
     expect(reactionsNouvelles(null, 0)).toEqual([]);
   });
 
-  it('« pas encore » cherche ou relit la carte ; jamais triste, jamais en colère', () => {
+  it('« pas encore » ne fait réagir personne : le plateau se voit de toute la classe', () => {
     for (let id = 1; id < 60; id += 1) {
       for (const [type, payload] of [
         ['pas_encore', {}],
         ['defi_case_pas_encore', {}],
         ['qcm_answer', { correct: false }],
       ]) {
-        const [r] = reactionsNouvelles([e(id, type, 1, payload)], 0);
-        expect([...r.etats].sort()).toEqual(['map_read', 'search']);
+        expect(reactionsNouvelles([e(id, type, 1, payload)], 0)).toEqual([]);
       }
       const [joie] = reactionsNouvelles([e(id, 'page_trouvee')], 0);
       expect(['happy_jump', 'celebrate', 'eureka']).toContain(joie.etats[0]);

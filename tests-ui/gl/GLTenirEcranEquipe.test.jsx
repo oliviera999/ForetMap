@@ -727,6 +727,11 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.getByTestId('gl-grand-plateau-barre')).toHaveTextContent(
       'Touchez le paysage. · 2 fouilles1Là où la rivière fait un coude.Arrêter de fouiller',
     );
+    // Un refus se dit sur la carte en grand : la colonne qui le montre d'ordinaire est recouverte.
+    rerender(ecran({ chasse: { ...chasse(true), error: 'Action impossible' } }));
+    expect(
+      within(screen.getByTestId('gl-grand-plateau-barre')).getByRole('alert'),
+    ).toHaveTextContent('Action impossible');
     fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
     expect(setFouilleMode).toHaveBeenLastCalledWith(false);
     // Interrupteur coupé : l'ancien texte.
