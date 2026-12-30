@@ -880,6 +880,8 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       );
       expect(etatDuMoment()).toBe('sonde');
       expect(setFouilleMode).not.toHaveBeenCalled();
+      // Armée par l'écran et non par l'élève, la sonde n'agrandit pas la carte.
+      expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-grand');
 
       // L'équipe touche un dessin : le verdict, préfixé « Sonde : », et « Continuer ».
       etat.tour = tourAvecSonde(0);

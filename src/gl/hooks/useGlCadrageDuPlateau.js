@@ -29,7 +29,7 @@ const MARGE_DU_PION = 0.08;
 const HAUT_EN_PIONS = 0.95;
 /** Hors table de jeu (console du prof), le nom est une pastille posée au-dessus de la tête. */
 const HAUT_AVEC_PASTILLE = 1.45;
-const COTE_EN_PIONS = 1.4;
+const COTE_EN_PIONS = 1.1;
 /** Le nom flotte d'un côté du pion : la caméra se décale d'autant. */
 const PLACE_DU_NOM_EN_PIONS = 0.8;
 
