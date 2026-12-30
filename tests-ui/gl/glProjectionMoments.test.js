@@ -8,6 +8,7 @@ import {
   additionDuJet,
   dernierDeGris,
   dernierJet,
+  nombreSousLesDes,
   peripetieEnCours,
   plusGrandId,
   retourAAfficher,
@@ -283,6 +284,18 @@ describe('textes', () => {
     // Cordée : le total servi peut dépasser la somme ; l'addition reste juste.
     expect(additionDuJet({ faces: [2, 1], total: 9 })).toBe('2 + 1 = 3 → 9');
     expect(additionDuJet({ faces: [], total: 6 })).toBe('6');
+  });
+
+  test('nombreSousLesDes : rien quand les faces disent l’avance, le nombre seul sinon', () => {
+    expect(nombreSousLesDes({ type: 'jet', faces: [5, 3], total: 8 })).toBe('');
+    expect(nombreSousLesDes({ type: 'jet', faces: [4], total: 4 })).toBe('');
+    expect(nombreSousLesDes({ type: 'jet', faces: [2, 1], total: 9 })).toBe('9');
+    expect(nombreSousLesDes({ type: 'jet', faces: [], total: 6 })).toBe('6');
+    expect(nombreSousLesDes({ type: 'jet', faces: [2, 1] })).toBe('');
+    expect(nombreSousLesDes({ type: 'gris', face: 3, avance: 3 })).toBe('');
+    expect(nombreSousLesDes({ type: 'gris', face: 3, avance: 7 })).toBe('+7');
+    expect(nombreSousLesDes({ type: 'gris', face: null, avance: 2 })).toBe('+2');
+    expect(nombreSousLesDes(null)).toBe('');
   });
 
   test('titreDuVerdict : bonne réponse, pas encore — jamais « faux »', () => {

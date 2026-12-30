@@ -10,6 +10,7 @@ import {
   equipesQuiSuivent,
   ordreDuTour,
   pagesALirePar,
+  phraseQuiRepond,
   pagesEnAttenteDeLecteur,
   equipesLectrices,
   indicesPresDuPion,
@@ -330,6 +331,18 @@ describe('equipesLectrices — qui peut lire une page (projection-3)', () => {
   test('sans découvreuse connue : personne', () => {
     expect(equipesLectrices({ page: { trouveePar: null }, teams })).toEqual([]);
     expect(equipesLectrices({ page: null, teams })).toEqual([]);
+  });
+});
+
+describe('phraseQuiRepond — le flou dit sa raison (constat U1)', () => {
+  test('une équipe, deux, puis leur nombre ; « Les … » au pluriel ; personne : rien', () => {
+    expect(phraseQuiRepond(['Gnomes A'])).toBe('Gnomes A répond à une question');
+    expect(phraseQuiRepond(['Les Racines'])).toBe('Les Racines répondent à une question');
+    expect(phraseQuiRepond(['Gnomes A', 'Licornes B'])).toBe(
+      'Gnomes A et Licornes B répondent à une question',
+    );
+    expect(phraseQuiRepond(['A', 'B', 'C'])).toBe('3 équipes répondent à une question');
+    expect(phraseQuiRepond([])).toBe('');
   });
 });
 

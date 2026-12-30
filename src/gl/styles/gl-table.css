@@ -653,6 +653,12 @@
   background: var(--gl-parchemin-grain), var(--gl-parchemin);
   color: var(--gl-encre);
 }
+/* La bande de lecture se serre : la hauteur va au plateau. */
+.gl-projection.gl-table
+  .gl-projection__sous
+  > :is(.gl-projection__indices, .gl-projection__attente) {
+  padding-block: 0.15em;
+}
 /* Le fanion : une flamme à la couleur de l'équipe, sa mascotte en médaillon. */
 .gl-projection.gl-table .gl-projection__team--fanion {
   gap: 0.4em;
@@ -939,6 +945,18 @@
 .gl-table .gl-moment-fort.is-reduit {
   inset: auto 0 6vh;
   place-items: end center;
+}
+/* Écran large : le moment reste sur le plateau, jamais sur la bande d'Olu ni sur la colonne (mêmes
+   mesures que les surcouches, `gl-tenir.css`). Le bandeau immobile se pose en bas du plateau. */
+@media (min-width: 1024px) {
+  .gl-projection.gl-table .gl-moment-fort {
+    inset: var(--gl-pj-surcouche-haut) var(--gl-pj-surcouche-droite) auto var(--gl-pj-pad);
+    height: var(--gl-pj-plateau-h);
+  }
+  .gl-projection.gl-table .gl-moment-fort.is-reduit {
+    box-sizing: border-box;
+    padding-bottom: 0.6em;
+  }
 }
 .gl-table .gl-moment-fort.is-reduit,
 .gl-table .gl-moment-fort.is-reduit * {

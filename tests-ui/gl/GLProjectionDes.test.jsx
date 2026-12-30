@@ -11,7 +11,8 @@ import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 
 /**
  * Lot L4a — les dés en projection : les cubes roulent (dés tirés par l'application) ou se posent
- * (dés physiques), puis l'addition ; le dé gris du voile ; rien ne roule en mouvement réduit ;
+ * (dés physiques), sans texte à l'écran (un nombre seul quand les faces ne disent pas l'avance ;
+ * l'addition reste dite à un lecteur d'écran) ; le dé gris du voile ; rien ne roule en mouvement réduit ;
  * une question ferme les dés d'office.
  */
 
@@ -22,11 +23,22 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** Le texte complet, pour un lecteur d'écran seulement ; à l'écran, un nombre seul ou rien. */
+function attendreLeTexte(texte, nombre = null) {
+  const dit = screen.getByTestId('gl-projection-des-texte');
+  expect(dit.textContent).toBe(texte);
+  expect(dit).toHaveClass('gl-visually-hidden');
+  expect(screen.getByTestId('gl-projection-des')).toHaveAttribute('aria-live', 'polite');
+  const vu = screen.queryByTestId('gl-projection-des-nombre');
+  expect(vu?.textContent ?? null).toBe(nombre);
+  if (vu) expect(vu).toHaveAttribute('aria-hidden', 'true');
+}
+
 const valeurs = () =>
   screen.getAllByTestId('gl-dice-cube').map((c) => c.getAttribute('data-value'));
 
 describe('GLProjectionDes', () => {
-  test('dés tirés par l’application : roulement, puis faces et « 5 + 3 = 8 », puis onFini', () => {
+  test('dés tirés par l’application : roulement, puis les faces sans texte, puis onFini', () => {
     vi.useFakeTimers();
     const queue = createGlOverlayQueue();
     const onFini = vi.fn();
@@ -41,7 +53,7 @@ describe('GLProjectionDes', () => {
     });
     expect(screen.getByTestId('gl-projection-des')).toHaveAttribute('data-etape', 'pose');
     expect(valeurs()).toEqual(['5', '3']);
-    expect(screen.getByTestId('gl-projection-des-texte')).toHaveTextContent('5 + 3 = 8');
+    attendreLeTexte('5 + 3 = 8');
     expect(onFini).not.toHaveBeenCalled();
     act(() => {
       vi.advanceTimersByTime(DES_RESULTAT_MS);
@@ -58,7 +70,24 @@ describe('GLProjectionDes', () => {
     expect(des).toHaveAttribute('data-etape', 'pose');
     expect(des.querySelectorAll('.is-rolling')).toHaveLength(0);
     expect(valeurs()).toEqual(['5', '3']);
-    expect(screen.getByTestId('gl-projection-des-texte')).toHaveTextContent('5 + 3 = 8');
+    attendreLeTexte('5 + 3 = 8');
+  });
+
+  test('le total servi dépasse les faces (Cordée), ou aucune face : le nombre seul', () => {
+    vi.useFakeTimers();
+    const { unmount } = render(
+      <GLProjectionDes jet={{ ...JET_PHYSIQUE, total: 9 }} queue={createGlOverlayQueue()} />,
+    );
+    attendreLeTexte('5 + 3 = 8 → 9', '9');
+    unmount();
+    render(
+      <GLProjectionDes
+        jet={{ ...JET_PHYSIQUE, faces: [], total: 6 }}
+        queue={createGlOverlayQueue()}
+      />,
+    );
+    expect(screen.queryAllByTestId('gl-dice-cube')).toHaveLength(0);
+    attendreLeTexte('6', '6');
   });
 
   test('mouvement réduit : aucun roulement, l’état final tout de suite', () => {
@@ -83,18 +112,18 @@ describe('GLProjectionDes', () => {
     expect(onFini).toHaveBeenCalledTimes(1);
   });
 
-  test('un seul dé : un seul cube, « 4 »', () => {
+  test('un seul dé : un seul cube, sans texte', () => {
     vi.useFakeTimers();
     const unDe = { id: 43, teamId: 7, faces: [4], total: 4, mode: 'physique', unDe: true };
     render(<GLProjectionDes jet={unDe} queue={createGlOverlayQueue()} />);
     expect(valeurs()).toEqual(['4']);
-    expect(screen.getByTestId('gl-projection-des-texte').textContent).toBe('4');
+    attendreLeTexte('4');
   });
 
-  test('le dé gris du voile : le cube montre la face, la phrase l’avance réelle', () => {
+  test('le dé gris du voile : le cube montre la face, « +7 » l’avance réelle', () => {
     vi.useFakeTimers();
     // Face 3, bonus du plateau 4 : le voile avance de 7, le cube dit 3 (jamais 7).
-    render(
+    const { unmount } = render(
       <GLProjectionDes
         deGris={{ id: 50, face: 3, avance: 7 }}
         reducedMotion
@@ -105,21 +134,27 @@ describe('GLProjectionDes', () => {
     expect(des).toHaveClass('gl-projection-des--gris');
     expect(des).toHaveAttribute('data-type', 'gris');
     expect(valeurs()).toEqual(['3']);
-    expect(screen.getByTestId('gl-projection-des-texte')).toHaveTextContent(
-      'Le voile avance de 7 cases',
+    attendreLeTexte('Le voile avance de 7 cases', '+7');
+    unmount();
+    // L'avance est celle de la face : le cube suffit.
+    render(
+      <GLProjectionDes
+        deGris={{ id: 52, face: 3, avance: 3 }}
+        reducedMotion
+        queue={createGlOverlayQueue()}
+      />,
     );
+    attendreLeTexte('Le voile avance de 3 cases');
   });
 
-  test('le dé gris sans face lisible (évènement ancien) : aucun cube, la phrase seule', () => {
+  test('le dé gris sans face lisible (évènement ancien) : aucun cube, « +1 » seul', () => {
     vi.useFakeTimers();
     render(
       <GLProjectionDes deGris={{ id: 51, face: null, avance: 1 }} queue={createGlOverlayQueue()} />,
     );
     expect(screen.getByTestId('gl-projection-des')).toHaveAttribute('data-etape', 'pose');
     expect(screen.queryAllByTestId('gl-dice-cube')).toHaveLength(0);
-    expect(screen.getByTestId('gl-projection-des-texte')).toHaveTextContent(
-      'Le voile avance d’une case',
-    );
+    attendreLeTexte('Le voile avance d’une case', '+1');
   });
 
   test('aucun mot interdit, aucune bourse', () => {

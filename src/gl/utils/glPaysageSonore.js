@@ -1,7 +1,7 @@
 /**
  * Le paysage sonore d'un milieu : quels sons de la nature jouent, et lesquels se sont tus
  * (`docs/AUDIT_SONS_GL_2026-12-28.md`, § 7.2). Pur, testable ; le crochet `useGlPaysageSonore` les
- * joue, `GLProjectionPaysage` les montre.
+ * joue. Rien à l'écran ne les nomme (30/12/2026), sauf les mentions des licences, sous « Volumes ».
  *
  * Un milieu = un fond (le vent, qui accompagne chaque passage) et de deux à quatre sons du
  * vivant, tous d'espèces du jeu (`gl_species`) dans ce milieu. Ils passent un par un, de temps à
@@ -28,14 +28,13 @@ const MUSEE = 'Tierstimmenarchiv Berlin, CC BY-SA 3.0, extrait modifié';
  * (en toundra, où le jour ou la nuit dure des semaines, l'ordre est un choix du jeu).
  * - fond : `[clé, nom, gain]` ;
  * - son : `[clé, nom, gain, [début, fin] du passage joué (s, neuf secondes au plus), auteur et
- *   mention (si la licence en demande une), mots du nom gardés sur un écran 4:3 (1 par défaut)]`.
+ *   mention (si la licence en demande une)]`.
  * La clé est le nom du fichier.
  */
-function milieu(slug, titre, [cleFond, nomFond, gainFond], sons, dossier = slug) {
+function milieu(slug, [cleFond, nomFond, gainFond], sons, dossier = slug) {
   const url = (cle) => `/gl/paysage/${dossier}/${cle}.mp3`;
   return Object.freeze({
     milieu: slug,
-    titre,
     fond: Object.freeze({
       cle: cleFond,
       nom: nomFond,
@@ -46,7 +45,7 @@ function milieu(slug, titre, [cleFond, nomFond, gainFond], sons, dossier = slug)
       boucle: Object.freeze({ debut: 0.5, fin: 20.5 }),
     }),
     sons: Object.freeze(
-      sons.map(([cle, nom, gain, [debut, fin], mention = null, mots = 1]) =>
+      sons.map(([cle, nom, gain, [debut, fin], mention = null]) =>
         Object.freeze({
           cle,
           nom,
@@ -54,7 +53,6 @@ function milieu(slug, titre, [cleFond, nomFond, gainFond], sons, dossier = slug)
           gain,
           // Les cris de l'animal dans le fichier ; le reste (silences, reprises) ne se joue pas.
           passage: Object.freeze({ debut, fin }),
-          mots,
           credit: mention && `${nom} : ${mention}`,
         }),
       ),
@@ -71,7 +69,6 @@ export const PAYSAGES = Object.freeze(
     [
       milieu(
         'foret_caducifoliee',
-        'Les sons de la forêt',
         ['vent', 'Le vent', 0.63],
         [
           ['pic-epeiche', 'Pic épeiche', 1, [4.5, 7], `Markus Krieger, ${INAT}`],
@@ -88,11 +85,10 @@ export const PAYSAGES = Object.freeze(
       ),
       milieu(
         'jungle_afc',
-        'Les sons de la jungle',
         ['vent-feuilles', 'Le vent', 0.46],
         [
           // Enregistrement d'un calao à casque jaune, cousin d'Afrique de l'Ouest de celui de la
-          // jungle (à casque noir) : l'écran dit « Calao », la mention d'origine garde l'espèce.
+          // jungle (à casque noir) : sous « Volumes », on lit « Calao ».
           ['calao-a-casque-jaune', 'Calao', 0.56, [3.5, 11], `Hans Lütgens, ${MUSEE}`],
           ['chimpanze-commun', 'Chimpanzé commun', 0.63, [8.5, 16.1]],
           ['elephant-de-foret', 'Éléphant de forêt', 0.63, [5.8, 9.2], `Günter Tembrock, ${MUSEE}`],
@@ -100,7 +96,6 @@ export const PAYSAGES = Object.freeze(
       ),
       milieu(
         'savane',
-        'Les sons de la savane',
         ['vent-herbes', 'Le vent', 0.47],
         [
           ['zebre-des-plaines', 'Zèbre des plaines', 0.63, [3.5, 8.2]],
@@ -111,7 +106,6 @@ export const PAYSAGES = Object.freeze(
       ),
       milieu(
         'sahara',
-        'Les sons du désert',
         ['vent-sable', 'Le vent', 0.71],
         [
           ['sirli-du-desert', 'Sirli du désert', 0.63, [2.5, 10.1], `avocat, ${INAT}`],
@@ -121,7 +115,6 @@ export const PAYSAGES = Object.freeze(
       ),
       milieu(
         'foret_mediterraneenne',
-        'Les sons de la forêt',
         ['vent-pins', 'Le vent', 0.58],
         [
           ['cigale-plebeienne', 'Cigale plébéienne', 0.4, [12.5, 21], `Daniela Costa, ${INAT}`],
@@ -132,7 +125,6 @@ export const PAYSAGES = Object.freeze(
       ),
       milieu(
         'landes',
-        'Les sons de la lande',
         ['vent-lande', 'Le vent', 0.69],
         [
           ['fauvette-pitchou', 'Fauvette pitchou', 0.56, [26.5, 32], `Yves Bas, ${INAT}`],
@@ -143,17 +135,15 @@ export const PAYSAGES = Object.freeze(
       ),
       milieu(
         'taiga',
-        'Les sons de la taïga',
         ['vent-epiceas', 'Le vent', 0.65],
         [
-          ['grand-tetras', 'Grand tétras', 0.63, [4.5, 11.1], `Christoph Moning, ${INAT}`, 2],
+          ['grand-tetras', 'Grand tétras', 0.63, [4.5, 11.1], `Christoph Moning, ${INAT}`],
           ['elan', 'Élan', 0.63, [7.5, 14.5], `Linda Lötjönen, ${INAT}`],
           ['loup-gris', 'Loup gris', 0.56, [5.5, 14.5], `Zoe O., ${INAT}`],
         ],
       ),
       milieu(
         'toundra_ete',
-        'Les sons de la toundra',
         ['vent-ete', 'Le vent', 0.67],
         [
           ['renne', 'Renne', 0.45, [5.5, 13], `Günter Tembrock, ${MUSEE}`],
@@ -165,10 +155,9 @@ export const PAYSAGES = Object.freeze(
       ),
       milieu(
         'toundra_hiver',
-        'Les sons de la toundra',
         ['vent-neige', 'Le vent', 0.69],
         [
-          ['boeuf-musque', 'Bœuf musqué', 0.56, [19.8, 24], `Günter Tembrock, ${MUSEE}`, 2],
+          ['boeuf-musque', 'Bœuf musqué', 0.56, [19.8, 24], `Günter Tembrock, ${MUSEE}`],
           ['renard-polaire', 'Renard polaire', 0.63, [7.8, 15], `Karl-Heinz Frommolt, ${MUSEE}`],
         ],
         'toundra',
@@ -203,7 +192,7 @@ export function sonsRetiresParLeVoile(markers, milieu, voile, total) {
  * @param {{ biomeSlug?: string|null, markers?: object[], voile?: number, tenues?: number,
  *   auCamp?: boolean }} entree `biomeSlug` : le milieu de la case la plus avancée ; au camp, la
  *   classe entend ce milieu-là, ou le premier du chapitre qui a un paysage.
- * @returns {{ milieu: string, titre: string, fond: object, sons: (object & { sEntend: boolean })[] }|null}
+ * @returns {{ milieu: string, fond: object, sons: (object & { sEntend: boolean })[] }|null}
  */
 export function paysageDuMoment({
   biomeSlug = null,
@@ -222,7 +211,6 @@ export function paysageDuMoment({
   const tus = Math.max(0, retires - Math.max(0, Math.floor(Number(tenues) || 0)));
   return {
     milieu: paysage.milieu,
-    titre: paysage.titre,
     fond: paysage.fond,
     sons: paysage.sons.map((son, i) => ({ ...son, sEntend: i >= tus })),
   };

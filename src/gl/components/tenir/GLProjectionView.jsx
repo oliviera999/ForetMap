@@ -35,7 +35,6 @@ import {
   GLProjectionCarnet,
   GLProjectionPagesDeLaCarte,
 } from './projection/GLProjectionCarnet.jsx';
-import { GLProjectionPaysage } from './projection/GLProjectionPaysage.jsx';
 import { GLProjectionRecit } from './projection/GLProjectionRecit.jsx';
 import { GLProjectionRolesDuJour } from './projection/GLProjectionRolesDuJour.jsx';
 import { GLProjectionCarteCase } from './projection/GLProjectionCarteCase.jsx';
@@ -43,7 +42,7 @@ import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { estMondeNumerote, nomDuMonde } from '../../../shared/glMondeCore.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { paysageDuMoment, paysageSEntend } from '../../utils/glPaysageSonore.js';
-import { readProjectionSonActive, readProjectionVolumes } from '../../utils/glProjectionSon.js';
+import { readProjectionSonActive } from '../../utils/glProjectionSon.js';
 import { sonnerLeSablier } from '../../utils/glVoyageurSounds.js';
 import { GL_TEMPS_REEL_REFUSE } from '../../constants/tempsReel.js';
 import { GLProjectionEquipeActive } from './projection/GLProjectionEquipeActive.jsx';
@@ -693,6 +692,10 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           (q) => q.texte && q.choix.length && Number(q.teamId) === Number(round?.equipeActiveId),
         ) || (questionAide ? { ...questionAide, teamId: coupDeMain.aideId } : null)
       : null;
+  // Le flou a toujours sa raison à l'écran (constat U1) : sans question montrée ici, une ligne dit
+  // qui répond. Un coup de main (au tableau seulement) se lit déjà dans le bandeau.
+  const equipesQuiRepondent =
+    questionMontree || questionPilotee ? [] : questionsPosees.map((q) => q.teamId);
   // La musique de plateau joue ici seulement (lot ecrans-5) : piste du biome de la case la
   // plus avancée jamais atteinte (taïga → été polaire → nuit polaire), biome du chapitre sinon.
   const chapterPlateauNumber = state?.game?.chapter_plateau_number ?? null;
@@ -711,9 +714,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     [state?.markers, state?.teams, state?.events, chapterMusicBiomeSlug],
   );
   // Le paysage sonore du milieu, quand il en a un : le voile fait taire un son, une page
-  // tenue en ramène un. Il se voit autant qu'il s'entend, son coupé compris ; le curseur « Nature »
-  // à zéro le retire de ce poste.
-  const [nature, setNature] = useState(() => readProjectionVolumes().nature > 0);
+  // tenue en ramène un. Il s'entend, rien ne le montre à l'écran (30/12/2026).
   const paysage = useMemo(
     () =>
       paysageDuMoment({
@@ -726,7 +727,6 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
     [plateauMusicBiomeSlug, state?.markers, voile, carnet?.tenues, auCamp],
   );
   const paysageALHeure = paysageSEntend({ phase: round?.phase, auCamp });
-  const paysageVisible = nature && paysageALHeure ? paysage : null;
   // Le monde en cours (lot ecrans-11) : le même que celui de la musique — sa scène au camp.
   const monde = useMemo(
     () =>
@@ -872,6 +872,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               restantSecondes={tour.sablier.phase.restantSecondes}
               enPause={tour.sablier.phase.enPause}
               doneHint="le sablier a sonné"
+              discret
               className="gl-projection__sablier-phase"
               testId="gl-sablier-phase"
               onDone={sablierFini}
@@ -890,7 +891,6 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
             teams={teams}
             carnet={carnet}
             offertes={tour?.pagesOffertes || null}
-            paysage={auCamp ? paysageVisible : null}
             gesteProf={gesteProf}
             messageProf={profActif ? messageProf : ''}
             onVoirLePlateau={() => setChoix({ moment, vue: 'plateau' })}
@@ -1005,9 +1005,11 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 equipe={teams.find((t) => Number(t.id) === questionMontree.teamId)?.name || ''}
               />
             ) : null}
-            {questionsHorsCase.length ? (
-              <GLProjectionQuestionNeutre questions={questionsHorsCase} teams={tour?.teams || []} />
-            ) : null}
+            <GLProjectionQuestionNeutre
+              questions={questionsHorsCase}
+              repondent={equipesQuiRepondent}
+              teams={tour?.teams || []}
+            />
             {/* Les moments du tour (lot L4a) : dés, dé gris, verdict, péripétie — sur le plateau,
               jamais par-dessus une question posée (file des surcouches). */}
             <GLProjectionMoments
@@ -1106,17 +1108,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               <ProjectionLumiere total={tour.lumiere.total} palier={tour.lumiere.palier} />
             ) : null}
             {!carteOuverte && carnet ? (
-              <GLProjectionCarnet
-                carnet={carnet}
-                teams={teams}
-                enLettres={auCamp}
-                paysage={paysageVisible}
-              />
-            ) : null}
-            {!carteOuverte && !carnet && paysageVisible ? (
-              <div className="gl-projection__chasse">
-                <GLProjectionPaysage paysage={paysageVisible} />
-              </div>
+              <GLProjectionCarnet carnet={carnet} teams={teams} enLettres={auCamp} />
             ) : null}
             <div className="gl-projection__outils" data-testid="gl-projection-outils">
               {/* Le son de la classe : « Activer le son » une fois sur ce poste ; la musique baisse
@@ -1131,7 +1123,6 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
                 palir={palir}
                 paysage={paysage}
                 paysageSEntend={paysageALHeure}
-                onNature={setNature}
               />
               {/* Projection pilotée (lot L6) : seulement là où le compte du prof est connecté. */}
               {pilotage.pilote ? (
@@ -1227,7 +1218,6 @@ function ProjectionCarte({
   onVoirLePlateau,
   carnet = null,
   offertes = null,
-  paysage = null,
 }) {
   // Pendant le souffle, la carte porte le titre de la page, s'il peut se lire ; sinon, « La page du jour ».
   const titreDeLaPage = accroche || auCamp ? null : page?.titre;
@@ -1276,7 +1266,6 @@ function ProjectionCarte({
             carnet={carnet}
             teams={teams}
             offertes={auCamp ? offertes : null}
-            paysage={paysage}
           />
         ) : null}
         <div className="gl-projection__carte-pied">

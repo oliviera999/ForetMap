@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { useGLPlateauMusic } from '../hooks/useGLPlateauMusic.js';
 import { useGlPaysageSonore } from '../hooks/useGlPaysageSonore.js';
 import { GLButton } from './ui/GLButton.jsx';
@@ -38,8 +38,7 @@ export { GL_PROJECTION_SON_KEY, readProjectionSonActive };
  *
  * `paysage` (`paysageDuMoment`) : les sons de la nature du milieu, quand il en a. Pendant
  * `paysageSEntend`, un animal passe de temps à autre ; la musique continue et baisse un peu le temps
- * du passage. Un troisième curseur, « Nature », les règle ; à zéro, plus aucun passage, et
- * `onNature(false)` retire leur liste de l'écran.
+ * du passage. Un troisième curseur, « Nature », les règle ; à zéro, plus aucun passage.
  */
 export function MusicPlayer({
   enabled = true,
@@ -51,7 +50,6 @@ export function MusicPlayer({
   palir = 0,
   paysage = null,
   paysageSEntend = false,
-  onNature = null,
   className = '',
 }) {
   const [memorise, setMemorise] = useState(readProjectionSonActive);
@@ -83,11 +81,6 @@ export function MusicPlayer({
     volume: volumes.musique,
     onBlocked,
   });
-
-  const nature = volumes.nature > 0;
-  useEffect(() => {
-    onNature?.(nature);
-  }, [nature, onNature]);
 
   const regler = (cle, valeur) => {
     const suite = { ...volumes, [cle]: valeur };
