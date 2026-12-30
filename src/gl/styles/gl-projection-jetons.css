@@ -119,3 +119,59 @@
     white-space: nowrap;
   }
 }
+/* Pilotée, en 4:3 ou sur un écran bas : le titre et la fin des noms ne sont plus que lus par un
+   lecteur d'écran. */
+@media (min-width: 1024px) and (max-aspect-ratio: 3/2),
+  (min-width: 1024px) and (max-height: 800px) {
+  .gl-projection--pilote .gl-projection__paysage :is(strong, .gl-projection__paysage-suite) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* 16:9 et 16:10 pilotés, 800 px de haut au plus : la commande prend la hauteur. Les sons tiennent sur une ligne, un mot par
+   animal ; « Activer le son » reste entier à l'écran. */
+@media (min-width: 1024px) and (min-aspect-ratio: 3/2) and (max-height: 800px) {
+  .gl-projection--pilote .gl-projection__paysage {
+    margin-top: 0;
+    font-size: 0.67em;
+    line-height: 1.15;
+  }
+  .gl-projection--pilote .gl-projection__paysage ul {
+    gap: 0.2em;
+    margin: 0;
+  }
+  .gl-projection--pilote .gl-projection__paysage li {
+    padding: 0 0.25em;
+  }
+  /* Quatre animaux : « Fauvette, Tarier, Grouse, Engoulevent », la ligne la plus longue. */
+  .gl-projection--pilote .gl-projection__paysage:has(li:nth-child(4)) {
+    font-size: 0.59em;
+  }
+  .gl-projection--pilote .gl-projection__paysage:has(li:nth-child(4)) li {
+    padding: 0 0.15em;
+  }
+  /* La place de cette ligne, prise aux blancs et un peu à la hauteur des jetons. */
+  .gl-projection--pilote .gl-projection__etat:has(.gl-projection__paysage) {
+    gap: 0.1em;
+  }
+  .gl-projection--pilote .gl-projection__chasse:has(.gl-projection__paysage) h2 {
+    line-height: 1.2;
+  }
+  .gl-projection--pilote
+    .gl-projection__chasse:has(.gl-projection__paysage)
+    .gl-projection__carnet {
+    margin-top: 0;
+  }
+  .gl-projection--pilote
+    .gl-projection__chasse:has(.gl-projection__paysage)
+    .gl-projection__jetons {
+    padding-block: 0.1em;
+  }
+  .gl-projection--pilote .gl-projection__chasse:has(.gl-projection__paysage) .gl-projection__jeton {
+    height: 1.2em;
+  }
+}

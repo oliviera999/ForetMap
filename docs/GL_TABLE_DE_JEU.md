@@ -843,7 +843,9 @@ motif au début, une octave au-dessus, et y reste.
     Au passage d'un milieu à l'autre, l'ancien reste jusqu'à ce que le nouveau soit chargé.
   - **Il se voit** (`GLProjectionPaysage`, « Les sons de la forêt », « … de la savane »…, sous les
     pages tenues et sur la carte du camp), son activé ou non. « Nature » à zéro retire les
-    passages et la ligne.
+    passages et la ligne. Projection pilotée sur un écran de 800 px de haut au plus : une seule ligne,
+    un mot par animal, sans titre visible, pour garder « Activer le son » à l'écran (mesuré par
+    `e2e/gl-projection-contenu-reel.spec.js`, quatre animaux compris).
   - Fichier manquant ou contexte audio suspendu : la musique reste.
   - Fichiers : `public/gl/paysage/<milieu>/`, provenance dans `PISTES.json` (clés `paysage:…`). Une
     mention obligatoire (CC BY, CC BY-SA) se montre sous « Volumes » : champ mention de `PAYSAGES`.

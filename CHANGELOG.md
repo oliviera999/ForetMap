@@ -24,6 +24,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Les passages en italique s'y affichaient avec leurs astérisques, et les retours à la ligne disparaissaient. Elle se
   lit maintenant comme au tableau (`DEC-116`).
 
+### Corrigé — G&L : « Activer le son » entier à la projection pilotée
+
+- Sur un vidéoprojecteur de 1280 ou 1366 px de large, la liste des sons du milieu poussait « Activer le son » hors de
+  l'écran. Elle tient maintenant sur une ligne, un mot par animal ; les noms restent entiers sur un plus grand écran.
+- **Essai de nuit** : le plateau d'essai garde son dessin quand la base reçoit les images des mondes, le milieu à quatre
+  animaux est mesuré aux cinq tailles, et la suite a 25 minutes au lieu de 20.
+
 ### Corrigé — quinze scènes de G&L refaites (suite de l'audit des images)
 
 - **L'intro** : la boîte porte la phrase « pour la classe qui viendra », et le carnet montre un éléphant qui s'efface à la
