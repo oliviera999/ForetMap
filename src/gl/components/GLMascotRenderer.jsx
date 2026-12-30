@@ -78,6 +78,8 @@ export function GLMascotRenderer({
       mascotState={mascotState}
       mascotId={mascotId}
       extraCatalogEntries={extraCatalogEntries}
+      // Le plateau ne montre pas la silhouette de repli le temps que la première image arrive.
+      attente={boardMode ? null : undefined}
     />
   );
 }

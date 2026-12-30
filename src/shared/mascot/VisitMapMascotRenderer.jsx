@@ -23,6 +23,7 @@ function VisitMapMascotRenderer({
   mascotState = VISIT_MASCOT_STATE.IDLE,
   mascotId = '',
   extraCatalogEntries = [],
+  attente,
 }) {
   const selectedMascot =
     resolveVisitMascotEntry(mascotId, extraCatalogEntries) ||
@@ -33,6 +34,9 @@ function VisitMapMascotRenderer({
   const fallback = (
     <VisitMascotFallbackSvg silhouette={fallbackSilhouette} variant={fallbackVariant} />
   );
+  // Ce que l'on montre avant la première image : la silhouette, sauf si l'écran préfère un vide
+  // (`attente={null}`, plateau de G&L). La silhouette reste le repli d'une image en échec.
+  const enAttente = attente === undefined ? fallback : attente;
   const renderer = selectedMascot?.renderer;
 
   let Active;
@@ -46,12 +50,13 @@ function VisitMapMascotRenderer({
   const remountKey = `${selectedMascotId}:${renderer || 'rive'}`;
 
   return (
-    <Suspense key={remountKey} fallback={fallback}>
+    <Suspense key={remountKey} fallback={enAttente}>
       <Active
         key={remountKey}
         mascotState={mascotState}
         mascotConfig={selectedMascot}
         fallback={fallback}
+        attente={enAttente}
         mascotId={selectedMascotId}
       />
     </Suspense>

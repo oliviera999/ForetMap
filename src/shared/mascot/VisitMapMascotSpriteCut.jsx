@@ -14,6 +14,16 @@ function resolveSpriteCutStateSpec(spriteCutConfig = null, mascotState = VISIT_M
   return { srcs: [], fps: 1 };
 }
 
+/** États préchargés avant les autres : le repos, la marche, la course, l'arrivée. */
+const ETATS_D_ABORD = [
+  VISIT_MASCOT_STATE.IDLE,
+  VISIT_MASCOT_STATE.WALKING,
+  VISIT_MASCOT_STATE.RUNNING,
+  VISIT_MASCOT_STATE.INSPECT,
+  VISIT_MASCOT_STATE.HAPPY,
+  VISIT_MASCOT_STATE.HAPPY_JUMP,
+];
+
 /**
  * Toutes les URLs de frames d'un pack sprite_cut (tous les états).
  * Sert au préchargement : sans ça, un changement d'état (marche → inspect) charge
@@ -26,7 +36,12 @@ export function collectSpriteCutFrameUrls(spriteCut) {
   if (!frames || typeof frames !== 'object') return [];
   const out = [];
   const seen = new Set();
-  for (const spec of Object.values(frames)) {
+  // Les poses du premier pas d'abord : un pack compte plus de cent images, dans un ordre libre.
+  const rang = (etat) => ETATS_D_ABORD.indexOf(etat) + 1 || ETATS_D_ABORD.length + 1;
+  const specs = Object.entries(frames)
+    .sort(([a], [b]) => rang(a) - rang(b))
+    .map(([, spec]) => spec);
+  for (const spec of specs) {
     if (!Array.isArray(spec?.srcs)) continue;
     for (const raw of spec.srcs) {
       const url = String(raw || '').trim();
@@ -130,6 +145,8 @@ function VisitMapMascotSpriteCut({
   mascotState = VISIT_MASCOT_STATE.IDLE,
   mascotConfig = null,
   fallback,
+  /** Avant la première image chargée (le repli reste celui d'un pack sans image). */
+  attente = fallback,
   mascotId = '',
 }) {
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -256,7 +273,7 @@ function VisitMapMascotSpriteCut({
     >
       {!showPainted ? (
         <div className="visit-map-mascot-static" aria-hidden="true">
-          {fallback}
+          {canRender ? attente : fallback}
         </div>
       ) : null}
       {showPainted ? (
