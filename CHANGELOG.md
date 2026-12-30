@@ -13,6 +13,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Les passages en italique s'y affichaient avec leurs astérisques, et les retours à la ligne disparaissaient. Elle se
   lit maintenant comme au tableau (`DEC-116`).
+
 ### Corrigé — connecteur : le SQL d’écriture respecte le bypass RGPD
 
 - Sans bypass RGPD, `foretmap_sql_execute`, `foretmap_sql_batch` et `foretmap_rows` refusent
