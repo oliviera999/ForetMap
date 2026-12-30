@@ -4,10 +4,45 @@ import { GLMascotRenderer } from './GLMascotRenderer.jsx';
 import { usePctAnchorTransform } from '../../shared/hooks/usePctAnchorTransform.js';
 import { useIconePeinte } from './GLIconePeinte.jsx';
 import { GLFanion } from './GLFanion.jsx';
-import { nomDuFanion } from '../utils/glFanion.js';
+import { composerLeNom, coteDuFanion } from '../utils/glFanion.js';
 
 /** 7 % d'un plateau de 930 px : à cette taille, un fanion sans nom fait 20 × 12 px. */
 const FIGURINE_MIN_REFERENCE_PX = 65.1;
+/** Hauteur d'un pion pour 1 de large. */
+export const PION_HAUTEUR = 1.125;
+/** La hampe se plante à 24 % de la largeur du pion de son centre, et le dépasse d'un quart. */
+const HAMPE_X = 0.24;
+const HAMPE_HAUTEUR = 1.25;
+
+/** Place d'un petit fanion sans nom, de la hampe à sa pointe, en px à l'échelle 1. */
+const PETIT_FANION_PX = 24;
+
+/**
+ * Le fanion dans l'image du plateau : son côté, sa hampe (raccourcie près du bord haut) et, s'il
+ * porte un nom, ses lignes et leur corps. Sans plateau mesuré : le nom sur une ligne.
+ */
+function mesurerLeFanion({ nom, nomme, position, largeurPx, plateau, eventail, auCentre }) {
+  const cote = coteDuFanion(position.xp);
+  if (!(largeurPx > 0) || !(plateau?.largeur > 0)) return { vers: cote, ...composerLeNom(nom) };
+  const echelle = Math.max(1, largeurPx / FIGURINE_MIN_REFERENCE_PX);
+  const hauteur = largeurPx * PION_HAUTEUR;
+  const centre = (position.xp / 100) * plateau.largeur + (eventail?.x || 0) * largeurPx;
+  /** De la hampe au bord de l'image, du côté `vers`. */
+  const place = (vers) =>
+    (vers === 'gauche' ? centre : plateau.largeur - centre) - HAMPE_X * largeurPx - 4;
+  // Sur une même case, chaque petit fanion flotte vers l'extérieur : il ne cache aucun visage.
+  const dehors = eventail?.x < 0 ? 'gauche' : 'droite';
+  const vers = !nomme && eventail?.x && place(dehors) >= PETIT_FANION_PX * echelle ? dehors : cote;
+  const pied =
+    (position.yp / 100) * plateau.hauteur +
+    (auCentre ? hauteur / 2 : 0) -
+    (eventail?.y || 0) * hauteur;
+  return {
+    vers,
+    hampe: Math.round(Math.max(hauteur / 2, Math.min(hauteur * HAMPE_HAUTEUR, pied - 3))),
+    ...composerLeNom(nom, { place: place(vers), plateau: plateau.largeur, echelle }),
+  };
+}
 
 /**
  * La figurine (table de jeu en « Tenir », lot ecrans-9) : un socle de bois sous le sprite, et
@@ -16,7 +51,7 @@ const FIGURINE_MIN_REFERENCE_PX = 65.1;
  * décoratif : le nom et « sous le voile » se lisent sur l'épingle de l'équipe (`GLGameBoard`) ou
  * dans le nom du bouton de sélection.
  */
-function Figurine({ team, sousVoile, nomme, faceRight }) {
+function Figurine({ team, sousVoile, nomme, faceRight, fanion }) {
   const socleUrl = useIconePeinte('GL_socle');
   return (
     <>
@@ -28,20 +63,34 @@ function Figurine({ team, sousVoile, nomme, faceRight }) {
         {socleUrl ? <img src={socleUrl} alt="" decoding="async" draggable={false} /> : null}
       </span>
       <span
-        className={`gl-board-mascot__fanion${sousVoile ? ' gl-board-mascot__fanion--voile' : ''}`}
+        className={`gl-board-mascot__fanion${sousVoile ? ' gl-board-mascot__fanion--voile' : ''}${
+          fanion.vers === 'gauche' ? ' gl-board-mascot__fanion--gauche' : ''
+        }`}
         data-testid="gl-board-mascot-fanion"
         data-sous-voile={sousVoile ? 'true' : undefined}
         aria-hidden="true"
-        // La mascotte se retourne en marchant : le fanion, lui, reste lisible.
-        style={{ '--gl-fanion-sens': faceRight ? 1 : -1 }}
+        // La mascotte se retourne en marchant : le fanion, lui, reste lisible et de son côté.
+        style={{
+          '--gl-fanion-sens': faceRight ? 1 : -1,
+          '--gl-fanion-x': (fanion.vers === 'gauche') === faceRight ? '26%' : '74%',
+          ...(fanion.hampe ? { '--gl-fanion-h': `${fanion.hampe}px` } : {}),
+          '--gl-fanion-corps': `${fanion.corps}px`,
+        }}
       >
         <span className="gl-board-mascot__hampe" />
         <GLFanion
           type={team.type}
           couleur={team.color}
+          vers={fanion.vers}
           className={`gl-board-mascot__tissu${nomme ? ' gl-board-mascot__tissu--nom' : ''}`}
         >
-          {nomme ? nomDuFanion(team.name) : null}
+          {nomme
+            ? fanion.lignes.map((ligne, i) => (
+                <span key={i} className="gl-board-mascot__ligne">
+                  {i > 0 ? ` ${ligne}` : ligne}
+                </span>
+              ))
+            : null}
         </GLFanion>
       </span>
     </>
@@ -73,8 +122,10 @@ export function GLBoardMascot({
   sousVoile = false,
   /** Figurine : ce fanion porte le nom de l'équipe ; un seul à la fois (`DEC-195`). */
   nomme = false,
-  /** Figurine : taille minimale, en px (7 % de la largeur du plateau). */
-  tailleMinPx = 0,
+  /** Largeur du pion, en px (`largeurDuPion`) ; 0 : la taille de la feuille de style. */
+  largeurPx = 0,
+  /** Image du plateau à l'écran, en px : `{ largeur, hauteur }` (le fanion n'en sort pas). */
+  plateau = null,
   /** Plusieurs pions sur la case : l'écart de celui-ci (`eventailDesPions`), ou `null`. */
   eventail = null,
 }) {
@@ -118,10 +169,11 @@ export function GLBoardMascot({
     style: {
       ...anchor.style,
       zIndex,
-      ...(figurine && tailleMinPx > 0
+      ...(largeurPx > 0
         ? {
-            '--gl-figurine-min': `${Math.round(tailleMinPx)}px`,
-            '--gl-fanion-k': Math.max(1, tailleMinPx / FIGURINE_MIN_REFERENCE_PX).toFixed(2),
+            '--gl-pion-l': `${Math.round(largeurPx)}px`,
+            '--gl-board-mascot-h': `${Math.round(largeurPx * PION_HAUTEUR)}px`,
+            '--gl-fanion-k': Math.max(1, largeurPx / FIGURINE_MIN_REFERENCE_PX).toFixed(2),
           }
         : {}),
       ...(eventail ? { '--gl-eventail-x': eventail.x, '--gl-eventail-y': eventail.y } : {}),
@@ -148,7 +200,21 @@ export function GLBoardMascot({
         boardMode
       />
       {figurine ? (
-        <Figurine team={team} sousVoile={sousVoile} nomme={nomme} faceRight={faceRight} />
+        <Figurine
+          team={team}
+          sousVoile={sousVoile}
+          nomme={nomme}
+          faceRight={faceRight}
+          fanion={mesurerLeFanion({
+            nom: team.name,
+            nomme,
+            position,
+            largeurPx,
+            plateau,
+            eventail,
+            auCentre: snapCenter,
+          })}
+        />
       ) : null}
       {!figurine && team.titre ? (
         <span className="gl-board-mascot__titre" data-testid="gl-board-mascot-titre">

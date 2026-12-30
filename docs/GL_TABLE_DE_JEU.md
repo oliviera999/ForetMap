@@ -382,8 +382,16 @@ gravée entière (calcaire pâle, symbole en creux, fond transparent) se pose su
 au diamètre de la case. Sans image, le glyphe SVG de `tenir/glSymbolesGraves.jsx` : 58 % du
 diamètre, `mix-blend-mode: multiply`, opacité 0,8, filtre « gravure » (`feOffset` 0,6 vers le
 bas, `feGaussianBlur` 0,4, trait `rgba(40,28,18,.78)`, reflet `rgba(255,248,230,.5)` vers le
-haut) ; la pierre peinte reste visible. Le numéro de case devient un chiffre d'encre (Caudex
-11 px) au bord de la pierre. Le nom et l'infobulle du repère gardent le mot de la case (ajouté au
+haut) ; la pierre peinte reste visible. **Le diamètre** suit la taille des repères réglée
+(`plateau_marker_size_percent`, écran tactile, « taille du texte »), dans la limite de l'écart
+affiché entre cases voisines (`glTailleDesCases.js`, variable `--gl-case-max`) : l'écart médian du
+chemin, moins pour une case plus serrée que les autres. Deux pierres voisines se touchent au plus,
+à toutes les tailles d'écran et au zoom, qui agrandit l'écart et la case ensemble. La zone tactile
+est la case elle-même : plus large, elle prendrait le toucher de sa voisine. Un élève sur son compte
+peut toucher une case (« Proposer une action », puis « Envoyer » ou « Annuler ») ; sur téléphone, il
+zoome d'abord. Sur la tablette d'équipe et en projection, une case n'ouvre rien. Au poste du prof, l'emoji
+suit la même borne, 11 px au moins. Le numéro de case devient un chiffre d'encre (Caudex, 11 px au plus
+à l'écran sur un petit plateau) au bord de la pierre. Le nom et l'infobulle du repère gardent le mot de la case (ajouté au
 libellé quand celui-ci ne le porte pas : « Le gué (Question) »). La pastille « cases à venir »
 du tiroir suit la même table ; l'emoji (`icone`) reste au poste du prof.
 
@@ -410,13 +418,16 @@ Sous le sprite, un **socle** de bois (`GL_socle`, sinon une ellipse
 **fanion** sur une hampe fine (`GLFanion`, `DEC-195`) : pointe pour les Gnomes, queue fendue pour
 les Licornes, tissu à la couleur de l'équipe, liseré d'1 px crème, ou brun si le tissu est clair.
 **Un seul porte un nom** (l'équipe touchée pendant 4 s, sinon celle de l'écran, sinon celle dont
-c'est le tour) : Caudex gras 13 px, 12 caractères au plus (coupé avec « … »), encre noire ou
-blanche, la plus contrastée (l'une des deux passe toujours l'AA). Les autres : 20 × 12 px, sans
-mot. Tailles d'un plateau de 930 px, à l'échelle au-delà (`--gl-fanion-k`). Palette et couleur
+c'est le tour) : Caudex gras 13 px (11 px sur le plateau d'un téléphone), en entier jusqu'à 32
+caractères, sur une ligne ou deux (`composerLeNom`), encre noire ou blanche, la plus contrastée
+(l'une des deux passe toujours l'AA). Il reste dans l'image : au-delà de 60 % de la largeur il
+flotte vers la gauche, près du bord haut sa hampe raccourcit. Les autres : 20 × 12 px, sans mot ;
+sur une même case, ils flottent vers l'extérieur du groupe, et l'équipe nommée est au bout du rang
+de devant (`eventailDesPions`). Tailles d'un plateau de 930 px, à l'échelle au-delà (`--gl-fanion-k`). Palette et couleur
 libre : `src/shared/glFanionsCore.js`. Le fanion remplace la pilule du titre ; il reste lisible quand la
 mascotte se retourne. Sous le voile, **le fanion pâlit** (`grayscale(.85) brightness(1.1)`) :
 aucun mot à l'écran. La figurine fait
-au moins 7 % de la largeur du plateau (tablette et projection), et marche case par case avec son
+1,8 case de large (32 à 64 px), et au moins 7 % de la largeur du plateau (`largeurDuPion`) ; elle marche case par case avec son
 socle (même élément). Le nom n'est plus écrit sur l'épingle : elle garde la sélection,
 `data-team-id` et, pour un lecteur d'écran, le nom, le titre de l'équipe et « sous le voile » ou
 « voile à N cases » (`.gl-visually-hidden`) ; le bouton de sélection de la mascotte les porte
@@ -472,7 +483,8 @@ versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-9/`).
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `tests-ui/gl/glSymbolesGraves.test.jsx`                                           | un glyphe par sorte, le défaut, le filtre « gravure », la pierre gravée quand l'image existe           |
 | `tests-ui/gl/GLBoardMarkers.test.jsx`, `glTenirMoment`, `GLTenirTiroir`           | symbole en « Tenir », emoji ailleurs ; numéro toujours rendu ; `casesEnPastilles` gagne `symbole`      |
-| `tests-ui/gl/GLBoardMascot.test.jsx`                                              | socle et fanion, nom coupé à 12, contraste AA, fanion pâli sans mot, étiquette accessible              |
+| `tests-ui/gl/GLBoardMascot.test.jsx`                                              | socle et fanion, nom entier sur une ou deux lignes, côté du fanion, contraste AA, fanion pâli sans mot |
+| `tests-ui/gl/glTailleDesCases.test.js`, `e2e/gl-plateau-cases-lisibles.spec.js`   | le diamètre borné par l'écart ; à 390, 768 et 1024 px, cases séparées et nom entier dans l'image       |
 | `tests-ui/gl/GLVoileLayer.test.jsx`                                               | couche pâlie et masque, page pâlie, glissement, mouvement réduit, aucune bande ; interrupteur coupé    |
 | `tests-ui/gl/GLTrameFils.test.jsx`                                                | un fil par page tenue, case la plus proche, aucun fil coloré par équipe, décor                         |
 | `tests-ui/gl/GLGameBoardPresentation.test.jsx`, `e2e/gl-tenir-projection.spec.js` | l'interrupteur de bout en bout, figurines et épingles, compteur absent pour un élève, voile au tableau |

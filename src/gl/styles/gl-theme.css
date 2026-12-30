@@ -2062,7 +2062,7 @@ a.gl-glossary-inline-link:hover,
 .gl-board .gl-board-mascot .visit-map-mascot-rive-shell,
 .gl-board .gl-board-mascot .visit-map-mascot-spritesheet-shell,
 .gl-board .gl-board-mascot .visit-map-mascot-sprite-cut {
-  width: clamp(48px, 9vw, 64px);
+  width: var(--gl-pion-l, clamp(48px, 9vw, 64px));
   height: var(--gl-board-mascot-h);
 }
 
