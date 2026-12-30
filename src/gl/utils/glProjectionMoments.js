@@ -210,7 +210,7 @@ export function peripetieEnCours(events, { maintenant = Date.now(), passees = ne
 }
 
 /**
- * Ce que la projection écrit sous les dés : « 5 + 3 = 8 », ou « 4 » pour un seul dé. La somme
+ * Ce que la projection dit des dés à un lecteur d'écran : « 5 + 3 = 8 », ou « 4 » pour un seul dé. La somme
  * est celle des faces montrées (une Cordée peut faire avancer plus loin : la phrase d'arrivée le
  * dit, pas l'addition). Sans face lisible : le total seul.
  *
@@ -231,7 +231,7 @@ export function additionDuJet(jet) {
 }
 
 /**
- * Ce que la projection écrit sous le dé gris : l'avance réelle du voile, jamais la face seule
+ * Ce que la projection dit du dé gris à un lecteur d'écran : l'avance réelle du voile, jamais la face seule
  * (« Le voile avance de 7 cases », « Le voile avance d'une case »). Un voile déjà au bord du
  * camp n'avance plus : « Le voile ne bouge pas ».
  */
@@ -239,6 +239,28 @@ export function texteDuDeGris(avance) {
   const n = Math.max(0, Math.trunc(Number(avance) || 0));
   if (n === 0) return 'Le voile ne bouge pas';
   return n === 1 ? 'Le voile avance d’une case' : `Le voile avance de ${n} cases`;
+}
+
+/**
+ * Le seul nombre écrit sous les dés de la projection (30/12/2026) : rien quand les faces disent
+ * déjà l'avance. Sinon — total servi différent de la somme (la Cordée), avance du voile différente
+ * de sa face (bonus du plateau, bord du camp), aucune face lisible — l'avance réelle, sans phrase :
+ * « 9 » pour une équipe, « +7 » pour le voile.
+ *
+ * @param {null|{ type?: string, faces?: number[], total?: number, face?: number|null,
+ *   avance?: number }} des
+ * @returns {string} vide quand les faces suffisent
+ */
+export function nombreSousLesDes(des) {
+  if (!des) return '';
+  if (des.type === 'gris') {
+    const avance = Math.max(0, Math.trunc(Number(des.avance) || 0));
+    return des.face != null && Number(des.face) === avance ? '' : `+${avance}`;
+  }
+  if (des.total == null || !Number.isFinite(Number(des.total))) return '';
+  const faces = Array.isArray(des.faces) ? des.faces : [];
+  const somme = faces.reduce((s, f) => s + f, 0);
+  return faces.length && somme === Number(des.total) ? '' : String(des.total);
 }
 
 /**

@@ -326,7 +326,12 @@ automatiques : ils ne passent pas par la file.
   en médaillon, le nom et la case sur du parchemin. **Jamais une bourse.** Corps de 22 px au
   moins. Le pictogramme `GL_icone_voile` se pose à côté des trois mentions qui nomment le voile :
   « Le voile avance » (phase), « · le voile est à la case _n_ » (bandeau), « sous le voile »
-  (mention d'équipe) ; sans image, le texte seul. Adresse : « vous ».
+  (mention d'équipe) ; sans image, le texte seul. Adresse : « vous ». **Le plateau d'abord**
+  (30/12/2026, `gl-tenir.css`) : sa taille vient de deux variables, la hauteur gardée à la bande de
+  lecture (`--gl-pj-sous`, comptée dans le corps de la bande : 3,4 en lecture seule, 5,4 en pilotée)
+  et la largeur au moins gardée à la colonne (`--gl-pj-colonne-min`) ; en 4:3, `--gl-pj-bas` est la
+  hauteur de la bande basse. Les parts d'écran attendues sont dans
+  `e2e/gl-tenir-projection-plateau.spec.js` (`PARTS`).
 - **Connexion** (`GLAuthView`) et **vitrine des parents** (`GLParentsDemoView`) : fond bois
   (`GL_table_bois` en `cover`, sinon son repli ; couleur unie sous 640 px) sous l'image d'accueil,
   formulaire et contenu sur des cartes de parchemin. Avant le miroir, le vrai monde : **pas de

@@ -23,6 +23,9 @@ import {
  *
  * `onRegler` (prof seulement) rend le sablier cliquable : un clic ouvre le petit panneau de
  * réglage. Sans `onRegler` (élèves, projection), le sablier s'affiche sans pouvoir être réglé.
+ *
+ * `discret` (projection) : à zéro, le pictogramme seul reste ; ce qu'il veut dire est lu par un
+ * lecteur d'écran. Le reste ne change pas (`onDone`, donc le son).
  */
 export function GLSablier({
   mode = 'equipe',
@@ -36,6 +39,7 @@ export function GLSablier({
   reglages = null,
   onRegler = null,
   busy = false,
+  discret = false,
   className = '',
   testId = 'gl-sablier',
 }) {
@@ -78,6 +82,19 @@ export function GLSablier({
 
   const reglable = typeof onRegler === 'function';
   const enPauseAffichee = serveur ? enPause : pauseLocale;
+  if (discret && left === 0) {
+    return (
+      <div
+        className={`gl-tour-sablier gl-tour-sablier--${mode} is-done is-discret ${className}`.trim()}
+        role="timer"
+        aria-live="off"
+        data-testid={testId}
+      >
+        <span aria-hidden="true">⌛</span>
+        <span className="gl-visually-hidden">{doneHint}</span>
+      </div>
+    );
+  }
   const temps = (
     <span className="gl-tour-sablier__time">
       {formatSablier(left)}

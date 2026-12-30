@@ -607,6 +607,12 @@
   background: var(--gl-parchemin-grain), var(--gl-parchemin);
   color: var(--gl-encre);
 }
+/* La bande de lecture se serre : la hauteur va au plateau. */
+.gl-projection.gl-table
+  .gl-projection__sous
+  > :is(.gl-projection__indices, .gl-projection__attente) {
+  padding-block: 0.15em;
+}
 /* Le fanion : une flamme à la couleur de l'équipe, sa mascotte en médaillon. */
 .gl-projection.gl-table .gl-projection__team--fanion {
   gap: 0.4em;

@@ -9,7 +9,7 @@ const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
 // écran se mesure d'abord en 1024 × 768 et 1280 × 800, puis en 1280 × 720 et 1920 × 1080.
 //
 // 1. Lecture seule (surface tablette, aucun compte du prof dans ce navigateur) : la page ne
-//    défile pas, la colonne non plus ; en 16:9 la peinture couvre la moitié de l'écran au moins ;
+//    défile pas, la colonne non plus ; la peinture couvre sa part de l'écran (`PARTS`) ;
 //    sa boîte ne bouge pas d'un pixel entre l'ouverture du tour et un jet ; un seul Olu ; pendant
 //    une question de zone posée sur une tablette, le plateau se floute sous une carte neutre,
 //    jamais l'énoncé ; à la clôture, la carte « À la prochaine séance » sans moment fort dessus.
@@ -39,7 +39,13 @@ const PEINTURE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1376" heigh
   <path d="M0 400 C 220 360 360 460 600 415 S 1060 310 1376 360" fill="none" stroke="#a9d3e6" stroke-width="40" stroke-linecap="round"/>
   <g fill="#9cc58f"><circle cx="180" cy="640" r="60"/><circle cx="1070" cy="620" r="64"/><circle cx="650" cy="680" r="52"/></g>
 </svg>`;
-const seize9 = (t) => Math.abs(t.width / t.height - 16 / 9) < 0.01;
+/** Part de l'écran que la peinture couvre au moins (30/12/2026), en lecture seule et pilotée. */
+const PARTS = {
+  '1024x768': { lecture: 0.5, pilotee: 0.34 },
+  '1280x800': { lecture: 0.52, pilotee: 0.5 },
+  '1280x720': { lecture: 0.57, pilotee: 0.5 },
+  '1920x1080': { lecture: 0.63, pilotee: 0.56 },
+};
 
 async function preparer(page) {
   page.setDefaultTimeout(20_000);
@@ -97,7 +103,7 @@ async function mesures(page) {
 }
 
 /** Les contrats de l'écran, à chaque taille (étape 1, étape 4, `DEC-139`). */
-function verifier(m, taille, { plateau = true, part: partMin = 0.5 } = {}) {
+function verifier(m, taille, { plateau = true, mode = 'lecture' } = {}) {
   const nom = nomTaille(taille);
   expect(m.page.h, `${nom} : la page ne défile pas`).toBeLessThanOrEqual(m.vue.h);
   expect(m.page.w, `${nom} : rien ne déborde en largeur`).toBeLessThanOrEqual(m.vue.w);
@@ -110,20 +116,15 @@ function verifier(m, taille, { plateau = true, part: partMin = 0.5 } = {}) {
   expect(m.faits, `${nom} : plus de pied « faits » pendant le tour`).toBe(0);
   expect(m.coteDeborde, `${nom} : la colonne ne défile pas`).toBeLessThanOrEqual(0);
   expect(m.plateau.bas, `${nom} : le plateau tient dans l'écran`).toBeLessThanOrEqual(m.vue.h);
-  if (seize9(taille)) {
-    const part = (m.plateau.w * m.plateau.h) / (m.vue.w * m.vue.h);
-    expect(
-      part,
-      `${nom} : la peinture couvre ${partMin * 100} % de l'écran au moins`,
-    ).toBeGreaterThanOrEqual(partMin);
-  }
+  const partMin = PARTS[nom][mode];
+  expect(
+    (m.plateau.w * m.plateau.h) / (m.vue.w * m.vue.h),
+    `${nom} : la peinture couvre ${partMin * 100} % de l'écran au moins`,
+  ).toBeGreaterThanOrEqual(partMin);
 }
 
-/**
- * Projection pilotée : le plateau cède jusqu'à 6 % de sa hauteur à la bande de lecture, d'un coup,
- * au montage (chantier « corrections visuelles », étape 1). Sa taille ne change pas ensuite.
- */
-const PILOTEE = { part: 0.47 };
+/** Projection pilotée : la commande et une bande de lecture plus haute prennent leur place. */
+const PILOTEE = { mode: 'pilotee' };
 
 /** Mesure et capture l'écran aux quatre tailles ; rend la boîte du plateau à chaque taille. */
 async function auxQuatreTailles(page, nom, opts = {}) {

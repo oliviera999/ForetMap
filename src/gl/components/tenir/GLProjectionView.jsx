@@ -872,6 +872,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               restantSecondes={tour.sablier.phase.restantSecondes}
               enPause={tour.sablier.phase.enPause}
               doneHint="le sablier a sonné"
+              discret
               className="gl-projection__sablier-phase"
               testId="gl-sablier-phase"
               onDone={sablierFini}

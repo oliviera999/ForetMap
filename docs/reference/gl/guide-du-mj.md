@@ -182,7 +182,7 @@ retient ce qui a été montré, et une page lue jusqu'au bout devient « Lue par
 un autre ordinateur, elle se contente de ne pas rejouer sur ce poste.
 
 **Au tableau, la projection montre tout le tour de l'équipe active** : ce qu'elle doit faire (« Licornes A : lancez les
-dés »), l'équipe qui suit et le sablier de l'équipe, les dés qui roulent puis l'addition, le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son retour, la péripétie
+dés »), l'équipe qui suit et le sablier de l'équipe (quand il a sonné, il n'en reste qu'un petit pictogramme : rien n'est annulé), les dés qui roulent (les faces, sans texte ; un nombre seul quand l'équipe ou le voile avance d'un autre nombre que celui des dés), le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son retour, la péripétie
 en plein écran, les commentaires d'Olu, les pages à faire tenir ; **pendant sa fouille, trois indices**
 (« Trois indices près de votre pion »), pour une classe qui joue sans tablettes : ceux des pages les plus proches du
 pion. L'équipe peut fouiller partout ; les indices partent à la fin de la fouille ; les plumes des fouilles ont un
