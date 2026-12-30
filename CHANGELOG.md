@@ -58,8 +58,8 @@ Suite de l'audit du 30 décembre 2026 (`docs/AUDIT_GL_INTERFACE_2026-12-30.md`).
 
 ### Documentation — audit des sons de G&L
 
-- **`docs/AUDIT_GL_SONS_2026-12-30.md`** : ton, moments muets et propositions, hors sons d'animaux. Rien n'est changé dans
-  le jeu.
+- **`docs/AUDIT_GL_SONS_2026-12-30.md`** : ton, moments muets et propositions, hors sons d'animaux. Les sons
+  retenus sont décrits plus haut.
 
 ### Documentation — audit de l'interface de jeu de G&L
 
