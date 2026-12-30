@@ -58,14 +58,18 @@ export function diametresMaxDesCases(markers, plateau) {
   };
 }
 
-/** Largeur d'un pion : 7 % du plateau au moins, et jamais moins de 32 px. */
-const PION_PART_DU_PLATEAU = 0.07;
-const PION_MIN_PX = 32;
-/** Un pion fait 1,8 case de large, jusqu'à 64 px (la taille d'avant). */
-const PION_EN_CASES = 1.8;
-const PION_MAX_PX = 64;
-/** À la projection, jamais moins de 48 px : on le lit du fond de la salle. */
-const PION_MIN_PROJECTION_PX = 48;
+/** Hauteur du personnage d'un pion (chapeau et corne compris) pour 1 de large. */
+export const PION_HAUTEUR = 1.125;
+/** Largeur d'un pion : 8 % du plateau au moins, et jamais moins de 36 px. */
+const PION_PART_DU_PLATEAU = 0.08;
+const PION_MIN_PX = 36;
+/** Un pion fait deux cases de large, jusqu'à 72 px : le personnage est haut de 2,25 cases. */
+const PION_EN_CASES = 2;
+const PION_MAX_PX = 72;
+/** À la projection, jamais moins de 56 px : on le lit du fond de la salle. */
+const PION_MIN_PROJECTION_PX = 56;
+/** L'équipe nommée (celle de l'écran, sinon celle qui joue) : un peu plus grande que les autres. */
+export const AGRANDISSEMENT_NOMMEE = 1.15;
 
 /** La largeur d'un pion, proportionnée aux cases ; 0 tant que le plateau n'est pas mesuré. */
 export function largeurDuPion({ plateau, diametreDeCase, projection = false }) {
@@ -75,4 +79,50 @@ export function largeurDuPion({ plateau, diametreDeCase, projection = false }) {
   if (projection) return Math.max(part, PION_MIN_PROJECTION_PX);
   const enCases = diametreDeCase > 0 ? diametreDeCase * PION_EN_CASES : PION_MAX_PX;
   return Math.max(part, PION_MIN_PX, Math.min(PION_MAX_PX, enCases));
+}
+
+/** Un dessin plus large que haut ne déborde pas de plus d'un quart de son pion. */
+const DESSIN_LARGEUR_MAX = 1.25;
+
+/**
+ * Place de l'image d'une mascotte dans son pion : le personnage lui-même (`cadre.dessin`, mesuré
+ * par le serveur dans la première image de repos) a la hauteur du pion, ses pieds sur la ligne du
+ * bas, son milieu au milieu. L'image entière déborde, sans être coupée : les autres poses gardent
+ * leur échelle. Sans mesure (`null`), l'image tient entière dans le pion.
+ *
+ * @param {{ cadre?: object|null, largeurPx: number, echelle?: number }} options `echelle` : le
+ *   `displayScale` du pack, que le moteur applique autour du milieu du bas de l'image
+ * @returns {{ largeur: number, hauteur: number, gauche: number, bas: number }|null} en px
+ */
+export function placeDuDessin({ cadre, largeurPx, echelle = 1 }) {
+  const d = cadre?.dessin;
+  if (!(largeurPx > 0) || !(d?.h > 0) || !(d?.l > 0) || !(cadre.largeur > 0)) return null;
+  const k = Math.min((largeurPx * PION_HAUTEUR) / d.h, (largeurPx * DESSIN_LARGEUR_MAX) / d.l);
+  const s = echelle > 0 ? echelle : 1;
+  const px = (n) => Math.round(n * 100) / 100;
+  return {
+    largeur: px((cadre.largeur * k) / s),
+    hauteur: px((cadre.hauteur * k) / s),
+    gauche: px(largeurPx / 2 - (d.x + d.l / 2) * k + (cadre.largeur * k * (1 - 1 / s)) / 2),
+    bas: px(-(cadre.hauteur - d.y - d.h) * k),
+  };
+}
+
+/** Part du haut de l'image où la peinture porte sa bordure : aucune tête n'y monte. */
+export const HAUT_DE_LA_PEINTURE = 0.08;
+/** Un pion descend de cette part de sa hauteur au plus : ses pieds restent contre sa case. */
+const DESCENTE_MAX = 0.4;
+/** Quatre pions sur deux rangs, au départ des mondes 2 à 4 : un peu plus. */
+const DESCENTE_MAX_EN_GROUPE = 0.55;
+
+/**
+ * De combien descend un pion posé sur une case du haut, pour que sa tête reste dans la peinture
+ * (0 partout ailleurs). `piedPx` et `hautPx` : la ligne des pieds et la limite, depuis le haut.
+ * `fond` : la hauteur du rang de derrière (`eventailDesPions`) ; tout le groupe descend ensemble.
+ */
+export function descenteDuPion({ piedPx, hauteurPx, hautPx, fond = 0 }) {
+  const manque = hautPx - (piedPx - hauteurPx * (1 + fond));
+  if (!(manque > 0)) return 0;
+  const max = fond > 0 ? DESCENTE_MAX_EN_GROUPE : DESCENTE_MAX;
+  return Math.round(Math.min(manque, hauteurPx * max));
 }

@@ -134,8 +134,8 @@ clé mal formée (ex. camelCase) reste rejetée — rétrocompatibilité des tes
 Module partagé `src/shared/mascot/mascotBehaviorEngine.js` : `resolveTriggerAction(entry, trigger) → action`
 (`{ state, durationMs, dialog, everyMs }`), `getAmbientActions` / `getTapActions`, et
 `runBehaviorAction(action, { playState, showDialog })` exécuté via les primitives du produit.
-Clients : visite (`useAmbientMascotBehavior` + tap) **et** GL (`useGLBoardAmbientBehavior`, par
-équipe via `triggerTransient(teamId, …)`, câblé dans `GLGameBoard`). **Conséquence : le playback
+Clients : visite (`useAmbientMascotBehavior` + tap) **et** GL (`useGLMascottesVivantes`, par
+équipe, câblé dans `GLGameBoard`). **Conséquence : le playback
 ambiant per-équipe du plateau GL — limite connue des étapes précédentes — est désormais câblé.**
 
 ### Étape 4 — Émetteurs déclaratifs (M) ✅ réalisée (visite)
@@ -207,7 +207,7 @@ Hook partagé **`src/shared/mascot/useMascotTransientState.js`** : factorise la 
 **Comportement observable strictement préservé** : priorité `transient > happy > walking` de la
 visite, localStorage de l'id mascotte, aperçu/reset ; côté GL `walking`/`happy`/`faceRight`/
 `snapCenter`, timers de déplacement (`moveTeamTo`/`moveTeamAlongPath`), ambiant per-équipe
-(`useGLBoardAmbientBehavior`) et états personnalisés (`GLBoardMascot`). La logique transitoire
+(`useGLMascottesVivantes`) et états personnalisés (`GLBoardMascot`). La logique transitoire
 dupliquée (refs de timeout, garde, clamp) disparaît des deux runtimes. Couvert par
 `tests-ui/shared/useMascotTransientState.test.js` + les suites existantes (mono/GL/ambiant) restées
 vertes.

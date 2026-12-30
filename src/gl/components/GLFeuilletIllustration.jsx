@@ -8,17 +8,31 @@ import {
 
 export { resolveFeuilletImageUrl, resolveFeuilletExplicitMediaUrl };
 
+/** Reprises quand l'index de la médiathèque n'est pas venu (réseau, serveur occupé). */
+const REPRISES_MS = [1500, 4000, 10_000, 30_000];
+
+/** Faux tant que l'index n'est pas lu, puis un nombre qui monte à chaque lecture. */
 export function useGlAssetsReady() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    loadGlAssetRuntime()
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setReady(true);
-      });
+    let minuterie = null;
+    const lire = (essai) => {
+      loadGlAssetRuntime()
+        .catch(() => null)
+        .then((lu) => {
+          if (cancelled) return;
+          // Un nombre qui monte : chaque lecture fait relire l'index aux images déjà affichées.
+          setReady((n) => (Number(n) || 0) + 1);
+          if (lu?.manque && essai < REPRISES_MS.length) {
+            minuterie = setTimeout(() => lire(essai + 1), REPRISES_MS[essai]);
+          }
+        });
+    };
+    lire(0);
     return () => {
       cancelled = true;
+      clearTimeout(minuterie);
     };
   }, []);
   return ready;

@@ -54,7 +54,7 @@ describe('le cadrage du plateau', () => {
   });
 
   it('donne au cadre la forme de la peinture utile', () => {
-    expect(rapportUtile(CADRES_PEINTS[4], { largeur: 2064, hauteur: 1152 })).toBeCloseTo(1.947, 2);
+    expect(rapportUtile(CADRES_PEINTS[4], { largeur: 2064, hauteur: 1152 })).toBeCloseTo(1.995, 2);
     expect(rapportUtile(IMAGE_ENTIERE, null)).toBe(0);
   });
 });

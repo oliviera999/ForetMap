@@ -49,10 +49,13 @@ describe('useGLBoardMascotMotion', () => {
     act(() => {
       result.current.moveTeamTo(4, 52, 51, { arrival: 'marker' });
     });
-    expect(result.current.getMotionForTeam(4).transientState).toBe(VISIT_MASCOT_STATE.INSPECT);
+    // Tant qu'elle avance, la mascotte marche : le regard ne vient qu'une fois arrivée.
+    expect(result.current.getMotionForTeam(4).walking).toBe(true);
+    expect(result.current.getMotionForTeam(4).transientState).toBe('');
     act(() => {
       vi.advanceTimersByTime(560);
     });
+    expect(result.current.getMotionForTeam(4).transientState).toBe(VISIT_MASCOT_STATE.INSPECT);
     expect(result.current.getMotionForTeam(4).snapCenter).toBe(true);
   });
 
@@ -155,11 +158,14 @@ describe('useGLBoardMascotMotion — sauts case par case sur un chemin numérot�
     expect(result.current.getPositionForTeam(1).xp).toBe(xOf(4));
     advance(550);
     expect(result.current.getPositionForTeam(1).xp).toBe(xOf(5));
-    expect(result.current.getMotionForTeam(1).happy).toBe(true);
     expect(result.current.getMotionForTeam(1).walking).toBe(true);
     advance(549);
+    // La marche, sans pause ni pose d'arrivée, jusqu'à la dernière case.
     expect(result.current.getMotionForTeam(1).walking).toBe(true);
+    expect(result.current.getMotionForTeam(1).happy).toBe(false);
+    expect(result.current.getMotionForTeam(1).transientState).not.toBe(VISIT_MASCOT_STATE.INSPECT);
     advance(1);
+    expect(result.current.getMotionForTeam(1).happy).toBe(true);
     expect(result.current.getMotionForTeam(1).walking).toBe(false);
     expect(result.current.getMotionForTeam(1).snapCenter).toBe(true);
     expect(result.current.getPositionForTeam(1).xp).toBe(xOf(5));

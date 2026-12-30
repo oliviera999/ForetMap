@@ -710,7 +710,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     );
     expect(
       within(indices)
-        .getAllByRole('listitem')
+        .getAllByRole('listitem', { hidden: true })
         .map((l) => l.textContent),
     ).toEqual(['1Là où la rivière fait un coude.']);
     expect(screen.queryByTestId('gl-tenir-tiroir')).toBeNull();
@@ -721,6 +721,12 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     );
     // En fouille, la carte ne dit qu'une chose.
     expect(gestesMontres()).toEqual(['fouiller']);
+    // La carte est passée en grand par-dessus la colonne : sa barre dit la même chose.
+    expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-grand');
+    expect(screen.getByTestId('gl-tenir-action')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('gl-grand-plateau-barre')).toHaveTextContent(
+      'Touchez le paysage. · 2 fouilles1Là où la rivière fait un coude.Arrêter de fouiller',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Arrêter de fouiller' }));
     expect(setFouilleMode).toHaveBeenLastCalledWith(false);
     // Interrupteur coupé : l'ancien texte.

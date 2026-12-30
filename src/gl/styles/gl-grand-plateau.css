@@ -1,0 +1,146 @@
+/*
+ * ── La carte remplit son cadre, et passe en grand ──
+ * `GLPctMapCanvas` (le prolongement derrière la carte), `GLGrandPlateauCommandes` et
+ * `useGlGrandPlateau` (le cadre du plateau de l'écran d'équipe, agrandi à tout l'écran).
+ */
+
+/* Là où l'image ne couvre pas le cadre, la même peinture, floue et sombre, la prolonge. Débordant
+   du cadre, elle n'y laisse pas voir le bord délavé que fait un flou. */
+.gl-board-prolongement {
+  position: absolute;
+  inset: -32px;
+  background: var(--gl-prolongement) center / cover no-repeat;
+  filter: blur(18px) brightness(0.5) saturate(0.85);
+  pointer-events: none;
+}
+
+/* En grand : le même élément, sorti de la page. Aucun ancêtre ne doit porter `transform`,
+   `filter` ni `contain` (`e2e/gl-carte-plein-cadre.spec.js` mesure qu'il couvre l'écran) : l'entrée
+   en fondu des pages garde un `transform` une fois finie, elle s'efface donc autour de cet écran. */
+.fade-in:has(.gl-tenir-ecran__plateau) {
+  animation: none;
+}
+/* De même le panneau de la console, qui se soulève d'un pixel sous la souris. */
+.gl-panel:hover:has(.gl-tenir-ecran__plateau) {
+  transform: none;
+}
+/* … et sa colonne, un conteneur mesuré : d'anciens navigateurs y enferment aussi `fixed`. */
+.gl-tour-screen__layout:has(.is-grand) {
+  container-type: normal;
+}
+.gl-tenir-ecran__plateau.is-grand {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fm-z-fullscreen);
+  background: var(--gl-color-background);
+  transition: none;
+}
+.gl-tenir-ecran__plateau.is-grand .gl-board {
+  border: 0;
+  border-radius: 0;
+}
+.gl-tenir-ecran__plateau.is-grand .gl-board-zoom-controls {
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+/* La place gardée dans la page : c'est sur elle que la carte se referme. */
+.gl-grand-plateau__place {
+  min-width: 0;
+  min-height: 0;
+}
+
+.gl-grand-plateau__bouton {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--gl-radius-pill);
+  background: rgba(15, 23, 42, 0.78);
+  color: var(--gl-color-on-dark);
+  font-family: inherit;
+  font-size: var(--text-lg);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+.gl-grand-plateau__bouton:hover {
+  background: rgba(30, 41, 59, 0.92);
+}
+.gl-grand-plateau__bouton:focus-visible {
+  outline: 2px solid var(--gl-color-on-dark);
+  outline-offset: 2px;
+}
+.gl-grand-plateau__mot {
+  font-size: var(--text-sm);
+}
+.is-grand > .gl-grand-plateau__bouton {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
+}
+
+/* Les commandes attendent que le cadre ait fini de grandir : la découpe les montrerait à moitié. Au
+   retour, elles s'effacent avant lui. */
+@keyframes gl-grand-plateau-commandes {
+  from {
+    opacity: 0;
+  }
+}
+.is-grand :is(.gl-grand-plateau__bouton, .gl-grand-plateau__barre, .gl-board-zoom-controls) {
+  animation: gl-grand-plateau-commandes 140ms 320ms ease-out backwards;
+}
+.is-grand.is-retour
+  :is(.gl-grand-plateau__bouton, .gl-grand-plateau__barre, .gl-board-zoom-controls) {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-grand :is(.gl-grand-plateau__bouton, .gl-grand-plateau__barre, .gl-board-zoom-controls) {
+    animation: none;
+  }
+}
+
+/* La barre de fouille, posée sur la carte : elle laisse le paysage libre, et la place du bouton
+   « Fermer » sur sa ligne. */
+.gl-grand-plateau__barre {
+  position: absolute;
+  z-index: 4;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  display: grid;
+  gap: var(--gl-space-2);
+  box-sizing: border-box;
+  width: min(22rem, 100% - 132px);
+  max-height: 45%;
+  padding: var(--gl-space-2) var(--gl-space-3);
+  border: 1px solid var(--gl-filet, var(--gl-border));
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-parchemin, var(--gl-surface));
+  color: var(--gl-encre, var(--gl-color-text));
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+.gl-grand-plateau__phrase {
+  margin: 0;
+  font-weight: var(--fw-bold);
+}
+.gl-grand-plateau__barre .gl-indices {
+  min-height: 0;
+  max-height: 9rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-height: 599px) {
+  .gl-grand-plateau__barre {
+    max-height: calc(100% - 24px);
+  }
+  .gl-grand-plateau__barre .gl-indices {
+    max-height: 6rem;
+  }
+}

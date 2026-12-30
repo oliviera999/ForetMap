@@ -985,9 +985,10 @@
 
 /*
  * ── Olu en portrait (lot ecrans-11, étape 2) ──
- * `GLOluBulle` avec `table` : le médaillon peint d'Olu (`GL_olu_portrait`, 72 px sur la tablette,
- * 112 px en projection, `--gl-olu-medaillon`) posé dans le coin haut gauche de sa note ; repli :
- * son portrait actuel dans un cercle de laiton. La note : parchemin, punaise de laiton, − 1,5°.
+ * `GLOluBulle` avec `table` : le médaillon peint d'Olu (`GL_olu_portrait`, 72 à 104 px selon la
+ * largeur de l'écran, `--gl-olu-medaillon`) posé dans le coin haut gauche de sa note. L'image porte
+ * déjà son anneau de laiton : aucun cercle n'est ajouté autour. Repli : son portrait actuel dans un
+ * cercle de laiton. La note : parchemin, punaise de laiton, − 1,5°.
  * La console du prof garde le paragraphe d'avant (pas de `table`).
  */
 .gl-table .gl-olu-portrait {
@@ -1005,22 +1006,24 @@
   width: var(--gl-olu-medaillon, 72px);
   height: var(--gl-olu-medaillon, 72px);
   overflow: hidden;
-  border: 3px solid var(--gl-laiton-bord);
   border-radius: 50%;
-  background: var(--gl-parchemin);
-  box-shadow:
-    inset 0 0 0 2px var(--gl-reflet),
-    var(--gl-ombre-carte);
+  box-shadow: var(--gl-ombre-carte);
 }
+/* Un peu plus grande que son cercle : le bord dentelé de l'image détourée reste dehors. */
 .gl-table .gl-olu-medaillon img {
-  width: 100%;
-  height: 100%;
+  width: 103%;
+  height: 103%;
   object-fit: cover;
 }
-/* Repli : le portrait actuel d'Olu, agrandi au cercle. */
+/* Repli : le portrait actuel d'Olu, agrandi au cercle (sa boîte porte sa taille en ligne). */
+.gl-table .gl-olu-medaillon--repli {
+  box-sizing: border-box;
+  border: 3px solid var(--gl-laiton-bord);
+  background: var(--gl-parchemin);
+}
 .gl-table .gl-olu-medaillon--repli .gl-olu-medaillon__mascotte {
-  width: 78%;
-  height: 78%;
+  width: 100% !important;
+  height: 100% !important;
 }
 .gl-table .gl-olu-medaillon--repli .gl-olu-medaillon__mascotte :is(img, svg) {
   width: 100%;

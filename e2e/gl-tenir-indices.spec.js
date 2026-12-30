@@ -253,6 +253,9 @@ test.describe('GL — lot tablette-2 : la fouille montre les indices ; tiroir et
     await expect(page.getByTestId('gl-tenir-relire')).toHaveCount(0);
     await expect(page.getByTestId('gl-indices-caravane')).toHaveCount(0);
     await fouiller.click();
+    // La carte passe en grand (`gl-carte-plein-cadre.spec.js`) ; refermée, la fouille continue dans
+    // la carte du moment.
+    await page.getByRole('button', { name: 'Fermer la grande carte' }).click();
     const carte = page.getByTestId('gl-tenir-maintenant');
     await expect(page.getByTestId('gl-tenir-fouilles')).toHaveText(
       'Touchez le paysage. · 2 fouilles',
