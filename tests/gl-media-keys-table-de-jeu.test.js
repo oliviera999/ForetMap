@@ -3,7 +3,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { auditGlMediaKeys, TABLE_DE_JEU_IMAGE_KEYS } = require('../lib/glMediaKeysAudit');
+const {
+  auditGlMediaKeys,
+  INTRO_IMAGE_KEYS,
+  TABLE_DE_JEU_IMAGE_KEYS,
+} = require('../lib/glMediaKeysAudit');
+const { loadDefaultIntroConfig } = require('../lib/glIntro');
+const { deriveMediaStableKey } = require('../lib/glAssetManifest');
 
 const IMAGE_ENTRY = { relativePath: 'media-library/image/2026/12/x.png', app: 'gl' };
 
@@ -48,4 +54,15 @@ test('audit médias GL — 33 clés de table, sans les clés jamais appelées', 
   ]) {
     assert.ok(!slugs.includes(unused), `${unused} n'est appelée nulle part`);
   }
+});
+
+test('audit médias GL — les images requises de l’intro sont celles que l’intro montre', () => {
+  // `intro_02_le-copiste` montrait son visage (garde-fou 14) : retirée le 30/12/2026.
+  const montrees = new Set(
+    loadDefaultIntroConfig().scenes.map((scene) => deriveMediaStableKey(scene.imageKey)),
+  );
+  assert.deepEqual([...INTRO_IMAGE_KEYS].sort(), [...montrees].sort());
+  const requises = audit({}).missing.map((row) => row.slug);
+  assert.ok(requises.includes('intro_01_la-boite'));
+  assert.ok(!requises.includes('intro_02_le-copiste'));
 });

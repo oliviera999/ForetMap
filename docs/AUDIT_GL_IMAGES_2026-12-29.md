@@ -77,7 +77,7 @@ Reste une réserve : la coupe de la forêt montre ensemble des feuilles d'automn
 
 ## 5. À décider
 
-- Retirer de la médiathèque (adresses publiques) : `recit_codex-6-livres_poster` et `recit_synopsis_5-actes` (ils racontent la
+- ~~Retirer de la médiathèque (adresses publiques)~~ (fait le 30/12, avec l'original de juin de trois d'entre elles) : `recit_codex-6-livres_poster` et `recit_synopsis_5-actes` (ils racontent la
   fin du voyage), `intro_02_le-copiste` (son visage), `joie_foret_pluie-de-feuilles` (un visage qui peut passer pour Sélène) et
   `boudinar` (carte du commerce marquée « Reproduction interdite »).
 - L'oiseau posé sur une case des plateaux 2 et 3 : jamais nommé, mais bien visible. Le garder ou non.
@@ -358,7 +358,7 @@ Seulement si on veut les employer : `joie_taiga_castor-et-neige`, `joie_toundra_
 - **Joie** : `joie_le-corbeau-farceur`, `joie_pouvoir-gnome_faire-jaillir-la-vie`, `joie_pouvoir-licorne_purifier-l-eau`.
 - **Fichiers ForêtMap** : `1000093820`, `1000093877`, `boudinar`, `gemini_generated…`, `2635db1f…`, `3e447ae5…`, `59ebe256…`, `696b87dc…`, les trois `watermarked_*`. Cherchés sans résultat dans les photos de zones et de repères, les cartes, la visite, les tutoriels, les photos de plantes et les tâches.
 
-**À décider par l'enseignant** : retirer de la médiathèque, dont les adresses sont publiques, `intro_02_le-copiste` (visage du copiste), `recit_codex` et `recit_synopsis` (visages du Souffle nommés, fin du voyage), `boudinar` (droits). Rien n'a été supprimé.
+**À décider par l'enseignant** : retirer de la médiathèque, dont les adresses sont publiques, `intro_02_le-copiste` (visage du copiste), `recit_codex` et `recit_synopsis` (visages du Souffle nommés, fin du voyage), `boudinar` (droits). Fait le 30/12, à sa demande, avec `joie_foret_pluie-de-feuilles`.
 
 **Hors lot** : `1792575288064-bd2d1fd23b` (nom brut) est le plateau du chapitre 4 ; je ne l'ai pas analysé.
 
