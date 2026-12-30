@@ -954,7 +954,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               aria-hidden={questionOuverte ? 'true' : undefined}
             >
               {state?.game && markers.length ? (
-                <GLMascottesCalmeProvider value={!!lecture || !!chasse.page}>
+                <GLMascottesCalmeProvider value={!!lecture || !!chasse.page || plateauArme}>
                   <GLGameBoard
                     presentation="projection"
                     chapter={state.game}
