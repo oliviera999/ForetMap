@@ -122,6 +122,11 @@ test.describe('GL — l’écran d’équipe sur un petit écran', () => {
     const boiteAction = await page.getByTestId('gl-tenir-action').boundingBox();
     expect(boiteAction.x).toBeGreaterThanOrEqual(boitePlateau.x + boitePlateau.width - 1);
     expect((await page.getByTestId('gl-tenir-bandeau').boundingBox()).height).toBeLessThan(64);
+    const nomEquipe = await page.locator('.gl-tenir-bandeau__nom').boundingBox();
+    const phase = await page.getByTestId('gl-tenir-phase').boundingBox();
+    expect(phase.x, 'la phase ne couvre pas le nom').toBeGreaterThanOrEqual(
+      nomEquipe.x + nomEquipe.width - 1,
+    );
 
     // --- 2. La question, après un zoom sur le plateau du téléphone ---
     const telephone = TAILLES[0];

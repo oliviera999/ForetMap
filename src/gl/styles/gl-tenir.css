@@ -714,7 +714,7 @@
 }
 @media (min-width: 1024px) {
   .gl-tour-screen__layout {
-    grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 24%);
   }
   .gl-tour-screen__layout > :last-child {
     max-height: calc(100vh - 14rem);
@@ -3727,6 +3727,12 @@
   overflow: hidden;
   border: 1px solid var(--gl-border);
   border-radius: var(--gl-radius-md);
+}
+/* La colonne d'une tablette (320 px) prenait la moitié du bloc : ici, le plateau passe d'abord. */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .gl-tour-equipe-active .gl-tenir-ecran__corps {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 34%);
+  }
 }
 .gl-tour-equipe-active__pied {
   display: flex;
