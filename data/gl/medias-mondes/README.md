@@ -19,6 +19,17 @@ image qui remplace garde donc sa clé, et l'application l'affiche aux mêmes end
 | `biocenose_toundra-hiver_legendee` | Coupe de la toundra en hiver : légendes corrigées, dessin inchangé |
 | `biocenose_toundra-ete_legendee` | Coupe de la toundra en été : légendes corrigées, dessin inchangé |
 | `recit_05-chap5_toundra-hiver-aurores` | Récit du chapitre 4, camp et péripétie de la toundra : la nuit polaire (30/12/2026) |
+| `recit_03-chap3_menace-grise-horizon` | Récit du chapitre 3 : la lande qui pâlit |
+| `recit_04-chap4_lac-gele-taiga` | Récit du chapitre 4 : le lac gelé |
+| `recit_04-chap4_miroir-du-retour-se-trouble` | Récit du chapitre 4 : le miroir se trouble |
+| `biome_sahara`, `biome_foret-mediterraneenne`, `biome_landes-atlantiques` | Écosystèmes : l'image de tête |
+| `biome_mangrove` | Page « La lumière dans la mer » (`ep-I-04`) |
+| `biocenose_foret-caducifoliee`, `biocenose_taiga` | Écosystèmes : la coupe, sans mot peint |
+| `joie_savane_balade-matriarche-suricates` | Fond du monde de la savane, camp et péripétie |
+| `joie_sahara_oasis-baignade-glissade` | Fond du monde du Sahara, camp et péripétie |
+| `intro_01_la-boite` | Intro : la boîte. La phrase du couvercle est composée après, en Reenie Beanie (main du copiste) |
+| `intro_03_le-carnet-de-selene`, `intro_08_le-carnet-dans-la-savane` | Intro : le carnet, puis les pages perdues |
+| `intro_09_la-traversee-des-biomes` | Intro : la dernière image |
 
 ## Le remplacement
 
@@ -27,7 +38,7 @@ chaque `npm run db:migrate` :
 
 - clé absente de la médiathèque : l'image est posée ;
 - clé présente, et le fichier qu'elle désigne a une empreinte de `empreintes-remplacees.json` (SHA-256 des octets servis en
-  prod le 29/12/2026) : l'image est remplacée, légende et ordre gardés. L'ancien fichier reste dans la médiathèque ;
+  prod les 29 et 30/12/2026) : l'image est remplacée, légende et ordre gardés. L'ancien fichier reste dans la médiathèque ;
 - autre empreinte (image changée à la main, ou déjà la nôtre) : rien n'est touché.
 
 `GL_MEDIAS_TABLE_SEED=0` désactive aussi ce semis.

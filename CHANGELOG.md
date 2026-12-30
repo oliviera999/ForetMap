@@ -13,6 +13,17 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - Les passages en italique s'y affichaient avec leurs astérisques, et les retours à la ligne disparaissaient. Elle se
   lit maintenant comme au tableau (`DEC-116`).
+
+### Corrigé — quinze scènes de G&L refaites (suite de l'audit des images)
+
+- **L'intro** : la boîte porte la phrase « pour la classe qui viendra », et le carnet montre un éléphant qui s'efface à la
+  place d'un animal inventé. L'antilope du Sahara a quitté la savane.
+  Le texte de Sélène et les surtitres se lisent mieux sur une image claire.
+- **Le récit des mondes 3 et 4** : une vraie lande, un lac gelé et un miroir sans baobab ni acacia sous la neige.
+- **Écosystèmes** : le Sahara, la Méditerranée et la lande retrouvent une image avec gnomes et licornes, sans termitière ni
+  dromadaire à deux bosses. Les coupes de la forêt et de la taïga sont refaites.
+- **La savane et l'oasis en fête**, la mangrove : des filles et des garçons, des licornes que personne ne monte.
+
 ### Corrigé — images et noms d'espèces des mondes de G&L (suite de l'audit du 29 décembre)
 
 - **La nuit polaire est refaite** : gnomes et licornes marchent côte à côte sous les aurores. L'ancienne image montrait un
