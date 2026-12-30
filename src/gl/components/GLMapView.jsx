@@ -59,6 +59,10 @@ export function GLMapView({
   tourCourant = null,
   /** L'équipe de l'écran (DEC-128) : son pion et son fanion passent devant ; transmise au plateau. */
   equipeMiseEnAvant = null,
+  /** Grand plateau de l'écran d'équipe (`useGlGrandPlateau`) : transmis tels quels au plateau. */
+  vueRef = null,
+  onMarche = null,
+  onToucher = null,
 }) {
   const mjTeamSelection = canMoveMascot || boardMovement?.isNumberedPath;
   const watchTeamId = useMemo(() => {
@@ -140,6 +144,11 @@ export function GLMapView({
       tourCourant={tourCourant}
       equipeMiseEnAvant={equipeMiseEnAvant}
       evenements={gameState?.events}
+      // La carte remplit son cadre partout où l'on joue ; l'éditeur, lui, montre l'image entière.
+      cadrage={feuilletZoneEditMode ? null : 'rempli'}
+      vueRef={vueRef}
+      onMarche={onMarche}
+      onToucher={onToucher}
     />
   );
 }

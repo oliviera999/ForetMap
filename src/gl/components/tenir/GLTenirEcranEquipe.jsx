@@ -11,11 +11,13 @@ import {
 import { useGlTenirEquipe } from '../../hooks/useGlTenirEquipe.js';
 import { useGlTenirRetour } from '../../hooks/useGlTenirRetour.js';
 import { useGlTenirTiroir } from '../../hooks/useGlTenirTiroir.js';
+import { useGlGrandPlateau } from '../../hooks/useGlGrandPlateau.js';
 import { useGlTempsReelCoupe } from '../../hooks/useGlTempsReelCoupe.js';
 import { createPortal } from 'react-dom';
 import { GLMascottesCalmeProvider } from '../../context/GLMascottesVivantesContext.jsx';
 import { GLTenirBandeau } from './GLTenirBandeau.jsx';
 import { GLTenirMoment } from './GLTenirMoment.jsx';
+import { GLGrandPlateauCommandes } from './GLGrandPlateau.jsx';
 import { useGlTenirDes } from './GLTenirDes.jsx';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { GLTenirTiroirADemande } from '../glMorceauxADemande.js';
@@ -45,6 +47,15 @@ import {
   retourDuJet,
   tourEstJoue,
 } from '../../utils/glTenirMoment.js';
+
+/** Les cartes du moment qu'on ne lit qu'à l'écran normal : le grand plateau leur cède la place. */
+const MOMENTS_SANS_GRAND_PLATEAU = [
+  'peripetie',
+  'appareil',
+  'question',
+  'coup_de_main',
+  'jet_suspens',
+];
 
 /** La tablette a déjà dit « Le Marché et le Seuil… » dans cet onglet. */
 const CLE_COMPTES_DITS = 'gl_olu_comptes_dits';
@@ -427,6 +438,35 @@ export function GLTenirEcranEquipe({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questionOuverte]);
 
+  // DEC-107 : une page est ouverte, ou le panneau « Lire ».
+  const lectureOuverte = !!chasse?.page || lireOuvert;
+  // DEC-141 : une page ouverte avec sa question de lecture (« Tenir la page ») floute aussi le
+  // plateau, du même flou qu'une question de case. Le tiroir ouvert sans question : plateau net.
+  const questionDeLecture = !!chasse?.page?.peutTenir && !!chasse?.page?.question;
+  const plateauFloute = questionOuverte || questionDeLecture;
+
+  // Le grand plateau : la carte prend tout l'écran pendant que le pion avance et pendant une
+  // fouille, ou au toucher. La sonde, que l'écran arme de lui-même, ne l'ouvre pas.
+  const vueRef = useRef(null);
+  const [enMarche, setEnMarche] = useState(false);
+  const grand = useGlGrandPlateau({
+    vueRef,
+    deplacement: enMarche || jetDes.vue?.etape === 'pion',
+    fouille: fouilleMode,
+    verdictAt: chasse?.dernierVerdict?.at ?? null,
+    coupe:
+      !pret ||
+      plateauFloute ||
+      lectureOuverte ||
+      tiroir.ouvert ||
+      // Pendant les dés, la carte du moment ne montre que les cubes : ce qui suit attend le pion.
+      (!jetDes.vue && MOMENTS_SANS_GRAND_PLATEAU.includes(moment.etat)),
+    seul: !mainAilleurs,
+    situation: `${tourCle}:${mainAilleurs ? 'ailleurs' : 'ici'}`,
+    tour: round?.number || 0,
+    reduit: mouvementReduit,
+  });
+
   // Une autre carte se lit depuis son début : la colonne ne garde pas le défilement de la
   // précédente (sans cela, une question s'ouvrait sur sa deuxième réponse).
   const actionRef = useRef(null);
@@ -474,11 +514,6 @@ export function GLTenirEcranEquipe({
   // DEC-107 : pendant qu'on réfléchit — question de case ou de zone, lecture d'une page (le
   // panneau « Lire », ou une page ouverte et sa question), sonde, fouille —, la bulle d'Olu ne dit
   // jamais l'erreur du jour : la ligne propre à l'état s'il y en a une, sinon elle se tait.
-  const lectureOuverte = !!chasse?.page || lireOuvert;
-  // DEC-141 : une page ouverte avec sa question de lecture (« Tenir la page ») floute aussi le
-  // plateau, du même flou qu'une question de case. Le tiroir ouvert sans question : plateau net.
-  const questionDeLecture = !!chasse?.page?.peutTenir && !!chasse?.page?.question;
-  const plateauFloute = questionOuverte || questionDeLecture;
   let reflexion = null;
   if (questionOuverte) reflexion = 'question';
   else if (lectureOuverte) reflexion = 'lecture';
@@ -497,9 +532,19 @@ export function GLTenirEcranEquipe({
   // avance quand les faces ont été lues. Le plateau est un élément tout fait (`board`) ; seules
   // les équipes de l'état qu'il lit changent, le temps du jet.
   const plateau =
-    jetDes.teams !== (gameState?.teams || null) && isValidElement(board) && board.props?.gameState
-      ? cloneElement(board, { gameState: { ...board.props.gameState, teams: jetDes.teams } })
+    isValidElement(board) && board.props?.gameState
+      ? cloneElement(board, {
+          ...(jetDes.teams !== (gameState?.teams || null)
+            ? { gameState: { ...board.props.gameState, teams: jetDes.teams } }
+            : null),
+          vueRef,
+          onMarche: setEnMarche,
+          onToucher: grand.visible ? null : grand.ouvrir,
+        })
       : board;
+  let visee = null;
+  if (fouilleMode) visee = 'fouille';
+  else if (sondeArmee) visee = 'sonde';
 
   const bandeauDeLEquipe = (
     <GLTenirBandeau
@@ -541,17 +586,40 @@ export function GLTenirEcranEquipe({
             de l'arbre d'accessibilité : la réponse ne se lit pas sur le dessin (décision 27,
             DEC-141). Sur un écran étroit ou bas, `is-question` le cache et donne toute la place à
             la question ; il garde ses dimensions, donc son zoom, et revient avec la réponse. */}
+        {grand.visible ? (
+          <div className="gl-grand-plateau__place" ref={grand.placeRef} aria-hidden="true" />
+        ) : null}
         <div
+          ref={grand.plateauRef}
           className={`gl-tenir-ecran__plateau${moment.fouille ? ' is-fouille' : ''}${
             plateauFloute ? ' is-question-ouverte' : ''
-          }`}
+          }${grand.visible ? ' is-grand' : ''}${grand.retour ? ' is-retour' : ''}`}
           data-testid="gl-tenir-plateau"
           aria-hidden={plateauFloute ? 'true' : undefined}
+          role={grand.modal ? 'dialog' : undefined}
+          aria-modal={grand.modal ? 'true' : undefined}
+          aria-label={grand.modal ? 'La carte en grand' : undefined}
         >
+          <GLGrandPlateauCommandes
+            grand={grand}
+            cache={plateauFloute}
+            visee={visee}
+            compte={moment.fouille ? moment.detail : null}
+            carnet={chasse?.carnet || null}
+            occupe={occupe}
+            onArreterFouille={() => chasse?.setFouilleMode(false)}
+          />
           {/* Une page ou le panneau « Lire » ouvert : les mascottes se tiennent tranquilles. */}
           <GLMascottesCalmeProvider value={lectureOuverte}>{plateau}</GLMascottesCalmeProvider>
         </div>
-        <div className="gl-tenir-ecran__action" ref={actionRef} data-testid="gl-tenir-action">
+        {/* La carte en grand recouvre la colonne : ni le clavier ni un lecteur d'écran n'y va. */}
+        <div
+          className="gl-tenir-ecran__action"
+          ref={actionRef}
+          data-testid="gl-tenir-action"
+          inert={grand.modal}
+          aria-hidden={grand.modal ? 'true' : undefined}
+        >
           <GLTenirMoment
             moment={moment}
             lignes={lignes}

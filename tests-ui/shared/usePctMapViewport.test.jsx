@@ -721,4 +721,114 @@ describe('usePctMapViewport', () => {
       expect(apiRef.current.committed.s).toBeGreaterThanOrEqual(1);
     });
   });
+
+  /**
+   * Vue « maison » (option `homeView`) : cadre 400 × 300, image 1000 × 500 posée à 400 × 200 ;
+   * l'échelle 1,5 remplit la hauteur, il reste 200 px à faire défiler en largeur.
+   */
+  describe('vue « maison »', () => {
+    const vue = { xp: 40, yp: 50, zoom: 1.5 };
+    const monter = () => {
+      const cible = { ...vue };
+      return { cible, ...setup({ contentMode: 'stage', homeView: () => cible }) };
+    };
+    /** Avance l'horloge et rejoue les images. */
+    const laisserPasser = (ms, pas = 16) => {
+      act(() => {
+        for (let t = 0; t < ms; t += pas) {
+          now += pas;
+          flushRaf();
+        }
+      });
+    };
+
+    it('premier ajustement et « recentrer » : la vue demandée, pas la carte entière', () => {
+      const { apiRef } = monter();
+      expect(apiRef.current.committed).toEqual({ x: -40, y: -75, s: 1.5 });
+      expect(apiRef.current.atHome).toBe(true);
+      act(() => apiRef.current.zoomBy(2));
+      laisserPasser(400);
+      expect(apiRef.current.atHome).toBe(false);
+      expect(apiRef.current.committed.s).toBeCloseTo(3);
+      act(() => apiRef.current.fitMapAnimated());
+      laisserPasser(400);
+      expect(apiRef.current.atHome).toBe(true);
+      expect(apiRef.current.committed).toEqual({ x: -40, y: -75, s: 1.5 });
+    });
+
+    it('un redimensionnement y revient tant que personne n’a touché la carte', () => {
+      const { apiRef, canvas } = monter();
+      mockBox(canvas, 800, 600);
+      act(() => apiRef.current.remeasure());
+      expect(apiRef.current.committed).toEqual({ x: -80, y: -150, s: 1.5 });
+      act(() => apiRef.current.zoomBy(2));
+      laisserPasser(400);
+      mockBox(canvas, 400, 300);
+      act(() => apiRef.current.remeasure());
+      expect(apiRef.current.atHome).toBe(false);
+      expect(apiRef.current.committed.s).toBeCloseTo(3);
+    });
+
+    it('le dézoom s’arrête à la carte entière, centrée', () => {
+      const { apiRef } = monter();
+      act(() => apiRef.current.zoomBy(0.01));
+      laisserPasser(400);
+      expect(apiRef.current.committed.s).toBe(1);
+      expect(apiRef.current.getImageRect()).toEqual({ left: 0, top: 50, width: 400, height: 200 });
+    });
+
+    it('la vue suit son pion ; plus dès que la main a déplacé la carte', () => {
+      const { apiRef, cible } = monter();
+      cible.xp = 60;
+      act(() => apiRef.current.followHome());
+      laisserPasser(60);
+      const enRoute = apiRef.current.tx.current.x;
+      expect(enRoute).toBeLessThan(-40);
+      expect(enRoute).toBeGreaterThan(-160);
+      laisserPasser(6000);
+      expect(apiRef.current.tx.current.x).toBeCloseTo(-160, 0);
+      expect(apiRef.current.atHome).toBe(true);
+      act(() => apiRef.current.focusOnPct({ xp: 10, yp: 50 }));
+      laisserPasser(400);
+      const libre = { ...apiRef.current.tx.current };
+      cible.xp = 40;
+      act(() => apiRef.current.followHome());
+      laisserPasser(400);
+      expect(apiRef.current.tx.current).toEqual(libre);
+    });
+
+    it('le cadre grandit d’un coup : l’image part d’où l’œil la voyait', () => {
+      const { apiRef, canvas } = monter();
+      const avant = apiRef.current.getImageRect();
+      expect(avant).toEqual({ left: -40, top: 0, width: 600, height: 300 });
+      mockBox(canvas, 800, 600);
+      act(() => apiRef.current.reframeFrom({ ...avant, left: 60, top: 100 }, { duration: 300 }));
+      expect(apiRef.current.getImageRect()).toEqual({
+        left: 60,
+        top: 100,
+        width: 600,
+        height: 300,
+      });
+      laisserPasser(400);
+      expect(apiRef.current.committed).toEqual({ x: -80, y: -150, s: 1.5 });
+      act(() => apiRef.current.glideToRect({ left: 60, top: 100, width: 600 }, { duration: 300 }));
+      laisserPasser(400);
+      expect(apiRef.current.getImageRect().left).toBeCloseTo(60);
+      expect(apiRef.current.getImageRect().width).toBeCloseTo(600);
+    });
+
+    it('une vue de repos captée puis restituée reste la vue de repos', () => {
+      const { apiRef, cible } = monter();
+      const vueDAvant = apiRef.current.getViewSnapshot();
+      act(() => apiRef.current.focusOnPct({ xp: 90, yp: 50 }));
+      laisserPasser(400);
+      cible.xp = 60;
+      act(() => {
+        apiRef.current.restoreViewAnimated(vueDAvant);
+      });
+      laisserPasser(900);
+      expect(apiRef.current.atHome).toBe(true);
+      expect(apiRef.current.committed.x).toBeCloseTo(-160);
+    });
+  });
 });

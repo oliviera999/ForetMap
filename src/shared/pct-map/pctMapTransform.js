@@ -93,6 +93,9 @@ export function pctMapAxisRange(contentPx, stagePx, scale, covered = null) {
  * @param {{ x?: number, y?: number, s?: number }} next
  * `bounds.insets` (`{ top, right, bottom, left }`, px de cadre) déclare les bords du cadre
  * recouverts par une surcouche : le contenu peut y glisser (cf. `pctMapAxisRange`).
+ * `bounds.rect` (`{ offsetX, offsetY, width, height }`, px à l'échelle 1) : la butée se fait sur ce
+ * rectangle (l'image) et non sur tout le contenu. Plus petit que le cadre sur un axe, il y reste
+ * centré : aucune bande vide n'est découverte d'un seul côté.
  *
  * @param {{ content: { w: number, h: number }, stage: { w: number, h: number }|null, min?: number, max?: number, insets?: { top?: number, right?: number, bottom?: number, left?: number }|null }} bounds
  * @returns {{ x: number, y: number, s: number }}
@@ -102,6 +105,19 @@ export function clampPctMapTransform(next, bounds) {
   const stage = bounds?.stage;
   if (!stage || !(num(stage.w) > 0) || !(num(stage.h) > 0)) {
     return { x: num(next?.x), y: num(next?.y), s };
+  }
+  const rect = bounds.rect;
+  if (rect && num(rect.width) > 0 && num(rect.height) > 0) {
+    const axis = (value, offset, size, stagePx) => {
+      const start = num(value) + num(offset) * s;
+      const free = stagePx - size * s;
+      return (free >= 0 ? free / 2 : Math.min(0, Math.max(free, start))) - num(offset) * s;
+    };
+    return {
+      x: axis(next?.x, rect.offsetX, num(rect.width), num(stage.w)),
+      y: axis(next?.y, rect.offsetY, num(rect.height), num(stage.h)),
+      s,
+    };
   }
   const content = bounds.content || stage;
   const insets = bounds.insets || null;
@@ -334,6 +350,32 @@ export function pctMapTransformFromViewSnapshot(
     bounds,
     fitRect,
   );
+}
+
+/**
+ * Le rectangle qu'occupe l'image à l'écran (px, dans le cadre) sous une transformation donnée.
+ * @returns {{ left: number, top: number, width: number, height: number }}
+ */
+export function pctMapImageRect(transform, fitRect) {
+  const s = num(transform?.s, 1);
+  return {
+    left: num(transform?.x) + num(fitRect?.offsetX) * s,
+    top: num(transform?.y) + num(fitRect?.offsetY) * s,
+    width: num(fitRect?.width) * s,
+    height: num(fitRect?.height) * s,
+  };
+}
+
+/** L'inverse : la transformation qui pose l'image sur `rect` (sa largeur commande l'échelle). */
+export function pctMapTransformForImageRect(rect, fitRect) {
+  const width = num(fitRect?.width);
+  if (!(width > 0) || !(num(rect?.width) > 0)) return null;
+  const s = num(rect.width) / width;
+  return {
+    x: num(rect.left) - num(fitRect.offsetX) * s,
+    y: num(rect.top) - num(fitRect.offsetY) * s,
+    s,
+  };
 }
 
 /** Accélération de retombée de l'inertie (px/ms²) — décroissance exponentielle de la vitesse. */

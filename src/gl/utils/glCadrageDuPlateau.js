@@ -9,12 +9,15 @@
  * par le prof (`map_image_url`), garde son image entière.
  */
 
-/** Bords de la peinture utile, en % de l'image (mesurés sur `data/gl/medias-mondes`). */
+/**
+ * Bords de la peinture utile, en % de l'image (mesurés sur `data/gl/medias-mondes`). Le haut
+ * s'arrête sous la plaque de titre, qui descend plus bas que la bordure.
+ */
 export const CADRES_PEINTS = Object.freeze({
-  1: Object.freeze({ x0: 4.4, y0: 7.2, x1: 94.4, y1: 90.4 }),
-  2: Object.freeze({ x0: 3.9, y0: 9.2, x1: 94.6, y1: 91.6 }),
-  3: Object.freeze({ x0: 4.3, y0: 9.4, x1: 94.6, y1: 91.6 }),
-  4: Object.freeze({ x0: 2.9, y0: 7.8, x1: 97.1, y1: 94.5 }),
+  1: Object.freeze({ x0: 4.4, y0: 10.2, x1: 94.4, y1: 90.4 }),
+  2: Object.freeze({ x0: 3.9, y0: 12.5, x1: 94.6, y1: 91.6 }),
+  3: Object.freeze({ x0: 4.3, y0: 12.5, x1: 94.6, y1: 91.6 }),
+  4: Object.freeze({ x0: 2.9, y0: 9.9, x1: 97.1, y1: 94.5 }),
 });
 
 export const IMAGE_ENTIERE = Object.freeze({ x0: 0, y0: 0, x1: 100, y1: 100 });
