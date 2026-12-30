@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
-
-function nomDe(m) {
-  return m.pseudo || `${m.firstName || ''} ${m.lastName || ''}`.trim() || 'Élève';
-}
+import { boursesDeLEquipe } from '../../utils/glTenirMoment.js';
 
 /**
  * Présences de l'équipe (« Tenir à deux »). Ensemble unifié (M14) : **tout le monde est là par
@@ -31,6 +28,9 @@ export function GLPresencePanel({
     setAbsents(new Set(cleAbsents ? cleAbsents.split(',').map(Number) : []));
   }, [cleAbsents]);
   if (!presence || !ouverte) return null;
+  // Le même nom que sur les bourses et les rôles du jour : le prénom, sinon le pseudo.
+  const noms = new Map(boursesDeLEquipe(mates).map((b) => [b.id, b.entier]));
+  const nomDe = (m) => noms.get(m.playerId) || 'Élève';
 
   // Rien à déclarer : un simple bouton, jamais un écran à passer.
   if (!ouvert && !absentsServeur.length) {

@@ -672,15 +672,17 @@ export function useGlGameRuntime({
     !boardMovement.isNumberedPath &&
     !myTeamHasMovedThisRound;
 
+  // En « Tenir à deux », le plateau d'un élève n'ouvre plus ses propres fenêtres de case, ni
+  // « Proposer une action » : chaque geste passe par la carte du moment.
+  const tenirEnabled = !!gameState?.tenir?.enabled;
   const canRequestAction = useMemo(
     () =>
       !isGuest &&
+      !tenirEnabled &&
       computeCanRequestAction({ showStaffAdminUi, gameplaySettings, auth, currentTeamId }),
-    [isGuest, showStaffAdminUi, gameplaySettings, auth, currentTeamId],
+    [isGuest, tenirEnabled, showStaffAdminUi, gameplaySettings, auth, currentTeamId],
   );
 
-  // En « Tenir à deux », le plateau d'un élève n'ouvre plus ses propres fenêtres de case.
-  const tenirEnabled = !!gameState?.tenir?.enabled;
   const markerArrivalEnabled = useMemo(
     () =>
       computeMarkerArrivalEnabled({
