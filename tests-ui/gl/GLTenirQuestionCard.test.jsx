@@ -2,6 +2,7 @@ import { describe, test, expect, vi, afterEach } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { GLTenirQuestionCard } from '../../src/gl/components/tenir/GLTenirQuestionCard.jsx';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
+import { typographieInsecable } from '../../src/gl/utils/glGuillemets.js';
 
 /**
  * Choix de réponse en boutons (DEC-110, audit A6) : une ligne pleine largeur par choix, qui se
@@ -30,7 +31,9 @@ describe('GLTenirQuestionCard — les choix de réponse en boutons', () => {
 
   test('un groupe radio nommé par l’énoncé ; un choix par ligne, texte entier', () => {
     render(<GLTenirQuestionCard question={QUESTION} onAnswer={vi.fn()} />);
-    const groupe = screen.getByRole('radiogroup', { name: QUESTION.question });
+    const groupe = screen.getByRole('radiogroup', {
+      name: typographieInsecable(QUESTION.question),
+    });
     const choix = within(groupe).getAllByRole('radio');
     expect(choix).toHaveLength(3);
     expect(within(groupe).getByRole('radio', { name: QUESTION.choices[1].text })).toBeTruthy();

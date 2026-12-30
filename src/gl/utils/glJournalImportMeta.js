@@ -4,7 +4,7 @@
 // 'selene-carnet', 'world'/'rules'…).
 
 export const IMPORT_TYPE_META = {
-  species: { label: 'Fiche biodiversité', tab: 'biodiversite', icon: '🦋' },
+  species: { label: 'Fiche d’espèce', tab: 'biodiversite', icon: '🦋' },
   ecosystem: { label: 'Écosystème', tab: 'ecosystemes', icon: '🌍' },
   glossary: { label: 'Définition', tab: 'glossary', icon: '📖' },
   lore_glossary: { label: 'Le lexique du voyage', tab: 'lore-glossary', icon: '✨' },

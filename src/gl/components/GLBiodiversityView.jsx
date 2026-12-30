@@ -45,8 +45,8 @@ export function GLBiodiversityView({
 
   return (
     <article className="gl-panel fade-in">
-      <h2>Biodiversité</h2>
-      <div className="gl-subtabs" role="tablist" aria-label="Biodiversité">
+      <h2>Les espèces</h2>
+      <div className="gl-subtabs" role="tablist" aria-label="Les espèces">
         <button
           type="button"
           role="tab"

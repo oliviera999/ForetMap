@@ -13,7 +13,7 @@ export const JOURNAL_EMBED_TYPES = [
   },
   {
     value: 'species',
-    label: 'Espèce (biodiversité)',
+    label: 'Espèce',
     input: 'search',
     fieldLabel: 'Rechercher une espèce',
     placeholder: 'ex. Renard',

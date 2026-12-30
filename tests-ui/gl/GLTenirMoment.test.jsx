@@ -919,7 +919,22 @@ describe('GLTenirMoment', () => {
     expect(trame).toHaveAttribute('data-geste', 'trame');
   });
 
-  test('au camp : « Ce qui change au prochain chapitre »', async () => {
+  // T4 (30/12/2026) : le bouton « La veillée » vit sur la tablette et sur le compte d'un élève.
+  test.each([
+    [false, 'Retissez la Trame'],
+    [true, 'Retisse la Trame'],
+  ])('la veillée suit qui la lit (compte : %s) : « %s »', async (sansRole, sousTitre) => {
+    apiGlMock.mockResolvedValue({ actifs: false });
+    const moment = momentDeLEquipe({
+      maintenant: maintenantVousPouvez({ perms: {}, phase: 'clos' }),
+      phase: 'clos',
+    });
+    render(<GLTenirMoment moment={moment} gameId={7} sansRole={sansRole} />);
+    fireEvent.click(screen.getByRole('button', { name: 'La veillée' }));
+    expect(await screen.findByTestId('gl-veillee-sous-titre')).toHaveTextContent(sousTitre);
+  });
+
+  test('au camp : « Ce qui change au prochain monde »', async () => {
     apiGlMock.mockImplementation(async (url) =>
       String(url).endsWith('/ce-qui-change')
         ? {

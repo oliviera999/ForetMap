@@ -902,7 +902,7 @@ describe('GLProjectionView', () => {
         render(<GLProjectionView gameId={9} token="t" />);
         await waitFor(() => expect(bloc()).toBeTruthy());
         expect(screen.getByTestId('gl-olu-betise-trouvee').textContent).toBe(
-          `Les Racines a trouvé : ${CORRECTION}`,
+          `Les Racines a trouvé\u00a0: ${CORRECTION}`,
         );
       });
 

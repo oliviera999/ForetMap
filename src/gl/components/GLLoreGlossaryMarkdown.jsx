@@ -2,6 +2,7 @@ import {
   renderGlMarkdownWithLoreGlossaryLinks,
   renderGlPlainTextWithLoreGlossaryLinks,
 } from '../utils/glLoreGlossaryAutolink.js';
+import { typographieInsecable } from '../utils/glGuillemets.js';
 import { renderMarkdownToSafeHtml } from '../../shared/platform/markdown.js';
 import { GL_LORE_GLOSSARY_CODE_ATTR } from '../../shared/utils/glossaryLinkClick.js';
 import { useGlossaryLinkedHtml } from '../../shared/hooks/useGlossaryLinkedHtml.js';
@@ -22,7 +23,7 @@ export function GLLoreGlossaryMarkdown({
   allowImages = true,
   tag: Tag = 'div',
 }) {
-  const source = String(markdown ?? '').trim();
+  const source = typographieInsecable(String(markdown ?? '').trim());
   const { html, containerRef } = useGlossaryLinkedHtml({
     source,
     glossaryItems: loreGlossaryItems,
@@ -53,7 +54,7 @@ export function GLLoreGlossaryInlineText({
   className = '',
   tag: Tag = 'span',
 }) {
-  const raw = String(text ?? '');
+  const raw = typographieInsecable(String(text ?? ''));
   const { html, containerRef, hasGlossary } = useGlossaryLinkedHtml({
     source: raw,
     glossaryItems: loreGlossaryItems,
@@ -64,7 +65,7 @@ export function GLLoreGlossaryInlineText({
   });
 
   if (!hasGlossary || !html) {
-    return <Tag className={className}>{text}</Tag>;
+    return <Tag className={className}>{raw}</Tag>;
   }
 
   return (

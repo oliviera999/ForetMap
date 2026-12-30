@@ -1,7 +1,13 @@
 import { describe, test, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { guillemetsInsecables, ESPACE_INSECABLE } from '../../src/gl/utils/glGuillemets.js';
+import {
+  guillemetsInsecables,
+  typographieInsecable,
+  ESPACE_INSECABLE,
+} from '../../src/gl/utils/glGuillemets.js';
 import { texteDePagePourMarkdown } from '../../src/gl/components/GLPageTexte.jsx';
+import { GLIndicesCaravane } from '../../src/gl/components/tenir/GLIndicesCaravane.jsx';
+import { GLOluBulle } from '../../src/gl/components/tenir/GLOluBulle.jsx';
 import { GLTenirQuestionCard } from '../../src/gl/components/tenir/GLTenirQuestionCard.jsx';
 
 // Chantier « recette », lot tablette-5 (DEC-128) : plus de guillemet seul en bout de ligne.
@@ -33,6 +39,38 @@ describe('guillemetsInsecables', () => {
 
   test('un saut de ligne voulu n’est pas avalé', () => {
     expect(guillemetsInsecables('« un\n» deux')).toBe(`«${NBSP}un\n${NBSP}» deux`);
+  });
+
+  test('typographieInsecable : les signes doubles aussi, et rien d’autre (B9)', () => {
+    expect(typographieInsecable('Prêt ? « Oui » : on part ; vite !')).toBe(
+      `Prêt${NBSP}? «${NBSP}Oui${NBSP}»${NBSP}: on part${NBSP}; vite${NBSP}!`,
+    );
+    // Une adresse, une heure, un tableau Markdown, un saut de ligne ne changent pas.
+    for (const brut of [
+      'https://exemple.org/a?b=c',
+      'à 8:30',
+      '| a | b |\n| :--- | ---: |',
+      'a\n: b',
+    ])
+      expect(typographieInsecable(brut)).toBe(brut);
+    const une = typographieInsecable('Où ? « Là ».');
+    expect(typographieInsecable(une)).toBe(une);
+    expect(typographieInsecable(null)).toBeNull();
+  });
+
+  test('appliquée aux indices de chasse et à la ligne d’Olu', () => {
+    const { container } = render(
+      <>
+        <GLIndicesCaravane
+          carnet={{
+            pages: [{ zoneKey: 'z', etat: 'endormie', indice: 'Un climat à part : lequel ?' }],
+          }}
+        />
+        <GLOluBulle line={{ moment: 'jet', texte: 'Un double « six » !' }} table />
+      </>,
+    );
+    expect(container.textContent).toContain(`Un climat à part${NBSP}: lequel${NBSP}?`);
+    expect(container.textContent).toContain(`Un double «${NBSP}six${NBSP}»${NBSP}!`);
   });
 
   test('appliquée aux pages et aux retours de question', () => {

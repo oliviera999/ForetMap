@@ -2,6 +2,7 @@ import { MascotSpeaker } from '../../../shared/components/MascotSpeaker.jsx';
 import '../../styles/gl-table-anim.css';
 import { useGlNarrator } from '../../hooks/useGlNarrator.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import { typographieInsecable } from '../../utils/glGuillemets.js';
 import { useIconePeinte } from '../GLIconePeinte.jsx';
 import { GL_OLU_PORTRAIT, nomDOlu } from '../GLOluMedaillonPeint.jsx';
 
@@ -53,8 +54,13 @@ export function GLOluBulle({
       data-testid="gl-olu-bulle"
       data-moment={line.moment || ''}
     >
-      {nomDOlu(speakerName) ? <strong>{nomDOlu(speakerName)} : </strong> : null}
-      {line.texte}
+      {nomDOlu(speakerName) ? (
+        <strong>
+          {nomDOlu(speakerName)}
+          {'\u00a0'}:{' '}
+        </strong>
+      ) : null}
+      {typographieInsecable(line.texte)}
     </p>
   );
 }
@@ -108,7 +114,7 @@ function GLOluNote({ line, surface }) {
         data-moment={line.moment || ''}
       >
         <span className="gl-olu-note__punaise" aria-hidden="true" />
-        {line.texte}
+        {typographieInsecable(line.texte)}
       </p>
     </div>
   );
@@ -131,11 +137,11 @@ function GLOluBetise({ line, table }) {
         {TITRE_BETISE_DU_JOUR}
       </p>
       <p className="gl-olu-betise__texte" data-testid="gl-olu-betise-texte">
-        {line.texte}
+        {typographieInsecable(line.texte)}
       </p>
       {line.trouvee ? (
         <p className="gl-olu-betise__trouvee" data-testid="gl-olu-betise-trouvee">
-          {line.trouvee}
+          {typographieInsecable(line.trouvee)}
         </p>
       ) : null}
     </div>

@@ -59,9 +59,9 @@ export const GL_HUB_STEPS = Object.freeze({
   nature: Object.freeze({
     key: 'hub-nature',
     title: 'Trois entrées, un même endroit',
-    body: 'Tu es dans « La nature » : les écosystèmes, les espèces qui y vivent, et le glossaire qui explique les mots. Les voisines sont juste là.',
+    body: 'Tu es dans « La nature » : les biomes, les espèces qui y vivent, et le glossaire qui explique les mots. Les voisines sont juste là.',
     bodyTeacher:
-      'Écosystèmes, espèces et glossaire du chapitre. Le conditionnement par QCM, s’il est actif, s’applique aux fiches de ce groupe.',
+      'Biomes, espèces et glossaire du chapitre. Le conditionnement par QCM, s’il est actif, s’applique aux fiches de ce groupe.',
     target: '[data-gl-tour="subnav-nature"]',
     placement: 'bottom',
     expression: 'cherche',
@@ -233,7 +233,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
       {
         key: 'intro',
         title: 'Le chemin',
-        body: 'Voilà le monde de ce chapitre. Ton équipe avance sur le chemin quand le tour est ouvert ; le reste du temps, regarde et prépare la suite.',
+        body: 'Voilà le monde que ton équipe traverse. Elle avance sur le chemin quand le tour est ouvert ; le reste du temps, regarde et prépare la suite.',
         bodyTeacher: 'Le chemin du chapitre, tel que le voient les équipes.',
         target: null,
         placement: 'center',
@@ -323,7 +323,7 @@ export const GL_DISCOVERY_TOURS = Object.freeze({
     steps: [
       {
         key: 'recit',
-        title: 'Le récit du chapitre',
+        title: 'Le récit de ce monde',
         body: 'Ce que le voyage a déjà raconté, dans l’ordre. Reviens-y dès que tu veux retrouver le fil — c’est fait pour.',
         bodyTeacher: 'Le récit du chapitre en cours, tel que le lisent les équipes.',
         target: null,

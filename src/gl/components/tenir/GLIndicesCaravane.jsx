@@ -1,4 +1,5 @@
 import { indicesQuiDorment } from '../../utils/glTenirMoment.js';
+import { typographieInsecable } from '../../utils/glGuillemets.js';
 
 /** Les deux tailles de la liste : dans la carte du moment, ou en liste à relire. */
 export const TAILLES_DES_INDICES = Object.freeze(['carte', 'liste']);
@@ -38,7 +39,7 @@ export function GLIndicesCaravane({ carnet = null, taille = 'carte', className =
       {indices.map((i) => (
         <li key={i.cle} className="gl-indices__indice">
           <span className="gl-indices__numero">{i.numero}</span>
-          <span className="gl-indices__texte">{i.texte}</span>
+          <span className="gl-indices__texte">{typographieInsecable(i.texte)}</span>
         </li>
       ))}
     </ol>

@@ -928,7 +928,7 @@ export function GLGameBoard({
   const boardMapCanvas = (
     <GLPctMapCanvas
       imageUrl={imageUrl}
-      imageAlt={chapter?.title || 'Carte du chapitre'}
+      imageAlt={chapter?.title || 'Carte du monde'}
       mapGestures={mapGestures}
       className={boardClass}
       showZoomControls={!feuilletZoneEditMode && !figee}

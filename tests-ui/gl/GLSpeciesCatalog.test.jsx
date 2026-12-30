@@ -17,13 +17,13 @@ describe('GLSpeciesCatalog', () => {
   test('sans biome : le staff lit le message d’administration', () => {
     render(<GLSpeciesCatalog biomes={[]} isStaff />);
     expect(screen.getByText(/Aucun biome du catalogue/i)).toBeInTheDocument();
-    expect(screen.getByText(/Un MJ peut en choisir/i)).toBeInTheDocument();
+    expect(screen.getByText(/Le prof peut en choisir/i)).toBeInTheDocument();
   });
 
   test('sans biome : un élève ou un invité lit « Les espèces de ce monde arrivent bientôt. »', () => {
     render(<GLSpeciesCatalog biomes={[]} />);
     expect(screen.getByText('Les espèces de ce monde arrivent bientôt.')).toBeInTheDocument();
-    expect(screen.queryByText(/Un MJ peut en choisir/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Le prof peut en choisir/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Aucun biome du catalogue/i)).not.toBeInTheDocument();
   });
 
@@ -109,7 +109,7 @@ describe('GLSpeciesCatalog', () => {
     );
     expect(screen.getByRole('tab', { name: 'Désert chaud (Sahara)' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Toundra arctique' })).toBeInTheDocument();
-    expect(screen.getByText(/Écosystèmes de ce chapitre/i)).toBeInTheDocument();
+    expect(screen.getByText(/Biomes de ce monde/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByText('Fennec')).toBeInTheDocument();
     });

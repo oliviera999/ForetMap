@@ -88,7 +88,7 @@ export const TEXTES_DU_MOMENT = Object.freeze({
    */
   fouille: 'Touchez le paysage.',
   souffle: 'Le voile avance.',
-  camp: 'Vous êtes au camp : le chapitre est terminé.',
+  camp: 'Vous êtes au camp : ce monde est traversé.',
   clos: 'Le tour est terminé.',
   ouverture: 'Le tour s’ouvre : à vous de jouer dans un instant.',
   attente: PHASE_AUCUN_TOUR,

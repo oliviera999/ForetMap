@@ -27,7 +27,7 @@ import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 import { GL_ICONE_VOILE, plaqueDeRole } from '../../utils/glTableDeJeu.js';
 import { vignetteDeRole } from '../../utils/glCartesEnPapier.js';
 import { effectifDuJour, prenomsDuGeste } from '../../../shared/glRolesDuJourCore.js';
-import { guillemetsInsecables } from '../../utils/glGuillemets.js';
+import { typographieInsecable } from '../../utils/glGuillemets.js';
 
 /**
  * Pictogramme (décoratif) des états où il n'y a rien à toucher : l'icône peinte de la
@@ -205,7 +205,8 @@ export function GLTenirMoment({
         <GLDefisEntree
           gameId={gameId}
           label={p.libelle}
-          adresse="vous"
+          // Une seule adresse par écran (T4) : « tu » sur un compte, « vous » pour l'équipe.
+          adresse={sansRole ? 'tu' : 'vous'}
           table={table}
           plateau={olu?.plateau ?? undefined}
           boutonProps={{ 'data-geste': 'trame' }}
@@ -477,12 +478,12 @@ export function GLTenirMoment({
             data-verdict={retour.verdict || undefined}
             data-testid={retour.origine === 'case' ? 'gl-tenir-case-retour' : undefined}
           >
-            {guillemetsInsecables(retour.texte)}
+            {typographieInsecable(retour.texte)}
           </p>
           {/* M22 : la réponse d'une question de zone se lit sur le site — un lien, pas la réponse. */}
           {retour.piste?.texte ? (
             <p className="gl-tenir-equipe__piste" data-testid="gl-tenir-piste-reponse">
-              {guillemetsInsecables(retour.piste.texte)}{' '}
+              {typographieInsecable(retour.piste.texte)}{' '}
               {onOuvrirPiste && !pisteEnRepli ? (
                 <GLButton
                   type="button"
@@ -499,7 +500,7 @@ export function GLTenirMoment({
           {/* La feuille n'a pas pu se lire ici : la carte dit où trouver la fiche. */}
           {pisteEnRepli && retour.piste.type === 'fiche' && retour.piste.nom ? (
             <p className="gl-tenir-equipe__piste" data-testid="gl-tenir-piste-repli">
-              {guillemetsInsecables(pisteFicheEnRepli(retour.piste.nom))}
+              {typographieInsecable(pisteFicheEnRepli(retour.piste.nom))}
             </p>
           ) : null}
           <GLButton type="button" onClick={() => onContinuer?.()} data-testid="gl-tenir-continuer">
@@ -671,13 +672,13 @@ export function GLTenirMoment({
               role="status"
               data-testid="gl-tenir-apres-jet"
             >
-              {ligneDuJet.texte}
+              {typographieInsecable(ligneDuJet.texte)}
             </p>
           ) : null}
           {/* Lot case-1 (`DEC-138`) : ce que dit la case, en italique, sous « Vous avancez de… ». */}
           {ligneDuJet?.description ? (
             <p className="gl-tenir-moment__jet-case" data-testid="gl-tenir-apres-jet-case">
-              {ligneDuJet.description}
+              {typographieInsecable(ligneDuJet.description)}
             </p>
           ) : null}
           {corps}
@@ -737,11 +738,11 @@ function QuestionAuTableau({ question }) {
       data-testid="gl-tenir-question-tableau"
     >
       <h4>La question de la case</h4>
-      <p className="gl-tenir-question__enonce">{question.texte}</p>
+      <p className="gl-tenir-question__enonce">{typographieInsecable(question.texte)}</p>
       {/* Les choix se lisent comme en projection (même feuille de style, sans case à toucher). */}
       <ul className="gl-projection__question-choix">
         {question.choix.map((c, i) => (
-          <li key={`${i}-${c}`}>{c}</li>
+          <li key={`${i}-${c}`}>{typographieInsecable(c)}</li>
         ))}
       </ul>
       <p className="gl-hint">Mettez-vous d’accord : la réponse se donne au tableau.</p>

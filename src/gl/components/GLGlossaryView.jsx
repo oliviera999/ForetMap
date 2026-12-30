@@ -141,7 +141,7 @@ export function GLGlossaryView({
           ) : null}
           {enEquipe ? 'Touchez' : 'Touche'} un mot pour lire sa définition.
           {niveau
-            ? ` ${enEquipe ? 'Choisissez' : 'Choisis'} « Tous niveaux » pour en voir d’autres.`
+            ? ` ${enEquipe ? 'Choisissez' : 'Choisis'} «\u00a0Tous niveaux\u00a0» pour en voir d’autres.`
             : null}
         </>
       }

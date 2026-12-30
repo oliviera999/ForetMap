@@ -141,7 +141,7 @@ Depuis son compte, l'élève ouvre **« Mon sac »**. Pendant un tour, le sac es
 rôle du jour et ce qu'il fait (« Aujourd'hui, tu es Secrétaire : tu lis les pages et tu les fais tenir. »), les gemmes et
 « Rejoindre le chemin », puis un sort, seulement s'il sert à cet instant. Hors du tour, il est ouvert, en trois cartes :
 
-- **« Ce soir, tu peux… »**, en tête : deux ou trois choses à faire tout de suite.
+- **« Ce soir, tu peux… »**, en tête : deux ou trois choses à faire tout de suite (« étudier une espèce dans La nature »).
 - **« Mon expédition »** : son équipe et son peuple, « Rejoindre le chemin », son niveau et ses deux regards, et une
   seule ligne pour la prochaine chose qui s'ouvre (« Au niveau 3 : le sort Mémoire. »).
 - **« Mes sorts »** : seulement ceux qui se jouent d'ici — les sorts du voyageur prêts, les sorts du chapitre qui se
