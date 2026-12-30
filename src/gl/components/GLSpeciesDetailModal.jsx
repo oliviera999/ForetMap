@@ -275,6 +275,17 @@ export function GLSpeciesDetailModal({
         }`}
         ariaLabelledBy="gl-species-detail-title"
       >
+        <div className="gl-species-detail-modal__fermer">
+          {lectureSeule ? (
+            <GLButton type="button" onClick={onClose} data-testid="gl-piste-revenir">
+              Revenir au jeu
+            </GLButton>
+          ) : (
+            <GLButton type="button" variant="secondary" onClick={onClose}>
+              Revenir au jeu
+            </GLButton>
+          )}
+        </div>
         <div className="gl-species-detail-modal__head">
           <div className="gl-species-detail-modal__head-text">
             <h2 id="gl-species-detail-title">{nomCommun}</h2>
@@ -339,15 +350,6 @@ export function GLSpeciesDetailModal({
                 learned={isLearned}
               />
             ) : null}
-            {lectureSeule ? (
-              <GLButton type="button" onClick={onClose} data-testid="gl-piste-revenir">
-                Revenir au jeu
-              </GLButton>
-            ) : (
-              <GLButton type="button" variant="secondary" onClick={onClose}>
-                Revenir au jeu
-              </GLButton>
-            )}
           </div>
         </div>
 

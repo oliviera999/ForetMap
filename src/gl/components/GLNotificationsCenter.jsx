@@ -83,7 +83,7 @@ export function GLNotificationsCenter({
       {open ? (
         <div className="gl-notifications-panel" role="dialog" aria-label="Centre de notifications">
           <header>
-            <strong>Notifications GL</strong>
+            <strong>Notifications</strong>
             <div className="gl-inline-actions">
               <GLButton type="button" size="sm" variant="secondary" onClick={onMarkAllRead}>
                 Tout marquer lu

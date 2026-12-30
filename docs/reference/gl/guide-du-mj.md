@@ -135,7 +135,7 @@ bloc « Équipe active » :
    joue au tableau), une seconde carte les lui donne à relire : « En attendant, relisez vos indices. ». Sous la
    carte, la bulle d'Olu.
 3. **Le bandeau** : la mascotte et le nom de l'équipe, la phase en mots d'élève, le sablier, la bourse de chaque
-   membre, et le bouton « L'équipe », qui ouvre le **tiroir** : les cases à venir, la légende des plumes, la réserve
+   membre (à son prénom, comme les rôles), et le bouton « L'équipe », qui ouvre le **tiroir** : les cases à venir, la légende des plumes, la réserve
    de la caravane, le défi à préparer, les présences, « Changer d'équipe ». Le carnet n'y est plus : les indices sont
    sur la carte du moment, et « Lire » ouvre les pages de la caravane.
 

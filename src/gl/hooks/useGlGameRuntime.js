@@ -83,6 +83,10 @@ export function useGlGameRuntime({
   /** Le chapitre de la vitrine et ses cases (`{ chapter, markers }`), lus une seule fois (D15). */
   const [guestPlateau, setGuestPlateau] = useState(null);
   const guestChapter = guestPlateau?.chapter || null;
+  /** Ce qui est arrivé du serveur (réponse ou échec) : modules et profil, réglages, partie. */
+  const [compteLu, setCompteLu] = useState(false);
+  const [reglagesLus, setReglagesLus] = useState(false);
+  const [partieLue, setPartieLue] = useState(false);
   const [spellCastResult, setSpellCastResult] = useState(null);
   const lastShownSpellCastEventIdRef = useRef(null);
 
@@ -113,6 +117,8 @@ export function useGlGameRuntime({
       setGameplaySettings({ ...GL_DEFAULT_GAMEPLAY, ...next });
     } catch (_) {
       // toggles silencieusement défaut
+    } finally {
+      setReglagesLus(true);
     }
   }, [token, isGuest]);
 
@@ -210,6 +216,7 @@ export function useGlGameRuntime({
       setGlConfig(configData || {});
       setGlSocketIoAllowWebsocket(configData?.realtime?.allow_websocket === true);
       setGlProfile(profileData?.profile || null);
+      setCompteLu(true);
       if (profileData?.auth) {
         updateSession({ auth: profileData.auth });
         const nextGameId =
@@ -255,10 +262,12 @@ export function useGlGameRuntime({
       if (seq !== reloadSeqRef.current) return null;
       const vm = toGameViewModel(data);
       setGameState(vm ? { ...vm, demandeA } : vm);
+      setPartieLue(true);
       setError('');
       return 'ok';
     } catch (err) {
       if (seq !== reloadSeqRef.current) return null;
+      setPartieLue(true);
       setError(err.message || 'Chargement partie impossible');
       return 'erreur';
     }
@@ -669,7 +678,18 @@ export function useGlGameRuntime({
     ],
   );
 
+  /** Sait-on quels onglets existent ? Sans partie, il n'y en a pas à attendre. */
+  const donneesConnues = useMemo(
+    () => ({
+      modules: compteLu,
+      reglages: reglagesLus,
+      partie: compteLu && (!activeGameId || partieLue),
+    }),
+    [compteLu, reglagesLus, partieLue, activeGameId],
+  );
+
   return {
+    donneesConnues,
     // Données de référence & état de partie
     chapters,
     classes,

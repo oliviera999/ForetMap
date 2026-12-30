@@ -158,8 +158,8 @@ Les autres onglets : « Le chemin », « Le carnet » (« Les pages de la carava
 d'un seul bouton, « J'ai lu » ; une page se valide en gardant une phrase (voir « Lire une page » dans
 [Chapitres et progression](chapitres-et-progression.md)). Le Marché a deux portes : **« Donner »** (des gemmes ou une page, à un membre
 de la caravane) et **« Le Comptoir »** (les parures) ; les annonces et l'échange à deux n'y paraissent que si vous
-cochez « Annonces et échanges au Marché » (Réglages → Tenir). Sur un téléphone, les cinq onglets tiennent dans la
-barre du bas ; « Comprendre le jeu » et la cloche sont en haut à droite. La visite d'Olu passe une fois par compte.
+cochez « Annonces et échanges au Marché » (Réglages → Tenir). Sur un téléphone ou une tablette debout, les cinq onglets
+tiennent dans la barre du bas ; « Comprendre le jeu » et la cloche sont en haut à droite. La visite d'Olu passe une fois par compte.
 La cloche garde les narrations de chaque compte à part : sur une tablette partagée, l'élève qui se connecte après
 un autre ne voit pas les siennes.
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FallbackImage } from '../../shared/components/FallbackImage.jsx';
+import { compteFr } from '../../shared/utils/pluralFr.js';
 import { apiGL } from '../services/apiGL.js';
 import { GLSpeciesDetailModal } from './GLSpeciesDetailModal.jsx';
 
@@ -126,7 +127,7 @@ function GLSpeciesCatalogPanel({
     <div className="gl-species-catalog">
       {biomeNom ? (
         <p className="gl-species-catalog__intro">
-          Biome : <strong>{biomeNom}</strong> — {items.length} espèce(s)
+          Biome : <strong>{biomeNom}</strong> — {compteFr(items.length, 'espèce')}
         </p>
       ) : null}
       {GL_SPECIES_FAMILIES.map(({ key, label }) => {

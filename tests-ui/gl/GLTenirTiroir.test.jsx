@@ -342,6 +342,11 @@ describe('GLTenirTiroir', () => {
     expect(bourses.map((b) => b.textContent)).toEqual(['joueur-a💎 4', 'joueur-b💎 1']);
   });
 
+  test('bourses du tiroir : un nom long y est entier', () => {
+    render(tiroir({ membres: [{ ...membres[0], pseudo: 'bartholomeo.licorne' }] }));
+    expect(screen.getByTestId('gl-tenir-tiroir-bourses')).toHaveTextContent('bartholomeo.licorne');
+  });
+
   test('l’élève qui regarde ce tour le lit ici aussi ; aucune demande d’appareil en double', () => {
     render(tiroir({ spectateur: true }));
     expect(screen.getByTestId('gl-tenir-spectateur')).toBeInTheDocument();
