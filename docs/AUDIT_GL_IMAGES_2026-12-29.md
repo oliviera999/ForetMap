@@ -45,6 +45,13 @@ jamais une créature.
 - **Icônes redétourées, symboles des cases foncés, « É » de « Équipe »** : `data/gl/medias-table/README.md`.
 - `veillee_toile_claire` garde son poids : allégée, elle faisait passer le titre sous le contraste demandé.
 
+**Les quinze scènes du § 4, point 3** sont refaites (30 décembre) : gnomes à bonnet rouge, filles et garçons, licornes
+trapues jamais montées, aucun mot peint. Le dromadaire a une bosse, les termitières ont disparu de la garrigue, de la lande
+et de la mangrove, les baobabs et les acacias ne poussent plus sous la neige, les suricates n'ont plus ni lance ni casque.
+La phrase « pour la classe qui viendra » se lit sur le couvercle. Les cartes illustrées du Sahara, de la Méditerranée et de
+la lande reviennent en tête des Écosystèmes ; la forêt caducifoliée garde sa peinture réaliste, car sa carte n'est pas refaite.
+Reste une réserve : la coupe de la forêt montre ensemble des feuilles d'automne et un lucane adulte, visible surtout l'été.
+
 ## 3. Des défauts de série
 
 - **Parité** : presque tous les gnomes peints sont des hommes à barbe. C'est le défaut le plus répandu.
@@ -60,7 +67,7 @@ jamais une créature.
 1. ~~**Ce qui reste du § 1** : la scène de la toundra en hiver.~~ Fait le 30/12.
 2. ~~**Remplacer sans rien générer**~~ (fait le 30/12) : les peintures `biome-realiste_*` du Sahara, de la Méditerranée, de la forêt et de la lande
    sont bonnes et peuvent prendre la place des `biome_*` illustrées. `ep-I-12` et `ep-III-01` (taïga) montrent le Gobi.
-3. **Régénérer les scènes gênantes**, dans l'ordre : `recit_04-chap4_miroir-du-retour-se-trouble`, `biome_sahara`,
+3. ~~**Régénérer les scènes gênantes**~~ (fait le 30/12, les quinze) : `recit_04-chap4_miroir-du-retour-se-trouble`, `biome_sahara`,
    `intro_03_le-carnet-de-selene`, `intro_08_le-carnet-dans-la-savane`, `joie_savane_balade-matriarche-suricates`,
    `joie_sahara_oasis-baignade-glissade`, `recit_03-chap3_menace-grise-horizon`, `biocenose_foret-caducifoliee`,
    `recit_04-chap4_lac-gele-taiga`, `biocenose_taiga`, `biome_mangrove`, `biome_foret-mediterraneenne`,

@@ -130,6 +130,14 @@ body{
     linear-gradient(to top, rgba(8,6,4,.94) 0%, rgba(8,6,4,.5) 32%, rgba(8,6,4,.08) 58%, transparent 76%);
 }
 
+/* Sélène parle sur quatre à cinq lignes, au-dessus du voile du bas : le sien monte plus haut, sinon
+   le surtitre et l'écriture claire se perdent sur une image claire (carnet, savane). */
+.scene.voice-selene:not(.finale)::after{
+  background:
+    radial-gradient(125% 95% at 50% 16%, transparent 40%, rgba(0,0,0,calc(.5*var(--atmo))) 100%),
+    linear-gradient(to top, rgba(8,6,4,.94) 0%, rgba(8,6,4,.72) 40%, rgba(8,6,4,.56) 66%, rgba(8,6,4,.12) 86%, transparent 100%);
+}
+
 /* placeholder (jamais visible ici, images câblées) */
 .ph-tag{
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
@@ -155,6 +163,7 @@ body{
   opacity:0;transform:translateY(8px);
   transition:opacity 1s ease,transform 1s ease;
   margin-bottom:1.15rem;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8);
 }
 .scene.active .kicker{opacity:.92;transform:none;transition-delay:.45s}
 
