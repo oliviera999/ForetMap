@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : la médiathèque reconnaît les images des écrans du jeu
+
+- Les images de la table de jeu, des cartes Job et Team Spirit, de « Mon sac », des pages, de la gemme et du portrait
+  d'Olu portent maintenant le badge « Utilisée » : elles passaient pour inutiles, et donc bonnes à supprimer.
+- Le contrôle de la médiathèque suit la même liste (`lib/glImagesDesEcrans.js`) ; un test la compare aux écrans.
+
 ### Corrigé — G&L : la médiathèque reconnaît les musiques du jeu
 
 - Le contrôle de la médiathèque signalait dix musiques « obligatoires manquantes » alors que le jeu les joue sous leur nom
