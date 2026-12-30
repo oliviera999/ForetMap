@@ -39,8 +39,10 @@ les mascottes des équipes, et où dorment, dans les dessins, les pages du carne
 
 - **Les mascottes des équipes**, sur leur socle, avec un fanion à la couleur de l'équipe : une pointe pour
   les Gnomes, une queue fendue pour les Licornes. **Un seul porte un nom à la fois** : l'équipe dont c'est le tour en
-  projection, sa propre équipe sur la tablette ; toucher un autre pion montre le sien quelques secondes. Sous le voile,
-  le fanion pâlit.
+  projection, sa propre équipe sur la tablette ; toucher un autre pion montre le sien quelques secondes. Le nom se lit
+  en entier, sur deux lignes au besoin. Sous le voile, le fanion pâlit.
+- **Les cases ne se recouvrent pas**, même sur un téléphone : leur taille suit l'écart qui les sépare. Pour lire un
+  symbole de près, écartez deux doigts sur le plateau.
 - **Les zones de chasse** : 8 aux plateaux 1 et 2, 10 aux plateaux 3 et 4. Chacune est un dessin du paysage où dort une
   page, avec un indice d'une ligne (dans le carnet de la classe) et une question sur le détail dessiné. Leur contour
   exact n'est jamais montré aux élèves ; il apparaît pour toute la classe quand la zone est révélée.

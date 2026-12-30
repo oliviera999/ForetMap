@@ -6,7 +6,7 @@ import {
 import { isQuestionMarker } from '../utils/glMarkerEventConfig.js';
 import { shouldPresentMarkerOnArrival } from '../utils/glMarkerEffects.js';
 import { GLBoardMarkers } from './GLBoardMarkers.jsx';
-import { GLBoardMascot } from './GLBoardMascot.jsx';
+import { GLBoardMascot, PION_HAUTEUR } from './GLBoardMascot.jsx';
 import {
   AIDE_ARRIVEE_CAMP,
   GLMarkerEffectPopover,
@@ -21,6 +21,8 @@ import { GLBoardFocusFx } from './GLBoardFocusFx.jsx';
 import { PlaceFocusStatusLive } from '../../shared/pct-map/PlaceFocusStatusLive.jsx';
 import { useGLBoardMascotMotion } from '../hooks/useGLBoardMascotMotion.js';
 import { eventailDesPions } from '../utils/glEventail.js';
+import { coteDuFanion } from '../utils/glFanion.js';
+import { diametresMaxDesCases, largeurDuPion } from '../utils/glTailleDesCases.js';
 import { useGLBoardAmbientBehavior } from '../hooks/useGLBoardAmbientBehavior.js';
 import { useGLMascotCatalog } from '../context/GLMascotCatalogContext.jsx';
 import { resolveVisitMascotEntry } from '../../shared/mascot/visitMascotCatalog.js';
@@ -344,8 +346,12 @@ export function GLGameBoard({
     setEditableMarkers(Array.isArray(markers) ? markers : []);
   }, [markers]);
 
+  // Les zones déjà traversées ne servent qu'au jeu classique (et à l'éditeur) : en « Tenir », une
+  // page se cherche dans le paysage. Ne pas les demander évite aussi un refus à la tablette
+  // d'équipe, qui n'a pas droit à cette route.
+  const zonesTraverseesUtiles = !tenirLayers || Boolean(feuilletZoneEditMode);
   useEffect(() => {
-    if (!gameId || watchTeamId == null) {
+    if (!gameId || watchTeamId == null || !zonesTraverseesUtiles) {
       setPresentedFeuilletZoneIds([]);
       setPresentedFeuilletZonesLoaded(false);
       return undefined;
@@ -369,7 +375,7 @@ export function GLGameBoard({
     return () => {
       cancelled = true;
     };
-  }, [gameId, watchTeamId]);
+  }, [gameId, watchTeamId, zonesTraverseesUtiles]);
 
   const handleFeuilletZonePresented = useCallback((zoneId) => {
     const id = String(zoneId);
@@ -644,7 +650,13 @@ export function GLGameBoard({
 
   const teamList = Array.isArray(teams) ? teams : [];
   // Sur une même case, les pions s'écartent ; l'équipe qui a la main passe devant.
-  const eventail = eventailDesPions(teamList, currentTeamId);
+  const eventail = eventailDesPions(teamList, currentTeamId, {
+    ecranId: figee ? null : equipeMiseEnAvant,
+    versLaGauche: (markerId) =>
+      coteDuFanion(
+        (Array.isArray(markers) ? markers : []).find((m) => Number(m.id) === markerId)?.x_pct,
+      ) === 'gauche',
+  });
   // « Tenir à deux », lot 2 : distance au voile, en cases, sous chaque mascotte (donnée
   // publique, calculée à l'affichage). Rien tant que le voile n'est pas sur le plateau.
   const voilePosition = tenirLayers ? Number(tenirLayers.voilePosition ?? -1) : -1;
@@ -661,8 +673,24 @@ export function GLGameBoard({
     if (ecart <= 0) return 'sous le voile';
     return `voile à ${ecart} case${ecart > 1 ? 's' : ''}`;
   };
-  // Table de jeu (lot ecrans-9) : la figurine fait au moins 7 % de la largeur du plateau.
-  const figurineMinPx = table && boardWidthPx > 0 ? boardWidthPx * 0.07 : 0;
+  // Partie « Tenir » : les cases ne dépassent pas l'écart qui les sépare à l'écran, les pions leur
+  // sont proportionnés (audit d'interface du 30/12, B3). Jeu classique et éditeur : inchangés.
+  const plateauPx = useMemo(
+    () => ({ largeur: boardWidthPx, hauteur: boardHeightPx }),
+    [boardWidthPx, boardHeightPx],
+  );
+  const enTenir = Boolean(tenirLayers) && !feuilletZoneEditMode;
+  const diametres = useMemo(
+    () => (enTenir ? diametresMaxDesCases(markers, plateauPx) : null),
+    [enTenir, markers, plateauPx],
+  );
+  const pionPx = enTenir
+    ? largeurDuPion({
+        plateau: plateauPx,
+        diametreDeCase: diametres?.commun,
+        projection: figee,
+      })
+    : 0;
   // Figurine : un seul fanion porte un nom ; l'épingle garde la sélection, `data-team-id` et le
   // nom pour un lecteur d'écran, avec le titre de l'équipe et le voile, qui ne s'écrivent plus.
   const etiquetteDEpingle = (team) => {
@@ -719,6 +747,9 @@ export function GLGameBoard({
     onPlacementReady: handlePlateauPlacementReady,
   };
 
+  // L'épingle se cale sur la hauteur de son pion.
+  const hauteurDuPion = pionPx > 0 ? `${Math.round(pionPx * PION_HAUTEUR)}px` : undefined;
+
   const boardMapOverlays = (
     <>
       {feuilletZoneEditMode ? (
@@ -738,6 +769,7 @@ export function GLGameBoard({
           markerPathNumbers={markerPathNumbers}
           statique={figee}
           graves={table && !feuilletZoneEditMode}
+          diametresMax={diametres?.parCase || null}
           onMarkerClick={
             feuilletZoneEditMode
               ? (marker) => plateauPlacement.selectMarker?.(marker.id)
@@ -822,19 +854,22 @@ export function GLGameBoard({
             isSelected={isSelected}
             onSelect={handleSelectTeam}
             eventail={eventail.get(Number(team.id)) || null}
-            // L'équipe qui a la main passe devant, puis celle de l'écran (DEC-128).
+            // L'équipe qui a la main passe devant, puis celle de l'écran (DEC-128) ; celle qu'on
+            // vient de toucher passe devant toutes, le temps de lire son nom.
             zIndex={
               6 +
               (eventail.get(Number(team.id))?.rang || 0) +
               (isSelected ? 2 : 0) +
               (estMien(team) ? 4 : 0) +
-              (currentTeamId != null && Number(currentTeamId) === Number(team.id) ? 8 : 0)
+              (currentTeamId != null && Number(currentTeamId) === Number(team.id) ? 8 : 0) +
+              (equipeTouchee === Number(team.id) ? 16 : 0)
             }
             voileLabel={voileLabelForTeam(team)}
             figurine={table}
             sousVoile={table && (voileEcartForTeam(team) ?? 1) <= 0}
             nomme={table && equipeNommeeId != null && Number(equipeNommeeId) === Number(team.id)}
-            tailleMinPx={figurineMinPx}
+            largeurPx={pionPx}
+            plateau={plateauPx}
           />
         );
       })}
@@ -850,6 +885,15 @@ export function GLGameBoard({
         if (isCurrentTurn) classes.push('is-current-turn');
         if (table) classes.push('gl-board-team-pin--figurine');
         if (estMien(team)) classes.push('is-mien');
+        // Poste du prof (épingles sans fanion) : un seul nom à la fois, en entier et du côté où il
+        // tient ; les autres équipes se réduisent à leur couleur et se lisent au toucher.
+        if (epure && !figee && enTenir && !table) {
+          classes.push(
+            Number(equipeNommeeId) === Number(team.id)
+              ? `gl-board-team-pin--nommee is-vers-${coteDuFanion(position.xp)}`
+              : 'gl-board-team-pin--muette',
+          );
+        }
         const etiquette = etiquetteDEpingle(team);
         const etiquetteNode = etiquette ? (
           <span className="gl-visually-hidden">{etiquette}</span>
@@ -867,6 +911,7 @@ export function GLGameBoard({
                 '--gl-pin-x': `${position.xp}%`,
                 '--gl-pin-y': `${position.yp}%`,
                 '--gl-team-color': team.color || '#22c55e',
+                '--gl-board-mascot-h': hauteurDuPion,
                 '--gl-eventail-x': place?.x,
                 '--gl-eventail-y': place?.y,
               }}
@@ -887,6 +932,7 @@ export function GLGameBoard({
               left: `${position.xp}%`,
               top: `${position.yp}%`,
               '--gl-team-color': team.color || '#22c55e',
+              '--gl-board-mascot-h': hauteurDuPion,
               '--gl-eventail-x': place?.x,
               '--gl-eventail-y': place?.y,
             }}

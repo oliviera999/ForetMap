@@ -1703,6 +1703,34 @@
   }
 }
 
+/* Poste du prof : l'équipe nommée en entier, du côté libre du plateau ; les autres, un point de
+   leur couleur (leur nom reste dans l'épingle, pour le survol et un lecteur d'écran). */
+.gl-board-team-pin--nommee {
+  z-index: 12;
+  max-width: none;
+}
+.gl-board-team-pin--nommee.is-vers-droite {
+  margin-left: 10px;
+  transform: translate(0, calc(-100% - var(--gl-board-mascot-h) * 0.5 - 6px));
+}
+.gl-board-team-pin--nommee.is-vers-gauche {
+  margin-left: -10px;
+  transform: translate(-100%, calc(-100% - var(--gl-board-mascot-h) * 0.5 - 6px));
+}
+.gl-board-team-pin--muette {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  background: var(--gl-team-color, #22c55e);
+  border-color: var(--gl-color-on-dark);
+}
+.gl-board-team-pin--muette .gl-board-team-pin-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
 /* Projection : rien ne se touche ; le nom de l'équipe n'est plus un bouton. */
 .gl-board-team-pin--statique {
   left: var(--gl-pin-x, 50%);
@@ -1892,7 +1920,7 @@
 .gl-projection__board .gl-board .gl-board-mascot .visit-map-mascot-rive-shell,
 .gl-projection__board .gl-board .gl-board-mascot .visit-map-mascot-spritesheet-shell,
 .gl-projection__board .gl-board .gl-board-mascot .visit-map-mascot-sprite-cut {
-  width: clamp(48px, 4.4vw, 100px);
+  width: var(--gl-pion-l, clamp(48px, 4.4vw, 100px));
 }
 .gl-projection__board .gl-board-mascot .visit-map-mascot-static,
 .gl-projection__board .gl-board-mascot .gl-mascot-avatar {
@@ -3561,8 +3589,12 @@
  *    case, ou le glyphe de repli à 58 % du diamètre, fondu dans la pierre peinte du plateau.
  */
 .gl-board-marker--grave {
-  /* Le diamètre de la case suit la taille des repères réglée pour le plateau (comme l'emoji). */
-  --gl-case-d: calc(var(--map-overlay-emoji-font-size, 1.15rem) * 2.6);
+  /* Le diamètre de la case suit la taille des repères réglée pour le plateau (comme l'emoji), dans
+     la limite de l'écart entre deux cases à l'écran (`--gl-case-max`, `glTailleDesCases.js`). */
+  --gl-case-d: min(
+    calc(var(--map-overlay-emoji-font-size, 1.15rem) * 2.6),
+    calc(var(--gl-case-max, 999px) / var(--map-overlay-scale, 1))
+  );
   width: var(--gl-case-d);
   height: var(--gl-case-d);
   min-width: 0;
@@ -3606,12 +3638,29 @@
   box-shadow: none;
   color: var(--gl-encre, var(--ink-base));
   font-family: 'Caudex', serif;
-  font-size: 11px;
+  /* Petit plateau : 11 px à l'écran, ou la moitié de la case ; le calque réduit la case entière. */
+  font-size: max(
+    11px,
+    calc(min(11px, var(--gl-case-max, 0px) * 0.5) / var(--map-overlay-scale, 1))
+  );
   font-weight: var(--fw-bold);
   line-height: 1;
   text-shadow:
     0 0 2px var(--gl-parchemin, var(--surface-plain)),
     0 0 1px var(--gl-parchemin, var(--surface-plain));
+}
+/* Case à emoji d'une partie « Tenir » (poste du prof, table éteinte) : même borne, 11 px au moins,
+   sans marge autour de l'emoji. */
+.gl-board-marker--bornee:not(.gl-board-marker--grave) {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+.gl-board-marker--bornee .gl-board-marker__emoji {
+  font-size: min(
+    var(--map-overlay-emoji-font-size, 1.15rem),
+    calc(max(11px, var(--gl-case-max) * 0.75) / var(--map-overlay-scale, 1))
+  );
 }
 /* Tiroir « L'équipe » : le symbole des cases à venir, sans pierre dessous, à pleine taille. */
 .gl-tenir-case__icone .gl-symbole-grave {
@@ -3628,18 +3677,9 @@
 /*
  * 2. Les équipes en figurines : un socle de bois sous le sprite (`GL_socle`, sinon une ellipse),
  *    un fanion derrière, sur sa hampe, à la couleur de l'équipe (un seul nom). Sous le voile, le
- *    fanion pâlit. La figurine fait au moins 7 % de la largeur du plateau (`--gl-figurine-min`,
- *    posée par le plateau) ; elle marche case par case avec son socle (même élément).
+ *    fanion pâlit. La taille du pion suit celle des cases (`--gl-pion-l`, posée par le plateau,
+ *    7 % de sa largeur au moins) ; il marche case par case avec son socle (même élément).
  */
-.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-rive-shell,
-.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-spritesheet-shell,
-.gl-board .gl-board-mascot.gl-board-mascot--figurine .visit-map-mascot-sprite-cut {
-  width: max(var(--gl-figurine-l, clamp(48px, 9vw, 64px)), var(--gl-figurine-min, 0px));
-  height: max(var(--gl-board-mascot-h), calc(var(--gl-figurine-min, 0px) * 1.125));
-}
-.gl-projection__board .gl-board {
-  --gl-figurine-l: clamp(48px, 4.4vw, 100px);
-}
 .gl-board-mascot__socle {
   position: absolute;
   left: 15%;
@@ -3668,11 +3708,11 @@
 }
 .gl-board-mascot__fanion {
   position: absolute;
-  left: 74%;
+  left: var(--gl-fanion-x, 74%);
   width: 2px;
   bottom: 2%;
   z-index: -1;
-  height: 125%;
+  height: var(--gl-fanion-h, 125%);
   transform: scaleX(var(--gl-fanion-sens, 1));
   pointer-events: none;
   transition: filter 1.6s ease;
@@ -3694,15 +3734,26 @@
   width: calc(20px * var(--gl-fanion-k, 1));
   height: calc(12px * var(--gl-fanion-k, 1));
 }
+.gl-board-mascot__fanion--gauche .gl-board-mascot__tissu {
+  left: auto;
+  right: 2px;
+}
 .gl-board-mascot__tissu--nom {
   width: auto;
   height: auto;
   padding: 0.15em 0.9em 0.15em 0.45em;
   font-family: 'Caudex', serif;
-  font-size: calc(13px * var(--gl-fanion-k, 1));
+  font-size: calc(var(--gl-fanion-corps, 13px) * var(--gl-fanion-k, 1));
   font-weight: var(--fw-bold);
   line-height: 1.2;
   white-space: nowrap;
+}
+.gl-board-mascot__fanion--gauche .gl-board-mascot__tissu--nom {
+  padding: 0.15em 0.45em 0.15em 0.9em;
+  text-align: right;
+}
+.gl-board-mascot__ligne {
+  display: block;
 }
 
 /*
@@ -3738,6 +3789,11 @@
 .gl-fanion--fendu::before,
 .gl-fanion--fendu::after {
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--gl-fanion-queue)) 50%, 100% 100%, 0 100%);
+}
+/* Du côté droit du plateau, le fanion flotte vers la gauche : la forme se retourne. */
+.gl-fanion--gauche::before,
+.gl-fanion--gauche::after {
+  transform: scaleX(-1);
 }
 /* Sous le voile, le fanion pâlit : pas un mot, la couleur s'en va. */
 .gl-board-mascot__fanion--voile {

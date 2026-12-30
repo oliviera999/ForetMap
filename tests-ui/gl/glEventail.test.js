@@ -9,7 +9,7 @@ describe('eventailDesPions : les pions d’une même case s’écartent', () => 
     expect(eventailDesPions(null).size).toBe(0);
   });
 
-  test('deux pions : côte à côte, 28 % de leur largeur, sur un seul rang', () => {
+  test('deux pions : côte à côte, sur un seul rang', () => {
     const places = eventailDesPions([sur(1, 10), sur(2, 10)], 1);
     // L'équipe active en dernier : dessinée par-dessus l'autre.
     expect(places.get(2)).toEqual({ x: -ECART_EVENTAIL, y: 0, rang: 1 });
@@ -31,5 +31,15 @@ describe('eventailDesPions : les pions d’une même case s’écartent', () => 
     expect(places.get(3)).toEqual({ x: 0, y: 0, rang: 1 });
     expect(places.get(1).rang).toBe(0);
     expect(places.get(4).x).toBe(-places.get(5).x);
+  });
+
+  test('l’équipe de l’écran : devant, au bout du rang où flotte son nom', () => {
+    const quatre = [sur(1, 10), sur(2, 10), sur(3, 10), sur(4, 10)];
+    const places = eventailDesPions(quatre, 2, { ecranId: 1 });
+    expect(places.get(1)).toEqual({ x: ECART_EVENTAIL, y: 0, rang: 1 });
+    expect(places.get(2)).toEqual({ x: -ECART_EVENTAIL, y: 0, rang: 1 });
+    // À droite du plateau, les fanions flottent vers la gauche : le groupe se retourne.
+    const camp = eventailDesPions(quatre, 2, { ecranId: 1, versLaGauche: (id) => id === 10 });
+    expect(camp.get(1).x).toBe(-ECART_EVENTAIL);
   });
 });

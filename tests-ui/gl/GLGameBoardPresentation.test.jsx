@@ -53,6 +53,12 @@ vi.mock('../../src/gl/hooks/usePrefersReducedMotion.js', () => ({
   usePrefersReducedMotion: () => false,
 }));
 
+const apiGL = vi.hoisted(() => vi.fn(() => Promise.resolve({ zoneIds: [] })));
+vi.mock('../../src/gl/services/apiGL.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  apiGL,
+}));
+
 const { GLGameBoard, GL_BOARD_PRESENTATIONS, resolveBoardPresentation } =
   await import('../../src/gl/components/GLGameBoard.jsx');
 const { GLMapView } = await import('../../src/gl/components/GLMapView.jsx');
@@ -197,6 +203,46 @@ describe('GLGameBoard — prop `presentation`', () => {
   });
 });
 
+// Audit d'interface du 30/12 (B15) : la tablette d'équipe recevait un 403 à chaque ouverture.
+describe('GLGameBoard — zones déjà traversées', () => {
+  const demandes = () => apiGL.mock.calls.filter(([url]) => /feuillet-zones/.test(url)).length;
+
+  test('demandées au jeu classique, jamais en partie « Tenir »', () => {
+    apiGL.mockClear();
+    const tenir = render(
+      <GLGameBoard
+        {...baseProps}
+        tenirLayers={{ carnet: null, voilePosition: -1 }}
+        presentation="tenir"
+      />,
+    );
+    expect(demandes()).toBe(0);
+    tenir.unmount();
+    render(<GLGameBoard {...baseProps} />);
+    expect(demandes()).toBe(1);
+  });
+});
+
+describe('GLGameBoard — épingles du poste du prof', () => {
+  test('un seul nom, en entier ; les autres équipes en un point de couleur, nom lisible au clavier', () => {
+    const { container } = render(
+      <GLGameBoard
+        {...baseProps}
+        tenirLayers={{ carnet: null, voilePosition: -1 }}
+        presentation="tenir"
+        currentTeamId={2}
+      />,
+    );
+    const [racines, crinieres] = container.querySelectorAll('.gl-board-team-pin');
+    expect(crinieres).toHaveClass('gl-board-team-pin--nommee');
+    expect(racines).toHaveClass('gl-board-team-pin--muette');
+    expect(racines.getAttribute('aria-label')).toBe('Les Racines');
+    fireEvent.click(racines);
+    expect(racines).toHaveClass('gl-board-team-pin--nommee');
+    expect(crinieres).toHaveClass('gl-board-team-pin--muette');
+  });
+});
+
 describe('GLMapView — transmet la présentation au plateau', () => {
   const gameState = {
     game: { id: 10, title: 'Plateau 1', map_image_url: '/maps/map-foret.svg' },
@@ -295,7 +341,7 @@ describe('GLGameBoard — figurines (lot ecrans-9)', () => {
     const { container } = render(<GLGameBoard {...props} tableDeJeu presentation="tenir" />);
     const fanions = screen.getAllByTestId('gl-board-mascot-fanion');
     // Un seul nom à la fois (`DEC-195`) : l'équipe dont c'est le tour.
-    expect(fanions.map((f) => f.textContent)).toEqual(['', 'Les Crinièr…']);
+    expect(fanions.map((f) => f.textContent)).toEqual(['', 'Les Crinières']);
     expect(fanions.map((f) => f.dataset.sousVoile ?? null)).toEqual(['true', null]);
     // Aucun mot du voile ni du titre à l'écran, hors du texte réservé aux lecteurs d'écran.
     expect(screen.queryByTestId('gl-board-mascot-titre')).toBeNull();
