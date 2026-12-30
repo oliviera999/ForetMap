@@ -54,11 +54,12 @@
  * Le zoom (`--gl-zoom`, posé image par image sur le calque monde par `usePctMapViewport`) agrandit
  * tout le plateau. Dans le grand plateau d'un téléphone, il dépasse 4 : le pion serait plus haut
  * que la moitié de l'écran et le nom de l'équipe n'y tiendrait plus.
- *  - le pion suit la carte jusqu'à × 2,5, puis garde sa taille à l'écran, debout sur sa case ;
+ *  - le pion suit la carte jusqu'à `--gl-pion-zoom-max` (× 2,5 au plus, `zoomMaxDuPion`), puis
+ *    garde sa taille à l'écran, debout sur sa case ;
  *  - le fanion, qui se lit déjà au repos, s'arrête à × 1,35.
  */
 .gl-board .gl-board-fit-layer {
-  --gl-pion-k: min(1, 2.5 / var(--gl-zoom, 1));
+  --gl-pion-k: min(1, var(--gl-pion-zoom-max, 2.5) / var(--gl-zoom, 1));
   --gl-fanion-retenue: min(1, 1.35 / (var(--gl-zoom, 1) * var(--gl-pion-k)));
 }
 .gl-board .gl-board-mascot--figurine .visit-map-mascot-inner {

@@ -70,13 +70,13 @@ const PEUPLES = {
 /**
  * L'oiseau témoin : aucun état d'un verdict de fouille (`KRAA_ETATS_DU_PACK`) ni de son vol, aucun
  * geste qui montre un endroit du paysage ou y découvre quelque chose (`inspect`, `examine`,
- * `forage`, `map_read`, `point`, `wave`), aucun cri (`talk`).
+ * `forage`, `map_read`, `point`, `wave`), aucun cri (`talk`). Ni `build` : son nid finit avec un
+ * objet brillant, qu'on prendrait pour une trouvaille.
  */
 export const REPERTOIRE_DE_LOISEAU = Object.freeze({
   eat: 4,
   idle_back: 3,
   play: 2,
-  build: 2,
   dance: 2,
 });
 

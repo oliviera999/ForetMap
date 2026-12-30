@@ -6,6 +6,7 @@ import {
   diametresMaxDesCases,
   ecartsEntreCases,
   largeurDuPion,
+  zoomMaxDuPion,
   placeDuDessin,
 } from '../../src/gl/utils/glTailleDesCases.js';
 
@@ -62,6 +63,20 @@ describe('la largeur d’un pion suit celle des cases', () => {
       largeurDuPion({ plateau: { largeur: 1400 }, diametreDeCase: 70, projection: true }),
     ).toBeCloseTo(112);
     expect(largeurDuPion({ plateau: { largeur: 0 }, diametreDeCase: 0 })).toBe(0);
+  });
+});
+
+describe('zoomMaxDuPion : jusqu’où un pion grossit avec la carte', () => {
+  test('tablette : le personnage s’arrête à 96 px de haut ; téléphone : il grossit davantage', () => {
+    expect(zoomMaxDuPion({ largeurPx: 64 }) * 64 * PION_HAUTEUR).toBeCloseTo(96, 0);
+    expect(zoomMaxDuPion({ largeurPx: 38 })).toBeCloseTo(2.25, 1);
+  });
+
+  test('jamais moins de × 1,2 ni plus de × 2,5 ; à la projection, la borne haute', () => {
+    expect(zoomMaxDuPion({ largeurPx: 110 })).toBe(1.2);
+    expect(zoomMaxDuPion({ largeurPx: 20 })).toBe(2.5);
+    expect(zoomMaxDuPion({ largeurPx: 0 })).toBe(2.5);
+    expect(zoomMaxDuPion({ largeurPx: 110, projection: true })).toBe(2.5);
   });
 });
 

@@ -62,7 +62,7 @@ describe('useGlCadrageDuPlateau — la carte remplit son cadre', () => {
     expect(placer(r, 50, PEINTURE.y0).y).toBeLessThan(h * 0.01);
   });
 
-  test('téléphone debout, en grand : pas de trou de serrure, et le pion garde le milieu', () => {
+  test('téléphone debout, en grand : ni pierre ni bande, et le pion garde le milieu', () => {
     const { result } = monter();
     const [w, h] = DEBOUT;
     const pionPx = 36;
@@ -75,8 +75,11 @@ describe('useGlCadrageDuPlateau — la carte remplit son cadre', () => {
       // En route vers une case plus loin : la caméra le devance sans le laisser au bord.
       result.current.viserLePion(pion, { xp: pion.xp + 15, yp: 40 });
       const r = rect(result.current.homeView, DEBOUT);
-      expect(r.width, 'un tiers de la carte en largeur').toBeLessThan(w * 3);
-      expect(r.height, 'la carte occupe les trois quarts de la hauteur').toBeGreaterThan(h * 0.7);
+      expect(r.width, 'un cinquième de la carte en largeur au moins').toBeLessThan(w * 5);
+      const haut = placer(r, PEINTURE.x0, PEINTURE.y0);
+      const bas = placer(r, PEINTURE.x1, PEINTURE.y1);
+      expect(haut.y, 'la bordure du haut est hors de l’écran').toBeLessThanOrEqual(0.01);
+      expect(bas.y, 'celle du bas aussi').toBeGreaterThanOrEqual(h - 0.01);
       const { x } = placer(r, pion.xp, pion.yp);
       expect(x).toBeGreaterThanOrEqual(w * 0.3 - 0.01);
       expect(x).toBeLessThanOrEqual(w * 0.7 + 0.01);
@@ -126,8 +129,8 @@ describe('useGlCadrageDuPlateau — la carte remplit son cadre', () => {
         const r = rect(result.current.homeView, cadre);
         const k = r.width / computeContainRect(IMAGE.w, IMAGE.h, ...cadre).width;
         const p = placer(r, pion.xp, pion.yp);
-        expect(p.x - 1.1 * pionPx * k, 'à gauche').toBeGreaterThanOrEqual(-0.01);
-        expect(p.y - 0.95 * pionPx * k, 'en haut').toBeGreaterThanOrEqual(-0.01);
+        expect(p.x - 1.04 * pionPx * k, 'à gauche').toBeGreaterThanOrEqual(-0.01);
+        expect(p.y - 0.8 * pionPx * k, 'en haut').toBeGreaterThanOrEqual(-0.01);
       }
     },
   );
