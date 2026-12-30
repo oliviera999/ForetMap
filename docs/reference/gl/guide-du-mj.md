@@ -164,7 +164,8 @@ caravane se repose. À la prochaine séance ! ») et les défis à préparer, ja
 y revient). Pendant une question de case, le plateau de la projection se floute ; au tableau, la question de l'équipe
 active s'y lit, sans la bonne réponse. Quand la projection n'est pas jouable (autre poste, ou tablettes), une question
 de zone ou de lecture posée sur une tablette floute aussi le plateau, sous une carte neutre (« Question de la zone ·
-Licornes A », « L'équipe répond sur sa tablette… ») : jamais l'énoncé. Une
+Licornes A », « L'équipe répond sur sa tablette… ») : jamais l'énoncé. Pour une question de case posée sur une tablette, une
+ligne dit qui répond : « Gnomes A répond à une question », puis « 3 équipes répondent à une question ». Une
 question refermée sans réponse (« Plus tard », au poste ou sur votre plateau ; la tablette d'une équipe n'offre pas de
 sortie : la question reste due) lève le flou aussitôt : elle
 reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Plus tard » ne referme que la question que
@@ -239,13 +240,10 @@ beaucoup, le voile ne fait plus rien taire. Une réponse à revoir n'en fait tai
 | Toundra, l'été        | renne (le cliquetis de ses pattes), lagopède alpin, renard polaire, harfang des neiges                     |
 | Toundra, l'hiver      | bœuf musqué, renard polaire : deux sons seulement, beaucoup d'oiseaux sont partis vers le sud              |
 
-- « Les sons de la forêt », « Les sons de la savane »…, sous les pages tenues, montre lesquels s'entendent (♪) et lesquels
-  se sont tus (pointillé), même quand le son du poste est coupé : une ou un élève qui n'entend pas suit la même chose que
-  les autres. Les animaux passent rarement : c'est cette ligne qui dit si l'un d'eux s'est tu. Sur un petit
-  écran, quand vous pilotez depuis la projection, elle se réduit à un mot par animal.
-- Cette ligne nomme les animaux. Quelques-uns sont aussi la réponse d'un indice de fouille (calao, fennec, engoulevent,
-  harfang, bœuf musqué) : tendre l'oreille aide à chercher, mais il reste à trouver le bon endroit sur le dessin.
-- « Volumes » a un curseur de plus, « Nature ». À zéro, plus aucun animal ne passe et la ligne disparaît de l'écran ;
+- L'écran ne dit pas quels animaux s'entendent : ni titre, ni nom. Quelques-uns sont aussi la réponse d'un indice de
+  fouille (calao, fennec, engoulevent, harfang, bœuf musqué) : tendre l'oreille aide à chercher, mais il reste à trouver
+  le bon endroit sur le dessin.
+- « Volumes » a un curseur de plus, « Nature ». À zéro, plus aucun animal ne passe ;
   la musique, elle, continue. Les auteurs
   des enregistrements sont nommés au même endroit.
 - **À dire à la classe** : un son qui se tait, c'est une règle du jeu, l'animal est toujours là. Dans la nature aussi, un

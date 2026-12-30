@@ -2132,6 +2132,17 @@
   line-height: 1.25;
   text-wrap: balance;
 }
+/* « {équipe} répond à une question » : une ligne, en grand, à sa largeur. */
+.gl-projection .gl-projection__repond {
+  flex: none;
+  width: auto;
+  max-width: 92%;
+  font-size: clamp(28px, min(2.6vw, 4.6vh), 56px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
 /* Quatre choix et plus, quand la hauteur manque : deux colonnes. */
 @media (max-height: 800px) {
   .gl-projection__question-choix:has(> :nth-child(4)),

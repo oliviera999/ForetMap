@@ -678,7 +678,8 @@ d'équipe). Trois secondes au plus ; un seul à la fois, par la file des surcouc
 entre le retour d'une question et les gains, § 10) ; jamais au-dessus d'une question (un moment né
 pendant une question est oublié ; une question qui s'ouvre ferme le moment en cours) ; un moment
 qui n'a pas pu se montrer en dix secondes est oublié ; mouvement réduit : un bandeau immobile de
-2 s ; interrupteur coupé : rien. Décoratif (`aria-hidden`) : tout ce qu'il montre se lit déjà dans
+2 s, en bas du plateau ; à partir de 1 024 px de large, la scène reste dans le plateau et ne couvre ni la
+ligne d'Olu ni la colonne ; interrupteur coupé : rien. Décoratif (`aria-hidden`) : tout ce qu'il montre se lit déjà dans
 le bandeau et le carnet. Aucune bourse.
 
 | Moment          | D'où il se déduit (entre deux lectures de la projection)  | Scène                                                                                                                                                       |
@@ -841,11 +842,9 @@ motif au début, une octave au-dessus, et y reste.
     musique.
   - Il suit le même milieu que la musique (`resolvePlateauMusicBiomeSlug`, la case la plus avancée).
     Au passage d'un milieu à l'autre, l'ancien reste jusqu'à ce que le nouveau soit chargé.
-  - **Il se voit** (`GLProjectionPaysage`, « Les sons de la forêt », « … de la savane »…, sous les
-    pages tenues et sur la carte du camp), son activé ou non. « Nature » à zéro retire les
-    passages et la ligne. Projection pilotée sur un écran de 800 px de haut au plus : une seule ligne,
-    un mot par animal, sans titre visible, pour garder « Activer le son » à l'écran (mesuré par
-    `e2e/gl-projection-contenu-reel.spec.js`, quatre animaux compris).
+  - **Rien ne l'écrit à l'écran** (demande du 30/12/2026) : ni titre, ni nom d'animal, ni sur le plateau ni sur la
+    carte du camp. Seules restent, sous « Volumes », les mentions que demandent les licences. « Nature » à zéro retire
+    les passages.
   - Fichier manquant ou contexte audio suspendu : la musique reste.
   - Fichiers : `public/gl/paysage/<milieu>/`, provenance dans `PISTES.json` (clés `paysage:…`). Une
     mention obligatoire (CC BY, CC BY-SA) se montre sous « Volumes » : champ mention de `PAYSAGES`.

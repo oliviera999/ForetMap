@@ -353,6 +353,21 @@ function peupleDeLEquipe(teams, teamId) {
 }
 
 /**
+ * Pourquoi le plateau est flouté, quand aucune question n'est montrée (constat U1, 30/12/2026) :
+ * « Gnomes A répond à une question », « A et B répondent… », « 3 équipes répondent… » au-delà.
+ * Un nom qui commence par « Les » veut le pluriel.
+ *
+ * @param {string[]} noms noms des équipes qui répondent
+ * @returns {string} vide si personne ne répond
+ */
+export function phraseQuiRepond(noms = []) {
+  if (!noms.length) return '';
+  if (noms.length > 2) return `${noms.length} équipes répondent à une question`;
+  const pluriel = noms.length > 1 || /^les\s/i.test(noms[0]);
+  return `${noms.join(' et ')} ${pluriel ? 'répondent' : 'répond'} à une question`;
+}
+
+/**
  * Les questions de zone et de lecture ouvertes sur une tablette, lues dans le journal (pur ; lot
  * projection-4, `DEC-141`) : la projection en lecture seule floute son plateau tant qu'il y en a
  * une, et ne montre qu'une carte neutre — jamais l'énoncé (une question de zone dirait où dort la
