@@ -45,6 +45,8 @@ export function useGlPctMapGestures({
     enabled,
     panEnabled,
     onResize: 'clamp',
+    // Les pions et leurs fanions grossissent moins que le plateau (`gl-pions.css`).
+    scaleProperty: '--gl-zoom',
     resetKey,
     doubleTapZoom,
     homeView,

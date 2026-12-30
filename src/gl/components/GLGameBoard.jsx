@@ -966,6 +966,16 @@ export function GLGameBoard({
             nomme={table && equipeNommeeId != null && Number(equipeNommeeId) === Number(team.id)}
             largeurPx={pionPx}
             plateau={plateauPx}
+            voisins={
+              table
+                ? teamList
+                    .filter((t) => t.id !== team.id)
+                    .map((t) => ({
+                      ...getPositionForTeam(t.id),
+                      eventail: eventail.get(Number(t.id)) || null,
+                    }))
+                : null
+            }
           />
         );
       })}

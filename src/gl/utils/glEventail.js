@@ -20,7 +20,8 @@ export const ECART_EVENTAIL = 0.38;
  * @param {number|null} [activeId] équipe qui a la main
  * @param {{ ecranId?: number|null, versLaGauche?: (markerId: number) => boolean }} [options]
  *   équipe de l'écran ; cases dont les fanions flottent vers la gauche
- * @returns {Map<number, { x: number, y: number, rang: 0|1 }>} `rang` 1 : devant
+ * @returns {Map<number, { x: number, y: number, rang: 0|1, fond: number }>} `rang` 1 : devant ;
+ *   `fond` : hauteur du rang de derrière, la même pour tout le groupe (0 : un seul rang)
  */
 export function eventailDesPions(
   teams,
@@ -49,6 +50,7 @@ export function eventailDesPions(
           x: (i * 2 - (rangee.length - 1)) * ECART_EVENTAIL * sens || 0,
           y: rang === 0 ? ECART_EVENTAIL : 0,
           rang,
+          fond: derriere > 0 ? ECART_EVENTAIL : 0,
         });
       });
     };

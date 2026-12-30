@@ -128,7 +128,7 @@ export function useGLBoardMascotMotion({
 
   // Mécanique transitoire (état + timeout + garde anti-idle) factorisée avec le runtime visite
   // (étape 7). Arité N : la clé du registre de timers est l'identifiant d'équipe.
-  const { trigger: triggerTransientByTeam } = useMascotTransientState({
+  const { trigger: triggerTransientByTeam, reset: resetTransient } = useMascotTransientState({
     idleState: VISIT_MASCOT_STATE.IDLE,
     defaultDurationMs: 900,
     setTransient: (id, wanted) => patchMotion(id, { transientState: wanted }),
@@ -138,6 +138,21 @@ export function useGLBoardMascotMotion({
   const triggerTransient = useCallback(
     (teamId, state, durationMs) => triggerTransientByTeam(Number(teamId), state, durationMs),
     [triggerTransientByTeam],
+  );
+
+  const montrerLaJoie = useCallback(
+    (id) => {
+      clearTimeout(happyTimeoutRef.current.get(id));
+      patchMotion(id, { happy: true });
+      happyTimeoutRef.current.set(
+        id,
+        window.setTimeout(() => {
+          happyTimeoutRef.current.delete(id);
+          patchMotion(id, { happy: false });
+        }, MAP_VIEW_MASCOT_HAPPY_MS),
+      );
+    },
+    [patchMotion],
   );
 
   /** Fin d'animation : libère l'équipe et rattrape une position serveur arrivée entre-temps. */
@@ -157,7 +172,14 @@ export function useGLBoardMascotMotion({
       teamId,
       xp,
       yp,
-      { triggerHappy = false, arrival = '', keepAnimating = false, markerId = null } = {},
+      {
+        triggerHappy = false,
+        arrival = '',
+        keepAnimating = false,
+        markerId = null,
+        /** Une autre case suit : la marche continue, sans pause ni geste d'arrivée. */
+        enChemin = false,
+      } = {},
     ) => {
       const id = Number(teamId);
       if (!Number.isFinite(id) || id <= 0) return false;
@@ -198,40 +220,46 @@ export function useGLBoardMascotMotion({
         patchMotion(id, { walking: false, snapCenter: onMarker });
         if (!keepAnimating) finishAnimation(id);
       } else {
-        patchMotion(id, { walking: true, snapCenter: false });
+        clearTimeout(happyTimeoutRef.current.get(id));
+        happyTimeoutRef.current.delete(id);
+        resetTransient(id);
+        patchMotion(id, { walking: true, happy: false, snapCenter: false });
         const moveTransient = pickMapMascotMoveTransient(dist);
         if (moveTransient) {
           triggerTransient(id, moveTransient.state, moveTransient.durationMs);
-        }
-        if (onMarker) {
-          triggerTransient(id, VISIT_MASCOT_STATE.INSPECT, MAP_VIEW_MASCOT_INSPECT_TRANSIENT_MS);
         }
         moveTimeoutRef.current.set(
           id,
           window.setTimeout(() => {
             moveTimeoutRef.current.delete(id);
+            if (enChemin) return;
             patchMotion(id, { walking: false, snapCenter: onMarker });
+            // Le geste d'arrivée vient à l'arrivée : lancé au départ, il remplaçait la marche, et
+            // le pion glissait de case en case dans la pose « regarder ». La joie, sinon le regard.
+            if (triggerHappy) montrerLaJoie(id);
+            else if (onMarker) {
+              triggerTransient(
+                id,
+                VISIT_MASCOT_STATE.INSPECT,
+                MAP_VIEW_MASCOT_INSPECT_TRANSIENT_MS,
+              );
+            }
             if (!keepAnimating) finishAnimation(id);
           }, MAP_VIEW_MASCOT_MOVE_MS),
         );
       }
 
-      if (triggerHappy && !prefersReducedMotion) {
-        const prevHappy = happyTimeoutRef.current.get(id);
-        if (prevHappy) clearTimeout(prevHappy);
-        patchMotion(id, { happy: true });
-        happyTimeoutRef.current.set(
-          id,
-          window.setTimeout(() => {
-            happyTimeoutRef.current.delete(id);
-            patchMotion(id, { happy: false });
-          }, MAP_VIEW_MASCOT_HAPPY_MS),
-        );
-      }
-
       return true;
     },
-    [boardHeightPx, patchMotion, prefersReducedMotion, triggerTransient, finishAnimation],
+    [
+      boardHeightPx,
+      patchMotion,
+      prefersReducedMotion,
+      triggerTransient,
+      finishAnimation,
+      montrerLaJoie,
+      resetTransient,
+    ],
   );
 
   const moveTeamAlongPath = useCallback(
@@ -269,6 +297,7 @@ export function useGLBoardMascotMotion({
             arrival: 'marker',
             keepAnimating: true,
             markerId: marker?.id ?? null,
+            enChemin: !isLast,
           });
 
           const delay = prefersReducedMotion ? 0 : MAP_VIEW_MASCOT_MOVE_MS;

@@ -133,6 +133,15 @@ describe('usePctMapViewport', () => {
     });
   });
 
+  it('`scaleProperty` : le monde porte son échelle ; sans l’option, rien n’est posé', () => {
+    const { world } = setup({ scaleProperty: '--essai-zoom' });
+    expect(world.style.getPropertyValue('--essai-zoom')).toBe('0.4');
+    const { container } = render(
+      <Harness apiRef={{ current: null }} renders={{ count: 0 }} options={{}} />,
+    );
+    expect(container.innerHTML).not.toContain('--essai-zoom');
+  });
+
   it("retourne une API mémoïsée d'un rendu à l'autre", () => {
     const { apiRef, rerender } = setup();
     const first = apiRef.current;

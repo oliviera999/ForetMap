@@ -62,6 +62,8 @@ test('un voile à peine visible ne compte pas ; une image vide n’a pas de cadr
   const cadre = cadrerDessinDeMascotte(dessiner(100, 100, [fond, [[40, 20, 60, 80], 21]]), 'gnome');
   assert.deepEqual(milieu(cadre.entier), [50, 50]);
   assert.equal(cadre.entier.cote, 66);
+  // Le rectangle du personnage lui-même : le plateau y accorde la taille et les pieds du pion.
+  assert.deepEqual(cadre.dessin, { x: 40, y: 20, l: 20, h: 60 });
   assert.equal(cadrerDessinDeMascotte(dessiner(100, 100, [fond])), null);
 });
 

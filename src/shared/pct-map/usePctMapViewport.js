@@ -59,6 +59,8 @@ import { computeContainRect } from './pctMapFit.js';
  *   molette, le pinch et les pilotes externes restent actifs (modes d'édition de la carte).
  * @param {number|((fitScale: number) => number)} [options.minScale] échelle minimale (absolue ou
  *   dérivée de l'échelle d'ajustement). Défaut : 0,15 en mode image, 0,5 × ajustement en mode scène.
+ * @param {string} [options.scaleProperty] propriété CSS (`--…`) où le calque monde porte son échelle,
+ *   image par image : ce qui est dedans peut grossir moins que la carte. Sans elle, rien n'est posé.
  * @param {number} [options.maxScale=8]
  * @param {boolean} [options.bounds=true] bornes « contain » (+ élastique pendant le geste).
  * @param {{ top?: number, right?: number, bottom?: number, left?: number }|null}
@@ -165,6 +167,7 @@ export function usePctMapViewport({
   panEnabled = true,
   minScale,
   maxScale = PCT_MAP_SCALE_MAX_DEFAULT,
+  scaleProperty = '',
   bounds = true,
   viewportInsets = null,
   doubleTapZoom = true,
@@ -273,6 +276,7 @@ export function usePctMapViewport({
     panEnabled,
     minScale,
     maxScale,
+    scaleProperty,
     bounds,
     viewportInsets,
     doubleTapZoom,
@@ -354,6 +358,10 @@ export function usePctMapViewport({
     if (lastAppliedRef.current === next && el.style.transform === next) return;
     lastAppliedRef.current = next;
     el.style.transform = next;
+    const { scaleProperty } = optionsRef.current;
+    if (scaleProperty && el.style.getPropertyValue(scaleProperty) !== String(s)) {
+      el.style.setProperty(scaleProperty, String(s));
+    }
   }, [worldRef]);
 
   const setWorldWillChange = useCallback(
