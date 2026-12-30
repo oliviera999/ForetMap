@@ -23,7 +23,12 @@ import { useGlCadrageDuPlateau, useGlCameraDuPlateau } from '../hooks/useGlCadra
 import { useGLBoardMascotMotion } from '../hooks/useGLBoardMascotMotion.js';
 import { eventailDesPions } from '../utils/glEventail.js';
 import { coteDuFanion } from '../utils/glFanion.js';
-import { diametresMaxDesCases, largeurDuPion } from '../utils/glTailleDesCases.js';
+import {
+  HAUT_DE_LA_PEINTURE,
+  diametresMaxDesCases,
+  largeurDuPion,
+  zoomMaxDuPion,
+} from '../utils/glTailleDesCases.js';
 import { useGLMascottesVivantes } from '../hooks/useGLMascottesVivantes.js';
 import {
   GLMascottesVivantesProvider,
@@ -701,9 +706,11 @@ export function GLGameBoard({
   };
   // Partie « Tenir » : les cases ne dépassent pas l'écart qui les sépare à l'écran, les pions leur
   // sont proportionnés (audit d'interface du 30/12, B3). Jeu classique et éditeur : inchangés.
+  // Où finit, en haut, la bordure peinte : ni tête ni fanion n'y monte (il serait rogné).
+  const hautPeint = Math.max(HAUT_DE_LA_PEINTURE, cadrage.zone.y0 / 100);
   const plateauPx = useMemo(
-    () => ({ largeur: boardWidthPx, hauteur: boardHeightPx }),
-    [boardWidthPx, boardHeightPx],
+    () => ({ largeur: boardWidthPx, hauteur: boardHeightPx, haut: hautPeint }),
+    [boardWidthPx, boardHeightPx, hautPeint],
   );
   const enTenir = Boolean(tenirLayers) && !feuilletZoneEditMode;
   const diametres = useMemo(
@@ -717,6 +724,8 @@ export function GLGameBoard({
         projection: figee,
       })
     : 0;
+  const pionZoomMax = zoomMaxDuPion({ largeurPx: pionPx, projection: figee });
+  const stylePions = useMemo(() => ({ '--gl-pion-zoom-max': pionZoomMax }), [pionZoomMax]);
   // Mascottes vivantes : un petit geste par moments, chacune à son rythme ; rien que la respiration
   // pendant qu'on lit, qu'on répond ou qu'on vise.
   const surcouche = useGlOverlayActiveKind();
@@ -775,6 +784,7 @@ export function GLGameBoard({
     position: watchPosition,
     positions: teamList.map((t) => getPositionForTeam(t.id)),
     pionPx,
+    pionZoomMax,
     pastille: !table,
   });
   useEffect(() => {
@@ -1152,7 +1162,7 @@ export function GLGameBoard({
   );
 
   const boardShell = (
-    <div ref={boardShellRef} className={boardShellClass}>
+    <div ref={boardShellRef} className={boardShellClass} style={stylePions}>
       {feuilletZoneEditMode ? (
         <Suspense fallback={null}>
           <GLPlateauMapEditorProvider {...plateauEditorProps}>

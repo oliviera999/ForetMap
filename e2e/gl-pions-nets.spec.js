@@ -143,7 +143,8 @@ test('pions : même hauteur de personnage d’un pack à l’autre, pieds align�
       expect([m.filtre, m.filtreParent, m.animation]).toEqual(['none', 'none', 'none']);
     }
 
-    // Zoomé comme le grand plateau d'un téléphone : le pion s'arrête à × 2,5, le nom à × 1,35.
+    // Zoomé comme le grand plateau d'un téléphone : le pion s'arrête à sa borne
+    // (`zoomMaxDuPion`), le nom à × 1,35.
     const tailles = () =>
       page.evaluate((id) => {
         const el = document.querySelector(`[data-gl-board-mascot][data-team-id="${id}"]`);
@@ -152,6 +153,8 @@ test('pions : même hauteur de personnage d’un pack à l’autre, pieds align�
           carte: haut(document.querySelector('.gl-board-fit-layer')),
           pion: haut(el.querySelector('.visit-map-mascot-spritesheet-shell')),
           nom: haut(document.querySelector('.gl-board-mascot__tissu--nom')),
+          borne: Number(getComputedStyle(el).getPropertyValue('--gl-pion-zoom-max')),
+          echelle: Number(getComputedStyle(el).getPropertyValue('--gl-zoom')) || 1,
         };
       }, equipes[0]);
     const repos = await tailles();
@@ -164,10 +167,12 @@ test('pions : même hauteur de personnage d’un pack à l’autre, pieds align�
       })
       .toBeGreaterThan(4);
     const zoom = await tailles();
-    expect(zoom.pion / repos.pion).toBeGreaterThan(2.3);
-    expect(zoom.pion / repos.pion).toBeLessThan(2.6);
-    expect(zoom.nom / repos.nom).toBeGreaterThan(1.2);
-    expect(zoom.nom / repos.nom).toBeLessThan(1.5);
+    const attendu = zoom.borne / Math.min(zoom.borne, repos.echelle);
+    expect(zoom.borne).toBeGreaterThanOrEqual(1.2);
+    expect(Math.abs(zoom.pion / repos.pion - attendu)).toBeLessThan(0.1);
+    // La carte rognée est déjà agrandie au repos : le nom peut avoir atteint sa borne.
+    const nomAttendu = 1.35 / Math.min(1.35, repos.echelle);
+    expect(Math.abs(zoom.nom / repos.nom - nomAttendu)).toBeLessThan(0.15);
     await contexte.close();
   } finally {
     for (const { id, dossier } of packs) {

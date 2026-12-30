@@ -81,6 +81,23 @@ export function largeurDuPion({ plateau, diametreDeCase, projection = false }) {
   return Math.max(part, PION_MIN_PX, Math.min(PION_MAX_PX, enCases));
 }
 
+/** En agrandissant la carte, un personnage ne dépasse pas cette hauteur à l'écran (px). */
+const PERSONNAGE_MAX_PX = 96;
+/** … et un pion ne grossit jamais plus que cela, si petit soit-il au départ. */
+const ZOOM_MAX_DU_PION = 2.5;
+const ZOOM_MIN_DU_PION = 1.2;
+
+/**
+ * Jusqu'à quel zoom un pion grandit avec la carte (`--gl-pion-zoom-max`) : au-delà, il garde sa
+ * taille à l'écran. La carte rognée est déjà agrandie au repos : sans cette borne, quatre pions
+ * cachent le départ d'une tablette. À la projection, on lit de loin : la borne haute seule.
+ */
+export function zoomMaxDuPion({ largeurPx, projection = false }) {
+  if (projection || !(largeurPx > 0)) return ZOOM_MAX_DU_PION;
+  const voulu = PERSONNAGE_MAX_PX / (largeurPx * PION_HAUTEUR);
+  return Math.round(Math.min(ZOOM_MAX_DU_PION, Math.max(ZOOM_MIN_DU_PION, voulu)) * 100) / 100;
+}
+
 /** Un dessin plus large que haut ne déborde pas de plus d'un quart de son pion. */
 const DESSIN_LARGEUR_MAX = 1.25;
 

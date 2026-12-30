@@ -4,12 +4,11 @@ import { centreDeCadrage, echellesDeCadrage, zoneUtile } from '../utils/glCadrag
 import { computeContainRect } from '../../shared/pct-map/pctMapFit.js';
 
 /**
- * Jusqu'où l'image grandit pour remplir son cadre, par rapport à la carte vue entière. Seul un
- * téléphone debout en grand plateau (il demanderait 4,1) s'arrête ici : au-delà, le pion et son
- * fanion, qui grandissent avec la carte, cachent le chemin à venir. La bordure de pierre et le
- * prolongement flouté de la peinture finissent alors l'écran en haut et en bas.
+ * Jusqu'où l'image grandit pour remplir son cadre, par rapport à la carte vue entière. Un
+ * téléphone debout, en grand plateau, demande un peu plus de 4 : pion et fanion bornent leur propre taille
+ * (`gl-pions.css`), le chemin à venir reste lisible.
  */
-export const ROGNAGE_MAX = 2.6;
+export const ROGNAGE_MAX = 5;
 
 /** Pendant une marche, la caméra vise un peu en avant du pion, vers sa case d'arrivée. */
 const AVANCE_VERS_L_ARRIVEE = 0.3;
@@ -26,22 +25,34 @@ const MARGE_DU_PION = 0.08;
  * `eventailDesPions`) : la hampe au-dessus ; sur les côtés, l'écart des pions d'une même case et
  * leur petit fanion. Le grand, qui porte le nom, flotte vers l'intérieur de la carte.
  */
-const HAUT_EN_PIONS = 0.95;
+const HAUT_EN_PIONS = 0.8;
+/** Deux rangs sur une même case : la tête du rang de derrière est plus haut. */
+const HAUT_EN_GROUPE = 0.95;
 /** Hors table de jeu (console du prof), le nom est une pastille posée au-dessus de la tête. */
 const HAUT_AVEC_PASTILLE = 1.45;
-const COTE_EN_PIONS = 1.4;
+const COTE_EN_PIONS = 1.04;
 /** Le nom flotte d'un côté du pion : la caméra se décale d'autant. */
 const PLACE_DU_NOM_EN_PIONS = 0.8;
 
 const SANS_PIONS = Object.freeze({ pionPx: 0, pions: [] });
 
 /** La zone utile, élargie juste assez pour qu'aucun fanion des pions posés ne soit coupé. */
-function zoneAvecLesPions(zone, { pionPx, pions, pastille }, fitRect) {
+function zoneAvecLesPions(zone, { pionPx, pions, pastille, zoomMax }, fitRect, zoom = 1) {
   if (!(pionPx > 0) || !(fitRect.width > 0) || !(fitRect.height > 0)) return zone;
-  const cote = ((pionPx * COTE_EN_PIONS) / fitRect.width) * 100;
-  const haut = ((pionPx * (pastille ? HAUT_AVEC_PASTILLE : HAUT_EN_PIONS)) / fitRect.height) * 100;
+  // Un pion cesse de grossir avant la carte (`zoomMaxDuPion`) : il prend alors moins de place.
+  const px = pionPx * Math.min(1, (zoomMax || Infinity) / zoom);
+  const cote = ((px * COTE_EN_PIONS) / fitRect.width) * 100;
   const z = { ...zone };
+  const cases = new Map();
   for (const { xp, yp } of pions) {
+    const cle = `${xp}/${yp}`;
+    cases.set(cle, (cases.get(cle) || 0) + 1);
+  }
+  for (const { xp, yp } of pions) {
+    const groupe = cases.get(`${xp}/${yp}`) > 2;
+    const enPions = pastille ? HAUT_AVEC_PASTILLE : groupe ? HAUT_EN_GROUPE : HAUT_EN_PIONS;
+    // Un pion rapetissé descend moins : il lui faut un peu plus que sa part.
+    const haut = ((Math.min(pionPx, px * 1.4) * enPions) / fitRect.height) * 100;
     z.x0 = Math.max(0, Math.min(z.x0, xp - cote));
     z.x1 = Math.min(100, Math.max(z.x1, xp + cote));
     z.y0 = Math.max(0, Math.min(z.y0, yp - haut));
@@ -87,12 +98,14 @@ export function useGlCadrageDuPlateau({ cadrage = null, plateau = null, peint = 
 
   const homeView = useCallback(({ stage, fitRect }) => {
     const { zone: utile, entiere: tout, pion, arrivee, mesures } = etatRef.current;
-    const large = zoneAvecLesPions(utile, mesures, fitRect);
     const mesurer = (z) =>
       echellesDeCadrage({ cadre: stage, fit: fitRect, zone: z, rognageMax: ROGNAGE_MAX });
     // Remplie : l'échelle ne dépend que de la peinture (elle ne bouge pas avec les pions), et la
     // vue ne glisse sur la pierre que s'il le faut pour un fanion. Entière : tout doit tenir.
-    const zoom = tout ? mesurer(large).entiere : mesurer(utile).remplie;
+    const zoom = tout
+      ? mesurer(zoneAvecLesPions(utile, mesures, fitRect)).entiere
+      : mesurer(utile).remplie;
+    const large = zoneAvecLesPions(utile, mesures, fitRect, zoom);
     const viser = (axe, taille, cadre, decalage) => {
       if (!pion) return undefined;
       const max = ((ECART_AU_MILIEU * cadre) / (taille * zoom)) * 100;
@@ -167,6 +180,7 @@ export function useGlCameraDuPlateau({
   position,
   positions = [],
   pionPx = 0,
+  pionZoomMax = 0,
   pastille = false,
 }) {
   const { actif, entiere, mesurerLesPions, viserLePion, voirEntiere, zone, homeView } = cadrage;
@@ -176,7 +190,7 @@ export function useGlCameraDuPlateau({
   const servie = pctDe(team);
   const vueRef = useRef(undefined);
   if (vueRef.current === undefined && servie) viserLePion(servie);
-  mesurerLesPions({ pionPx, pions: positions, pastille });
+  mesurerLesPions({ pionPx, pions: positions, pastille, zoomMax: pionZoomMax });
   const placesDesPions = positions.map((p) => `${p.xp}/${p.yp}`).join(' ');
 
   // Le cadrage s'allume ou s'éteint (éditeur du plateau), ou la peinture arrive : la vue de repos

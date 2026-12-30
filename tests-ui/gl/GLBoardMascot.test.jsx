@@ -168,12 +168,13 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
       />,
     );
     expect(container.querySelector('.gl-fanion')).toHaveClass('gl-fanion--gauche');
-    // Pied du pion à 64,5 px du haut : la hampe (90 px d'ordinaire) s'arrête 3 px sous le bord.
+    // Pied à 64,5 px du haut, descendu de 33 px (l'équipe nommée est plus grande) : la hampe, plus
+    // longue d'ordinaire, s'arrête sous la bordure peinte (34,4 px).
     expect(
       parseFloat(
         screen.getByTestId('gl-board-mascot-fanion').style.getPropertyValue('--gl-fanion-h'),
       ),
-    ).toBeLessThanOrEqual(62);
+    ).toBeLessThanOrEqual(64);
   });
 
   test('au départ, les petits fanions flottent vers l’extérieur du groupe', () => {

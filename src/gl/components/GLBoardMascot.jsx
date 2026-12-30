@@ -63,7 +63,7 @@ function mesurerLeFanion({
   // La hampe s'arrête sous la bordure peinte. Dans un groupe sur deux rangs, celles de devant
   // s'arrêtent un cran plus bas : deux petits fanions du même côté ne se cachent pas.
   const sommet =
-    plateau.hauteur * HAUT_DE_LA_PEINTURE +
+    plateau.hauteur * (plateau.haut || HAUT_DE_LA_PEINTURE) +
     (eventail?.fond && eventail.rang === 1 && !nomme ? PETIT_FANION_HAUT_PX * echelle : 0);
   // Sur une même case, chaque petit fanion flotte vers l'extérieur : il ne cache aucun visage.
   const dehors = eventail?.x < 0 ? 'gauche' : 'droite';
@@ -219,17 +219,18 @@ export function GLBoardMascot({
   // Une figurine se tient debout sur sa case, en marche comme à l'arrêt : elle ne tombe plus
   // d'une demi-hauteur en arrivant.
   const caseEnPx = (yp) => (yp / 100) * (plateau?.hauteur || 0);
-  const descenteDe = (yp, fond) =>
+  const descenteDe = (yp, fond, l = largeurPx) =>
     figurine && largeur > 0 && plateau?.hauteur > 0
       ? descenteDuPion({
           piedPx: caseEnPx(yp),
-          // Sans l'agrandissement de l'équipe nommée : un groupe descend d'un même pas.
-          hauteurPx: largeurPx * PION_HAUTEUR,
-          hautPx: plateau.hauteur * HAUT_DE_LA_PEINTURE,
+          hauteurPx: l * PION_HAUTEUR,
+          hautPx: plateau.hauteur * (plateau.haut || HAUT_DE_LA_PEINTURE),
           fond,
         })
       : 0;
-  const descente = descenteDe(position.yp, eventail?.fond);
+  // Seul sur sa case, le pion de l'équipe nommée compte son agrandissement : sa tête reste dans la
+  // peinture. Un groupe, lui, descend d'un même pas.
+  const descente = descenteDe(position.yp, eventail?.fond, eventail ? largeurPx : largeur);
   const visages = () =>
     (Array.isArray(voisins) ? voisins : []).map((v) =>
       visageDuPion({
