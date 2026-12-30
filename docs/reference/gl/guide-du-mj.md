@@ -126,7 +126,8 @@ Chaque équipe voit **un seul écran**, le même sur sa tablette, sur le compte 
 bloc « Équipe active » :
 
 1. **Le plateau**, grand, avec un seul bouton « Recentrer ». Son bord devient doré pendant une fouille. Pendant une
-   question, il se floute : la réponse ne se lit pas sur le dessin.
+   question, il se floute : la réponse ne se lit pas sur le dessin. Sur un téléphone, la question prend sa place ;
+   il revient ensuite, avec le même zoom. Téléphone couché : le plateau est à gauche, la carte à droite.
 2. **La carte du moment** : une seule chose à la fois — le geste à faire, en gros bouton, le rôle écrit au-dessus
    (« Gestionnaire », puis « Lancer les dés »), à côté du dessin de la carte Job de ce rôle ; les autres gestes ouverts en petites puces. Un geste fermé n'est pas
    affiché, jamais grisé. Après un « pas encore », la piste s'ouvre par-dessus la carte (la fiche ou le mot du

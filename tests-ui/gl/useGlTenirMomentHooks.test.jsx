@@ -50,6 +50,28 @@ describe('useGlTenirRetour', () => {
     expect(result.current.retour).toBeNull();
   });
 
+  test('l’énoncé et le choix envoyé arrivent avec le retour, et survivent à une relecture', () => {
+    const { result, rerender } = renderHook((props) => useGlTenirRetour(props), {
+      initialProps: { verdict: null, caseFeedback: '', caseReponse: null, tourCle: '1:jeu' },
+    });
+    const reponse = { enonce: 'Qui mange les graines ?', choix: 'Le vent' };
+    rerender({ caseFeedback: 'Pas encore…', caseReponse: reponse, tourCle: '1:jeu' });
+    expect(result.current.retour).toMatchObject({ origine: 'case', reponse });
+    // Une relecture de l'état rend le même retour.
+    const cle = result.current.retour.cle;
+    rerender({
+      verdict: null,
+      caseFeedback: 'Pas encore…',
+      caseReponse: reponse,
+      tourCle: '1:jeu',
+    });
+    expect(result.current.retour).toMatchObject({ cle, reponse });
+    // La fouille aussi porte la sienne ; une sonde n'en a pas.
+    const verdict = { verdict: 'pas_encore', feedback: 'Pas encore…', at: 9e15, reponse };
+    rerender({ verdict, tourCle: '1:jeu' });
+    expect(result.current.retour).toMatchObject({ origine: 'chasse', reponse });
+  });
+
   test('deux questions de suite au même retour : chacun se montre', () => {
     const { result, rerender } = renderHook((props) => useGlTenirRetour(props), {
       initialProps: { verdict: null, caseFeedback: '', tourCle: '1:jeu' },

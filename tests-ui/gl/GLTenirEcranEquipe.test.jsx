@@ -269,13 +269,20 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     // La question de la case est ouverte : le plateau à côté se floute, la réponse ne s'y lit pas.
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-question-ouverte');
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveAttribute('aria-hidden', 'true');
+    // Écran étroit ou bas : la question prend la place du plateau (`gl-tenir.css`).
+    const corps = screen.getByTestId('gl-tenir-plateau').parentElement;
+    expect(corps).toHaveClass('is-question');
     fireEvent.click(screen.getByLabelText('Le vent seul'));
     expect(screen.queryByTestId('gl-tenir-debat')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     const retour = await screen.findByTestId('gl-tenir-case-retour');
     expect(retour.textContent).toBe('Pas encore : le figuier compte sur un oiseau.');
     expect(etatDuMoment()).toBe('retour');
-    // Répondue : le plateau redevient net.
+    expect(screen.getByTestId('gl-tenir-reponse-donnee')).toHaveTextContent(
+      /^Qui disperse les graines du figuier\s\?Votre réponse\s: Le vent seul$/,
+    );
+    // Répondue : le plateau revient, net.
+    expect(corps).not.toHaveClass('is-question');
     expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-question-ouverte');
     expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveAttribute('aria-hidden');
     expect(apiGlMock).toHaveBeenCalledWith(

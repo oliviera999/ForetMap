@@ -5,6 +5,7 @@ import { GLButton } from './ui/GLButton.jsx';
 import { GLGemme } from './GLGemme.jsx';
 import { GLSortPrix } from './GLSortPrix.jsx';
 import { GLPictoSort } from './GLPicto.jsx';
+import { majusculeInitiale } from '../utils/glMajuscule.js';
 
 /** Les fenêtres des sorts qui se jouent depuis « Mon sac » : au camp, en veillée, au 3e trimestre. */
 export const FENETRES_DU_SAC = SORT_MOMENTS.find((m) => m.key === 'fin_chapitre').fenetres;
@@ -75,7 +76,9 @@ export function GLSeuilSortDuSac({ sort, onLancer }) {
           Lancer
         </GLButton>
       </div>
-      {sort.effetCourt ? <p className="gl-seuil-spell__desc">{sort.effetCourt}</p> : null}
+      {sort.effetCourt ? (
+        <p className="gl-seuil-spell__desc">{majusculeInitiale(sort.effetCourt)}</p>
+      ) : null}
     </li>
   );
 }

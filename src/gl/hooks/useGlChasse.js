@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { repondreSansPerte } from '../utils/glReponseSansPerte.js';
+import { reponseDonnee } from '../utils/glReponseDonnee.js';
 
 /**
  * « Tenir à deux » — la chasse côté client : carnet de la classe (`GET /chasse`), fouille au
@@ -174,6 +175,8 @@ export function useGlChasse({
             feedback: result.feedback,
             // M22 : après un « pas encore », où lire la réponse (fiche ou mot du glossaire).
             piste: result.piste || null,
+            // L'énoncé et le choix envoyé : ils se relisent au-dessus du retour.
+            reponse: reponseDonnee(question.question, choiceId),
             at: Date.now(),
           });
         },

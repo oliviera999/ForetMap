@@ -5,6 +5,7 @@ import { GLDefisEntree } from '../defis/GLDefisEntree.jsx';
 import { GLTenirQuestionCard } from './GLTenirQuestionCard.jsx';
 import { GLCoupDeMain } from './GLCoupDeMain.jsx';
 import { GLTenirDes } from './GLTenirDes.jsx';
+import { GLReponseDonnee } from './GLReponseDonnee.jsx';
 import { GLOluBulle } from './GLOluBulle.jsx';
 import { messagePourEquipe } from '../../constants/glPanneReseau.js';
 import { GLPeripetieOverlay } from './GLPeripetieOverlay.jsx';
@@ -62,7 +63,7 @@ const ETATS_APRES_JET = Object.freeze(['geste', 'sonde', 'joue', 'suivante']);
  *
  * Les dés (lot des-1, DEC-130) : en dés tirés par l'application, « Lancer les dés » lance d'un
  * seul toucher (`onLancer`), sans second écran — la saisie des faces ne reste qu'en dés
- * physiques. Pendant le jet (`desEnCours`, de `useGlTenirDes`), les cubes et l'addition prennent
+ * physiques. Pendant le jet (`desEnCours`, de `useGlTenirDes`), les cubes prennent
  * la place du contenu de la carte, et Olu se tait ; le geste suivant revient ensuite.
  */
 export function GLTenirMoment({
@@ -89,7 +90,7 @@ export function GLTenirMoment({
   des = 2,
   /**
    * Le jet de l'équipe en cours d'affichage (`useGlTenirDes().vue`) : les dés roulent, puis
-   * l'addition, puis le pion avance. `null` : rien ne se joue.
+   * les faces, puis le pion avance. `null` : rien ne se joue.
    */
   desEnCours = null,
   peripetie = null,
@@ -187,8 +188,12 @@ export function GLTenirMoment({
   // Le retour du jet se lit au-dessus du geste suivant ; une question, un retour, une saisie ou
   // une péripétie qui prend la carte le cache (il ne dure pas au-delà du geste suivant).
   // Pendant les dés (DEC-130), ni le retour du jet ni le geste suivant : ils viennent après le pion.
+  // Pendant une fouille, il se replie : les indices prennent sa place, « Arrêter de fouiller » le rend.
+  const fouilleEngagee = etat === 'geste' && moment.fouille;
   const ligneDuJet =
-    !desEnCours && apresJet?.texte && ETATS_APRES_JET.includes(etat) ? apresJet : null;
+    !desEnCours && !fouilleEngagee && apresJet?.texte && ETATS_APRES_JET.includes(etat)
+      ? apresJet
+      : null;
 
   // DEC-130 : en dés tirés par l'application, le toucher de « Lancer les dés » lance (plus de
   // second écran) ; en dés physiques, il ouvre la saisie des faces, comme avant.
@@ -220,6 +225,7 @@ export function GLTenirMoment({
           disabled={occupe}
           title={(!sansRole && p.role) || undefined}
           data-geste={p.geste}
+          aria-expanded={p.geste === 'jeter' ? moment.sorts : undefined}
           onClick={() => toucher(p.geste)}
         >
           {p.court}
@@ -471,6 +477,8 @@ export function GLTenirMoment({
     case 'retour':
       corps = retour ? (
         <div className="gl-tenir-moment__retour" data-testid="gl-tenir-retour">
+          {/* La question et la réponse de l'équipe restent au-dessus : le retour se lit avec elles. */}
+          <GLReponseDonnee {...retour.reponse} />
           <p
             className="gl-tenir-equipe__verdict"
             role="status"
@@ -554,6 +562,7 @@ export function GLTenirMoment({
               className="gl-tenir-moment__gros"
               disabled={occupe}
               data-geste={moment.geste}
+              aria-expanded={moment.geste === 'jeter' ? moment.sorts : undefined}
               onClick={() => toucher(moment.geste)}
             >
               <span className="gl-tenir-moment__gros-libelle">{moment.libelle}</span>
@@ -631,7 +640,7 @@ export function GLTenirMoment({
     default:
       corps = repos();
   }
-  // DEC-130 : le jet se joue d'abord — les cubes, l'addition, le pion —, la carte reprend ensuite.
+  // DEC-130 : le jet se joue d'abord — les cubes, le pion —, la carte reprend ensuite.
   if (desEnCours) corps = <GLTenirDes vue={desEnCours} />;
 
   return (

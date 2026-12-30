@@ -428,6 +428,7 @@ export function momentDeLEquipe({
  * @param {{ verdict?: string, feedback?: string, piste?: object|null, at?: number,
  *   sonde?: boolean }|null} [p.verdict] dernier verdict de chasse (`useGlChasse.dernierVerdict`) ;
  *   `sonde` : c'est le verdict d'une sonde, dit avec le préfixe « Sonde : »
+ *   `reponse` (`{ enonce, choix }`) : la question fermée et le choix envoyé, à relire au-dessus
  * @param {{ texte?: string, at?: number, id?: number|string }|null} [p.caseRetour] retour d'une
  *   question de case ; `id` le distingue d'un autre retour arrivé au même instant
  * @returns {null | { cle: string, origine: 'chasse'|'case', verdict: string|null, texte: string,
@@ -445,6 +446,7 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
         verdict: String(verdict.verdict),
         texte,
         piste: verdict.piste?.texte ? verdict.piste : null,
+        reponse: verdict.reponse || null,
         ...(verdict.sonde ? { sonde: true } : {}),
         at: Number(verdict.at) || 0,
       });
@@ -458,6 +460,7 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
       verdict: null,
       texte: texteCase,
       piste: null,
+      reponse: caseRetour.reponse || null,
       at: Number(caseRetour.at) || 0,
     });
   }

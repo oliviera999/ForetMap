@@ -2,6 +2,8 @@ import { useEffect, useId, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
 import { resteDeDebat } from '../../../shared/glMainCore.js';
 import { guillemetsInsecables } from '../../utils/glGuillemets.js';
+import { reponseDonnee } from '../../utils/glReponseDonnee.js';
+import { GLReponseDonnee } from './GLReponseDonnee.jsx';
 
 /**
  * Carte de question « Tenir à deux » (chasse ou lecture) : énoncé, choix, un bouton. Le
@@ -15,8 +17,12 @@ import { guillemetsInsecables } from '../../utils/glGuillemets.js';
  * moins, texte entier, qui se touche partout ; l'état choisi se voit (bord et fond). Le bouton
  * radio natif reste dans la ligne, transparent, posé sur toute sa surface : le groupe (`role="radiogroup"`, nommé par l'énoncé)
  * garde l'accessibilité d'un groupe de boutons radio, au clavier comme au lecteur d'écran. Après
- * le délai de débat, tant que rien n'est choisi, « Choisissez une réponse. » sous le bouton.
+ * le délai de débat, tant que rien n'est choisi, « Choisissez une réponse. » à côté du bouton : le
+ * décompte et la consigne partagent cette place, et le bouton ne bouge pas de l'un à l'autre.
  * Même carte pour la question de case, de page (fouille) et de lecture (`GLCarnetClasseView`).
+ *
+ * `feedback` (lecture : la question reste là après un « pas encore ») se lit sous la réponse qui
+ * vient d'être donnée, « Votre réponse : … » — jamais la bonne.
  *
  * Sortie (`DEC-163`) : sans `onClose`, aucune — la question de case reste due, l'écran d'un
  * élève n'en offre pas. Au poste du prof, `closeLabel` « Plus tard ».
@@ -33,6 +39,8 @@ export function GLTenirQuestionCard({
   delaiSecondes = 0,
 }) {
   const [choiceId, setChoiceId] = useState(null);
+  /** La dernière réponse envoyée (`{ enonce, choix }`) : elle se relit au-dessus du retour. */
+  const [donnee, setDonnee] = useState(null);
   const enonceId = useId();
   const cle = question ? `${question.questionCode}:${question.presentationToken || ''}` : '';
   const [reste, setReste] = useState(() => resteDeDebat({ delaiSecondes, ecouleMs: 0 }));
@@ -85,14 +93,15 @@ export function GLTenirQuestionCard({
         })}
       </div>
       {feedback ? (
-        <p className="gl-tenir-question__feedback" role="status">
-          {guillemetsInsecables(feedback)}
-        </p>
-      ) : null}
-      {reste > 0 ? (
-        <p className="gl-hint gl-tenir-question__debat" role="status" data-testid="gl-tenir-debat">
-          Mettez-vous d’accord : le bouton s’allume dans {reste} s.
-        </p>
+        <>
+          <GLReponseDonnee
+            enonce={donnee?.enonce === question.question ? '' : donnee?.enonce}
+            choix={donnee?.choix}
+          />
+          <p className="gl-tenir-question__feedback" role="status">
+            {guillemetsInsecables(feedback)}
+          </p>
+        </>
       ) : null}
       <div className="gl-tenir-question__actions">
         <GLButton
@@ -102,6 +111,7 @@ export function GLTenirQuestionCard({
             if (choiceId == null) return;
             const id = choiceId;
             setChoiceId(null);
+            setDonnee(reponseDonnee(question, id));
             onAnswer?.(id);
           }}
         >
@@ -112,12 +122,21 @@ export function GLTenirQuestionCard({
             {closeLabel}
           </GLButton>
         ) : null}
+        {reste > 0 ? (
+          <p
+            className="gl-hint gl-tenir-question__debat"
+            role="status"
+            data-testid="gl-tenir-debat"
+          >
+            Mettez-vous d’accord : le bouton s’allume dans {reste} s.
+          </p>
+        ) : null}
+        {reste <= 0 && choiceId == null && !disabled ? (
+          <p className="gl-hint gl-tenir-question__choisir" data-testid="gl-tenir-choisir">
+            Choisissez une réponse.
+          </p>
+        ) : null}
       </div>
-      {reste <= 0 && choiceId == null && !disabled ? (
-        <p className="gl-hint gl-tenir-question__choisir" data-testid="gl-tenir-choisir">
-          Choisissez une réponse.
-        </p>
-      ) : null}
     </section>
   );
 }

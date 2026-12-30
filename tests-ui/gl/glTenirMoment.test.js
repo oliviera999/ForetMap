@@ -491,6 +491,7 @@ describe('momentDeLEquipe — la sonde', () => {
       verdict: 'chaud',
       texte: 'Sonde : chaud, une page dort tout près.',
       piste: null,
+      reponse: null,
       sonde: true,
     });
     for (const verdict of ['froid', 'tiede']) {
@@ -818,6 +819,7 @@ describe('retourDuMoment', () => {
       verdict: 'chaud',
       texte: 'Chaud : la page est tout près.',
       piste: null,
+      reponse: null,
     });
   });
 
@@ -846,13 +848,15 @@ describe('retourDuMoment', () => {
     });
   });
 
-  test('question de case : son retour, daté', () => {
-    expect(retourDuMoment({ caseRetour: { texte: 'Bien vu.', at: 5 } })).toEqual({
+  test('question de case : son retour, daté, avec la réponse donnée', () => {
+    const reponse = { enonce: 'Qui mange les graines ?', choix: 'Le vent' };
+    expect(retourDuMoment({ caseRetour: { texte: 'Bien vu.', at: 5, reponse } })).toEqual({
       cle: 'case:5',
       origine: 'case',
       verdict: null,
       texte: 'Bien vu.',
       piste: null,
+      reponse,
     });
   });
 
