@@ -38,6 +38,37 @@ describe('GLMascotCatalogProvider — le choix et le rendu du pack témoin (lot 
     spriteCut: { stateFrames: { idle: { srcs: ['/a.png'] } } },
   };
 
+  test('catalogue manqué à l’ouverture (503) : il se redemande ; un refus, non', async () => {
+    vi.useFakeTimers();
+    try {
+      const attendre = (ms) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+      const catalogue = (
+        <GLMascotCatalogProvider temoinToken="jeton">
+          <SondeDuCatalogue />
+        </GLMascotCatalogProvider>
+      );
+      apiGlMock.mockReset();
+      apiGlMock.mockRejectedValueOnce(Object.assign(new Error('occupé'), { status: 503 }));
+      apiGlMock.mockResolvedValue({ mascots: [], temoin });
+      const { unmount } = render(catalogue);
+      await attendre(0);
+      expect(screen.getByTestId('sonde-catalogue')).toHaveAttribute('data-temoin', '');
+      await attendre(1500);
+      expect(screen.getByTestId('sonde-catalogue')).toHaveAttribute('data-temoin', 'srv-oiseau');
+      await attendre(60_000);
+      expect(apiGlMock).toHaveBeenCalledTimes(2);
+      unmount();
+
+      apiGlMock.mockReset();
+      apiGlMock.mockRejectedValue(Object.assign(new Error('refus'), { status: 401 }));
+      render(catalogue);
+      await attendre(60_000);
+      expect(apiGlMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test('compte : le catalogue de choix (sans le témoin) et le témoin à part', async () => {
     apiGlMock.mockReset();
     apiGlMock.mockResolvedValue({ mascots: [{ id: 'srv-gnome' }], assignments: [], temoin });
