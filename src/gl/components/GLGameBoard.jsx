@@ -19,6 +19,7 @@ import { useMapFullscreen } from '../../shared/hooks/useMapFullscreen.js';
 import { useGlLoupeDePrecision, useGlPctMapGestures } from '../hooks/useGlPctMapGestures.js';
 import { GLBoardFocusFx } from './GLBoardFocusFx.jsx';
 import { PlaceFocusStatusLive } from '../../shared/pct-map/PlaceFocusStatusLive.jsx';
+import { useGlCadrageDuPlateau, useGlCameraDuPlateau } from '../hooks/useGlCadrageDuPlateau.js';
 import { useGLBoardMascotMotion } from '../hooks/useGLBoardMascotMotion.js';
 import { eventailDesPions } from '../utils/glEventail.js';
 import { coteDuFanion } from '../utils/glFanion.js';
@@ -53,6 +54,8 @@ import { plateauBoardImg, chapterIllustration, GL_ASSET_PLACEHOLDER_URL } from '
 
 /** Le nom d'une équipe touchée reste lisible quelques secondes sur son fanion (`DEC-195`). */
 const NOM_AU_TOUCHER_MS = 4000;
+/** Un toucher seul attend ce temps avant d'agir : un second en ferait un zoom (double toucher). */
+const TOUCHER_SEUL_MS = 300;
 import { resolveGlBoardImageUrl } from '../utils/glLegacyMediaUrl.js';
 import { useGlAssetsReady } from './GLFeuilletIllustration.jsx';
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
@@ -165,6 +168,18 @@ export function GLGameBoard({
    * projection (aucune mise en avant).
    */
   equipeMiseEnAvant = null,
+  /**
+   * `'rempli'` : la vue de repos remplit le cadre et suit le pion (`useGlCadrageDuPlateau`) ;
+   * `null` : l'image entière (éditeur, vitrine). La projection montre toujours la zone de jeu
+   * entière, quoi qu'on lui donne : aucune case n'y est cachée.
+   */
+  cadrage: cadrageDemande = null,
+  /** Reçoit le moteur du plateau et sa vue de repos, pour qui déplace son cadre. */
+  vueRef = null,
+  /** `onMarche(bool)` : le pion de l'équipe suivie se met en route, puis s'arrête. */
+  onMarche = null,
+  /** Un toucher seul sur le paysage, quand rien d'autre ne l'attend. */
+  onToucher = null,
 }) {
   const presentation = resolveBoardPresentation(presentationProp);
   const table = Boolean(tenirLayers) && tableDeJeu === true;
@@ -215,7 +230,13 @@ export function GLGameBoard({
   const [boardWidthPx, setBoardWidthPx] = useState(0);
   const boardHeightPxRef = useRef(0);
   const boardShellRef = useRef(null);
-  const mapGestures = useGlPctMapGestures({ enabled: !figee });
+  const cadrage = useGlCadrageDuPlateau({
+    cadrage: figee ? 'entier' : cadrageDemande,
+    plateau: plateauNumber,
+    peint: Boolean(conventionBoard) && imageUrl === conventionBoard,
+    markers,
+  });
+  const mapGestures = useGlPctMapGestures({ enabled: !figee, homeView: cadrage.homeView });
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const { getPositionForTeam, getMotionForTeam, moveTeamTo, moveTeamAlongPath, triggerTransient } =
@@ -455,19 +476,22 @@ export function GLGameBoard({
   // Plein écran partagé (Échap, classe body, portail) : `MapFullscreenShell` + `useMapFullscreen`,
   // comme la carte ForetMap et la Visite — la réécriture maison a disparu.
   const { mapFullscreen, setMapFullscreen } = useMapFullscreen({ escapeBlocked: modalOpen });
+  // `fitMap` seul en dépendance : `mapGestures` change à chaque geste validé, et le réajustement
+  // ramenait aussitôt la carte que la main venait de déplacer.
+  const { fitMap } = mapGestures;
   useEffect(() => {
     if (!mapFullscreen) return undefined;
     // Réajustement une fois le portail posé (double rAF, comme la Visite).
-    mapGestures.fitMap();
+    fitMap();
     let innerRaf = null;
     const outerRaf = requestAnimationFrame(() => {
-      innerRaf = requestAnimationFrame(() => mapGestures.fitMap());
+      innerRaf = requestAnimationFrame(() => fitMap());
     });
     return () => {
       cancelAnimationFrame(outerRaf);
       if (innerRaf != null) cancelAnimationFrame(innerRaf);
     };
-  }, [mapFullscreen, mapGestures]);
+  }, [mapFullscreen, fitMap]);
 
   const resolveActiveTeamId = useCallback(() => {
     const list = Array.isArray(teams) ? teams : [];
@@ -691,6 +715,22 @@ export function GLGameBoard({
         projection: figee,
       })
     : 0;
+  const camera = useGlCameraDuPlateau({
+    cadrage,
+    viewport: mapGestures.viewport,
+    team: watchTeamId == null ? null : teamList.find((t) => Number(t.id) === Number(watchTeamId)),
+    position: watchPosition,
+    positions: teamList.map((t) => getPositionForTeam(t.id)),
+    pionPx,
+  });
+  useEffect(() => {
+    if (!vueRef) return undefined;
+    vueRef.current = { ...mapGestures.viewport, rectDeRepos: camera.rectDeRepos };
+  });
+  const enMarche = watchTeamId != null && getMotionForTeam(watchTeamId).walking === true;
+  useEffect(() => {
+    onMarche?.(enMarche);
+  }, [enMarche, onMarche]);
   // Figurine : un seul fanion porte un nom ; l'épingle garde la sélection, `data-team-id` et le
   // nom pour un lecteur d'écran, avec le titre de l'équipe et le voile, qui ne s'écrivent plus.
   const etiquetteDEpingle = (team) => {
@@ -971,6 +1011,28 @@ export function GLGameBoard({
     onFouille: envoyerFouille,
   });
 
+  // Toucher le paysage (hors case, pion, bouton, visée armée) : dit au conteneur, une fois sûr que
+  // ce n'est pas le début d'un double toucher.
+  const toucherSeulRef = useRef(null);
+  const oublierLeToucher = () => {
+    clearTimeout(toucherSeulRef.current);
+    toucherSeulRef.current = null;
+  };
+  useEffect(() => () => clearTimeout(toucherSeulRef.current), []);
+  const toucheUnObjet = (event) =>
+    Boolean(
+      event?.target?.closest?.(
+        '.gl-board-marker, .gl-board-mascot, .gl-board-team-pin, button, a, [data-pct-no-pan]',
+      ),
+    );
+  /** Le prolongement flouté autour de l'image n'est pas du paysage : on n'y fouille pas. */
+  const horsDeLImage = (event) => {
+    const r = mapGestures.imageRef?.current?.getBoundingClientRect?.();
+    if (!r || !(r.width > 0)) return false;
+    const { clientX: cx, clientY: cy } = event || {};
+    return cx < r.left || cx > r.right || cy < r.top || cy > r.bottom;
+  };
+
   const boardMapCanvas = (
     <GLPctMapCanvas
       imageUrl={imageUrl}
@@ -979,8 +1041,16 @@ export function GLGameBoard({
       className={boardClass}
       showZoomControls={!feuilletZoneEditMode && !figee}
       zoomControls={epure ? 'recentrer' : 'complet'}
+      camera={cadrage.actif ? camera : null}
+      onMapPointerDown={onToucher ? oublierLeToucher : undefined}
       cursor={
-        feuilletZoneEditMode ? plateauPlacement.mapCursor : fouilleMode ? 'crosshair' : undefined
+        feuilletZoneEditMode
+          ? plateauPlacement.mapCursor
+          : fouilleMode
+            ? 'crosshair'
+            : onToucher && !canMoveMascot
+              ? 'zoom-in'
+              : undefined
       }
       onFitLayout={({ height, fit }) => {
         const largeur = Number(fit?.width);
@@ -997,10 +1067,16 @@ export function GLGameBoard({
         // « Tenir à deux » : en mode fouille, le clic est un point (x, y) normalisé 0–1,
         // la mascotte ne bouge pas.
         if (fouilleMode && onFouille) {
-          envoyerFouille(pct);
+          if (!horsDeLImage(event)) envoyerFouille(pct);
           return;
         }
-        if (!canMoveMascot) return;
+        if (!canMoveMascot) {
+          oublierLeToucher();
+          if (onToucher && !toucheUnObjet(event)) {
+            toucherSeulRef.current = setTimeout(onToucher, TOUCHER_SEUL_MS);
+          }
+          return;
+        }
         const clamped = clampMapMascotPctForViewport(pct.x, pct.y, boardHeightPxRef.current);
         handleBoardMove(clamped.xp, clamped.yp);
       }}

@@ -27,6 +27,8 @@ function isGlBoardGestureTarget(target) {
  * @param {(target: Element) => boolean} [options.isGestureTarget] cibles exclues du pan.
  * @param {string} [options.resetKey] changement de plateau : réajustement.
  * @param {boolean} [options.doubleTapZoom=true]
+ * @param {Function|null} [options.homeView] vue de repos du plateau (`useGlCadrageDuPlateau`) ;
+ *   sans elle, l'image entière.
  */
 export function useGlPctMapGestures({
   imageSrc = '',
@@ -35,6 +37,7 @@ export function useGlPctMapGestures({
   isGestureTarget = isGlBoardGestureTarget,
   resetKey = '',
   doubleTapZoom = true,
+  homeView = null,
 } = {}) {
   const viewport = usePctMapViewport({
     imageSrc,
@@ -44,6 +47,7 @@ export function useGlPctMapGestures({
     onResize: 'clamp',
     resetKey,
     doubleTapZoom,
+    homeView,
     isGestureTarget,
   });
 
