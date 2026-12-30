@@ -14,7 +14,7 @@ vient du code et de la prod du jour : l'application n'a pas été ouverte. Un po
 | `biocenose_sahara`                     | Page du Sahara, chapitre 2, Écosystèmes | « fernec », « Satiara », oryx sans légende                    | **Légendes corrigées**                                 |
 | `biocenose_toundra-hiver_legendee`     | Pages de la toundra, chapitre 4         | « liche », « winter pelage », harfang dit « en tanière »      | **Légendes corrigées** ; lemmings bruns en plein hiver |
 | `biocenose_toundra-ete_legendee`       | Écosystèmes, chapitre 4                 | Mots sans sens (« coll-weavos »)                              | **Légendes corrigées** ; renard polaire blanc en été   |
-| `recit_05-chap5_toundra-hiver-aurores` | Récit du chapitre 4, camp et péripétie  | Gnome assis sur une licorne sellée et bridée ; village, runes | À refaire                                              |
+| `recit_05-chap5_toundra-hiver-aurores` | Récit du chapitre 4, camp et péripétie  | Gnome assis sur une licorne sellée et bridée ; village, runes | **Refaite** (30/12)                                    |
 | Photo de `SP0211` (yack)               | Fiche du désert froid                   | Croix gammées, motif traditionnel tibétain, sur le harnais    | **Remplacée**                                          |
 
 Aucune autre image servie ne bloque la classe. Le visage de Sélène n'apparaît sur aucune image servie, le Souffle n'est
@@ -31,6 +31,18 @@ jamais une créature.
 - **39 images lourdes** : la prod servait encore les PNG du 8 décembre (5,3 Mo) au lieu des WebP du dépôt (0,36 Mo), parce que
   leurs empreintes n'étaient pas connues. Elles le sont ; le remplacement se fera au déploiement.
 
+**Suite du 30 décembre 2026** (migration `452`) :
+
+- **La scène de la toundra en hiver** est refaite : la caravane marche à pied, côte à côte, sous les aurores.
+- **Six noms d'espèces** mis à jour, contrôlés à la source : Palmier nipa, Acacia raddiana, Pommier de Sodome, Tarier
+  pâtre, Fétuque du Valais (`SP0208`), _Curruca undata_.
+- **La liane à eau** (`SP0043`) a une vraie photo de _Tetracera alnifolia_, prise à São Tomé (CC0). Identifiée par son seul
+  auteur sur iNaturalist ; feuilles et fruits concordent avec les observations confirmées.
+- **Quatre peintures réalistes** remplacent les cartes illustrées du Sahara, de la Méditerranée, de la forêt et de la lande.
+  `ep-I-12` et `ep-III-01` montrent la taïga ; la page de la toundra d'été n'a plus la coupe de l'hiver.
+- **Icônes redétourées, symboles des cases foncés, « É » de « Équipe »** : `data/gl/medias-table/README.md`.
+- `veillee_toile_claire` garde son poids : allégée, elle faisait passer le titre sous le contraste demandé.
+
 ## 3. Des défauts de série
 
 - **Parité** : presque tous les gnomes peints sont des hommes à barbe. C'est le défaut le plus répandu.
@@ -43,15 +55,15 @@ jamais une créature.
 
 ## 4. Ordre conseillé
 
-1. **Ce qui reste du § 1** : la scène de la toundra en hiver.
-2. **Remplacer sans rien générer** : les peintures `biome-realiste_*` du Sahara, de la Méditerranée, de la forêt et de la lande
+1. ~~**Ce qui reste du § 1** : la scène de la toundra en hiver.~~ Fait le 30/12.
+2. ~~**Remplacer sans rien générer**~~ (fait le 30/12) : les peintures `biome-realiste_*` du Sahara, de la Méditerranée, de la forêt et de la lande
    sont bonnes et peuvent prendre la place des `biome_*` illustrées. `ep-I-12` et `ep-III-01` (taïga) montrent le Gobi.
 3. **Régénérer les scènes gênantes**, dans l'ordre : `recit_04-chap4_miroir-du-retour-se-trouble`, `biome_sahara`,
    `intro_03_le-carnet-de-selene`, `intro_08_le-carnet-dans-la-savane`, `joie_savane_balade-matriarche-suricates`,
    `joie_sahara_oasis-baignade-glissade`, `recit_03-chap3_menace-grise-horizon`, `biocenose_foret-caducifoliee`,
    `recit_04-chap4_lac-gele-taiga`, `biocenose_taiga`, `biome_mangrove`, `biome_foret-mediterraneenne`,
    `biome_landes-atlantiques`, `intro_01_la-boite`, `intro_09_la-traversee-des-biomes`.
-4. **Retoucher le détourage** de `plume_chaud` et `icone_gemme`, foncer les onze `symbole_*` des cases, mettre l'accent de
+4. ~~**Retoucher**~~ (fait le 30/12) : détourage de `plume_chaud` et `icone_gemme`, onze `symbole_*` des cases à foncer, accent de
    « Équipe » sur les deux cartes Team Spirit.
 
 ## 5. À décider
@@ -62,8 +74,6 @@ jamais une créature.
 - L'oiseau posé sur une case des plateaux 2 et 3 : jamais nommé, mais bien visible. Le garder ou non.
 - La planche `rp-p3-ouverture-1` dit « la forêt chante encore », son image est légendée « La forêt d'automne s'est tue » : Sélène
   y raconte justement un matin silencieux, donc rien d'urgent. À relire en classe.
-- Cinq noms d'espèces à moderniser (lot E) : « Nipa palm », « Acacia gommier », « Sodome », « Traquet pâtre », _Sylvia undata_.
-- `SP0043` (liane à eau) garde la photo d'une cousine du Brésil : aucune image libre de la bonne espèce trouvée.
 - Les anciennes questions de classification, hors du tirage du jeu, gardent l'ancienne photo de leur espèce.
 
 ## 6. Relevé complet, lot par lot

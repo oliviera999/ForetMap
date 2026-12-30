@@ -28,8 +28,8 @@ const CASCADES = [
   ['savane', 'Themeda', 'Zèbre ✕, Gnou ✕, Lion ↓, Hyène ✕, Vautour ↓'],
   ['savane', 'Zèbre', 'Themeda ↑, Lion ↓, Hyène ↓, Vautour ↓'],
   ['sahara', 'Gerboise', 'Drinn ↑, Fennec ✕, Vipère à cornes ✕'],
-  ['sahara', 'Acacia gommier', 'Gazelle dorcas ✕, Addax ↓, Dromadaire ↓'],
-  ['sahara', 'Décomposeurs du sol', 'Drinn ↓, Acacia gommier ↓'],
+  ['sahara', 'Acacia raddiana', 'Gazelle dorcas ✕, Addax ↓, Dromadaire ↓'],
+  ['sahara', 'Décomposeurs du sol', 'Drinn ↓, Acacia raddiana ↓'],
   [
     'foret_mediterraneenne',
     'Chêne vert',

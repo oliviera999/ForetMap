@@ -21,7 +21,7 @@ const nomDuBiome = (slug) =>
 describe('collectBiomeIllustrationKeys', () => {
   test('inclut les clés catalogue et alias legacy pour le Sahara', () => {
     const keys = collectBiomeIllustrationKeys('sahara', ['biome', 'biocenose']);
-    expect(keys.has('biome_sahara')).toBe(true);
+    expect(keys.has('biome-realiste_sahara')).toBe(true);
     expect(keys.has('biocenose_sahara')).toBe(true);
     expect(keys.has('biome-sahara-01')).toBe(true);
     expect(keys.has('coupe-sahara-sol')).toBe(true);

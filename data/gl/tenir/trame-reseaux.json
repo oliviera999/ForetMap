@@ -96,7 +96,7 @@
     {"code": "SP0001", "nom": "Fennec", "role": "consommateur"},
     {"code": "SP0007", "nom": "Vipère à cornes", "role": "consommateur"},
     {"code": "DEC", "nom": "Décomposeurs du sol", "precision": "champignons et bactéries du sol", "role": "decomposeur", "generique": true},
-    {"code": "SP0014", "nom": "Acacia gommier", "role": "producteur"},
+    {"code": "SP0014", "nom": "Acacia raddiana", "role": "producteur"},
     {"code": "SP0005", "nom": "Gazelle dorcas", "role": "consommateur"},
     {"code": "SP0003", "nom": "Addax", "role": "consommateur"},
     {"code": "SP0002", "nom": "Dromadaire", "role": "consommateur"},
