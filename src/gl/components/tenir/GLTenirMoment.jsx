@@ -5,6 +5,7 @@ import { GLDefisEntree } from '../defis/GLDefisEntree.jsx';
 import { GLTenirQuestionCard } from './GLTenirQuestionCard.jsx';
 import { GLCoupDeMain } from './GLCoupDeMain.jsx';
 import { GLTenirDes } from './GLTenirDes.jsx';
+import { GLReponseDonnee } from './GLReponseDonnee.jsx';
 import { GLOluBulle } from './GLOluBulle.jsx';
 import { messagePourEquipe } from '../../constants/glPanneReseau.js';
 import { GLPeripetieOverlay } from './GLPeripetieOverlay.jsx';
@@ -27,7 +28,7 @@ import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 import { GL_ICONE_VOILE, plaqueDeRole } from '../../utils/glTableDeJeu.js';
 import { vignetteDeRole } from '../../utils/glCartesEnPapier.js';
 import { effectifDuJour, prenomsDuGeste } from '../../../shared/glRolesDuJourCore.js';
-import { guillemetsInsecables } from '../../utils/glGuillemets.js';
+import { typographieInsecable } from '../../utils/glGuillemets.js';
 
 /**
  * Pictogramme (décoratif) des états où il n'y a rien à toucher : l'icône peinte de la
@@ -62,7 +63,7 @@ const ETATS_APRES_JET = Object.freeze(['geste', 'sonde', 'joue', 'suivante']);
  *
  * Les dés (lot des-1, DEC-130) : en dés tirés par l'application, « Lancer les dés » lance d'un
  * seul toucher (`onLancer`), sans second écran — la saisie des faces ne reste qu'en dés
- * physiques. Pendant le jet (`desEnCours`, de `useGlTenirDes`), les cubes et l'addition prennent
+ * physiques. Pendant le jet (`desEnCours`, de `useGlTenirDes`), les cubes prennent
  * la place du contenu de la carte, et Olu se tait ; le geste suivant revient ensuite.
  */
 export function GLTenirMoment({
@@ -89,7 +90,7 @@ export function GLTenirMoment({
   des = 2,
   /**
    * Le jet de l'équipe en cours d'affichage (`useGlTenirDes().vue`) : les dés roulent, puis
-   * l'addition, puis le pion avance. `null` : rien ne se joue.
+   * les faces, puis le pion avance. `null` : rien ne se joue.
    */
   desEnCours = null,
   peripetie = null,
@@ -187,8 +188,12 @@ export function GLTenirMoment({
   // Le retour du jet se lit au-dessus du geste suivant ; une question, un retour, une saisie ou
   // une péripétie qui prend la carte le cache (il ne dure pas au-delà du geste suivant).
   // Pendant les dés (DEC-130), ni le retour du jet ni le geste suivant : ils viennent après le pion.
+  // Pendant une fouille, il se replie : les indices prennent sa place, « Arrêter de fouiller » le rend.
+  const fouilleEngagee = etat === 'geste' && moment.fouille;
   const ligneDuJet =
-    !desEnCours && apresJet?.texte && ETATS_APRES_JET.includes(etat) ? apresJet : null;
+    !desEnCours && !fouilleEngagee && apresJet?.texte && ETATS_APRES_JET.includes(etat)
+      ? apresJet
+      : null;
 
   // DEC-130 : en dés tirés par l'application, le toucher de « Lancer les dés » lance (plus de
   // second écran) ; en dés physiques, il ouvre la saisie des faces, comme avant.
@@ -205,7 +210,8 @@ export function GLTenirMoment({
         <GLDefisEntree
           gameId={gameId}
           label={p.libelle}
-          adresse="vous"
+          // Une seule adresse par écran (T4) : « tu » sur un compte, « vous » pour l'équipe.
+          adresse={sansRole ? 'tu' : 'vous'}
           table={table}
           plateau={olu?.plateau ?? undefined}
           boutonProps={{ 'data-geste': 'trame' }}
@@ -220,6 +226,7 @@ export function GLTenirMoment({
           disabled={occupe}
           title={(!sansRole && p.role) || undefined}
           data-geste={p.geste}
+          aria-expanded={p.geste === 'jeter' ? moment.sorts : undefined}
           onClick={() => toucher(p.geste)}
         >
           {p.court}
@@ -471,18 +478,20 @@ export function GLTenirMoment({
     case 'retour':
       corps = retour ? (
         <div className="gl-tenir-moment__retour" data-testid="gl-tenir-retour">
+          {/* La question et la réponse de l'équipe restent au-dessus : le retour se lit avec elles. */}
+          <GLReponseDonnee {...retour.reponse} />
           <p
             className="gl-tenir-equipe__verdict"
             role="status"
             data-verdict={retour.verdict || undefined}
             data-testid={retour.origine === 'case' ? 'gl-tenir-case-retour' : undefined}
           >
-            {guillemetsInsecables(retour.texte)}
+            {typographieInsecable(retour.texte)}
           </p>
           {/* M22 : la réponse d'une question de zone se lit sur le site — un lien, pas la réponse. */}
           {retour.piste?.texte ? (
             <p className="gl-tenir-equipe__piste" data-testid="gl-tenir-piste-reponse">
-              {guillemetsInsecables(retour.piste.texte)}{' '}
+              {typographieInsecable(retour.piste.texte)}{' '}
               {onOuvrirPiste && !pisteEnRepli ? (
                 <GLButton
                   type="button"
@@ -499,7 +508,7 @@ export function GLTenirMoment({
           {/* La feuille n'a pas pu se lire ici : la carte dit où trouver la fiche. */}
           {pisteEnRepli && retour.piste.type === 'fiche' && retour.piste.nom ? (
             <p className="gl-tenir-equipe__piste" data-testid="gl-tenir-piste-repli">
-              {guillemetsInsecables(pisteFicheEnRepli(retour.piste.nom))}
+              {typographieInsecable(pisteFicheEnRepli(retour.piste.nom))}
             </p>
           ) : null}
           <GLButton type="button" onClick={() => onContinuer?.()} data-testid="gl-tenir-continuer">
@@ -554,6 +563,7 @@ export function GLTenirMoment({
               className="gl-tenir-moment__gros"
               disabled={occupe}
               data-geste={moment.geste}
+              aria-expanded={moment.geste === 'jeter' ? moment.sorts : undefined}
               onClick={() => toucher(moment.geste)}
             >
               <span className="gl-tenir-moment__gros-libelle">{moment.libelle}</span>
@@ -631,7 +641,7 @@ export function GLTenirMoment({
     default:
       corps = repos();
   }
-  // DEC-130 : le jet se joue d'abord — les cubes, l'addition, le pion —, la carte reprend ensuite.
+  // DEC-130 : le jet se joue d'abord — les cubes, le pion —, la carte reprend ensuite.
   if (desEnCours) corps = <GLTenirDes vue={desEnCours} />;
 
   return (
@@ -671,13 +681,13 @@ export function GLTenirMoment({
               role="status"
               data-testid="gl-tenir-apres-jet"
             >
-              {ligneDuJet.texte}
+              {typographieInsecable(ligneDuJet.texte)}
             </p>
           ) : null}
           {/* Lot case-1 (`DEC-138`) : ce que dit la case, en italique, sous « Vous avancez de… ». */}
           {ligneDuJet?.description ? (
             <p className="gl-tenir-moment__jet-case" data-testid="gl-tenir-apres-jet-case">
-              {ligneDuJet.description}
+              {typographieInsecable(ligneDuJet.description)}
             </p>
           ) : null}
           {corps}
@@ -737,11 +747,11 @@ function QuestionAuTableau({ question }) {
       data-testid="gl-tenir-question-tableau"
     >
       <h4>La question de la case</h4>
-      <p className="gl-tenir-question__enonce">{question.texte}</p>
+      <p className="gl-tenir-question__enonce">{typographieInsecable(question.texte)}</p>
       {/* Les choix se lisent comme en projection (même feuille de style, sans case à toucher). */}
       <ul className="gl-projection__question-choix">
         {question.choix.map((c, i) => (
-          <li key={`${i}-${c}`}>{c}</li>
+          <li key={`${i}-${c}`}>{typographieInsecable(c)}</li>
         ))}
       </ul>
       <p className="gl-hint">Mettez-vous d’accord : la réponse se donne au tableau.</p>

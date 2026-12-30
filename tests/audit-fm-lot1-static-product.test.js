@@ -77,6 +77,7 @@ test('S6 — fichier absent sous un préfixe statique : 404, pas l’index HTML'
     '/fonts/police-absente.woff2',
     '/gl/intro/assets/img/scene-absente.png',
     '/gl/paysage/landes/son-absent.mp3',
+    '/gl/sons/son-absent.mp3',
     '/sons/especes/son-absent.mp3',
   ]) {
     const res = await request(mini).get(p);

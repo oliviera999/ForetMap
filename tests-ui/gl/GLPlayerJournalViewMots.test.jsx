@@ -36,7 +36,7 @@ describe('GLPlayerJournalView — les mots (DEC-113)', () => {
       ).toBeInTheDocument(),
     );
     const texte = document.body.textContent;
-    expect(texte).toMatch(/« J'ai lu »/);
+    expect(texte).toMatch(/«\u00a0J'ai lu\u00a0»/);
     expect(texte).not.toMatch(/carnet/i);
     expect(texte).not.toMatch(/maître du jeu/i);
     expect(texte).not.toMatch(/\bfeuillets?\b/i);

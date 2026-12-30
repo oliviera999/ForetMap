@@ -182,7 +182,7 @@
   color: var(--gl-color-primary, var(--forest, #1a4731));
   border-radius: var(--gl-radius-pill, 999px);
   cursor: pointer;
-  min-height: 40px;
+  min-height: 44px;
   transition:
     transform var(--motion-fast, 0.12s) var(--ease-out, ease),
     box-shadow var(--motion-fast, 0.12s) var(--ease-out, ease);

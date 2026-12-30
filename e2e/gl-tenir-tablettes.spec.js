@@ -292,7 +292,8 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
       // DEC-130 : dés tirés par l'application, le gros bouton de la carte du moment lance d'un
       // seul toucher — plus de second écran « Lancer n dés ».
       await t.page.locator('.gl-tenir-moment__gros[data-geste="lancer"]').click();
-      // Les dés roulent sur la tablette, retombent sur les faces servies, puis l'addition.
+      // Les dés roulent sur la tablette, retombent sur les faces servies. Rien ne
+      // s'écrit dessous : l'addition est pour un lecteur d'écran.
       const des = t.page.getByTestId('gl-tenir-des');
       await expect(des).toBeVisible();
       await expect(t.page.getByTestId('gl-tour-des')).toHaveCount(0);
@@ -306,6 +307,8 @@ test.describe('GL — tablettes d’équipe par le lien de classe', () => {
         .evaluateAll((cubes) => cubes.map((c) => Number(c.getAttribute('data-value'))));
       const texte = await des.getByTestId('gl-tenir-des-texte').innerText();
       expect(texte).toBe(`${faces[0]} + ${faces[1]} = ${faces[0] + faces[1]}`);
+      await expect(des.getByTestId('gl-tenir-des-texte')).toHaveClass('gl-visually-hidden');
+      await expect(des.getByTestId('gl-tenir-des-total')).toHaveCount(0);
       if (t === tablettes[0]) {
         await t.page.screenshot({ path: `${RECETTE}/tablette-des-faces-1024x768.png` });
       }

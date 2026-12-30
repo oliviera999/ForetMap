@@ -25,7 +25,8 @@ function GLBoardZoomControls({ onZoomIn, onZoomOut, onReset, recentrerSeul = fal
           aria-label="Recentrer le plateau"
           onClick={(e) => stop(e, onReset)}
         >
-          <span aria-hidden="true">⊡</span> Recentrer
+          <span aria-hidden="true">⊡</span>
+          <span className="gl-board-zoom-btn__mot">Recentrer</span>
         </button>
       </div>
     );

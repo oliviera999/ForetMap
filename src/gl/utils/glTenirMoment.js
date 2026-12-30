@@ -88,7 +88,7 @@ export const TEXTES_DU_MOMENT = Object.freeze({
    */
   fouille: 'Touchez le paysage.',
   souffle: 'Le voile avance.',
-  camp: 'Vous êtes au camp : le chapitre est terminé.',
+  camp: 'Vous êtes au camp : ce monde est traversé.',
   clos: 'Le tour est terminé.',
   ouverture: 'Le tour s’ouvre : à vous de jouer dans un instant.',
   attente: PHASE_AUCUN_TOUR,
@@ -428,6 +428,7 @@ export function momentDeLEquipe({
  * @param {{ verdict?: string, feedback?: string, piste?: object|null, at?: number,
  *   sonde?: boolean }|null} [p.verdict] dernier verdict de chasse (`useGlChasse.dernierVerdict`) ;
  *   `sonde` : c'est le verdict d'une sonde, dit avec le préfixe « Sonde : »
+ *   `reponse` (`{ enonce, choix }`) : la question fermée et le choix envoyé, à relire au-dessus
  * @param {{ texte?: string, at?: number, id?: number|string }|null} [p.caseRetour] retour d'une
  *   question de case ; `id` le distingue d'un autre retour arrivé au même instant
  * @returns {null | { cle: string, origine: 'chasse'|'case', verdict: string|null, texte: string,
@@ -445,6 +446,7 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
         verdict: String(verdict.verdict),
         texte,
         piste: verdict.piste?.texte ? verdict.piste : null,
+        reponse: verdict.reponse || null,
         ...(verdict.sonde ? { sonde: true } : {}),
         at: Number(verdict.at) || 0,
       });
@@ -458,6 +460,7 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
       verdict: null,
       texte: texteCase,
       piste: null,
+      reponse: caseRetour.reponse || null,
       at: Number(caseRetour.at) || 0,
     });
   }
@@ -764,27 +767,35 @@ export function casesEnPastilles(cases = []) {
   });
 }
 
-/** Longueur d'un pseudo dans une pastille de bourse. */
+/** Longueur d'un nom dans une pastille de bourse du bandeau. */
 export const PSEUDO_MAX = 12;
 
 /**
- * Les bourses de l'équipe, une pastille par membre : pseudo coupé à `PSEUDO_MAX` caractères,
- * gemmes servies (`null` quand le serveur les tait : la pastille ne montre alors que le nom).
+ * Les bourses de l'équipe, une pastille par membre : le prénom, comme les rôles du jour — le
+ * pseudo sans prénom, ou quand deux membres portent le même —, et les gemmes servies (`null` quand
+ * le serveur les tait : la pastille ne montre alors que le nom). `nom` est coupé à `PSEUDO_MAX`
+ * caractères pour le bandeau, `entier` ne l'est pas (tiroir), `complet` est l'infobulle.
  *
  * @param {Array<{ playerId?: number, pseudo?: string, firstName?: string, lastName?: string,
  *   powerPoints?: number|null }>} membres membres de **l'équipe** : `gameState.roster` déjà
  *   filtré sur elle (le roster brut d'un compte élève porte toute la classe)
- * @returns {Array<{ id: number|string, nom: string, complet: string, gemmes: number|null }>}
+ * @returns {Array<{ id: number|string, nom: string, entier: string, complet: string,
+ *   gemmes: number|null }>}
  */
 export function boursesDeLEquipe(membres = []) {
-  return (Array.isArray(membres) ? membres : []).map((m, i) => {
+  const liste = Array.isArray(membres) ? membres : [];
+  const prenomDe = (m) => String(m?.firstName || '').trim();
+  const cleDe = (m) => prenomDe(m).toLocaleLowerCase('fr');
+  return liste.map((m, i) => {
     const complet =
-      String(m?.pseudo || '').trim() ||
-      `${m?.firstName || ''} ${m?.lastName || ''}`.trim() ||
-      'Élève';
+      String(m?.pseudo || '').trim() || `${prenomDe(m)} ${m?.lastName || ''}`.trim() || 'Élève';
+    const seulAPorterSonPrenom =
+      !!prenomDe(m) && liste.filter((autre) => cleDe(autre) === cleDe(m)).length === 1;
+    const entier = seulAPorterSonPrenom ? prenomDe(m) : complet;
     return {
       id: m?.playerId ?? `m${i}`,
-      nom: couper(complet, PSEUDO_MAX),
+      nom: couper(entier, PSEUDO_MAX),
+      entier,
       complet,
       gemmes: m?.powerPoints == null ? null : Number(m.powerPoints),
     };

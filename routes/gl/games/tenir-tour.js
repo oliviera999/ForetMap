@@ -49,7 +49,7 @@ const ERROR_MESSAGES = {
   GAME_NOT_LIVE: 'La partie doit être en cours',
   TOUR_PRECEDENT_OUVERT: 'Le tour précédent n’est pas clos',
   NO_TEAMS: 'Aucune équipe sur cette partie',
-  NO_PATH: 'Le chapitre n’a pas de chemin numéroté',
+  NO_PATH: 'Ce monde n’a pas de chemin numéroté',
   AUCUN_TOUR: 'Aucun tour ouvert',
   FIN_DE_L_ORDRE: 'Toutes les équipes ont joué.',
   QUESTION_DUE: 'Une question de case attend cette équipe : posez-la, ou passez-la.',

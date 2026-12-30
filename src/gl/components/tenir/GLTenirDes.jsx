@@ -6,8 +6,10 @@ import { GL_BOARD_HOP_MAX_CASES } from '../../utils/glBoardHops.js';
  * Les dés de l'équipe, sur sa tablette (chantier « recette », lot des-1, DEC-130).
  *
  * Ordre d'un jet : les cubes roulent (dés tirés par l'application), retombent sur les faces
- * servies, puis « {a} + {b} = {total} » (un dé : « {a} ») ; puis le pion avance ; puis seulement
- * la carte du moment reprend (« Vous avancez de {n} cases : {case}. » et le geste suivant).
+ * servies ; puis le pion avance ; puis seulement la carte du moment reprend (« Vous avancez de
+ * {n} cases : {case}. » et le geste suivant). Rien ne s'écrit sous les dés, les faces suffisent :
+ * l'addition n'est dite qu'à un lecteur d'écran, et le total ne s'écrit que s'il n'est pas celui
+ * des faces (`totalHorsDesDes`).
  * Le tirage est fait par le serveur : l'animation ne décide rien, elle montre l'évènement
  * `dice_roll` de l'équipe tel qu'il est servi — sur l'appareil qui a lancé comme sur un autre
  * appareil de la même équipe (temps réel).
@@ -15,9 +17,9 @@ import { GL_BOARD_HOP_MAX_CASES } from '../../utils/glBoardHops.js';
 
 /** Roulement des dés tirés par l'application, compté depuis le toucher (ms). */
 export const TENIR_DES_ROULEMENT_MS = 1000;
-/** Les faces connues, les cubes roulent encore au moins ce temps (le son part avec eux) (ms). */
+/** Les faces connues, les cubes roulent encore au moins ce temps (ms). */
 export const TENIR_DES_ROULEMENT_APRES_MS = 400;
-/** Les faces posées et l'addition, avant que le pion n'avance (ms). */
+/** Les faces posées, avant que le pion n'avance (ms). */
 export const TENIR_DES_RESULTAT_MS = 1200;
 /**
  * Un saut du pion d'une case à la suivante (ms) : la durée d'un pas du plateau
@@ -89,17 +91,23 @@ export function jetDeLEquipe(events, teamId, { depuisId = 0 } = {}) {
 }
 
 /**
- * Ce qui s'écrit sous les dés : « {a} + {b} = {total} », un seul dé « {a} »
- * (`sources/textes.md`, section 2). Le total est celui des faces montrées : ce que l'équipe
- * avance vraiment, la phrase d'arrivée le dit ensuite. Sans face lisible : le total servi.
+ * Le total servi quand il ne se lit pas sur les dés : différent de la somme des faces, ou aucune
+ * face lisible. `null` sinon — les faces suffisent.
+ */
+export function totalHorsDesDes(jet) {
+  const faces = Array.isArray(jet?.faces) ? jet.faces : [];
+  const total = Number(jet?.total);
+  if (!Number.isFinite(total) || total <= 0) return null;
+  return faces.length && total === faces.reduce((s, f) => s + f, 0) ? null : total;
+}
+
+/**
+ * Les dés, dits à un lecteur d'écran : « {a} + {b} = {total} », un seul dé « {a} ». Quand le
+ * total s'écrit à part (`totalHorsDesDes`), les faces seules : il se lit juste après.
  */
 export function additionDesDes(jet) {
   const faces = Array.isArray(jet?.faces) ? jet.faces : [];
-  if (!faces.length) {
-    const total = Number(jet?.total);
-    return Number.isFinite(total) && total > 0 ? String(total) : '';
-  }
-  if (faces.length === 1) return String(faces[0]);
+  if (faces.length < 2 || totalHorsDesDes(jet) != null) return faces.join(' + ');
   return `${faces.join(' + ')} = ${faces.reduce((s, f) => s + f, 0)}`;
 }
 
@@ -124,7 +132,7 @@ function positionDe(team) {
  *
  * - Un jet `dice_roll` de l'équipe plus récent que la première lecture de l'écran (un jet déjà
  *   vu à l'ouverture ne roule pas) : `roule` (dés tirés par l'application, hors mouvement
- *   réduit), `pose` (faces et addition, `TENIR_DES_RESULTAT_MS`), `pion` (le pion avance,
+ *   réduit), `pose` (les faces, `TENIR_DES_RESULTAT_MS`), `pion` (le pion avance,
  *   `dureeDuPion`), puis plus rien : la carte du moment reprend.
  * - `attendre(n)` : l'équipe vient de toucher « Lancer les dés » ; `n` cubes roulent jusqu'à
  *   l'arrivée du jet (`TENIR_DES_ATTENTE_MAX_MS` au plus : aucune attente sans sortie).
@@ -138,7 +146,8 @@ function positionDe(team) {
  * @param {number|string|null} [p.teamId]
  * @param {Array<object>|null} [p.teams] équipes servies (`gameState.teams`)
  * @param {boolean} [p.reducedMotion]
- * @returns {{ vue: null|{ etape: string, faces: number[], nombre: number, texte: string|null,
+ * @returns {{ vue: null|{ id?: number, etape: string, faces: number[], nombre: number, texte: string|null,
+ *   total: number|null,
  *   reduit: boolean }, teams: Array<object>|null, attendre: Function, annuler: Function }}
  */
 export function useGlTenirDes({
@@ -220,7 +229,7 @@ export function useGlTenirDes({
   }, [attente]);
 
   // Le pion de l'équipe que le jet fait avancer reste où il était tant que les dés roulent et
-  // que l'addition se lit ; il avance ensuite (étape `pion`).
+  // que les faces se lisent ; il avance ensuite (étape `pion`).
   const retient = etapeCourante === 'roule' || etapeCourante === 'pose';
   const vuesRef = useRef(new Map());
   const retenueRef = useRef(null);
@@ -256,10 +265,12 @@ export function useGlTenirDes({
   if (jet && etapeCourante) {
     const nombre = jet.faces.length || 2;
     vue = {
+      id: jet.id,
       etape: etapeCourante,
       faces: jet.faces,
       nombre,
       texte: etapeCourante === 'roule' ? null : additionDesDes(jet) || null,
+      total: etapeCourante === 'roule' ? null : totalHorsDesDes(jet),
       reduit: !!reducedMotion,
     };
   } else if (attente) {
@@ -268,6 +279,7 @@ export function useGlTenirDes({
       faces: [],
       nombre: attente.nombre,
       texte: null,
+      total: null,
       reduit: !!reducedMotion,
     };
   }
@@ -275,9 +287,10 @@ export function useGlTenirDes({
 }
 
 /**
- * Les cubes et l'addition, à la place du contenu de la carte du moment pendant le jet.
+ * Les cubes, à la place du contenu de la carte du moment pendant le jet.
  * `attente` et `roule` : les cubes roulent (mouvement réduit : posés, en pointillé, sans face) ;
- * `pose` et `pion` : les faces servies, puis l'addition dessous. Aucun bouton : rien à toucher.
+ * `pose` et `pion` : les faces servies, sans texte dessous (l'addition est pour un lecteur
+ * d'écran) — sauf le total seul quand les dés ne le disent pas. Aucun bouton : rien à toucher.
  */
 export function GLTenirDes({ vue = null }) {
   if (!vue) return null;
@@ -302,10 +315,16 @@ export function GLTenirDes({ vue = null }) {
           />
         ))}
       </div>
-      {/* L'addition paraît quand les dés sont posés : jamais pendant le roulement. */}
+      {/* Quand les dés sont posés seulement : jamais pendant le roulement. La section est déjà
+          une région annoncée (`aria-live`). */}
       {!enRoulement && vue.texte ? (
-        <p className="gl-tenir-des__texte" role="status" data-testid="gl-tenir-des-texte">
+        <p className="gl-visually-hidden" data-testid="gl-tenir-des-texte">
           {vue.texte}
+        </p>
+      ) : null}
+      {!enRoulement && vue.total != null ? (
+        <p className="gl-tenir-des__texte" data-testid="gl-tenir-des-total">
+          {vue.total}
         </p>
       ) : null}
     </section>

@@ -1,4 +1,4 @@
-import { guillemetsInsecables } from '../../utils/glGuillemets.js';
+import { typographieInsecable } from '../../utils/glGuillemets.js';
 
 /**
  * Textes de la veillée et des défis de la Trame (chantier « recette », DEC-132, DEC-133, DEC-135),
@@ -107,7 +107,7 @@ export function texteDeReussite(reussite, adresse) {
     const titre = gagnee.titre ? ` : « ${gagnee.titre} »` : '';
     texte = `Défi réussi. ${t.pageGagnee}${titre}.${reussite.piste ? ` ${t.etUnePiste}` : ''}`;
   }
-  return guillemetsInsecables(reussite?.message ? `${texte} ${reussite.message}` : texte);
+  return typographieInsecable(reussite?.message ? `${texte} ${reussite.message}` : texte);
 }
 
 /** Consigne d'un défi selon l'adresse ; repli : celle que sert le catalogue. */

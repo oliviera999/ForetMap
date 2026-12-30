@@ -671,7 +671,7 @@ test('Esquive : 1/trimestre/élève (prof) ; sort proposé → 409 ; Lumière �
   // Le sort « Lumière » est sorti du grimoire (ensemble unifié, M17) : plus lançable.
   const lumiere = await draft(ctx.adminToken, { spellCode: 'SL050', teamId: lA().id });
   assert.equal(lumiere.status, 400, JSON.stringify(lumiere.body));
-  assert.match(lumiere.body.error, /pas disponible pour ce chapitre/);
+  assert.match(lumiere.body.error, /pas disponible dans ce monde/);
 });
 
 // Audit du 01/12/2026, S22 : un sort créé à l'écran ne reçoit jamais un code de `sorts.json`.

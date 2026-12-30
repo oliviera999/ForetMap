@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { repondreSansPerte } from '../utils/glReponseSansPerte.js';
+import { reponseDonnee } from '../utils/glReponseDonnee.js';
 
 /** Refus d'une réponse qui ferment la question : elle n'a plus cours (J15, reste `TENIR_PHASE`). */
 const CODES_QUESTION_CLOSE = ['TENIR_PHASE', 'TENIR_EQUIPE_INACTIVE', 'TENIR_PERMISSION'];
@@ -19,6 +20,8 @@ const CODES_QUESTION_CLOSE = ['TENIR_PHASE', 'TENIR_EQUIPE_INACTIVE', 'TENIR_PER
 export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, api = apiGL }) {
   const [question, setQuestion] = useState(null);
   const [feedback, setFeedback] = useState('');
+  /** L'énoncé et le choix envoyé (`{ enonce, choix }`), lus au-dessus du retour. */
+  const [reponse, setReponse] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pourEquipe = teamId != null ? Number(teamId) : null;
@@ -81,6 +84,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
         // Le retour du serveur est affiché tel quel (« Pas encore… » : rien n'est retiré).
         // Coup de main proposé (`DEC-192`) : le retour attend, la carte propose l'aide.
         setFeedback(data?.coupDeMain ? '' : data?.feedback || '');
+        setReponse(reponseDonnee(question, choiceId));
         setQuestion(null);
         await onChanged?.();
         return data;
@@ -133,6 +137,13 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
     [gameId, pourEquipe, onChanged, api],
   );
 
+  // Le retour du coup de main : l'équipe qui aide a pu répondre autre chose, l'énoncé reste mais
+  // pas le choix de l'équipe.
+  const direRetour = useCallback((texte) => {
+    setReponse((prev) => (prev ? { ...prev, choix: '' } : prev));
+    setFeedback(texte);
+  }, []);
+
   /**
    * « Fermer » sans répondre (audit du 01/12, J17) : la question reste due (rien ne se retire,
    * elle reste à jouer). La route écrit `question_case_fermee`, que la projection lit comme la
@@ -158,6 +169,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
   return {
     question,
     feedback,
+    reponse,
     busy,
     error,
     presenter,
@@ -167,7 +179,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
     // et repris la main). On l'oublie ici, sans rien lui demander.
     oublier: () => setQuestion(null),
     // Le retour complet d'une question, servi à la fin du coup de main (`DEC-192`).
-    direRetour: setFeedback,
+    direRetour,
     fermer,
   };
 }

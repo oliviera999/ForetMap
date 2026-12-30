@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { GLCarnetClasseView } from '../../src/gl/components/tenir/GLCarnetClasseView.jsx';
 import zonesFile from '../../data/gl/tenir/chasse-zones.json';
+import { typographieInsecable } from '../../src/gl/utils/glGuillemets.js';
 
 /**
  * Indices scientifiques des zones de chasse (14 novembre 2026) : des énigmes de près de cent
@@ -46,7 +47,7 @@ describe('carnet de la classe : indice en entier', () => {
       etat: 'trouvee',
     };
     const { container } = render(<GLCarnetClasseView chasse={chasseAvec([page])} teamId={2} />);
-    expect(container.textContent).toContain(plusLong.indice);
+    expect(container.textContent).toContain(typographieInsecable(plusLong.indice));
   });
 
   test('aucune troncature dans les styles du carnet (ni points de suspension, ni lignes limitées)', () => {

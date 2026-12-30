@@ -256,12 +256,11 @@ export function GLTenirSettings({ settings, savingKey, onSaveSetting, onToggle }
   const casesPositives = readSelectSetting(settings, 'gameplay.tenir_cases_positives', 'neutre');
   return (
     <div className="gl-tenir-settings gl-form" data-testid="gl-tenir-settings">
-      <h4>Tenir à deux (mouture v2)</h4>
       <p className="gl-hint">
-        Deux monnaies par élève (plafond 8/8), chasse aux pages, voile, grimoire exécuté, Marché
-        complet. Chaque partie porte un profil (<em>complet</em> ou <em>court</em>) et peut
-        surcharger la surface, les dés, le voile, le Marché, le chapardeur et les péripéties. Au
-        plateau 1, une partie neuve monte l’escalier : ses règles s’ouvrent séance après séance.
+        Une seule monnaie, la gemme ; chasse aux pages, voile, grimoire exécuté, Marché complet.
+        Chaque partie porte un profil (<em>complet</em> ou <em>court</em>) et peut surcharger la
+        surface, les dés, le voile, le Marché, le chapardeur et les péripéties. Au plateau 1, une
+        partie neuve monte l’escalier : ses règles s’ouvrent séance après séance.
       </p>
       {TENIR_FLAGS.map(([key, label]) => (
         <label key={key} className="gl-gameplay-toggle-row">

@@ -19,7 +19,9 @@ const JOURNAL_INTRO =
 
 /** Seconde façon de remplir un journal vide (DEC-118 ; une page : DEC-172, on garde une phrase). */
 const JOURNAL_AJOUT =
-  "garde une phrase d'une page, ou touche « J'ai lu » sur une fiche d'espèce ou un mot, puis « + Ajouter à mon journal ».";
+  "garde une phrase d'une page, ou touche «\u00a0J'ai lu\u00a0» sur une fiche d'espèce ou un mot, puis «\u00a0+ Ajouter à mon journal\u00a0».";
+
+const NOUVEL_ARTICLE = 'clique sur «\u00a0+ Nouvel article\u00a0» (texte, images, ou les deux).';
 
 /**
  * « Mon journal » G&L : lecture-first, édition ciblée, impression livre.
@@ -155,8 +157,7 @@ export function GLPlayerJournalView({ gameState, auth = null, onNavigateTab }) {
           <p className="gl-hint">Ton journal est encore vide. Deux façons de le remplir :</p>
           <ul className="gl-hint">
             <li>
-              <strong>Écris un article</strong> — clique sur « + Nouvel article » (texte, images, ou
-              les deux).
+              <strong>Écris un article</strong> — {NOUVEL_ARTICLE}
             </li>
             <li>
               <strong>Ajoute ce que tu as lu</strong> — {JOURNAL_AJOUT}

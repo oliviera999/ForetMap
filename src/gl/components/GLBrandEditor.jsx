@@ -108,7 +108,6 @@ export function GLBrandEditor({ value, onChange, onStatus, disabled = false }) {
 
   return (
     <section className="gl-form">
-      <h3>Charte visuelle GL</h3>
       <p className="gl-hint">
         Ajustez les couleurs, les images hero/cartes, puis recadrez chaque slot selon votre besoin.
       </p>

@@ -82,6 +82,11 @@ function initialFromPolicy(policy, site, canInherit) {
   };
 }
 
+/** Les mots d'une valeur héritée (« Toute la fiche »), jamais sa clé (« resource »). */
+function libelleDe(libelles, value) {
+  return libelles[value] ?? value;
+}
+
 /**
  * Éditeur partagé des politiques de conditionnement (site / type / ressource).
  */
@@ -414,7 +419,10 @@ export function GatingPolicyEditor({
                 {o.value === INHERIT_VALUE
                   ? inheritHint(
                       'cooldownScope',
-                      parentVal('cooldown_scope', 'cooldownScope') ?? siteSession.cooldownScope,
+                      libelleDe(
+                        COOLDOWN_SCOPE_LABELS,
+                        parentVal('cooldown_scope', 'cooldownScope') ?? siteSession.cooldownScope,
+                      ),
                       layer === 'resource' && parentSession ? 'type' : 'site',
                     )
                   : o.label}
@@ -439,8 +447,11 @@ export function GatingPolicyEditor({
                   {o.value === INHERIT_VALUE
                     ? inheritHint(
                         'granularity',
-                        parentVal('granularity', 'granularity', layer === 'resource') ??
-                          siteSession.granularity,
+                        libelleDe(
+                          GRANULARITY_LABELS,
+                          parentVal('granularity', 'granularity', layer === 'resource') ??
+                            siteSession.granularity,
+                        ),
                         layer === 'resource' ? 'type ou chapitre' : 'site',
                       )
                     : GRANULARITY_LABELS[o.value] || o.label}
@@ -461,7 +472,17 @@ export function GatingPolicyEditor({
       ) : null}
 
       {typeof onSave === 'function' ? (
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={handleSave}>
+        // `.btn` n'existe que dans ForêtMap : G&L prend le bouton commun, aux couleurs du jeu.
+        <button
+          type="button"
+          className={
+            product === 'gl'
+              ? 'shared-btn shared-btn--primary gl-btn gl-btn--primary'
+              : 'btn btn-primary'
+          }
+          disabled={busy}
+          onClick={handleSave}
+        >
           {busy ? 'Enregistrement…' : 'Enregistrer la politique'}
         </button>
       ) : null}

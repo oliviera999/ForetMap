@@ -154,8 +154,31 @@ describe('sonsDuTour', () => {
     ).toEqual([]);
   });
 
-  test('S3 : l’oiseau se pose avec la fouille ou la sonde, sans attendre le carnet', () => {
-    expect(sons([{ id: 2, eventType: 'fouille', teamId: 3 }])).toEqual(['oiseau-pose']);
+  test('chaque sort porte son code jusqu’au son ; les dés montrés se taisent ici', () => {
+    const events = [
+      { id: 2, eventType: 'spell_cast', teamId: 3, payload: { spellCode: 'SL038' } },
+      { id: 3, eventType: 'dice_roll', teamId: 3 },
+    ];
+    const dus = (options) =>
+      sonsDuTour({
+        avant: instantaneDesSons({ events: base }),
+        apres: instantaneDesSons({ events: [...base, ...events] }),
+        surface: 'projection',
+        teams: [{ id: 3, type: 'unicorn' }],
+        ...options,
+      });
+    expect(dus({})).toEqual([
+      { kind: 'sort-lance', options: { sort: 'SL038' } },
+      { kind: 'des', options: { people: 'unicorn' } },
+    ]);
+    expect(dus({ desMontres: true })[1]).toEqual({
+      kind: 'des-montres',
+      options: { roulent: false },
+    });
+  });
+
+  test('S3 : la fouille remue la terre, l’oiseau se pose avec la sonde ou la réparation', () => {
+    expect(sons([{ id: 2, eventType: 'fouille', teamId: 3 }])).toEqual(['fouille']);
     expect(sons([{ id: 2, eventType: 'chasse_sonde', teamId: 3 }])).toEqual(['oiseau-pose']);
     expect(sons([{ id: 2, eventType: 'page_reparee', teamId: 3 }])).toEqual(['oiseau-pose']);
   });
@@ -164,7 +187,7 @@ describe('sonsDuTour', () => {
     const autre = { surface: 'tablette', teamId: 2 };
     for (const [eventType, kind, payload] of [
       ['dice_roll', 'des', {}],
-      ['fouille', 'oiseau-pose', {}],
+      ['fouille', 'fouille', {}],
       ['qcm_answer', 'bonne-reponse', { correct: true }],
       ['pas_encore', 'pas-encore', {}],
       ['page_trouvee', 'page-trouvee', { rang: 1 }],

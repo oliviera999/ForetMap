@@ -32,6 +32,26 @@ describe('GLProjectionPagesEnAttente', () => {
     expect(findForbiddenString(bloc)).toBeNull();
   });
 
+  test('lecture seule, quatre pages et plus : les titres à la suite, par peuple qui les attend', () => {
+    const page = (titre, type) => ({ titre, etat: 'trouvee', trouveePar: { type } });
+    render(
+      <GLProjectionPagesEnAttente
+        carnet={{
+          pages: [
+            page('La source', 'unicorn'),
+            page('Le gué', 'gnome'),
+            page('La mare', 'unicorn'),
+            page('Le vent', 'unicorn'),
+          ],
+        }}
+      />,
+    );
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Attendent les Gnomes : La source · La mare · Le vent',
+      'Attend les Licornes : Le gué',
+    ]);
+  });
+
   test('aucune page en attente : rien', () => {
     const { container } = render(
       <GLProjectionPagesEnAttente

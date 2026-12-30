@@ -24,6 +24,11 @@ import {
 } from '../utils/glBoardPath.js';
 import { buildSpellCastResultViewModel } from '../utils/glSpellCastRules.js';
 import { clampDiceCount, rollDice } from '../utils/glVirtualDice.js';
+import {
+  compteDeLaPartie,
+  lirePartieOuverte,
+  noterPartieOuverte,
+} from '../utils/glPartieOuverte.js';
 
 /**
  * Chapitre servi à un invité (vitrine, décision I8 du 24/11/2026) : celui du plus petit
@@ -72,10 +77,34 @@ export function useGlGameRuntime({
 }) {
   const [chapters, setChapters] = useState([]);
   const [classes, setClasses] = useState([]);
-  const [activeGameId, setActiveGameId] = useState(null);
+  // Un prof retrouve, au rechargement, la partie qu'il avait ouverte dans cet onglet.
+  const compteProf = isAdmin && token ? compteDeLaPartie(auth) : null;
+  const [activeGameId, setActiveGameId] = useState(() => lirePartieOuverte(compteProf));
+  // Partie rouverte d'office, pas encore relue : refusée ou disparue, elle s'oublie sans erreur.
+  const [partieRouverte, setPartieRouverte] = useState(activeGameId);
   const [gameState, setGameState] = useState(null);
   const [gameplaySettings, setGameplaySettings] = useState(GL_DEFAULT_GAMEPLAY);
   const [selectedTeamId, setSelectedTeamId] = useState(null);
+  // Un autre compte de prof se connecte sans que le shell se démonte (autre onglet du
+  // navigateur) : la partie du précédent ne reste pas à l'écran. La vue d'un élève prise par le
+  // prof (`compteProf` nul) garde, elle, la partie.
+  const [dernierCompteProf, setDernierCompteProf] = useState(compteProf);
+  if (compteProf && compteProf !== dernierCompteProf) {
+    setDernierCompteProf(compteProf);
+    if (dernierCompteProf || !activeGameId) {
+      const notee = lirePartieOuverte(compteProf);
+      setPartieRouverte(notee);
+      setActiveGameId(notee);
+      setGameState(null);
+      setSelectedTeamId(null);
+    }
+  }
+  const partieNoteeRef = useRef(activeGameId);
+  useEffect(() => {
+    if (!compteProf || partieNoteeRef.current === activeGameId) return;
+    partieNoteeRef.current = activeGameId;
+    noterPartieOuverte(compteProf, activeGameId);
+  }, [compteProf, activeGameId]);
   const [mapNextTurnBusy, setMapNextTurnBusy] = useState(false);
   const [modules, setModules] = useState(GL_MODULE_DEFAULTS);
   const [glProfile, setGlProfile] = useState(null);
@@ -83,6 +112,10 @@ export function useGlGameRuntime({
   /** Le chapitre de la vitrine et ses cases (`{ chapter, markers }`), lus une seule fois (D15). */
   const [guestPlateau, setGuestPlateau] = useState(null);
   const guestChapter = guestPlateau?.chapter || null;
+  /** Ce qui est arrivé du serveur (réponse ou échec) : modules et profil, réglages, partie. */
+  const [compteLu, setCompteLu] = useState(false);
+  const [reglagesLus, setReglagesLus] = useState(false);
+  const [partieLue, setPartieLue] = useState(false);
   const [spellCastResult, setSpellCastResult] = useState(null);
   const lastShownSpellCastEventIdRef = useRef(null);
 
@@ -113,6 +146,8 @@ export function useGlGameRuntime({
       setGameplaySettings({ ...GL_DEFAULT_GAMEPLAY, ...next });
     } catch (_) {
       // toggles silencieusement défaut
+    } finally {
+      setReglagesLus(true);
     }
   }, [token, isGuest]);
 
@@ -210,6 +245,7 @@ export function useGlGameRuntime({
       setGlConfig(configData || {});
       setGlSocketIoAllowWebsocket(configData?.realtime?.allow_websocket === true);
       setGlProfile(profileData?.profile || null);
+      setCompteLu(true);
       if (profileData?.auth) {
         updateSession({ auth: profileData.auth });
         const nextGameId =
@@ -244,6 +280,8 @@ export function useGlGameRuntime({
   // un numéro ; seule la réponse du plus récent s'applique, erreur comprise.
   // Rend `'ok'` ou `'erreur'` quand la réponse s'applique, `null` sinon (relecture dépassée).
   const reloadSeqRef = useRef(0);
+  const partieRouverteRef = useRef(null);
+  partieRouverteRef.current = partieRouverte;
   const reloadGame = useCallback(async () => {
     const seq = ++reloadSeqRef.current;
     if (isGuest || !activeGameId) return null;
@@ -253,12 +291,20 @@ export function useGlGameRuntime({
     try {
       const data = await apiGL(`/api/gl/games/${activeGameId}`);
       if (seq !== reloadSeqRef.current) return null;
+      setPartieRouverte(null);
       const vm = toGameViewModel(data);
       setGameState(vm ? { ...vm, demandeA } : vm);
+      setPartieLue(true);
       setError('');
       return 'ok';
     } catch (err) {
       if (seq !== reloadSeqRef.current) return null;
+      setPartieLue(true);
+      if (partieRouverteRef.current === activeGameId && [403, 404].includes(err?.status)) {
+        setPartieRouverte(null);
+        setActiveGameId(null);
+        return null;
+      }
       setError(err.message || 'Chargement partie impossible');
       return 'erreur';
     }
@@ -626,15 +672,17 @@ export function useGlGameRuntime({
     !boardMovement.isNumberedPath &&
     !myTeamHasMovedThisRound;
 
+  // En « Tenir à deux », le plateau d'un élève n'ouvre plus ses propres fenêtres de case, ni
+  // « Proposer une action » : chaque geste passe par la carte du moment.
+  const tenirEnabled = !!gameState?.tenir?.enabled;
   const canRequestAction = useMemo(
     () =>
       !isGuest &&
+      !tenirEnabled &&
       computeCanRequestAction({ showStaffAdminUi, gameplaySettings, auth, currentTeamId }),
-    [isGuest, showStaffAdminUi, gameplaySettings, auth, currentTeamId],
+    [isGuest, tenirEnabled, showStaffAdminUi, gameplaySettings, auth, currentTeamId],
   );
 
-  // En « Tenir à deux », le plateau d'un élève n'ouvre plus ses propres fenêtres de case.
-  const tenirEnabled = !!gameState?.tenir?.enabled;
   const markerArrivalEnabled = useMemo(
     () =>
       computeMarkerArrivalEnabled({
@@ -669,7 +717,18 @@ export function useGlGameRuntime({
     ],
   );
 
+  /** Sait-on quels onglets existent ? Sans partie, il n'y en a pas à attendre. */
+  const donneesConnues = useMemo(
+    () => ({
+      modules: compteLu,
+      reglages: reglagesLus,
+      partie: compteLu && (!activeGameId || partieLue),
+    }),
+    [compteLu, reglagesLus, partieLue, activeGameId],
+  );
+
   return {
+    donneesConnues,
     // Données de référence & état de partie
     chapters,
     classes,

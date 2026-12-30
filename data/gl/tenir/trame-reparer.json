@@ -18,7 +18,7 @@
   "fragile": ["VU", "NT"],
   "pas_menace": ["LC"],
   "ignorer": ["NE", "DD"],
-  "consigne": "Range les 6 espèces du plateau : en danger, fragile, pas menacée. La liste est écrite ici (a_classer) : l'app ne la tire pas au hasard et ne lit pas le statut en base."
+  "consigne": "Range les 6 espèces de ce monde : en danger, fragile, pas menacée. La liste est écrite ici (a_classer) : l'app ne la tire pas au hasard et ne lit pas le statut en base."
  },
  "chapitres": [
   {

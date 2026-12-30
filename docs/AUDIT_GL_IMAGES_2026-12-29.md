@@ -224,7 +224,7 @@ Non servies, à refaire seulement si on veut les employer : `joie_foret_pluie-de
 1. Ajouter l'alias d'ep-I-15. **Traité** (§ 2).
 2. Donner à ep-I-12 et ep-III-01 une image de taïga (`biome-realiste_taiga` ou `recit_04-chap4_taiga-marche-neige`).
 3. Retirer la coupe d'hiver de page-toundra-ete.
-4. Ranger la bonne peinture du plateau 4 sous la clé `plateau-4_fond` : cette clé manque dans la médiathèque alors que le registre des biomes y renvoie.
+4. Ranger la bonne peinture du plateau 4 sous la clé `plateau-4_fond` : cette clé manque dans la médiathèque alors que le registre des biomes y renvoie. **Traité** le 30/12/2026 (indices peints).
 5. Plateau 4 : ajouter les accents de DÉPART et ARRIVÉE, effacer la tache grise.
 6. Effacer les étoiles Gemini et les fausses signatures, d'abord sur les images servies.
 

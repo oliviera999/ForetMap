@@ -85,7 +85,7 @@ test('les dix textes posés en prod le 08/12 sont ceux du catalogue (DEC-115)', 
     SL004: "Pendant l'activité, votre équipe pose une question de plus au prof.",
     SL010: "Tu rends un travail plus tard, avec l'accord du prof.",
     SL018: "Le but de l'année : un vert + au bulletin, donné par le prof.",
-    SL049: 'Tu choisis ton équipe pour le prochain chapitre.',
+    SL049: 'Tu choisis ton équipe pour le prochain monde.',
     SL021: '30 secondes pour demander conseil à une autre équipe.',
   };
   const parCode = new Map(sorts.map((s) => [s.code, s]));

@@ -5,7 +5,7 @@ import { GLGlossaryView } from './GLGlossaryView.jsx';
 import { GLSousOnglets, panneauDeSousOnglet } from './GLSousOnglets.jsx';
 
 /**
- * Onglet « La nature » : les biomes (écosystèmes), les espèces (biodiversité), les mots
+ * Onglet « La nature » : les biomes (`ecosystemes`), les espèces (`biodiversite`), les mots
  * (glossaire scientifique).
  */
 export function GLNatureView({
@@ -49,6 +49,7 @@ export function GLNatureView({
             onOpenGlossaryTerm={onOpenGlossaryTerm}
             focusEcosystemSlug={ecosystemFocusSlug}
             onEcosystemFocusHandled={onEcosystemFocusHandled}
+            staff={canManageContent}
           />
         ) : null}
         {activeSubTab === 'biodiversite' ? (

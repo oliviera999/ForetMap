@@ -1,4 +1,4 @@
-import { guillemetsInsecables } from '../utils/glGuillemets.js';
+import { typographieInsecable } from '../utils/glGuillemets.js';
 
 /**
  * Les textes de « Mes pages » et de la page du soir (chantier « pages »,
@@ -10,7 +10,7 @@ export const MES_PAGES_TEXTES = Object.freeze({
   neuve: 'neuve',
   dorment: 'D’autres pages dorment encore dans ce monde.',
   vide: 'Tes pages arriveront ici. La première t’attend peut-être dans une fiche d’espèce.',
-  taPhrase: (phrase) => guillemetsInsecables(`Ta phrase : « ${phrase} »`),
+  taPhrase: (phrase) => typographieInsecable(`Ta phrase : « ${phrase} »`),
   pagesNeuves: (n) =>
     Number(n) === 1 ? '1 page neuve dans ton carnet.' : `${n} pages neuves dans ton carnet.`,
 });

@@ -75,7 +75,7 @@ function GLSpellCatalogPanel({ categorySlug, categoryNom, spellCodes, duChapitre
   if (items.length === 0) {
     return (
       <p className="gl-hint">
-        Aucun sort de la catégorie « {categoryNom || categorySlug} » pour ce chapitre.
+        Aucun sort de la catégorie « {categoryNom || categorySlug} » pour ce monde.
       </p>
     );
   }

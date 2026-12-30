@@ -195,15 +195,15 @@ describe('GLCarnetClasseView', () => {
       <GLCarnetClasseView chasse={avec({ utilisees: 1, plafond: 4, restantes: 3 })} />,
     );
     expect(screen.getByTestId('gl-carnet-veillee-pages').textContent).toBe(
-      'En veillée : encore 3 pages à gagner cette semaine.',
+      'En veillée : encore 3 pages possibles cette semaine.',
     );
     rerender(<GLCarnetClasseView chasse={avec({ utilisees: 3, plafond: 4, restantes: 1 })} />);
     expect(screen.getByTestId('gl-carnet-veillee-pages').textContent).toContain(
-      'encore 1 page à gagner',
+      'encore 1 page possible',
     );
     rerender(<GLCarnetClasseView chasse={avec({ utilisees: 4, plafond: 4, restantes: 0 })} />);
     expect(screen.getByTestId('gl-carnet-veillee-pages').textContent).toContain(
-      'tu as gagné toutes tes pages de la semaine',
+      'tes pages de la semaine sont toutes là',
     );
     expect(container.textContent).not.toMatch(FORBIDDEN);
     rerender(<GLCarnetClasseView chasse={avec(null)} />);

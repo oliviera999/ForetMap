@@ -114,3 +114,25 @@ test('paysage sonore : chaque milieu joué a le sien, léger, déclaré, et ses 
     }
   }
 });
+
+test('sons enregistrés du jeu : déclarés, libres de droits, courts, légers et au même niveau', async () => {
+  const { GL_SONS_ENREGISTRES, urlDuSon } = await import('../src/gl/utils/glSonsEnregistres.js');
+  const cles = Object.keys(GL_SONS_ENREGISTRES);
+  assert.deepEqual(
+    [...declarees.keys()].filter((c) => c.startsWith('son:')).sort(),
+    cles.map((c) => `son:${c}`).sort(),
+  );
+  let poids = 0;
+  for (const cle of cles) {
+    const p = declarees.get(`son:${cle}`);
+    assert.equal(p.fichier, `public${urlDuSon(cle)}`);
+    assert.equal(p.licence, 'cc0', `${cle} : aucun crédit n’est montré, seul le CC0 convient`);
+    assert.match(p.source || '', /^https:\/\/freesound\.org\/s\/\d+\/$/, `${cle} : source`);
+    assert.equal(p.dureeSecondes, GL_SONS_ENREGISTRES[cle], `${cle} : durée`);
+    assert.ok(p.dureeSecondes <= 2.1, `${cle} : trop long`);
+    assert.ok(Math.abs(p.lufs + 20) <= 1.6, `${cle} : niveau`);
+    poids += statSync(join(__dirname, '..', p.fichier)).size;
+  }
+  // Tous chargés au premier toucher d'une tablette.
+  assert.ok(poids < 260_000, `${poids} octets`);
+});

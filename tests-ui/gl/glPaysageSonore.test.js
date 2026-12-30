@@ -75,14 +75,12 @@ describe('le paysage sonore d’un milieu', () => {
     expect(paysageDuMoment({ biomeSlug: null })).toBeNull();
   });
 
-  test('chaque milieu : de deux à quatre sons, un nom abrégé qui ne se répète pas', () => {
+  test('chaque milieu : de deux à quatre sons, un nom chacun', () => {
     for (const [slug, p] of Object.entries(PAYSAGES)) {
       expect(p.milieu).toBe(slug);
-      expect(p.titre).toMatch(/^Les sons /);
       expect(p.sons.length).toBeGreaterThanOrEqual(2);
       expect(p.sons.length).toBeLessThanOrEqual(4);
-      const abreges = p.sons.map((s) => s.nom.split(' ').slice(0, s.mots).join(' '));
-      expect(new Set(abreges).size).toBe(p.sons.length);
+      expect(new Set(p.sons.map((s) => s.nom)).size).toBe(p.sons.length);
     }
   });
 

@@ -187,6 +187,19 @@
   border-radius: var(--gl-radius-md);
   background: var(--gl-accent-info);
 }
+/* Sur ce bleu clair, l'encre douce commune ne tient que 4,04:1 (4,5 demandé). */
+.gl-gameplay-block
+  :is(
+    .hint,
+    .muted,
+    .fm-field__hint,
+    .fm-surface-field__hint,
+    .fm-label--filter,
+    .fm-table th,
+    .fm-data-card-label
+  ) {
+  color: var(--gl-color-text-muted);
+}
 
 .gl-gameplay-block h3 {
   margin-top: 0;
@@ -1070,10 +1083,15 @@
   margin: 12px 0;
 }
 
-.gl-mascots-controls label {
-  display: flex;
+/* Un champ commun et son libellé sur une même ligne (rangée de commandes). */
+.gl-champ-en-ligne {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+.gl-champ-en-ligne > :is(.gl-select, .gl-input) {
+  width: auto;
 }
 
 .gl-mascots-filters {
@@ -1083,7 +1101,7 @@
 
 .gl-mascots-filters button {
   padding: 6px 12px;
-  min-height: 36px;
+  min-height: var(--gl-tap-target);
   border: 1px solid color-mix(in srgb, var(--surface-plain) 55%, var(--gl-color-primary) 45%);
   background: color-mix(in srgb, var(--surface-plain) 76%, var(--gl-color-secondary) 24%);
   color: var(--gl-color-primary);
@@ -1216,15 +1234,54 @@ details.admin-section > summary {
   min-height: 44px;
   padding: 4px 12px;
   color: var(--gl-color-primary);
+  gap: 4px 12px;
 }
 
-details.admin-section > summary > h3 {
+details.admin-section > summary > :is(h3, h5) {
   margin: 0;
   font-size: inherit;
 }
 
 details.admin-section > summary::after {
   color: inherit;
+}
+
+.gl-admin-section__resume {
+  flex: 1;
+  min-width: 0;
+  color: var(--gl-color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-regular);
+}
+
+/* Politique de conditionnement (`GatingPolicyEditor`, partagé) : son habillage de ForêtMap vit
+   dans `src/index.css`, que G&L ne charge pas. */
+.gating-policy-editor {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius-md);
+  background: var(--surface-plain);
+}
+
+.gating-policy-editor > .gl-btn {
+  justify-self: start;
+}
+
+.gating-policy-editor__section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.gating-policy-editor__section legend {
+  margin-bottom: 4px;
+  font-weight: var(--fw-semibold);
 }
 
 .admin-section__body {

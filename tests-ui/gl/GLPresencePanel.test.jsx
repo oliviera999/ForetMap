@@ -74,4 +74,21 @@ describe('GLPresencePanel — « Il manque quelqu’un ? »', () => {
     );
     expect(container.textContent).toBe('');
   });
+
+  test('le prénom, comme sur les bourses ; le pseudo quand deux élèves portent le même', () => {
+    render(
+      <GLPresencePanel
+        presence={{ confirmee: false, absents: [1] }}
+        mates={[
+          { playerId: 1, pseudo: 'joueur-a', firstName: 'Ada' },
+          { playerId: 2, pseudo: 'joueur-b', firstName: 'Noé' },
+          { playerId: 3, pseudo: 'joueur-c', firstName: 'Noé' },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Il manque quelqu’un ?' }));
+    expect(screen.getByRole('button', { name: /^Ada/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /joueur-a/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /^joueur-b/ })).toBeTruthy();
+  });
 });

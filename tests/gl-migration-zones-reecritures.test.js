@@ -39,7 +39,7 @@ const PROD = [
   ).questions,
   ...JSON.parse(
     fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'gl-questions-zones-p2-p4.json'), 'utf8'),
-  ),
+  ).filter((q) => q.question_code !== 'QCM0664'), // posée par une migration plus récente
 ];
 const CODES = PROD.map((q) => q.question_code);
 const CHAMPS = [

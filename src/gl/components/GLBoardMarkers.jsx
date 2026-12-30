@@ -66,6 +66,8 @@ export function GLBoardMarkers({
    * plus d'emoji. Faux ailleurs (jeu classique, éditeur, interrupteur coupé) : rien ne change.
    */
   graves = false,
+  /** Le plus grand diamètre de chaque case, en px (`diametresMaxDesCases`), ou `null`. */
+  diametresMax = null,
 }) {
   const resolveIconUrl = useResolveGlMarkerIconDisplayUrl();
   if (!Array.isArray(markers) || markers.length === 0) return null;
@@ -80,6 +82,8 @@ export function GLBoardMarkers({
       graves ? `${className}--grave` : `gl-board-marker--${appearance.displayMode}`,
     ];
     if (isSelected) classes.push('is-selected');
+    const diametreMax = diametresMax?.get(Number(marker.id));
+    if (diametreMax > 0) classes.push('gl-board-marker--bornee');
     // Le symbole gravé dit la sorte de la case : son mot (« Question », « Trame »…) reste dans
     // le nom du repère et son infobulle, ajouté quand le libellé ne le porte pas déjà.
     const nomDuRepere =
@@ -103,6 +107,7 @@ export function GLBoardMarkers({
         style={{
           left: `${markerValue(marker, 'x_pct')}%`,
           top: `${markerValue(marker, 'y_pct')}%`,
+          ...(diametreMax > 0 ? { '--gl-case-max': `${diametreMax.toFixed(1)}px` } : {}),
         }}
         title={ariaLabel}
         aria-label={ariaLabel}

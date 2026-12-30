@@ -17,13 +17,13 @@ describe('GLSpeciesCatalog', () => {
   test('sans biome : le staff lit le message d’administration', () => {
     render(<GLSpeciesCatalog biomes={[]} isStaff />);
     expect(screen.getByText(/Aucun biome du catalogue/i)).toBeInTheDocument();
-    expect(screen.getByText(/Un MJ peut en choisir/i)).toBeInTheDocument();
+    expect(screen.getByText(/Le prof peut en choisir/i)).toBeInTheDocument();
   });
 
   test('sans biome : un élève ou un invité lit « Les espèces de ce monde arrivent bientôt. »', () => {
     render(<GLSpeciesCatalog biomes={[]} />);
     expect(screen.getByText('Les espèces de ce monde arrivent bientôt.')).toBeInTheDocument();
-    expect(screen.queryByText(/Un MJ peut en choisir/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Le prof peut en choisir/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Aucun biome du catalogue/i)).not.toBeInTheDocument();
   });
 
@@ -50,6 +50,26 @@ describe('GLSpeciesCatalog', () => {
     const sources = [...container.querySelectorAll('img')].map((i) => i.getAttribute('src'));
     expect(sources[0]).toBe('/uploads/gl_species/SP0001.webp?s=abc');
     expect(decodeURIComponent(sources[1])).toContain('https://example.com/b.jpg');
+  });
+
+  test.each([
+    [1, '1 espèce'],
+    [2, '2 espèces'],
+  ])('le compte s’accorde (%i)', async (n, attendu) => {
+    vi.mocked(apiGL).mockResolvedValue({
+      biome: { slug: 'sahara', nom: 'Désert chaud (Sahara)' },
+      items: Array.from({ length: n }, (_, i) => ({
+        species_code: `SP000${i}`,
+        type: 'faune',
+        nom_commun: `Animal ${i}`,
+      })),
+    });
+    const { container } = render(
+      <GLSpeciesCatalog biomes={[{ slug: 'sahara', nom: 'Désert chaud (Sahara)' }]} />,
+    );
+    await screen.findByText('Animal 0');
+    expect(container.textContent).toContain(`— ${attendu}Les animaux`);
+    expect(container.textContent).not.toContain('(s)');
   });
 
   test('DEC-118 : les animaux puis les plantes, en tuiles compactes, sans nom latin', async () => {
@@ -109,7 +129,7 @@ describe('GLSpeciesCatalog', () => {
     );
     expect(screen.getByRole('tab', { name: 'Désert chaud (Sahara)' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Toundra arctique' })).toBeInTheDocument();
-    expect(screen.getByText(/Écosystèmes de ce chapitre/i)).toBeInTheDocument();
+    expect(screen.getByText(/Biomes de ce monde/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByText('Fennec')).toBeInTheDocument();
     });

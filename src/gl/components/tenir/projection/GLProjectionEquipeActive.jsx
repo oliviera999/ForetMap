@@ -59,6 +59,7 @@ export function GLProjectionEquipeActive({
           restantSecondes={temps.restantSecondes}
           enPause={false}
           doneHint="le sablier a sonné"
+          discret
           className="gl-projection__sablier-equipe"
           testId="gl-projection-sablier-equipe"
           onDone={onSablierFini}

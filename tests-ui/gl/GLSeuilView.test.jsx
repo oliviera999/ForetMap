@@ -731,10 +731,44 @@ describe('buildSeuilSuggestions', () => {
     expect(out.map((s) => s.id)).toEqual(['carnet', 'species', 'spell']);
   });
 
+  // T4 (30/12/2026) : « Ce soir, tu peux… » se continue par un verbe à l'infinitif.
+  test('chaque libellé finit la phrase du titre', () => {
+    const sansSort = { ...makeView(), grimoire: [] };
+    sansSort.expedition = { ...sansSort.expedition, gameStatus: 'live' };
+    const eteint = { ...allModules, loreCarnetEnabled: false };
+    const libelles = [
+      ...buildSeuilSuggestions(makeView(), allModules),
+      ...buildSeuilSuggestions(sansSort, allModules),
+      ...buildSeuilSuggestions(sansSort, eteint),
+    ].map((s) => s.label);
+    expect(libelles).toContain('étudier une espèce dans La nature');
+    expect(libelles).toContain('rejoindre ton expédition sur le chemin');
+    for (const l of libelles) expect(l).toMatch(/^\p{Ll}+(er|re|ir) /u);
+  });
+
   test('ne propose jamais un onglet dont le module est éteint', () => {
     const modules = { ...allModules, loreCarnetEnabled: false, playerJournalEnabled: false };
     const out = buildSeuilSuggestions(makeView(), modules);
     expect(out.map((s) => s.id)).toEqual(['lore', 'species', 'spell']);
+  });
+});
+
+describe('GLSeuilView — les mots du voyage (T2)', () => {
+  test('« Quatrième monde · Grand Nord », jamais « Chapitre 4 »', async () => {
+    const vue = makeView();
+    vue.expedition = {
+      ...vue.expedition,
+      chapterTitle: 'Chapitre 4 — Grand Nord',
+      chapterPlateau: 4,
+    };
+    vue.traversees = [
+      { ...vue.traversees[0], chapterTitle: 'Chapitre 2 — Aride chaud', chapterPlateau: 2 },
+    ];
+    apiGL.mockResolvedValueOnce(vue);
+    const { container } = render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
+    expect(await screen.findByText(/Quatrième monde · Grand Nord/)).toBeInTheDocument();
+    expect(screen.getByText(/Deuxième monde · Aride chaud/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/chapitre/i);
   });
 });
 
