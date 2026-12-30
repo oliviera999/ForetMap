@@ -14,7 +14,7 @@ export const LEGACY_BASENAME_ALIASES = {
   'scene-ch3-silence-vent': 'recit_03-chap3_foret-automne-le-silence',
   'scene-ch4-campement-selene': 'recit_04-chap4_dernier-campement-carnet',
   'scene-ch5-grotte-glace': 'recit_05-chap5_abri-de-glace-lecture-carnet',
-  'scene-copiste-bougie': 'intro_02_le-copiste',
+  'scene-copiste-bougie': 'intro_01_la-boite',
   'plateau-1-tropiques-africains': 'plateau-1_tropiques-africains',
   'plateau-2-sahara-mediterranee': 'plateau-2_sahara-mediterranee',
   'plateau-3-forets-landes-atlantiques': 'plateau-3_forets-landes-atlantiques',
