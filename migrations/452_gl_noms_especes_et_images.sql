@@ -17,26 +17,26 @@ SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 -- reste. Idempotente, aucun DROP. `photo_locale` remis à NULL : le rapatriement reprend la photo.
 -- =====================================================================
 
--- 1) Les fiches : le nom affiché, puis les mots-clés de la recherche.
+-- 1) Les fiches : le nom affiché, puis les mots-clés (l'ancien nom reste cherchable).
 UPDATE gl_species SET nom_commun = 'Acacia raddiana'
  WHERE species_code = 'SP0014' AND BINARY nom_commun = BINARY 'Acacia gommier';
-UPDATE gl_species SET mots_cles = CONCAT('Acacia raddiana, ', SUBSTRING(mots_cles, CHAR_LENGTH('Acacia gommier, ') + 1))
+UPDATE gl_species SET mots_cles = CONCAT('Acacia raddiana, ', mots_cles)
  WHERE species_code = 'SP0014' AND LOCATE(BINARY 'Acacia gommier, ', mots_cles) = 1;
 UPDATE gl_species SET nom_commun = 'Pommier de Sodome'
  WHERE species_code = 'SP0018' AND BINARY nom_commun = BINARY 'Sodome (pomme de Sodome)';
-UPDATE gl_species SET mots_cles = CONCAT('Pommier de Sodome, ', SUBSTRING(mots_cles, CHAR_LENGTH('Sodome, ') + 1))
+UPDATE gl_species SET mots_cles = CONCAT('Pommier de Sodome, ', mots_cles)
  WHERE species_code = 'SP0018' AND LOCATE(BINARY 'Sodome, ', mots_cles) = 1;
 UPDATE gl_species SET nom_commun = 'Palmier nipa'
  WHERE species_code = 'SP0135' AND BINARY nom_commun = BINARY 'Nipa palm';
-UPDATE gl_species SET mots_cles = CONCAT('Palmier nipa, ', SUBSTRING(mots_cles, CHAR_LENGTH('Nipa palm, ') + 1))
+UPDATE gl_species SET mots_cles = CONCAT('Palmier nipa, ', mots_cles)
  WHERE species_code = 'SP0135' AND LOCATE(BINARY 'Nipa palm, ', mots_cles) = 1;
 UPDATE gl_species SET nom_commun = 'Fétuque du Valais'
  WHERE species_code = 'SP0208' AND BINARY nom_commun = BINARY 'Festuca de Sibérie';
-UPDATE gl_species SET mots_cles = CONCAT('Fétuque du Valais, ', SUBSTRING(mots_cles, CHAR_LENGTH('Festuca de Sibérie, ') + 1))
+UPDATE gl_species SET mots_cles = CONCAT('Fétuque du Valais, ', mots_cles)
  WHERE species_code = 'SP0208' AND LOCATE(BINARY 'Festuca de Sibérie, ', mots_cles) = 1;
 UPDATE gl_species SET nom_commun = 'Tarier pâtre'
  WHERE species_code = 'SP0236' AND BINARY nom_commun = BINARY 'Traquet pâtre';
-UPDATE gl_species SET mots_cles = CONCAT('Tarier pâtre, ', SUBSTRING(mots_cles, CHAR_LENGTH('Traquet pâtre, ') + 1))
+UPDATE gl_species SET mots_cles = CONCAT('Tarier pâtre, ', mots_cles)
  WHERE species_code = 'SP0236' AND LOCATE(BINARY 'Traquet pâtre, ', mots_cles) = 1;
 UPDATE gl_species SET nom_scientifique = 'Curruca undata'
  WHERE species_code = 'SP0233' AND BINARY nom_scientifique = BINARY 'Sylvia undata';
@@ -44,6 +44,13 @@ UPDATE gl_species SET mots_cles = REPLACE(mots_cles, 'Sylvia undata, Sylvia,', '
  WHERE species_code = 'SP0233' AND LOCATE(BINARY 'Curruca', mots_cles) = 0;
 UPDATE gl_species SET anecdote = REPLACE(anecdote, 'Ses fruits servent à fabriquer le ''sucre de nipa'', traditionnel d''Indonésie et des Philippines.', 'La sève sucrée de ses tiges à fleurs sert à fabriquer le ''sucre de nipa'', traditionnel d''Indonésie et des Philippines.')
  WHERE species_code = 'SP0135';
+UPDATE gl_species SET observation_terrain = 'Au Sahara et au Sahel, souvent dans les lits d''oueds. Silhouette en parasol et longues épines blanches.'
+ WHERE species_code = 'SP0014'
+   AND BINARY observation_terrain = BINARY 'Très commun en savane et dans les déserts de l''Afrique de l''Est. Silhouette en parasol reconnaissable.';
+UPDATE gl_species SET observation_terrain = REPLACE(observation_terrain, 'Commune dans les zones', 'Commun dans les zones')
+ WHERE species_code = 'SP0018' AND nom_commun = 'Pommier de Sodome';
+UPDATE gl_species_interactions SET description = REPLACE(description, 'le traquet pâtre', 'le tarier pâtre')
+ WHERE LOCATE(BINARY 'le traquet pâtre', description) > 0;
 
 -- 2) Les questions : énoncé, choix, retours, légende et mots-clés.
 UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'Ses fruits servent à fabriquer le ''sucre de nipa'', traditionnel d''Indonésie et des Philippines.', 'La sève sucrée de ses tiges à fleurs sert à fabriquer le ''sucre de nipa'', traditionnel d''Indonésie et des Philippines.')
@@ -189,6 +196,18 @@ UPDATE gl_qcm_questions SET photo_credit = 'Ricardo Lima (iNaturalist)', photo_l
        photo_filename = '612828813.jpg',
        photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/612828813/large.jpg'
  WHERE question_code = 'GQCM0703' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/4/43/Tetracera_boomii_G._Aymard_C._-_Flickr_-_Alex_Popovkin%2C_Bahia%2C_Brazil_%2811%29.jpg';
+-- L'acacia du Sahara : la photo montrait une savane d'Afrique de l'Est (elle reste sur `SP0110`).
+UPDATE gl_species SET photo_credit = 'Antoine Thivolle (iNaturalist)', photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0/', photo_locale = NULL,
+       photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/762170156/large.jpg'
+ WHERE species_code = 'SP0014' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Acacia_tortilis_1.JPG/960px-Acacia_tortilis_1.JPG';
+UPDATE gl_qcm_questions SET photo_credit = 'Antoine Thivolle (iNaturalist)', photo_licence = 'CC BY 4.0',
+       photo_licence_url = 'https://creativecommons.org/licenses/by/4.0/',
+       photo_url_hd = 'https://inaturalist-open-data.s3.amazonaws.com/photos/762170156/original.jpg',
+       photo_description_url = 'https://www.inaturalist.org/observations/414060839',
+       photo_filename = '762170156.jpg',
+       photo_url = 'https://inaturalist-open-data.s3.amazonaws.com/photos/762170156/large.jpg'
+ WHERE question_code = 'GQCM0674' AND BINARY photo_url = BINARY 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Acacia_tortilis_1.JPG/960px-Acacia_tortilis_1.JPG';
 
 -- 4) Deux pages de la taïga montraient le désert de Gobi, et la toundra d'été la coupe de l'hiver.
 UPDATE gl_lore_feuillets SET image_url = '/uploads/media-library/image/gl-biome-taiga-scene-voyage.png'
@@ -197,3 +216,11 @@ UPDATE gl_lore_feuillets SET image_url = '/uploads/media-library/image/gl-biome-
 UPDATE gl_lore_feuillets SET image_coupe_url = NULL
  WHERE feuillet_code = 'page-toundra-ete'
    AND BINARY image_coupe_url = BINARY '/uploads/media-library/image/gl-coupe-toundra-neige-sol.png';
+
+-- 5) La fauvette pitchou a la tête grise et le dessous rougeâtre, pas de calotte rousse.
+UPDATE gl_qcm_questions SET question = 'Quel petit oiseau à la tête grise et au ventre rougeâtre est devenu rare, et montre qu''une lande est en bon état ?'
+ WHERE question_code = 'QCM0603'
+   AND BINARY question = BINARY 'Quel petit oiseau emblématique, à dos sombre et calotte rousse, est devenu rare et est un indicateur des landes en bon état ?';
+UPDATE gl_qcm_questions SET feedback_correct = REPLACE(feedback_correct, 'petit oiseau au dos sombre et à la calotte rousse', 'petit oiseau à la tête grise et au ventre rougeâtre'),
+       mots_cles = REPLACE(mots_cles, 'petit, emblématique, dos, sombre, calotte, rousse, devenu', 'petit, tête, grise, ventre, rougeâtre, devenu')
+ WHERE question_code = 'QCM0603';

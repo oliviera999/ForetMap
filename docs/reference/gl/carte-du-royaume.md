@@ -139,7 +139,7 @@ licence.
   - chouette hulotte : [iNaturalist](https://www.inaturalist.org/observations/41780280), Danemark, 9 avril 2020, domaine public
 - **Landes**
   - fauvette pitchou : [Yves Bas, iNaturalist](https://www.inaturalist.org/observations/266015834), Hérault, 16 février 2025, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
-  - traquet pâtre : [Yves Bas, iNaturalist](https://www.inaturalist.org/observations/339900677), Hérault, 21 février 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+  - tarier pâtre : [Yves Bas, iNaturalist](https://www.inaturalist.org/observations/339900677), Hérault, 21 février 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
   - grouse rouge : [Richard Littauer, iNaturalist](https://www.inaturalist.org/observations/107880012), Écosse, 4 mars 2022, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
   - engoulevent d'Europe : [iNaturalist](https://www.inaturalist.org/observations/364963395), Dordogne, 24 mai 2026, domaine public
 - **Taïga**

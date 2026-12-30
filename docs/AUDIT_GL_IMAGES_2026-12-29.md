@@ -38,6 +38,8 @@ jamais une créature.
   pâtre, Fétuque du Valais (`SP0208`), _Curruca undata_.
 - **La liane à eau** (`SP0043`) a une vraie photo de _Tetracera alnifolia_, prise à São Tomé (CC0). Identifiée par son seul
   auteur sur iNaturalist ; feuilles et fruits concordent avec les observations confirmées.
+- **L'acacia du Sahara** (`SP0014`) a une photo prise à Errachidia, au Maroc, et n'est plus dit « d'Afrique de l'Est ».
+- **La question de la fauvette pitchou** (`QCM0603`) décrivait une calotte rousse : la tête est grise.
 - **Quatre peintures réalistes** remplacent les cartes illustrées du Sahara, de la Méditerranée, de la forêt et de la lande.
   `ep-I-12` et `ep-III-01` montrent la taïga ; la page de la toundra d'été n'a plus la coupe de l'hiver.
 - **Icônes redétourées, symboles des cases foncés, « É » de « Équipe »** : `data/gl/medias-table/README.md`.
@@ -543,7 +545,7 @@ Contrôle des remplacements (tous vus, mais en vignette de 330 px au plus) :
 #### Légendes à revoir (la photo n'est pas en cause)
 
 - **SP0135 « Nipa palm »** : nom anglais ; écrire « Palmier nipa ».
-- **SP0014 « Acacia gommier » / Vachellia tortilis** : le nom français désigne d'ordinaire Senegalia senegal. La photo montre bien V. tortilis : écrire « Acacia faux-gommier ».
+- **SP0014 « Acacia gommier » / Vachellia tortilis** : le nom français désigne d'ordinaire Senegalia senegal. La photo montre bien V. tortilis : écrire « Acacia faux-gommier » (non retenu le 30/12 : « faux » est interdit à l'écran d'un élève ; « Acacia raddiana » à la place).
 - **SP0018 « Sodome (pomme de Sodome) »** : « Pommier de Sodome » est plus clair.
 - **SP0236 « Traquet pâtre »** : nom actuel « Tarier pâtre ».
 - **SP0233 Sylvia undata** : nom actuel Curruca undata (c'est aussi la catégorie Commons).

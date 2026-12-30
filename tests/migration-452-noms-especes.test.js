@@ -28,6 +28,9 @@ const COUPE_HIVER = '/uploads/media-library/image/gl-coupe-toundra-neige-sol.png
 const PHOTO_BRESIL =
   'https://upload.wikimedia.org/wikipedia/commons/4/43/Tetracera_boomii_G._Aymard_C._-_Flickr_-_Alex_Popovkin%2C_Bahia%2C_Brazil_%2811%29.jpg';
 
+const PHOTO_SAVANE =
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Acacia_tortilis_1.JPG/960px-Acacia_tortilis_1.JPG';
+
 before(async () => {
   await initSchema();
 });
@@ -82,12 +85,27 @@ test('les six fiches prennent leur nom, la recherche aussi, et un second passage
       await poserEspece(tx, code, { nom_commun: commun, nom_scientifique: latin, mots_cles: mots });
     }
     const attendu = [
-      ['SP0014', 'Acacia raddiana', 'Vachellia tortilis', 'Acacia raddiana, Vachellia'],
-      ['SP0018', 'Pommier de Sodome', 'Calotropis procera', 'Pommier de Sodome, Calotropis'],
-      ['SP0135', 'Palmier nipa', 'Nypa fruticans', 'Palmier nipa, Nypa'],
-      ['SP0208', 'Fétuque du Valais', 'Festuca valesiaca', 'Fétuque du Valais, Festuca'],
+      [
+        'SP0014',
+        'Acacia raddiana',
+        'Vachellia tortilis',
+        'Acacia raddiana, Acacia gommier, Vachellia',
+      ],
+      [
+        'SP0018',
+        'Pommier de Sodome',
+        'Calotropis procera',
+        'Pommier de Sodome, Sodome, Calotropis',
+      ],
+      ['SP0135', 'Palmier nipa', 'Nypa fruticans', 'Palmier nipa, Nipa palm, Nypa'],
+      [
+        'SP0208',
+        'Fétuque du Valais',
+        'Festuca valesiaca',
+        'Fétuque du Valais, Festuca de Sibérie, Festuca',
+      ],
       ['SP0233', 'Fauvette pitchou', 'Curruca undata', 'Fauvette pitchou, Curruca undata, Curruca'],
-      ['SP0236', 'Tarier pâtre', 'Saxicola rubicola', 'Tarier pâtre, Saxicola'],
+      ['SP0236', 'Tarier pâtre', 'Saxicola rubicola', 'Tarier pâtre, Traquet pâtre, Saxicola'],
     ];
     for (let passage = 0; passage < 2; passage += 1) {
       await passer(tx);
@@ -155,6 +173,34 @@ test('la liane à eau change de photo, avec son auteur ; la copie locale est à 
       [f.photo_credit, f.photo_licence, f.photo_locale],
       ['Ricardo Lima (iNaturalist)', 'CC0', null],
     );
+  });
+});
+
+test('l’acacia du Sahara : photo et milieu du Sahara ; le lien du busard suit le nouveau nom', async () => {
+  await dansUneTransactionAnnulee(async (tx) => {
+    await poserEspece(tx, 'SP0014', {
+      photo_url: PHOTO_SAVANE,
+      observation_terrain:
+        "Très commun en savane et dans les déserts de l'Afrique de l'Est. Silhouette en parasol reconnaissable.",
+    });
+    await poserEspece(tx, 'SP0110', { photo_url: PHOTO_SAVANE });
+    await poserEspece(tx, 'SP0236', {});
+    await tx.execute(
+      `INSERT INTO gl_species_interactions (from_species_id, to_species_id, interaction_type, description)
+       SELECT a.id, b.id, 'predation', 'Il attrape de petits oiseaux, comme le traquet pâtre.'
+         FROM gl_species a JOIN gl_species b ON b.species_code = 'SP0236'
+        WHERE a.species_code = 'SP0110'`,
+    );
+    await passer(tx);
+    const f = await espece(tx, 'SP0014');
+    assert.match(f.photo_url, /photos\/762170156\/large\.jpg$/);
+    assert.match(f.observation_terrain, /^Au Sahara et au Sahel/);
+    assert.strictEqual((await espece(tx, 'SP0110')).photo_url, PHOTO_SAVANE);
+    const lien = await tx.queryOne(
+      `SELECT i.description FROM gl_species_interactions i
+         JOIN gl_species b ON b.id = i.to_species_id WHERE b.species_code = 'SP0236'`,
+    );
+    assert.strictEqual(lien.description, 'Il attrape de petits oiseaux, comme le tarier pâtre.');
   });
 });
 

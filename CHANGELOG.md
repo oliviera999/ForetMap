@@ -20,7 +20,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   camp et quatre autres icônes n'ont plus de taches claires autour d'elles. Les cartes « Équipe » portent un É.
 - **Six noms d'espèces à jour** : Palmier nipa, Acacia raddiana, Pommier de Sodome, Tarier pâtre, Fétuque du Valais et
   _Curruca undata_ (fauvette pitchou), dans les fiches, les questions et la Trame. Le sucre de nipa vient de la sève, pas des
-  fruits. La liane à eau a enfin sa photo (migration `452`).
+  fruits. La liane à eau et l'acacia du Sahara ont leur vraie photo, et la question sur la fauvette pitchou décrit
+  enfin le bon oiseau (migration `452`).
 
 ### Ajouté — des échanges entre ForetMap et Gnomes & Licornes (audit des transferts, T20 à T28)
 
