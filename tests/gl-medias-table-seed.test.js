@@ -457,3 +457,63 @@ test('mondes : chaque empreinte à remplacer a son image dans le dépôt', () =>
     for (const hash of hashes) assert.match(hash, /^[0-9a-f]{64}$/, key);
   }
 });
+
+test('matière retouchée : l’ancienne version servie est remplacée une fois, une autre image est gardée', async () => {
+  const image = (r) =>
+    sharp({
+      create: { width: 40, height: 40, channels: 4, background: { r, g: 80, b: 40, alpha: 1 } },
+    })
+      .webp()
+      .toBuffer();
+  const poser = async (r, nom) =>
+    saveMediaFromBuffer(await image(r), 'image/webp', nom, { app: 'gl', skipManifestSync: true });
+  const surDisque = (rel) => path.join(UPLOADS_DIR, rel);
+  const ancienne = await poser(210, 'GL_test_retouche_ancienne.webp');
+  const manuelle = await poser(130, 'GL_test_retouche_manuelle.webp');
+  const neuve = await image(20);
+  const dir = makeTempDir({
+    'GL_test_retouche_ancienne.webp': neuve,
+    'GL_test_retouche_manuelle.webp': neuve,
+    [REPLACED_FINGERPRINTS_FILE]: JSON.stringify({
+      images: {
+        test_retouche_ancienne: [sha256(fs.readFileSync(surDisque(ancienne.relativePath)))],
+        test_retouche_manuelle: ['0'.repeat(64)],
+      },
+    }),
+  });
+  try {
+    const premier = await seedGlMediasTable({ ignoreEnv: true, dir });
+    assert.deepStrictEqual(premier.retouched, ['test_retouche_ancienne']);
+    assert.deepStrictEqual(premier.skipped, ['test_retouche_manuelle']);
+    assert.notStrictEqual(
+      resolveMediaByStableKey('test_retouche_ancienne').relativePath,
+      ancienne.relativePath,
+    );
+    assert.strictEqual(
+      resolveMediaByStableKey('test_retouche_manuelle').relativePath,
+      manuelle.relativePath,
+    );
+    const second = await seedGlMediasTable({ ignoreEnv: true, dir });
+    assert.deepStrictEqual([second.retouched, second.inserted, second.failed], [[], [], []]);
+  } finally {
+    for (const [key, entry] of Object.entries(loadMediaKeyIndex())) {
+      if (key.startsWith('test_retouche_')) {
+        deleteMediaLibraryItem(entry.relativePath, { skipManifestSync: true });
+      }
+    }
+    if (fs.existsSync(surDisque(ancienne.relativePath))) {
+      fs.unlinkSync(surDisque(ancienne.relativePath));
+    }
+  }
+});
+
+test('matières : chaque empreinte retouchée a son image, qui n’est plus celle d’avant', () => {
+  const empreintes = loadReplacedFingerprints(DEFAULT_DIR);
+  assert.ok(empreintes.size > 0);
+  for (const [key, hashes] of empreintes) {
+    const fichier = path.join(DEFAULT_DIR, `GL_${key}.webp`);
+    assert.ok(fs.existsSync(fichier), `${key} : image absente de data/gl/medias-table/`);
+    assert.ok(!hashes.has(sha256(fs.readFileSync(fichier))), key);
+    for (const hash of hashes) assert.match(hash, /^[0-9a-f]{64}$/, key);
+  }
+});

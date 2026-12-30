@@ -111,6 +111,7 @@ chasse initialisées, les Héritages de la classe versés.
 | 432 | l'otocyon, trois tournures corrigées après relecture scientifique (anecdote, lien avec les termites, retour du choix E) |
 | 439 | le monde 1 dans l'ordre du voyage (légende du récit, « Plus au nord ») ; l'étoile « encore basse » (`ep-IV-08`), les termites (`page-savane`), la liane à eau (`SP0043`, `GQCM0703`) |
 | 440 | le monde 1, deux espèces remplacées (`SP0030` potamochère roux, `SP0033` calao à casque noir), faits, questions et retours corrigés, 83 photos de fiches |
+| 452 | six noms d'espèces à jour (`SP0014`, `SP0018`, `SP0135`, `SP0208`, `SP0233`, `SP0236`), fiches et questions ; photos de la liane à eau (`SP0043`, `GQCM0703`) et de l'acacia (`SP0014`, `GQCM0674`) ; la fauvette pitchou décrite juste (`QCM0603`) ; image de taïga pour `ep-I-12` et `ep-III-01`, coupe d'hiver retirée de `page-toundra-ete` |
 
 Le chargeur `npm run gl:import:tenir -- --fichier tous|<nom> [--dry-run] [--forcer] [--strict]`
 (`lib/glTenirImport.js`, données `data/gl/tenir/`, README des clés) reste maître des catalogues ;

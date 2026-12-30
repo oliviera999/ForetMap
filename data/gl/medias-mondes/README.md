@@ -18,6 +18,7 @@ image qui remplace garde donc sa clé, et l'application l'affiche aux mêmes end
 | `biocenose_sahara` | Coupe du Sahara : légendes corrigées, dessin inchangé |
 | `biocenose_toundra-hiver_legendee` | Coupe de la toundra en hiver : légendes corrigées, dessin inchangé |
 | `biocenose_toundra-ete_legendee` | Coupe de la toundra en été : légendes corrigées, dessin inchangé |
+| `recit_05-chap5_toundra-hiver-aurores` | Récit du chapitre 4, camp et péripétie de la toundra : la nuit polaire (30/12/2026) |
 
 ## Le remplacement
 

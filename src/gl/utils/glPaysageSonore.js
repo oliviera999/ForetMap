@@ -136,7 +136,7 @@ export const PAYSAGES = Object.freeze(
         ['vent-lande', 'Le vent', 0.69],
         [
           ['fauvette-pitchou', 'Fauvette pitchou', 0.56, [26.5, 32], `Yves Bas, ${INAT}`],
-          ['traquet-patre', 'Traquet pâtre', 0.5, [3.5, 11], `Yves Bas, ${INAT}`],
+          ['traquet-patre', 'Tarier pâtre', 0.5, [3.5, 11], `Yves Bas, ${INAT}`],
           ['grouse-rouge', 'Grouse rouge', 0.64, [6.5, 10], `Richard Littauer, ${INAT}`],
           ['engoulevent-d-europe', 'Engoulevent d’Europe', 0.4, [17.5, 25.5]],
         ],
