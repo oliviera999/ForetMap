@@ -10,6 +10,7 @@ import {
   additionDesDes,
   dureeDuPion,
   jetDeLEquipe,
+  totalHorsDesDes,
   useGlTenirDes,
 } from '../../src/gl/components/tenir/GLTenirDes.jsx';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
@@ -54,10 +55,18 @@ describe('les dés de la tablette : helpers', () => {
   test('additionDesDes : « {a} + {b} = {total} », un seul dé « {a} »', () => {
     expect(additionDesDes({ faces: [5, 3], total: 8 })).toBe('5 + 3 = 8');
     expect(additionDesDes({ faces: [4], total: 4 })).toBe('4');
-    // La Cordée peut faire avancer plus loin : l'addition reste celle des faces montrées.
-    expect(additionDesDes({ faces: [2, 1], total: 9 })).toBe('2 + 1 = 3');
-    expect(additionDesDes({ faces: [], total: 7 })).toBe('7');
+    // La Cordée peut faire avancer plus loin : le total s'écrit à part, l'addition ne ment pas.
+    expect(additionDesDes({ faces: [2, 1], total: 9 })).toBe('2 + 1');
+    expect(additionDesDes({ faces: [], total: 7 })).toBe('');
     for (const t of ['5 + 3 = 8', '4']) expect(findForbiddenString(t)).toBeNull();
+  });
+
+  test('totalHorsDesDes : seulement quand les faces ne disent pas le total', () => {
+    expect(totalHorsDesDes({ faces: [5, 3], total: 8 })).toBeNull();
+    expect(totalHorsDesDes({ faces: [4], total: 4 })).toBeNull();
+    expect(totalHorsDesDes({ faces: [2, 1], total: 9 })).toBe(9);
+    expect(totalHorsDesDes({ faces: [], total: 7 })).toBe(7);
+    expect(totalHorsDesDes({ faces: [5, 3] })).toBeNull();
   });
 
   test('dureeDuPion : un saut par case, borné ; rien en mouvement réduit', () => {
@@ -188,12 +197,26 @@ describe('useGlTenirDes', () => {
 });
 
 describe('GLTenirDes', () => {
-  test('faces affichées = faces servies, puis l’addition', () => {
-    render(<GLTenirDes vue={{ etape: 'pose', faces: [5, 3], nombre: 2, texte: '5 + 3 = 8' }} />);
+  test('faces affichées = faces servies ; l’addition pour un lecteur d’écran seulement', () => {
+    const { container } = render(
+      <GLTenirDes vue={{ etape: 'pose', faces: [5, 3], nombre: 2, texte: '5 + 3 = 8' }} />,
+    );
     const cubes = screen.getAllByTestId('gl-dice-cube');
     expect(cubes.map((c) => c.getAttribute('data-value'))).toEqual(['5', '3']);
     expect(cubes[0]).not.toHaveClass('is-rolling');
-    expect(screen.getByTestId('gl-tenir-des-texte')).toHaveTextContent('5 + 3 = 8');
+    const addition = screen.getByTestId('gl-tenir-des-texte');
+    expect(addition).toHaveTextContent('5 + 3 = 8');
+    expect(addition).toHaveClass('gl-visually-hidden');
+    expect(addition.closest('[aria-live="polite"]')).not.toBeNull();
+    // Rien d'écrit sous les dés.
+    expect(container.querySelector('.gl-tenir-des__texte')).toBeNull();
+  });
+
+  test('un total que les dés ne disent pas : ce nombre seul se voit', () => {
+    render(<GLTenirDes vue={{ etape: 'pose', faces: [2, 1], texte: '2 + 1', total: 9 }} />);
+    expect(screen.getByTestId('gl-tenir-des-total')).toHaveTextContent(/^9$/);
+    expect(screen.getByTestId('gl-tenir-des-total')).not.toHaveClass('gl-visually-hidden');
+    expect(screen.getByTestId('gl-tenir-des-texte')).toHaveClass('gl-visually-hidden');
   });
 
   test('un seul dé : « {a} »', () => {

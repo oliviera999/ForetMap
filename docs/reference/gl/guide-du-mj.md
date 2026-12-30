@@ -80,7 +80,12 @@ en bas :
   clore ? ».
 - **« Menu »** rend tout le reste : la barre et ses onglets, la carte de la partie (« Démarrer », « Pause »,
   « Terminer »), les onglets de la console (« Parties », « Équipes & effectifs »…), « Actualiser », « Tout au
-  tableau » (ou « Rendre la main aux équipes ») et « Quitter l'écran du tour ». « Réduire le menu » les range.
+  tableau » (ou « Rendre la main aux équipes ») et « Quitter l'écran du tour ». « Réduire le menu » les range. La
+  barre tient sur deux rangées, le compte puis les onglets ; sur un écran étroit, la rangée des onglets défile.
+- **Une page rechargée rouvre votre partie**, tant que l'onglet du navigateur reste ouvert et que vous ne vous
+  déconnectez pas. À la première ouverture, la liste « Parties » montre la seule classe qui a une partie en cours ;
+  s'il y en a plusieurs, ou aucune, la première de vos classes. Une classe que vous choisissez reste choisie.
+- **« Le chemin » sans partie ouverte** le dit, et « Ouvrir la console du prof » y mène.
 - **Les demandes**, seulement s'il y en a : une ligne par chose qui attend votre geste, la plus ancienne en haut — dés à valider (dés
   physiques), sorts du Travail à honorer (« Honorer », ou « Refuser et rembourser »), défis de case à juger
   (« Relevé » recule le voile de deux cases, « Pas encore » ne fait rien), Lettres à relire, Mentorats à écouter,
@@ -126,7 +131,8 @@ Chaque équipe voit **un seul écran**, le même sur sa tablette, sur le compte 
 bloc « Équipe active » :
 
 1. **Le plateau**, grand, avec un seul bouton « Recentrer ». Son bord devient doré pendant une fouille. Pendant une
-   question, il se floute : la réponse ne se lit pas sur le dessin.
+   question, il se floute : la réponse ne se lit pas sur le dessin. Sur un téléphone, la question prend sa place ;
+   il revient ensuite, avec le même zoom. Téléphone couché : le plateau est à gauche, la carte à droite.
 2. **La carte du moment** : une seule chose à la fois — le geste à faire, en gros bouton, le rôle écrit au-dessus
    (« Gestionnaire », puis « Lancer les dés »), à côté du dessin de la carte Job de ce rôle ; les autres gestes ouverts en petites puces. Un geste fermé n'est pas
    affiché, jamais grisé. Après un « pas encore », la piste s'ouvre par-dessus la carte (la fiche ou le mot du
@@ -135,7 +141,7 @@ bloc « Équipe active » :
    joue au tableau), une seconde carte les lui donne à relire : « En attendant, relisez vos indices. ». Sous la
    carte, la bulle d'Olu.
 3. **Le bandeau** : la mascotte et le nom de l'équipe, la phase en mots d'élève, le sablier, la bourse de chaque
-   membre, et le bouton « L'équipe », qui ouvre le **tiroir** : les cases à venir, la légende des plumes, la réserve
+   membre (à son prénom, comme les rôles), et le bouton « L'équipe », qui ouvre le **tiroir** : les cases à venir, la légende des plumes, la réserve
    de la caravane, le défi à préparer, les présences, « Changer d'équipe ». Le carnet n'y est plus : les indices sont
    sur la carte du moment, et « Lire » ouvre les pages de la caravane.
 
@@ -164,7 +170,8 @@ caravane se repose. À la prochaine séance ! ») et les défis à préparer, ja
 y revient). Pendant une question de case, le plateau de la projection se floute ; au tableau, la question de l'équipe
 active s'y lit, sans la bonne réponse. Quand la projection n'est pas jouable (autre poste, ou tablettes), une question
 de zone ou de lecture posée sur une tablette floute aussi le plateau, sous une carte neutre (« Question de la zone ·
-Licornes A », « L'équipe répond sur sa tablette… ») : jamais l'énoncé. Une
+Licornes A », « L'équipe répond sur sa tablette… ») : jamais l'énoncé. Pour une question de case posée sur une tablette, une
+ligne dit qui répond : « Gnomes A répond à une question », puis « 3 équipes répondent à une question ». Une
 question refermée sans réponse (« Plus tard », au poste ou sur votre plateau ; la tablette d'une équipe n'offre pas de
 sortie : la question reste due) lève le flou aussitôt : elle
 reste à jouer, rien ne se retire, et le journal note « Question refermée ». « Plus tard » ne referme que la question que
@@ -181,7 +188,7 @@ retient ce qui a été montré, et une page lue jusqu'au bout devient « Lue par
 un autre ordinateur, elle se contente de ne pas rejouer sur ce poste.
 
 **Au tableau, la projection montre tout le tour de l'équipe active** : ce qu'elle doit faire (« Licornes A : lancez les
-dés »), l'équipe qui suit et le sablier de l'équipe, les dés qui roulent puis l'addition, le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son retour, la péripétie
+dés »), l'équipe qui suit et le sablier de l'équipe (quand il a sonné, il n'en reste qu'un petit pictogramme : rien n'est annulé), les dés qui roulent (les faces, sans texte ; un nombre seul quand l'équipe ou le voile avance d'un autre nombre que celui des dés), le verdict d'une question (« bonne réponse ! » ou « pas encore ») et son retour, la péripétie
 en plein écran, les commentaires d'Olu, les pages à faire tenir ; **pendant sa fouille, trois indices**
 (« Trois indices près de votre pion »), pour une classe qui joue sans tablettes : ceux des pages les plus proches du
 pion. L'équipe peut fouiller partout ; les indices partent à la fin de la fouille ; les plumes des fouilles ont un
@@ -239,12 +246,10 @@ beaucoup, le voile ne fait plus rien taire. Une réponse à revoir n'en fait tai
 | Toundra, l'été        | renne (le cliquetis de ses pattes), lagopède alpin, renard polaire, harfang des neiges                     |
 | Toundra, l'hiver      | bœuf musqué, renard polaire : deux sons seulement, beaucoup d'oiseaux sont partis vers le sud              |
 
-- « Les sons de la forêt », « Les sons de la savane »…, sous les pages tenues, montre lesquels s'entendent (♪) et lesquels
-  se sont tus (pointillé), même quand le son du poste est coupé : une ou un élève qui n'entend pas suit la même chose que
-  les autres. Les animaux passent rarement : c'est cette ligne qui dit si l'un d'eux s'est tu.
-- Cette ligne nomme les animaux. Quelques-uns sont aussi la réponse d'un indice de fouille (calao, fennec, engoulevent,
-  harfang, bœuf musqué) : tendre l'oreille aide à chercher, mais il reste à trouver le bon endroit sur le dessin.
-- « Volumes » a un curseur de plus, « Nature ». À zéro, plus aucun animal ne passe et la ligne disparaît de l'écran ;
+- L'écran ne dit pas quels animaux s'entendent : ni titre, ni nom. Quelques-uns sont aussi la réponse d'un indice de
+  fouille (calao, fennec, engoulevent, harfang, bœuf musqué) : tendre l'oreille aide à chercher, mais il reste à trouver
+  le bon endroit sur le dessin.
+- « Volumes » a un curseur de plus, « Nature ». À zéro, plus aucun animal ne passe ;
   la musique, elle, continue. Les auteurs
   des enregistrements sont nommés au même endroit.
 - **À dire à la classe** : un son qui se tait, c'est une règle du jeu, l'animal est toujours là. Dans la nature aussi, un
@@ -307,6 +312,10 @@ une page tient, l'oiseau reprend les plumes autour de sa zone. La légende est d
 **L'interrupteur « Table de jeu »** (réglages des modules, admin) habille le plateau et les écrans : cases gravées,
 figurines, plumes, moments forts, lanterne pendant la fouille. Coupé, l'affichage d'avant revient, sans rien changer
 aux règles : c'est la voie de repli si l'habillage gêne en classe. Votre bloc « Équipe active » n'est jamais habillé.
+Les dés font un bruit de bois pour les Gnomes, de verre pour les Licornes, au moment où ils se posent. Une page fait un
+bruit de papier, une fouille un bruit de terre, et la plupart des sorts ont leur objet (une allumette pour la Lanterne,
+des pas pour le Sentier).
+
 **« Sons du jeu »** coupe tous les sons du jeu, ceux du tour compris ; chaque élève coupe ceux de son appareil depuis
 « Mon sac ».
 

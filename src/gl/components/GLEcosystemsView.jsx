@@ -95,6 +95,8 @@ export function GLEcosystemsView({
   onOpenGlossaryTerm,
   focusEcosystemSlug = null,
   onEcosystemFocusHandled,
+  /** Le prof lit « chapitre » ; un élève, « monde » (les mots du voyage). */
+  staff = false,
 }) {
   const rawBiotope = String(gameState?.game?.biotope_markdown || '').trim();
   const biocenoseMarkdown = gameState?.game?.biocenose_markdown || '';
@@ -150,20 +152,21 @@ export function GLEcosystemsView({
 
       {vide ? (
         <p className="gl-hint gl-ecosystems-view__vide" role="status" data-testid="gl-biomes-vide">
-          Aucun biome à montrer pour le moment. Ils apparaissent ici quand un chapitre est ouvert.
+          Aucun biome à montrer pour le moment. Ils apparaissent ici quand un{' '}
+          {staff ? 'chapitre' : 'monde'} est ouvert.
         </p>
       ) : null}
 
       {!vide && useTabs ? (
         <>
           <p className="gl-ecosystems-view__intro">
-            Ce chapitre explore plusieurs écosystèmes. Choisis un écosystème pour afficher son
-            contenu.
+            {staff ? 'Ce chapitre' : 'Ce monde'} a plusieurs biomes. Choisis un biome pour le
+            découvrir.
           </p>
           <div
             className="gl-ecosystems-view__tabs gl-species-catalog__tabs"
             role="tablist"
-            aria-label="Écosystèmes du chapitre"
+            aria-label={staff ? 'Biomes du chapitre' : 'Biomes de ce monde'}
           >
             {tabbedSections.map((section) => (
               <button

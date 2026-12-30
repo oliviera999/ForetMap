@@ -103,6 +103,21 @@ describe('centre G&L : notifications gardées par le serveur', () => {
     ]);
   });
 
+  test('ouvrir un avis le marque lu, lui seul ; un avis local ne va pas au serveur', async () => {
+    serveur.items = [avis(2, { cible: 'seuil#badges' }), avis(1)];
+    render(<Ecran />);
+    await waitFor(() => expect(centre.items).toHaveLength(2));
+    expect(centre.items.map((n) => n.cible)).toEqual(['seuil#badges', null]);
+    await act(async () => centre.markRead(centre.items[0].id));
+    expect(centre.items.map((n) => n.read)).toEqual([true, false]);
+    expect(centre.unreadCount).toBe(1);
+    await act(async () => centre.markRead('narration-1'));
+    expect(serveur.appels).toEqual([
+      'GET /api/gl/notifications',
+      'POST /api/gl/notifications/2/read',
+    ]);
+  });
+
   test('« Vider » sans réseau : la liste du serveur revient, rien n’est caché', async () => {
     render(<Ecran />);
     await waitFor(() => expect(centre.items).toHaveLength(2));

@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { cleanup, render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
+import { render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
 
 const apiGlMock = vi.fn();
 const boardMock = vi.fn();
@@ -53,6 +53,14 @@ const playTourSoundMock = vi.fn(() => true);
 vi.mock('../../src/gl/utils/glVoyageurSounds.js', async (importOriginal) => ({
   ...(await importOriginal()),
   playTourSound: (...args) => playTourSoundMock(...args),
+}));
+// Le paysage sonore (30/12/2026) : il s'entend sans se voir ; on note ce que le lecteur reçoit.
+const paysageMock = vi.fn();
+vi.mock('../../src/gl/hooks/useGlPaysageSonore.js', () => ({
+  useGlPaysageSonore: (props) => {
+    paysageMock(props);
+    return { joue: false, passage: false };
+  },
 }));
 vi.mock('../../src/gl/components/mj/GLTourJournal.jsx', () => ({
   GLTourJournal: (props) => {
@@ -381,68 +389,53 @@ describe('GLProjectionView', () => {
         }
         return Promise.resolve(null);
       });
-    const sonsDits = async () =>
-      [...(await screen.findByTestId('gl-projection-paysage')).querySelectorAll('li')].map((li) =>
-        li.textContent.replace(/\s+/g, ' ').trim(),
-      );
+    /** Les animaux qui s'entendent encore, tels que le lecteur les reçoit. */
+    const sonsEntendus = () =>
+      (paysageMock.mock.lastCall?.[0]?.paysage?.sons || [])
+        .filter((son) => son.sEntend)
+        .map((son) => son.cle);
+    const aucunAnimalEcrit = () =>
+      expect(document.body.textContent).not.toMatch(/les sons d|merle|crapaud|chouette|épeiche|♪/i);
 
-    test('les sons de la forêt se voient sans que le son soit activé : le voile en tait, une page en ramène', async () => {
+    test('les sons de la forêt s’entendent sans s’écrire : le voile en tait, une page en ramène', async () => {
       foret({ voile: 1, tenues: 1 });
       render(<GLProjectionView gameId={9} token="t" />);
-      expect(await sonsDits()).toEqual([
-        'Pic épeiche (se tait)',
-        '♪ Merle noir',
-        '♪ Crapaud commun',
-        '♪ Chouette hulotte',
-      ]);
-      expect(screen.getByTestId('gl-plateau-music')).toHaveAttribute('data-son', 'a-activer');
+      await screen.findByTestId('gl-projection-carnet');
+      expect(sonsEntendus()).toEqual(['merle-noir', 'crapaud-commun', 'chouette-hulotte']);
+      expect(paysageMock.mock.lastCall[0].sEntend).toBe(true);
+      aucunAnimalEcrit();
       expect(findForbiddenString(document.body.textContent)).toBeNull();
     });
 
-    test('au camp, la carte montre ce que la classe a tenu ; à l’ouverture, rien', async () => {
+    test('au camp, les sons gardés par la classe, sans leur nom ; à l’ouverture, rien ne s’entend', async () => {
       foret({ voile: 3, tenues: 2, phase: 'clos', status: 'ended' });
       const { unmount } = render(<GLProjectionView gameId={9} token="t" />);
-      expect((await sonsDits()).filter((t) => t.startsWith('♪'))).toEqual([
-        '♪ Crapaud commun',
-        '♪ Chouette hulotte',
-      ]);
-      expect(
-        screen
-          .getByTestId('gl-projection-paysage')
-          .closest('[data-testid="gl-projection-pages-carte"]'),
-      ).toBeTruthy();
+      await screen.findByTestId('gl-projection-camp');
+      expect(sonsEntendus()).toEqual(['crapaud-commun', 'chouette-hulotte']);
+      expect(paysageMock.mock.lastCall[0].sEntend).toBe(true);
+      aucunAnimalEcrit();
       unmount();
       foret({ phase: 'ouverture' });
       render(<GLProjectionView gameId={9} token="t" />);
       await screen.findByTestId('gl-projection-carnet');
-      expect(screen.queryByTestId('gl-projection-paysage')).toBeNull();
+      expect(paysageMock.mock.lastCall[0].sEntend).toBe(false);
     });
 
-    test('les pages ne se lisent pas : la ligne reste, et une relecture manquée ne fait rien taire', async () => {
+    test('une relecture manquée des pages ne fait taire aucun son', async () => {
       foret({ voile: 1, tenues: 1 });
       const { rerender } = render(<GLProjectionView gameId={9} token="t" refreshKey={0} />);
-      const avant = await sonsDits();
+      await screen.findByTestId('gl-projection-carnet');
+      const avant = sonsEntendus();
+      expect(avant).toHaveLength(3);
       const lire = apiGlMock.getMockImplementation();
-      const sansPages = (path) =>
-        path === '/api/gl/games/9/chasse' ? Promise.reject(new Error('panne')) : lire(path);
       apiGlMock.mockClear();
-      apiGlMock.mockImplementation(sansPages);
+      apiGlMock.mockImplementation((path) =>
+        path === '/api/gl/games/9/chasse' ? Promise.reject(new Error('panne')) : lire(path),
+      );
       rerender(<GLProjectionView gameId={9} token="t" refreshKey={1} />);
       await waitFor(() => expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games/9/chasse'));
       await act(async () => {});
-      expect(await sonsDits()).toEqual(avant);
-      cleanup();
-      render(<GLProjectionView gameId={9} token="t" />);
-      expect(await sonsDits()).toHaveLength(4);
-    });
-
-    test('« Nature » à zéro sur ce poste : la ligne n’est pas montrée', async () => {
-      localStorage.setItem('gl_projection_volumes', JSON.stringify({ nature: 0 }));
-      foret();
-      render(<GLProjectionView gameId={9} token="t" />);
-      await screen.findByTestId('gl-projection-carnet');
-      expect(screen.queryByTestId('gl-projection-paysage')).toBeNull();
-      localStorage.removeItem('gl_projection_volumes');
+      expect(sonsEntendus()).toEqual(avant);
     });
 
     test('son déjà activé sur ce poste : rien à activer', async () => {
@@ -902,7 +895,7 @@ describe('GLProjectionView', () => {
         render(<GLProjectionView gameId={9} token="t" />);
         await waitFor(() => expect(bloc()).toBeTruthy());
         expect(screen.getByTestId('gl-olu-betise-trouvee').textContent).toBe(
-          `Les Racines a trouvé : ${CORRECTION}`,
+          `Les Racines a trouvé\u00a0: ${CORRECTION}`,
         );
       });
 
@@ -1026,6 +1019,8 @@ describe('GLProjectionView', () => {
       expect(plateau()).toHaveClass('is-question-ouverte');
       expect(plateau()).toHaveAttribute('aria-hidden', 'true');
       expect(question).toHaveTextContent('La question de la case');
+      // La question se lit ici : pas de ligne « … répond à une question » en double.
+      expect(screen.queryByTestId('gl-projection-repond')).toBeNull();
       expect(question).toHaveTextContent('Les Racines');
       expect(question).toHaveTextContent('Qui disperse les graines du figuier ?');
       expect(
@@ -1080,8 +1075,43 @@ describe('GLProjectionView', () => {
       render(<GLProjectionView gameId={9} token="t" />);
       await waitFor(() => expect(plateau()).toHaveClass('is-question-ouverte'));
       expect(screen.queryByTestId('gl-projection-question')).toBeNull();
+      // Le flou dit sa raison (constat U1) : qui répond, jamais l'énoncé.
+      const ligne = screen.getByTestId('gl-projection-repond');
+      expect(ligne.textContent).toBe('Les Racines répondent à une question');
+      expect(screen.queryByText(/figuier/)).toBeNull();
+      expect(findForbiddenString(ligne.textContent)).toBeNull();
       // Plateau flouté = une question est posée : la musique baisse aussi.
       expect(screen.getByTestId('gl-plateau-music')).toHaveAttribute('data-attenue', 'true');
+    });
+
+    test('la ligne du flou : les équipes qui ont déjà leur carte ne sont pas redites ; rien une fois répondu', async () => {
+      const zone = {
+        id: 24,
+        teamId: 7,
+        eventType: 'fouille',
+        createdAt: il_y_a(1_000),
+        payload: { verdict: 'zone', zoneKey: 'z1' },
+      };
+      const dues = [
+        { teamId: 7, markerId: 2 },
+        { teamId: 8, markerId: 2 },
+      ];
+      brancher({
+        surface: 'tablette',
+        active: null,
+        dues,
+        events: [presentee(), presentee({ id: 23, teamId: 8 }), zone],
+      });
+      const { unmount } = render(<GLProjectionView gameId={9} token="t" />);
+      expect((await screen.findByTestId('gl-projection-repond')).textContent).toBe(
+        'Les Crinières répondent à une question',
+      );
+      expect(screen.getAllByTestId('gl-projection-question-neutre')).toHaveLength(1);
+      unmount();
+      brancher({ surface: 'tablette', active: null, events: [presentee(), reponse(false)] });
+      render(<GLProjectionView gameId={9} token="t" />);
+      await waitFor(() => expect(screen.getByTestId('stub-board')).toBeTruthy());
+      expect(screen.queryByTestId('gl-projection-repond')).toBeNull();
     });
 
     test('sans le texte dans l’évènement (présentation d’avant ce lot) : le flou vaut quand même', async () => {

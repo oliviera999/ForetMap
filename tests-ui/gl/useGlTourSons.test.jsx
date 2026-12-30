@@ -51,8 +51,41 @@ describe('useGlTourSons — la file', () => {
     expect(joues()).toEqual(['des']);
     vi.advanceTimersByTime(TOUR_SONS_ECART_MS - 200);
     expect(joues()).toEqual(['des', 'bonne-reponse']);
-    vi.advanceTimersByTime(TOUR_SONS_ECART_MS * 2);
-    expect(joues()).toEqual(['des', 'bonne-reponse', 'oiseau-pose', 'page-tenue']);
+    vi.advanceTimersByTime(TOUR_SONS_ECART_MS);
+    expect(joues()).toEqual(['des', 'bonne-reponse', 'fouille']);
+    // La fin de la fouille se laisse recouvrir : le suivant n'attend pas deux secondes.
+    vi.advanceTimersByTime(900);
+    expect(joues()).toEqual(['des', 'bonne-reponse', 'fouille', 'page-tenue']);
+  });
+
+  test('des dés montrés à l’écran : ce qui suit le jet, camp compris, attend qu’ils soient posés', () => {
+    const { rerender } = renderHook(
+      ({ events, auCamp }) =>
+        useGlTourSons({ surface: 'projection', desMontres: true, events, auCamp }),
+      { initialProps: { events: base, auCamp: false } },
+    );
+    const jet = { id: 2, eventType: 'dice_roll', teamId: 3, payload: { mode: 'serveur' } };
+    const arrivee = { id: 3, eventType: 'arrivee_camp', teamId: 3, payload: { premiere: true } };
+    rerender({ events: [...base, jet, arrivee], auCamp: true });
+    vi.advanceTimersByTime(1200);
+    expect(joues()).toEqual([]);
+    vi.advanceTimersByTime(600);
+    expect(joues()).toEqual(['camp']);
+  });
+
+  test('la note d’une page trouvée n’est pas recouverte par le son suivant', () => {
+    const { rerender } = monter();
+    rerender({
+      events: [
+        ...base,
+        { id: 2, eventType: 'page_trouvee', teamId: 3, payload: { rang: 2 } },
+        { id: 3, eventType: 'page_tenue', teamId: 3 },
+      ],
+    });
+    vi.advanceTimersByTime(TOUR_SONS_ECART_MS + 100);
+    expect(joues()).toEqual(['page-trouvee']);
+    vi.advanceTimersByTime(500);
+    expect(joues()).toEqual(['page-trouvee', 'page-tenue']);
   });
 
   test('la file ne prend pas de retard : au-delà de l’attente la plus longue, le son est oublié', () => {

@@ -35,13 +35,13 @@ describe('GLMarketPlaceRegles', () => {
     const note = screen.getByRole('note', { name: 'Règles du marché' });
     expect(note.querySelectorAll('li')).toHaveLength(4);
     expect(note.textContent).not.toMatch(/Comptoir/);
-    expect(note.textContent).toMatch(/d’un chapitre à l’autre/);
+    expect(note.textContent).toMatch(/d’un monde à l’autre/);
   });
 
   test('une seule monnaie (M1) : sans Comptoir, la bourse se dit en gemmes, sans aucun cœur', () => {
     render(<GLMarketPlaceRegles gemmesSeules paruresEnabled={false} />);
     const note = screen.getByRole('note', { name: 'Règles du marché' });
-    expect(note.textContent).toMatch(/Tes gemmes restent à toi d’un chapitre à l’autre/);
+    expect(note.textContent).toMatch(/Tes gemmes restent à toi d’un monde à l’autre/);
     expect(note.textContent).not.toMatch(/c[œo]eur/i);
   });
 });

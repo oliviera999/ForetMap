@@ -18,6 +18,22 @@ export const QUELLE_PAGE_LISEZ_VOUS = 'Quelle page lisez-vous ?';
 /** Ce qu'attend une page trouvée : l'autre peuple, en deux mots. */
 export const attendLePeuple = (peuple) => `attend les ${peuple}`;
 
+/** En lecture seule, à partir de ce nombre, les pages sont rangées par peuple qui les attend. */
+export const PAGES_PAR_PEUPLE_DES = 4;
+
+/** « Attendent les Gnomes : » les titres, à la suite (pur). */
+function parPeuple(pages) {
+  const rangees = new Map();
+  for (const p of pages) {
+    rangees.set(p.peupleQuiLit, [...(rangees.get(p.peupleQuiLit) || []), p.titre]);
+  }
+  return [...rangees].map(([peuple, titres]) => ({
+    peuple,
+    debut: `${titres.length > 1 ? 'Attendent' : 'Attend'} les ${peuple} :`,
+    titres,
+  }));
+}
+
 /**
  * Projection, mode tableau — dans la bande de lecture (lot L4b, audit § 5.2) : les pages
  * trouvées par un peuple qui attendent qu'une équipe de l'autre peuple les fasse tenir (le mot du
@@ -28,7 +44,8 @@ export const attendLePeuple = (peuple) => `attend les ${peuple}`;
  * demande « Quelle équipe la lit ? » et ne propose que les équipes de l'autre peuple
  * (`equipesLectrices`), un bouton chacune. Le toucher d'une équipe appelle `lecture.onLire` ;
  * retoucher la page referme le choix. `lecture.pour` (l'équipe active a touché « Lire une page ») :
- * seulement les pages qu'elle peut lire, et le toucher en ouvre une pour elle. Sans `lecture` : lecture seule, comme avant.
+ * seulement les pages qu'elle peut lire, et le toucher en ouvre une pour elle. Sans `lecture` : lecture
+ * seule ; quatre pages et plus se lisent à la suite, par peuple (`PAGES_PAR_PEUPLE_DES`).
  *
  * @param {object} p
  * @param {{ pages?: Array<object> }|null} p.carnet `GET /chasse`
@@ -46,6 +63,20 @@ export function GLProjectionPagesEnAttente({ carnet = null, lecture = null }) {
   const ouverteIci =
     pilotee && !pour ? pages.find((p) => p.zoneKey && p.zoneKey === choisie) : null;
   const montrees = ouverteIci ? [ouverteIci] : pages;
+  if (!pilotee && pages.length >= PAGES_PAR_PEUPLE_DES) {
+    return (
+      <section className="gl-projection__attente" data-testid="gl-projection-pages-en-attente">
+        <h2>{TITRE_PAGES_EN_ATTENTE}</h2>
+        <ul className="gl-projection__attente-liste gl-projection__attente-liste--par-peuple">
+          {parPeuple(pages).map(({ peuple, debut, titres }) => (
+            <li key={peuple}>
+              {debut} <strong>{titres.join(' · ')}</strong>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   return (
     <section className="gl-projection__attente" data-testid="gl-projection-pages-en-attente">
       <h2>{pour ? QUELLE_PAGE_LISEZ_VOUS : TITRE_PAGES_EN_ATTENTE}</h2>

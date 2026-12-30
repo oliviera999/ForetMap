@@ -91,13 +91,16 @@ Cinq onglets, dans l'ordre du voyage, et un bouton « Comprendre le jeu » :
 | **La caravane** | « Le Marché », « Mon journal », et le forum s'il a des messages                                                                                                              |
 
 « Comprendre le jeu » ouvre l'aide de l'écran, « Le monde », « Les règles », « Le lexique du voyage », « Revoir
-l'intro » et « Refaire la visite d'Olu » ; il est en haut à droite de l'écran, à côté de la cloche. Sur téléphone, les
-cinq onglets tiennent dans la barre du bas. Olu, le narrateur, accompagne l'élève : il dit le geste, jamais de morale.
+l'intro » et « Refaire la visite d'Olu » ; il est en haut à droite de l'écran, à côté de la cloche. Sur téléphone et
+sur tablette debout, les cinq onglets tiennent dans la barre du bas. Olu, le narrateur, accompagne l'élève : il dit le geste, jamais de morale.
 
 **La cloche** garde ce qui est adressé à l'élève : un badge, un cadeau reçu au Marché, une page offerte à la caravane,
 une réponse du prof (Lettre, Mentorat, chimère, sujet du forum). Il la retrouve sur un autre appareil, même s'il n'était
 pas en classe. Un cadeau du Marché n'y dit ni qui l'a fait, ni combien. « Tout marquer lu » et « Vider » valent partout ;
-un avis disparaît de lui-même après 60 jours. La narration du prof y passe aussi, sur l'appareil du moment seulement. Rien
+un avis disparaît de lui-même après 60 jours. Sous un avis, un bouton « Ouvrir « Mon sac » » (ou « Mes pages », « Les
+pages de la caravane », « Forum ») mène au bon écran : un badge déplie « Mes badges », une Lettre ou un Mentorat à reprendre descend
+à « Mes sorts ». L'avis ouvert est lu. Le bouton n'y est pas si l'écran est fermé pour
+l'élève, pendant une question, ou, pour les badges et les sorts, pendant un tour : l'avis attend la veillée. La narration du prof y passe aussi, sur l'appareil du moment seulement. Rien
 sur une tablette d'équipe, la projection ou en découverte.
 
 ### Pour la classe
@@ -133,10 +136,15 @@ la découverte.
 ### Pour le prof
 
 La **console du prof** (onglets « Parties », « Équipes & effectifs », « Jeu en direct », « Jouer le tour », « Défis »),
-les cinq onglets des élèves, puis le journal, les statistiques, les sorts, et « Administrer » : les
-contenus, la gestion des comptes et des mascottes, les réglages de la plateforme.
+les onglets des élèves sauf « Mon sac » (« Le chemin », « Le carnet », « La nature », « La caravane »), puis le journal,
+les statistiques, les sorts, et « Administrer » : les contenus, la gestion des comptes et des mascottes, les réglages
+de la plateforme. « Mon sac » appartient à l'élève : le prof le voit en prenant la vue d'un élève.
 
 ## Ce que règle l'admin
+
+Dans « Administrer », « Réglages plateforme » : le titre et l'accès sans compte en haut, puis une section repliée par
+famille (charte visuelle, règles de la partie, affichage de la carte, carnet et sorts, « Tenir à deux »,
+conditionnement par QCM, modules). Un clic sur le titre l'ouvre ; l'appareil se souvient de ce choix.
 
 - **Modules** : chaque brique s'allume ou s'éteint (« Mon sac », Marché, forum, sorts, journaux, intro, aide,
   sons, notifications…). L'interrupteur « Table de jeu » habille le plateau et les écrans (plateau gravé,

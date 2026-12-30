@@ -116,8 +116,9 @@ async function ensureChapitreReel() {
   await execute(
     `INSERT INTO gl_chapters (slug, title, biome, map_image_url, story_markdown, biotope_markdown,
         biocenose_markdown, plateau_number, order_index, created_at, updated_at)
-     VALUES (?, 'Chapitre 1 — Tropiques africains', ?, '', '# Récit', '# Biotope', '# Biocénose', 1, 150, NOW(), NOW())
-     ON DUPLICATE KEY UPDATE plateau_number = 1, updated_at = NOW()`,
+     VALUES (?, 'Chapitre 1 — Tropiques africains', ?, '/maps/map-foret.svg', '# Récit', '# Biotope', '# Biocénose', 1, 150, NOW(), NOW())
+     ON DUPLICATE KEY UPDATE plateau_number = 1, map_image_url = VALUES(map_image_url),
+        updated_at = NOW()`,
     [SLUG, BIOMES[1][0]],
   );
   const chapter = await queryOne('SELECT * FROM gl_chapters WHERE slug = ? LIMIT 1', [SLUG]);

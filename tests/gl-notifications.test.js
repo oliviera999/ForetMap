@@ -84,6 +84,16 @@ test('migration 450 : rejouable', async () => {
   await db.execute(create);
 });
 
+test('migration 453 : rejouable', async () => {
+  const sql = require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '../migrations/453_gl_notifications_cible.sql'),
+    'utf8',
+  );
+  const alter = sql.slice(sql.indexOf('ALTER TABLE')).replace(/;\s*$/, '');
+  await db.execute(alter);
+  await db.execute(alter);
+});
+
 test('liste, tout marquer lu, vider : strictement pour le compte connecté', async () => {
   const [a, b] = ctx.players;
   await notifs.notifyGlPlayers({ playerIds: [a.id, b.id], kind: 'badge', title: 'Un', body: 'x' });
@@ -97,6 +107,7 @@ test('liste, tout marquer lu, vider : strictement pour le compte connecté', asy
   assert.equal(deA.items[0].read, false);
   assert.deepEqual(Object.keys(deA.items[0]).sort(), [
     'body',
+    'cible',
     'created_at',
     'id',
     'key',
@@ -107,6 +118,17 @@ test('liste, tout marquer lu, vider : strictement pour le compte connecté', asy
   // Un identifiant glissé dans la requête n'ouvre pas le compte d'un autre.
   const force = await request(app).get(`${ROUTE}?playerId=${a.id}`).set(auth(b.token)).expect(200);
   assert.equal(force.body.items.length, 1);
+
+  // Ouvrir un avis le marque lu, lui seul, et jamais celui d'un autre.
+  const lu = (id, joueur) => request(app).post(`${ROUTE}/${id}/read`).set(auth(joueur.token));
+  await lu(deA.items[0].id, b).expect(404);
+  await lu('abc', a).expect(404);
+  await lu(deA.items[0].id, a).expect(200);
+  await lu(deA.items[0].id, a).expect(200);
+  assert.deepEqual(
+    (await lire(a)).items.map((n) => n.read),
+    [true, false],
+  );
 
   await request(app).post(`${ROUTE}/read-all`).set(auth(a.token)).expect(200);
   assert.equal((await lire(a)).unread_count, 0);
@@ -123,6 +145,7 @@ test('isolement : jeton ForetMap, staff, tablette, projection, invité, sans jet
     for (const [methode, chemin] of [
       ['get', ROUTE],
       ['post', `${ROUTE}/read-all`],
+      ['post', `${ROUTE}/1/read`],
       ['delete', ROUTE],
     ]) {
       const req = request(app)[methode](chemin);
@@ -165,6 +188,10 @@ test('« Voir comme » : l’adulte lit la cloche de l’élève sans rien y cha
   ).body;
   assert.equal((await request(app).get(ROUTE).set(auth(token)).expect(200)).body.items.length, 1);
   await request(app).post(`${ROUTE}/read-all`).set(auth(token)).expect(403);
+  await request(app)
+    .post(`${ROUTE}/${(await lignes(joueur.id))[0].id}/read`)
+    .set(auth(token))
+    .expect(403);
   await request(app).delete(ROUTE).set(auth(token)).expect(403);
   const [ligne] = await lignes(joueur.id);
   assert.equal(ligne.read_at, null);
@@ -186,11 +213,14 @@ test('don au Marché : celui qui reçoit est prévenu, sans nom ni montant', asy
     .expect(201);
   const gemmes = await attendre(receveur.id, 'don');
   assert.match(gemmes.body, /t’a offert des gemmes/);
+  assert.equal(gemmes.cible, 'seuil');
   assert.doesNotMatch(`${gemmes.title} ${gemmes.body}`, /\d/, 'ni montant ni solde');
   assert.ok(!`${gemmes.title} ${gemmes.body}`.includes(donneur.pseudo));
   assert.equal((await lignes(donneur.id)).filter((n) => n.kind === 'don').length, 0);
   await notifs.annoncerDon(receveur.id, { feuilletCode: PAGE_DON });
-  assert.match((await lignes(receveur.id)).at(-1).body, /offert une page : « Page d'exemple/);
+  const page = (await lignes(receveur.id)).at(-1);
+  assert.match(page.body, /offert une page : « Page d'exemple/);
+  assert.equal(page.cible, 'selene-carnet');
   await vider();
 });
 
@@ -233,6 +263,7 @@ test('badge décerné par le prof : le mot du prof ; module des badges éteint :
   const badge = await attendre(joueur.id, 'badge');
   assert.match(badge.title, /^Nouveau badge : /);
   assert.equal(badge.body, 'Merci pour ton aide au camp.');
+  assert.equal(badge.cible, 'seuil#badges');
   await vider();
   await setGlSetting('modules.rewards_enabled', false);
   invalidateModulesCache();
@@ -286,10 +317,13 @@ test('réponses du prof : Lettre, Mentorat, chimère ; une chimère non retenue 
   assert.equal(rendue.body.statut, 'pas_encore');
   const pasEncore = await attendre(eleve.id, 'lettre');
   assert.equal(pasEncore.title, 'Le prof a relu ta Lettre : pas encore');
+  assert.equal(pasEncore.cible, 'seuil#sorts');
   assert.ok(!pasEncore.body.includes('dune'), 'la piste ne se lit que dans « Mon sac »');
   await vider();
   await juger(`/tenir/plumes/${await plume('lettre', 'Ma lettre')}`, { decision: 'valider' });
-  assert.match((await attendre(eleve.id, 'lettre')).title, /pages de la caravane/);
+  const validee = await attendre(eleve.id, 'lettre');
+  assert.match(validee.title, /pages de la caravane/);
+  assert.equal(validee.cible, 'pages-caravane');
   await vider();
 
   const mentorat = await db.execute(

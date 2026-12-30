@@ -183,7 +183,7 @@ test.describe('GL marché', () => {
     await acceptPatchA;
     await expect(pageA.getByText('Les offres sont figées')).toBeVisible();
 
-    await expect(pageB.getByText('L’autre joueur a accepté.')).toBeVisible({ timeout: 15000 });
+    await expect(pageB.getByText('L’autre élève a accepté.')).toBeVisible({ timeout: 15000 });
 
     const acceptPatchB = waitMarketPatch(pageB, '/accept');
     await pageB.getByLabel('J’accepte').click();

@@ -491,6 +491,7 @@ describe('momentDeLEquipe — la sonde', () => {
       verdict: 'chaud',
       texte: 'Sonde : chaud, une page dort tout près.',
       piste: null,
+      reponse: null,
       sonde: true,
     });
     for (const verdict of ['froid', 'tiede']) {
@@ -818,6 +819,7 @@ describe('retourDuMoment', () => {
       verdict: 'chaud',
       texte: 'Chaud : la page est tout près.',
       piste: null,
+      reponse: null,
     });
   });
 
@@ -846,13 +848,15 @@ describe('retourDuMoment', () => {
     });
   });
 
-  test('question de case : son retour, daté', () => {
-    expect(retourDuMoment({ caseRetour: { texte: 'Bien vu.', at: 5 } })).toEqual({
+  test('question de case : son retour, daté, avec la réponse donnée', () => {
+    const reponse = { enonce: 'Qui mange les graines ?', choix: 'Le vent' };
+    expect(retourDuMoment({ caseRetour: { texte: 'Bien vu.', at: 5, reponse } })).toEqual({
       cle: 'case:5',
       origine: 'case',
       verdict: null,
       texte: 'Bien vu.',
       piste: null,
+      reponse,
     });
   });
 
@@ -1018,17 +1022,33 @@ describe('casesEnPastilles', () => {
 });
 
 describe('boursesDeLEquipe', () => {
-  test('pseudo coupé à douze caractères, gemmes servies', () => {
+  test('bandeau : nom coupé à douze caractères ; tiroir : nom entier ; gemmes servies', () => {
     const bourses = boursesDeLEquipe([
       { playerId: 10, pseudo: 'joueur-a', powerPoints: 4 },
       { playerId: 11, pseudo: 'joueur-au-nom-long', powerPoints: 0 },
       { playerId: 12, firstName: 'Élève', lastName: 'Test' },
     ]);
-    expect(bourses[0]).toEqual({ id: 10, nom: 'joueur-a', complet: 'joueur-a', gemmes: 4 });
+    expect(bourses[0]).toEqual({
+      id: 10,
+      nom: 'joueur-a',
+      entier: 'joueur-a',
+      complet: 'joueur-a',
+      gemmes: 4,
+    });
     expect(bourses[1].nom.length).toBeLessThanOrEqual(PSEUDO_MAX);
+    expect(bourses[1].entier).toBe('joueur-au-nom-long');
     expect(bourses[1].gemmes).toBe(0);
     // Solde tu par le serveur : la pastille ne porte que le nom.
-    expect(bourses[2]).toMatchObject({ nom: 'Élève Test', gemmes: null });
+    expect(bourses[2]).toMatchObject({ nom: 'Élève', gemmes: null });
+  });
+
+  test('le prénom, comme les rôles du jour ; le pseudo quand deux élèves ont le même', () => {
+    const noms = boursesDeLEquipe([
+      { playerId: 10, firstName: 'Rose', pseudo: 'rose.essai1', powerPoints: 1 },
+      { playerId: 11, firstName: 'Mehdi', pseudo: 'mehdi.essai1', powerPoints: 1 },
+      { playerId: 12, firstName: 'Mehdi', pseudo: 'mehdi.essai2', powerPoints: 1 },
+    ]).map((b) => b.entier);
+    expect(noms).toEqual(['Rose', 'mehdi.essai1', 'mehdi.essai2']);
   });
 });
 

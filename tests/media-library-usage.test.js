@@ -172,6 +172,19 @@ test('conventionLocationsForItem — scènes de récit, feuillets, plateaux, bio
   const music = conventionLocationsForItem({ stableKey: 'plateau-3_landes', mediaType: 'audio' });
   assert.strictEqual(music[0].field, 'musique d’ambiance');
 
+  // La médiathèque porte les musiques sous leur nom d'origine : le jeu les joue aussi.
+  const origine = conventionLocationsForItem({ stableKey: 'desert (2)', mediaType: 'audio' });
+  assert.strictEqual(origine.length, 1);
+  assert.strictEqual(origine[0].field, 'musique d’ambiance');
+  assert.deepStrictEqual(
+    conventionLocationsForItem({ stableKey: 'desert (2)', mediaType: 'image' }),
+    [],
+  );
+  assert.deepStrictEqual(
+    conventionLocationsForItem({ stableKey: 'desert froid', mediaType: 'audio' }),
+    [],
+  );
+
   const biome = conventionLocationsForItem({ stableKey: 'biome_jungle', mediaType: 'image' });
   assert.strictEqual(biome.length, 1);
   assert.ok(biome[0].label.startsWith('Biome '));

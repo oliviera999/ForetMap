@@ -15,8 +15,8 @@ const GL_CATEGORY_LABELS = Object.freeze({
   badge: 'Badges',
   cadeau: 'Cadeaux',
   prof: 'Réponses du prof',
-  game_event: 'Partie',
-  chapter: 'Chapitre',
+  game_event: 'Le voyage',
+  chapter: 'Le monde',
   market: 'Marché',
   spell: 'Sorts',
   moderation: 'Modération',
@@ -28,11 +28,38 @@ const GL_CATEGORY_LABELS = Object.freeze({
  * avec celui de ForetMap (`src/shared/notifications/notificationCenterCore.js`) et gagne ce
  * qui lui manquait : **dates relatives**, **niveaux** et **regroupement par catégorie**, les
  * groupes qui portent des non-lues en premier.
+ *
+ * `cibleDe(item)` : l'écran qu'ouvre un avis (`resolveGlNotificationCible`), `null` s'il se lit
+ * seulement ; `onOuvrir(item, cible)` y mène.
  */
-export function GLNotificationsCenter({ items, unreadCount, onMarkAllRead, onClear }) {
+export function GLNotificationsCenter({
+  items,
+  unreadCount,
+  onMarkAllRead,
+  onClear,
+  cibleDe = null,
+  onOuvrir = null,
+}) {
   const groups = useMemo(() => groupNotificationsByCategory(items, GL_CATEGORY_LABELS), [items]);
   const [open, setOpen] = useState(false);
   useOverlayHistoryBack(open, () => setOpen(false));
+  const boutonDe = (item) => {
+    const cible = onOuvrir ? cibleDe?.(item) : null;
+    if (!cible) return null;
+    return (
+      <GLButton
+        type="button"
+        variant="secondary"
+        className="gl-notifications-ouvrir"
+        onClick={() => {
+          setOpen(false);
+          onOuvrir(item, cible);
+        }}
+      >
+        {cible.label}
+      </GLButton>
+    );
+  };
   return (
     <div className="gl-notifications">
       <Tooltip
@@ -47,7 +74,7 @@ export function GLNotificationsCenter({ items, unreadCount, onMarkAllRead, onCle
           type="button"
           className="gl-notifications-bell"
           onClick={() => setOpen((v) => !v)}
-          aria-label={`Notifications (${unreadCount} non lues)`}
+          aria-label={`Notifications (${unreadCount} non ${unreadCount > 1 ? 'lues' : 'lue'})`}
         >
           <GLPicto {...GL_PICTOS.cloche} />
           {unreadCount > 0 ? <span className="gl-notifications-badge">{unreadCount}</span> : null}
@@ -56,7 +83,7 @@ export function GLNotificationsCenter({ items, unreadCount, onMarkAllRead, onCle
       {open ? (
         <div className="gl-notifications-panel" role="dialog" aria-label="Centre de notifications">
           <header>
-            <strong>Notifications GL</strong>
+            <strong>Notifications</strong>
             <div className="gl-inline-actions">
               <GLButton type="button" size="sm" variant="secondary" onClick={onMarkAllRead}>
                 Tout marquer lu
@@ -97,6 +124,7 @@ export function GLNotificationsCenter({ items, unreadCount, onMarkAllRead, onCle
                       >
                         {formatNotificationDateFr(item.ts)}
                       </time>
+                      {boutonDe(item)}
                     </li>
                   ))}
                 </ul>

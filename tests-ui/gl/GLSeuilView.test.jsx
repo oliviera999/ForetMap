@@ -1,5 +1,5 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const apiGL = vi.fn();
@@ -13,7 +13,7 @@ const SEEN_KEY = 'gl_voyageur_seen_level:42';
 // « Mes badges » (la ligne repliée) a son propre test (GLSeuilBadges.test.jsx) : isolé ici pour
 // que la file de réponses `mockResolvedValueOnce` reste celle du Seuil.
 vi.mock('../../src/gl/components/GLSeuilBadges.jsx', () => ({
-  GLSeuilBadges: () => <div data-testid="stub-gl-rewards" />,
+  GLSeuilBadges: ({ ouvrir }) => <div data-testid="stub-gl-rewards" data-ouvrir={ouvrir} />,
 }));
 // Même raison pour les défis de la Trame (partie « Tenir à deux »).
 vi.mock('../../src/gl/components/defis/GLDefisEntree.jsx', () => ({
@@ -174,6 +174,42 @@ function vueLive(overrides = {}) {
     ...overrides,
   });
 }
+
+describe('GLSeuilView — arrivée depuis un avis de la cloche', () => {
+  const defiler = vi.fn();
+  beforeEach(() => {
+    defiler.mockReset();
+    Element.prototype.scrollIntoView = function scrollIntoView() {
+      defiler(this.id);
+    };
+  });
+  afterEach(() => {
+    delete Element.prototype.scrollIntoView;
+  });
+  const monter = (props) => {
+    const onEndroitAtteint = vi.fn();
+    render(<GLSeuilView modules={allModules} onEndroitAtteint={onEndroitAtteint} {...props} />);
+    return onEndroitAtteint;
+  };
+
+  test('« sorts » : descend à « Mes sorts », une fois ; « badges » : confié à la ligne', async () => {
+    apiGL.mockResolvedValue(makeView());
+    const atteint = monter({ endroit: 'sorts' });
+    await waitFor(() => expect(atteint).toHaveBeenCalledTimes(1));
+    expect(defiler).toHaveBeenCalledWith('gl-seuil-grimoire');
+    expect(screen.getByTestId('stub-gl-rewards')).toHaveAttribute('data-ouvrir', 'false');
+    cleanup();
+    monter({ endroit: 'badges' });
+    expect(await screen.findByTestId('stub-gl-rewards')).toHaveAttribute('data-ouvrir', 'true');
+  });
+
+  test('pendant un tour, sac fermé : l’endroit est oublié, rien ne s’ouvrira après', async () => {
+    apiGL.mockResolvedValue(vueLive());
+    const atteint = monter({ endroit: 'badges', tour: { ouvert: true, gameId: 1 } });
+    await waitFor(() => expect(atteint).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId('stub-gl-rewards')).toBeNull();
+  });
+});
 
 describe('GLSeuilView — les pages à la veillée (DEC-180, DEC-185)', () => {
   test('avant « Ce soir, tu peux… », avec la partie de l’élève', async () => {
@@ -695,10 +731,44 @@ describe('buildSeuilSuggestions', () => {
     expect(out.map((s) => s.id)).toEqual(['carnet', 'species', 'spell']);
   });
 
+  // T4 (30/12/2026) : « Ce soir, tu peux… » se continue par un verbe à l'infinitif.
+  test('chaque libellé finit la phrase du titre', () => {
+    const sansSort = { ...makeView(), grimoire: [] };
+    sansSort.expedition = { ...sansSort.expedition, gameStatus: 'live' };
+    const eteint = { ...allModules, loreCarnetEnabled: false };
+    const libelles = [
+      ...buildSeuilSuggestions(makeView(), allModules),
+      ...buildSeuilSuggestions(sansSort, allModules),
+      ...buildSeuilSuggestions(sansSort, eteint),
+    ].map((s) => s.label);
+    expect(libelles).toContain('étudier une espèce dans La nature');
+    expect(libelles).toContain('rejoindre ton expédition sur le chemin');
+    for (const l of libelles) expect(l).toMatch(/^\p{Ll}+(er|re|ir) /u);
+  });
+
   test('ne propose jamais un onglet dont le module est éteint', () => {
     const modules = { ...allModules, loreCarnetEnabled: false, playerJournalEnabled: false };
     const out = buildSeuilSuggestions(makeView(), modules);
     expect(out.map((s) => s.id)).toEqual(['lore', 'species', 'spell']);
+  });
+});
+
+describe('GLSeuilView — les mots du voyage (T2)', () => {
+  test('« Quatrième monde · Grand Nord », jamais « Chapitre 4 »', async () => {
+    const vue = makeView();
+    vue.expedition = {
+      ...vue.expedition,
+      chapterTitle: 'Chapitre 4 — Grand Nord',
+      chapterPlateau: 4,
+    };
+    vue.traversees = [
+      { ...vue.traversees[0], chapterTitle: 'Chapitre 2 — Aride chaud', chapterPlateau: 2 },
+    ];
+    apiGL.mockResolvedValueOnce(vue);
+    const { container } = render(<GLSeuilView modules={allModules} onNavigateTab={() => {}} />);
+    expect(await screen.findByText(/Quatrième monde · Grand Nord/)).toBeInTheDocument();
+    expect(screen.getByText(/Deuxième monde · Aride chaud/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/chapitre/i);
   });
 });
 

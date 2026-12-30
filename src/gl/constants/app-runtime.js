@@ -14,8 +14,11 @@ export const GL_TAB_STORAGE_KEY = 'gl_active_tab';
  * le prof, pour une session invitée et table éteinte.
  */
 
-/** Onglets épinglés sur la barre du bas (téléphone) ; les autres passent dans « Plus ». */
-export const GL_MOBILE_PRIMARY_TAB_IDS = ['seuil', 'maps', 'carnet'];
+/**
+ * Onglets du prof épinglés sur la barre du bas (téléphone) ; les autres passent dans « Plus ».
+ * Un élève a tous les siens en bas (`GL_BOTTOM_NAV_MAX_TABS`).
+ */
+export const GL_MOBILE_PRIMARY_TAB_IDS = ['mj', 'maps', 'carnet'];
 
 /**
  * « Mon sac » : l'espace personnel de l'élève — niveau du voyageur, expédition en cours, grimoire
@@ -145,7 +148,7 @@ export const GL_PLAYER_TABS = [
 export const GL_MJ_TAB = { id: 'mj', label: 'Console du prof', icon: '🎲' };
 
 /**
- * Vues que la barre d'un élève n'a plus, et que le prof garde, après les cinq onglets : le
+ * Vues que la barre d'un élève n'a plus, et que le prof garde, après les onglets partagés : le
  * journal de la partie, les statistiques de la classe et le catalogue des sorts du chapitre (`module` = clé `modules.*` requise).
  */
 export const GL_STAFF_VIEW_TABS = [

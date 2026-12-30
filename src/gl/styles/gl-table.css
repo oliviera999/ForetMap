@@ -384,9 +384,6 @@
   .gl-table .gl-topbar--table .gl-brand-title {
     display: none;
   }
-  .gl-table .gl-topbar--table .gl-user-name {
-    max-width: 7rem;
-  }
 }
 /*
  * ── Le bandeau du compte (chantier « projection », lot charte-1, `DEC-161`) ──
@@ -434,6 +431,23 @@
 .gl-table .gl-topbar__bandeau {
   grid-column: 1 / -1;
 }
+/* Onglets en bas : deux colonnes, le compte reste à droite. */
+.gl-table .gl-topbar--compact.gl-topbar--table:has(.gl-topbar__bandeau:not(:empty)) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+/* Téléphone couché : le bandeau de l'équipe à côté du compte, une ligne de moins sur le plateau. */
+@media (min-width: 641px) and (max-height: 480px) {
+  .gl-table .gl-topbar--compact.gl-topbar--table:has(.gl-topbar__bandeau:not(:empty)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .gl-table .gl-topbar--compact.gl-topbar--table:has(.gl-topbar__bandeau:not(:empty)) .gl-brand {
+    display: none;
+  }
+  .gl-table .gl-topbar--compact .gl-topbar__bandeau {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+}
 /* Le compte prend la place qui reste et s'y raccourcit (le nom, seul). */
 .gl-table .gl-topbar--table:has(.gl-topbar__bandeau:not(:empty)) .gl-user--table {
   margin-inline-start: 0;
@@ -449,6 +463,28 @@
 }
 .gl-app--ecran-equipe.gl-table .gl-tenir-ecran:not(:has(> .gl-tenir-bandeau)) {
   grid-template-rows: minmax(0, 1fr);
+}
+/* Téléphone couché, onglets en bas : le bandeau de l'équipe et le compte partagent une ligne. */
+@media (max-height: 599px) and (orientation: landscape) {
+  .gl-tenir-ecran.gl-table {
+    --gl-cadre-largeur: 6px;
+  }
+  .gl-app--has-bottom-nav.gl-table .gl-topbar--table:has(.gl-topbar__bandeau:not(:empty)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .gl-app--has-bottom-nav.gl-table .gl-topbar__bandeau:not(:empty) {
+    grid-area: 1 / 1;
+  }
+  .gl-app--has-bottom-nav.gl-table
+    .gl-topbar--table:has(.gl-topbar__bandeau:not(:empty))
+    .gl-user--table {
+    grid-area: 1 / 2;
+  }
+  .gl-app--has-bottom-nav.gl-table
+    .gl-topbar--table:has(.gl-topbar__bandeau:not(:empty))
+    > .gl-brand {
+    display: none;
+  }
 }
 /* La page d'un onglet : une feuille de parchemin posée sur la table. « Mon sac » et l'écran
    d'équipe ont leur matière. */
@@ -490,6 +526,11 @@
   flex: 0 1 auto;
   min-width: 0;
 }
+/* Onglets en bas : le compte prend toute la barre, le nom à gauche, les commandes à droite. */
+.gl-table .gl-topbar--compact.gl-topbar--table .gl-user--table {
+  flex: 1 1 auto;
+  margin-inline-start: 0;
+}
 /* La marque ne se raccourcit pas : quand la barre n'a plus la place des cinq onglets, de la
    marque et du compte (tablette en 1024 px), elle cède sa place, plutôt que de faire défiler la
    barre ou d'y couper un onglet. Requête de conteneur : le seuil suit la largeur de la barre,
@@ -505,6 +546,11 @@
 /* Tablette en 1024 px : le logo cède sa place à son tour, le prénom reste lisible. */
 @container gl-barre-eleve (max-width: 1090px) {
   .gl-table .gl-topbar--table .gl-brand-logo {
+    display: none;
+  }
+  /* Les cinq onglets et le nom ne tiennent plus ensemble : l'icône s'efface, le libellé et le nom
+     restent. */
+  .gl-table .gl-topbar--table .gl-tab .gl-tab-icone {
     display: none;
   }
 }
@@ -606,6 +652,12 @@
   border-radius: 10px;
   background: var(--gl-parchemin-grain), var(--gl-parchemin);
   color: var(--gl-encre);
+}
+/* La bande de lecture se serre : la hauteur va au plateau. */
+.gl-projection.gl-table
+  .gl-projection__sous
+  > :is(.gl-projection__indices, .gl-projection__attente) {
+  padding-block: 0.15em;
 }
 /* Le fanion : une flamme à la couleur de l'équipe, sa mascotte en médaillon. */
 .gl-projection.gl-table .gl-projection__team--fanion {
@@ -893,6 +945,18 @@
 .gl-table .gl-moment-fort.is-reduit {
   inset: auto 0 6vh;
   place-items: end center;
+}
+/* Écran large : le moment reste sur le plateau, jamais sur la bande d'Olu ni sur la colonne (mêmes
+   mesures que les surcouches, `gl-tenir.css`). Le bandeau immobile se pose en bas du plateau. */
+@media (min-width: 1024px) {
+  .gl-projection.gl-table .gl-moment-fort {
+    inset: var(--gl-pj-surcouche-haut) var(--gl-pj-surcouche-droite) auto var(--gl-pj-pad);
+    height: var(--gl-pj-plateau-h);
+  }
+  .gl-projection.gl-table .gl-moment-fort.is-reduit {
+    box-sizing: border-box;
+    padding-bottom: 0.6em;
+  }
 }
 .gl-table .gl-moment-fort.is-reduit,
 .gl-table .gl-moment-fort.is-reduit * {

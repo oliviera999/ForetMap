@@ -31,7 +31,7 @@ import {
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { useDeclarerTourOuvert } from '../../utils/glTourOuvert.js';
 import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
-import { useGlTourSons } from '../../hooks/useGlTourSons.js';
+import { useGlSonDesDes, useGlTourSons } from '../../hooks/useGlTourSons.js';
 import { ligneDOluPendant } from '../../hooks/useGlTenirOlu.js';
 import { questionsPoseesEnProjection } from '../../utils/glProjectionMoments.js';
 import {
@@ -228,6 +228,7 @@ export function GLTenirEcranEquipe({
   const { retour, acquitter } = useGlTenirRetour({
     verdict: chasse?.dernierVerdict,
     caseFeedback: caseQuestion.feedback,
+    caseReponse: caseQuestion.reponse,
     tourCle,
   });
   // Le carnet a quitté le tiroir (DEC-106) : sa pastille de nouveauté ne suit plus les pages.
@@ -375,8 +376,10 @@ export function GLTenirEcranEquipe({
   // Les sons du tour (lot ecrans-11) : sur la tablette d'équipe seulement (volume 0,10), et
   // pour un jet, l'oiseau ou le chapardeur, seulement ceux de son équipe. Le compte d'un élève et
   // le poste du prof ne jouent rien.
+  const surfaceDesSons = tablette && !agirPourEquipe ? 'tablette' : null;
   useGlTourSons({
-    surface: tablette && !agirPourEquipe ? 'tablette' : null,
+    surface: surfaceDesSons,
+    desMontres: true,
     pret: pret && !!events,
     events,
     carnet: chasse?.carnet || null,
@@ -387,7 +390,7 @@ export function GLTenirEcranEquipe({
   });
 
   // Les dés de l'équipe (lot des-1, DEC-130) : ils roulent sur cet écran, que le jet vienne de
-  // lui ou d'un autre appareil de l'équipe ; le pion ne part qu'une fois l'addition lue.
+  // lui ou d'un autre appareil de l'équipe ; le pion ne part qu'une fois les faces lues.
   const mouvementReduit = usePrefersReducedMotion();
   const jetDes = useGlTenirDes({
     pret: pret && !!events,
@@ -395,6 +398,11 @@ export function GLTenirEcranEquipe({
     teamId,
     teams: gameState?.teams || null,
     reducedMotion: mouvementReduit,
+  });
+  useGlSonDesDes({
+    surface: surfaceDesSons,
+    pose: jetDes.vue?.etape === 'pose' ? jetDes.vue.id : null,
+    people: (gameState?.teams || []).find((t) => Number(t?.id) === Number(teamId))?.type || null,
   });
 
   // File des surcouches (lot ecrans-8) : la question et son retour sont des états de la carte du
@@ -417,6 +425,14 @@ export function GLTenirEcranEquipe({
     // À l'arrivée de la question seulement : ensuite, l'équipe rouvre ce qu'elle veut.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questionOuverte]);
+
+  // Une autre carte se lit depuis son début : la colonne ne garde pas le défilement de la
+  // précédente (sans cela, une question s'ouvrait sur sa deuxième réponse).
+  const actionRef = useRef(null);
+  const cleDeLaCarte = `${moment.etat}:${moment.fouille ? 'fouille' : ''}`;
+  useEffect(() => {
+    if (actionRef.current) actionRef.current.scrollTop = 0;
+  }, [cleDeLaCarte]);
 
   if (!pret) return null;
 
@@ -477,7 +493,7 @@ export function GLTenirEcranEquipe({
   // le tiroir. Jamais aux deux endroits à la fois, et jamais à l'élève qui regarde le tour.
   const presenceAuTiroir = moment.presence || spectateur ? null : presence;
   // Pendant les dés, le plateau reçu montre le pion où il était avant le jet (DEC-130) : il
-  // avance quand l'addition a été lue. Le plateau est un élément tout fait (`board`) ; seules
+  // avance quand les faces ont été lues. Le plateau est un élément tout fait (`board`) ; seules
   // les équipes de l'état qu'il lit changent, le temps du jet.
   const plateau =
     jetDes.teams !== (gameState?.teams || null) && isValidElement(board) && board.props?.gameState
@@ -519,10 +535,11 @@ export function GLTenirEcranEquipe({
       data-poste={agirPourEquipe ? 'true' : undefined}
     >
       {bandeauLoge || bandeauDeLEquipe}
-      <div className="gl-tenir-ecran__corps">
+      <div className={`gl-tenir-ecran__corps${questionOuverte ? ' is-question' : ''}`}>
         {/* Pendant une question (case, zone ou lecture d'une page), le plateau se floute et sort
             de l'arbre d'accessibilité : la réponse ne se lit pas sur le dessin (décision 27,
-            DEC-141). */}
+            DEC-141). Sur un écran étroit ou bas, `is-question` le cache et donne toute la place à
+            la question ; il garde ses dimensions, donc son zoom, et revient avec la réponse. */}
         <div
           className={`gl-tenir-ecran__plateau${moment.fouille ? ' is-fouille' : ''}${
             plateauFloute ? ' is-question-ouverte' : ''
@@ -532,7 +549,7 @@ export function GLTenirEcranEquipe({
         >
           {plateau}
         </div>
-        <div className="gl-tenir-ecran__action" data-testid="gl-tenir-action">
+        <div className="gl-tenir-ecran__action" ref={actionRef} data-testid="gl-tenir-action">
           <GLTenirMoment
             moment={moment}
             lignes={lignes}

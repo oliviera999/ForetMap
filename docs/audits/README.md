@@ -168,6 +168,8 @@ classés par pertinence et difficulté ; ce qui reste est à son § 9 (clés de 
 | [`AUDIT_SONS_GL_2026-12-28.md`](../AUDIT_SONS_GL_2026-12-28.md)                     |
 | [`AUDIT_GL_MONDE_1_2026-12-29.md`](../AUDIT_GL_MONDE_1_2026-12-29.md)               |
 | [`AUDIT_GL_IMAGES_2026-12-29.md`](../AUDIT_GL_IMAGES_2026-12-29.md)                 |
+| [`AUDIT_GL_INTERFACE_2026-12-30.md`](../AUDIT_GL_INTERFACE_2026-12-30.md)           |
+| [`AUDIT_GL_SONS_2026-12-30.md`](../AUDIT_GL_SONS_2026-12-30.md)                     |
 
 ## Archivage physique (optionnel, plus tard)
 

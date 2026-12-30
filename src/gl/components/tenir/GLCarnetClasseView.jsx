@@ -1,6 +1,7 @@
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLPageDeLaCaravane } from './GLPageDeLaCaravane.jsx';
 import { encorePagesDeVeillee } from '../../constants/tenirTextes.js';
+import { typographieInsecable } from '../../utils/glGuillemets.js';
 import {
   pageEstTrouvee,
   pageEtatLabel,
@@ -39,8 +40,10 @@ function LignePage({ page, onLire, occupe, principal = false, children = null })
   return (
     <li className={`gl-carnet-page gl-carnet-page--${page.etat}`}>
       <div className="gl-carnet-page__texte">
-        <strong>{(trouvee && page.titre) || page.indice}</strong>
-        {trouvee && page.titre ? <span className="gl-hint"> · {page.indice}</span> : null}
+        <strong>{typographieInsecable((trouvee && page.titre) || page.indice)}</strong>
+        {trouvee && page.titre ? (
+          <span className="gl-hint"> · {typographieInsecable(page.indice)}</span>
+        ) : null}
         <span className="gl-carnet-page__etat">
           {trouvee ? pageEtatLigne(page) : pageEtatLabel(page.etat)}
           {tenue && page.trouveePar ? ` · trouvée par ${page.trouveePar.name}` : ''}

@@ -88,7 +88,7 @@ describe('GLHistoryView — figures légendées', () => {
     // Pas d'image brute dans le markdown.
     expect(container.querySelectorAll('.gl-history img:not(figure img)')).toHaveLength(0);
     // Le texte cite des scènes : pas de galerie de fin.
-    expect(screen.queryByText('Images du chapitre')).toBeNull();
+    expect(screen.queryByText('Images du récit')).toBeNull();
     expect(screen.getByText('Après.')).toBeTruthy();
   });
 
@@ -105,11 +105,11 @@ describe('GLHistoryView — figures légendées', () => {
     expect(container.querySelector('figcaption').textContent).toBe("Le lac d'hiver.");
   });
 
-  test('sans scène citée : galerie de fin « Images du chapitre »', async () => {
+  test('sans scène citée : galerie de fin « Images du récit »', async () => {
     const { container } = render(
       <GLHistoryView gameState={gameState(4, 'Un récit sans image.')} />,
     );
-    await waitFor(() => expect(screen.getByText('Images du chapitre')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Images du récit')).toBeTruthy());
     await waitFor(() =>
       expect(container.querySelectorAll('.gl-history__gallery-grid figure')).toHaveLength(2),
     );

@@ -14,8 +14,9 @@
  * plateau (le fond réellement affiché passe par `resolvePlateauBoardSlug`). Ne pas confondre
  * avec le **pays** du Livre de Sélène (`lib/glBiomePays.js`), qui garde ses cinq pays.
  *
- * `assets.biome` désigne le dessin réaliste là où la carte illustrée (`biome_*`) porte une erreur :
- * dromadaire à deux bosses, termitières au Maroc ou en Bretagne (audit du 29/12/2026, lot A).
+ * `assets.biome` désigne la carte illustrée (`biome_*`, avec gnomes et licornes), ou le dessin réaliste là où
+ * cette carte manque ou porte une erreur (la forêt caducifoliée, par exemple). Les cartes du Sahara, de la
+ * Méditerranée et de la lande, refaites, servent de nouveau depuis le 30/12/2026.
  */
 
 export const GL_BIOME_REGISTRY = [
@@ -26,7 +27,7 @@ export const GL_BIOME_REGISTRY = [
     aliases: ['desert_chaud'],
     assets: {
       board: 'plateau-2_sahara-mediterranee',
-      biome: 'biome-realiste_sahara',
+      biome: 'biome_sahara',
       realiste: 'biome-realiste_sahara',
       biocenose: 'biocenose_sahara',
     },
@@ -74,7 +75,7 @@ export const GL_BIOME_REGISTRY = [
     aliases: ['foret-mediterraneenne'],
     assets: {
       board: 'plateau-2_sahara-mediterranee',
-      biome: 'biome-realiste_foret-mediterraneenne',
+      biome: 'biome_foret-mediterraneenne',
       realiste: 'biome-realiste_foret-mediterraneenne',
       biocenose: 'biocenose_foret-mediterraneenne',
     },
@@ -86,7 +87,7 @@ export const GL_BIOME_REGISTRY = [
     aliases: [],
     assets: {
       board: 'plateau-3_forets-landes-atlantiques',
-      biome: 'biome-realiste_landes-atlantiques',
+      biome: 'biome_landes-atlantiques',
       realiste: 'biome-realiste_landes-atlantiques',
       biocenose: 'biocenose_landes-atlantiques',
     },

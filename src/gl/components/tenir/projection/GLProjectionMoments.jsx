@@ -111,6 +111,9 @@ export function GLProjectionMoments({
         jet={courant?.jet || null}
         deGris={courant?.deGris || null}
         reducedMotion={reduit}
+        people={
+          (teams || []).find((t) => Number(t.id) === Number(courant?.jet?.teamId))?.type || null
+        }
         onFini={(fini) => {
           setDes((d) => d.slice(1));
           onDesFinis?.(fini);

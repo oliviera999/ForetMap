@@ -1,5 +1,5 @@
 {
-  "source": "Lecture de la production du 1er décembre 2026 (connecteur foretmap, lecture seule) : questions réécrites en prod les 23-24/11 et absentes de tests/fixtures/gl-questions-zones-p2-p4.json. Contenu pédagogique uniquement.",
+  "source": "Lecture de la production du 1er décembre 2026 (connecteur foretmap, lecture seule) : questions réécrites en prod les 23-24/11 et absentes de tests/fixtures/gl-questions-zones-p2-p4.json. Contenu pédagogique uniquement. QCM0005 y est rangée depuis que cz-p2-03 pose QCM0664 (30/12/2026).",
   "questions": [
     {
       "question_code": "GQCM0766",
@@ -136,6 +136,23 @@
       "feedback_c": "Pour pousser, il faut de l'eau. Que se passe-t-il quand elle manque ?",
       "feedback_d": "Les racines ne se déplacent pas : elles poussent lentement, au fil des années.",
       "feedback_e": "En saison sèche, il peut ne pas pleuvoir pendant des mois. L'eau devient rare."
+    },
+    {
+      "question_code": "QCM0005",
+      "question": "L'addax a un pelage très pâle, presque blanc en été. À quoi lui sert cette couleur sous le soleil du Sahara ?",
+      "choix_a": "À se cacher dans la neige des montagnes.",
+      "choix_b": "À être vu de loin par son troupeau.",
+      "choix_c": "À faire peur aux chacals la nuit.",
+      "choix_d": "À attirer les insectes qu'il mange.",
+      "choix_e": "Elle renvoie la chaleur du soleil.",
+      "reponse_correcte": "E",
+      "reponse_texte": "Elle renvoie la chaleur du soleil.",
+      "feedback_correct": "Oui : une couleur claire renvoie une partie de la lumière du soleil, comme un tee-shirt blanc en été. L'addax a moins chaud, donc il perd moins d'eau.",
+      "feedback_a": "L'addax vit dans les dunes, pas en montagne. Pense à ce que le soleil fait toute la journée sur son dos.",
+      "feedback_b": "Les addax restent groupés, ils se voient sans peine. Pense au soleil qui tape sur leur dos.",
+      "feedback_c": "L'addax ne fait peur à personne : il fuit plutôt. Pense au soleil sur son dos, toute la journée.",
+      "feedback_d": "L'addax mange des plantes, pas des insectes. Relis sa fiche : qu'est-ce qui menace un animal en plein soleil ?",
+      "feedback_e": null
     }
   ]
 }

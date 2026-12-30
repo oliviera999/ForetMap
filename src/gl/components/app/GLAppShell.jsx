@@ -7,6 +7,7 @@ import { apiGL, getGlSession } from '../../services/apiGL.js';
 import { useGlSessionState } from '../../hooks/useGlSessionState.js';
 import { useGlGameRuntime } from '../../hooks/useGlGameRuntime.js';
 import { useGlLogout } from '../../hooks/useGlLogout.js';
+import { oublierPartieOuverte } from '../../utils/glPartieOuverte.js';
 import {
   GL_TAB_STORAGE_KEY,
   GL_VALID_TABS,
@@ -16,6 +17,8 @@ import {
   GL_ADMIN_EXTRA_TABS,
   GL_ADMIN_TAB,
   GL_MONDE_TAB,
+  GL_SEUIL_TAB,
+  GL_MJ_TAB,
   GL_COMPRENDRE_LABEL,
 } from '../../constants/app-runtime.js';
 import { isModuleEnabled } from '../../constants/modules.js';
@@ -37,7 +40,10 @@ import {
   resolveGlMainTabChange,
   resolveGlSubTab,
   resolveGlTabDestination,
+  glOngletEnAttente,
+  GL_ATTENTE_ONGLET_MS,
 } from '../../utils/glAppShellHelpers.js';
+import { resolveGlNotificationCible } from '../../utils/glNotificationCible.js';
 import { useTabBrowserHistory } from '../../../shared/platform/useTabBrowserHistory.js';
 import { computePlayerVitality, findPlayerMascotId } from '../../utils/glGameplayRules.js';
 import { gemmesSeules } from '../../utils/glMonnaie.js';
@@ -47,8 +53,7 @@ import { resolveBoardFocusSettings } from '../../utils/glBoardFocus.js';
 import { GLAuthView } from '../GLAuthView.jsx';
 import { AppStatusSticky } from '../../../shared/components/AppStatusSticky.jsx';
 import { GLTopBar, GL_TAB_ID_PREFIX, GL_TABPANEL_ID_PREFIX } from '../GLTopBar.jsx';
-import { MEDIA } from '../../../shared/breakpoints.js';
-import { useMediaQuery } from '../../../shared/hooks/useMediaQuery.js';
+import { useGlBarreDuBas } from '../../hooks/useGlBarreDuBas.js';
 import { useGlModeSeance } from '../../utils/glModeSeance.js';
 import { useGLOverlays } from '../../hooks/useGLOverlays.js';
 import { GLMapView } from '../GLMapView.jsx';
@@ -106,6 +111,7 @@ const GLSeuilView = lazy(() =>
   import('../GLSeuilView.jsx').then((m) => ({ default: m.GLSeuilView })),
 );
 import { GLSousOnglets, panneauDeSousOnglet } from '../GLSousOnglets.jsx';
+import { GLCheminSansPartie } from '../mj/GLCheminSansPartie.jsx';
 import { FloatingDock } from '../../../shared/components/FloatingDock.jsx';
 import { GLNotificationsCenter } from '../GLNotificationsCenter.jsx';
 import { GLVoyageurGainToast } from '../GLVoyageurGainToast.jsx';
@@ -213,7 +219,6 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   const kioskMode = demoActive && demoMode.kiosk;
   const guestDemoProfile = demoActive ? demoMode.profile : null;
   const [kioskAttract, setKioskAttract] = useState(() => demoMode.kiosk);
-  const compactNav = useMediaQuery(MEDIA.phone);
   // Console du prof : l'écran « Jouer le tour » réduit la barre du haut à une ligne.
   const modeSeance = useGlModeSeance();
   const learningProgress = useGlLearningProgress(isGuest ? null : token);
@@ -295,6 +300,8 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   const [ecosystemFocusSlug, setEcosystemFocusSlug] = useState(null);
   const [feuilletFocusCode, setFeuilletFocusCode] = useState(null);
   const [speciesFocusCode, setSpeciesFocusCode] = useState(null);
+  // Où descendre dans « Mon sac » depuis un avis de la cloche : `badges`, `sorts` ou rien.
+  const [endroitDuSac, setEndroitDuSac] = useState(null);
   const [spellPopoverCode, setSpellPopoverCode] = useState(null);
   const [spellCastOpen, setSpellCastOpen] = useState(false);
   const [spellCastInitialCode, setSpellCastInitialCode] = useState(null);
@@ -313,6 +320,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   // Runtime de partie (état, chargement chapitres/config/profil, socket temps réel,
   // reloadGame, dés/déplacements/tours) — extrait d'AppGL, audit §3.5.
   const {
+    donneesConnues,
     chapters,
     classes,
     modules,
@@ -481,6 +489,11 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
 
   const clearEcosystemFocus = useCallback(() => setEcosystemFocusSlug(null), []);
   const clearFeuilletFocus = useCallback(() => setFeuilletFocusCode(null), []);
+  const oublierEndroitDuSac = useCallback(() => setEndroitDuSac(null), []);
+  // Sac quitté avant d'y être arrivé (badges illisibles) : rien ne se dépliera au retour.
+  useEffect(() => {
+    if (tab !== GL_SEUIL_TAB.id) setEndroitDuSac(null);
+  }, [tab]);
   const clearSpeciesFocus = useCallback(() => setSpeciesFocusCode(null), []);
 
   // Navigation « profonde » depuis le carnet : reçoit soit un id d'onglet (string, rétro-
@@ -660,11 +673,31 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
   }, [tab]);
 
   /*
+   * Au rechargement, un onglet peut n'exister qu'une fois les réglages ou la partie lus : on
+   * l'attend, sur « Chargement… », au lieu de le remplacer. Pas au-delà de quelques secondes.
+   */
+  const [attenteFinie, setAttenteFinie] = useState(false);
+  const ongletEnAttente =
+    !attenteFinie &&
+    glOngletEnAttente(tab, {
+      modules,
+      options: navOptions,
+      showStaffAdminUi,
+      connus: donneesConnues,
+    });
+  useEffect(() => {
+    if (!ongletEnAttente) return undefined;
+    const minuteur = setTimeout(() => setAttenteFinie(true), GL_ATTENTE_ONGLET_MS);
+    return () => clearTimeout(minuteur);
+  }, [ongletEnAttente]);
+
+  /*
    * Garde de la navigation (lot ecrans-8) : tout identifiant d'onglet — d'aujourd'hui, mémorisé
    * avant ce lot, ou venu d'un lien de piste — mène à un écran qui existe pour cette session
    * (`resolveGlTabDestination`), sinon à l'onglet d'accueil. Jamais d'écran vide.
    */
   useEffect(() => {
+    if (ongletEnAttente) return;
     const destination = resolveGlTabDestination(tab, {
       tabs,
       modules,
@@ -676,6 +709,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
     if (tab === 'stats' && showsPlayerChrome && !isGuest) setShowPlayerStats(true);
     setTab(destination || defaultTabForGlAuth(auth, modules));
   }, [
+    ongletEnAttente,
     tabs,
     tab,
     auth,
@@ -702,6 +736,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
     !isGuest && !isStaff && tableDeJeuActive(modules),
     plateauTable,
   );
+  const compactNav = useGlBarreDuBas(tableCompte.active);
   // Un seul habillage (lot charte-1, `DEC-161`) : les feuilles d'un élève s'ouvrent hors de la
   // racine (portails sur `body`) ; elles y lisent la table.
   useGlTableSurLeCorps(tableCompte.active);
@@ -924,6 +959,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
     clearLocalData: glConfig?.clearLocalDataOnLogout !== false,
     onLeave: () => {
       logout();
+      oublierPartieOuverte();
       setGameState(null);
       setActiveGameId(null);
       setGlProfile(null);
@@ -1142,6 +1178,20 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
    * empilement flottant.
    */
   const commandesEnBarre = showsPlayerChrome;
+  const cibleDeLAvis = (avis) =>
+    resolveGlNotificationCible(avis.cible, {
+      tabs,
+      modules,
+      options: navOptions,
+      staff: showStaffAdminUi,
+      tour: tourDuSac.ouvert,
+      question: tourDuSac.question || surcoucheOuverte === 'question',
+    });
+  const ouvrirAvis = (avis, cible) => {
+    notifications.markRead(avis.id);
+    setEndroitDuSac(cible.tab === GL_SEUIL_TAB.id ? cible.endroit : null);
+    navigateTab(cible.tab);
+  };
   const cloche =
     isModuleEnabled(modules, 'notificationsEnabled') && !isGuest ? (
       <GLNotificationsCenter
@@ -1149,6 +1199,8 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
         unreadCount={notifications.unreadCount}
         onMarkAllRead={notifications.markAllRead}
         onClear={notifications.clear}
+        cibleDe={cibleDeLAvis}
+        onOuvrir={ouvrirAvis}
       />
     ) : null;
   const aide = helpDockVisible ? (
@@ -1355,9 +1407,17 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
                     />
                   }
                 >
+                  {ongletEnAttente ? (
+                    <div
+                      className="gl-tab-loading"
+                      role="status"
+                      aria-busy="true"
+                      aria-label="Chargement"
+                    />
+                  ) : null}
                   {/* « Comprendre le jeu » : par le bouton du dock ; pour une session invitée,
                       c'est le contenu de son entrée « Le monde G&L ». */}
-                  {navActiveTab === GL_MONDE_TAB.id ? (
+                  {navActiveTab === GL_MONDE_TAB.id && !ongletEnAttente ? (
                     <GLComprendrePages
                       activeSubTab={resolveGlSubTab(GL_MONDE_TAB.id, tab, modules, navOptions)}
                       onSubTabChange={navigateTab}
@@ -1405,6 +1465,8 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
                   {tab === 'seuil' && isModuleEnabled(modules, 'voyageurEnabled') && (
                     <GLSeuilView
                       onNavigateTab={navigateTab}
+                      endroit={endroitDuSac}
+                      onEndroitAtteint={oublierEndroitDuSac}
                       modules={modules}
                       sortsDuChapitre={sortsDuChapitre}
                       // Une ligne, pas la liste (`DEC-108`) : elle mène à « Le carnet ».
@@ -1427,8 +1489,17 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
                       }
                     />
                   )}
-                  {tab === 'maps' ? ongletDuPlateau() : null}
-                  {navActiveTab === GL_CARNET_TAB.id ? (
+                  {tab === 'maps' ? (
+                    showStaffAdminUi && !gameState?.game ? (
+                      <GLCheminSansPartie
+                        chargement={!!activeGameId && !error}
+                        onOuvrirLaConsole={() => navigateTab(GL_MJ_TAB.id)}
+                      />
+                    ) : (
+                      ongletDuPlateau()
+                    )
+                  ) : null}
+                  {navActiveTab === GL_CARNET_TAB.id && !ongletEnAttente ? (
                     <GLCarnetView
                       activeSubTab={resolveGlSubTab(GL_CARNET_TAB.id, tab, modules, navOptions)}
                       onSubTabChange={navigateTab}
@@ -1473,7 +1544,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
                       canManageContent={showStaffAdminUi}
                     />
                   ) : null}
-                  {navActiveTab === GL_CARAVANE_TAB.id ? (
+                  {navActiveTab === GL_CARAVANE_TAB.id && !ongletEnAttente ? (
                     <GLCaravaneView
                       activeSubTab={resolveGlSubTab(GL_CARAVANE_TAB.id, tab, modules, navOptions)}
                       onSubTabChange={navigateTab}

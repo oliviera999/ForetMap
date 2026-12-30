@@ -25,6 +25,7 @@ export const EMPTY_FORM = {
   taxon_source_url: '',
   groupe: '',
   famille: '',
+  clade_id: '',
   statut_iucn: '',
   endemique: '',
   role_ecologique: '',

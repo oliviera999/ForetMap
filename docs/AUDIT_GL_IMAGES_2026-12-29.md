@@ -45,6 +45,13 @@ jamais une créature.
 - **Icônes redétourées, symboles des cases foncés, « É » de « Équipe »** : `data/gl/medias-table/README.md`.
 - `veillee_toile_claire` garde son poids : allégée, elle faisait passer le titre sous le contraste demandé.
 
+**Les quinze scènes du § 4, point 3** sont refaites (30 décembre) : gnomes à bonnet rouge, filles et garçons, licornes
+trapues jamais montées, aucun mot peint. Le dromadaire a une bosse, les termitières ont disparu de la garrigue, de la lande
+et de la mangrove, les baobabs et les acacias ne poussent plus sous la neige, les suricates n'ont plus ni lance ni casque.
+La phrase « pour la classe qui viendra » se lit sur le couvercle. Les cartes illustrées du Sahara, de la Méditerranée et de
+la lande reviennent en tête des Écosystèmes ; la forêt caducifoliée garde sa peinture réaliste, car sa carte n'est pas refaite.
+Reste une réserve : la coupe de la forêt montre ensemble des feuilles d'automne et un lucane adulte, visible surtout l'été.
+
 ## 3. Des défauts de série
 
 - **Parité** : presque tous les gnomes peints sont des hommes à barbe. C'est le défaut le plus répandu.
@@ -60,7 +67,7 @@ jamais une créature.
 1. ~~**Ce qui reste du § 1** : la scène de la toundra en hiver.~~ Fait le 30/12.
 2. ~~**Remplacer sans rien générer**~~ (fait le 30/12) : les peintures `biome-realiste_*` du Sahara, de la Méditerranée, de la forêt et de la lande
    sont bonnes et peuvent prendre la place des `biome_*` illustrées. `ep-I-12` et `ep-III-01` (taïga) montrent le Gobi.
-3. **Régénérer les scènes gênantes**, dans l'ordre : `recit_04-chap4_miroir-du-retour-se-trouble`, `biome_sahara`,
+3. ~~**Régénérer les scènes gênantes**~~ (fait le 30/12, les quinze) : `recit_04-chap4_miroir-du-retour-se-trouble`, `biome_sahara`,
    `intro_03_le-carnet-de-selene`, `intro_08_le-carnet-dans-la-savane`, `joie_savane_balade-matriarche-suricates`,
    `joie_sahara_oasis-baignade-glissade`, `recit_03-chap3_menace-grise-horizon`, `biocenose_foret-caducifoliee`,
    `recit_04-chap4_lac-gele-taiga`, `biocenose_taiga`, `biome_mangrove`, `biome_foret-mediterraneenne`,
@@ -70,7 +77,7 @@ jamais une créature.
 
 ## 5. À décider
 
-- Retirer de la médiathèque (adresses publiques) : `recit_codex-6-livres_poster` et `recit_synopsis_5-actes` (ils racontent la
+- ~~Retirer de la médiathèque (adresses publiques)~~ (fait le 30/12, avec l'original de juin de trois d'entre elles) : `recit_codex-6-livres_poster` et `recit_synopsis_5-actes` (ils racontent la
   fin du voyage), `intro_02_le-copiste` (son visage), `joie_foret_pluie-de-feuilles` (un visage qui peut passer pour Sélène) et
   `boudinar` (carte du commerce marquée « Reproduction interdite »).
 - L'oiseau posé sur une case des plateaux 2 et 3 : jamais nommé, mais bien visible. Le garder ou non.
@@ -217,7 +224,7 @@ Non servies, à refaire seulement si on veut les employer : `joie_foret_pluie-de
 1. Ajouter l'alias d'ep-I-15. **Traité** (§ 2).
 2. Donner à ep-I-12 et ep-III-01 une image de taïga (`biome-realiste_taiga` ou `recit_04-chap4_taiga-marche-neige`).
 3. Retirer la coupe d'hiver de page-toundra-ete.
-4. Ranger la bonne peinture du plateau 4 sous la clé `plateau-4_fond` : cette clé manque dans la médiathèque alors que le registre des biomes y renvoie.
+4. Ranger la bonne peinture du plateau 4 sous la clé `plateau-4_fond` : cette clé manque dans la médiathèque alors que le registre des biomes y renvoie. **Traité** le 30/12/2026 (indices peints).
 5. Plateau 4 : ajouter les accents de DÉPART et ARRIVÉE, effacer la tache grise.
 6. Effacer les étoiles Gemini et les fausses signatures, d'abord sur les images servies.
 
@@ -351,7 +358,7 @@ Seulement si on veut les employer : `joie_taiga_castor-et-neige`, `joie_toundra_
 - **Joie** : `joie_le-corbeau-farceur`, `joie_pouvoir-gnome_faire-jaillir-la-vie`, `joie_pouvoir-licorne_purifier-l-eau`.
 - **Fichiers ForêtMap** : `1000093820`, `1000093877`, `boudinar`, `gemini_generated…`, `2635db1f…`, `3e447ae5…`, `59ebe256…`, `696b87dc…`, les trois `watermarked_*`. Cherchés sans résultat dans les photos de zones et de repères, les cartes, la visite, les tutoriels, les photos de plantes et les tâches.
 
-**À décider par l'enseignant** : retirer de la médiathèque, dont les adresses sont publiques, `intro_02_le-copiste` (visage du copiste), `recit_codex` et `recit_synopsis` (visages du Souffle nommés, fin du voyage), `boudinar` (droits). Rien n'a été supprimé.
+**À décider par l'enseignant** : retirer de la médiathèque, dont les adresses sont publiques, `intro_02_le-copiste` (visage du copiste), `recit_codex` et `recit_synopsis` (visages du Souffle nommés, fin du voyage), `boudinar` (droits). Fait le 30/12, à sa demande, avec `joie_foret_pluie-de-feuilles`.
 
 **Hors lot** : `1792575288064-bd2d1fd23b` (nom brut) est le plateau du chapitre 4 ; je ne l'ai pas analysé.
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FallbackImage } from '../../shared/components/FallbackImage.jsx';
+import { compteFr } from '../../shared/utils/pluralFr.js';
 import { apiGL } from '../services/apiGL.js';
 import { GLSpeciesDetailModal } from './GLSpeciesDetailModal.jsx';
 
@@ -126,7 +127,7 @@ function GLSpeciesCatalogPanel({
     <div className="gl-species-catalog">
       {biomeNom ? (
         <p className="gl-species-catalog__intro">
-          Biome : <strong>{biomeNom}</strong> — {items.length} espèce(s)
+          Biome : <strong>{biomeNom}</strong> — {compteFr(items.length, 'espèce')}
         </p>
       ) : null}
       {GL_SPECIES_FAMILIES.map(({ key, label }) => {
@@ -179,7 +180,7 @@ function GLSpeciesCatalogMonde({
   onOpenGlossaryTerm,
   glossaryLinkItems = [],
   learningProgress,
-  // Le message d'administration (« Un MJ peut en choisir… ») n'est montré qu'au staff (I8).
+  // Le message d'administration (« Le prof peut en choisir… ») n'est montré qu'au staff (I8).
   isStaff = false,
   /** Un monde déjà visité, relu depuis la partie en cours. */
   passe = false,
@@ -208,26 +209,28 @@ function GLSpeciesCatalogMonde({
     if (!isStaff) return <p className="gl-hint">Les espèces de ce monde arrivent bientôt.</p>;
     return (
       <p className="gl-hint">
-        Aucun biome du catalogue n’est lié à ce chapitre. Un MJ peut en choisir dans{' '}
+        Aucun biome du catalogue n’est lié à ce chapitre. Le prof peut en choisir dans{' '}
         <strong>Contenus → Chapitres → Biomes (catalogue espèces)</strong>.
       </p>
     );
   }
 
   const activeBiome = normalizedBiomes.find((b) => b.slug === activeSlug) || normalizedBiomes[0];
+  // Les mots du voyage : un élève lit « monde », le prof garde « chapitre ».
+  const lieu = isStaff ? 'chapitre' : 'monde';
 
   return (
     <div className="gl-species-catalog-multi">
       {normalizedBiomes.length > 1 ? (
         <>
           <p className="gl-species-catalog__intro">
-            {passe ? 'Ses écosystèmes' : 'Écosystèmes de ce chapitre'} :{' '}
+            {passe ? 'Ses biomes' : `Biomes de ce ${lieu}`} :{' '}
             <strong>{normalizedBiomes.map((b) => b.nom).join(', ')}</strong>
           </p>
           <div
             className="gl-species-catalog__tabs"
             role="tablist"
-            aria-label={passe ? 'Écosystèmes du monde choisi' : 'Écosystèmes du chapitre'}
+            aria-label={passe ? 'Biomes du monde choisi' : `Biomes de ce ${lieu}`}
           >
             {normalizedBiomes.map((biome) => (
               <button

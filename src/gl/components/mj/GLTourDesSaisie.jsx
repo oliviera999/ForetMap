@@ -47,6 +47,7 @@ export function GLTourDesSaisie({
             <label key={idx} className="gl-tour-des__face">
               <span className="gl-visually-hidden">Dé {idx + 1}</span>
               <select
+                className={gros ? undefined : 'gl-select'}
                 value={f}
                 disabled={disabled}
                 aria-label={`Dé ${idx + 1}`}
@@ -118,9 +119,10 @@ export function GLTourDesSaisie({
             }
           }}
         >
-          <label>
+          <label className="gl-champ-en-ligne">
             Avance libre
             <input
+              className="gl-input"
               type="number"
               min={1}
               max={12}
@@ -130,6 +132,7 @@ export function GLTourDesSaisie({
             />
           </label>
           <input
+            className="gl-input"
             type="text"
             value={motif}
             disabled={disabled}

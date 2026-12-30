@@ -15,19 +15,24 @@ export const FENETRE_LABELS = Object.freeze({
   trimestre_3: 'troisième trimestre',
 });
 
+/** « 1 fois par monde et par équipe » : la limite d'un sort, avec les mots de l'élève. */
 export function limiteLabel(limite) {
   if (!limite) return '';
   const par =
     {
       tour: 'tour',
       seance: 'séance',
-      chapitre: 'chapitre',
+      chapitre: 'monde',
       trimestre: 'trimestre',
-      annee: 'année',
+      annee: 'an',
     }[limite.par] || limite.par;
   const portee =
-    { equipe: 'équipe', partie: 'partie', eleve: 'élève' }[limite.portee] || limite.portee;
-  return `${limite.n}/${par}/${portee}`;
+    {
+      equipe: ' et par équipe',
+      partie: ' pour toute la caravane',
+      eleve: ' et par élève',
+    }[limite.portee] || '';
+  return `${limite.n} fois par ${par}${portee}`;
 }
 
 /**

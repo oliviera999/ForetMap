@@ -61,6 +61,7 @@ const CODES = {
   papillon: `TA${suffixe}`,
   sans: `TB${suffixe}`,
   archivee: `TC${suffixe}`,
+  creee: `TD${suffixe}`,
 };
 let adminToken = '';
 let joueurToken = '';
@@ -120,7 +121,7 @@ before(async () => {
 });
 
 after(async () => {
-  await execute('DELETE FROM gl_species WHERE species_code IN (?, ?, ?)', Object.values(CODES));
+  await execute('DELETE FROM gl_species WHERE species_code IN (?, ?, ?, ?)', Object.values(CODES));
 });
 
 const fil = (code, token, query = '') => {
@@ -176,6 +177,58 @@ test('la fiche et la liste disent le groupe ; une modification de la fiche le ga
     [CODES.papillon],
   );
   assert.deepEqual({ ...apres }, { nom_commun: 'Essai renommé', clade_id: 'insectes' });
+});
+
+test('l’éditeur : liste des groupes, choix, retrait ; un groupe inconnu est refusé', async () => {
+  const lister = (token) =>
+    request(app).get('/api/gl/admin/clades').set('Authorization', `Bearer ${token}`);
+  await lister(joueurToken).expect(403);
+  const { items } = (await lister(adminToken).expect(200)).body;
+  const insectes = items.find((g) => g.id === 'insectes');
+  assert.deepEqual(insectes, {
+    id: 'insectes',
+    parent_id: 'arthropodes',
+    name: 'Insectes',
+    label_simple: 'Insectes',
+  });
+
+  const url = `/api/gl/admin/species/${CODES.sans}`;
+  const ecrire = (corps) =>
+    request(app)
+      .put(url)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ biome_slug: 'sahara', type: 'faune', nom_commun: 'Essai sans', ...corps });
+  const pose = await ecrire({ clade_id: 'oiseaux' }).expect(200);
+  assert.equal(pose.body.species.clade_id, 'oiseaux');
+  // Une écriture sans ce champ (tableur, ancien écran) garde le groupe.
+  assert.equal((await ecrire({}).expect(200)).body.species.clade_id, 'oiseaux');
+
+  const refus = await ecrire({ clade_id: 'inconnu', nom_commun: 'Jamais écrit' }).expect(400);
+  assert.equal(refus.body.details[0].field, 'clade_id');
+  const intact = await queryOne(
+    'SELECT nom_commun, clade_id FROM gl_species WHERE species_code = ?',
+    [CODES.sans],
+  );
+  assert.deepEqual({ ...intact }, { nom_commun: 'Essai sans', clade_id: 'oiseaux' });
+
+  assert.equal((await ecrire({ clade_id: '' }).expect(200)).body.species.clade_id, null);
+});
+
+test('l’éditeur : une espèce créée avec son groupe', async () => {
+  const cree = await request(app)
+    .post('/api/gl/admin/species')
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({
+      species_code: CODES.creee,
+      biome_slug: 'sahara',
+      type: 'faune',
+      nom_commun: 'Essai créé',
+      clade_id: 'mammiferes',
+    })
+    .expect(201);
+  assert.equal(cree.body.species.clade_id, 'mammiferes');
+  const lu = await fil(CODES.creee, joueurToken).expect(200);
+  assert.equal(lu.body.path.at(-1).id, 'mammiferes');
 });
 
 test('migration 451 : rejouée, elle ne change rien et garde un groupe posé à la main', async () => {

@@ -215,7 +215,7 @@ export function GLTenirTiroir({
               <ul className="gl-tenir-tiroir__pastilles">
                 {bourses.map((b) => (
                   <li key={b.id} className="gl-tenir-bourse" title={b.complet}>
-                    <span className="gl-tenir-bourse__nom">{b.nom}</span>
+                    <span className="gl-tenir-bourse__nom">{b.entier}</span>
                     {b.gemmes != null ? (
                       <span className="gl-tenir-bourse__gemmes">
                         <GLGemme /> {b.gemmes}

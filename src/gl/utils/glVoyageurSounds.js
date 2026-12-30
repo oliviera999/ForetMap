@@ -1,6 +1,8 @@
 /**
- * Sons du voyageur (audit de l'expérience joueur, § 12 → § 13) — **synthétisés** avec la
- * Web Audio API : aucun fichier audio, aucune dépendance, aucune question de licence.
+ * Sons du voyageur (audit de l'expérience joueur, § 12 → § 13) — **calculés** avec la Web Audio
+ * API pour les motifs à notes ; **enregistrés** (`glSonsEnregistres.js`) pour les gestes qui se
+ * voient : dés, page, fouille, sorts. Un enregistrement qui manque ou tarde
+ * (`GL_SON_CHARGEMENT_MS`) laisse la place au son calculé.
  *
  * Deux interrupteurs, tous deux nécessaires pour entendre quelque chose :
  * - l'**admin** : module `voyageurSoundsEnabled` (« Sons du jeu », poussé par AppGL via
@@ -8,22 +10,30 @@
  * - l'**élève** : bouton du sac, mémorisé dans `localStorage` (`gl_voyageur_sfx_muted`).
  *
  * Volume volontairement bas (une classe entière peut jouer en même temps) et sons très courts
- * (≤ 0,6 s). Rien ne joue si l'onglet est caché, sans contexte audio (jsdom, vieux navigateur),
+ * (≤ 0,6 s ; 2 s au plus pour un enregistrement). Rien ne joue si l'onglet est caché, sans contexte audio (jsdom, vieux navigateur),
  * ou avant un geste de l'élève : les sons suivent toujours un clic, ce qui satisfait les
  * règles d'autoplay des navigateurs.
  *
  * **Les sons du tour** (lot ecrans-11, étape 5 ; doc `docs/GL_TABLE_DE_JEU.md`, § 14) : même
- * moteur, aucun fichier. Les Gnomes sonnent bois, les Licornes sonnent verre ; l'oiseau n'a que
+ * moteur. Les Gnomes sonnent bois, les Licornes sonnent verre ; l'oiseau n'a que
  * du bruit filtré (des battements d'ailes, jamais un cri, jamais une note tenue). Ils jouent au
  * tableau, sur la tablette d'équipe (7 dB plus bas) et, pour le seul sablier, à la console du prof ;
  * jamais sur le compte d'un élève (`playTourSound`), sous les deux mêmes interrupteurs. Le
  * rattachement aux évènements du tour vit dans `src/gl/utils/glTourSons.js`.
  *
  * **Un contexte audio qui ne tourne pas ne reçoit rien** : ses notes s'empileraient et sonneraient
- * toutes au premier toucher de l'écran (`jouerPartition`).
+ * toutes au premier toucher de l'écran (`quandLeContexteTourne`).
  */
 
 import { readProjectionVolumes } from './glProjectionSon.js';
+import {
+  GL_SONS_ENREGISTRES,
+  chargerSon,
+  cleEnregistree,
+  litLesEnregistrements,
+  prechargerSons,
+  tamponPret,
+} from './glSonsEnregistres.js';
 
 export const GL_VOYAGEUR_SFX_MUTED_KEY = 'gl_voyageur_sfx_muted';
 export const GL_VOYAGEUR_SFX_CHANGED_EVENT = 'gl:voyageur-sfx-changed';
@@ -49,6 +59,7 @@ export const GL_TOUR_SONS_NIVEAU = Object.freeze({
   'des-licorne': 1.55,
   'bonne-reponse': 2.57,
   'pas-encore': 3.55,
+  fouille: 7.33,
   'oiseau-pose': 7.33,
   'page-trouvee': 2.6,
   'page-tenue': 1.95,
@@ -61,6 +72,19 @@ export const GL_TOUR_SONS_NIVEAU = Object.freeze({
   'defi-releve': 2.34,
   sablier: 2.45,
 });
+
+/**
+ * Niveau d'un enregistrement (multiplicateur, à la place de celui du son calculé). Les fichiers sont
+ * à − 20 LUFS : 1 / 0,22 les rend tels quels au tableau. La fouille revient souvent : 3 dB dessous.
+ */
+export const GL_ENREGISTREMENT_NIVEAU = 4.55;
+const NIVEAU_FOUILLE = 3.2;
+/** Volume des enregistrements dans le sac d'un élève (− 29 LUFS : ses autres sons sont bas aussi). */
+const ENREGISTREMENT_DU_SAC = 0.35;
+/** La note d'une page trouvée vient après le papier (s), plus bas que lui. */
+const NOTE_APRES_LE_PAPIER = Object.freeze({ at: 0.42, volume: 0.6 });
+/** Ces sons reviennent souvent : leur hauteur change un peu à chaque fois (± 4 %). */
+const SONS_QUI_VARIENT = new Set(['des-bois', 'des-verre', 'page', 'fouille']);
 
 /** Ceux qui écoutent les sons du tour (la musique de la projection, qui s'abaisse dessous). */
 const auditeurs = new Set();
@@ -128,11 +152,13 @@ export function glAudioContext({ creer = true } = {}) {
 
 /**
  * À appeler dans un geste (toucher, « Activer le son ») : crée le contexte audio et le relance.
- * Un contexte créé hors d'un geste reste suspendu ; les sons du tour arrivent sans geste.
+ * Un contexte créé hors d'un geste reste suspendu ; les sons du tour arrivent sans geste. Charge
+ * aussi les enregistrements d'avance (212 Ko).
  */
 export function debloquerSons() {
   try {
-    getContext();
+    const ctx = getContext();
+    if (ctx) prechargerSons(ctx);
   } catch (_) {
     // noop
   }
@@ -166,6 +192,7 @@ export const GL_TOUR_SONS = Object.freeze([
   'des',
   'bonne-reponse',
   'pas-encore',
+  'fouille',
   'oiseau-pose',
   'page-trouvee',
   'page-tenue',
@@ -284,7 +311,9 @@ function tourScore(kind, options) {
     // « Pas encore » : deux notes douces qui montent d'une quarte et restent en suspens.
     case 'pas-encore':
       return [n('G4', 0, 0.22, 'sine', 0.55), n('C5', 0.18, 0.34, 'sine', 0.55)];
-    // L'oiseau se pose : trois souffles de bruit filtré, jamais un cri.
+    // L'oiseau se pose : trois souffles de bruit filtré, jamais un cri. C'est aussi le repli de la
+    // fouille, dont le son est un enregistrement.
+    case 'fouille':
     case 'oiseau-pose':
       return [aile(0), aile(0.16), aile(0.32)];
     // L'oiseau chapardeur passe : des battements d'ailes plus vifs, jamais un cri.
@@ -359,13 +388,15 @@ function bruit(ctx) {
  * dans le geste même, et certains navigateurs le rendent « suspendu » un court instant.
  */
 export const GL_SON_DEMARRAGE_MS = 300;
+/** Un enregistrement encore en chargement est attendu ce temps (ms), puis le son calculé joue. */
+export const GL_SON_CHARGEMENT_MS = 700;
 
 /**
- * Joue une partition au volume donné ; `onJoue` est appelé quand elle est programmée. Un contexte
- * suspendu (écran jamais touché) ne reçoit rien : s'il part dans les `GL_SON_DEMARRAGE_MS`, le son
- * joue ; sinon il est oublié. Rend `true` si la partition a été programmée tout de suite.
+ * Lance `jouer(ctx)` dès que le contexte audio tourne ; `onJoue` est appelé quand le son est
+ * programmé. Un contexte suspendu (écran jamais touché) ne reçoit rien : s'il part dans les
+ * `GL_SON_DEMARRAGE_MS`, le son joue ; sinon il est oublié. Rend `true` si le contexte tournait.
  */
-function jouerPartition(score, volume, onJoue = null) {
+function quandLeContexteTourne(jouer, onJoue = null) {
   const ctx = getContext();
   if (!ctx) return false;
   if (ctx.state !== 'running') {
@@ -374,15 +405,54 @@ function jouerPartition(score, volume, onJoue = null) {
       .resume?.()
       ?.then?.(() => {
         if (ctx.state !== 'running' || Date.now() - demande > GL_SON_DEMARRAGE_MS) return;
-        programmer(ctx, score, volume);
+        jouer(ctx);
         onJoue?.();
       })
       ?.catch?.(() => {});
     return false;
   }
-  programmer(ctx, score, volume);
+  jouer(ctx);
   onJoue?.();
   return true;
+}
+
+/**
+ * Joue un enregistrement (`cle`) au volume donné, puis `suite` s'il a bien joué. Pas encore
+ * chargé : il est attendu `GL_SON_CHARGEMENT_MS` au plus ; au-delà, ou s'il manque, `repli`.
+ */
+function programmerEnregistrement(ctx, cle, volume, { repli, suite = null }) {
+  const jouer = (tampon) => {
+    const source = ctx.createBufferSource();
+    source.buffer = tampon;
+    if (source.playbackRate && SONS_QUI_VARIENT.has(cle)) {
+      source.playbackRate.value = 0.96 + Math.random() * 0.08;
+    }
+    const master = ctx.createGain();
+    master.gain.value = volume;
+    source.connect(master);
+    master.connect(ctx.destination);
+    source.start(ctx.currentTime + 0.01);
+    suite?.();
+  };
+  const pret = tamponPret(ctx, cle);
+  if (pret) {
+    jouer(pret);
+    return;
+  }
+  let tranche = false;
+  let minuteur = null;
+  const trancher = (faire) => {
+    if (tranche) return;
+    tranche = true;
+    clearTimeout(minuteur);
+    // Le son a pu être coupé pendant l'attente.
+    if (sonsPermis()) faire();
+  };
+  minuteur = setTimeout(() => trancher(repli), GL_SON_CHARGEMENT_MS);
+  chargerSon(ctx, cle).then(
+    (tampon) => trancher(() => jouer(tampon)),
+    () => trancher(repli),
+  );
 }
 
 function programmer(ctx, score, volume) {
@@ -436,8 +506,15 @@ export function playVoyageurSound(kind, options = {}) {
   try {
     if (!sonsPermis()) return false;
     const score = soundScore(kind, options);
-    if (!score.length) return false;
-    return jouerPartition(score, MASTER_GAIN);
+    const cle = cleEnregistree(kind, options);
+    if (!score.length && !cle) return false;
+    const calcule = (ctx) => score.length && programmer(ctx, score, MASTER_GAIN);
+    return quandLeContexteTourne((ctx) => {
+      if (!cle || !litLesEnregistrements(ctx)) return calcule(ctx);
+      return programmerEnregistrement(ctx, cle, ENREGISTREMENT_DU_SAC, {
+        repli: () => calcule(ctx),
+      });
+    });
   } catch (_) {
     return false;
   }
@@ -450,10 +527,15 @@ function niveauDuSon(kind, options) {
   return GL_TOUR_SONS_NIVEAU[licorne ? 'des-licorne' : 'des-gnome'];
 }
 
-/** Durée d'un son (ms). */
+/** Durée d'un son (ms) : celle de l'enregistrement quand il en a un, sinon de sa partition. */
 export function dureeDuSon(kind, options = {}) {
   const score = soundScore(kind, options);
-  return score.length ? Math.max(...score.map((x) => x.at + x.dur)) * 1000 : 0;
+  const calculee = score.length ? Math.max(...score.map((x) => x.at + x.dur)) : 0;
+  const enregistree = GL_SONS_ENREGISTRES[cleEnregistree(kind, options)];
+  if (!enregistree) return calculee * 1000;
+  // Une page trouvée : le papier, puis la note du motif.
+  const note = kind === 'page-trouvee' ? NOTE_APRES_LE_PAPIER.at + calculee : 0;
+  return Math.max(enregistree, note) * 1000;
 }
 
 /**
@@ -470,10 +552,33 @@ export function playTourSound(kind, { surface = null, ...options } = {}) {
     if (!volume) return false;
     const score = soundScore(kind, options);
     if (!score.length) return false;
-    const dureeMs = Math.max(...score.map((x) => x.at + x.dur)) * 1000;
-    return jouerPartition(score, volume * niveauDuSon(kind, options), () => {
-      for (const ecouter of auditeurs) ecouter({ kind, surface, dureeMs });
-    });
+    const dureeMs = dureeDuSon(kind, options);
+    const cle = cleEnregistree(kind, options);
+    const niveau = volume * niveauDuSon(kind, options);
+    return quandLeContexteTourne(
+      (ctx) => {
+        const calcule = () => programmer(ctx, score, niveau);
+        if (!cle || !litLesEnregistrements(ctx)) return calcule();
+        const fort = volume * (cle === 'fouille' ? NIVEAU_FOUILLE : GL_ENREGISTREMENT_NIVEAU);
+        const { at, volume: part } = NOTE_APRES_LE_PAPIER;
+        return programmerEnregistrement(ctx, cle, fort, {
+          repli: calcule,
+          // Le motif du monde continue : sa note suit le papier.
+          suite:
+            kind === 'page-trouvee'
+              ? () =>
+                  programmer(
+                    ctx,
+                    score.map((x) => ({ ...x, at: x.at + at })),
+                    niveau * part,
+                  )
+              : null,
+        });
+      },
+      () => {
+        for (const ecouter of auditeurs) ecouter({ kind, surface, dureeMs });
+      },
+    );
   } catch (_) {
     return false;
   }

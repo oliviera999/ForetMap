@@ -241,6 +241,10 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     await mesurer('2-apres-jet', ['[data-testid="gl-projection-page-a-lire"]']);
   });
 
+  await test.step('le nom des sons du milieu ne charge plus l’écran', async () => {
+    await expect(page.getByTestId('gl-projection')).not.toContainText(/Les sons d|calao|♪/i);
+  });
+
   await test.step('huit pages attendent : elles tiennent toutes dans la bande', async () => {
     const avant = await queryAll(
       'SELECT zone_id, etat, trouvee_par_team_id FROM gl_game_chasse_pages WHERE game_id = ?',
@@ -315,7 +319,8 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     await expect(page.getByTestId('gl-projection-lecteurs')).toHaveCount(0);
     await mesurer('5-lecture', ['[data-testid="gl-projection-commande-lecture"]']);
     await expect(page.getByTestId('gl-projection-action')).toContainText('répondez à la question');
-    const texte = await lecture.innerText();
+    // L'écran pose des espaces insécables devant la ponctuation ; le fichier, des ordinaires.
+    const texte = (await lecture.innerText()).replace(/\u00a0/g, ' ');
     const q = QUESTIONS_LECTURE.questions.find((x) => texte.includes(x.question));
     await lecture.getByTestId('gl-tenir-choix').filter({ hasText: q.choix[q.reponse] }).click();
     await lecture.getByRole('button', { name: 'Tenir' }).click();
@@ -403,6 +408,30 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     await expect(choix).toHaveCount(0);
     await expect.poll(() => rangDuPion(active)).toBe(Number(suivante.rang));
     await expect(commande.locator('button[data-geste="fouiller"]')).toBeVisible();
+  });
+
+  await test.step('« Le voile avance » reste sur le plateau, jamais sur la ligne d’Olu', async () => {
+    await poster('/tenir/tour/phase', { phase: 'souffle', faces: [3], dort: false });
+    const ruban = page.locator('[data-moment="voile"]');
+    await expect(ruban).toBeVisible({ timeout: 40_000 });
+    // Le bandeau ne reste que 2 s : une copie se mesure aux cinq tailles.
+    await ruban.evaluate((el) => {
+      const copie = el.cloneNode(true);
+      copie.dataset.moment = 'essai';
+      el.parentElement.append(copie);
+    });
+    for (const [width, height] of TAILLES) {
+      await page.setViewportSize({ width, height });
+      const b = await page.locator('[data-moment="essai"] > *').boundingBox();
+      const p = await page.getByTestId('gl-projection-board').boundingBox();
+      if (
+        b.x < p.x ||
+        b.y < p.y ||
+        b.x + b.width > p.x + p.width ||
+        b.y + b.height > p.y + p.height
+      )
+        bilan.push(`voile · ${width}x${height} · le ruban sort du plateau`);
+    }
   });
 
   expect(bilan, bilan.join('\n')).toEqual([]);

@@ -81,7 +81,7 @@ rien n'est annulé.
 Le tour d'une équipe, dans l'ordre :
 
 1. **Lancer les dés** · Gestionnaire (« Lancer le dé » après une case Souffle) : un seul toucher quand l'application
-   tire les dés, la saisie des faces avec de vrais dés. Les dés roulent sur la tablette, puis l'addition (« 5 + 3 = 8 »).
+   tire les dés, la saisie des faces avec de vrais dés. Les dés roulent sur la tablette ; leurs faces suffisent, rien ne s'écrit dessous.
    La mascotte avance ensuite de case en case, la carte dit où elle arrive (« Vous avancez de 7 cases : … »), et la
    case d'arrivée s'applique :
    - case **Trame** : une gemme à chaque membre ;
@@ -91,13 +91,15 @@ Le tour d'une équipe, dans l'ordre :
 2. **Répondre à la question de la case** (case question) · Opératrice ou Opérateur. Le plateau se floute pendant la
    question ; chaque réponse se touche sur toute sa ligne. « Valider » s'allume au bout de huit secondes : le temps d'en parler. Juste : l'équipe avance d'**une
    case** de plus (de **trois** si elle est sous le voile) et reçoit **une sonde**. « Pas encore » : rien n'est
-   perdu.
+   perdu, et la question et « Votre réponse : … » restent au-dessus du retour. Sur un téléphone, la question prend
+   la place du plateau, qui revient ensuite.
 3. **Sonder** · Opératrice ou Opérateur, après une bonne réponse. La carte dit « Sondez le paysage : touchez un
    dessin. » : l'équipe touche un dessin et lit « chaud », « tiède » ou « froid ». Ni question, ni page ; dans une
    zone où une page dort, au moins « chaud ». Les deux fouilles restent entières. Une sonde non jouée se perd à la
    clôture du tour.
 4. **Fouiller** · Éclaireuse ou Éclaireur (« Éclaireuse ou Éclaireur, à toi »). Deux fouilles par tour (une seule
-   sous le voile). L'équipe lit les indices sur la carte de fouille (ceux des pages qui dorment encore, numérotés),
+   sous le voile). L'équipe lit les indices sur la carte de fouille (ceux des pages qui dorment encore, numérotés ;
+   « Arrêter de fouiller » reste en vue),
    puis la carte dit « Touchez le paysage. » : l'équipe touche le dessin où l'un d'eux mène ; l'oiseau vole jusqu'au point touché et y laisse une plume :
    - à côté : « froid », « tiède » ou « chaud » ;
    - dans une zone : une question. Juste : **la page est trouvée**. « Pas encore » : rien n'est perdu, et une piste
@@ -108,7 +110,7 @@ Le tour d'une équipe, dans l'ordre :
    juste : la page tient, et chaque membre présent de l'équipe lectrice gagne une gemme.
 6. **Jeter un sort** · Assistante ou Assistant, au moment que le sort permet (« Avant de lancer », « Après le jet »,
    « Pendant le tour »). Le coût se partage seul entre les présents. Progression : l'équipe choisit le sens et le
-   nombre de cases, 2 gemmes la case.
+   nombre de cases, 2 gemmes la case. Sous chaque sort, une ligne dit ce qu'il fait.
 
 Quand l'équipe a tout joué, sa tablette dit « Votre tour est joué. Regardez les autres équipes. »
 
@@ -141,7 +143,7 @@ Depuis son compte, l'élève ouvre **« Mon sac »**. Pendant un tour, le sac es
 rôle du jour et ce qu'il fait (« Aujourd'hui, tu es Secrétaire : tu lis les pages et tu les fais tenir. »), les gemmes et
 « Rejoindre le chemin », puis un sort, seulement s'il sert à cet instant. Hors du tour, il est ouvert, en trois cartes :
 
-- **« Ce soir, tu peux… »**, en tête : deux ou trois choses à faire tout de suite.
+- **« Ce soir, tu peux… »**, en tête : deux ou trois choses à faire tout de suite (« étudier une espèce dans La nature »).
 - **« Mon expédition »** : son équipe et son peuple, « Rejoindre le chemin », son niveau et ses deux regards, et une
   seule ligne pour la prochaine chose qui s'ouvre (« Au niveau 3 : le sort Mémoire. »).
 - **« Mes sorts »** : seulement ceux qui se jouent d'ici — les sorts du voyageur prêts, les sorts du chapitre qui se
@@ -158,8 +160,8 @@ Les autres onglets : « Le chemin », « Le carnet » (« Les pages de la carava
 d'un seul bouton, « J'ai lu » ; une page se valide en gardant une phrase (voir « Lire une page » dans
 [Chapitres et progression](chapitres-et-progression.md)). Le Marché a deux portes : **« Donner »** (des gemmes ou une page, à un membre
 de la caravane) et **« Le Comptoir »** (les parures) ; les annonces et l'échange à deux n'y paraissent que si vous
-cochez « Annonces et échanges au Marché » (Réglages → Tenir). Sur un téléphone, les cinq onglets tiennent dans la
-barre du bas ; « Comprendre le jeu » et la cloche sont en haut à droite. La visite d'Olu passe une fois par compte.
+cochez « Annonces et échanges au Marché » (Réglages → Tenir). Sur un téléphone ou une tablette debout, les cinq onglets
+tiennent dans la barre du bas ; « Comprendre le jeu » et la cloche sont en haut à droite. La visite d'Olu passe une fois par compte.
 La cloche garde les narrations de chaque compte à part : sur une tablette partagée, l'élève qui se connecte après
 un autre ne voit pas les siennes.
 
@@ -241,7 +243,7 @@ son motif), « Le voile dort », le bilan Team Spirit, les absences, les correct
 dé restent à votre console.
 
 **Ce que la classe voit à la projection** : le geste attendu (« Licornes A : lancez les dés »), l'ordre du tour et le
-sablier de l'équipe ; les dés qui roulent puis l'addition (« 5 + 3 = 8 ») ; l'arrivée et l'effet de la case ; les cases
+sablier de l'équipe ; les dés qui roulent, sans texte dessous ; l'arrivée et l'effet de la case ; les cases
 à venir de l'équipe avec leur effet (la légende des symboles) ; la question posée (jamais la bonne réponse avant la
 réponse), puis « Licornes A : bonne réponse ! » ou « pas encore » et le retour ; la péripétie en plein écran ; les
 plumes des fouilles (halo de couleur : bleu froid, orangé tiède, rouge-or chaud, or une page ; « Licornes A : tiède »

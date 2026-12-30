@@ -595,7 +595,7 @@ describe('useGlTenirOlu — la phrase qui correspond (quand)', () => {
     const { rerender, depart } = await monter();
     for (const id of [11, 12, 13, 14]) {
       rerender(<Bulle events={[...depart, evt(id, 'qcm_answer', { correct: true }, 2)]} />);
-      expect(bulle().textContent).toContain('Juste !');
+      expect(bulle().textContent).toContain('Juste\u00a0!');
     }
     for (const id of [21, 22, 23, 24]) {
       rerender(<Bulle events={[...depart, evt(id, 'qcm_answer', { correct: false }, 2)]} />);
@@ -618,7 +618,7 @@ describe('useGlTenirOlu — la phrase qui correspond (quand)', () => {
       rerender(
         <Bulle events={[...depart, evt(id, 'dice_roll', { faces: [6, 6], total: 12 }, 2)]} />,
       );
-      expect(bulle().textContent).toContain('Double six !');
+      expect(bulle().textContent).toContain('Double six\u00a0!');
     }
     for (const id of [44, 45, 46]) {
       rerender(
@@ -655,7 +655,7 @@ describe('useGlTenirOlu — la phrase qui correspond (quand)', () => {
     rerender(
       <Bulle events={[...depart, evt(61, 'marker_arrival', { markerLabel: 'La clairière' }, 2)]} />,
     );
-    expect(bulle().textContent).toContain('Licornes A s’arrête sur « La clairière ».');
+    expect(bulle().textContent).toContain('Licornes A s’arrête sur «\u00a0La clairière\u00a0».');
     rerender(<Bulle events={[...depart, evt(62, 'marker_arrival', {}, 2)]} />);
     expect(bulle()?.textContent || '').not.toContain('{case}');
   });
@@ -742,7 +742,7 @@ describe('useGlTenirOlu — DEC-128', () => {
     autre.rerender(
       <BulleDe teamId={3} events={[...autre.depart, evt(1, 'equipe_active', { teamId: 2 })]} />,
     );
-    expect(bulle().textContent).toContain('À Equipe Gnomes 189 de lancer !');
+    expect(bulle().textContent).toContain('À Equipe Gnomes 189 de lancer\u00a0!');
     autre.unmount();
     const projection = await monter(null);
     projection.rerender(
@@ -767,7 +767,7 @@ describe('useGlTenirOlu — DEC-128', () => {
     const { rerender, depart } = await monter(null);
     const main = evt(1, 'equipe_active', { teamId: 3 });
     rerender(<BulleDe events={[...depart, main]} />);
-    expect(bulle().textContent).toContain('À Equipe Licornes 787 de lancer !');
+    expect(bulle().textContent).toContain('À Equipe Licornes 787 de lancer\u00a0!');
     rerender(<BulleDe events={[...depart, main, evt(2, 'dice_roll', { total: 7 }, 3)]} />);
     expect(bulle()).toBeNull();
     // Arrivés ensemble (relecture en retard), la ligne déjà dépassée ne se dit pas du tout.
@@ -793,9 +793,9 @@ describe('useGlTenirOlu — DEC-128', () => {
       evt(5, 'equipe_active', { teamId: 3 }),
     ];
     rerender(<BulleDe events={suite} />);
-    expect(bulle().textContent).toContain('À Equipe Licornes 787 de lancer !');
+    expect(bulle().textContent).toContain('À Equipe Licornes 787 de lancer\u00a0!');
     rerender(<BulleDe events={[...suite, evt(6, 'page_revelee', { zoneKey: 'z' }, 2)]} />);
-    expect(bulle().textContent).toContain('À Equipe Licornes 787 de lancer !');
+    expect(bulle().textContent).toContain('À Equipe Licornes 787 de lancer\u00a0!');
   });
 
   test('tablette : la ligne de la fouille ne reste pas après la réponse de l’équipe', async () => {
@@ -987,7 +987,7 @@ describe('useGlTenirOlu — une « première fois » dite une fois (DEC-139)', (
         vi.advanceTimersByTime(OLU_PREMIERE_FOIS_MS);
       });
     }
-    return dites.map((t) => t.replace(/^Olu : /, ''));
+    return dites.map((t) => t.replace(/^Olu\u00a0: /, ''));
   }
 
   beforeEach(() => {
