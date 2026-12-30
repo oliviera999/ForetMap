@@ -106,7 +106,8 @@ export function GLMascotAvatar({
           onError={() => setBrokenFrame(frame)}
           style={{
             ...(styleCadre ? null : { width: size, height: size, objectFit: 'contain' }),
-            imageRendering: pack?.spriteCut?.pixelated === false ? 'auto' : 'pixelated',
+            // Sans catalogue, rien ne dit que l'image est en gros pixels : elle se réduit en douceur.
+            imageRendering: pack?.spriteCut?.pixelated === true ? 'pixelated' : 'auto',
           }}
         />
       ) : (

@@ -245,7 +245,7 @@ export function GLClassLinkEntry({
             {attente.equipe ? (
               <GLMascotAvatar
                 mascotId={attente.equipe.mascotId}
-                size={72}
+                size={96}
                 fallbackType={attente.equipe.type}
                 fallbackPrimaryColor={attente.equipe.color || undefined}
                 fallbackLabel={attente.teamName || attente.equipe.name}
@@ -296,7 +296,7 @@ export function GLClassLinkEntry({
                       >
                         <GLMascotAvatar
                           mascotId={team.mascotId}
-                          size={72}
+                          size={96}
                           fallbackType={team.type}
                           fallbackPrimaryColor={team.color || undefined}
                           fallbackLabel={team.name}

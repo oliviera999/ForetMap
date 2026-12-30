@@ -37,6 +37,20 @@ describe('GLMascotAvatar', () => {
     expect(screen.getByAltText('Licorne marine')).toHaveAttribute('src', '/uploads/p/idle_0.png');
   });
 
+  test('dessin peint : lissé, sauf si le pack se dit en pixels', () => {
+    const { rerender } = render(<GLMascotAvatar mascotId={PACK.id} />);
+    expect(screen.getByAltText('Licorne marine').style.imageRendering).toBe('pixelated');
+    catalog.mascots = [{ ...PACK, spriteCut: { ...PACK.spriteCut, pixelated: false } }];
+    rerender(<GLMascotAvatar mascotId={PACK.id} size={96} />);
+    expect(screen.getByAltText('Licorne marine').style.imageRendering).toBe('auto');
+  });
+
+  test('hors catalogue (lien de classe, image servie avec l’équipe) : lissé aussi', () => {
+    catalog.mascots = [];
+    const { container } = render(<GLMascotAvatar mascotId="srv-x" imageSrc="/i/idle_0.png" />);
+    expect(container.querySelector('img').style.imageRendering).toBe('auto');
+  });
+
   test('image en erreur : repli SVG sans exception', () => {
     const { container } = render(<GLMascotAvatar mascotId={PACK.id} />);
     fireEvent.error(screen.getByAltText('Licorne marine'));
