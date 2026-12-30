@@ -1,6 +1,9 @@
 # Audit G&L — interface de jeu (UI, UX, affichage) — 30 décembre 2026
 
-> **État (30/12/2026)** : constats posés, **rien n'est corrigé**. Les lots proposés sont au § 6.
+> **État (30/12/2026)** : **les six lots du § 6 sont corrigés** dans la même PR (détail dans `CHANGELOG.md`). Décisions :
+> barre du bas jusqu'à 900 px ; à la projection, le flou est gardé et une ligne dit qui répond ; « Mon sac » quitte la
+> barre du prof. Reste ouvert : le § 5, et deux points vus en corrigeant (texte de la projection à taille fixe ; six
+> équipes en 1280 × 720 pilotée, où les outils du bas sortent de l'écran). Les chiffres ci-dessous datent d'avant.
 
 Instantané daté, sur le code de `main` en v1.305.4 (la v1.305.5, sortie pendant l'audit, ne change rien aux constats).
 

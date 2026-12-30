@@ -9,6 +9,41 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé et allégé — l'interface de jeu de G&L
+
+Suite de l'audit du 30 décembre 2026 (`docs/AUDIT_GL_INTERFACE_2026-12-30.md`).
+
+- **Téléphone** : une question prend tout l'écran, « Valider » reste en vue, et le plateau revient au même zoom. Après
+  « Pas encore », la question et la réponse donnée restent au-dessus de l'explication. Pendant une fouille, les indices et
+  « Arrêter de fouiller » se voient sans défiler. Téléphone couché : le plateau à gauche, la carte à droite.
+- **Fiche d'une espèce** : « Revenir au jeu » reste toujours à l'écran.
+- **Barre des onglets** : en bas jusqu'à 900 px de large, donc aussi sur une tablette tenue debout ; les flèches du
+  clavier passent d'un onglet à l'autre. Recharger la page garde « Le Marché » et « Les pages de la caravane » ouverts.
+- **Plateau** : les cases ne se recouvrent plus, les pions sont à leur taille, deux équipes sur la même case se
+  distinguent et le nom de l'équipe s'écrit en entier. Sur un téléphone, « Recentrer » n'est plus qu'une icône.
+- **Bandeau de l'équipe** : quand le sablier a sonné, il ne pousse plus le nom de l'équipe hors du bandeau.
+- **Dés** : plus de calcul écrit, les faces suffisent. Un nombre seul paraît si l'équipe avance d'un autre nombre.
+- **Projection** : le plateau est plus grand, surtout en 4:3 (près de moitié plus en lecture seule). Le nom des sons et
+  des animaux ne s'affiche plus, on les entend toujours. Le sablier fini n'est plus qu'un pictogramme. Quand le plateau
+  devient flou, une ligne dit quelle équipe répond. « Le voile avance » ne cache plus la phrase d'Olu.
+- **Console du prof** : la barre du haut tient sur deux rangées (112 px au lieu de 240). Recharger la page rouvre la
+  partie, et la console propose la classe qui joue. Le plateau de l'équipe active est plus grand et passe avant le
+  journal. Les réglages sont en sections repliées. « Mon sac » quitte la barre du prof.
+- **Présences et bourses** : le prénom, et le pseudo seulement si deux élèves ont le même prénom.
+- **Sorts** : la liste s'ouvre sous les yeux, chaque sort dit ce qu'il fait. « Proposer une action » ne paraît plus dans
+  « Tenir à deux », où le geste n'existe pas.
+- **Textes** : « chapitre » devient « monde » pour l'élève, « écosystème » devient « biome », « Biodiversité » devient
+  « Les espèces » ; « tu » sur le compte, « vous » sur la tablette ; la ponctuation ne passe plus seule à la ligne. Les
+  pages « Les règles » et « Le monde » sont relues (migration `454`).
+- **Images et demandes** : les plans de secours réapparaissent, une mascotte dessinée en planche ne montre plus plusieurs
+  images à la fois, et l'ouverture de la tablette ne fait plus de demande refusée.
+- **ForêtMap** : les sous-onglets des visites guidées sont plus faciles à toucher (44 px).
+
+### Documentation — audit des sons de G&L
+
+- **`docs/AUDIT_GL_SONS_2026-12-30.md`** : ton, moments muets et propositions, hors sons d'animaux. Rien n'est changé dans
+  le jeu.
+
 ### Documentation — audit de l'interface de jeu de G&L
 
 - **`docs/AUDIT_GL_INTERFACE_2026-12-30.md`** : écrans d'élève, tablette d'équipe, projection et console du prof mesurés

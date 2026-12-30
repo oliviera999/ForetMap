@@ -119,7 +119,7 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
 | Camp     | Esquive      | 3         | reporter un rendu (une fois par trimestre)                                                                                                                               | le prof        |
 | Camp     | Mentorat     | 3         | expliquer deux minutes à la classe une page ou une espèce                                                                                                                | le prof        |
 | Camp     | Lettre       | 2         | une page écrite par l'élève entre au carnet de la classe, en marge, après relecture                                                                                      | le prof        |
-| Camp     | Choix        | 4         | choisir son équipe au prochain chapitre                                                                                                                                  | le prof        |
+| Camp     | Choix        | 4         | choisir son équipe au prochain monde                                                                                                                                     | le prof        |
 | Camp     | Consécration | 8         | au 3e trimestre : vert au bulletin ; visible grisée dès le chapitre 1, comme but de l'année                                                                              | le prof        |
 
 - **Ouverture par chapitre**, qui s'ajoute d'un chapitre au suivant : chapitre 1, Progression, Farce, Lanterne,
