@@ -9,6 +9,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : la médiathèque reconnaît les musiques du jeu
+
+- Le contrôle de la médiathèque signalait dix musiques « obligatoires manquantes » alors que le jeu les joue sous leur nom
+  d'origine (`jungle`, `desert (2)`…). Il ne signale plus qu'un milieu du voyage sans aucune musique.
+- Ces musiques portent maintenant le badge « Utilisée » : elles passaient pour inutiles, et donc bonnes à supprimer.
+
 ### Corrigé — G&L : le contrôle de la médiathèque ne réclame plus l'image du copiste
 
 - L'image `intro_02_le-copiste`, retirée du site parce qu'elle montrait le visage du copiste, n'est plus signalée comme
