@@ -112,6 +112,45 @@ describe('GLGameMasterConsole', () => {
     expect(screen.getByLabelText('Classe')).toHaveValue('2');
   });
 
+  describe('classe proposée à la première ouverture', () => {
+    const classes = [
+      { id: 1, name: '6e A', is_active: 1 },
+      { id: 2, name: '6e B', is_active: 1 },
+    ];
+    const enCours = (...rows) =>
+      apiGlMock.mockImplementation((path) =>
+        Promise.resolve(path === '/api/gl/games?status=live' ? rows : []),
+      );
+
+    test('la seule classe qui a une partie en cours', async () => {
+      enCours(
+        { id: 9, status: 'live', classId: 2 },
+        { id: 10, status: 'live', classId: 1, isDemo: true },
+      );
+      render(<GLGameMasterConsole {...baseProps} classes={classes} gameState={null} />);
+      await waitFor(() => expect(screen.getByLabelText('Classe')).toHaveValue('2'));
+    });
+
+    test('plusieurs classes en cours : la première, comme avant', async () => {
+      enCours({ id: 9, status: 'live', classId: 2 }, { id: 10, status: 'live', classId: 1 });
+      render(<GLGameMasterConsole {...baseProps} classes={classes} gameState={null} />);
+      await waitFor(() => expect(screen.getByLabelText('Classe')).toHaveValue('1'));
+    });
+
+    test('une partie ouverte : la sienne', async () => {
+      enCours({ id: 9, status: 'live', classId: 1 });
+      render(
+        <GLGameMasterConsole
+          {...baseProps}
+          classes={classes}
+          gameState={{ ...loadedGameState, game: { ...loadedGameState.game, class_id: 2 } }}
+        />,
+      );
+      await waitFor(() => expect(apiGlMock).toHaveBeenCalledWith('/api/gl/games?classId=2'));
+      expect(apiGlMock).not.toHaveBeenCalledWith('/api/gl/games?classId=1');
+    });
+  });
+
   test('« L’album d’Olu » s’ouvre depuis la ligne d’une partie, à côté des marges', async () => {
     await import('../../src/gl/components/mj/GLAlbumOluProf.jsx');
     apiGlMock.mockImplementation((path) => {

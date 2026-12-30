@@ -68,6 +68,25 @@ describe('GLSortsParMoment — sorts rangés par moment du tour', () => {
     expect(onJeter).toHaveBeenCalledTimes(1);
   });
 
+  test('l’effet sous le bouton, avec sa majuscule ; la liste est amenée à l’écran une seule fois', async () => {
+    const amener = vi.fn();
+    const avant = window.HTMLElement.prototype.scrollIntoView;
+    window.HTMLElement.prototype.scrollIntoView = amener;
+    try {
+      const { rerender } = render(<GLSortsParMoment gameId={7} refreshKey="a" />);
+      const effet = await screen.findByText('La prochaine case Souffle n’a pas d’effet');
+      expect(effet.tagName).toBe('P');
+      expect(effet.previousElementSibling).toBe(screen.getByRole('button', { name: /Sentier/ }));
+      expect(amener).toHaveBeenCalledTimes(1);
+      expect(amener.mock.contexts[0]).toBe(screen.getByTestId('gl-sorts-moments'));
+      rerender(<GLSortsParMoment gameId={7} refreshKey="b" />);
+      await waitFor(() => expect(apiGlMock).toHaveBeenCalledTimes(2));
+      expect(amener).toHaveBeenCalledTimes(1);
+    } finally {
+      window.HTMLElement.prototype.scrollIntoView = avant;
+    }
+  });
+
   test('`conseil={false}` (carte du moment, qui a sa plaque de rôle) : pas de « C’est le moment de… »', async () => {
     render(<GLSortsParMoment gameId={7} conseil={false} onJeter={vi.fn()} />);
     await waitFor(() => screen.getByText('Avant de lancer'));

@@ -203,23 +203,49 @@ describe('GLTenirMoment', () => {
       expect(screen.getByRole('button', { name: 'Arrêter de fouiller' })).toBeInTheDocument();
     });
 
-    test('le retour du jet reste en tête, au-dessus de la plaque', () => {
-      render(
+    test('le retour du jet se replie pendant la fouille, et revient quand elle s’arrête', () => {
+      const carte = (moment) => (
         <GLTenirMoment
-          moment={enFouille()}
+          moment={moment}
           gameId={7}
           chasse={{ carnet }}
           apresJet={{ cle: 'jet:1', texte: 'Vous avancez de 7 cases : Mare.' }}
           table
-        />,
+        />
       );
+      const { rerender } = render(carte(enFouille()));
       expect(ordre()).toEqual([
-        'gl-tenir-apres-jet',
         'gl-tenir-plaque-role',
         'gl-tenir-fouilles',
         'gl-indices-caravane',
         'fouiller',
       ]);
+      rerender(carte(momentDeLEquipe({ maintenant: gestes(), phase: 'jeu' })));
+      expect(screen.getByTestId('gl-tenir-apres-jet')).toHaveTextContent(
+        'Vous avancez de 7 cases : Mare.',
+      );
+    });
+
+    test('après un « pas encore », la question et la réponse donnée se lisent au-dessus du retour', () => {
+      const retour = {
+        cle: 'case:1',
+        origine: 'case',
+        texte: 'Pas encore : regardez ses oreilles.',
+        reponse: { enonce: 'Comment le fennec se rafraîchit-il ?', choix: 'En nageant' },
+      };
+      render(
+        <GLTenirMoment
+          moment={momentDeLEquipe({ retour, phase: 'jeu' })}
+          gameId={7}
+          retour={retour}
+        />,
+      );
+      const bloc = screen.getByTestId('gl-tenir-retour');
+      expect(bloc.firstElementChild).toBe(screen.getByTestId('gl-tenir-reponse-donnee'));
+      expect(bloc.firstElementChild).toHaveTextContent(
+        /^Comment le fennec se rafraîchit-il\s\?Votre réponse\s: En nageant$/,
+      );
+      expect(findForbiddenString(bloc.textContent)).toBeNull();
     });
 
     test('interrupteur coupé (ou poste du prof) : « Touchez la carte », et la même liste', () => {
@@ -919,7 +945,22 @@ describe('GLTenirMoment', () => {
     expect(trame).toHaveAttribute('data-geste', 'trame');
   });
 
-  test('au camp : « Ce qui change au prochain chapitre »', async () => {
+  // T4 (30/12/2026) : le bouton « La veillée » vit sur la tablette et sur le compte d'un élève.
+  test.each([
+    [false, 'Retissez la Trame'],
+    [true, 'Retisse la Trame'],
+  ])('la veillée suit qui la lit (compte : %s) : « %s »', async (sansRole, sousTitre) => {
+    apiGlMock.mockResolvedValue({ actifs: false });
+    const moment = momentDeLEquipe({
+      maintenant: maintenantVousPouvez({ perms: {}, phase: 'clos' }),
+      phase: 'clos',
+    });
+    render(<GLTenirMoment moment={moment} gameId={7} sansRole={sansRole} />);
+    fireEvent.click(screen.getByRole('button', { name: 'La veillée' }));
+    expect(await screen.findByTestId('gl-veillee-sous-titre')).toHaveTextContent(sousTitre);
+  });
+
+  test('au camp : « Ce qui change au prochain monde »', async () => {
     apiGlMock.mockImplementation(async (url) =>
       String(url).endsWith('/ce-qui-change')
         ? {
@@ -1000,6 +1041,7 @@ describe('GLTenirMoment', () => {
       <GLTenirMoment moment={moment} gameId={7} onGeste={onGeste} onJeterSort={onJeterSort} />,
     );
     const fermer = screen.getByRole('button', { name: 'Fermer les sorts' });
+    expect(fermer).toHaveAttribute('aria-expanded', 'true');
     expect(fermer).toHaveAttribute('data-geste', 'jeter');
     await waitFor(() => expect(screen.getByText('Pendant le tour')).toBeInTheDocument());
     fireEvent.click(fermer);

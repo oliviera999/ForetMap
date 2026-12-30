@@ -45,6 +45,19 @@ describe('GLSablier', () => {
     expect(onDone).toHaveBeenCalledWith({ decompte: true });
   });
 
+  test('projection (`discret`) : à zéro, un pictogramme seul, son sens pour un lecteur d’écran', () => {
+    const onDone = vi.fn();
+    render(<GLSablier restantSecondes={2} doneHint="le sablier a sonné" discret onDone={onDone} />);
+    expect(screen.getByTestId('gl-sablier')).toHaveTextContent('0:02');
+    act(() => vi.advanceTimersByTime(2000));
+    const sablier = screen.getByTestId('gl-sablier');
+    expect(sablier.textContent).not.toMatch(/\d/);
+    expect(sablier.querySelector('[aria-hidden="true"]').textContent).toBe('⌛');
+    expect(screen.getByText('le sablier a sonné')).toHaveClass('gl-visually-hidden');
+    // Le son part toujours.
+    expect(onDone).toHaveBeenCalledWith({ decompte: true });
+  });
+
   test('déjà à zéro à la première lecture : la suite se fait, mais l’écran sait qu’il n’a rien vu finir', () => {
     const onDone = vi.fn();
     render(<GLSablier mode="phase" secondes={300} restantSecondes={0} onDone={onDone} />);

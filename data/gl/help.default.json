@@ -10,20 +10,20 @@
     },
     "tab:maps": {
       "title": "Le chemin",
-      "body": "Ici je garde les cartes du monde, chapitre par chapitre. Zoome, promène-toi, et clique un repère pour savoir ce qui s’y trouve.",
+      "body": "Ici je garde les cartes, un monde après l’autre. Zoome, promène-toi, et clique un repère pour savoir ce qui s’y trouve.",
       "bodyMj": "Les cartes du chapitre en cours. Vérifiez avant la séance que les repères et les zones sont en place : c'est ce que verront les équipes."
     },
     "tab:nature": {
       "title": "La nature",
-      "body": "Trois entrées au même endroit : les écosystèmes du chapitre, les espèces qui y vivent et le glossaire qui explique les mots. Commence par ce qui t’intrigue — l’ordre n’a aucune importance."
+      "body": "Trois entrées au même endroit : les biomes de ce monde, les espèces qui y vivent et le glossaire qui explique les mots. Commence par ce qui t’intrigue — l’ordre n’a aucune importance."
     },
     "tab:ecosystemes": {
-      "title": "Écosystèmes",
+      "title": "Les biomes",
       "body": "Chaque territoire a son biotope (le décor, le climat, le sol) et sa biocénose (tout ce qui y vit). Ouvre une fiche pour voir comment les deux tiennent ensemble."
     },
     "tab:biodiversite": {
-      "title": "Biodiversité",
-      "body": "Les fiches des espèces du chapitre : à quoi elles ressemblent, où elles vivent, de quoi elles dépendent. Marque une fiche comme apprise quand tu la maîtrises — elle rejoint ta progression."
+      "title": "Les espèces",
+      "body": "Les fiches des espèces de ce monde : à quoi elles ressemblent, où elles vivent, de quoi elles dépendent. Marque une fiche comme apprise quand tu la maîtrises — elle rejoint ta progression."
     },
     "tab:glossary": {
       "title": "Les mots de la nature",
@@ -42,12 +42,12 @@
     },
     "tab:adventure": {
       "title": "L’aventure",
-      "body": "Le fil du chapitre : l’histoire, le Carnet de Sélène et les sorts disponibles. C’est l’endroit où reprendre quand tu ne sais plus où tu en étais.",
+      "body": "Le fil de ce monde : le récit, le Carnet de Sélène et les sorts disponibles. C’est l’endroit où reprendre quand tu ne sais plus où tu en étais.",
       "bodyMj": "Le fil du chapitre tel que les joueurs le découvrent. Utile pour situer une équipe qui a décroché, sans ouvrir la console."
     },
     "tab:history": {
-      "title": "L’histoire",
-      "body": "Le récit du chapitre, dans l’ordre. Reviens-y dès que tu veux retrouver le fil — c’est fait pour."
+      "title": "Le récit",
+      "body": "Le récit de ce monde, dans l’ordre. Reviens-y dès que tu veux retrouver le fil — c’est fait pour."
     },
     "tab:monde-gl": {
       "title": "Le monde G&L",
@@ -87,7 +87,7 @@
     },
     "tab:my-journal": {
       "title": "Aide — Mon journal",
-      "body": "• Geste clé : sur une page, une fiche d'espèce ou un mot, touche « J'ai lu » (parfois après une courte question qui vérifie la lecture).\n• Puis « + Ajouter à mon journal » : l'élément apparaît dans ton fil pour le retrouver facilement.\n• Épingle une entrée importante pour la garder en haut du fil.\n• Recherche, filtre et trie le fil pour retrouver rapidement une entrée.\n• Le texte accepte le markdown (titres, listes, liens).\n• Illustration : bouton « Ajouter une image » (compte dans le quota).\n• Encart : référence un sort, une espèce, un terme ou un chapitre du site.\n• La sauvegarde est automatique après une courte pause de frappe."
+      "body": "• Geste clé : sur une page, une fiche d'espèce ou un mot, touche « J'ai lu » (parfois après une courte question qui vérifie la lecture).\n• Puis « + Ajouter à mon journal » : l'élément apparaît dans ton fil pour le retrouver facilement.\n• Épingle une entrée importante pour la garder en haut du fil.\n• Recherche, filtre et trie le fil pour retrouver rapidement une entrée.\n• Le texte accepte le markdown (titres, listes, liens).\n• Illustration : bouton « Ajouter une image » (compte dans le quota).\n• Encart : référence un sort, une espèce, un mot ou un monde.\n• La sauvegarde est automatique après une courte pause de frappe."
     },
     "tab:stats": {
       "title": "Ma bourse et mes progrès",

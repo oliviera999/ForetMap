@@ -4,7 +4,9 @@ import { render, fireEvent, screen } from '@testing-library/react';
 import { GLBoardMascot } from '../../src/gl/components/GLBoardMascot.jsx';
 import {
   FANION_LISERES,
+  composerLeNom,
   contraste,
+  coteDuFanion,
   couleursDuFanion,
   nomDuFanion,
 } from '../../src/gl/utils/glFanion.js';
@@ -107,7 +109,10 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
     // Un mot qui commence par « Équipe » sans espace, ou le seul mot « Équipe », reste entier.
     expect(nomDuFanion('Équipeurs')).toBe('Équipeurs');
     expect(nomDuFanion('Équipe')).toBe('Équipe');
-    expect(nomDuFanion('Equipe Licornes du grand gué')).toBe('Licornes du…');
+    expect(nomDuFanion('Equipe Licornes du grand gué')).toBe('Licornes du grand gué');
+    expect(nomDuFanion('Les Gardiennes du très grand gué de la forêt')).toBe(
+      'Les Gardiennes du très grand gu…',
+    );
   });
 
   test('DEC-195 : sans `nomme`, un petit fanion sans mot ; pointe des Gnomes, queue des Licornes', () => {
@@ -121,19 +126,74 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
     expect(tissu()).toHaveClass('gl-fanion--fendu', 'gl-board-mascot__tissu--nom');
   });
 
-  test('un nom de 20 caractères est coupé à 12, avec « … »', () => {
-    expect(nomDuFanion('Les Gardiens du Gué!')).toHaveLength(12);
-    expect(nomDuFanion('Les Gardiens du Gué!')).toBe('Les Gardien…');
-    expect(nomDuFanion('Les Racines')).toBe('Les Racines');
+  test('un nom de 23 caractères se lit en entier ; deux lignes sur un petit plateau', () => {
+    const nom = 'Les Lanternes de mousse';
+    // Tablette : une ligne à 13 px. Téléphone : deux lignes, corps réduit.
+    expect(composerLeNom(nom, { place: 500, plateau: 764 })).toEqual({ lignes: [nom], corps: 13 });
+    expect(composerLeNom(nom, { place: 250, plateau: 376 })).toEqual({
+      lignes: ['Les Lanternes', 'de mousse'],
+      corps: 11,
+    });
+    // Rien ne tient : chaque ligne est coupée, avec « … ».
+    const serre = composerLeNom(nom, { place: 50, plateau: 376 });
+    expect(serre.lignes[0]).toMatch(/^Les.*…$/);
     render(
       <GLBoardMascot
         {...baseProps}
-        team={{ ...equipe, name: 'Les Gardiens du Gué!' }}
+        team={{ ...equipe, name: nom }}
+        position={{ xp: 14, yp: 50 }}
+        largeurPx={34}
+        plateau={{ largeur: 376, hauteur: 213 }}
         figurine
         nomme
       />,
     );
-    expect(screen.getByTestId('gl-board-mascot-fanion').textContent).toBe('Les Gardien…');
+    const fanion = screen.getByTestId('gl-board-mascot-fanion');
+    expect(fanion.textContent).toBe(nom);
+    expect(fanion.querySelectorAll('.gl-board-mascot__ligne')).toHaveLength(2);
+  });
+
+  test('le fanion reste dans l’image : vers la gauche à droite du plateau, hampe courte en haut', () => {
+    expect(coteDuFanion(20)).toBe('droite');
+    expect(coteDuFanion(90)).toBe('gauche');
+    const { container } = render(
+      <GLBoardMascot
+        {...baseProps}
+        team={equipe}
+        position={{ xp: 90, yp: 15 }}
+        largeurPx={64}
+        plateau={{ largeur: 764, hauteur: 430 }}
+        figurine
+        nomme
+      />,
+    );
+    expect(container.querySelector('.gl-fanion')).toHaveClass('gl-fanion--gauche');
+    // Pied du pion à 64,5 px du haut : la hampe (90 px d'ordinaire) s'arrête 3 px sous le bord.
+    expect(
+      parseFloat(
+        screen.getByTestId('gl-board-mascot-fanion').style.getPropertyValue('--gl-fanion-h'),
+      ),
+    ).toBeLessThanOrEqual(62);
+  });
+
+  test('au départ, les petits fanions flottent vers l’extérieur du groupe', () => {
+    const rendu = (x) => {
+      const { container, unmount } = render(
+        <GLBoardMascot
+          {...baseProps}
+          team={equipe}
+          largeurPx={64}
+          plateau={{ largeur: 764, hauteur: 430 }}
+          eventail={{ x, y: 0, rang: 1 }}
+          figurine
+        />,
+      );
+      const gauche = container.querySelector('.gl-fanion').classList.contains('gl-fanion--gauche');
+      unmount();
+      return gauche;
+    };
+    expect(rendu(-0.38)).toBe(true);
+    expect(rendu(0.38)).toBe(false);
   });
 
   test('contraste AA du fanion : encre foncée sur couleur claire, claire sur couleur foncée', () => {
@@ -162,21 +222,21 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
     expect(couleursDuFanion(null).fond).toBe('#22c55e');
   });
 
-  test('la mascotte se retourne : le fanion reste lisible ; taille minimale posée', () => {
+  test('la mascotte se retourne : le fanion reste lisible ; taille du pion posée', () => {
     const { container } = render(
       <GLBoardMascot
         {...baseProps}
         team={equipe}
         figurine
         motion={{ faceRight: false }}
-        tailleMinPx={63.4}
+        largeurPx={63.4}
       />,
     );
     expect(
       screen.getByTestId('gl-board-mascot-fanion').style.getPropertyValue('--gl-fanion-sens'),
     ).toBe('-1');
     const racine = container.querySelector('[data-gl-board-mascot]');
-    expect(racine.style.getPropertyValue('--gl-figurine-min')).toBe('63px');
+    expect(racine.style.getPropertyValue('--gl-pion-l')).toBe('63px');
     // Fanion : à l'échelle au-delà de 930 px de plateau, jamais plus petit.
     expect(racine.style.getPropertyValue('--gl-fanion-k')).toBe('1.00');
   });

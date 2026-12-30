@@ -13,6 +13,7 @@ import {
   resolveGlMainTabChange,
   resolveGlSubTab,
   resolveGlTabDestination,
+  glOngletEnAttente,
 } from '../../src/gl/utils/glAppShellHelpers.js';
 import { parseOauthHash } from '../../src/shared/platform/oauthHash.js';
 import { GL_TAB_STORAGE_KEY } from '../../src/gl/constants/app-runtime.js';
@@ -191,7 +192,7 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
     ]);
   });
 
-  test('prof : Console du prof d’abord, les cinq onglets, ses vues, puis l’administration', () => {
+  test('prof : Console du prof d’abord, les onglets sans « Mon sac », ses vues, l’administration', () => {
     const ids = filterGlTabs({
       modules: allModules,
       vitalityEnabled: true,
@@ -200,7 +201,6 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
     }).map((t) => t.id);
     expect(ids).toEqual([
       'mj',
-      'seuil',
       'maps',
       'carnet',
       'nature',
@@ -210,6 +210,18 @@ describe('filterGlTabs — cinq onglets, dans l’ordre du parcours (lot ecrans-
       'spells',
       'administrer',
     ]);
+  });
+
+  test('« Mon sac » mémorisé : rien chez un prof, l’écran de l’élève dans sa vue', () => {
+    const prof = filterGlTabs({ modules: allModules, showStaffAdminUi: true });
+    expect(
+      resolveGlTabDestination('seuil', { tabs: prof, modules: allModules, staff: true }),
+    ).toBeNull();
+    // Prise de contrôle ou « vue joueur » : la barre de l'élève, « Mon sac » compris.
+    const vueJoueur = filterGlTabs({ modules: allModules, showStaffAdminUi: false });
+    expect(resolveGlTabDestination('seuil', { tabs: vueJoueur, modules: allModules })).toBe(
+      'seuil',
+    );
   });
 
   test('« Administrer » : quatre sous-onglets, leurs identifiants d’avant', () => {
@@ -462,5 +474,38 @@ describe('table de correspondance des anciens identifiants d’onglet', () => {
     } finally {
       Storage.prototype.getItem = original;
     }
+  });
+});
+
+describe('glOngletEnAttente (rechargement sur un onglet qui dépend du serveur)', () => {
+  const modules = { ...GL_MODULE_DEFAULTS, marketEnabled: true, loreCarnetEnabled: true };
+  const rien = { modules: false, reglages: false, partie: false };
+  const tout = { modules: true, reglages: true, partie: true };
+
+  test('le Marché attend les réglages, puis se replie s’ils le ferment', () => {
+    const ctx = { modules, options: { vitalityEnabled: false, chasse: false } };
+    expect(glOngletEnAttente('market', { ...ctx, connus: rien })).toBe(true);
+    expect(glOngletEnAttente('market', { ...ctx, connus: { ...tout, reglages: false } })).toBe(
+      true,
+    );
+    expect(glOngletEnAttente('market', { ...ctx, connus: { ...tout, partie: false } })).toBe(false);
+    expect(glOngletEnAttente('market', { ...ctx, connus: tout })).toBe(false);
+  });
+
+  test('« Les pages de la caravane » attendent la partie, pas les réglages', () => {
+    const ctx = { modules, options: { vitalityEnabled: true, chasse: false } };
+    expect(
+      glOngletEnAttente('pages-caravane', { ...ctx, connus: { ...tout, partie: false } }),
+    ).toBe(true);
+    expect(
+      glOngletEnAttente('pages-caravane', { ...ctx, connus: { ...tout, reglages: false } }),
+    ).toBe(false);
+  });
+
+  test('rien à attendre : onglet déjà là, écran du prof chez un élève, visiteur', () => {
+    const options = { vitalityEnabled: true, chasse: true };
+    expect(glOngletEnAttente('market', { modules, options, connus: rien })).toBe(false);
+    expect(glOngletEnAttente('mj', { modules, connus: rien })).toBe(false);
+    expect(glOngletEnAttente('market', { options: { invite: true }, connus: rien })).toBe(false);
   });
 });

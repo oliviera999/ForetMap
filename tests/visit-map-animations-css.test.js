@@ -155,7 +155,7 @@ test('repère ouvert : pastille en transform, voisins estompés, coupé en mouve
 test('mouvement réduit : spritesheet de mascotte et popovers GL figés', () => {
   assert.match(
     read('src/shared/styles/visit-map-mascot.css'),
-    /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.visit-map-mascot-spritesheet\s*\{\s*animation:\s*none/,
+    /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.visit-map-mascot-spritesheet image\s*\{\s*animation:\s*none/,
   );
   assert.match(
     read('src/gl/styles/gl-theme.css'),

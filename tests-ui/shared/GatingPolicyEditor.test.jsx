@@ -56,6 +56,21 @@ describe('GatingPolicyEditor', () => {
   });
 
   // Audit 20/12/2026, B18 : le délai de repli n'est plus écrit en dur (6 h).
+  it('côté jeu : le bouton commun, et une valeur héritée dite en mots', () => {
+    render(
+      <GatingPolicyEditor
+        product="gl"
+        layer="type"
+        site={{ defaultMode: 'any', cooldownScope: 'resource', granularity: 'player' }}
+        onSave={() => {}}
+      />,
+    );
+    // `.btn` n'a pas de style dans G&L : le bouton sortait nu, 25 px de haut.
+    expect(screen.getByRole('button', { name: 'Enregistrer la politique' })).toHaveClass('gl-btn');
+    expect(screen.getByRole('option', { name: 'Hérite du site : Par joueur' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: /: (resource|player)$/ })).toBeNull();
+  });
+
   it('couche site : le délai hérité affiche le défaut réel', () => {
     render(<GatingPolicyEditor product="fm" layer="site" site={{ defaultMode: 'any' }} />);
     expect(screen.getByLabelText('Délai en heures')).toHaveValue(DEFAULT_RETRY_COOLDOWN_HOURS);

@@ -1,5 +1,6 @@
 import { BottomSheet } from '../../shared/ui/BottomSheet.jsx';
 import { GLIconePeinte } from './GLIconePeinte.jsx';
+import { flechesDansLesOnglets } from '../utils/glOngletsFleches.js';
 
 function GlNavTabButton({
   tab,
@@ -29,6 +30,7 @@ function GlNavTabButton({
       tabIndex={isActive ? 0 : -1}
       aria-label={showLabel ? undefined : tab.label}
       onClick={() => onTabChange(tab.id)}
+      onKeyDown={flechesDansLesOnglets}
     >
       {peint ? (
         <GLIconePeinte cle={tab.peinte} className="gl-tab-icone" />

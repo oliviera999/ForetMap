@@ -30,6 +30,7 @@ image qui remplace garde donc sa clé, et l'application l'affiche aux mêmes end
 | `intro_01_la-boite` | Intro : la boîte. La phrase du couvercle est composée après, en Reenie Beanie (main du copiste) |
 | `intro_03_le-carnet-de-selene`, `intro_08_le-carnet-dans-la-savane` | Intro : le carnet, puis les pages perdues |
 | `intro_09_la-traversee-des-biomes` | Intro : la dernière image |
+| `plateau-1_tropiques-africains`, `plateau-2_sahara-mediterranee`, `plateau-3_forets-landes-atlantiques`, `plateau-4_fond` | Fond des quatre plateaux, avec onze indices peints (30/12/2026). Mêmes proportions que l'image remplacée, bande transparente comprise : cases, zones et voile sont en fractions de l'image, **ne jamais rogner** |
 
 ## Le remplacement
 

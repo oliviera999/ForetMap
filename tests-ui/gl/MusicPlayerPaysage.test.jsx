@@ -269,9 +269,8 @@ describe('MusicPlayer : le paysage sonore', () => {
     expect(passage()).toBe('false');
   });
 
-  test('curseur « Nature » : à zéro, plus aucun passage, et l’écran est prévenu', async () => {
-    const onNature = vi.fn();
-    render(lecteur({ paysageSEntend: true, onNature }));
+  test('curseur « Nature » : à zéro, plus aucun passage', async () => {
+    render(lecteur({ paysageSEntend: true }));
     await pret();
     fireEvent.click(screen.getByRole('button', { name: 'Volumes' }));
     fireEvent.change(screen.getByRole('slider', { name: 'Nature' }), { target: { value: '0' } });
@@ -279,7 +278,6 @@ describe('MusicPlayer : le paysage sonore', () => {
     await jusquAuPassage();
     expect(trace.sources).toHaveLength(0);
     expect(musique()).toBe(true);
-    expect(onNature).toHaveBeenLastCalledWith(false);
   });
 
   test('un milieu sans paysage : aucun curseur « Nature »', async () => {

@@ -2,9 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { getBuildBrand } from '../../shared/brand/brandNames.js';
 import { useStickyHeaderScrolled } from '../../shared/hooks/useStickyHeaderScrolled.js';
 import { GL_MOBILE_PRIMARY_TAB_IDS } from '../constants/app-runtime.js';
-import { MEDIA } from '../../shared/breakpoints.js';
 import { basculerMenuSeance, useFocusDuMenuSeance } from '../utils/glModeSeance.js';
-import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
+import { useGlBarreDuBas } from '../hooks/useGlBarreDuBas.js';
 import { GLAppVersionBadge } from './GLAppVersionBadge.jsx';
 import { GLLogo } from './GLLogo.jsx';
 import { GLBottomNav, GLMobileNavDrawer, GLNavTabButton } from './GLMobileNav.jsx';
@@ -90,9 +89,22 @@ export function GLTopBar({
       document.removeEventListener('keydown', fermerAEchap);
     };
   }, [compteOuvert]);
-  const compactNav = useMediaQuery(MEDIA.phone);
+  const compactNav = useGlBarreDuBas(table && !isGuestMode);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const enSeance = !!seance;
+  /*
+   * Barre du prof hors téléphone : deux rangées au plus. La marque et le compte sur la première,
+   * les onglets sur la seconde, qui défile quand ils ne tiennent pas (tablette en portrait).
+   */
+  const barreDuProf = canSwitchGlPlayerView && !isGuestMode && !table && !compactNav;
+  const ongletsRef = useRef(null);
+  // La rangée défile : l'onglet ouvert y reste visible.
+  useEffect(() => {
+    const rangee = ongletsRef.current;
+    const actif = rangee?.querySelector('[aria-selected="true"]');
+    if (!barreDuProf || !actif || rangee.scrollWidth <= rangee.clientWidth) return;
+    rangee.scrollLeft = actif.offsetLeft - (rangee.clientWidth - actif.offsetWidth) / 2;
+  }, [barreDuProf, activeTab, tabs, seance?.menu]);
   const boutonMenuRef = useRef(null);
   useFocusDuMenuSeance(boutonMenuRef, !!seance?.menu);
   const brand = getBuildBrand();
@@ -247,7 +259,9 @@ export function GLTopBar({
       <div
         className={`gl-topbar${isScrolled ? ' is-scrolled' : ''}${compactNav ? ' gl-topbar--compact' : ''}${
           table && !isGuestMode ? ' gl-topbar--table' : ''
-        }${compactNav && isGuestMode ? ' gl-topbar--visiteur' : ''}`}
+        }${barreDuProf ? ' gl-topbar--prof' : ''}${
+          compactNav && isGuestMode ? ' gl-topbar--visiteur' : ''
+        }`}
         role="banner"
       >
         <div className="gl-brand">
@@ -266,7 +280,12 @@ export function GLTopBar({
         </div>
 
         {!compactNav ? (
-          <nav className="gl-tabs" role="tablist" aria-label="Navigation du jeu">
+          <nav
+            className="gl-tabs"
+            role="tablist"
+            aria-label="Navigation du jeu"
+            ref={barreDuProf ? ongletsRef : undefined}
+          >
             {tabs.map((tab) => (
               <GLNavTabButton
                 key={tab.id}

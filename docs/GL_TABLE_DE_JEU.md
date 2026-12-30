@@ -194,8 +194,9 @@ l'identifiant d'un sous-onglet ; un regroupement se replie sur son premier sous-
   `GL_icone_caravane`, `GL_icone_comprendre` (28 px), montrées à un élève table allumée ; sans
   image, le libellé seul, sans emoji. Le prof, une session invitée et la table éteinte gardent
   les emoji.
-- **Téléphone** (640 px et moins) : Mon sac, Le chemin, Le carnet en bas ; « Plus » pour La nature
-  et La caravane.
+- **Téléphone et tablette debout** (moins de 900 px, `useGlBarreDuBas`) : les cinq onglets en bas,
+  sans « Plus » (`DEC-111`) ; barre de 56 px sur un téléphone couché. Le prof, un visiteur et la
+  table éteinte gardent leurs onglets en haut dès 641 px.
 - **Prof** : Console du prof, les cinq onglets, puis les vues qu'il garde seul — Journal,
   Statistiques, Sorts —, puis « Administrer » (`GL_ADMIN_TAB`), dont Contenus,
   Gestion utilisateurs, Gestion mascottes et Réglages plateforme sont les sous-onglets, sous leurs
@@ -326,7 +327,12 @@ automatiques : ils ne passent pas par la file.
   en médaillon, le nom et la case sur du parchemin. **Jamais une bourse.** Corps de 22 px au
   moins. Le pictogramme `GL_icone_voile` se pose à côté des trois mentions qui nomment le voile :
   « Le voile avance » (phase), « · le voile est à la case _n_ » (bandeau), « sous le voile »
-  (mention d'équipe) ; sans image, le texte seul. Adresse : « vous ».
+  (mention d'équipe) ; sans image, le texte seul. Adresse : « vous ». **Le plateau d'abord**
+  (30/12/2026, `gl-tenir.css`) : sa taille vient de deux variables, la hauteur gardée à la bande de
+  lecture (`--gl-pj-sous`, comptée dans le corps de la bande : 3,4 en lecture seule, 5,4 en pilotée)
+  et la largeur au moins gardée à la colonne (`--gl-pj-colonne-min`) ; en 4:3, `--gl-pj-bas` est la
+  hauteur de la bande basse. Les parts d'écran attendues sont dans
+  `e2e/gl-tenir-projection-plateau.spec.js` (`PARTS`).
 - **Connexion** (`GLAuthView`) et **vitrine des parents** (`GLParentsDemoView`) : fond bois
   (`GL_table_bois` en `cover`, sinon son repli ; couleur unie sous 640 px) sous l'image d'accueil,
   formulaire et contenu sur des cartes de parchemin. Avant le miroir, le vrai monde : **pas de
@@ -337,14 +343,14 @@ automatiques : ils ne passent pas par la file.
 
 Aucune n'est versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-8/`).
 
-| Clé (forme `GL_`)                                                                            | Emploi                                                                                                                                                                                         | Repli                                                             |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `GL_icone_sac`, `GL_icone_chemin`, `GL_icone_carnet`, `GL_icone_nature`, `GL_icone_caravane` | onglets d'un élève, 28 px                                                                                                                                                                      | le libellé seul, sans emoji                                       |
-| `GL_icone_comprendre`                                                                        | bouton « Comprendre le jeu » du dock, 28 px                                                                                                                                                    | le libellé seul, sans emoji                                       |
-| `GL_sac_gnome_ferme`, `GL_sac_licorne_ferme`                                                 | le sac fermé d'un élève, pendant le tour (facultatives)                                                                                                                                        | le bloc dans la matière du peuple (chêne ; argent et liseré bleu) |
-| `GL_sac_gnome_ouvert`, `GL_sac_licorne_ouvert`                                               | le sac ouvert, à la veillée (facultatives)                                                                                                                                                     | rien                                                              |
-| `GL_veillee_toile_claire`                                                                    | matière de fond de la veillée, claire depuis le lot fonds-1 (l'encre y est AA à son point le plus sombre) ; `GL_veillee_toile`, brune, n'est plus demandée (variable `--gl-veillee-toile-img`) | toile de lin unie et lueur chaude, en CSS                         |
-| `GL_gemme_verre`, `GL_table_bois`, `GL_icone_voile`                                          | déjà décrites au § 4 : bourse du sac, bois, pictogramme du voile                                                                                                                               | § 4                                                               |
+| Clé (forme `GL_`)                                                                            | Emploi                                                                                                                                                                                         | Repli                                                                      |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `GL_icone_sac`, `GL_icone_chemin`, `GL_icone_carnet`, `GL_icone_nature`, `GL_icone_caravane` | onglets d'un élève, 28 px                                                                                                                                                                      | le libellé seul, sans emoji                                                |
+| `GL_icone_comprendre`                                                                        | bouton « Comprendre le jeu » du dock, 28 px                                                                                                                                                    | le libellé seul, sans emoji                                                |
+| `GL_sac_gnome_ferme`, `GL_sac_licorne_ferme`                                                 | le sac fermé d'un élève, pendant le tour (facultatives)                                                                                                                                        | le bloc dans la matière du peuple (chêne ; argent et liseré bleu)          |
+| `GL_sac_gnome_ouvert`, `GL_sac_licorne_ouvert`                                               | le sac ouvert, à la veillée (facultatives)                                                                                                                                                     | rien                                                                       |
+| `GL_veillee_toile_claire`                                                                    | matière de fond de la veillée, claire depuis le lot fonds-1 (l'encre y est AA à son point le plus sombre) ; `GL_veillee_toile`, brune, n'est plus demandée (variable `--gl-veillee-toile-img`) | toile de lin unie et lueur chaude, en CSS ; sous 640 px, le parchemin seul |
+| `GL_gemme_verre`, `GL_table_bois`, `GL_icone_voile`                                          | déjà décrites au § 4 : bourse du sac, bois, pictogramme du voile                                                                                                                               | § 4                                                                        |
 
 `GL_icone_seuil` n'est plus employée (elle ne l'a jamais été par le code de la table).
 
@@ -382,8 +388,16 @@ gravée entière (calcaire pâle, symbole en creux, fond transparent) se pose su
 au diamètre de la case. Sans image, le glyphe SVG de `tenir/glSymbolesGraves.jsx` : 58 % du
 diamètre, `mix-blend-mode: multiply`, opacité 0,8, filtre « gravure » (`feOffset` 0,6 vers le
 bas, `feGaussianBlur` 0,4, trait `rgba(40,28,18,.78)`, reflet `rgba(255,248,230,.5)` vers le
-haut) ; la pierre peinte reste visible. Le numéro de case devient un chiffre d'encre (Caudex
-11 px) au bord de la pierre. Le nom et l'infobulle du repère gardent le mot de la case (ajouté au
+haut) ; la pierre peinte reste visible. **Le diamètre** suit la taille des repères réglée
+(`plateau_marker_size_percent`, écran tactile, « taille du texte »), dans la limite de l'écart
+affiché entre cases voisines (`glTailleDesCases.js`, variable `--gl-case-max`) : l'écart médian du
+chemin, moins pour une case plus serrée que les autres. Deux pierres voisines se touchent au plus,
+à toutes les tailles d'écran et au zoom, qui agrandit l'écart et la case ensemble. La zone tactile
+est la case elle-même : plus large, elle prendrait le toucher de sa voisine. Un élève sur son compte
+peut toucher une case (« Proposer une action », puis « Envoyer » ou « Annuler ») ; sur téléphone, il
+zoome d'abord. Sur la tablette d'équipe et en projection, une case n'ouvre rien. Au poste du prof, l'emoji
+suit la même borne, 11 px au moins. Le numéro de case devient un chiffre d'encre (Caudex, 11 px au plus
+à l'écran sur un petit plateau) au bord de la pierre. Le nom et l'infobulle du repère gardent le mot de la case (ajouté au
 libellé quand celui-ci ne le porte pas : « Le gué (Question) »). La pastille « cases à venir »
 du tiroir suit la même table ; l'emoji (`icone`) reste au poste du prof.
 
@@ -410,13 +424,16 @@ Sous le sprite, un **socle** de bois (`GL_socle`, sinon une ellipse
 **fanion** sur une hampe fine (`GLFanion`, `DEC-195`) : pointe pour les Gnomes, queue fendue pour
 les Licornes, tissu à la couleur de l'équipe, liseré d'1 px crème, ou brun si le tissu est clair.
 **Un seul porte un nom** (l'équipe touchée pendant 4 s, sinon celle de l'écran, sinon celle dont
-c'est le tour) : Caudex gras 13 px, 12 caractères au plus (coupé avec « … »), encre noire ou
-blanche, la plus contrastée (l'une des deux passe toujours l'AA). Les autres : 20 × 12 px, sans
-mot. Tailles d'un plateau de 930 px, à l'échelle au-delà (`--gl-fanion-k`). Palette et couleur
+c'est le tour) : Caudex gras 13 px (11 px sur le plateau d'un téléphone), en entier jusqu'à 32
+caractères, sur une ligne ou deux (`composerLeNom`), encre noire ou blanche, la plus contrastée
+(l'une des deux passe toujours l'AA). Il reste dans l'image : au-delà de 60 % de la largeur il
+flotte vers la gauche, près du bord haut sa hampe raccourcit. Les autres : 20 × 12 px, sans mot ;
+sur une même case, ils flottent vers l'extérieur du groupe, et l'équipe nommée est au bout du rang
+de devant (`eventailDesPions`). Tailles d'un plateau de 930 px, à l'échelle au-delà (`--gl-fanion-k`). Palette et couleur
 libre : `src/shared/glFanionsCore.js`. Le fanion remplace la pilule du titre ; il reste lisible quand la
 mascotte se retourne. Sous le voile, **le fanion pâlit** (`grayscale(.85) brightness(1.1)`) :
 aucun mot à l'écran. La figurine fait
-au moins 7 % de la largeur du plateau (tablette et projection), et marche case par case avec son
+1,8 case de large (32 à 64 px), et au moins 7 % de la largeur du plateau (`largeurDuPion`) ; elle marche case par case avec son
 socle (même élément). Le nom n'est plus écrit sur l'épingle : elle garde la sélection,
 `data-team-id` et, pour un lecteur d'écran, le nom, le titre de l'équipe et « sous le voile » ou
 « voile à N cases » (`.gl-visually-hidden`) ; le bouton de sélection de la mascotte les porte
@@ -472,7 +489,8 @@ versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-9/`).
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `tests-ui/gl/glSymbolesGraves.test.jsx`                                           | un glyphe par sorte, le défaut, le filtre « gravure », la pierre gravée quand l'image existe           |
 | `tests-ui/gl/GLBoardMarkers.test.jsx`, `glTenirMoment`, `GLTenirTiroir`           | symbole en « Tenir », emoji ailleurs ; numéro toujours rendu ; `casesEnPastilles` gagne `symbole`      |
-| `tests-ui/gl/GLBoardMascot.test.jsx`                                              | socle et fanion, nom coupé à 12, contraste AA, fanion pâli sans mot, étiquette accessible              |
+| `tests-ui/gl/GLBoardMascot.test.jsx`                                              | socle et fanion, nom entier sur une ou deux lignes, côté du fanion, contraste AA, fanion pâli sans mot |
+| `tests-ui/gl/glTailleDesCases.test.js`, `e2e/gl-plateau-cases-lisibles.spec.js`   | le diamètre borné par l'écart ; à 390, 768 et 1024 px, cases séparées et nom entier dans l'image       |
 | `tests-ui/gl/GLVoileLayer.test.jsx`                                               | couche pâlie et masque, page pâlie, glissement, mouvement réduit, aucune bande ; interrupteur coupé    |
 | `tests-ui/gl/GLTrameFils.test.jsx`                                                | un fil par page tenue, case la plus proche, aucun fil coloré par équipe, décor                         |
 | `tests-ui/gl/GLGameBoardPresentation.test.jsx`, `e2e/gl-tenir-projection.spec.js` | l'interrupteur de bout en bout, figurines et épingles, compteur absent pour un élève, voile au tableau |
@@ -678,7 +696,8 @@ d'équipe). Trois secondes au plus ; un seul à la fois, par la file des surcouc
 entre le retour d'une question et les gains, § 10) ; jamais au-dessus d'une question (un moment né
 pendant une question est oublié ; une question qui s'ouvre ferme le moment en cours) ; un moment
 qui n'a pas pu se montrer en dix secondes est oublié ; mouvement réduit : un bandeau immobile de
-2 s ; interrupteur coupé : rien. Décoratif (`aria-hidden`) : tout ce qu'il montre se lit déjà dans
+2 s, en bas du plateau ; à partir de 1 024 px de large, la scène reste dans le plateau et ne couvre ni la
+ligne d'Olu ni la colonne ; interrupteur coupé : rien. Décoratif (`aria-hidden`) : tout ce qu'il montre se lit déjà dans
 le bandeau et le carnet. Aucune bourse.
 
 | Moment          | D'où il se déduit (entre deux lectures de la projection)  | Scène                                                                                                                                                       |
@@ -756,31 +775,54 @@ Le texte d'une péripétie n'est jamais réécrit ici.
 
 ### Les sons du tour
 
-Même moteur de synthèse que les sons du voyageur (`src/gl/utils/glVoyageurSounds.js`, Web Audio,
-aucun fichier, aucune licence) ; le rattachement aux évènements dans `src/gl/utils/glTourSons.js`,
-joué par `useGlTourSons` (projection, tablette d'équipe). **Les Gnomes sonnent bois** (claquement
-sec, 820 Hz et un partiel à 1 960 Hz, 140 ms), **les Licornes sonnent verre** (do7 et un partiel
-inharmonique × 2,76, 320 ms). L'oiseau n'a que du bruit blanc passé dans un filtre passe-bande :
+Un seul moteur (`src/gl/utils/glVoyageurSounds.js`, Web Audio) et deux matières (choix du 30/12/2026) :
+**les gestes qui se voient sont enregistrés** (dés, page, fouille, sorts ; voir « Les sons enregistrés »), **les motifs
+à notes sont calculés**. Le rattachement aux évènements est dans `src/gl/utils/glTourSons.js`, joué par
+`useGlTourSons` (projection, tablette d'équipe). **Les Gnomes sonnent bois, les Licornes
+sonnent verre** : un dé qui roule, une bille de verre ; en calcul, 820 Hz et 1 960 Hz (140 ms), do7 et un partiel × 2,76. L'oiseau n'a que du bruit blanc passé dans un filtre passe-bande :
 jamais une note, jamais une voix, jamais un cri.
 
-| Moment            | Son                                                                | Né de                                                 | Projection | Tablette         |
-| ----------------- | ------------------------------------------------------------------ | ----------------------------------------------------- | ---------- | ---------------- |
-| Le tour s'ouvre   | les trois premières notes du motif du plateau                      | `tour_ouvert`                                         | oui        | non              |
-| Dés révélés       | trois claquements de bois (Gnomes) ou trois tintements de verre    | `dice_roll` (peuple de son équipe)                    | oui        | la sienne        |
-| Bonne réponse     | tierce majeure résolue (do5 → mi5), 0,4 s                          | `qcm_answer` avec `payload.correct === true`          | oui        | la sienne        |
-| « Pas encore »    | deux notes douces qui montent d'une quarte (sol4 → do5) et restent | `pas_encore`                                          | au tableau | la sienne        |
-| Coup de main      | l'un des deux sons ci-dessus                                       | `coup_de_main` (`teamId`, `payload.aideId`)           | oui        | les deux équipes |
-| L'oiseau se pose  | trois souffles de bruit filtré (900 Hz)                            | `fouille`, `chasse_sonde`, `page_reparee`             | oui        | la sienne        |
-| Page trouvée      | la note suivante du motif du plateau                               | `page_trouvee` (`payload.rang`)                       | oui        | la sienne        |
-| Page tenue        | bois et verre ensemble                                             | `page_tenue` (découvreuse et tenante)                 | oui        | les deux équipes |
-| Un sort part      | le souffle qui monte des sorts du voyageur                         | `spell_cast`                                          | oui        | la sienne        |
-| Défi relevé       | trois notes qui montent, la dernière tenue                         | `defi_case_releve`, `defi_trame_reussi`               | oui        | la sienne        |
-| Le voile avance   | **aucun son** : la musique pâlit ; sans musique, silence           | `voile_avance`                                        | oui        | non              |
-| Palier de Lumière | le motif du plateau en entier, vite (70 ms par note)               | `lumiere_palier`                                      | oui        | non              |
-| Carnet complet    | le motif du plateau, marqué de bois et de verre                    | `carnet_complet`                                      | oui        | non              |
-| Chapardeur        | quatre battements d'ailes plus vifs (bruit filtré, 1 100 Hz)       | `chapardeur` (l'équipe : `teamId` ou membre chapardé) | oui        | la sienne        |
-| Camp              | les notes trouvées du plateau, lentement (350 ms), sans trou       | `arrivee_camp` de la première équipe (`premiere`)     | oui        | non              |
-| Sablier à zéro    | deux coups de bois et une note ronde                               | `GLSablier` (`onDone({ decompte: true })`)            | oui        | non              |
+| Moment            | Son                                                                                    | Né de                                                        | Projection | Tablette         |
+| ----------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------- | ---------------- |
+| Le tour s'ouvre   | les trois premières notes du motif du plateau                                          | `tour_ouvert`                                                | oui        | non              |
+| Dés posés         | un dé de bois (Gnomes) ou une bille de verre (Licornes), **quand les cubes se posent** | la pose des cubes (`useGlSonDesDes`) ; à défaut, `dice_roll` | oui        | la sienne        |
+| Bonne réponse     | tierce majeure résolue (do5 → mi5), 0,4 s                                              | `qcm_answer` avec `payload.correct === true`                 | oui        | la sienne        |
+| « Pas encore »    | deux notes douces qui montent d'une quarte (sol4 → do5) et restent                     | `pas_encore`                                                 | au tableau | la sienne        |
+| Coup de main      | l'un des deux sons ci-dessus                                                           | `coup_de_main` (`teamId`, `payload.aideId`)                  | oui        | les deux équipes |
+| Fouille           | un outil dans la terre                                                                 | `fouille`                                                    | oui        | la sienne        |
+| L'oiseau se pose  | trois souffles de bruit filtré (900 Hz)                                                | `chasse_sonde`, `page_reparee`                               | oui        | la sienne        |
+| Page trouvée      | un papier épais, puis la note suivante du motif du plateau                             | `page_trouvee` (`payload.rang`)                              | oui        | la sienne        |
+| Page tenue        | bois et verre ensemble                                                                 | `page_tenue` (découvreuse et tenante)                        | oui        | les deux équipes |
+| Un sort part      | l'objet du sort (table ci-dessous) ; à défaut, le souffle qui monte                    | `spell_cast` (`payload.spellCode`)                           | oui        | la sienne        |
+| Défi relevé       | trois notes qui montent, la dernière tenue                                             | `defi_case_releve`, `defi_trame_reussi`                      | oui        | la sienne        |
+| Le voile avance   | **aucun son** : la musique pâlit ; sans musique, silence                               | `voile_avance`                                               | oui        | non              |
+| Palier de Lumière | le motif du plateau en entier, vite (70 ms par note)                                   | `lumiere_palier`                                             | oui        | non              |
+| Carnet complet    | le motif du plateau, marqué de bois et de verre                                        | `carnet_complet`                                             | oui        | non              |
+| Chapardeur        | quatre battements d'ailes plus vifs (bruit filtré, 1 100 Hz)                           | `chapardeur` (l'équipe : `teamId` ou membre chapardé)        | oui        | la sienne        |
+| Camp              | les notes trouvées du plateau, lentement (350 ms), sans trou                           | `arrivee_camp` de la première équipe (`premiere`)            | oui        | non              |
+| Sablier à zéro    | deux coups de bois et une note ronde                                                   | `GLSablier` (`onDone({ decompte: true })`)                   | oui        | non              |
+
+Au même moteur : une page qui s'ouvre (`page-ouverte`, `GLPageFeuille`) fait le même papier, sur la tablette et le compte
+de l'élève, jamais au poste du prof. Les sorts de « Mon sac » gardent le souffle commun.
+
+**Les sons enregistrés** (`src/gl/utils/glSonsEnregistres.js`, fichiers `public/gl/sons/`, 14 sons, 212 Ko) :
+
+| Sort                 | Son                        | Sort         | Son                      |
+| -------------------- | -------------------------- | ------------ | ------------------------ |
+| Progression, Sentier | des pas dans les feuilles  | Relance      | des dés secoués          |
+| Lanterne             | une allumette              | Boussole     | une boussole qu'on ouvre |
+| Bourrasque           | un coup de vent            | Grand Regard | un verre qui tinte       |
+| Nommer               | une plume sur du parchemin | Abri         | une toile de tente       |
+| Cordée, Relais       | une corde qu'on tend       | Farce        | un tambourin             |
+
+- Boussole et Nommer sont retirés du grimoire : leur son attend leur éventuel retour.
+- Tous viennent de Freesound, **domaine public (CC0)** : aucune mention à montrer. Auteur, lien et retouches dans
+  `PISTES.json` (clés `son:…`) ; `tests/gl-pistes-audio.test.js` refuse un son sans déclaration, trop long ou trop lourd.
+- Ils se chargent au premier toucher. Un fichier absent, ou qui tarde plus de 0,7 s : le son calculé joue à sa place.
+- Dés, page et fouille changent un peu de hauteur à chaque fois (± 4 %).
+- Un bruit de plus d'une seconde ne retient le son suivant que 0,9 s : sa fin se laisse recouvrir.
+- **En ajouter un** : CC0 seulement, 2 s au plus, − 20 LUFS sur 200 ms, une ligne dans `PISTES.json` et une dans
+  `GL_SONS_ENREGISTRES`. Jamais de voix ni de cri ; l'oiseau reste un bruit calculé.
 
 **Un son, un écran** : la projection sonne pour toute la caravane, une tablette pour sa propre
 équipe. En surface « Tablettes », la projection ne montre pas les réponses : « Pas encore » n'y sonne
@@ -797,7 +839,7 @@ motif au début, une octave au-dessus, et y reste.
   élève (`playTourSound` sans surface ne joue rien). `GL_TOUR_SONS_NIVEAU` amène chaque son au même
   niveau perçu : − 20 LUFS sur 200 ms en projection, l'oiseau et le chapardeur 3 à 5 dB dessous
   (mesuré par rendu hors ligne, crêtes sous − 2,5 dBFS). Un son nouveau se mesure avant de fixer le sien.
-- **La file** (`useGlTourSons`) : les sons se suivent à 450 ms, un son de plus d'une seconde se laisse finir ; une relecture de l'état ajoute les
+- **La file** (`useGlTourSons`) : les sons se suivent à 450 ms ; un motif de plus d'une seconde et la note d'une page trouvée se laissent finir ; après un jet montré à l'écran, la suite attend que les cubes soient posés ; une relecture de l'état ajoute les
   siens derrière sans rien annuler ; quatre sons au plus par lecture ; un son qui attendrait plus
   de 2,7 s est oublié. La première lecture ne sonne jamais.
 - **Un écran jamais touché** n'empile rien : tant que le contexte audio est suspendu, le son est
@@ -841,11 +883,9 @@ motif au début, une octave au-dessus, et y reste.
     musique.
   - Il suit le même milieu que la musique (`resolvePlateauMusicBiomeSlug`, la case la plus avancée).
     Au passage d'un milieu à l'autre, l'ancien reste jusqu'à ce que le nouveau soit chargé.
-  - **Il se voit** (`GLProjectionPaysage`, « Les sons de la forêt », « … de la savane »…, sous les
-    pages tenues et sur la carte du camp), son activé ou non. « Nature » à zéro retire les
-    passages et la ligne. Projection pilotée sur un écran de 800 px de haut au plus : une seule ligne,
-    un mot par animal, sans titre visible, pour garder « Activer le son » à l'écran (mesuré par
-    `e2e/gl-projection-contenu-reel.spec.js`, quatre animaux compris).
+  - **Rien ne l'écrit à l'écran** (demande du 30/12/2026) : ni titre, ni nom d'animal, ni sur le plateau ni sur la
+    carte du camp. Seules restent, sous « Volumes », les mentions que demandent les licences. « Nature » à zéro retire
+    les passages.
   - Fichier manquant ou contexte audio suspendu : la musique reste.
   - Fichiers : `public/gl/paysage/<milieu>/`, provenance dans `PISTES.json` (clés `paysage:…`). Une
     mention obligatoire (CC BY, CC BY-SA) se montre sous « Volumes » : champ mention de `PAYSAGES`.

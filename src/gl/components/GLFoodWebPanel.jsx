@@ -25,6 +25,8 @@ import { GLButton } from './ui/GLButton.jsx';
 import { GLField } from './ui/GLField.jsx';
 import { GLSelect } from './ui/GLSelect.jsx';
 import { GLInput } from './ui/GLInput.jsx';
+// Le graphe ne sert qu'ici : ses styles se chargent avec le panneau, pas dès la connexion.
+import '../../shared/styles/food-web-graph.css';
 import '../styles/gl-food-web.css';
 
 function speciesLabel(row) {

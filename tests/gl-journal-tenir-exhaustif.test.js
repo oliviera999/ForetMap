@@ -124,6 +124,10 @@ test('page lue : le titre de la page, jamais son code ; Olu se reprend sans équ
   assert.match(auto.body, /Olu se reprend/);
   const equipe = present('olu_corrige', { correction: 'Le baobab est un arbre.', teamId: 1 });
   assert.equal(equipe.title, 'Olu corrigé');
+  // La correction porte déjà son point : pas de second après le guillemet.
+  assert.match(auto.body, /« Le baobab est un arbre\. »$/);
+  assert.match(equipe.body, /« Le baobab est un arbre\. »$/);
+  assert.match(present('olu_corrige', { correction: 'Un arbre' }).body, /« Un arbre »\.$/);
   // Bonne réponse de case (décisions 17 et 37, 24/11/2026) : une case, trois sous le voile ;
   // plus jamais de relance. Le journal garde sa tournure, « {équipe} a bien répondu : … ».
   const uneCase = present('relance_bonus', {

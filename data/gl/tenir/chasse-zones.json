@@ -63,40 +63,44 @@
       "indice": "Là où se cache le cousin de la girafe : des rayures de zèbre aux pattes, mais pas de long cou",
       "polygone": [
         [
-          0.285,
+          0.416,
+          0.853
+        ],
+        [
+          0.41,
+          0.814
+        ],
+        [
+          0.398,
+          0.801
+        ],
+        [
+          0.279,
           0.785
         ],
         [
-          0.325,
-          0.772
+          0.271,
+          0.811
         ],
         [
-          0.36,
-          0.775
+          0.254,
+          0.821
         ],
         [
-          0.385,
-          0.81
+          0.254,
+          0.842
         ],
         [
-          0.392,
-          0.86
+          0.292,
+          0.875
         ],
         [
-          0.375,
-          0.893
+          0.408,
+          0.91
         ],
         [
-          0.33,
-          0.895
-        ],
-        [
-          0.29,
-          0.885
-        ],
-        [
-          0.275,
-          0.84
+          0.415,
+          0.894
         ]
       ],
       "polygone_ref": null,
@@ -168,44 +172,48 @@
       "indice": "Là où des milliers d'insectes chasseurs avancent en colonne et vident le sol de ses petites bêtes",
       "polygone": [
         [
-          0.108,
-          0.808
+          0.25,
+          0.823
         ],
         [
-          0.14,
-          0.797
+          0.233,
+          0.819
         ],
         [
-          0.175,
-          0.793
+          0.225,
+          0.84
         ],
         [
-          0.215,
-          0.793
+          0.212,
+          0.849
         ],
         [
-          0.236,
-          0.808
+          0.189,
+          0.831
         ],
         [
-          0.24,
-          0.85
+          0.164,
+          0.837
         ],
         [
-          0.226,
-          0.884
+          0.15,
+          0.852
         ],
         [
-          0.17,
-          0.888
+          0.109,
+          0.853
         ],
         [
-          0.113,
-          0.884
+          0.069,
+          0.897
         ],
         [
-          0.105,
-          0.848
+          0.089,
+          0.905
+        ],
+        [
+          0.247,
+          0.908
         ]
       ],
       "polygone_ref": null,
@@ -329,32 +337,48 @@
       "indice": "Là où un petit carnivore monte la garde debout pendant que son clan fouille le sol",
       "polygone": [
         [
-          0.758,
-          0.578
+          0.857,
+          0.666
         ],
         [
-          0.79,
-          0.568
+          0.801,
+          0.582
         ],
         [
-          0.825,
-          0.555
+          0.794,
+          0.577
         ],
         [
-          0.832,
-          0.6
+          0.789,
+          0.58
         ],
         [
-          0.825,
-          0.643
+          0.725,
+          0.655
         ],
         [
-          0.79,
-          0.648
+          0.714,
+          0.671
         ],
         [
-          0.76,
-          0.635
+          0.721,
+          0.688
+        ],
+        [
+          0.752,
+          0.703
+        ],
+        [
+          0.799,
+          0.702
+        ],
+        [
+          0.845,
+          0.691
+        ],
+        [
+          0.857,
+          0.677
         ]
       ],
       "polygone_ref": null,
@@ -417,40 +441,52 @@
       "indice": "Là où de grandes oreilles évacuent la chaleur, sur un animal qui tire son eau de ce qu'il mange",
       "polygone": [
         [
-          0.17,
-          0.595
+          0.218,
+          0.622
         ],
         [
-          0.215,
-          0.59
+          0.214,
+          0.617
         ],
         [
-          0.24,
-          0.615
+          0.187,
+          0.62
         ],
         [
-          0.238,
-          0.66
+          0.143,
+          0.666
         ],
         [
-          0.225,
-          0.71
+          0.134,
+          0.681
         ],
         [
-          0.19,
-          0.74
+          0.134,
+          0.685
+        ],
+        [
+          0.148,
+          0.725
         ],
         [
           0.16,
-          0.73
+          0.742
         ],
         [
-          0.15,
-          0.68
+          0.166,
+          0.746
         ],
         [
-          0.155,
-          0.63
+          0.182,
+          0.748
+        ],
+        [
+          0.223,
+          0.74
+        ],
+        [
+          0.232,
+          0.726
         ]
       ],
       "polygone_ref": null,
@@ -525,49 +561,57 @@
       "zone_key": "cz-p2-03",
       "plateau": 2,
       "feuillet_code": "sort-sahara-01",
-      "titre_prive": "La licorne du désert — l'antilope blanche aux longues cornes droites, dans l'air qui tremble (jamais montré)",
+      "titre_prive": "La licorne du désert — l'antilope blanche aux longues cornes courbées vers l'arrière, dans l'air qui tremble (jamais montré)",
       "indice": "Là où une antilope pâle, presque disparue, trouve son eau dans les plantes qu'elle broute",
       "polygone": [
         [
-          0.05,
-          0.75
+          0.128,
+          0.803
         ],
         [
-          0.075,
-          0.738
+          0.091,
+          0.757
         ],
         [
-          0.095,
-          0.765
+          0.078,
+          0.746
         ],
         [
-          0.12,
-          0.79
+          0.072,
+          0.746
         ],
         [
-          0.125,
-          0.83
+          0.047,
+          0.764
         ],
         [
-          0.11,
-          0.865
+          0.047,
+          0.828
         ],
         [
-          0.075,
-          0.87
+          0.057,
+          0.869
         ],
         [
-          0.055,
-          0.85
+          0.067,
+          0.88
         ],
         [
-          0.045,
-          0.8
+          0.103,
+          0.889
+        ],
+        [
+          0.117,
+          0.886
+        ],
+        [
+          0.138,
+          0.873
         ]
       ],
       "polygone_ref": null,
       "rang_case": null,
-      "question_code": "QCM0005",
+      "question_code": "QCM0664",
       "theme_secours": "faune",
       "ordre": 3,
       "actif": true,
@@ -783,48 +827,44 @@
       "indice": "Là où des cônes de pin s'ouvrent après l'incendie pour semer sur la cendre",
       "polygone": [
         [
-          0.675,
-          0.592
+          0.712,
+          0.766
         ],
         [
-          0.71,
-          0.59
+          0.75,
+          0.775
         ],
         [
-          0.74,
-          0.61
+          0.773,
+          0.766
         ],
         [
-          0.745,
-          0.655
+          0.779,
+          0.761
         ],
         [
-          0.752,
-          0.7
+          0.782,
+          0.752
         ],
         [
-          0.749,
-          0.745
+          0.742,
+          0.658
         ],
         [
-          0.733,
-          0.772
-        ],
-        [
-          0.71,
-          0.77
-        ],
-        [
-          0.696,
-          0.738
+          0.686,
+          0.602
         ],
         [
           0.675,
-          0.7
+          0.612
         ],
         [
-          0.671,
-          0.66
+          0.669,
+          0.672
+        ],
+        [
+          0.678,
+          0.731
         ]
       ],
       "polygone_ref": null,
@@ -846,40 +886,56 @@
       "zone_key": "cz-p2-08",
       "plateau": 2,
       "feuillet_code": "ep-I-06",
-      "titre_prive": "La Nature avec une majuscule — zone existante zf-p2-07 (haut droit du plateau 2)",
+      "titre_prive": "La Nature avec une majuscule — le jeune chêne-liège au tronc rouge, à gauche de la licorne (jamais montré)",
       "indice": "Là où poussent des plantes qui n'existent nulle part ailleurs au monde : on les dit endémiques",
       "polygone": [
         [
+          0.87,
+          0.693
+        ],
+        [
+          0.854,
+          0.648
+        ],
+        [
+          0.821,
+          0.64
+        ],
+        [
+          0.803,
+          0.674
+        ],
+        [
+          0.801,
+          0.683
+        ],
+        [
+          0.795,
+          0.774
+        ],
+        [
+          0.798,
+          0.792
+        ],
+        [
           0.817,
-          0.3441
+          0.797
         ],
         [
-          0.8062,
-          0.3636
+          0.832,
+          0.79
         ],
         [
-          0.7908,
-          0.3636
+          0.85,
+          0.798
         ],
         [
-          0.78,
-          0.3441
+          0.867,
+          0.783
         ],
         [
-          0.78,
-          0.3165
-        ],
-        [
-          0.7908,
-          0.297
-        ],
-        [
-          0.8062,
-          0.297
-        ],
-        [
-          0.817,
-          0.3165
+          0.872,
+          0.746
         ]
       ],
       "polygone_ref": null,
@@ -889,8 +945,7 @@
       "ordre": 8,
       "actif": true,
       "especes": [
-        "SP0181",
-        "SP0180"
+        "SP0176"
       ],
       "glossaire": [
         "GL0082",
@@ -956,52 +1011,48 @@
       "zone_key": "cz-p3-02",
       "plateau": 3,
       "feuillet_code": "ren-caduc-02",
-      "titre_prive": "Six semaines de lumière — le tapis de fleurs blanches et bleues au pied des arbres encore nus (jamais montré)",
+      "titre_prive": "Six semaines de lumière — la planche d'herbier posée sur les feuilles mortes : une anémone blanche, une jacinthe bleue (jamais montré)",
       "indice": "Là où des fleurs se dépêchent d'éclore tant que les arbres sans feuilles laissent passer la lumière",
       "polygone": [
         [
-          0.19,
-          0.665
-        ],
-        [
-          0.21,
-          0.655
-        ],
-        [
-          0.232,
-          0.662
-        ],
-        [
-          0.24,
-          0.7
-        ],
-        [
-          0.25,
-          0.718
-        ],
-        [
-          0.3,
-          0.716
-        ],
-        [
-          0.315,
-          0.735
-        ],
-        [
-          0.29,
-          0.752
-        ],
-        [
-          0.24,
+          0.252,
           0.757
         ],
         [
-          0.2,
-          0.752
+          0.232,
+          0.64
         ],
         [
-          0.188,
-          0.725
+          0.23,
+          0.636
+        ],
+        [
+          0.196,
+          0.646
+        ],
+        [
+          0.178,
+          0.655
+        ],
+        [
+          0.181,
+          0.728
+        ],
+        [
+          0.187,
+          0.769
+        ],
+        [
+          0.198,
+          0.783
+        ],
+        [
+          0.217,
+          0.785
+        ],
+        [
+          0.248,
+          0.767
         ]
       ],
       "polygone_ref": null,
@@ -1204,40 +1255,52 @@
       "indice": "Là où une plante attrape des moucherons pour trouver l'azote que le sol ne lui donne pas",
       "polygone": [
         [
-          0.68,
-          0.716
+          0.788,
+          0.758
         ],
         [
-          0.7,
-          0.718
-        ],
-        [
-          0.74,
-          0.716
-        ],
-        [
-          0.802,
+          0.788,
           0.705
         ],
         [
-          0.806,
-          0.725
+          0.74,
+          0.714
         ],
         [
-          0.78,
-          0.742
-        ],
-        [
-          0.73,
-          0.748
+          0.7,
+          0.716
         ],
         [
           0.69,
-          0.742
+          0.733
         ],
         [
-          0.677,
-          0.728
+          0.689,
+          0.739
+        ],
+        [
+          0.692,
+          0.748
+        ],
+        [
+          0.702,
+          0.759
+        ],
+        [
+          0.724,
+          0.773
+        ],
+        [
+          0.754,
+          0.777
+        ],
+        [
+          0.777,
+          0.769
+        ],
+        [
+          0.786,
+          0.763
         ]
       ],
       "polygone_ref": null,
@@ -1316,40 +1379,48 @@
       "indice": "Là où un oiseau couleur d'écorce niche au sol et happe les insectes au crépuscule, bec grand ouvert",
       "polygone": [
         [
-          0.635,
-          0.855
+          0.694,
+          0.837
         ],
         [
-          0.67,
-          0.845
+          0.608,
+          0.837
         ],
         [
-          0.71,
-          0.85
+          0.604,
+          0.839
         ],
         [
-          0.74,
-          0.865
+          0.603,
+          0.842
         ],
         [
-          0.745,
-          0.895
+          0.6,
+          0.904
         ],
         [
-          0.72,
+          0.603,
+          0.909
+        ],
+        [
+          0.608,
           0.912
         ],
         [
-          0.68,
-          0.915
+          0.684,
+          0.896
         ],
         [
-          0.645,
-          0.908
+          0.686,
+          0.893
         ],
         [
-          0.628,
-          0.885
+          0.7,
+          0.846
+        ],
+        [
+          0.699,
+          0.842
         ]
       ],
       "polygone_ref": null,
@@ -1507,40 +1578,48 @@
       "indice": "Là où un lièvre blanchit en hiver, et où son chasseur aux oreilles à pinceaux suit ses cycles",
       "polygone": [
         [
+          0.214,
+          0.287
+        ],
+        [
+          0.212,
+          0.285
+        ],
+        [
+          0.164,
+          0.286
+        ],
+        [
           0.125,
-          0.265
+          0.381
         ],
         [
-          0.15,
-          0.25
+          0.125,
+          0.385
         ],
         [
-          0.19,
-          0.252
+          0.134,
+          0.406
         ],
         [
-          0.22,
-          0.27
+          0.156,
+          0.411
         ],
         [
-          0.225,
-          0.32
+          0.182,
+          0.411
         ],
         [
           0.21,
-          0.36
+          0.408
         ],
         [
-          0.17,
-          0.37
+          0.225,
+          0.398
         ],
         [
-          0.14,
-          0.362
-        ],
-        [
-          0.122,
-          0.32
+          0.236,
+          0.369
         ]
       ],
       "polygone_ref": null,

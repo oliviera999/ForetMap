@@ -284,7 +284,7 @@ export function GLMarketView({
                 <strong>J’accepte</strong> quand tu es prêt.
               </li>
               <li>
-                Dès qu’un joueur coche « J’accepte », les montants sont <strong>figés</strong> :
+                Dès qu’une case « J’accepte » est cochée, les montants sont <strong>figés</strong> :
                 pour les modifier, décoche d’abord ta case (ou demande à l’autre de décocher la
                 sienne).
               </li>
@@ -324,7 +324,7 @@ export function GLMarketView({
                       className={market.activeTradeId === trade.id ? 'is-active' : ''}
                     >
                       <button type="button" onClick={() => market.selectTrade(trade.id)}>
-                        <span>{peer?.pseudo || 'Joueur'}</span>
+                        <span>{peer?.pseudo || 'Quelqu’un'}</span>
                         {trade.frozen ? <span className="gl-market-badge">Figé</span> : null}
                       </button>
                     </li>
@@ -363,8 +363,8 @@ export function GLMarketView({
 
                   {isFrozen && isNegotiating ? (
                     <p className="gl-market-frozen-hint" role="status">
-                      Les offres sont figées : un joueur a coché « J’accepte ». Décoche pour
-                      modifier les montants.
+                      Les offres sont figées : une case « J’accepte » est cochée. Il faut la
+                      décocher pour modifier les montants.
                     </p>
                   ) : null}
 
@@ -479,10 +479,10 @@ export function GLMarketView({
                       ) : null}
                       {peerSide?.accepted ? (
                         <p className="gl-market-peer-accepted" role="status">
-                          L’autre joueur a accepté.
+                          L’autre élève a accepté.
                         </p>
                       ) : (
-                        <p className="gl-market-peer-pending">En attente de l’autre joueur.</p>
+                        <p className="gl-market-peer-pending">En attente de l’autre élève.</p>
                       )}
                     </div>
                   </div>
@@ -497,7 +497,7 @@ export function GLMarketView({
                             Number(msg.authorPlayerId) === Number(playerId) ? 'is-mine' : ''
                           }
                         >
-                          <strong>{msg.authorPseudo || 'Joueur'}</strong>
+                          <strong>{msg.authorPseudo || 'Quelqu’un'}</strong>
                           <p>{msg.body}</p>
                         </li>
                       ))}

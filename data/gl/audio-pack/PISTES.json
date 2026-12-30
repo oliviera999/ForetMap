@@ -813,6 +813,216 @@
       "source": "https://suche.tierstimmenarchiv.de/showdetails.html?unique_identifier=TSA:Ovibos_moschatus_S_1294_1_1",
       "modifications": "Extrait, filtre passe-bande, mis en boucle.",
       "credit": "Günter Tembrock, Tierstimmenarchiv, Museum für Naturkunde Berlin, CC BY-SA 3.0"
+    },
+    {
+      "cles": [
+        "son:des-bois"
+      ],
+      "fichier": "public/gl/sons/des-bois.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 864823",
+      "creeLe": "2026-07-29",
+      "dureeSecondes": 0.36,
+      "lufs": -21.4,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/864823/",
+      "credit": "« Rolling a die », itinerantmonk108, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:des-verre"
+      ],
+      "fichier": "public/gl/sons/des-verre.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 334222",
+      "creeLe": "2016-01-29",
+      "dureeSecondes": 0.6,
+      "lufs": -20.5,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/334222/",
+      "credit": "« marble.wav », jradcoolness, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:page"
+      ],
+      "fichier": "public/gl/sons/page.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 856497",
+      "creeLe": "inconnue",
+      "dureeSecondes": 0.57,
+      "lufs": -20.4,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/856497/",
+      "credit": "« Turning page (heavy paper) », xkeril, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:fouille"
+      ],
+      "fichier": "public/gl/sons/fouille.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 707538",
+      "creeLe": "2023-10-30",
+      "dureeSecondes": 2.02,
+      "lufs": -20.3,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/707538/",
+      "credit": "« Small Garden fork digging.wav », LiezelDippenaar, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:lanterne"
+      ],
+      "fichier": "public/gl/sons/lanterne.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 248241",
+      "creeLe": "2014-09-15",
+      "dureeSecondes": 1.47,
+      "lufs": -20.9,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/248241/",
+      "credit": "« MatchBox - Strike and Light 03.wav », JarredGibb, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:boussole"
+      ],
+      "fichier": "public/gl/sons/boussole.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 650360",
+      "creeLe": "2022-09-16",
+      "dureeSecondes": 1.5,
+      "lufs": -20.4,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/650360/",
+      "credit": "« compass.wav », Ches_Bar, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:bourrasque"
+      ],
+      "fichier": "public/gl/sons/bourrasque.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 569109",
+      "creeLe": "2021-04-22",
+      "dureeSecondes": 1.82,
+      "lufs": -20.4,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/569109/",
+      "credit": "« Short Wind/Air Woosh », NIKOKnecht, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:regard"
+      ],
+      "fichier": "public/gl/sons/regard.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 198390",
+      "creeLe": "2013-09-01",
+      "dureeSecondes": 1.04,
+      "lufs": -20.4,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/198390/",
+      "credit": "« ANI - Cocktail Glass - Hard 2a », ani_music, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:relance"
+      ],
+      "fichier": "public/gl/sons/relance.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 185979",
+      "creeLe": "2013-04-24",
+      "dureeSecondes": 1.74,
+      "lufs": -21.3,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/185979/",
+      "credit": "« Dice (3) shake in cup var.wav », 2BACH, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:sentier"
+      ],
+      "fichier": "public/gl/sons/sentier.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 267492",
+      "creeLe": "2015-03-19",
+      "dureeSecondes": 1.43,
+      "lufs": -20.4,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/267492/",
+      "credit": "« Footsteps on Forest Ground », Snudio_Records, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:abri"
+      ],
+      "fichier": "public/gl/sons/abri.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 66776",
+      "creeLe": "2009-02-01",
+      "dureeSecondes": 0.98,
+      "lufs": -20.4,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/66776/",
+      "credit": "« Canvas Tent 4.wav », kevinkace, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:cordee"
+      ],
+      "fichier": "public/gl/sons/cordee.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 450849",
+      "creeLe": "2018-12-06",
+      "dureeSecondes": 1.48,
+      "lufs": -20.6,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/450849/",
+      "credit": "« nylon rope string fishing line handling tying tie tense friction (works at low level).wav », kyles, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:nommer"
+      ],
+      "fichier": "public/gl/sons/nommer.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 856167",
+      "creeLe": "2026-05-28",
+      "dureeSecondes": 1.73,
+      "lufs": -20.3,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/856167/",
+      "credit": "« Ink Quill Writing on Parchment ASMR », brktkrgll, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
+    },
+    {
+      "cles": [
+        "son:farce"
+      ],
+      "fichier": "public/gl/sons/farce.mp3",
+      "outil": "Freesound",
+      "identifiant": "son 276321",
+      "creeLe": "2015-06-13",
+      "dureeSecondes": 0.58,
+      "lufs": -20.4,
+      "licence": "cc0",
+      "source": "https://freesound.org/s/276321/",
+      "credit": "« tambourine shake short 3.aif », beskhu, Freesound, CC0",
+      "modifications": "Extrait, passe-haut à 90 Hz, courte pièce ajoutée, niveau ramené à −20 LUFS."
     }
   ]
 }

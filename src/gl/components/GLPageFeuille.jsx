@@ -19,6 +19,7 @@ import {
 import { isGlStaffAuth } from '../utils/glStaffView.js';
 import { imageDeLaTable } from '../utils/glTableDeJeu.js';
 import { useTourOuvert } from '../utils/glTourOuvert.js';
+import { playVoyageurSound } from '../utils/glVoyageurSounds.js';
 import {
   GLFeuilletCoupeIllustration,
   GLFeuilletIllustration,
@@ -235,7 +236,9 @@ function Contenu({
   onOuverteRef.current = onOuverte;
   useEffect(() => {
     if (ouverte) onOuverteRef.current?.();
-  }, [ouverte]);
+    // Le papier, chez l'équipe et l'élève ; le poste du prof reste silencieux.
+    if (ouverte && !personnel && !error) playVoyageurSound('page-ouverte');
+  }, [ouverte, personnel, error]);
 
   // Le focus suit : le rouleau, puis le titre. Au montage, c'est la coque qui commence (elle
   // retient d'abord d'où l'on vient, pour y revenir) ; `GLPageFeuille` le pose juste après elle.

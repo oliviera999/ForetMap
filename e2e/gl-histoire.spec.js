@@ -245,7 +245,7 @@ test.describe('G&L — le récit, « J’ai lu » (DEC-118)', () => {
       timeout: 20000,
     });
     await expect(article.locator('.gl-history__figures').first()).toBeVisible();
-    await expect(page.getByText('Images du chapitre')).toHaveCount(0);
+    await expect(page.getByText('Images du récit')).toHaveCount(0);
     await page.screenshot({ path: path.join(CAPTURES, 'histoire-p4-1024.png'), fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: path.join(CAPTURES, 'histoire-p4-390.png') });

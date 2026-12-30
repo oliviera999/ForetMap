@@ -59,7 +59,8 @@ bonne réponse, à jouer dans le tour, perdue à la clôture). La carte dit alor
 dessin. » : l'équipe touche un dessin et lit « chaud », « tiède » ou « froid ». Une sonde n'ouvre ni question, ni
 page ; dans une zone où une page dort, elle dit au moins « chaud » ; les deux fouilles du tour restent entières.
 
-**Depuis leur compte** (à la maison, sur un téléphone ou un ordinateur) : cinq onglets dans la barre du bas, « Mon
+**Depuis leur compte** (à la maison, sur un téléphone ou un ordinateur) : cinq onglets (en bas sur un
+téléphone ou une tablette debout, en haut sur un écran plus large), « Mon
 sac », « Le chemin », « Le carnet », « La nature », « La caravane » ; « Comprendre le jeu » et la cloche en haut à
 droite. « Mon sac » tient en trois cartes (« Ce soir, tu peux… », « Mon expédition », « Mes sorts ») et ne montre
 rien de verrouillé, sauf la prochaine chose qui s'ouvre. Chacun y lit ses pages, tour clos, même quand le tour s'est
@@ -172,7 +173,8 @@ Juste avant les marges, au camp : « L'album d'Olu » (même liste), la classe r
 
 Le plateau gravé, les plumes de l'oiseau (couchée : froid ; penchée : tiède ; droite : chaud ; dorée : une page dort
 ici), les moments forts et les sons. Interrupteur « Table de jeu » dans les réglages des modules : coupé, l'écran
-d'avant revient, sans rien changer aux règles. « Sons du jeu » coupe les sons. La musique se joue sur la projection
+d'avant revient, sans rien changer aux règles. « Sons du jeu » coupe les sons. Les dés, la page trouvée,
+la fouille et la plupart des sorts ont chacun un vrai bruit d'objet. La musique se joue sur la projection
 seule ; là, « Volumes » règle à part la musique et les sons. Pendant le tour, un animal du milieu
 traversé passe de temps à autre, avec la musique : le voile fait taire un son, une page tenue en ramène un.
 

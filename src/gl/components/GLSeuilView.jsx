@@ -19,6 +19,7 @@ import { GLAlbumOlu, useAlbumOlu } from './GLAlbumOlu.jsx';
 import { GLVitalityCounts } from './GLVitalityDisplay.jsx';
 import { GLIconePeinte } from './GLIconePeinte.jsx';
 import { GLPicto, GLPictoSort, GL_PICTOS, cleIconeSort } from './GLPicto.jsx';
+import { nomDuMonde } from '../../shared/glMondeCore.js';
 import { peupleDeLEquipe, tableDeJeuActive, useGlTableDeJeu } from '../utils/glTableDeJeu.js';
 import {
   GL_VOYAGEUR_SFX_CHANGED_EVENT,
@@ -75,7 +76,8 @@ function writeSeenLevel(level) {
 /**
  * Suggestions « Ce soir, tu peux… » : on pousse vers le regard le moins exercé, puis vers
  * l'autre, puis vers un sort prêt (ou le plateau si la séance est en cours).
- * Les onglets dont le module est éteint ne sont jamais proposés.
+ * Les onglets dont le module est éteint ne sont jamais proposés. Chaque libellé finit la phrase du
+ * titre : un verbe à l'infinitif, sans majuscule.
  */
 export function buildSeuilSuggestions(data, modules) {
   if (!data) return [];
@@ -86,14 +88,14 @@ export function buildSeuilSuggestions(data, modules) {
       id: 'species',
       icon: '🦋',
       picto: GL_PICTOS.espece,
-      label: 'Étudie une espèce dans La nature',
+      label: 'étudier une espèce dans La nature',
       tab: 'biodiversite',
     },
     {
       id: 'glossary',
       icon: '📚',
       picto: GL_PICTOS.glossaire,
-      label: 'Apprends un mot du glossaire',
+      label: 'apprendre un mot du glossaire',
       tab: 'glossary',
     },
   ];
@@ -102,7 +104,7 @@ export function buildSeuilSuggestions(data, modules) {
       id: 'carnet',
       icon: '📒',
       picto: GL_PICTOS.carnet,
-      label: 'Relis tes pages',
+      label: 'relire tes pages',
       tab: 'selene-carnet',
       module: 'loreCarnetEnabled',
     },
@@ -110,7 +112,7 @@ export function buildSeuilSuggestions(data, modules) {
       id: 'journal',
       icon: '📔',
       picto: GL_PICTOS.journal,
-      label: 'Écris un article dans Mon journal',
+      label: 'écrire un article dans Mon journal',
       tab: 'my-journal',
       module: 'playerJournalEnabled',
     },
@@ -118,7 +120,7 @@ export function buildSeuilSuggestions(data, modules) {
       id: 'lore',
       icon: '📜',
       picto: GL_PICTOS.lexique,
-      label: 'Découvre un mot du lexique du voyage',
+      label: 'découvrir un mot du lexique du voyage',
       tab: 'lore-glossary',
       module: 'loreGlossaryEnabled',
     },
@@ -136,7 +138,7 @@ export function buildSeuilSuggestions(data, modules) {
       id: 'spell',
       icon: readySpell.emoji,
       picto: { cle: cleIconeSort(readySpell.code), repli: readySpell.emoji || '' },
-      label: `Ton sort ${readySpell.name} est prêt`,
+      label: `voir ton sort ${readySpell.name}\u00a0: il est prêt`,
       anchor: 'gl-seuil-grimoire',
     });
   } else if (data.expedition?.gameStatus === 'live') {
@@ -144,7 +146,7 @@ export function buildSeuilSuggestions(data, modules) {
       id: 'board',
       icon: '🗺️',
       picto: GL_PICTOS.chemin,
-      label: 'Rejoins ton expédition sur le chemin',
+      label: 'rejoindre ton expédition sur le chemin',
       tab: 'maps',
     });
   }
@@ -725,7 +727,7 @@ export function GLSeuilView({
               <p className="gl-seuil-expedition__team">{exp.teamName}</p>
               <p className="gl-seuil-expedition__people">
                 {exp.teamType === 'unicorn' ? 'Peuple des licornes' : 'Peuple des gnomes'}
-                {exp.chapterTitle ? ` · ${exp.chapterTitle}` : ''}
+                {exp.chapterTitle ? ` · ${nomDuMonde(exp.chapterTitle, exp.chapterPlateau)}` : ''}
               </p>
               <p className={`gl-seuil-expedition__status is-${exp.gameStatus}`}>
                 {EXPEDITION_STATUS[exp.gameStatus] || EXPEDITION_STATUS.paused}
@@ -841,7 +843,7 @@ export function GLSeuilView({
                   <div>
                     <p className="gl-seuil-traversee__team">{t.teamName}</p>
                     <p className="gl-seuil-traversee__meta">
-                      {t.chapterTitle || t.gameName}
+                      {t.chapterTitle ? nomDuMonde(t.chapterTitle, t.chapterPlateau) : t.gameName}
                       {formatTraverseeDate(t.endedAt) ? ` · ${formatTraverseeDate(t.endedAt)}` : ''}
                     </p>
                     {t.teammates?.length ? (

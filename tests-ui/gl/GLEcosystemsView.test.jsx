@@ -55,7 +55,7 @@ describe('GLEcosystemsView', () => {
       />,
     );
 
-    expect(screen.getByRole('tablist', { name: 'Écosystèmes du chapitre' })).toBeInTheDocument();
+    expect(screen.getByRole('tablist', { name: 'Biomes de ce monde' })).toBeInTheDocument();
     expect(screen.getByText('Sec')).toBeInTheDocument();
     expect(screen.queryByText('Humide')).not.toBeInTheDocument();
 
@@ -154,7 +154,7 @@ describe('GLEcosystemsView', () => {
         }}
       />,
     );
-    expect(screen.getByText(/Choisis un écosystème/)).toBeInTheDocument();
+    expect(screen.getByText(/Choisis un biome/)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Choisissez/);
     expect(screen.queryByTestId('gl-biomes-vide')).toBeNull();
   });

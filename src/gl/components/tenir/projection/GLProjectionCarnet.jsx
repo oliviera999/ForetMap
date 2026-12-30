@@ -1,5 +1,4 @@
 import { pageEtatLigne } from '../../../../shared/glPageEtats.js';
-import { GLProjectionPaysage } from './GLProjectionPaysage.jsx';
 import { lignePagesOffertes } from '../../../../shared/glRecitCore.js';
 import '../../../styles/gl-projection-jetons.css';
 
@@ -66,7 +65,7 @@ function TitreDesPages({ carnet, niveau: Titre = 'h2' }) {
  * et pas écrit. Au camp seulement (`enLettres`), « trouvée par {équipe} » s'écrit en toutes
  * lettres, une tuile par page. Jamais l'indice.
  */
-export function GLProjectionCarnet({ carnet, teams = [], enLettres = false, paysage = null }) {
+export function GLProjectionCarnet({ carnet, teams = [], enLettres = false }) {
   return (
     <section
       className="gl-projection__chasse"
@@ -93,7 +92,6 @@ export function GLProjectionCarnet({ carnet, teams = [], enLettres = false, pays
       ) : (
         <Jetons carnet={carnet} teams={teams} />
       )}
-      <GLProjectionPaysage paysage={paysage} />
     </section>
   );
 }
@@ -102,15 +100,10 @@ export function GLProjectionCarnet({ carnet, teams = [], enLettres = false, pays
  * Sur la carte plein écran (lot recit-1) — « À la prochaine séance » et « Au camp » : les jetons
  * et leur légende, puis, au camp, la ligne des pages offertes à la caravane. Rien sans page.
  */
-export function GLProjectionPagesDeLaCarte({
-  carnet = null,
-  teams = [],
-  offertes = null,
-  paysage = null,
-}) {
+export function GLProjectionPagesDeLaCarte({ carnet = null, teams = [], offertes = null }) {
   const pages = carnet?.pages?.length > 0;
   const ligne = lignePagesOffertes(offertes);
-  if (!pages && !ligne && !paysage) return null;
+  if (!pages && !ligne) return null;
   return (
     <div className="gl-projection__pages-carte" data-testid="gl-projection-pages-carte">
       {pages ? (
@@ -120,7 +113,6 @@ export function GLProjectionPagesDeLaCarte({
           <p data-testid="gl-projection-legende">{LEGENDE_JETONS}</p>
         </div>
       ) : null}
-      <GLProjectionPaysage paysage={paysage} />
       {ligne ? <p data-testid="gl-projection-pages-offertes">{ligne}</p> : null}
     </div>
   );

@@ -125,6 +125,8 @@ const BUNDLE_BUDGETS = Object.freeze({
     // fusionné le lot projection-4 (ses styles vont dans `gl-table.css`, que le shell charge).
     // Plafond = mesure + 4 % environ (5 % au plus, `DEC-155`) : les lots de la vague 2 ajoutent
     // du code et des styles à la tablette.
+    // 30/12/2026, audit de l'interface : la mise en page du téléphone tient sous le plafond, les
+    // styles du réseau trophique se chargent avec son panneau (`GLFoodWebPanel`).
     jsKb: 950,
     cssKb: 342,
     // Pas d'objectif chiffré : le plafond seul fait foi (cliquet).

@@ -8,6 +8,16 @@ const VISIT_MASCOT_STORAGE_KEY = 'foretmap_visit_mascot_id';
 const DEFAULT_VISIT_MASCOT_ID = 'renard2-cut-spritesheet';
 
 /**
+ * Planches déclarées ci-dessous mais **absentes du dépôt** (404) : les packs intégrés les citent
+ * encore. On ne les demande pas ; la silhouette de secours s'affiche tout de suite. Déposer le
+ * fichier sous `public/` = le retirer d'ici (`tests-ui/shared/visitMascotPlanchesAbsentes.test.jsx` le rappelle).
+ */
+const VISIT_MASCOT_MISSING_SHEETS = Object.freeze([
+  '/assets/mascots/template/mascot-spritesheet.png',
+  '/assets/mascots/olu/olu-spritesheet.png',
+]);
+
+/**
  * Ajouter une mascotte :
  * 1) Déposer les assets sous /public/assets/mascots/... ou /public/assets/rive/...
  * 2) Ajouter une entrée ici (renderer: 'rive' | 'spritesheet' | 'sprite_cut')
@@ -482,6 +492,7 @@ function saveVisitMascotId(mascotId, extraEntries = [], options = {}) {
 }
 
 export {
+  VISIT_MASCOT_MISSING_SHEETS,
   VISIT_MASCOT_STORAGE_KEY,
   getVisitMascotCatalog,
   buildVisitMascotSelectionOptions,

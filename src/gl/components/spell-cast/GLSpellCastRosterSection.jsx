@@ -220,7 +220,7 @@ export function GLSpellCastRosterSection({
     <>
       {casterKindBadge ? (
         <p className="gl-hint gl-spell-cast-panel__caster-kind">
-          <span className="gl-badge">{casterKindBadge}</span> Seuls ces joueurs peuvent alimenter le
+          <span className="gl-badge">{casterKindBadge}</span> Seuls ces élèves peuvent alimenter le
           sort.
         </p>
       ) : null}

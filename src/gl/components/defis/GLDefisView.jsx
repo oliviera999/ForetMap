@@ -6,6 +6,7 @@ import { GLOluBulle } from '../tenir/GLOluBulle.jsx';
 import { loadOlu } from '../../hooks/useGlTenirOlu.js';
 import { encorePagesDeVeillee } from '../../constants/tenirTextes.js';
 import { adresseDuMode, textesVeillee } from './veilleeTextes.js';
+import { typographieInsecable } from '../../utils/glGuillemets.js';
 import '../../styles/gl-veillee.css';
 
 const STATUTS = Object.freeze({
@@ -17,8 +18,8 @@ const STATUTS = Object.freeze({
 const OLU_VEILLEE = Object.freeze({ ouverture: 'olu-105', defi: 'olu-106' });
 
 function libelleUnite(d) {
-  if (d.type === 'retisser') return `${d.biomeNom} · ${d.niveau} cartes`;
-  if (d.type === 'alteree') return `${d.biomeNom} · sans « ${d.retireeNom} »`;
+  if (d.type === 'retisser') return `${d.biomeNom} · ${d.niveau}\u00a0cartes`;
+  if (d.type === 'alteree') return `${d.biomeNom} · sans «\u00a0${d.retireeNom}\u00a0»`;
   // Ranger, fils de l'adaptation : le titre du catalogue porte le pays (« … · Savane »).
   if (d.type === 'ranger' || d.type === 'adaptation') {
     const pays = String(d.titre || '')
@@ -183,7 +184,7 @@ export function GLDefisView({
     >
       {veillee ? null : <h4>Défis de la Trame</h4>}
       {bulle}
-      <p className="gl-hint">{t.rappel}</p>
+      <p className="gl-hint">{typographieInsecable(t.rappel)}</p>
       {attendre ? (
         <p role="status" data-testid="gl-defis-attendre">
           Le tour est ouvert : les défis attendent la fin du tour.

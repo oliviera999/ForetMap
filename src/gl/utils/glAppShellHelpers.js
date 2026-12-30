@@ -26,7 +26,7 @@ import {
   GL_COMPRENDRE_SUB_TABS,
   GL_MONDE_TAB,
 } from '../constants/app-runtime.js';
-import { isModuleEnabled } from '../constants/modules.js';
+import { GL_MODULE_DEFAULTS, isModuleEnabled } from '../constants/modules.js';
 
 export {
   decodeBase64UrlJson,
@@ -198,6 +198,45 @@ export function resolveGlTabDestination(
   return inBar(id) ? id : null;
 }
 
+/** Au-delà, une donnée qui n'arrive pas ne retient plus l'onglet demandé. */
+export const GL_ATTENTE_ONGLET_MS = 8000;
+
+const TOUS_LES_MODULES = Object.freeze(
+  Object.fromEntries(Object.keys(GL_MODULE_DEFAULTS).map((cle) => [cle, true])),
+);
+
+/**
+ * L'onglet demandé est absent, mais une donnée encore en route peut l'ouvrir : le Marché attend
+ * les réglages, « Les pages de la caravane » la partie. Vrai : on attend, on ne replie pas. Un
+ * onglet qu'aucune de ces données n'ouvrirait (écran du prof sur un compte d'élève) se replie
+ * tout de suite.
+ * @param {string} tab
+ * @param {{ modules?: object|null, options?: object, showStaffAdminUi?: boolean,
+ *   connus?: { modules?: boolean, reglages?: boolean, partie?: boolean } }} [ctx]
+ *   `connus` : ce que le serveur a déjà dit (réponse ou échec).
+ */
+export function glOngletEnAttente(
+  tab,
+  { modules = null, options = {}, showStaffAdminUi = false, connus = {} } = {},
+) {
+  // Un visiteur a une barre fixe : rien à attendre.
+  if (options.invite) return false;
+  if (connus.modules && connus.reglages && connus.partie) return false;
+  const existe = (mods, opts) =>
+    resolveGlTabDestination(tab, {
+      tabs: filterGlTabs({ modules: mods, ...opts, showStaffAdminUi }),
+      modules: mods,
+      options: opts,
+      staff: showStaffAdminUi,
+    }) === tab;
+  if (existe(modules, options)) return false;
+  return existe(connus.modules ? modules : TOUS_LES_MODULES, {
+    ...options,
+    vitalityEnabled: connus.reglages ? options.vitalityEnabled : true,
+    chasse: connus.partie ? options.chasse : true,
+  });
+}
+
 /** Normalise la réponse `/api/gl/games/:id` en view model stable pour l'UI. */
 export function toGameViewModel(raw) {
   if (!raw) return null;
@@ -226,9 +265,10 @@ export function toGameViewModel(raw) {
  * Barre de la session.
  * - **Élève** : les cinq onglets, dans l'ordre du parcours (un regroupement sans sous-onglet
  *   visible est absent ; « Mon sac » suit son module).
- * - **Prof** (`showStaffAdminUi`) : Console du prof d'abord, les cinq onglets dans le même ordre,
- *   puis les vues qu'il garde seul (journal, statistiques, sortilèges), puis
- *   « Administrer ».
+ * - **Prof** (`showStaffAdminUi`) : Console du prof d'abord, les onglets de l'élève dans le même
+ *   ordre, sauf « Mon sac » (l'espace personnel d'un élève : le serveur le refuse au prof), puis
+ *   les vues qu'il garde seul (journal, statistiques, sortilèges), puis « Administrer ». En vue
+ *   joueur ou en prenant la place d'un élève, il a la barre de l'élève, sac compris.
  * - **Session invitée** : sa barre d'avant (Mode Découverte, vitrine des parents).
  */
 export function filterGlTabs({
@@ -262,5 +302,6 @@ export function filterGlTabs({
   const staffViews = GL_STAFF_VIEW_TABS.filter(
     (tab) => !tab.module || isModuleEnabled(modules, tab.module),
   );
-  return [GL_MJ_TAB, ...playerTabs, ...staffViews, GL_ADMIN_TAB];
+  const sansLeSac = playerTabs.filter((tab) => tab.id !== GL_SEUIL_TAB.id);
+  return [GL_MJ_TAB, ...sansLeSac, ...staffViews, GL_ADMIN_TAB];
 }
