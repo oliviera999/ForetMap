@@ -27,6 +27,8 @@ const MARGE_DU_PION = 0.08;
  * leur petit fanion. Le grand, qui porte le nom, flotte vers l'intérieur de la carte.
  */
 const HAUT_EN_PIONS = 0.95;
+/** Hors table de jeu (console du prof), le nom est une pastille posée au-dessus de la tête. */
+const HAUT_AVEC_PASTILLE = 1.45;
 const COTE_EN_PIONS = 1.4;
 /** Le nom flotte d'un côté du pion : la caméra se décale d'autant. */
 const PLACE_DU_NOM_EN_PIONS = 0.8;
@@ -34,10 +36,10 @@ const PLACE_DU_NOM_EN_PIONS = 0.8;
 const SANS_PIONS = Object.freeze({ pionPx: 0, pions: [] });
 
 /** La zone utile, élargie juste assez pour qu'aucun fanion des pions posés ne soit coupé. */
-function zoneAvecLesPions(zone, { pionPx, pions }, fitRect) {
+function zoneAvecLesPions(zone, { pionPx, pions, pastille }, fitRect) {
   if (!(pionPx > 0) || !(fitRect.width > 0) || !(fitRect.height > 0)) return zone;
   const cote = ((pionPx * COTE_EN_PIONS) / fitRect.width) * 100;
-  const haut = ((pionPx * HAUT_EN_PIONS) / fitRect.height) * 100;
+  const haut = ((pionPx * (pastille ? HAUT_AVEC_PASTILLE : HAUT_EN_PIONS)) / fitRect.height) * 100;
   const z = { ...zone };
   for (const { xp, yp } of pions) {
     z.x0 = Math.max(0, Math.min(z.x0, xp - cote));
@@ -165,6 +167,7 @@ export function useGlCameraDuPlateau({
   position,
   positions = [],
   pionPx = 0,
+  pastille = false,
 }) {
   const { actif, entiere, mesurerLesPions, viserLePion, voirEntiere, zone, homeView } = cadrage;
   const { followHome, followPct, fitMap, fitMapAnimated, getImageRect, containerRef, atHome } =
@@ -173,7 +176,7 @@ export function useGlCameraDuPlateau({
   const servie = pctDe(team);
   const vueRef = useRef(undefined);
   if (vueRef.current === undefined && servie) viserLePion(servie);
-  mesurerLesPions({ pionPx, pions: positions });
+  mesurerLesPions({ pionPx, pions: positions, pastille });
   const placesDesPions = positions.map((p) => `${p.xp}/${p.yp}`).join(' ');
 
   // Le cadrage s'allume ou s'éteint (éditeur du plateau), ou la peinture arrive : la vue de repos

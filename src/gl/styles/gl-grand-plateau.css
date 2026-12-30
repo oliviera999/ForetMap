@@ -20,6 +20,14 @@
 .fade-in:has(.gl-tenir-ecran__plateau) {
   animation: none;
 }
+/* De même le panneau de la console, qui se soulève d'un pixel sous la souris. */
+.gl-panel:hover:has(.gl-tenir-ecran__plateau) {
+  transform: none;
+}
+/* … et sa colonne, un conteneur mesuré : d'anciens navigateurs y enferment aussi `fixed`. */
+.gl-tour-screen__layout:has(.is-grand) {
+  container-type: normal;
+}
 .gl-tenir-ecran__plateau.is-grand {
   position: fixed;
   inset: 0;

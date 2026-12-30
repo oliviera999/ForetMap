@@ -37,7 +37,14 @@ const CASES = [
 const PLATEAU = '[data-testid="gl-tenir-plateau"]';
 
 /** Une partie au tour de jeu, l'écran d'un élève ouvert sur « Le chemin ». */
-async function ouvrir({ browser, request, viewport = { width: 1024, height: 768 }, options }) {
+async function ouvrir({
+  browser,
+  request,
+  viewport = { width: 1024, height: 768 },
+  options,
+  surface = 'tablette',
+  role = 'eleve',
+}) {
   const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 4 });
   await importExempleChasse(db, { game: ctx.game });
   const prof = { Authorization: `Bearer ${ctx.adminToken}`, ...GL };
@@ -51,7 +58,7 @@ async function ouvrir({ browser, request, viewport = { width: 1024, height: 768 
   }
   await appeler('put', `${jeu}/tenir/profil`, {
     profil: 'complet',
-    overrides: { surface: 'tablette', des_mode: 'serveur' },
+    overrides: { surface, des_mode: 'serveur' },
   });
   await appeler('post', `${jeu}/tenir/tour/ouvrir`, {});
   await appeler('post', `${jeu}/tenir/tour/phase`, { phase: 'jeu' });
@@ -81,6 +88,14 @@ async function ouvrir({ browser, request, viewport = { width: 1024, height: 768 
     }
     await route.fulfill({ response: res, json: corps });
   });
+  if (role === 'prof') {
+    await mountGlSession(page, {
+      token: ctx.adminToken,
+      auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'Prof e2e' },
+      tab: 'mj',
+    });
+    return { ctx, context, page };
+  }
   const [joueur] = ctx.players;
   await mountGlSession(page, {
     token: joueur.token,
@@ -256,5 +271,34 @@ test('un toucher ou le bouton ouvrent la carte ; « Fermer » et Échap la refer
   await expect(plateau).toHaveClass(/is-grand/);
   await page.getByRole('button', { name: 'Fermer la grande carte' }).click();
   await expect(plateau).not.toHaveClass(/is-grand/);
+  await context.close();
+});
+
+test('console du prof : dans le bloc « Équipe active », la carte en grand couvre l’écran', async ({
+  browser,
+  request,
+}) => {
+  test.setTimeout(120_000);
+  const { ctx, context, page } = await ouvrir({
+    browser,
+    request,
+    viewport: { width: 1366, height: 768 },
+    surface: 'tableau',
+    role: 'prof',
+  });
+  await page
+    .locator('tr', { hasText: ctx.game.name })
+    .getByRole('button', { name: 'Ouvrir' })
+    .click();
+  const bloc = page.getByTestId('gl-tour-equipe-active');
+  await expect(bloc.locator('.gl-board-marker').first()).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => manques(page)).toBeLessThan(1);
+  // La souris reste sur le panneau, qui se soulève au survol : la carte n'y est pas retenue.
+  await bloc.locator('[data-geste="lancer"]').first().click();
+  const plateau = bloc.getByTestId('gl-tenir-plateau');
+  await expect(plateau).toHaveClass(/is-grand/, { timeout: 15_000 });
+  await expect.poll(() => auxQuatreCoins(page)).toBe(true);
+  await expect(plateau).not.toHaveClass(/is-grand/, { timeout: 20_000 });
+  await expect.poll(() => manques(page)).toBeLessThan(1);
   await context.close();
 });

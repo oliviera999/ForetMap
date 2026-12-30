@@ -722,6 +722,7 @@ export function GLGameBoard({
     position: watchPosition,
     positions: teamList.map((t) => getPositionForTeam(t.id)),
     pionPx,
+    pastille: !table,
   });
   useEffect(() => {
     if (!vueRef) return undefined;
