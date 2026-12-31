@@ -19,6 +19,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Un toucher passe l'animation, un écran rechargé ne rejoue rien, et tout paraît d'un coup en mouvement réduit. Les
   règles du jeu ne changent pas.
 
+### Corrigé — G&L : la question à la projection
+
+- L'énoncé et les choix projetés gardent leur ponctuation : un « ? » ne passe plus seul à la ligne suivante.
+
+### Ajouté — G&L : de quoi refaire les mascottes et les icônes
+
+- Consignes prêtes à coller dans Gemini pour chaque mascotte et chaque icône (`docs/prompts/gl-pack-images/README.md`),
+  et un outil qui découpe les planches et fabrique le pack à importer (`tools/mascot-packs/planches/`).
+
 ### Ajouté — G&L : le caractère des mascottes
 
 - **Un caractère pour chaque mascotte** : rêveuse, curieuse, joueuse ou remuante, ses gestes préférés reviennent plus

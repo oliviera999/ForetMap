@@ -1028,6 +1028,8 @@ describe('GLProjectionView', () => {
       expect(screen.queryByTestId('gl-projection-repond')).toBeNull();
       expect(question).toHaveTextContent('Les Racines');
       expect(question).toHaveTextContent('Qui disperse les graines du figuier ?');
+      // Même typographie que l'écran d'équipe : un signe double ne commence jamais une ligne.
+      expect(question.textContent).toContain('figuier\u00a0?');
       expect(
         within(question)
           .getAllByRole('listitem')
