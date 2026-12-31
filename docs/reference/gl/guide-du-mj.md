@@ -201,7 +201,7 @@ halo de couleur (bleu froid, orangé tiède, rouge-or chaud, or une page), celle
 **Ouverte dans un onglet de votre poste** (écran étendu), la projection est **jouable** pour l'équipe qui a la main :
 lancer, répondre, sonder, fouiller, **lire une page** trouvée par l'autre peuple (« Lire une page » ; s'il y en a
 plusieurs, on touche un titre sous le plateau), passer une péripétie, « Nous avons fini » (la main passe à l'équipe
-suivante). Une page que l'équipe ne peut pas lire elle-même se touche toujours dans « Pages à faire tenir », puis on
+suivante ; s'il reste des fouilles, le bouton le dit et demande un second toucher, « Finir quand même »). Une page que l'équipe ne peut pas lire elle-même se touche toujours dans « Pages à faire tenir », puis on
 choisit l'équipe. Avec chaque geste, la carte Job du rôle qui agit, son nom (« Gestionnaire ») et le prénom de l'élève
 qui le porte. Quand les sorts sont ouverts, une petite ligne rappelle à la ou au responsable des sorts de vous le dire :
 un sort se lance toujours depuis votre poste. Si vous rechargez la projection pendant une question, « Reprendre la
@@ -209,9 +209,11 @@ question » la présente de nouveau. En simple affichage, l'équipe active porte
 carte Job du geste qui l'attend. Les boutons de la
 projection sont en haut de la colonne de droite (à droite de la bande basse sur un écran 4:3) : le plateau se touche en
 entier. **Vos gestes** y sont aussi, en appui long d'une seconde (« Maintenir une seconde ») : « Ouvrir le tour », « À
-vous de jouer », « Lancer le dé gris » (après « Nous avons fini » de la dernière équipe), « Clore le tour » ; et, sous
+vous de jouer », « Lancer le dé gris » (après « Nous avons fini » de la dernière équipe ; « Passer à la suite »
+quand le voile n'est pas ouvert ou est éteint), « Clore le tour » ; et, sous
 la bulle d'Olu, « Qui l'a trouvée ? » avec un bouton par équipe. Avec « Sablier du tour : passer au souffle à la fin », la projection passe au souffle d'elle-même,
-même console fermée. « Le voile dort », le bilan Team Spirit, les absences, les sorts, les corrections et le dé gris
+même console fermée. Partie sur
+tablettes : « Lancer le dé gris » ou « Passer à la suite » y est pendant tout le jeu, puis « Clore le tour ». « Le voile dort », le bilan Team Spirit, les absences, les sorts, les corrections et le dé gris
 lancé avec un vrai dé restent à la console. L'interrupteur « Les élèves jouent au tableau » la remet en simple affichage. Sur
 un autre ordinateur, le même lien reste en lecture seule. Détail : « [Déroulé d'une
 partie](deroule-partie.md) », « Et sans tablettes ? ».

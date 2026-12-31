@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { GLButton } from '../../ui/GLButton.jsx';
+import { TEXTES_DE_FIN } from '../../../utils/glTenirMoment.js';
 
 /** Un geste du prof part après cet appui tenu (ms, `DEC-129`). */
 export const APPUI_LONG_MS = 1000;
@@ -9,6 +10,7 @@ export const TEXTES_DES_GESTES_DU_PROF = Object.freeze({
   ouvrir: 'Ouvrir le tour',
   jeu: 'À vous de jouer',
   deGris: 'Lancer le dé gris',
+  suite: TEXTES_DE_FIN.suite,
   clore: 'Clore le tour',
 });
 export const AIDE_APPUI_LONG = 'Maintenir une seconde';
@@ -19,10 +21,11 @@ export const AIDE_APPUI_LONG = 'Maintenir une seconde';
  *
  * - aucun tour, ou tour clos : « Ouvrir le tour » ;
  * - ouverture : « À vous de jouer » (passage en jeu) ;
- * - jeu, quand le voile se joue au dé gris (`finDeLOrdre === 'voile'`) : « Lancer le dé gris » —
- *   au tableau, une fois que la dernière équipe de l'ordre a dit « Nous avons fini » ; sur les
- *   tablettes, pendant tout le jeu (il n'y a pas d'ordre au tableau). « Passer à la suite » et
- *   « Le voile dort » restent à la console ;
+ * - jeu : « Lancer le dé gris » quand le voile se joue (`finDeLOrdre === 'voile'`), « Passer à la
+ *   suite » quand il est fermé par l'escalier ou éteint pour la partie : sans ce geste, le tour ne
+ *   se finissait que depuis la console. Au tableau, une fois que la dernière équipe de l'ordre a dit
+ *   « Nous avons fini » ; sur les tablettes, pendant tout le jeu (il n'y a pas d'ordre au tableau).
+ *   Laisser dormir un voile ouvert (« Le voile dort ») reste à la console ;
  * - souffle, une fois le dé gris roulé : « Clore le tour » ;
  * - partie close (camp) : rien.
  *
@@ -32,7 +35,7 @@ export const AIDE_APPUI_LONG = 'Maintenir une seconde';
  * @param {boolean} [p.derniereFinie] au tableau, la dernière équipe a dit « Nous avons fini »
  * @param {'voile'|'suite'|'dort'} [p.finDeLOrdre]
  * @param {boolean} [p.desEnCours] le dé gris roule encore sur la projection
- * @returns {'ouvrir'|'jeu'|'deGris'|'clore'|null}
+ * @returns {'ouvrir'|'jeu'|'deGris'|'suite'|'clore'|null}
  */
 export function gesteDuProf({
   tour = null,
@@ -47,9 +50,8 @@ export function gesteDuProf({
   if (!round || !phase || phase === 'clos') return 'ouvrir';
   if (phase === 'ouverture') return 'jeu';
   if (phase === 'jeu') {
-    if (finDeLOrdre !== 'voile') return null;
-    if (tour.surface !== 'tableau') return 'deGris';
-    return derniereFinie ? 'deGris' : null;
+    if (tour.surface === 'tableau' && !derniereFinie) return null;
+    return finDeLOrdre === 'voile' ? 'deGris' : 'suite';
   }
   if (phase === 'souffle') return desEnCours ? null : 'clore';
   return null;
@@ -145,7 +147,7 @@ export function GLAppuiLong({ libelle, onAppui, disabled = false, geste, aide = 
  * par la projection.
  *
  * @param {object} p
- * @param {'ouvrir'|'jeu'|'deGris'|'clore'|null} p.geste
+ * @param {'ouvrir'|'jeu'|'deGris'|'suite'|'clore'|null} p.geste
  * @param {Function} p.onGeste `(geste) => Promise`
  * @param {boolean} [p.occupe]
  */

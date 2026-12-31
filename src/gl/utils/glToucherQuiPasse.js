@@ -1,3 +1,11 @@
+/**
+ * Un double appui : le second toucher tombe jusqu'à une seconde après le premier, sur l'écran déjà
+ * changé (ms). Ce qui vient de paraître sous le doigt ne se joue qu'ensuite : un double appui sur
+ * « Fouiller » coûtait une fouille, un double appui sur « Nous avons fini » lançait les dés de
+ * l'équipe suivante.
+ */
+export const DOUBLE_APPUI_MS = 1000;
+
 /** Le clic suit le doigt levé de près ; au-delà, c'est un autre geste. */
 const CLIC_ATTENDU_MS = 500;
 

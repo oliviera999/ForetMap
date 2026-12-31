@@ -26,8 +26,11 @@ const {
   commandeOuverte,
   gesteDeLaCommande,
   finDeLOrdreDuTour,
+  FIN_A_CONFIRMER_MS,
+  RELECTURE_MANQUEE_MS,
 } = await import('../../src/gl/components/tenir/projection/GLProjectionCommande.jsx');
 
+const { DOUBLE_APPUI_MS } = await import('../../src/gl/utils/glToucherQuiPasse.js');
 const { GLAppuiLong, APPUI_LONG_MS, gesteDuProf, GLProjectionGesteDuProf } =
   await import('../../src/gl/components/tenir/projection/GLProjectionGesteDuProf.jsx');
 
@@ -622,6 +625,8 @@ describe('GLProjectionCommande', () => {
 describe('GLProjectionCommande — « Nous avons fini » (projection-3)', () => {
   const lance = { hasRolledDiceThisRound: true };
   const enOrdre = (ordre) => leTour({ equipe: lance, round: { ordre } });
+  const sansFouille = (ordre) =>
+    leTour({ equipe: { ...lance, fouilles: { quota: 2, restantes: 0 } }, round: { ordre } });
 
   test('avant les dés : pas de « Nous avons fini »', async () => {
     const tour = leTour({ round: { ordre: [EQUIPE, 6] } });
@@ -630,15 +635,21 @@ describe('GLProjectionCommande — « Nous avons fini » (projection-3)', () => 
     expect(screen.queryByRole('button', { name: 'Nous avons fini' })).toBeNull();
   });
 
-  test('dés lancés : « Fouiller » puis, dernière puce, « Nous avons fini » et « Main à : … » ; un toucher passe la main sans motif', async () => {
+  test('dés lancés : « Fouiller » puis, dernière puce, « Nous avons fini » et « Main à : … »', async () => {
     const tour = enOrdre([EQUIPE, 6]);
-    const onRelire = vi.fn();
-    const { api } = monter({ tour, api: brancher({ tour }), onRelire });
-    const fini = await screen.findByRole('button', { name: 'Nous avons fini' });
+    monter({ tour, api: brancher({ tour }) });
+    await screen.findByRole('button', { name: 'Nous avons fini' });
     const commande = screen.getByTestId('gl-projection-commande');
     const gestes = [...commande.querySelectorAll('button[data-geste]')].map((b) => b.dataset.geste);
     expect(gestes).toEqual(['fouiller', 'fini']);
     expect(screen.getByTestId('gl-projection-commande-fin')).toHaveTextContent('Main à : Gnomes B');
+  });
+
+  test('plus de fouille : un toucher passe la main, sans motif', async () => {
+    const tour = sansFouille([EQUIPE, 6]);
+    const onRelire = vi.fn();
+    const { api } = monter({ tour, api: brancher({ tour }), onRelire });
+    const fini = await screen.findByRole('button', { name: 'Nous avons fini' });
     await act(async () => {
       fireEvent.click(fini);
       fireEvent.click(fini);
@@ -666,7 +677,7 @@ describe('GLProjectionCommande — « Nous avons fini » (projection-3)', () => 
   });
 
   test('dernière équipe : « Puis le voile avance » ; le toucher le dit à la projection, sans appel', async () => {
-    const tour = enOrdre([6, EQUIPE]);
+    const tour = sansFouille([6, EQUIPE]);
     const onDerniereFinie = vi.fn();
     const { api, rerender } = monter({ tour, api: brancher({ tour }), onDerniereFinie });
     const fini = await screen.findByRole('button', { name: 'Nous avons fini' });
@@ -690,15 +701,186 @@ describe('GLProjectionCommande — « Nous avons fini » (projection-3)', () => 
     expect(screen.queryByRole('button', { name: 'Nous avons fini' })).toBeNull();
   });
 
-  test('dernière équipe, voile éteint ou escalier fermé : la console garde la fin du tour', async () => {
-    const tour = enOrdre([6, EQUIPE]);
+  // Panne du 31/12/2026 : aux séances 1 et 2 du chapitre 1, le voile est fermé ; la dernière équipe
+  // n'avait aucun bouton et le tour ne se finissait que depuis la console.
+  test.each([
+    ['voile fermé par l’escalier', { escalier: { modules: ['chasse'] }, settings: {} }],
+    ['voile éteint', { settings: { voile: false } }],
+  ])('dernière équipe, %s : « Nous avons fini » est là, sans parler du voile', async (_, tenir) => {
+    const tour = leTour({
+      equipe: { ...lance, fouilles: { quota: 2, restantes: 0 } },
+      round: { ordre: [6, EQUIPE] },
+    });
+    const onDerniereFinie = vi.fn();
     monter({
       tour,
       api: brancher({ tour }),
-      gameState: { events: [], tenir: { settings: { voile: false } } },
+      gameState: { events: [], tenir },
+      onDerniereFinie,
     });
-    await screen.findByRole('button', { name: /Fouiller/ });
-    expect(screen.queryByRole('button', { name: 'Nous avons fini' })).toBeNull();
+    const fini = await screen.findByRole('button', { name: 'Nous avons fini' });
+    const fin = screen.getByTestId('gl-projection-commande-fin');
+    expect(fin).toHaveTextContent('Puis on passe à la suite');
+    expect(fin).not.toHaveTextContent('voile');
+    fireEvent.click(fini);
+    expect(onDerniereFinie).toHaveBeenCalledTimes(1);
+  });
+
+  test('il reste des fouilles : un premier toucher le dit, un second, posé, passe la main', async () => {
+    const tour = enOrdre([EQUIPE, 6]);
+    const { api } = monter({ tour, api: brancher({ tour }) });
+    const passages = () => appels(api, '/tenir/tour/equipe-suivante');
+    const nous = await screen.findByRole('button', { name: 'Nous avons fini' });
+    vi.useFakeTimers();
+    try {
+      // Un double appui ne confirme rien.
+      fireEvent.click(nous);
+      const encore = screen.getByRole('button', { name: 'Finir quand même' });
+      expect(screen.getByTestId('gl-projection-commande-fin')).toHaveTextContent(
+        'Il reste 2 fouilles',
+      );
+      fireEvent.click(encore);
+      expect(passages()).toHaveLength(0);
+      // Sans second toucher, le bouton revient seul.
+      act(() => vi.advanceTimersByTime(FIN_A_CONFIRMER_MS));
+      fireEvent.click(screen.getByRole('button', { name: 'Nous avons fini' }));
+      act(() => vi.advanceTimersByTime(DOUBLE_APPUI_MS));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Finir quand même' }));
+      });
+      expect(passages()).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('la main est passée : plus aucun bouton avant que la projection relise le tour', async () => {
+    const tour = sansFouille([EQUIPE, 6]);
+    const { api } = monter({ tour, api: brancher({ tour }) });
+    const fini = await screen.findByRole('button', { name: 'Nous avons fini' });
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        fireEvent.click(fini);
+      });
+      expect(screen.queryByRole('button', { name: 'Nous avons fini' })).toBeNull();
+      expect(api.mock.calls.filter(([p]) => String(p).endsWith('/equipe-suivante'))).toHaveLength(
+        1,
+      );
+      // Relecture perdue : le bouton revient seul.
+      await act(async () => vi.advanceTimersByTimeAsync(FIN_A_CONFIRMER_MS));
+      expect(screen.getByRole('button', { name: 'Nous avons fini' })).toBeEnabled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('la main arrive : aucun bouton le temps d’un double appui, puis « Lancer les dés »', async () => {
+    const fouillesFinies = { ...lance, fouilles: { quota: 2, restantes: 0 } };
+    const tour = leTour({ equipe: fouillesFinies, round: { ordre: [EQUIPE, 6] } });
+    const api = brancher({ tour });
+    const { rerender } = monter({ tour, api });
+    await screen.findByRole('button', { name: 'Nous avons fini' });
+    const suivant = leTour({
+      equipe: fouillesFinies,
+      round: { ordre: [EQUIPE, 6], equipeActiveId: 6 },
+    });
+    vi.useFakeTimers();
+    try {
+      rerender(
+        <GLProjectionCommande
+          gameId={GAME}
+          tour={suivant}
+          gameState={{ events: [] }}
+          teamId={6}
+          chasse={chasseFactice()}
+          api={api}
+        />,
+      );
+      expect(screen.queryByRole('button', { name: 'Lancer les dés' })).toBeNull();
+      act(() => vi.advanceTimersByTime(DOUBLE_APPUI_MS));
+      expect(screen.getByRole('button', { name: 'Lancer les dés' })).toBeEnabled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('GLProjectionCommande — le compte du prof lit mal le tour', () => {
+  test('première lecture manquée : la commande réessaie seule, les dés reviennent', async () => {
+    const tour = leTour();
+    const sain = brancher({ tour });
+    let pannes = 1;
+    const api = vi.fn((path, method = 'GET', ...reste) => {
+      if (method === 'GET' && String(path).endsWith('/tenir/tour') && pannes > 0) {
+        pannes -= 1;
+        return Promise.reject(new Error('Réseau indisponible'));
+      }
+      return sain(path, method, ...reste);
+    });
+    vi.useFakeTimers();
+    try {
+      monter({ tour, api });
+      await act(async () => {});
+      expect(screen.queryByRole('button', { name: 'Lancer les dés' })).toBeNull();
+      await act(async () => vi.advanceTimersByTimeAsync(RELECTURE_MANQUEE_MS));
+      expect(screen.getByRole('button', { name: 'Lancer les dés' })).toBeEnabled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('première lecture lente (Wi-Fi du lycée) : la commande l’attend, sans la redemander', async () => {
+    const tour = leTour();
+    const sain = brancher({ tour });
+    let lectures = 0;
+    const api = vi.fn((path, method = 'GET', ...reste) => {
+      if (method === 'GET' && String(path).endsWith('/tenir/tour')) {
+        lectures += 1;
+        return new Promise((ok) => {
+          setTimeout(() => ok(tour), RELECTURE_MANQUEE_MS * 3);
+        });
+      }
+      return sain(path, method, ...reste);
+    });
+    vi.useFakeTimers();
+    try {
+      monter({ tour, api });
+      await act(async () => vi.advanceTimersByTimeAsync(RELECTURE_MANQUEE_MS * 3));
+      expect(lectures).toBe(1);
+      expect(screen.getByRole('button', { name: 'Lancer les dés' })).toBeEnabled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('sa lecture manque la sonde gagnée : celle de la projection la rend', async () => {
+    const lance = { hasRolledDiceThisRound: true };
+    const vieux = leTour({ equipe: { ...lance, sondesRestantes: 0 } });
+    const frais = leTour({ equipe: { ...lance, sondeDue: true } });
+    monter({ tour: frais, api: brancher({ tour: vieux }), tourLuA: Date.now() + 60_000 });
+    expect(await screen.findByText('Sondez le paysage : touchez un dessin.')).toBeInTheDocument();
+  });
+
+  test('sa lecture est plus vieille que celle de la projection : le compte des fouilles suit la plus fraîche', async () => {
+    const lance = { hasRolledDiceThisRound: true };
+    const vieux = leTour({ equipe: lance });
+    const frais = leTour({ equipe: { ...lance, fouilles: { quota: 2, restantes: 1 } } });
+    const props = { tour: vieux, api: brancher({ tour: vieux }), tourLuA: 1 };
+    const { rerender, api } = monter(props);
+    expect(await screen.findByRole('button', { name: /Fouiller/ })).toHaveTextContent('2 fouilles');
+    rerender(
+      <GLProjectionCommande
+        gameId={GAME}
+        tour={frais}
+        tourLuA={Date.now() + 1000}
+        gameState={{ events: [] }}
+        teamId={EQUIPE}
+        chasse={chasseFactice()}
+        api={api}
+      />,
+    );
+    expect(screen.getByRole('button', { name: /Fouiller/ })).toHaveTextContent('1 fouille');
   });
 });
 
@@ -864,9 +1046,16 @@ describe('gestes du prof en appui long (projection-3)', () => {
     expect(gesteDuProf({ tour: t({ phase: 'jeu' }), derniereFinie: true })).toBe('deGris');
     expect(
       gesteDuProf({ tour: t({ phase: 'jeu' }), derniereFinie: true, finDeLOrdre: 'dort' }),
-    ).toBeNull();
+    ).toBe('suite');
+    expect(
+      gesteDuProf({ tour: t({ phase: 'jeu' }), derniereFinie: true, finDeLOrdre: 'suite' }),
+    ).toBe('suite');
+    expect(gesteDuProf({ tour: t({ phase: 'jeu' }), finDeLOrdre: 'suite' })).toBeNull();
     // Sur les tablettes : pendant tout le jeu.
     expect(gesteDuProf({ tour: t({ phase: 'jeu' }, { surface: 'tablette' }) })).toBe('deGris');
+    expect(
+      gesteDuProf({ tour: t({ phase: 'jeu' }, { surface: 'tablette' }), finDeLOrdre: 'suite' }),
+    ).toBe('suite');
     expect(gesteDuProf({ tour: t({ phase: 'souffle' }) })).toBe('clore');
     expect(gesteDuProf({ tour: t({ phase: 'souffle' }), desEnCours: true })).toBeNull();
     expect(gesteDuProf({ tour: null })).toBeNull();
@@ -877,6 +1066,8 @@ describe('gestes du prof en appui long (projection-3)', () => {
     expect(screen.getByRole('button', { name: 'Lancer le dé gris' })).toBeTruthy();
     rerender(<GLProjectionGesteDuProf geste="jeu" />);
     expect(screen.getByRole('button', { name: 'À vous de jouer' })).toBeTruthy();
+    rerender(<GLProjectionGesteDuProf geste="suite" />);
+    expect(screen.getByRole('button', { name: 'Passer à la suite' })).toBeTruthy();
     rerender(<GLProjectionGesteDuProf geste={null} />);
     expect(screen.queryByTestId('gl-projection-geste-prof')).toBeNull();
   });

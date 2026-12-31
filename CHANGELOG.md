@@ -9,6 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : au tableau, le tour se finit et les fouilles ne se perdent plus
+
+- **Le tour se clôt toujours depuis la projection.** Aux séances où le voile n'est pas encore ouvert, la dernière équipe
+  n'avait aucun bouton et le prof non plus : elle a maintenant « Nous avons fini », puis le prof « Passer à la suite » et
+  « Clore le tour ». Ce geste du prof est là aussi quand la classe joue sur tablettes.
+- **« Nous avons fini » prévient s'il reste des fouilles** : « Il reste 2 fouilles », et un second toucher, « Finir quand
+  même », passe la main.
+- **Un double appui ne coûte plus rien** : sur « Fouiller », il ne fouille plus sous le bouton ; sur « Nous avons fini »,
+  il ne lance plus les dés de l'équipe suivante.
+- **Le nombre de fouilles restantes est juste tout de suite**, et le même sur le bouton et la pastille de l'équipe.
+- **Les boutons reviennent seuls après une coupure du réseau** : la projection redemande au lieu d'attendre un
+  rechargement.
+
 ### Modifié — G&L : le bandeau de la page de connexion
 
 - L'image remplit tout le bandeau, sans bords vert foncé de chaque côté. Sur un écran très bas, elle reste centrée pour

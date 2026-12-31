@@ -1,6 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
 import { brancherLesAnimations } from './animationsDeTest.js';
+import { DOUBLE_APPUI_MS } from '../../src/gl/utils/glToucherQuiPasse.js';
 
 const apiGlMock = vi.fn();
 const boardMock = vi.fn();
@@ -1956,6 +1957,8 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
   }
 
   const posts = (mock) => mock.mock.calls.filter(([, method]) => method && method !== 'GET');
+  /** Le temps d'un double appui passé, le plateau armé reçoit le toucher. */
+  const viser = () => act(() => new Promise((r) => setTimeout(r, DOUBLE_APPUI_MS + 20)));
 
   beforeEach(() => {
     apiGlMock.mockReset();
@@ -2176,7 +2179,9 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     });
 
     test('la dernière équipe a fini : « Lancer le dé gris », faces tirées par le serveur', async () => {
-      partie({ tour: leTour({ aLance: true, round: { ordre: [5, 3] } }) });
+      const tour = leTour({ aLance: true, round: { ordre: [5, 3] } });
+      tour.teams[0].fouilles = { quota: 2, utilisees: 2, restantes: 0 };
+      partie({ tour });
       render(<GLProjectionView gameId={9} token="t" />);
       expect(screen.queryByRole('button', { name: 'Lancer le dé gris' })).toBeNull();
       fireEvent.click(await screen.findByRole('button', { name: 'Nous avons fini' }));
@@ -2188,6 +2193,19 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
         dort: false,
       });
       expect(appelsProf('/tenir/tour/equipe-suivante')).toHaveLength(0);
+    });
+
+    // Panne du 31/12/2026 : aux séances 1 et 2, rien ne finissait le tour à la projection.
+    test('voile encore fermé : « Passer à la suite », sans dé gris', async () => {
+      const tour = leTour({ aLance: true, round: { ordre: [5, 3], souffle: { ferme: true } } });
+      tour.teams[0].fouilles = { quota: 2, utilisees: 2, restantes: 0 };
+      partie({ tour });
+      render(<GLProjectionView gameId={9} token="t" />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Nous avons fini' }));
+      expect(screen.queryByRole('button', { name: 'Lancer le dé gris' })).toBeNull();
+      await tenir(await screen.findByRole('button', { name: 'Passer à la suite' }));
+      await waitFor(() => expect(appelsProf('/tenir/tour/phase')).toHaveLength(1));
+      expect(appelsProf('/tenir/tour/phase')[0][2]).toEqual({ phase: 'souffle', dort: true });
     });
 
     test('après le voile : « Clore le tour »', async () => {
@@ -2362,6 +2380,7 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
       partie({ tour: leTour({ aLance: true }) });
       render(<GLProjectionView gameId={9} token="t" />);
       await fouiller();
+      await viser();
       vi.useFakeTimers();
       try {
         await act(async () => {
@@ -2479,6 +2498,7 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     const { rerender } = render(<GLProjectionView gameId={9} token="t" refreshKey={0} />);
     fireEvent.click(await screen.findByRole('button', { name: /Fouiller/ }));
     await waitFor(() => expect(boardMock.mock.calls.at(-1)[0].fouilleMode).toBe(true));
+    await viser();
     const lecture = apiCompteMock.getMockImplementation();
     apiCompteMock.mockImplementation((path, method = 'GET') =>
       String(path).endsWith('/chasse/fouiller')
@@ -2602,6 +2622,7 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     await waitFor(() => expect(boardMock.mock.calls.at(-1)[0].fouilleMode).toBe(true));
     expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-armee');
     expect(screen.getByTestId('gl-projection-board')).toHaveAttribute('data-armee', 'fouille');
+    await viser();
     const { onFouille } = boardMock.mock.calls.at(-1)[0];
     // Double toucher : une seule fouille.
     await act(async () => {
@@ -2614,6 +2635,53 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
     await waitFor(() =>
       expect(screen.getByTestId('gl-projection-board')).not.toHaveClass('is-armee'),
     );
+  });
+
+  // Panne du 31/12/2026 : un double appui sur « Fouiller » fouillait sous le bouton.
+  test('un double appui sur « Fouiller » ne coûte pas une fouille', async () => {
+    partie({ tour: leTour({ aLance: true }) });
+    render(<GLProjectionView gameId={9} token="t" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Fouiller/ }));
+    await waitFor(() => expect(boardMock.mock.calls.at(-1)[0].fouilleMode).toBe(true));
+    await act(async () => boardMock.mock.calls.at(-1)[0].onFouille({ x: 0.9, y: 0.05 }));
+    const fouilles = () =>
+      posts(apiCompteMock).filter(([p]) => p.endsWith('/chasse/fouiller')).length;
+    expect(fouilles()).toBe(0);
+    // Le plateau reste armé : le toucher suivant fouille.
+    expect(screen.getByTestId('gl-projection-board')).toHaveClass('is-armee');
+    await viser();
+    await act(async () => boardMock.mock.calls.at(-1)[0].onFouille({ x: 0.4, y: 0.5 }));
+    expect(fouilles()).toBe(1);
+  });
+
+  test('après une fouille, le bouton et la pastille disent le même nombre, sans attendre la relecture', async () => {
+    partie({ tour: leTour({ aLance: true }) });
+    const lecture = apiCompteMock.getMockImplementation();
+    apiCompteMock.mockImplementation((path, method = 'GET') =>
+      String(path).endsWith('/chasse/fouiller')
+        ? Promise.resolve({
+            verdict: 'froid',
+            zoneKey: null,
+            question: null,
+            fouilles: { quota: 2, utilisees: 1, restantes: 1 },
+          })
+        : lecture(path, method),
+    );
+    render(<GLProjectionView gameId={9} token="t" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Fouiller/ }));
+    await waitFor(() => expect(boardMock.mock.calls.at(-1)[0].fouilleMode).toBe(true));
+    await viser();
+    // Le réseau traîne : aucune relecture n'arrive après la fouille.
+    apiGlMock.mockImplementation(() => new Promise(() => {}));
+    const compte = apiCompteMock.getMockImplementation();
+    apiCompteMock.mockImplementation((path, method = 'GET') =>
+      method === 'GET' ? new Promise(() => {}) : compte(path, method),
+    );
+    await act(async () => {
+      boardMock.mock.calls.at(-1)[0].onFouille({ x: 0.4, y: 0.5 });
+    });
+    expect(await screen.findByRole('button', { name: /Fouiller/ })).toHaveTextContent('1 fouille');
+    expect(screen.getByText('1 fouille restante')).toBeTruthy();
   });
 
   // `DEC-191` : au tableau, pendant la fouille de l'équipe active, les indices servis près de son

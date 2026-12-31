@@ -59,6 +59,8 @@ export function useGlChasse({
   /** L'oiseau de la dernière fouille d'ici : il part avant la relecture du carnet. */
   const [oiseau, setOiseau] = useState(null);
   const scene = useMiseEnScene(enScene);
+  /** `{ teamId, fouilles, at }` : ce qu'il reste après la dernière fouille d'ici, dit par sa réponse. */
+  const [fouillesApres, setFouillesApres] = useState(null);
   const { fermer: fermerEnScene, annuler: annulerFermeture } = useFermetureDuParchemin(scene);
 
   const oublierLaScene = useCallback(() => {
@@ -76,18 +78,25 @@ export function useGlChasse({
   // Une autre partie : ni son oiseau, ni sa scène.
   useEffect(() => {
     setOiseau(null);
+    setFouillesApres(null);
     oublierLaScene();
   }, [gameId, oublierLaScene]);
 
+  // Relectures lancées en parallèle : seule la dernière demandée écrit le carnet (comme le tour,
+  // `useGlTenirTour`) ; sinon une réponse plus ancienne ramenait une fouille déjà jouée.
+  const sequenceRef = useRef(0);
   const refresh = useCallback(async () => {
     if (!gameId || !enabled) return null;
+    sequenceRef.current += 1;
+    const numero = sequenceRef.current;
     try {
       const data = await api(`/api/gl/games/${gameId}/chasse`);
+      if (numero !== sequenceRef.current) return data;
       setCarnet(data);
       setError('');
       return data;
     } catch (err) {
-      setError(err.message || 'Carnet indisponible');
+      if (numero === sequenceRef.current) setError(err.message || 'Carnet indisponible');
       return null;
     }
   }, [gameId, enabled, api]);
@@ -170,6 +179,13 @@ export function useGlChasse({
             ...(sonde ? { sonde: true } : {}),
             at: Date.now(),
           });
+          if (reponse.fouilles && equipe != null) {
+            setFouillesApres({
+              teamId: Number(equipe),
+              fouilles: reponse.fouilles,
+              at: Date.now(),
+            });
+          }
           if (reponse.kraa) setOiseau(reponse.kraa);
           if (reponse.question) {
             const trouvee = { zoneKey: reponse.zoneKey, question: reponse.question };
@@ -303,6 +319,7 @@ export function useGlChasse({
     carnet: carnetVu,
     /** L'oiseau de la dernière fouille d'ici (la projection le pose sur son propre carnet). */
     oiseau,
+    fouillesApres,
     trouvaille,
     montrerQuestion,
     error,

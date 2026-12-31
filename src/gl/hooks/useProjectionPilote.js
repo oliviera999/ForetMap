@@ -3,6 +3,11 @@ import { apiGLCompte, getGlCompteSession } from '../services/apiGL.js';
 import { GL_SESSION_CHANGED_EVENT } from '../services/glSessionEvents.js';
 import { isGlStaffAuth } from '../utils/glStaffView.js';
 
+/** Une vérification du compte manquée (réseau, serveur occupé) se rejoue après ce délai (ms). */
+export const REESSAI_PILOTE_MS = 4000;
+/** Le serveur a répondu non : ce compte ne lit pas cette partie. Inutile de redemander. */
+const REFUS_DU_SERVEUR = new Set([401, 403, 404]);
+
 /** Clé de l'interrupteur « Les élèves jouent au tableau », par partie, dans l'onglet. */
 export function clePilote(gameId) {
   return `gl_projection_pilote_${gameId}`;
@@ -36,6 +41,9 @@ function lireActif(gameId) {
  *   toute surface ; ceux d'équipe gardent leur porte (`commandeOuverte` : tableau, jeu, équipe
  *   active).
  *
+ * Une vérification manquée sans refus du serveur se rejoue seule : sinon une seule coupure réseau
+ * à l'ouverture privait la projection de tous ses gestes jusqu'au rechargement.
+ *
  * Le compte est relu à chaque changement de session (connexion, déconnexion, autre onglet).
  *
  * @param {{ gameId: number|string|null }} p
@@ -63,15 +71,23 @@ export function useProjectionPilote({ gameId }) {
   useEffect(() => {
     if (!cle) return undefined;
     let annule = false;
-    apiGLCompte(`/api/gl/games/${gameId}/tenir/tour`)
-      .then(() => {
-        if (!annule) setVerifie({ cle, ok: true });
-      })
-      .catch(() => {
-        if (!annule) setVerifie({ cle, ok: false });
-      });
+    let minuteur = null;
+    const verifier = () =>
+      apiGLCompte(`/api/gl/games/${gameId}/tenir/tour`)
+        .then(() => {
+          if (!annule) setVerifie({ cle, ok: true });
+        })
+        .catch((err) => {
+          if (annule) return;
+          setVerifie({ cle, ok: false });
+          if (!REFUS_DU_SERVEUR.has(Number(err?.status))) {
+            minuteur = setTimeout(verifier, REESSAI_PILOTE_MS);
+          }
+        });
+    verifier();
     return () => {
       annule = true;
+      clearTimeout(minuteur);
     };
   }, [cle, gameId]);
   const pilote = !!cle && verifie.cle === cle && verifie.ok;

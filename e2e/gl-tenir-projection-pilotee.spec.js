@@ -276,7 +276,8 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
       'Touchez le paysage.',
     );
     await expect(plateau).toHaveAttribute('data-armee', 'fouille');
-    await page.waitForTimeout(600);
+    // Le temps d'un double appui : le plateau armé ne fouille qu'ensuite.
+    await page.waitForTimeout(1_100);
     await page.screenshot({ path: `${CAPTURES}/projection-5-fouiller-1920x1080.png` });
     await toucher(page, LOIN);
     await expect
@@ -506,6 +507,12 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
       }
       await expect(projection).not.toContainText(INTERDITS);
       await fini.click();
+      // Il reste des fouilles : le premier toucher le dit, le second (posé) passe la main.
+      const quandMeme = commande.getByRole('button', { name: 'Finir quand même' });
+      await expect(quandMeme).toBeVisible();
+      await expect(fin).toContainText('Il reste');
+      await page.waitForTimeout(1_100);
+      await quandMeme.click();
     }
 
     // 5. La dernière équipe a fini : « Lancer le dé gris », en appui long.
@@ -540,6 +547,131 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
       [gameId],
     );
     expect(gestesConsole).toHaveLength(0);
+    await poste.close();
+  });
+
+  // Panne du 31/12/2026 : aux séances 1 et 2 du chapitre 1, le voile est fermé ; la dernière équipe
+  // n'avait aucun bouton, et le tour ne se finissait que depuis la console.
+  test('voile encore fermé (séance 1) : le tour se finit et se clôt au tableau ; aucun double appui ne coûte', async ({
+    browser,
+    request,
+  }) => {
+    test.setTimeout(240_000);
+    const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 8 });
+    await importExempleChasse(db, { game: ctx.game });
+    const gameId = Number(ctx.game.id);
+    const prof = { Authorization: `Bearer ${ctx.adminToken}`, ...GL };
+    profPourNettoyer = prof;
+    const api = (path) => `/api/gl/games/${gameId}${path}`;
+    const poster = async (path, data = {}) => {
+      const res = await request.post(api(path), { headers: prof, data });
+      expect(res.ok(), `${path} : ${await res.text()}`).toBeTruthy();
+      return res.json();
+    };
+    const lireLeTour = async () =>
+      (await request.get(api('/tenir/tour'), { headers: prof })).json();
+    await regler(request, prof, {
+      'gameplay.tenir_enabled': true,
+      'gameplay.tenir_delai_debat_secondes': 0,
+    });
+    const profil = await request.put(api('/tenir/profil'), {
+      headers: prof,
+      data: {
+        profil: 'complet',
+        overrides: { surface: 'tableau', des_mode: 'physique', peripeties: false, vent: false },
+      },
+    });
+    expect(profil.ok(), await profil.text()).toBeTruthy();
+    await db.execute(
+      `UPDATE gl_games SET tenir_overrides_json =
+         JSON_SET(COALESCE(tenir_overrides_json, '{}'), '$.escalier', TRUE, '$.escalier_pas', 1)
+       WHERE id = ?`,
+      [gameId],
+    );
+    await db.execute('UPDATE gl_teams SET position_marker_id = ? WHERE game_id = ?', [
+      ctx.markers[1].id,
+      gameId,
+    ]);
+    const ouvert = await poster('/tenir/tour/ouvrir');
+    await poster('/tenir/tour/phase', { phase: 'jeu' });
+    // Les deux premières équipes ont joué ; l'avant-dernière a la main.
+    await poster('/tenir/tour/equipe-suivante');
+    await poster('/tenir/tour/equipe-suivante');
+    const jeton = await poster('/projection-token');
+
+    const poste = await browser.newContext(TABLEAU);
+    const consolePage = await poste.newPage();
+    await preparer(consolePage);
+    await mountGlSession(consolePage, {
+      token: ctx.adminToken,
+      auth: { userType: 'gl_admin', roleSlug: 'gl_admin', displayName: 'MJ e2e' },
+      tab: 'mj',
+    });
+    const page = await poste.newPage();
+    await preparer(page);
+    await page.goto(jeton.url || `/?projection=${encodeURIComponent(jeton.token)}`);
+    const projection = page.getByTestId('gl-projection');
+    const commande = page.getByTestId('gl-projection-commande');
+    const gesteProf = page.getByTestId('gl-projection-geste-prof');
+    const fini = commande.locator('button[data-geste="fini"]');
+    const fouiller = commande.locator('button[data-geste="fouiller"]');
+    const jouer = async () => {
+      await expect(commande.getByLabel('Dé 1')).toBeVisible({ timeout: 30_000 });
+      await commande.getByLabel('Dé 1').selectOption('1');
+      await commande.getByLabel('Dé 2').selectOption('1');
+      await commande.getByRole('button', { name: 'Saisir le jet (2)' }).click();
+      await expect(fini).toBeVisible({ timeout: 30_000 });
+      await expect(projection).not.toHaveAttribute('data-grand', /./, { timeout: 20_000 });
+    };
+    const restantes = async (id) =>
+      Number((await lireLeTour()).teams.find((t) => t.id === id).fouilles.restantes);
+    const [avantDerniere, derniere] = ouvert.ordre.map(Number).slice(-2);
+
+    // Un double appui sur « Fouiller » : le second toucher tombe sur le plateau, sans fouiller.
+    await jouer();
+    const bouton = await fouiller.boundingBox();
+    const centre = [bouton.x + bouton.width / 2, bouton.y + bouton.height / 2];
+    await page.mouse.click(...centre);
+    await page.waitForTimeout(500);
+    await page.mouse.click(...centre);
+    await expect(page.getByTestId('gl-projection-board')).toHaveClass(/is-armee/);
+    await page.waitForTimeout(1_000);
+    expect(await restantes(avantDerniere)).toBe(2);
+    await commande.getByRole('button', { name: 'Arrêter de fouiller' }).click();
+    await expect(projection).not.toHaveAttribute('data-grand', /./, { timeout: 20_000 });
+
+    // Un double appui sur « Nous avons fini » : la main ne passe pas, il reste deux fouilles.
+    await fini.dblclick();
+    await expect(fini).toHaveText('Finir quand même');
+    await expect(page.getByTestId('gl-projection-commande-fin')).toContainText(
+      'Il reste 2 fouilles',
+    );
+    await page.waitForTimeout(1_100);
+    expect(Number((await lireLeTour()).round.equipeActiveId)).toBe(avantDerniere);
+    await fini.click();
+    await expect
+      .poll(async () => Number((await lireLeTour()).round.equipeActiveId), { timeout: 20_000 })
+      .toBe(derniere);
+
+    // La dernière équipe : elle finit, le prof passe à la suite, sans un mot du voile.
+    await jouer();
+    const fin = page.getByTestId('gl-projection-commande-fin');
+    await expect(fin).toContainText('Puis on passe à la suite');
+    await fini.click();
+    await page.waitForTimeout(1_100);
+    await fini.click();
+    await expect(gesteProf.getByRole('button', { name: 'Lancer le dé gris' })).toHaveCount(0);
+    await maintenir(page, gesteProf.getByRole('button', { name: 'Passer à la suite' }));
+    await expect
+      .poll(async () => (await lireLeTour()).round?.phase, { timeout: 20_000 })
+      .toBe('souffle');
+    const clore = gesteProf.getByRole('button', { name: 'Clore le tour' });
+    await expect(clore).toBeVisible({ timeout: 30_000 });
+    await maintenir(page, clore);
+    await expect
+      .poll(async () => (await lireLeTour()).round?.phase, { timeout: 20_000 })
+      .toBe('clos');
+    await expect(projection).not.toContainText(INTERDITS);
     await poste.close();
   });
 });

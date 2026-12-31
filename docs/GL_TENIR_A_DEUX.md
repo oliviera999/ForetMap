@@ -508,6 +508,18 @@ change (`docs/API.md` inchangé).
   (`GLProjectionPagesEnAttente`, `lecture.pour`). La ligne `gl-projection-commande-sorts`
   (`texteDesSorts`) suit l'escalier (`tenir.escalier.sorts`) et le rôle qui tient les sorts à cet
   effectif. Ni lancer d'un sort, ni voile, ni « Équipe suivante » : la console les garde.
+- **Finir le tour au tableau, voile fermé compris** : `finDeLOrdreDuTour` vaut `suite` (escalier) ou
+  `dort` (voile éteint) ; la dernière équipe a « Nous avons fini » comme les autres, puis `gesteDuProf`
+  rend `suite` (« Passer à la suite », phase `souffle` avec `{ dort: true }`, comme la console).
+- **Un double appui ne coûte rien** (`DOUBLE_APPUI_MS`, `glToucherQuiPasse.js`, une seconde) : le plateau
+  qui vient de s'armer ignore le toucher ; à l'arrivée de la main, aucun bouton ; « Nous avons fini »
+  avec des fouilles restantes demande un second toucher (« Finir quand même », `FIN_A_CONFIRMER_MS`).
+- **Un seul compte des fouilles** : `useGlChasse` garde celui de la réponse (`fouillesApres`), que
+  `tourAvecFouilles` pose sur le tour tant qu'aucune lecture plus récente n'est arrivée ; entre la
+  lecture du prof et celle de la projection, la commande suit la plus fraîche (`tourLuA`).
+- **Une lecture manquée se rejoue seule** : la vérification du compte (`REESSAI_PILOTE_MS`, sauf refus
+  401, 403 ou 404) et la première lecture du tour (`RELECTURE_MANQUEE_MS`, comptée par
+  `useGlTenirTour().echecs`) ; une lecture lente encore en cours n'est jamais redemandée.
 - Plateau : `GLGameBoard` en `presentation="projection"` reçoit `fouilleMode` et `onFouille`
   **seulement** en mode piloté ; le pointeur ne passe qu'à la sonde ou à la fouille armée
   (classe `is-armee` de `.gl-projection__board`). Un double toucher ne fouille qu'une fois, un

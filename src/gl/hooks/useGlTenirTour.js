@@ -28,6 +28,9 @@ export function useGlTenirTour({
   // Lot reseau-1 (DEC-128) : instant où la lecture affichée a été demandée. L'écran d'équipe le
   // compare à celui de l'état de la partie pour savoir lequel des deux est le plus frais.
   const [demandeA, setDemandeA] = useState(null);
+  // Lectures manquées (la dernière demandée, terminée en erreur) : la commande de la projection
+  // s'en sert pour redemander après un échec, jamais pendant une lecture lente encore en cours.
+  const [echecs, setEchecs] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   // J14 : relectures lancées en parallèle (clé du tour, version d'équipe, geste) — seule la
@@ -52,8 +55,9 @@ export function useGlTenirTour({
         if (!garderErreur) setError('');
         return data;
       } catch (err) {
-        if (numero === sequenceRef.current && !garderErreur) {
-          setError(err.message || 'Tour indisponible');
+        if (numero === sequenceRef.current) {
+          setEchecs((n) => n + 1);
+          if (!garderErreur) setError(err.message || 'Tour indisponible');
         }
         return null;
       }
@@ -115,6 +119,7 @@ export function useGlTenirTour({
   return {
     tour,
     demandeA,
+    echecs,
     error,
     busy,
     refresh,
