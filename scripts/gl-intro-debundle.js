@@ -5,6 +5,9 @@
  * Extrait l'intro GL depuis le fichier hors-ligne bundlé (Claude Design).
  * Usage:
  *   node scripts/gl-intro-debundle.js [chemin-bundle.html] [--out=public/gl/intro]
+ *
+ * Extraction d'origine : relancé, il remet les anciens textes et les anciennes images par-dessus
+ * l'intro actuelle (page et `data/gl/intro.default.json`).
  */
 
 const fs = require('fs');

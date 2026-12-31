@@ -23,7 +23,7 @@ test('normalizeIntroConfig conserve 9 scènes et les voix autorisées', () => {
 test('buildPublicIntroPayload résout les URLs de repli', () => {
   const payload = buildPublicIntroPayload(loadDefaultIntroConfig());
   assert.strictEqual(payload.enabled, true);
-  assert.ok(payload.images.boite.includes('/gl/intro/assets/img/boite.png'));
+  assert.ok(payload.images.boite.includes('/gl/intro/assets/img/boite.webp'));
   assert.ok(payload.audio.loopUrl.includes('/gl/intro/assets/audio/loop.mp3'));
   assert.ok(Array.isArray(payload.scenes) && payload.scenes.length === 9);
 });

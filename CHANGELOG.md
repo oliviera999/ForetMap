@@ -20,6 +20,12 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   carnet s'interrompt au milieu d'une ligne. Le miroir est le même partout, en argent.
 - Faux mots et fausses signatures retirés. Olu le renard (`app_olu_encouragements`) est prêt pour la page « Les règles ».
 
+### Corrigé — G&L : le secours de l'intro
+
+- Quand la médiathèque ou le serveur ne répond pas, l'intro montre la même histoire qu'en temps normal : neuf images
+  et textes d'aujourd'hui, au lieu de l'ancienne version (visage du copiste, « Une morte »). Un test garde les deux
+  pareilles ; ces images pèsent deux fois moins.
+
 ### Corrigé — G&L : la question à la projection
 
 - L'énoncé et les choix projetés gardent leur ponctuation : un « ? » ne passe plus seul à la ligne suivante.
