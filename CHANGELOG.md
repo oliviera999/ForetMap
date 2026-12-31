@@ -9,6 +9,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : le caractère des mascottes
+
+- **Un caractère pour chaque mascotte** : rêveuse, curieuse, joueuse ou remuante, ses gestes préférés reviennent plus
+  souvent. Rien ne s'affiche et aucune règle ne change (`DEC-209`).
+
+### Corrigé — G&L : l'oiseau témoin
+
+- L'oiseau reste entier quand on fouille tout en haut de la carte ; à la projection, l'étiquette de la fouille ne lui
+  cache plus la tête.
+
 ### Sécurité — le temps réel
 
 - `ws` passe en 8.23.4 : quatre failles publiées permettaient de bloquer ou de saturer le serveur.
@@ -21,15 +31,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   projection ; « Fermer » ou Échap la referme. La projection a aussi un bouton plein écran (`DEC-207`).
 - **Des gestes au repos** pour chaque mascotte et pour l'oiseau, chacun à son rythme, sans jamais donner d'indice.
   Ils s'arrêtent pendant une question, une lecture ou une fouille (`DEC-208`).
-- **Un caractère pour chaque mascotte** : rêveuse, curieuse, joueuse ou remuante, ses gestes préférés reviennent plus
-  souvent. Rien ne s'affiche et aucune règle ne change (`DEC-209`).
 
 ### Corrigé — G&L : mascottes, oiseau et médaillon d'Olu
 
 - Les mascottes des équipes sont plus grandes, nettes et toutes à la même échelle ; un nom ne cache plus un visage.
 - L'oiseau vole avec ses vraies images au lieu de sa silhouette, et se pose sur le point touché.
-- L'oiseau reste entier quand on fouille tout en haut de la carte ; à la projection, l'étiquette de la fouille ne lui
-  cache plus la tête.
 - Le médaillon d'Olu est plus grand, net, et le même partout ; une image manquée revient après une coupure réseau.
 
 ### Corrigé — G&L : la médiathèque reconnaît les images des écrans du jeu
