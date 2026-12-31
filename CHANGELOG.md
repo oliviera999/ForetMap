@@ -15,6 +15,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   d'Olu portent maintenant le badge « Utilisée » : elles passaient pour inutiles, et donc bonnes à supprimer.
 - Le contrôle de la médiathèque suit la même liste (`lib/glImagesDesEcrans.js`) ; un test la compare aux écrans.
 
+### Corrigé — G&L : la médiathèque reconnaît les images citées par une ancienne adresse
+
+- Une page de Sélène qui cite une image par son ancienne adresse la fait maintenant compter comme « Utilisée ». Deux
+  images encore affichées passaient pour inutiles : la côte de la toundra en hiver et la rivière de la jungle.
+
 ### Corrigé — G&L : la médiathèque reconnaît les musiques du jeu
 
 - Le contrôle de la médiathèque signalait dix musiques « obligatoires manquantes » alors que le jeu les joue sous leur nom
