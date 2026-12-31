@@ -23,6 +23,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Les mascottes des équipes sont plus grandes, nettes et toutes à la même échelle ; un nom ne cache plus un visage.
 - L'oiseau vole avec ses vraies images au lieu de sa silhouette, et se pose sur le point touché.
 - Le médaillon d'Olu est plus grand, net, et le même partout ; une image manquée revient après une coupure réseau.
+### Corrigé — G&L : la médiathèque reconnaît les images des écrans du jeu
+
+- Les images de la table de jeu, des cartes Job et Team Spirit, de « Mon sac », des pages, de la gemme et du portrait
+  d'Olu portent maintenant le badge « Utilisée » : elles passaient pour inutiles, et donc bonnes à supprimer.
+- Le contrôle de la médiathèque suit la même liste (`lib/glImagesDesEcrans.js`) ; un test la compare aux écrans.
 
 ### Corrigé — G&L : la médiathèque reconnaît les musiques du jeu
 
