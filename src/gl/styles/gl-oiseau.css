@@ -6,7 +6,9 @@
  */
 .gl-kraa.gl-kraa--table {
   left: var(--gl-kraa-x);
-  top: var(--gl-kraa-y);
+  /* Une fouille tout en haut : il se pose juste assez bas pour garder sa tête dans la carte. Sa
+     hauteur (96 % de sa largeur ci-dessous) se lit ici en part de la hauteur du plateau. */
+  top: max(var(--gl-kraa-y), calc(var(--gl-kraa-haut, 0%) + clamp(4.32rem, 17.2%, 9.6rem)));
   width: clamp(4.5rem, 10%, 10rem);
   height: auto;
   aspect-ratio: 1;
@@ -16,6 +18,7 @@
 /* La silhouette de repli remplit son dessin : plus petite que le personnage du pack. */
 .gl-kraa.gl-kraa--table:not(.gl-kraa--pack) {
   width: clamp(2.75rem, 6%, 6rem);
+  top: max(var(--gl-kraa-y), calc(var(--gl-kraa-haut, 0%) + clamp(2.64rem, 10.3%, 5.76rem)));
 }
 /* En l'air et pendant son verdict, il passe devant les pions et les fanions ; puis derrière. */
 .gl-kraa.gl-kraa--table:is(.is-vol, .is-playing) {

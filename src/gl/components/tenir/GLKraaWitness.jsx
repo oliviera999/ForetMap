@@ -79,6 +79,7 @@ const enPart = (v) => Math.max(0, Math.min(1, Number(v)));
  * @param {boolean} [props.table]
  * @param {{ id: string }|null} [props.pack] entrée du catalogue du pack de l'oiseau témoin
  * @param {Array<object>|null} [props.packEntries] entrées de rendu (`extraCatalogEntries`)
+ * @param {number} [props.haut] bord haut visible du plateau, en % : il se pose en entier dessous
  * @param {boolean} [props.attente] le catalogue des mascottes n'est pas encore lu
  */
 export function GLKraaWitness({
@@ -88,6 +89,7 @@ export function GLKraaWitness({
   pack = null,
   packEntries = null,
   attente = false,
+  haut = 0,
 }) {
   const [playing, setPlaying] = useState(false);
   /** Table de jeu : `perche` (posé, au repos), `vol`, puis `pose` (l'état du verdict). */
@@ -128,7 +130,7 @@ export function GLKraaWitness({
     setPhase('vol');
     setVol((avant) => ({
       sens: sensDuVol(depart, arrivee, avant.sens),
-      arc: arcDuVol(depart || arrivee, arrivee),
+      arc: arcDuVol(depart || arrivee, arrivee, haut / 100),
       monte: true,
       // Première fouille de la partie : sans perchoir, il arrive du bord du plateau.
       entree: !depart,
@@ -197,7 +199,12 @@ export function GLKraaWitness({
   return (
     <div
       className={classes}
-      style={{ '--gl-kraa-x': left, '--gl-kraa-y': top, '--gl-kraa-arc': `${vol.arc}%` }}
+      style={{
+        '--gl-kraa-x': left,
+        '--gl-kraa-y': top,
+        '--gl-kraa-haut': `${haut}%`,
+        '--gl-kraa-arc': `${vol.arc}%`,
+      }}
       aria-hidden="true"
       data-testid={present ? 'gl-kraa' : 'gl-kraa-coulisse'}
       data-etat={etat || ''}

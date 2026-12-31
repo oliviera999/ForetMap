@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CARACTERES,
   ECART_DES_DEPARTS_MS,
   ETATS_RESERVES,
   GESTES_SIMULTANES,
@@ -7,6 +8,7 @@ import {
   REPERTOIRE_DE_LOISEAU,
   REPOS_MAX_MS,
   REPOS_MIN_MS,
+  caracteresDesMascottes,
   departsEntre,
   dureeDuGeste,
   etatsDuPack,
@@ -217,6 +219,83 @@ describe('tirage du geste', () => {
     expect(vus).toEqual(['map_read', null, 'map_read', null]);
     expect(etatsDuPack(null).size).toBe(0);
     expect(tirerGeste({ graine: 'g', id: 1, rang: 0, candidats: [] })).toBeNull();
+  });
+});
+
+describe('le caractère de chaque mascotte', () => {
+  const equipe = (id, mascotte, peuple, entree = COMPLET) => ({
+    id,
+    peuple,
+    entree: { id: mascotte, ...entree },
+  });
+  const EQUIPES = [
+    equipe(11, 'srv-a', 'gnome'),
+    equipe(12, 'srv-b', 'unicorn'),
+    equipe(13, 'srv-a', 'gnome'),
+    equipe(14, 'srv-c', 'unicorn'),
+    equipe(15, 'srv-d', 'gnome'),
+  ];
+  const part = (situation, etat) => {
+    const c = gestesPossibles(situation, etatsDuPack(COMPLET));
+    return c.find((g) => g.etat === etat).poids / c.reduce((n, g) => n + g.poids, 0);
+  };
+
+  it('quatre équipes, quatre caractères, les mêmes sur tous les écrans', () => {
+    const caracteres = caracteresDesMascottes(EQUIPES);
+    expect(new Set([...caracteres.values()].slice(0, 4)).size).toBe(4);
+    const autreOrdre = caracteresDesMascottes([...EQUIPES].reverse());
+    for (const { id } of EQUIPES) {
+      expect(Object.keys(CARACTERES)).toContain(caracteres.get(String(id)));
+      expect(autreOrdre.get(String(id))).toBe(caracteres.get(String(id)));
+    }
+    // Une équipe qui arrive ne change pas le caractère des autres.
+    const avant = caracteresDesMascottes(EQUIPES.slice(0, 3));
+    for (const [id, caractere] of avant) expect(caracteres.get(id)).toBe(caractere);
+  });
+
+  it('une mascotte seule garde son caractère d’une partie à l’autre', () => {
+    const seule = (id) => [...caracteresDesMascottes([equipe(id, 'srv-b', 'unicorn')]).values()];
+    expect(seule(7)).toEqual(seule(840));
+  });
+
+  it('un pack aux gestes rares reçoit un caractère qui se voit', () => {
+    for (let i = 0; i < 40; i += 1) {
+      const [caractere] = caracteresDesMascottes([equipe(1, `srv-${i}`, 'unicorn', ZEPH)]).values();
+      const gestes = gestesPossibles({ peuple: 'unicorn' }, etatsDuPack(ZEPH));
+      expect(gestes.some((g) => g.etat in CARACTERES[caractere])).toBe(true);
+    }
+  });
+
+  it('il fait revenir ses gestes préférés, sans en ajouter ni en écraser un seul', () => {
+    expect(part({ peuple: 'gnome', caractere: 'remuant' }, 'build')).toBeGreaterThan(
+      2 * part({ peuple: 'gnome' }, 'build'),
+    );
+    const situations = [
+      ...['gnome', 'unicorn'].flatMap((peuple) => [
+        { peuple },
+        { peuple, sonTour: true },
+        { peuple, ensemble: true },
+        { peuple, presDuVoile: true },
+        { peuple, attenteLongue: true },
+      ]),
+      { auCamp: true },
+    ];
+    for (const caractere of Object.keys(CARACTERES)) {
+      for (const situation of situations) {
+        const sans = gestesPossibles(situation, etatsDuPack(COMPLET));
+        const avec = gestesPossibles({ ...situation, caractere }, etatsDuPack(COMPLET));
+        expect(avec.map((g) => g.etat)).toEqual(sans.map((g) => g.etat));
+        for (const { etat } of avec)
+          expect(part({ ...situation, caractere }, etat)).toBeLessThan(0.7);
+      }
+    }
+  });
+
+  it('l’oiseau garde son répertoire', () => {
+    const etats = etatsDuPack(COMPLET);
+    expect(gestesPossibles({ oiseau: true, caractere: 'joueur' }, etats)).toEqual(
+      gestesPossibles({ oiseau: true }, etats),
+    );
   });
 });
 
