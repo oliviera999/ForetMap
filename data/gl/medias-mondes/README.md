@@ -23,6 +23,14 @@ image qui remplace garde donc sa clé, et l'application l'affiche aux mêmes end
 | `recit_04-chap4_lac-gele-taiga` | Récit du chapitre 4 : le lac gelé |
 | `recit_04-chap4_miroir-du-retour-se-trouble` | Récit du chapitre 4 : le miroir se trouble ; cadre d'argent, comme dans l'intro (31/12/2026) |
 | `biome_sahara`, `biome_foret-mediterraneenne`, `biome_landes-atlantiques` | Écosystèmes : l'image de tête |
+| `intro_06_le-corbeau-messager`, `intro_07_salle-de-classe`, `intro_04_le-miroir-passage` | Intro : l'oiseau rapporte le carnet, la plante qui pâlit, le miroir ouvert sur la jungle (31/12/2026) |
+| `biocenose_landes-atlantiques`, `biocenose_foret-mediterraneenne` | Écosystèmes : les coupes de la lande et de la forêt méditerranéenne (31/12/2026) |
+| `biome-realiste_taiga`, `biome-realiste_desert-froid`, `biome_savane-africaine` | Pages des mondes : la taïga sans ours en hiver, le Gobi sans linaigrette, la savane (31/12/2026) |
+| `recit_01-chap1_savane-emerveillement` | Récit du chapitre 1, première image : un miroir d'argent à la place du coffre (31/12/2026) |
+| `recit_02-chap2_reconnaissance-pays-mediterraneen`, `recit_02-chap2_campement-abandonne-selene`, `recit_02-chap2_la-grise-mediterranee` | Récit du chapitre 2, camp et péripéties (31/12/2026) |
+| `recit_03-chap3_foret-automne-le-silence`, `recit_03-chap3_landes-nommer-ensemble` | Récit du chapitre 3, camp et péripéties de la lande (31/12/2026) |
+| `recit_04-chap4_taiga-marche-neige`, `recit_05-chap5_toundra-ete-ouverture`, `recit_04-chap4_dernier-campement-carnet` | Récit du chapitre 4, camp et péripéties (31/12/2026) |
+| `app_olu_encouragements` | Pas encore posée : prévue pour la page « Les règles » (`docs/prompts/gl-images-retouches.md`, § 5) |
 | `biome_mangrove` | Page « La lumière dans la mer » (`ep-I-04`) |
 | `biocenose_foret-caducifoliee`, `biocenose_taiga` | Écosystèmes : la coupe, sans mot peint |
 | `joie_savane_balade-matriarche-suricates` | Fond du monde de la savane, camp et péripétie |
@@ -32,14 +40,6 @@ image qui remplace garde donc sa clé, et l'application l'affiche aux mêmes end
 | `intro_01_la-boite` | Intro : la boîte. La phrase du couvercle est composée après, en Reenie Beanie (main du copiste) |
 | `intro_03_le-carnet-de-selene`, `intro_08_le-carnet-dans-la-savane` | Intro : le carnet, puis les pages perdues |
 | `intro_09_la-traversee-des-biomes` | Intro : la dernière image |
-| `intro_06_le-corbeau-messager`, `intro_07_salle-de-classe`, `intro_04_le-miroir-passage` | Intro : l'oiseau rapporte le carnet, la plante qui pâlit, le miroir ouvert sur la jungle (31/12/2026) |
-| `biocenose_landes-atlantiques`, `biocenose_foret-mediterraneenne` | Écosystèmes : les coupes de la lande et de la forêt méditerranéenne (31/12/2026) |
-| `biome-realiste_taiga`, `biome-realiste_desert-froid`, `biome_savane-africaine` | Pages des mondes : la taïga sans ours en hiver, le Gobi sans linaigrette, la savane (31/12/2026) |
-| `recit_01-chap1_savane-emerveillement` | Récit du chapitre 1, première image : un miroir d'argent à la place du coffre (31/12/2026) |
-| `recit_02-chap2_reconnaissance-pays-mediterraneen`, `recit_02-chap2_campement-abandonne-selene`, `recit_02-chap2_la-grise-mediterranee` | Récit du chapitre 2, camp et péripéties (31/12/2026) |
-| `recit_03-chap3_foret-automne-le-silence`, `recit_03-chap3_landes-nommer-ensemble` | Récit du chapitre 3, camp et péripéties de la lande (31/12/2026) |
-| `recit_04-chap4_taiga-marche-neige`, `recit_05-chap5_toundra-ete-ouverture`, `recit_04-chap4_dernier-campement-carnet` | Récit du chapitre 4, camp et péripéties (31/12/2026) |
-| `app_olu_encouragements` | Pas encore posée : prévue pour la page « Les règles » (`docs/prompts/gl-images-retouches.md`, § 5) |
 | `plateau-1_tropiques-africains`, `plateau-2_sahara-mediterranee`, `plateau-3_forets-landes-atlantiques`, `plateau-4_fond` | Fond des quatre plateaux, avec onze indices peints (30/12/2026). Mêmes proportions que l'image remplacée, bande transparente comprise : cases, zones et voile sont en fractions de l'image, **ne jamais rogner** |
 
 ## Le remplacement

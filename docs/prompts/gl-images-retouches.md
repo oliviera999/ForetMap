@@ -5,29 +5,13 @@ Document de travail du 31/12/2026, à donner à une conversation Claude Code qui
 
 ## 1. Où on en est
 
-| Image                                       | État                                                                                        |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `joie_foret_pluie-de-feuilles_avec-licorne` | Retouchée et branchée : fond du camp et des péripéties de la forêt d'automne                |
-| `joie_pouvoir-licorne_purifier-l-eau`       | Retouchée, livrée dans la médiathèque. **À poser** dans « Le monde » (§ 5)                  |
-| `joie_pouvoir-gnome_faire-jaillir-la-vie`   | Retouchée, livrée dans la médiathèque. **À poser** dans « Le monde » (§ 5)                  |
-| `lore_la-trame_tissage`                     | Rien à retoucher. **À poser** dans « Le monde » (§ 5)                                       |
-| Les dix-neuf images du pack (31/12/2026)    | Retouchées et livrées. Reste `app_olu_encouragements` **à poser** dans « Les règles » (§ 5) |
-
-Le pack ajoute six images à celles du § 3 : `recit_04-chap4_taiga-marche-neige`, `recit_05-chap5_toundra-ete-ouverture`,
-`recit_04-chap4_dernier-campement-carnet`, `recit_01-chap1_savane-emerveillement`, `biome_savane-africaine` et
-`recit_04-chap4_miroir-du-retour-se-trouble`. Les consignes du § 3 restent comme trace.
-
-Écarts connus, gardés :
-
-- `biocenose_foret-mediterraneenne` : les feuilles des deux grands arbres restent lobées après deux demandes. C'est un
-  chêne pubescent plausible, pas un chêne vert ;
-- `recit_03-chap3_landes-nommer-ensemble` : à droite, le cercle se ferme par un fil doré entre deux mains tendues ;
-- trois images sont montées à partir de l'original et de la retouche : `biocenose_landes-atlantiques` (Gemini avait ôté les
-  sphaignes et les champignons de surface), `recit_02-chap2_la-grise-mediterranee` (tige de la fleur bleue) et
-  `recit_02-chap2_reconnaissance-pays-mediterraneen` (fils dorés gardés, feuilles de chêne vert, deux petites cigales).
-
-Appris en route : joindre l'original marche par le champ de fichier de Gemini ; **un seul téléchargement par onglet**, il
-faut rouvrir la conversation dans un onglet neuf ; 25 images ont été faites en une demi-heure avec un seul compte, sans limite atteinte.
+| Image                                       | État                                                                         |
+| ------------------------------------------- | ---------------------------------------------------------------------------- |
+| `joie_foret_pluie-de-feuilles_avec-licorne` | Retouchée et branchée : fond du camp et des péripéties de la forêt d'automne |
+| `joie_pouvoir-licorne_purifier-l-eau`       | Retouchée, livrée dans la médiathèque. **À poser** dans « Le monde » (§ 5)   |
+| `joie_pouvoir-gnome_faire-jaillir-la-vie`   | Retouchée, livrée dans la médiathèque. **À poser** dans « Le monde » (§ 5)   |
+| `lore_la-trame_tissage`                     | Rien à retoucher. **À poser** dans « Le monde » (§ 5)                        |
+| Les images du § 3                           | À retoucher                                                                  |
 
 ## 2. Méthode dans Gemini
 
@@ -238,14 +222,32 @@ Une image employée **à un nouvel endroit** : si un écran la demande par sa cl
 Attendre que les images retouchées soient en ligne : l'éditeur écrit l'adresse du fichier, et une image remplacée après coup
 resterait l'ancienne.
 
-| Page       | Après le paragraphe qui…                                  | Image                                     | Texte de remplacement                                                                     |
-| ---------- | --------------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Le monde   | finit par « Ce tissage porte un nom : la Trame. »         | `lore_la-trame_tissage`                   | Une tapisserie sur un métier à tisser : un arbre doré, une rivière et des animaux         |
-| Le monde   | commence par « À vous de reprendre le voyage. »           | `joie_pouvoir-gnome_faire-jaillir-la-vie` | Un gnome, les mains dans la terre : des fleurs et des baies poussent autour de ses doigts |
-| Le monde   | commence par « À vous de reprendre le voyage. » (à suite) | `joie_pouvoir-licorne_purifier-l-eau`     | Une licorne boit dans une mare : l'eau brune redevient claire autour d'elle               |
-| Les règles | est sous « Quand on se trompe »                           | `app_olu_encouragements`                  | Olu, le renard, lève le pouce et fait un clin d'œil                                       |
+| Page       | Après le paragraphe qui…                                  | Image                                      | Texte de remplacement                                                                     |
+| ---------- | --------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Le monde   | finit par « Ce tissage porte un nom : la Trame. »         | `lore_la-trame_tissage`                    | Une tapisserie sur un métier à tisser : un arbre doré, une rivière et des animaux         |
+| Le monde   | commence par « À vous de reprendre le voyage. »           | `joie_pouvoir-gnome_faire-jaillir-la-vie`  | Un gnome, les mains dans la terre : des fleurs et des baies poussent autour de ses doigts |
+| Le monde   | commence par « À vous de reprendre le voyage. » (à suite) | `joie_pouvoir-licorne_purifier-l-eau`      | Une licorne boit dans une mare : l'eau brune redevient claire autour d'elle               |
+| Les règles | est sous « Quand on se trompe »                           | `app_olu_encouragements`, une fois refaite | Olu, le renard, lève le pouce et fait un clin d'œil                                       |
 
 Les deux images de pouvoir vont ensemble, l'une sous l'autre et de même taille : aucun peuple ne passe avant l'autre.
 La page « Pourquoi Gnomes & Licornes ? » (`deux-peuples`) n'est affichée par aucun écran : ne rien y poser.
 
 Écran de l'élève : regarder la page sur un téléphone et au vidéoprojecteur après l'ajout.
+
+## 6. Livraison du 31/12/2026
+
+**Les dix-neuf images du pack sont retouchées et livrées** : ce paragraphe l'emporte sur le tableau du § 1, et les consignes du
+§ 3 restent comme trace. Reste `app_olu_encouragements` à poser dans « Les règles » (§ 5), une fois l'image en ligne.
+
+Écarts connus, gardés :
+
+- `biocenose_foret-mediterraneenne` : les feuilles des deux grands arbres restent lobées après deux demandes. C'est un
+  chêne pubescent plausible, pas un chêne vert ;
+- `recit_03-chap3_landes-nommer-ensemble` : à droite, le cercle se ferme par un fil doré entre deux mains tendues ;
+- trois images sont montées à partir de l'original et de la retouche : `biocenose_landes-atlantiques` (Gemini avait ôté les
+  sphaignes et les champignons de surface), `recit_02-chap2_la-grise-mediterranee` (tige de la fleur bleue) et
+  `recit_02-chap2_reconnaissance-pays-mediterraneen` (fils dorés gardés, feuilles de chêne vert, deux petites cigales).
+
+Appris en route : joindre l'original marche par le champ de fichier de Gemini ; **un seul téléchargement par onglet**, il
+faut rouvrir la conversation dans un onglet neuf ; 25 images ont été faites en une demi-heure avec un seul compte, sans
+limite atteinte.
