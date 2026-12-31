@@ -1454,6 +1454,8 @@
 .gl-trame-trait.is-a_discuter,
 .gl-trame-trait.is-suggestion {
   stroke: var(--gl-color-text-muted);
+  stroke-dasharray: var(--trait-tirets);
+  opacity: var(--trait-opacite);
 }
 .gl-trame-pointe {
   fill: currentColor;
