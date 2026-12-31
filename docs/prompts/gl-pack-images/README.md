@@ -1,8 +1,11 @@
-# G&L : refaire les images avec Gemini, le pack complet
+# G&L : refaire les mascottes et les icônes avec Gemini
 
 Document de travail du 31/12/2026, pour une conversation où Claude écrit les demandes, contrôle et assemble, et où
 Oliv (ou Claude dans le navigateur) génère dans Gemini. Le ZIP du pack contient ce texte, les références, les consignes
 prêtes à coller et l'outil.
+
+**Les scènes peintes ont leur propre pack**, envoyé à Oliv le même jour (document `docs/prompts/gl-images-retouches.md`,
+dix-neuf images). Elles ne sont pas ici.
 
 Dans le dépôt, les consignes se refabriquent avec
 `python3 tools/mascot-packs/planches/prompts.py --sortie consignes`, et l'outil est
@@ -11,7 +14,7 @@ Dans le dépôt, les consignes se refabriquent avec
 ## 1. Message à coller pour démarrer
 
 ```text
-Voici le pack « images » de Gnomes & Licornes. Lis LISEZ-MOI.md en entier, puis on commence par l'étape 1.
+Voici le pack « mascottes et icônes » de Gnomes & Licornes. Lis LISEZ-MOI.md en entier, puis on commence par l'étape 1.
 Donne-moi une consigne à la fois, avec le nom de l'image de référence à joindre. Quand je te renvoie l'image, contrôle-la
 avec la liste du § 5, dis-moi si on la garde ou ce qu'il faut redemander, puis découpe-la avec l'outil et montre-moi le
 résultat. Choisis toi-même entre deux variantes. À la fin de chaque personnage, envoie-moi son ZIP et un aperçu animé.
@@ -24,12 +27,12 @@ Tiens à jour la liste de ce qui est fait : on reprendra sur plusieurs jours.
 | ----- | ------------------------------------------------------------------------------- | ------ | ------------------------------------------ |
 | 1     | Réparer les défauts visibles des mascottes en service                           | 12     | `consignes/00-reparations.md`              |
 | 2     | Les icônes peintes (48, neuf par image)                                         | 6      | `consignes/icones.md`                      |
-| 3     | Les scènes à retoucher                                                          | 13     | `scenes/gl-images-retouches.md`, § 3       |
+| 3     | Les scènes à retoucher : l'autre pack                                           | 19     | son propre document                        |
 | 4     | Refaire chaque mascotte en entier, dessin net et vraies animations (17 × 18)    | 306    | `consignes/<personnage>.md`                |
 | 5     | En option : la version femme du Gnome du bestiaire ; trois expressions pour Olu | 21     | `consignes/gnomebestf.md` ; § 7 ci-dessous |
 
-**À savoir avant de se lancer** : un compte Gemini donne environ 8 à 12 images par jour. Les étapes 1 à 3 tiennent en trois
-ou quatre jours. L'étape 4 entière demande environ un mois avec un compte. On peut s'arrêter après n'importe quel
+**À savoir avant de se lancer** : un compte Gemini donne environ 8 à 12 images par jour. Les étapes 1 à 3 tiennent en quatre
+ou cinq jours. L'étape 4 entière demande environ un mois avec un compte. On peut s'arrêter après n'importe quel
 personnage : chaque pack se livre seul.
 
 **Ordre de l'étape 4** : `kraavoleur` (présent dans toutes les parties), puis un gnome et une licorne à chaque fois, homme et
@@ -103,7 +106,7 @@ grand ou plus petit que les autres, sa première pose n'était pas debout : rela
 4. Pour revenir en arrière : réimporter la copie de secours de la même façon.
 
 **Icônes** : remettre les fichiers `GL_icone_*.webp` à une conversation Claude Code. Ils vont dans `data/gl/medias-table/`, et
-les écrans les prennent seuls, à la place des émojis. **Scènes** : § 4 de leur document.
+les écrans les prennent seuls, à la place des émojis.
 
 ## 7. Le médaillon d'Olu : trois expressions (option)
 
