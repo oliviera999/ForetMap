@@ -12,7 +12,7 @@ Document de travail du 31/12/2026, à donner à une conversation Claude Code qui
 | `joie_pouvoir-licorne_purifier-l-eau`       | **En ligne**, posée dans « Le monde »                               |
 | `joie_pouvoir-gnome_faire-jaillir-la-vie`   | **En ligne**, posée dans « Le monde »                               |
 | `lore_la-trame_tissage`                     | Rien à retoucher. **En ligne**, posée dans « Le monde »             |
-| Les dix-neuf images du § 3                  | **À retoucher**                                                     |
+| Les dix-neuf images du § 3                  | **Livrées** le 31/12/2026 (§ 6)                                     |
 
 Un pack prêt à l'emploi accompagne ce document (envoyé à l'enseignant le 31/12/2026, hors du dépôt) : les dix-neuf originaux
 nommés par leur clé, une consigne complète par image, les empreintes du § 4 et un script d'installation. Sans le pack, tout
@@ -325,15 +325,16 @@ La page « Pourquoi Gnomes & Licornes ? » (`deux-peuples`) n'est affichée par 
 
 ## 6. Livraison du 31/12/2026
 
-**Les dix-neuf images du pack sont retouchées et livrées** : ce paragraphe l'emporte sur le tableau du § 1, et les consignes du
-§ 3 restent comme trace. Reste `app_olu_encouragements` à poser dans « Les règles » (§ 5), une fois l'image en ligne.
+**Les dix-neuf images du pack sont retouchées et livrées** : les consignes du § 3 restent comme trace. Reste `app_olu_encouragements` à poser dans « Les règles » (§ 5), une fois l'image en ligne.
 
 Écarts connus, gardés :
 
 - `biocenose_foret-mediterraneenne` : les feuilles des deux grands arbres restent lobées après deux demandes. C'est un
   chêne pubescent plausible, pas un chêne vert ;
 - `recit_03-chap3_landes-nommer-ensemble` : à droite, le cercle se ferme par un fil doré entre deux mains tendues ;
-- trois images sont montées à partir de l'original et de la retouche : `biocenose_landes-atlantiques` (Gemini avait ôté les
+- `recit_04-chap4_dernier-campement-carnet` : la consigne ne laissait qu'une plume dans le carnet. Le texte dit qu'il « s'arrête
+  là, au milieu d'une phrase » : quelques lignes d'encre illisibles, peintes après coup, pâlissent et s'interrompent ;
+- trois autres images sont montées à partir de l'original et de la retouche : `biocenose_landes-atlantiques` (Gemini avait ôté les
   sphaignes et les champignons de surface), `recit_02-chap2_la-grise-mediterranee` (tige de la fleur bleue) et
   `recit_02-chap2_reconnaissance-pays-mediterraneen` (fils dorés gardés, feuilles de chêne vert, deux petites cigales).
 

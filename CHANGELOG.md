@@ -16,7 +16,8 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Des erreurs de sciences en moins** : plus d'ours debout dans la taïga en hiver, un vrai busard sur la lande, un
   grand-duc d'Europe, plus de champignons sous la terre ni d'arbouses sur un chêne, des cigales à la bonne taille.
 - **L'image dit ce que dit le texte** : l'oiseau de l'intro rapporte le carnet, la plante de la classe pâlit au lieu
-  d'être morte, le miroir s'ouvre sur la jungle, le fanion du camp est délavé. Le miroir est le même partout, en argent.
+  d'être morte, le miroir s'ouvre sur la jungle, le fanion du camp est délavé, le dernier
+  carnet s'interrompt au milieu d'une ligne. Le miroir est le même partout, en argent.
 - Faux mots et fausses signatures retirés. Olu le renard (`app_olu_encouragements`) est prêt pour la page « Les règles ».
 
 ### Corrigé — G&L : la question à la projection
