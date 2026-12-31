@@ -940,6 +940,7 @@ export function GLGameBoard({
           }
           tourCourant={tourCourant}
           projection={figee}
+          haut={cadrage.zone.y0}
         />
       ) : null}
 

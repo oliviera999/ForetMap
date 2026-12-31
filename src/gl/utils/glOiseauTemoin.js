@@ -77,15 +77,17 @@ const HAUTEUR_DE_LOISEAU = 0.18;
 
 /**
  * Hauteur de l'arc, en % de la hauteur de l'oiseau : plus le vol est long, plus il monte, sans
- * sortir du haut du plateau. Positions en parts (0 à 1).
+ * sortir du haut visible du plateau (`haut`). Positions en parts (0 à 1). Trop près du bord pour
+ * lui, il se pose plus bas (`gl-oiseau.css`) : son vol se compte depuis là.
  */
-export function arcDuVol(depart, arrivee) {
+export function arcDuVol(depart, arrivee, haut = 0) {
   const dx = Number(arrivee?.x) - Number(depart?.x);
   const dy = (Number(arrivee?.y) - Number(depart?.y)) * HAUTEUR_DU_PLATEAU;
   const distance = Math.hypot(dx, dy);
   if (!Number.isFinite(distance)) return 0;
   const voulu = Math.min(1.1, 0.35 + distance * 1.5);
-  const milieu = (Number(arrivee.y) + Number(depart.y)) / 2;
+  const pose = (y) => Math.max(Number(y) - haut, HAUTEUR_DE_LOISEAU);
+  const milieu = (pose(arrivee.y) + pose(depart.y)) / 2;
   const place = milieu / HAUTEUR_DE_LOISEAU - 1;
   return Math.round(Math.max(0.15, Math.min(voulu, place)) * 100);
 }

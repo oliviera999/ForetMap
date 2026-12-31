@@ -80,6 +80,17 @@ export const REPERTOIRE_DE_LOISEAU = Object.freeze({
   dance: 2,
 });
 
+/**
+ * Le caractère d'une mascotte : ses gestes préférés reviennent plus souvent (le poids se
+ * multiplie). Il n'ajoute aucun geste à la situation, et ne s'écrit nulle part à l'écran.
+ */
+export const CARACTERES = Object.freeze({
+  reveur: Object.freeze({ idle_back: 3, idle_side: 3, sleep: 2 }),
+  curieux: Object.freeze({ inspect: 4, examine: 3, map_read: 2 }),
+  joueur: Object.freeze({ play: 4, wave: 3, campfire: 2 }),
+  remuant: Object.freeze({ build: 4, dance: 4, forage: 3 }),
+});
+
 /** Durée visée d'un geste ; elle s'arrondit à un nombre entier de boucles de ses images. */
 const DUREES_MS = {
   sleep: 4000,
@@ -121,6 +132,7 @@ function ajouter(cumul, poids) {
  * @param {boolean} [situation.presDuVoile]
  * @param {boolean} [situation.auCamp]
  * @param {boolean} [situation.attenteLongue]
+ * @param {string} [situation.caractere] clé de `CARACTERES` ; sans effet sur l'oiseau
  * @param {Set<string>} etats `etatsDuPack`
  * @returns {Array<{ etat: string, poids: number }>}
  */
@@ -136,9 +148,35 @@ export function gestesPossibles(situation, etats) {
     if (s.ensemble) ajouter(cumul, ENSEMBLE);
     if (s.presDuVoile) ajouter(cumul, PRES_DU_VOILE);
   }
+  const preferes = (!s.oiseau && CARACTERES[s.caractere]) || {};
   return Object.entries(cumul)
     .filter(([etat]) => etats?.has(etat))
-    .map(([etat, poids]) => ({ etat, poids }));
+    .map(([etat, poids]) => ({ etat, poids: poids * (preferes[etat] || 1) }));
+}
+
+/**
+ * Le caractère de chaque équipe, le même sur tous les écrans. Il vient de sa mascotte : la même
+ * garde le sien d'une partie à l'autre, sauf si une équipe arrivée avant elle l'a déjà pris. Un
+ * caractère dont le pack n'a aucun geste ne se verrait pas : elle en prend un autre.
+ * @param {Array<{ id: string|number, peuple?: string, entree?: object|null }>} equipes
+ * @returns {Map<string, string>} clé de `CARACTERES` par identifiant d'équipe
+ */
+export function caracteresDesMascottes(equipes) {
+  const noms = Object.keys(CARACTERES);
+  const pris = new Map(noms.map((nom) => [nom, 0]));
+  const parEquipe = new Map();
+  for (const e of [...(equipes || [])].sort((a, b) => Number(a.id) - Number(b.id))) {
+    const debut = Math.floor(tirageStable('caractere', e.entree?.id ?? e.id) * noms.length);
+    const ordre = [...noms.slice(debut), ...noms.slice(0, debut)];
+    const gestes = gestesPossibles({ peuple: e.peuple }, etatsDuPack(e.entree));
+    const visibles = ordre.filter((nom) => gestes.some((g) => g.etat in CARACTERES[nom]));
+    const choix = (visibles.length ? visibles : ordre).reduce((a, b) =>
+      pris.get(b) < pris.get(a) ? b : a,
+    );
+    pris.set(choix, pris.get(choix) + 1);
+    parEquipe.set(String(e.id), choix);
+  }
+  return parEquipe;
 }
 
 function tirerAuPoids(candidats, u) {

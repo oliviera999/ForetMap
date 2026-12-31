@@ -7,6 +7,7 @@ import {
   GESTES_SIMULTANES,
   ID_OISEAU,
   REPOS_MAX_MS,
+  caracteresDesMascottes,
   departsEntre,
   dernierEvenement,
   derniersEvenements,
@@ -141,6 +142,7 @@ export function useGLMascottesVivantes({
       const candidats = gestesPossibles(
         {
           peuple: equipe.peuple,
+          caractere: caracteresDesMascottes(liste).get(String(d.id)),
           sonTour: vue.current.activeId != null && Number(vue.current.activeId) === Number(d.id),
           ensemble:
             equipe.groupe != null && liste.some((e) => e !== equipe && e.groupe === equipe.groupe),

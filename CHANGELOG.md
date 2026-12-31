@@ -9,6 +9,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : le caractère des mascottes
+
+- **Un caractère pour chaque mascotte** : rêveuse, curieuse, joueuse ou remuante, ses gestes préférés reviennent plus
+  souvent. Rien ne s'affiche et aucune règle ne change (`DEC-209`).
+
+### Corrigé — G&L : l'oiseau témoin
+
+- L'oiseau reste entier quand on fouille tout en haut de la carte ; à la projection, l'étiquette de la fouille ne lui
+  cache plus la tête.
+
 ### Sécurité — le temps réel
 
 - `ws` passe en 8.23.4 : quatre failles publiées permettaient de bloquer ou de saturer le serveur.
