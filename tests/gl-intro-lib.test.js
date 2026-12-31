@@ -21,11 +21,33 @@ test('normalizeIntroConfig conserve 9 scènes et les voix autorisées', () => {
 });
 
 test('buildPublicIntroPayload résout les URLs de repli', () => {
-  const payload = buildPublicIntroPayload(loadDefaultIntroConfig());
+  // Clés que rien n'a pu déposer : l'index des médias vit dans `uploads/`, partagé par tout
+  // ce qui tourne dans ce dossier (serveur local, e2e, semis d'images au démarrage). Avec
+  // les clés par défaut, ce test passait sur un dépôt frais et échouait dès qu'un serveur
+  // avait semé les images de l'intro (audit du 31/12/2026).
+  const absente = (nom) => `absente-${process.pid}-${nom}`;
+  const config = loadDefaultIntroConfig();
+  config.scenes = config.scenes.map((scene) => ({ ...scene, imageKey: absente(scene.id) }));
+  config.audio = { loopKey: absente('loop'), finalKey: absente('final') };
+  const payload = buildPublicIntroPayload(config);
   assert.strictEqual(payload.enabled, true);
-  assert.ok(payload.images.boite.includes('/gl/intro/assets/img/boite.webp'));
-  assert.ok(payload.audio.loopUrl.includes('/gl/intro/assets/audio/loop.mp3'));
+  assert.strictEqual(payload.images.boite, '/gl/intro/assets/img/boite.webp');
+  assert.strictEqual(payload.audio.loopUrl, '/gl/intro/assets/audio/loop.mp3');
+  assert.strictEqual(payload.audio.finalUrl, '/gl/intro/assets/audio/final.mp3');
   assert.ok(Array.isArray(payload.scenes) && payload.scenes.length === 9);
+});
+
+test('buildPublicIntroPayload : avec les clés par défaut, chaque média est servi du repli ou de uploads', () => {
+  const payload = buildPublicIntroPayload(loadDefaultIntroConfig());
+  for (const [id, url] of Object.entries(payload.images)) {
+    assert.ok(
+      url === `/gl/intro/assets/img/${id}.webp` || url.startsWith('/uploads/'),
+      `image « ${id} » : ${url}`,
+    );
+  }
+  for (const url of [payload.audio.loopUrl, payload.audio.finalUrl]) {
+    assert.ok(url.startsWith('/gl/intro/assets/audio/') || url.startsWith('/uploads/'), url);
+  }
 });
 
 test('normalizeIntroConfig ignore les scènes inconnues', () => {

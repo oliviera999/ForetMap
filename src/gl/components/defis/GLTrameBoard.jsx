@@ -11,10 +11,6 @@ import { GLButton } from '../ui/GLButton.jsx';
  * Trait d'un lien « incertain » : la convention du réseau trophique de l'app (tirets courts et
  * espacés, trait atténué) sert ici au lien « à discuter » et au lien révélé par un indice.
  */
-const TRAIT_INCERTAIN = Object.freeze({
-  strokeDasharray: EVIDENCE_HYPOTHESIS_DASH,
-  opacity: EVIDENCE_HYPOTHESIS_OPACITY,
-});
 const estIncertain = (classement) => classement === 'a_discuter' || classement === 'suggestion';
 
 /** Pictogramme et libellé d'un classement : rien n'est porté par la couleur seule. */
@@ -307,6 +303,10 @@ export function GLTrameBoard({
                 // Une flèche de l'équipe garde sa clé quand le verdict arrive : elle ne se
                 // retrace pas. Elle grandit depuis la carte de départ (`gl-veillee.css`).
                 const duReseau = f.classement === 'fixe' || f.classement === 'suggestion';
+                // Valeurs dynamiques passées en propriétés personnalisées seules (lues par
+                // `gl-tenir.css` et `gl-veillee.css`) : pas de style en ligne (garde
+                // `tests/inline-style-guard.test.js`).
+                const incertain = estIncertain(f.classement);
                 return (
                   <line
                     key={`${f.de}>${f.vers}${duReseau ? `:${f.classement}` : ''}`}
@@ -316,8 +316,9 @@ export function GLTrameBoard({
                     y2={b.y - dy * t}
                     className={`gl-trame-trait is-${f.classement}`}
                     style={{
-                      transformOrigin: `${x1}px ${y1}px`,
-                      ...(estIncertain(f.classement) ? TRAIT_INCERTAIN : null),
+                      '--gl-trame-origine': `${x1}px ${y1}px`,
+                      '--gl-trame-tirets': incertain ? EVIDENCE_HYPOTHESIS_DASH : undefined,
+                      '--gl-trame-opacite': incertain ? EVIDENCE_HYPOTHESIS_OPACITY : undefined,
                     }}
                     markerEnd={`url(#gl-trame-pointe-${f.classement})`}
                     vectorEffect="non-scaling-stroke"

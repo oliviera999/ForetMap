@@ -372,6 +372,8 @@
   animation: gl-veillee-pose 0.32s ease-out backwards;
 }
 .gl-trame-trait {
+  /* Point de départ du tracé : l'extrémité côté carte de départ, posée par GLTrameBoard. */
+  transform-origin: var(--gl-trame-origine, 0 0);
   animation: gl-veillee-trace 0.4s ease-out backwards;
 }
 .gl-trame-legende > li,

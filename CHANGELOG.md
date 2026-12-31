@@ -9,6 +9,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — Audit général du 31 décembre 2026
+
+Audit orchestré de l'application (bugs, incohérences, simplifications, éléments partagés, essais à l'écran) :
+[`docs/AUDIT_GENERAL_2026-12-31.md`](docs/AUDIT_GENERAL_2026-12-31.md).
+
+- **Outillage — deux tests étaient rouges sur `main`.** Le plateau de la Trame (G&L) portait un style en ligne de trop
+  depuis le lot « la veillée s'anime » : ses valeurs passent par des propriétés personnalisées, l'affichage ne change
+  pas. Le test des images de repli de l'intro G&L dépendait de ce qu'un serveur local avait déjà déposé dans
+  `uploads/` : il ne lit plus que des clés qui n'existent pas, et sa copie dans un second fichier est retirée.
+- **Outillage — sessions Claude Code sur le web.** L'amorçage chargeait la base à volumétrie réelle dans un schéma en
+  retard de 191 migrations et annonçait « compte prof semé » alors que le semis échouait. Il joue maintenant les
+  migrations avant de semer, et son message dit ce qui s'est réellement passé.
+
 ### Corrigé — G&L : au tableau, le tour se finit et les fouilles ne se perdent plus
 
 - **Le tour se clôt toujours depuis la projection.** Aux séances où le voile n'est pas encore ouvert, la dernière équipe
