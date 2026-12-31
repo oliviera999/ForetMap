@@ -89,9 +89,13 @@ function jouer(page, dire, { fill = 'none' } = {}) {
     images((y) => ({
       // Le bord du papier suit la baguette : l'ombre du bas revient quand la scène finit.
       clipPath: `inset(-${MARGE}px -${MARGE}px ${Math.round(hauteur - y)}px -${MARGE}px)`,
+      // Sans effet visible. Une découpe animée seule est peinte à part par Chromium, trois images en
+      // retard sur la baguette ; avec cette propriété, qu'il ne sait pas confier, il les garde ensemble.
+      outlineOffset: '0px',
     }));
-  const course = () =>
-    images((y) => ({ transform: `translateY(${Math.round(Math.max(0, y - ROULEAU))}px)` }));
+  // `top`, et non `transform`, pour la même raison : une baguette animée à part prendrait de l'avance
+  // et laisserait du texte derrière elle.
+  const course = () => images((y) => ({ top: `${Math.round(Math.max(0, y - ROULEAU))}px` }));
   const animations = [
     page.animate(decoupe(), { duration: duree, fill }),
     rouleau.animate(course(), { duration: duree, fill: 'both' }),
@@ -198,6 +202,8 @@ export function useGlParchemin(ref, { cle = '', ouvre = false, ferme = false } =
       page,
       () => [
         { t: 0, y: page.offsetHeight },
+        // La baguette remonte entière jusqu'en haut, puis s'efface.
+        { t: PARCHEMIN_FERME_MS * 0.85, y: Math.min(ROULEAU, page.offsetHeight) },
         { t: PARCHEMIN_FERME_MS, y: 0 },
       ],
       { fill: 'forwards' },

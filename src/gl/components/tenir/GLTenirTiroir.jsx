@@ -1,5 +1,7 @@
+import { GLCompteur } from '../GLCompteur.jsx';
 import { GLGemme } from '../GLGemme.jsx';
 import { useEffect, useRef, useState } from 'react';
+import { useSortieDouce } from '../../hooks/useGlTransitions.js';
 import { useOverlayHistoryBack } from '../../../shared/platform/useOverlayHistoryBack.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLRewardsPanel } from '../GLRewardsPanel.jsx';
@@ -132,11 +134,13 @@ export function GLTenirTiroir({
     };
   }, [ouvert, section]);
 
-  if (!ouvert) return null;
+  // Fermé, il glisse hors de l'écran avec ce qu'il montrait ; une question le retire d'un coup.
+  const { contenu: vue, sort } = useSortieDouce(ouvert ? { section } : null);
+  if (!vue) return null;
   // Le geste « Lire » ouvre le panneau sur le carnet, et sur lui seul ; sans carnet servi, le
   // tiroir retombe sur « L'équipe ».
-  const aTenir = section === 'a-tenir' && !!chasse?.carnet;
-  const lecture = aTenir || (section === 'carnet' && !!chasse?.carnet);
+  const aTenir = vue.section === 'a-tenir' && !!chasse?.carnet;
+  const lecture = aTenir || (vue.section === 'carnet' && !!chasse?.carnet);
   let nomDuPanneau = 'L’équipe';
   if (lecture) nomDuPanneau = aTenir ? NOM_DU_PANNEAU_A_TENIR : NOM_DU_PANNEAU_DE_LECTURE;
   const cases = casesEnPastilles(casesAVenir);
@@ -149,11 +153,13 @@ export function GLTenirTiroir({
   return (
     <aside
       id={id}
-      className="gl-tenir-tiroir"
+      className={`gl-tenir-tiroir${sort ? ' is-sortie' : ''}`}
       role="dialog"
       aria-label={nomDuPanneau}
       data-testid="gl-tenir-tiroir"
-      data-section={lecture ? section : 'equipe'}
+      data-section={lecture ? vue.section : 'equipe'}
+      inert={sort}
+      aria-hidden={sort ? 'true' : undefined}
     >
       {/* La lecture a son propre titre, celui du carnet : pas deux titres l'un sur l'autre. */}
       <header
@@ -218,7 +224,7 @@ export function GLTenirTiroir({
                     <span className="gl-tenir-bourse__nom">{b.entier}</span>
                     {b.gemmes != null ? (
                       <span className="gl-tenir-bourse__gemmes">
-                        <GLGemme /> {b.gemmes}
+                        <GLGemme /> <GLCompteur valeur={b.gemmes} />
                       </span>
                     ) : null}
                   </li>
@@ -260,7 +266,7 @@ export function GLTenirTiroir({
           ) : null}
           {reserve ? (
             <p className="gl-tenir-tiroir__reserve" data-testid="gl-tenir-reserve">
-              Réserve de la caravane : <GLGemme /> {reserve.power}
+              Réserve de la caravane : <GLGemme /> <GLCompteur valeur={reserve.power} />
               <span className="fm-visually-hidden">
                 {' '}
                 (les gains au-dessus du plafond y vont ; elle paie d’abord les sorts de l’équipe)

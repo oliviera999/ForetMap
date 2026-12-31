@@ -289,8 +289,9 @@ repart du début). À quatre présents, l'Assistante ou l'Assistant fait aussi l
 quatre, un élève peut porter deux rôles. Si vous notez une absence pendant l'ouverture (ou si l'équipe dit
 « Il manque quelqu'un ? »), la distribution se refait entre les présents. À la projection, « Les rôles du jour »
 s'affichent quand le tour s'ouvre (une colonne par équipe : la carte Job, le rôle et le prénom), jusqu'à « Passer
-en jeu » ; en projection pilotée, un toucher les ferme. Sur votre console, un volet « Rôles du
-jour » montre les quatre équipes : touchez « Échanger » sur un élève, puis sur un autre de la même équipe, et
+en jeu ». Les cartes sont distribuées équipe par équipe, en trois secondes et demie au plus. En projection pilotée, un
+toucher pendant la distribution pose toutes les cartes ; le toucher suivant ferme le panneau. Sur votre console, un
+volet « Rôles du jour » montre les quatre équipes : touchez « Échanger » sur un élève, puis sur un autre de la même équipe, et
 les deux échangent leurs rôles pour ce tour (la séance suivante repart du calcul). Sur la tablette, la plaque dit qui
 porte le rôle du geste (« Gestionnaire, à toi : Inès »), le tiroir « L'équipe » liste les rôles du jour, et « Mon
 sac » d'un élève lui dit « Aujourd'hui, tu es Secrétaire : tu lis les pages et tu les fais tenir. ». Le prénom, jamais le nom de famille ; rien au journal.

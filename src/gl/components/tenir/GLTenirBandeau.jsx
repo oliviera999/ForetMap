@@ -4,6 +4,7 @@ import { GLSablier } from './GLSablier.jsx';
 import { titreDuTour } from '../../constants/tenirPhases.js';
 import { boursesDeLEquipe } from '../../utils/glTenirMoment.js';
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
+import { GLCompteur } from '../GLCompteur.jsx';
 import { GLGemme } from '../GLGemme.jsx';
 import { GL_ICONE_VOILE } from '../../utils/glTableDeJeu.js';
 
@@ -100,7 +101,7 @@ export function GLTenirBandeau({
                 <span className="gl-tenir-bourse__nom">{b.nom}</span>
                 {b.gemmes != null ? (
                   <span className="gl-tenir-bourse__gemmes">
-                    <GLGemme /> {b.gemmes}
+                    <GLGemme /> <GLCompteur valeur={b.gemmes} />
                   </span>
                 ) : null}
               </li>

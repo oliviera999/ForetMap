@@ -1,0 +1,130 @@
+/*
+ * Les petites transitions de « Tenir à deux » (`useGlTransitions`) : une petite carte glisse en
+ * fondu, le tiroir « L'équipe » glisse depuis son bord, un nombre défile. Sans mouvement, tout
+ * paraît d'un coup.
+ */
+@keyframes gl-carte-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.8em) scale(0.97);
+  }
+}
+@keyframes gl-carte-part {
+  to {
+    opacity: 0;
+    transform: translateY(-0.6em) scale(0.98);
+  }
+}
+@keyframes gl-fondu-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gl-fondu-part {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Les dés et le verdict, à la projection. */
+.gl-projection-des,
+.gl-projection-verdict {
+  animation: gl-carte-arrive 0.28s ease-out;
+}
+.gl-projection-des.is-sortie,
+.gl-projection-verdict.is-sortie {
+  animation: gl-carte-part 0.22s ease-in forwards;
+}
+
+/* La péripétie : le décor d'abord, puis le texte se déroule (`useGlParchemin`). */
+.gl-peripetie-overlay.is-en-scene {
+  animation: gl-fondu-arrive 0.35s ease-out;
+}
+.gl-peripetie-overlay.is-decor [data-parchemin='page'] {
+  visibility: hidden;
+}
+.gl-peripetie-overlay.is-sortie {
+  animation: gl-fondu-part 0.3s ease-in forwards;
+  pointer-events: none;
+}
+
+/*
+ * Le tiroir « L'équipe » glisse depuis son bord. La découpe avance avec lui : il ne déborde pas de
+ * l'écran d'équipe, posé au milieu de la page au poste du prof.
+ */
+@keyframes gl-tiroir-entre {
+  from {
+    clip-path: inset(0 -40px 0 100%);
+    transform: translateX(-100%);
+  }
+  to {
+    clip-path: inset(0 -40px 0 0);
+    transform: none;
+  }
+}
+aside.gl-tenir-tiroir {
+  animation: gl-tiroir-entre 0.26s cubic-bezier(0.33, 1, 0.68, 1);
+}
+/* Un autre nom que l'entrée : la même animation, à rebours, ne repartirait pas. */
+@keyframes gl-tiroir-sort {
+  from {
+    clip-path: inset(0 -40px 0 0);
+  }
+  to {
+    clip-path: inset(0 -40px 0 100%);
+    transform: translateX(-100%);
+  }
+}
+aside.gl-tenir-tiroir.is-sortie {
+  animation: gl-tiroir-sort 0.22s ease-in forwards;
+  pointer-events: none;
+}
+
+/* Un nombre défile (`GLCompteur`) : la découpe garde la ligne de base du texte. */
+.gl-compteur {
+  display: inline-block;
+  clip-path: inset(0);
+  font-variant-numeric: tabular-nums;
+}
+.gl-compteur__nombre {
+  position: relative;
+  display: inline-block;
+}
+/* L'ancien nombre, juste avant ou juste après le nouveau : la bande glisse d'un cran. */
+.gl-compteur__nombre:is(.is-monte, .is-descend)::before {
+  content: attr(data-quitte) / '';
+  position: absolute;
+  right: 0;
+}
+.gl-compteur__nombre.is-monte::before {
+  bottom: 100%;
+}
+.gl-compteur__nombre.is-descend::before {
+  top: 100%;
+}
+.gl-compteur__nombre.is-monte {
+  animation: gl-compteur-monte 0.22s ease-out;
+}
+.gl-compteur__nombre.is-descend {
+  animation: gl-compteur-descend 0.22s ease-out;
+}
+@keyframes gl-compteur-monte {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes gl-compteur-descend {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-projection-des,
+  .gl-projection-verdict,
+  .gl-peripetie-overlay.is-en-scene,
+  aside.gl-tenir-tiroir,
+  .gl-compteur__nombre {
+    animation: none;
+  }
+}

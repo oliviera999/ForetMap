@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useFonduDeLaCarte } from '../../hooks/useGlTransitions.js';
 import { EmptyState } from '../../../shared/components/EmptyState.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLTourDesSaisie } from '../mj/GLTourDesSaisie.jsx';
@@ -181,6 +183,14 @@ export function GLTenirMoment({
   const vignette = aUnRole ? vignetteDeRole(moment.gestePlaque, effectif, peuple) : null;
   const prenomDuRole = aUnRole ? prenomsDuGeste(rolesDuJour, moment.gestePlaque, effectif) : null;
   const imageDuRole = useIconePeinte(vignette?.cle || null);
+  // La question, son retour et les dés ont leur propre entrée.
+  const carteRef = useRef(null);
+  useFonduDeLaCarte(
+    carteRef,
+    desEnCours ? 'des' : `${moment?.etat}:${moment?.fouille ? 'fouille' : moment?.geste || ''}`,
+    { sauf: !!desEnCours || ['question', 'retour'].includes(moment?.etat) },
+  );
+
   if (!moment) return null;
   const { etat } = moment;
   const numeroJet = jetEnSuspens ? numeroCase(jetEnSuspens.index) : null;
@@ -681,6 +691,7 @@ export function GLTenirMoment({
       ) : null}
       {corps ? (
         <div
+          ref={carteRef}
           className="gl-tenir-moment__carte"
           data-parchemin="page"
           data-gl-cible-rouleau="carte"
@@ -733,16 +744,15 @@ export function GLTenirMoment({
           <GLIndicesCaravane carnet={chasse?.carnet} taille="liste" />
         </section>
       ) : null}
-      {etat === 'peripetie' && !desEnCours ? (
-        <GLPeripetieOverlay
-          peripetie={peripetie}
-          teamName={teamName}
-          onPasser={onPasserPeripetie}
-          busy={occupe}
-          table={table}
-          monde={monde}
-        />
-      ) : null}
+      {/* Toujours montée : elle sait ce qui était déjà là, et se renroule en partant. */}
+      <GLPeripetieOverlay
+        peripetie={etat === 'peripetie' && !desEnCours ? peripetie : null}
+        teamName={teamName}
+        onPasser={onPasserPeripetie}
+        busy={occupe}
+        table={table}
+        monde={monde}
+      />
     </section>
   );
 }

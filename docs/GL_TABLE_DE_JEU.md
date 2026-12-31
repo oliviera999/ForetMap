@@ -667,7 +667,7 @@ qu'il a déjà reçue.
 
 | Brique                                                   | Rôle                                                                                                                                    |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/gl/hooks/useGlParchemin.js`                         | déroule, renroule, finit au toucher ; un morceau marqué `data-deplier` attend son tour (l'énoncé, une pause, puis chaque réponse)       |
+| `src/gl/hooks/useGlParchemin.js`                         | déroule, renroule, finit au toucher ; repères `data-parchemin` (`page`, `enonce`, `ligne`) : l'énoncé, une pause, puis chaque réponse   |
 | `useGlChasse({ enScene })`                               | garde la question reçue pendant la scène : `trouvaille`, puis `montrerQuestion` (au plus tard `TROUVAILLE_MS`, 2,2 s) ; `ferme` ensuite |
 | `useGlQuestionDeCase({ enScene })`                       | la question de case se déroule et se renroule aussi, sans l'oiseau                                                                      |
 | `GLRouleauTrouve`                                        | le rouleau qui sort du point fouillé et vole jusqu'à la place de la question                                                            |
@@ -678,6 +678,28 @@ qu'il a déjà reçue.
 Toujours : un toucher passe la scène, une minuterie la finit seule, le geste du prof reste utilisable, un écran rechargé
 ne rejoue rien. Mouvement réduit ou navigateur sans `Element.animate` : tout paraît d'un coup.
 Pendant que l'oiseau vole, le plateau reste net ; il ne se floute qu'avec la question.
+
+La baguette avance par `top`, et la découpe anime aussi `outline-offset`, sans effet visible : ainsi Chromium peint les
+deux ensemble. Animée seule, une découpe est peinte à part, environ 45 ms en retard sur la baguette, et du texte restait
+visible derrière elle (mesuré à l'écran le 31/12/2026).
+
+### Les petites transitions
+
+Une petite carte glisse en fondu. Tout passe par `src/gl/hooks/useGlTransitions.js` et
+`src/gl/styles/gl-transitions.css`.
+
+| Brique                      | Rôle                                                                                                                    |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `useVientDArriver`          | vrai pour ce qui paraît après la première lecture : un écran rechargé ne rejoue rien                                    |
+| `useSortieDouce`            | garde le contenu le temps de sa sortie (`SORTIE_MS`, 220 ms) ; coupé net dès qu'une autre surcouche prend la place      |
+| `useFonduDeLaCarte`         | la carte du moment passe en fondu d'un état à l'autre (260 ms) ; le papier reste, les boutons se touchent tout de suite |
+| `useCompteur`, `GLCompteur` | les gemmes défilent une à une ; la jauge de Lumière se remplit depuis son total d'avant                                 |
+
+- **Rôles du jour** : `donneDesRoles` dit quand part chaque carte, équipe par équipe, en 3,4 s au plus. En projection
+  pilotée, un toucher pendant la distribution pose toutes les cartes ; le suivant ferme.
+- **Péripétie** : le décor seul 0,7 s (0,3 s sans image), puis la carte se déroule. Le compte à rebours ne l'attend pas.
+- **Dés et verdict** : entrée 0,28 s, sortie 0,22 s. La sortie ne retient ni le pion, ni le geste suivant (`DEC-130`).
+- **Tiroir « L'équipe »** : il glisse depuis son bord, et ne se touche plus dès qu'il repart.
 
 ### La page arrachée
 
@@ -718,6 +740,7 @@ présentation `projection`, et la projection ne reçoit jamais `fouilleMode`.
 | `tests-ui/gl/GLChasseLayer.test.jsx`                                       | plus de disque, sonde en plume, reprise autour d'une page tenue, oiseau (pack, silhouette, réduit) ; `derniereEmpreinte`, vieillissement, étiquette en projection 5 s (L2) |
 | `tests-ui/gl/GLPageArrachee.test.jsx`                                      | une fois par page, pas chez une autre équipe, mouvement réduit, jamais au-dessus d'une question                                                                            |
 | `tests-ui/gl/useGlParchemin.test.jsx`, `GLRouleauTrouve.test.jsx`          | déroulé, renroulé, toucher, mouvement réduit ; le rouleau part du point fouillé                                                                                            |
+| `tests-ui/gl/useGlTransitions.test.jsx`                                    | rôles, péripétie, dés, verdict, tiroir, carte du moment, compteurs, Lumière ; rechargement, mouvement réduit, question qui coupe une sortie                                |
 | `tests-ui/gl/useCarteEnScene.test.jsx`, `glTrouvaille.test.js`             | la carte de clôture, sa scène, le rechargement ; les temps de l'oiseau                                                                                                     |
 | `e2e/gl-parchemin.spec.js`                                                 | l'ordre à l'écran (tablette et tableau), le toucher qui passe, la clôture, le rechargement                                                                                 |
 | `tests-ui/gl/GLGameBoard.test.jsx`                                         | reflet, lanterne, loupe (appui long, toucher bref, glisser dehors), projection                                                                                             |

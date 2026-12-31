@@ -1,3 +1,4 @@
+import { GLCompteur } from './GLCompteur.jsx';
 import { GLGemme } from './GLGemme.jsx';
 import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
@@ -32,7 +33,10 @@ export function GLVitalityCounts({
         title={gemmesSeules ? GEMMES_HELP : POWER_HELP}
         aria-label={gemmesSeules ? GEMMES_HELP : POWER_HELP}
       >
-        <GLGemme /> <span className="gl-vitality-count-value">{Number(power) || 0}</span>
+        <GLGemme />{' '}
+        <span className="gl-vitality-count-value">
+          <GLCompteur valeur={Number(power) || 0} />
+        </span>
       </span>
       {showHint ? (
         <small className="gl-hint gl-vitality-hint">

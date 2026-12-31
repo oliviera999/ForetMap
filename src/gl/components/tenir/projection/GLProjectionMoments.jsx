@@ -128,6 +128,7 @@ export function GLProjectionMoments({
       />
       {/* La péripétie attend la fin des dés qui l'ont amenée (même rechargement). */}
       <GLPeripetieOverlay
+        pret={pret}
         peripetie={courant ? null : peripetie}
         teamName={peripetie ? nomDe(peripetie.teamId) : ''}
         passable={peripetiePassable}

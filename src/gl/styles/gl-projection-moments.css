@@ -128,6 +128,31 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* La donne : le panneau paraît, puis les cartes arrivent d'en haut, équipe par équipe. */
+.gl-projection-roles.is-en-scene {
+  animation: gl-fondu-arrive 0.3s ease-out;
+}
+.gl-projection-roles.is-en-scene .gl-projection-roles__scene {
+  animation: gl-carte-arrive 0.4s ease-out;
+}
+.gl-projection-roles.is-donne .gl-projection-roles__role {
+  animation: gl-role-se-pose 0.38s cubic-bezier(0.33, 1, 0.68, 1) var(--gl-donne, 0s) both;
+}
+@keyframes gl-role-se-pose {
+  from {
+    opacity: 0;
+    transform: translate(0.6em, -2.2em) rotate(5deg) scale(1.12);
+  }
+}
+.gl-projection-roles.is-sortie {
+  animation: gl-fondu-part 0.22s ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-projection-roles,
+  .gl-projection-roles :is(.gl-projection-roles__scene, .gl-projection-roles__role) {
+    animation: none;
+  }
+}
 /* 4:3 (le vidéoprojecteur d'Oliv, DEC-143) : deux équipes par rangée, cartes plus petites. */
 @media (max-aspect-ratio: 4/3) {
   .gl-projection-roles__equipes,

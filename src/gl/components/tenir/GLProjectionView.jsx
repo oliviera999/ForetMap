@@ -72,6 +72,7 @@ import { GLProjectionGesteDuProf, gesteDuProf } from './projection/GLProjectionG
 import { useProjectionPilote } from '../../hooks/useProjectionPilote.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { parcheminAnimable, useGlParchemin } from '../../hooks/useGlParchemin.js';
+import { useCompteur } from '../../hooks/useGlTransitions.js';
 import { TROUVAILLE_MS, oiseauLePlusRecent, pagesGagneesCeTour } from '../../utils/glTrouvaille.js';
 import { useGlTenirTour } from '../../hooks/useGlTenirTour.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
@@ -1298,6 +1299,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           jeu ; en pilotée, un toucher le ferme. Les prénoms de la classe, jamais un nom de
           famille. */}
         <GLProjectionRolesDuJour
+          pret={Boolean(state && tour)}
           round={round}
           equipesDuTour={tour?.teams || []}
           teams={teams}
@@ -1472,6 +1474,7 @@ function ProjectionEquipe({
 function ProjectionLumiere({ total, palier }) {
   const max = Math.max(1, Number(palier) || 1);
   const valeur = Math.max(0, Math.min(max, Number(total) || 0));
+  const montree = useCompteur(valeur, { ms: 1200 });
   return (
     <div className="gl-projection__lumiere" data-testid="gl-projection-lumiere">
       <span className="gl-projection__lumiere-titre">
@@ -1480,7 +1483,7 @@ function ProjectionLumiere({ total, palier }) {
           {total} / {palier}
         </span>
       </span>
-      <progress max={max} value={valeur} aria-label="Lumière de la caravane" />
+      <progress max={max} value={montree} aria-label="Lumière de la caravane" />
     </div>
   );
 }

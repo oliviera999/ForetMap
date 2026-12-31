@@ -330,6 +330,8 @@ test.describe('GL — roles-1 : les rôles du jour, distribués par l’app', ()
     const moment = page.getByTestId('gl-projection-roles');
     await attendre(page, (timeout) => expect(moment).toBeVisible({ timeout }));
     await expect(moment).toHaveAttribute('role', 'button');
+    // Pendant la donne, un toucher pose les cartes sans fermer ; le suivant ferme.
+    await expect(moment).not.toHaveClass(/is-donne/);
     await page.screenshot({ path: `${CAPTURES}/pilotee-roles-1024x768.png` });
     await moment.click();
     await expect(moment).toHaveCount(0);

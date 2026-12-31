@@ -3,8 +3,8 @@
 **But :** la fouille qui trouve une page laisse voir l'oiseau avant sa question, et la carte de fin de tour se déroule au
 lieu d'apparaître d'un coup.
 
-**Validé par l'utilisateur le 31/12/2026** : lots 1 et 2. Les lots 3 (rôles du jour, péripétie, dés, verdict) et 4
-(transitions de la tablette, compteurs) attendent son avis sur le rythme.
+**Validé par l'utilisateur le 31/12/2026** : lots 1 et 2, puis, le rythme vu en vidéo, les lots 3 (rôles du jour,
+péripétie, dés, verdict) et 4 (transitions de la tablette, compteurs).
 
 ## Approches
 
@@ -22,13 +22,17 @@ lieu d'apparaître d'un coup.
 
 ## Déroulé
 
-| Moment             | Durée                                                                                       |
-| ------------------ | ------------------------------------------------------------------------------------------- |
-| Fouille qui trouve | vol 0,9 s, il creuse 0,6 s, il saute de joie ; un rouleau sort du point ; question à 2,2 s  |
-| Question           | énoncé 0,45 s, pause 0,35 s, puis une réponse toutes les 0,2 s                              |
-| Réponse donnée     | le parchemin se renroule (0,3 s)                                                            |
-| Page trouvée       | elle vole jusqu'à **son** jeton, qui brille                                                 |
-| Clôture du tour    | le plateau s'efface 0,45 s, parchemin 0,9 s, jetons un à un, ceux du tour en dernier, défis |
+| Moment                                | Durée                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Fouille qui trouve                    | vol 0,9 s, il creuse 0,6 s, il saute de joie ; un rouleau sort du point ; question à 2,2 s  |
+| Question                              | énoncé 0,45 s, pause 0,35 s, puis une réponse toutes les 0,2 s                              |
+| Réponse donnée                        | le parchemin se renroule (0,3 s)                                                            |
+| Page trouvée                          | elle vole jusqu'à **son** jeton, qui brille                                                 |
+| Rôles du jour                         | les cartes partent équipe par équipe, toutes posées en 3,4 s au plus                        |
+| Péripétie                             | le décor seul 0,7 s, puis le parchemin 0,9 s ; elle se renroule en partant                  |
+| Dés, verdict, carte du moment, tiroir | entrée et sortie de 0,2 à 0,3 s                                                             |
+| Gemmes, Lumière                       | le nombre défile ; la jauge se remplit depuis son total d'avant                             |
+| Clôture du tour                       | le plateau s'efface 0,45 s, parchemin 0,9 s, jetons un à un, ceux du tour en dernier, défis |
 
 ## Tâches
 
@@ -40,6 +44,9 @@ lieu d'apparaître d'un coup.
 5. Projection : commande, question lue, carte neutre (`useTrouvailleLue` en lecture seule).
 6. Fin de tour : `GLProjectionCarte`, `useCarteEnScene`, jetons rangés (`pagesGagneesCeTour`), éclat du jeton.
 7. Docs, `CHANGELOG.md`, e2e avec vidéo, relecture des garde-fous, PR en brouillon.
+8. Lot 3 : `useGlTransitions.js` (`useVientDArriver`, `useSortieDouce`), rôles distribués (`donneDesRoles`), péripétie,
+   dés, verdict, jauge de Lumière.
+9. Lot 4 : fondu de la carte du moment (`useFonduDeLaCarte`), tiroir, `GLCompteur`.
 
 ## Cas à surveiller
 
@@ -48,3 +55,5 @@ lieu d'apparaître d'un coup.
 - Une relecture partie avant la fouille ne ramène pas l'oiseau en arrière.
 - Le bilan Lumière et la clôture arrivent ensemble : la carte attend la fin du bilan pour se dérouler.
 - La carte est ouverte puis fermée pendant qu'elle se déroule.
+- Une question arrive pendant qu'une petite carte s'en va : la carte est coupée net, rien ne reste au-dessus.
+- Le prof touche le panneau des rôles pendant la distribution : les cartes se posent, le panneau ne se ferme pas encore.

@@ -10,7 +10,11 @@ vi.mock('../../src/gl/assets/index.js', async (importOriginal) => {
   };
 });
 
-import { GLPeripetieOverlay } from '../../src/gl/components/tenir/GLPeripetieOverlay.jsx';
+import {
+  GLPeripetieOverlay,
+  PERIPETIE_DECOR_MS,
+} from '../../src/gl/components/tenir/GLPeripetieOverlay.jsx';
+import { brancherLesAnimations } from './animationsDeTest.js';
 import {
   GLSpellCastEffectParams,
   neededParams,
@@ -126,6 +130,24 @@ describe('GLPeripetieOverlay', () => {
     beforeEach(() => {
       imgMock.mockReset();
       imgMock.mockImplementation(() => null);
+    });
+
+    test('elle arrive : le décor peint se voit seul un moment, puis la carte se déroule', () => {
+      vi.useFakeTimers();
+      const animations = brancherLesAnimations();
+      imgMock.mockImplementation((cle) =>
+        cle === 'joie_savane_balade-matriarche-suricates' ? '/uploads/savane.webp' : null,
+      );
+      const ecran = (p) => <GLPeripetieOverlay peripetie={p} table monde={savane} />;
+      const { rerender } = render(ecran(null));
+      rerender(ecran(peripetie));
+      act(() => vi.advanceTimersByTime(PERIPETIE_DECOR_MS - 1));
+      expect(screen.getByTestId('gl-peripetie-overlay')).toHaveClass('is-decor');
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByTestId('gl-peripetie-overlay')).not.toHaveClass('is-decor');
+      expect(animations.jouees[0].el).toBe(screen.getByTestId('gl-peripetie-carte'));
+      animations.debrancher();
+      vi.useRealTimers();
     });
 
     test('avec scène : l’image en fond, le texte sur une carte de parchemin ; 30 s et « On passe » inchangés', () => {
