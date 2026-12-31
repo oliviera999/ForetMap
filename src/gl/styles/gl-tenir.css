@@ -4546,14 +4546,15 @@
     opacity: 1;
   }
 }
-/* En projection seulement : « Licornes A : tiède », 5 s, sur parchemin, au-dessus de la plume.
-   Les marges en % se rapportent à la largeur du plateau, comme la taille de la plume (5,6 %). */
+/* En projection seulement : « Licornes A : tiède », 5 s, sur parchemin, sous l'oiseau posé (tout
+   en bas, au-dessus de lui). Les marges en % se rapportent à la largeur du plateau, comme la
+   taille de l'oiseau (10 %) : elles ne cachent jamais sa tête. */
 .gl-plume-etiquette {
   position: absolute;
   left: var(--gl-plume-x);
   top: var(--gl-plume-y);
   translate: -50% -100%;
-  margin-top: -6.4%;
+  margin-top: -10.4%;
   z-index: 8;
   padding: 0.15em 0.6em;
   border: 2px solid var(--gl-filet, var(--line-parchment-strong));
@@ -4566,11 +4567,13 @@
   line-height: 1.2;
   white-space: nowrap;
 }
-/* Près d'un bord du plateau, l'étiquette ne sort pas du cadre. */
+/* Tout en haut, l'oiseau se pose plus bas que la plume (même calcul dans `gl-oiseau.css`). */
 .gl-plume-etiquette--dessous {
+  top: max(var(--gl-plume-y), calc(var(--gl-kraa-haut, 0%) + clamp(4.32rem, 17.2%, 9.6rem)));
   translate: -50% 0;
   margin-top: 1%;
 }
+/* Près d'un côté du plateau, l'étiquette ne sort pas du cadre. */
 .gl-plume-etiquette--gauche {
   translate: -0.6em -100%;
 }

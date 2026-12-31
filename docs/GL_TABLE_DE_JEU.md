@@ -604,11 +604,11 @@ d'équipe, la tablette et le bloc du poste) et le transmet au calque, avec `proj
   `is-ancienne` — `scale: 0.7` vers son pied, opacité 0,5, sans halo.
 - **Dernière fouille** : la plus récente du tour (`derniereEmpreinte(empreintes, tourCourant)`,
   plus grand `id` du tour) prend `is-derniere` : un anneau d'or cerné d'encre qui pulse deux fois
-  (2 × 0,8 s) puis reste. En projection seulement, une étiquette sur parchemin au-dessus de la
-  plume, `{équipe} : {froid|tiède|chaud|une page|déjà trouvée}` (mots de `PLUME_TITRES`), 5 s
+  (2 × 0,8 s) puis reste. En projection seulement, une étiquette sur parchemin sous
+  l'oiseau posé, `{équipe} : {froid|tiède|chaud|une page|déjà trouvée}` (mots de `PLUME_TITRES`), 5 s
   (`ETIQUETTE_MS`) après son apparition (clé : `id` de l'empreinte). Rien ne s'annonce au premier
   rendu ni quand le tour arrive après le carnet (un rechargement ne rejoue rien), ni pour une
-  empreinte d'un tour passé. Près du bord haut (moins de 18 %), l'étiquette passe sous la plume ;
+  empreinte d'un tour passé. Tout en bas (plus de 82 %), l'étiquette passe au-dessus de l'oiseau ;
   près d'un côté (moins de 12 %), elle s'aligne sur elle. Mouvement réduit : anneau fixe,
   étiquette 5 s.
 - **Table coupée** (disque) : un halo `gl-chasse-halo` sous chaque disque du tour, opacité 0,5

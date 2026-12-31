@@ -10,8 +10,8 @@ export const REPRISE_RAYON = 6;
 export const REPRISE_MS = 1000;
 /** Durée de l'étiquette de la dernière fouille, en projection (lot L2 du tableau). */
 export const ETIQUETTE_MS = 5000;
-/** Plume à moins de 18 % du haut du plateau : l'étiquette passe dessous (elle sortirait du cadre). */
-const ETIQUETTE_BORD_HAUT = 18;
+/** L'étiquette se lit sous l'oiseau posé ; passé 82 % de la hauteur, elle sortirait du cadre : dessus. */
+const ETIQUETTE_BORD_BAS = 82;
 /** Plume à moins de 12 % d'un côté : l'étiquette s'aligne sur elle au lieu de se centrer. */
 const ETIQUETTE_BORD_COTE = 12;
 /** Demi-largeur du voile autour du chemin recouvert (même trait que `GLVoileLayer`). */
@@ -98,8 +98,8 @@ const centreDePage = (page) => ({
  *
  * **Lisible de loin** (lot L2 du tableau) : avec le numéro du tour servi (`tourCourant`), les
  * empreintes des tours passés vieillissent (plus petites, pâlies, sans halo) et la dernière du
- * tour porte un anneau ; en projection, elle s'annonce 5 s (« Licornes A : tiède ») au-dessus
- * de sa plume — seulement quand elle apparaît, jamais au rechargement. Table coupée : le
+ * tour porte un anneau ; en projection, elle s'annonce 5 s (« Licornes A : tiède ») sous
+ * l'oiseau posé — seulement quand elle apparaît, jamais au rechargement. Table coupée : le
  * disque garde le halo et le vieillissement.
  *
  * @param {object} props
@@ -245,7 +245,7 @@ export function GLChasseLayer({
           <div
             className={[
               'gl-plume-etiquette',
-              annoncee.y < ETIQUETTE_BORD_HAUT ? 'gl-plume-etiquette--dessous' : '',
+              annoncee.y < ETIQUETTE_BORD_BAS ? 'gl-plume-etiquette--dessous' : '',
               annoncee.x < ETIQUETTE_BORD_COTE ? 'gl-plume-etiquette--gauche' : '',
               annoncee.x > 100 - ETIQUETTE_BORD_COTE ? 'gl-plume-etiquette--droite' : '',
             ]
@@ -253,7 +253,11 @@ export function GLChasseLayer({
               .join(' ')}
             data-testid="gl-plume-etiquette"
             data-empreinte-id={annoncee.id}
-            style={{ '--gl-plume-x': `${annoncee.x}%`, '--gl-plume-y': `${annoncee.y}%` }}
+            style={{
+              '--gl-plume-x': `${annoncee.x}%`,
+              '--gl-plume-y': `${annoncee.y}%`,
+              '--gl-kraa-haut': `${haut}%`,
+            }}
           >
             {[
               teamName.get(Number(annoncee.e.teamId)),

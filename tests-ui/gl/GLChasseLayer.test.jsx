@@ -379,6 +379,30 @@ describe('GLChasseLayer — les plumes se lisent de loin (lot L2 du tableau)', (
     expect(etiquette.textContent).toBe('Licornes A : chaud');
   });
 
+  test.each([
+    [0.5, true],
+    [0.9, false],
+  ])('à %s de la hauteur, l’étiquette ne cache pas l’oiseau', (y, dessous) => {
+    const debut = empreintes.slice(0, 2);
+    const calque = (liste) => (
+      <GLChasseLayer
+        carnet={carnet(liste)}
+        teams={teams}
+        table
+        projection
+        tourCourant={3}
+        haut={10.2}
+      />
+    );
+    const { rerender } = render(calque(debut));
+    rerender(
+      calque([...debut, { id: 12, teamId: 7, roundNumber: 3, x: 0.5, y, verdict: 'froid' }]),
+    );
+    const etiquette = screen.getByTestId('gl-plume-etiquette');
+    expect(etiquette.classList.contains('gl-plume-etiquette--dessous')).toBe(dessous);
+    expect(etiquette.style.getPropertyValue('--gl-kraa-haut')).toBe('10.2%');
+  });
+
   test('hors projection (tablette) : l’anneau, jamais d’étiquette', () => {
     const debut = empreintes.slice(0, 2);
     const { rerender } = render(
