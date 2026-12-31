@@ -2,7 +2,7 @@
 <html lang="fr"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Gnomes &amp; Licornes — Le carnet de Selene</title>
+<title>Gnomes &amp; Licornes — Le carnet de Sélène</title>
 
 <!-- Polices hébergées en local (hors-ligne) -->
 <style>/* Polices hébergées en local — Gnomes & Licornes */
@@ -436,7 +436,7 @@ body.dir-cinema .scene.finale .textwrap{align-items:center;text-align:center;pad
   </div>
   <div class="o-sub">une boîte vous a été confiée</div>
   <h1>Gnomes <span class="amp">&amp;</span> Licornes</h1>
-  <div class="o-cred">le carnet de Selene — recopié par le copiste</div>
+  <div class="o-cred">le carnet de Sélène — pour la classe qui viendra</div>
   <button id="open-btn">Ouvrir la boîte</button>
   <div class="o-foot">jeu pédagogique d'écologie · cycle 3</div>
 </div>
@@ -452,52 +452,52 @@ body.dir-cinema .scene.finale .textwrap{align-items:center;text-align:center;pad
 const GAME_URL = ""; // intégration ForetMap : postMessage uniquement
 
 const IMAGES = {
-  boite:"assets/img/boite.png", copiste:"assets/img/copiste.png", carnet:"assets/img/carnet.png",
-  miroir:"assets/img/miroir.png", selene:"assets/img/selene.png", corbeau:"assets/img/corbeau.png",
-  souffle:"assets/img/souffle.png", seuil:"assets/img/seuil.png", bienvenue:"assets/img/bienvenue.png",
+  boite:"assets/img/boite.webp", copiste:"assets/img/copiste.webp", carnet:"assets/img/carnet.webp",
+  miroir:"assets/img/miroir.webp", selene:"assets/img/selene.webp", corbeau:"assets/img/corbeau.webp",
+  souffle:"assets/img/souffle.webp", seuil:"assets/img/seuil.webp", bienvenue:"assets/img/bienvenue.webp",
 };
 
 /* ===========================================================
-   LA SÉQUENCE — texte fidèle au Livre de Selene
+   LA SÉQUENCE — copie de secours de data/gl/intro.default.json,
+   montrée si /api/gl/content/intro ne répond pas (tests/gl-intro-secours.test.js)
    kb = [x%, y%] cible du Ken Burns (cadrage choisi par image)
    =========================================================== */
 const SCENES = [
-  { id:"boite", voice:"copiste", kicker:"avant d'ouvrir",
-    text:"Cette boîte m'est tombée dessus. Une morte, un carnet qui s'efface, des feuillets dans tous les sens.",
-    kb:[-3,-2], kb0:[2,1], hold:2600, tag:"[1] La boîte oubliée" },
+  { id:"boite", voice:"passeur", kicker:"ici, maintenant",
+    text:"Quelque chose ne va pas, ici. La plante du rebord a pâli. Les couleurs s'en vont.",
+    kb:[-2,1], kb0:[2,-1], hold:2900, tag:"[1] La classe qui pâlit" },
 
-  { id:"copiste", voice:"copiste", kicker:"celui qui recopie",
-    text:"Je recopie quand même. Les blancs que tu verras ne sont pas des erreurs — ce sont des morceaux que le Souffle a mangés avant moi.",
-    kb:[3,-1], kb0:[-2,1], hold:3000, tag:"[2] Le copiste à sa table" },
+  { id:"copiste", voice:"passeur", kicker:"avant d'ouvrir",
+    text:"Et puis cette boîte, un matin, sur la table. Sur le couvercle : pour la classe qui viendra.",
+    kb:[-3,-2], kb0:[2,1], hold:2600, tag:"[2] La boîte" },
 
   { id:"carnet", voice:"selene", kicker:"la première page de la boîte",
     text:"Des noms s'effacent. J'en ai tenu autant que j'ai pu. Il en reste beaucoup, et moi, je ne peux plus.",
     kb:[-2,1], kb0:[2,-1], hold:1600, erase:true, tag:"[3] Le carnet qui s'efface" },
 
-  { id:"miroir", voice:"selene", kicker:"comment on passe",
-    text:"Ne vous regardez pas dans la plaque. Regardez au travers.",
-    kb:[3,-2], kb0:[-2,1], hold:2800, tag:"[4] La plaque-miroir (le passage)" },
+  { id:"miroir", voice:"selene", kicker:"celle qui est passée avant",
+    text:"Je m'appelle Sélène. Je suis seulement passée par là avant vous.",
+    kb:[-2,-2], kb0:[2,1], hold:2800, tag:"[4] Sélène, la voyageuse" },
 
-  { id:"selene", voice:"selene", kicker:"celle qui est passée avant",
-    text:"Je m'appelle Selene. Je suis seulement passée par là avant vous.",
-    kb:[-2,-2], kb0:[2,1], hold:2800, tag:"[5] Selene, la voyageuse" },
+  { id:"selene", voice:"passeur", kicker:"de l'équateur au pôle",
+    text:"Elle a marché de la chaleur de l'équateur jusqu'à la glace du pôle. Puis son carnet est revenu, à moitié effacé.",
+    kb:[3,1], kb0:[-3,-1], hold:2900, tag:"[5] Le carnet revient" },
 
-  { id:"corbeau", voice:"copiste", kicker:"de l'équateur au pôle",
-    text:"Elle a marché de la chaleur de l'équateur jusqu'à la glace du pôle. Puis son carnet est revenu seul, à moitié vide.",
-    kb:[3,1], kb0:[-3,-1], hold:2900, tag:"[6] Le corbeau messager" },
+  { id:"corbeau", voice:"selene", kicker:"ce qu'il reste à trouver",
+    text:"Mes pages sont restées là-bas, sur la route. Il faut des yeux neufs pour les retrouver.",
+    kb:[2,-2], kb0:[-2,1], hold:2900, tag:"[6] Les pages perdues sur la route" },
 
-  { id:"souffle", voice:"passeur", kicker:"ici, maintenant",
-    text:"Quelque chose ne va pas. Et ça commence ici, chez nous.",
-    kb:[-2,1], kb0:[2,-1], hold:2900, tag:"[7] Les signes du Souffle" },
+  { id:"souffle", voice:"selene", kicker:"comment on passe",
+    text:"Ne vous regardez pas dans la plaque. Regardez au travers. Votre Passeur, lui, reste à la porte.",
+    kb:[3,-2], kb0:[-2,1], hold:2900, tag:"[7] La plaque polie" },
 
   { id:"seuil", voice:"selene", kicker:"votre tour",
     text:"Choisissez une chose vivante. Dites son nom, tous, à voix haute. Vous serez déjà de l'autre côté.",
-    kb:[2,-2], kb0:[-2,1], hold:3600, tag:"[8] Le seuil de la savane" },
+    kb:[-2,1], kb0:[2,-1], hold:3600, tag:"[8] Le seuil" },
 
   { id:"bienvenue", voice:"selene", kicker:"de l'autre côté du miroir",
-    finale:true, cta:true,
     text:"Bienvenue dans le monde de<br><span class=\"big\">Gnomes <i>&amp;</i> Licornes</span>",
-    kb:[0,-1], kb0:[0,1], hold:99999, tag:"[9] Bienvenue" },
+    kb:[0,-1], kb0:[0,1], hold:99999, finale:true, cta:true, tag:"[9] Bienvenue" },
 ];
 
 /* ===========================================================
@@ -540,7 +540,7 @@ SCENES.forEach((s, i) => {
   if (s.cta) {
     const cta = document.createElement('div'); cta.id = 'cta';
     const btn = document.createElement('button'); btn.id = 'enter';
-    btn.textContent = 'Prends le crayon. Cours.';
+    btn.textContent = 'Prenez le crayon.';
     btn.addEventListener('click', (e) => { e.stopPropagation(); enterGame(); });
     cta.appendChild(btn); wrap.appendChild(cta);
   }
