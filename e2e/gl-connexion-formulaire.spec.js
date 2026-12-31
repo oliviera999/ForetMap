@@ -59,6 +59,11 @@ for (const viewport of [
 
     const boiteBandeau = await bandeau.boundingBox();
     expect(boiteBandeau.height).toBeLessThanOrEqual(viewport.height < 600 ? 90 : 140);
+    // L'image remplit le bandeau d'un bord à l'autre, sauf sur un écran bas.
+    if (viewport.height >= 600) {
+      const image = await page.locator('.gl-auth-bandeau__image').boundingBox();
+      expect(image.width).toBeCloseTo(boiteBandeau.width, 0);
+    }
     const boiteBouton = await bouton.boundingBox();
     expect((await vignettes.boundingBox()).y).toBeGreaterThan(boiteBouton.y + boiteBouton.height);
   });

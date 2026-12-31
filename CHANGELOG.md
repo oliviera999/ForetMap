@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : le bandeau de la page de connexion
+
+- L'image remplit tout le bandeau, sans bords vert foncé de chaque côté. Sur un écran très bas, elle reste centrée pour
+  ne couper aucune tête.
+
 ### Ajouté — G&L : les écrans du jeu s'animent en douceur
 
 - **Une fouille qui trouve se regarde** : l'oiseau vole jusqu'au point, creuse, saute de joie, puis un rouleau s'ouvre
