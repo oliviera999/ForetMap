@@ -43,6 +43,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   qui fait jaillir la vie et la licorne qui purifie l'eau. Les images restantes : `docs/prompts/gl-images-retouches.md`.
 - Relecture de toutes les images servies, pour le style et l'histoire : `docs/AUDIT_GL_IMAGES_COHERENCE_2026-12-31.md`. Six
   images de plus à retoucher, soit dix-neuf.
+- **La page « Nommer fait tenir la page » montre sa forêt** : la forêt caducifoliée, au lieu de la méditerranéenne
+  (migration `456`).
+- **Plateau 1 : les sept calaos sont ceux d'Afrique centrale**, noirs à gorge bleue, comme sur leur fiche. Rien d'autre ne
+  change sur l'image, cases comprises.
+- L'accueil montre quatre images du jeu, à la place de dessins d'un autre style (réglage de la charte visuelle).
 
 ### Corrigé — G&L : la médiathèque reconnaît les images citées par une ancienne adresse
 

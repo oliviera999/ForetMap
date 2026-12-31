@@ -85,7 +85,10 @@ erreur**. Seule la mascotte « Zeph, Licorne Dark-Punk » sort de tout : image f
 Dix-neuf, avec leur consigne : `docs/prompts/gl-images-retouches.md`. Les six nouvelles : les cinq « Ajoutée » du § 3.1 et
 `recit_04-chap4_miroir-du-retour-se-trouble`, pour son miroir.
 
-## 5. À décider (aucune image neuve)
+## 5. Corrections sans image neuve
+
+**Traité le 31/12/2026, à la demande de l'enseignant** : l'accueil (réglage changé en ligne), la page `ep-I-08` (migration `456`)
+et les calaos du plateau 1. Restent à décider : les images de secours de l'intro et la mascotte Zeph.
 
 | Quoi                | Proposition                                                                                                                                                                                                                                    |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
