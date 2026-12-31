@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { GLCompteur } from '../../src/gl/components/GLCompteur.jsx';
 import {
   GLPeripetieOverlay,
@@ -21,7 +21,7 @@ import {
 } from '../../src/gl/components/tenir/projection/GLProjectionRolesDuJour.jsx';
 import { GLProjectionVerdict } from '../../src/gl/components/tenir/projection/GLProjectionVerdict.jsx';
 import { PARCHEMIN_FERME_MS, PARCHEMIN_PAGE_MS } from '../../src/gl/hooks/useGlParchemin.js';
-import { SORTIE_MS } from '../../src/gl/hooks/useGlTransitions.js';
+import { SORTIE_MS, useCompteur } from '../../src/gl/hooks/useGlTransitions.js';
 import { createGlOverlayQueue, glOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
 import { brancherLesAnimations } from './animationsDeTest.js';
 
@@ -333,7 +333,9 @@ describe('Compteurs', () => {
     const vus = new Set();
     for (let t = 0; t < 1000; t += 16) {
       passer(16);
-      vus.add(container.textContent);
+      vus.add(nombre().dataset.vu);
+      // Un lecteur d'écran n'entend que le bon nombre.
+      expect(container.textContent).toBe('5');
     }
     expect([...vus]).toEqual(['2', '3', '4', '5']);
     expect(nombre()).toHaveClass('is-monte');
@@ -342,6 +344,24 @@ describe('Compteurs', () => {
     passer(1000);
     expect(container).toHaveTextContent('4');
     expect(nombre()).toHaveClass('is-descend');
+  });
+
+  test('au palier, la jauge repart de zéro sans se vider devant la classe', () => {
+    const { result, rerender } = renderHook(
+      ({ valeur }) => useCompteur(valeur, { ms: 1200, descend: false }),
+      { initialProps: { valeur: 95 } },
+    );
+    rerender({ valeur: 0 });
+    expect(result.current).toBe(0);
+    passer(400);
+    expect(result.current).toBe(0);
+    passer(1200);
+    rerender({ valeur: 10 });
+    passer(400);
+    expect(result.current).toBeGreaterThan(0);
+    expect(result.current).toBeLessThan(10);
+    passer(1200);
+    expect(result.current).toBe(10);
   });
 
   test('mouvement réduit : le nombre seul, tout de suite', () => {

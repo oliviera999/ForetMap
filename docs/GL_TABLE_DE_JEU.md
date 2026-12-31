@@ -685,15 +685,16 @@ visible derrière elle (mesuré à l'écran le 31/12/2026).
 
 ### Les petites transitions
 
-Une petite carte glisse en fondu. Tout passe par `src/gl/hooks/useGlTransitions.js` et
-`src/gl/styles/gl-transitions.css`.
+Une petite carte glisse en fondu. Tout passe par `src/gl/hooks/useGlTransitions.js`. Les styles suivent
+l'écran qui les emploie : `gl-transitions.css` (péripétie, compteurs), `gl-projection-moments.css` (tableau),
+`gl-tiroir.css`. Le rouleau et la page arrachée (`gl-trouvaille.css`) se chargent juste après le plateau.
 
-| Brique                      | Rôle                                                                                                                    |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `useVientDArriver`          | vrai pour ce qui paraît après la première lecture : un écran rechargé ne rejoue rien                                    |
-| `useSortieDouce`            | garde le contenu le temps de sa sortie (`SORTIE_MS`, 220 ms) ; coupé net dès qu'une autre surcouche prend la place      |
-| `useFonduDeLaCarte`         | la carte du moment passe en fondu d'un état à l'autre (260 ms) ; le papier reste, les boutons se touchent tout de suite |
-| `useCompteur`, `GLCompteur` | les gemmes défilent une à une ; la jauge de Lumière se remplit depuis son total d'avant                                 |
+| Brique                      | Rôle                                                                                                                                                                                    |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useVientDArriver`          | vrai pour ce qui paraît après la première lecture : un écran rechargé ne rejoue rien                                                                                                    |
+| `useSortieDouce`            | garde le contenu le temps de sa sortie (`SORTIE_MS`, 220 ms) ; coupé net dès qu'une autre surcouche prend la place                                                                      |
+| `useFonduDeLaCarte`         | la carte du moment passe en fondu d'un état à l'autre (260 ms) ; le papier reste, les boutons se touchent tout de suite                                                                 |
+| `useCompteur`, `GLCompteur` | les gemmes défilent une à une (un lecteur d'écran ne lit que le bon nombre) ; la jauge de Lumière se remplit depuis son total d'avant, et repart de 0 au palier sans se vider à l'écran |
 
 - **Rôles du jour** : `donneDesRoles` dit quand part chaque carte, équipe par équipe, en 3,4 s au plus. En projection
   pilotée, un toucher pendant la distribution pose toutes les cartes ; le suivant ferme.

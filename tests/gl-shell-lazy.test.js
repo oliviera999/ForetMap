@@ -59,6 +59,15 @@ const FORBIDDEN_MODULES = [
   'src/gl/hooks/useGLMascottesVivantes.js',
   'src/gl/utils/glMascottesVivantes.js',
   'src/gl/components/tenir/GLKraaWitness.jsx',
+  // Ce qui s'envole d'une fouille, et le lanceur de dés du plateau.
+  'src/gl/components/tenir/GLPageArrachee.jsx',
+  'src/gl/components/tenir/GLRouleauTrouve.jsx',
+  'src/gl/components/GLVirtualDicePopover.jsx',
+  'src/gl/styles/gl-trouvaille.css',
+  // Les textes des défis : l'entrée de la veillée n'en lit que les deux titres.
+  'src/gl/components/defis/veilleeTextes.js',
+  // Le tiroir « L'équipe » a sa feuille.
+  'src/gl/styles/gl-tiroir.css',
   // L'invitation à installer le jeu.
   'src/gl/components/GLInstallInvite.jsx',
   'src/shared/pwa/usePwaInstall.js',

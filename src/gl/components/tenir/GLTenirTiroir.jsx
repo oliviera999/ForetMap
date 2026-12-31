@@ -1,6 +1,7 @@
 import { GLCompteur } from '../GLCompteur.jsx';
 import { GLGemme } from '../GLGemme.jsx';
 import { useEffect, useRef, useState } from 'react';
+import '../../styles/gl-tiroir.css';
 import { useSortieDouce } from '../../hooks/useGlTransitions.js';
 import { useOverlayHistoryBack } from '../../../shared/platform/useOverlayHistoryBack.js';
 import { GLButton } from '../ui/GLButton.jsx';

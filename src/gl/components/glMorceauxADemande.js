@@ -84,6 +84,20 @@ export const GLKraaWitnessADemande = decor(
   () => import('./tenir/GLKraaWitness.jsx'),
   'GLKraaWitness',
 );
+// Ce qui s'envole d'une fouille : la page qui rejoint le carnet, le rouleau qui rejoint la question.
+export const GLPageArracheeADemande = decor(
+  () => import('./tenir/GLPageArrachee.jsx'),
+  'GLPageArrachee',
+);
+export const GLRouleauTrouveADemande = decor(
+  () => import('./tenir/GLRouleauTrouve.jsx'),
+  'GLRouleauTrouve',
+);
+// Le lanceur de dés virtuels du plateau (jamais sur l'écran d'équipe) : à son ouverture.
+export const GLVirtualDicePopoverADemande = nomme(
+  () => import('./GLVirtualDicePopover.jsx'),
+  'GLVirtualDicePopover',
+);
 // L'éditeur du plateau (prof, mode édition) : trois pièces du même module, un seul chargement.
 const chargerEditeurDuPlateau = () => import('./GLPlateauMapEditor.jsx');
 export const GLPlateauMapEditorProviderADemande = nomme(

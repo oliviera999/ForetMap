@@ -98,9 +98,10 @@ const adoucir = (p) => 1 - (1 - p) ** 3;
  * @param {number|((ecart: number) => number)} [options.ms] durée, ou durée selon l'écart
  * @param {number} [options.delai] attente avant de bouger (ms)
  * @param {number} [options.depart] d'où part la première valeur
+ * @param {boolean} [options.descend] `false` : une valeur plus basse s'affiche tout de suite
  * @returns {number} la valeur à montrer, non arrondie pendant le mouvement
  */
-export function useCompteur(valeur, { ms = 800, delai = 0, depart = valeur } = {}) {
+export function useCompteur(valeur, { ms = 800, delai = 0, depart = valeur, descend = true } = {}) {
   const enScene = useMiseEnScene();
   const [vue, setVue] = useState(depart);
   const vueRef = useRef(vue);
@@ -134,5 +135,6 @@ export function useCompteur(valeur, { ms = 800, delai = 0, depart = valeur } = {
     };
   }, [valeur, enScene]);
 
-  return enScene ? vue : valeur;
+  if (!enScene || (!descend && vue > valeur)) return valeur;
+  return vue;
 }

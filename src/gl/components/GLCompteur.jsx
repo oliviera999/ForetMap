@@ -23,14 +23,16 @@ export function GLCompteur({ valeur }) {
   if (!enScene || !Number.isFinite(nombre)) return valeur;
   return (
     <span className="gl-compteur">
-      {/* L'ancien nombre part en même temps : la feuille de style l'écrit, il ne se lit pas. */}
+      {/* Une région annoncée (`GLVitalityBadge`) ne lit que le bon nombre : ceux qui défilent sont
+          écrits par la feuille de style. */}
+      <span className="fm-visually-hidden">{valeur}</span>
       <span
         key={vu}
         className={`gl-compteur__nombre${avant.current.sens}`}
+        data-vu={vu}
         data-quitte={avant.current.quitte ?? undefined}
-      >
-        {vu}
-      </span>
+        aria-hidden="true"
+      />
     </span>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import '../../styles/gl-parchemin.css';
+import '../../styles/gl-trouvaille.css';
 import { ROULEAU_SORT_A_MS, ROULEAU_VOL_MS } from '../../utils/glTrouvaille.js';
 import { GL_TABLE_COULEURS, imageDeLaTable } from '../../utils/glTableDeJeu.js';
 import { parcheminAnimable } from '../../hooks/useGlParchemin.js';

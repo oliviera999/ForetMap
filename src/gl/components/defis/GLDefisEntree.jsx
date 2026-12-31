@@ -4,7 +4,7 @@ import { useOverlayHistoryBack } from '../../../shared/platform/useOverlayHistor
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLIconePeinte } from '../GLIconePeinte.jsx';
 import { useGlTableDeJeu } from '../../utils/glTableDeJeu.js';
-import { textesVeillee } from './veilleeTextes.js';
+import { SOUS_TITRES_DE_LA_VEILLEE, TITRE_DE_LA_VEILLEE } from './veilleeTitres.js';
 
 const GLDefisView = lazy(() =>
   import('./GLDefisView.jsx').then((m) => ({ default: m.GLDefisView })),
@@ -64,7 +64,6 @@ export function GLDefisEntree({
   const boutonRef = useRef(null);
   const revelees = useRef([]);
   const decor = useGlTableDeJeu(table, plateau);
-  const t = textesVeillee(adresse);
   const fermer = useCallback(() => {
     setOuvert(false);
     // Le focus revient au bouton qui a ouvert la vue.
@@ -94,7 +93,7 @@ export function GLDefisEntree({
       style={decor.style}
       role="dialog"
       aria-modal="true"
-      aria-label={t.titre}
+      aria-label={TITRE_DE_LA_VEILLEE}
       data-testid="gl-defis-plein"
       data-table={decor.active ? 'true' : undefined}
     >
@@ -102,9 +101,9 @@ export function GLDefisEntree({
         <div className="gl-veillee-plein__titre">
           <GLIconePeinte cle="GL_symbole_trame" className="gl-veillee-plein__symbole" />
           <div>
-            <h2>{t.titre}</h2>
+            <h2>{TITRE_DE_LA_VEILLEE}</h2>
             <p className="gl-veillee-plein__sous-titre" data-testid="gl-veillee-sous-titre">
-              {t.sousTitre}
+              {SOUS_TITRES_DE_LA_VEILLEE[adresse === 'vous' ? 'vous' : 'tu']}
             </p>
           </div>
         </div>

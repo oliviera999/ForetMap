@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import '../../styles/gl-trouvaille.css';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GL_TABLE_COULEURS } from '../../utils/glTableDeJeu.js';
 

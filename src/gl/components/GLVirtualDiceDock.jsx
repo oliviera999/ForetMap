@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useGLVirtualDice } from '../hooks/useGLVirtualDice.js';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.js';
-import { GLVirtualDicePopover } from './GLVirtualDicePopover.jsx';
+import { GLVirtualDicePopoverADemande as GLVirtualDicePopover } from './glMorceauxADemande.js';
+import { GLMonteQuandOuvert } from '../utils/lazyAvecReprise.jsx';
 import { GLBoardActionButton } from './GLBoardActionButton.jsx';
 import { GLPicto, GL_PICTOS } from './GLPicto.jsx';
 
@@ -74,25 +75,27 @@ export function GLVirtualDiceDock({
   }
 
   const popover = (
-    <GLVirtualDicePopover
-      open={open}
-      anchorRef={fabRef}
-      avoidRectRef={boardShellRef}
-      phase={dice.phase}
-      diceCount={dice.diceCount}
-      lastRoll={dice.lastRoll}
-      onClose={close}
-      onAddDie={dice.addDie}
-      onRemoveDie={dice.removeDie}
-      onStartRoll={dice.startRoll}
-      onReset={dice.reset}
-      canAddDie={dice.canAddDie}
-      canRemoveDie={dice.canRemoveDie}
-      isRolling={dice.isRolling}
-      disableReroll={disableReroll}
-      canRoll={canRoll}
-      themeStyle={themeStyle}
-    />
+    <GLMonteQuandOuvert ouvert={open}>
+      <GLVirtualDicePopover
+        open={open}
+        anchorRef={fabRef}
+        avoidRectRef={boardShellRef}
+        phase={dice.phase}
+        diceCount={dice.diceCount}
+        lastRoll={dice.lastRoll}
+        onClose={close}
+        onAddDie={dice.addDie}
+        onRemoveDie={dice.removeDie}
+        onStartRoll={dice.startRoll}
+        onReset={dice.reset}
+        canAddDie={dice.canAddDie}
+        canRemoveDie={dice.canRemoveDie}
+        isRolling={dice.isRolling}
+        disableReroll={disableReroll}
+        canRoll={canRoll}
+        themeStyle={themeStyle}
+      />
+    </GLMonteQuandOuvert>
   );
 
   return (

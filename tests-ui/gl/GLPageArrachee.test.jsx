@@ -10,7 +10,7 @@ import {
 import { brancherLesAnimations } from './animationsDeTest.js';
 import { glOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
 
-const css = readFileSync(join(process.cwd(), 'src/gl/styles/gl-tenir.css'), 'utf8');
+const css = readFileSync(join(process.cwd(), 'src/gl/styles/gl-trouvaille.css'), 'utf8');
 
 const carnetAvant = {
   pages: [

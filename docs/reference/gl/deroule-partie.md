@@ -78,6 +78,9 @@ Les quatre équipes jouent **en même temps**. Sur chaque tablette, la carte du 
 rôle au-dessus ; le sablier du tour, s'il est réglé, tourne sur les tablettes, la console et la projection. À zéro,
 rien n'est annulé.
 
+D'un geste à l'autre, la carte change en fondu, sans faire attendre : les boutons se touchent tout de suite. Le panneau
+« L'équipe » glisse depuis le bord, et les gemmes gagnées ou dépensées défilent une à une.
+
 Le tour d'une équipe, dans l'ordre :
 
 1. **Lancer les dés** · Gestionnaire (« Lancer le dé » après une case Souffle) : un seul toucher quand l'application

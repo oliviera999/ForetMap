@@ -1,4 +1,5 @@
 import { typographieInsecable } from '../../utils/glGuillemets.js';
+import { SOUS_TITRES_DE_LA_VEILLEE, TITRE_DE_LA_VEILLEE } from './veilleeTitres.js';
 
 /**
  * Textes de la veillée et des défis de la Trame (chantier « recette », DEC-132, DEC-133, DEC-135),
@@ -15,7 +16,7 @@ export function adresseDuMode(mode) {
 }
 
 const commun = Object.freeze({
-  titre: 'La veillée',
+  titre: TITRE_DE_LA_VEILLEE,
   defiDuSoir: 'Le défi du soir',
   commencer: 'Commencer',
   tiroir: 'Autres défis',
@@ -37,7 +38,7 @@ const commun = Object.freeze({
 export const VEILLEE_TEXTES = Object.freeze({
   vous: Object.freeze({
     ...commun,
-    sousTitre: 'Retissez la Trame',
+    sousTitre: SOUS_TITRES_DE_LA_VEILLEE.vous,
     rappel: 'Un défi réussi compte pour chaque membre présent de l’équipe.',
     verifier: 'Vérifier ensemble',
     attente: (s) => `Mettez-vous d’accord : le bouton s’allume dans ${s} s.`,
@@ -61,7 +62,7 @@ export const VEILLEE_TEXTES = Object.freeze({
   }),
   tu: Object.freeze({
     ...commun,
-    sousTitre: 'Retisse la Trame',
+    sousTitre: SOUS_TITRES_DE_LA_VEILLEE.tu,
     rappel:
       'À ton rythme : les indices sont gratuits, et rien n’est retiré si tu n’y arrives pas tout de suite.',
     verifier: 'Vérifier',

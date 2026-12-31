@@ -1474,7 +1474,8 @@ function ProjectionEquipe({
 function ProjectionLumiere({ total, palier }) {
   const max = Math.max(1, Number(palier) || 1);
   const valeur = Math.max(0, Math.min(max, Number(total) || 0));
-  const montree = useCompteur(valeur, { ms: 1200 });
+  // Au palier, le compte repart de 0 : la jauge monte devant la classe, elle ne se vide pas.
+  const montree = useCompteur(valeur, { ms: 1200, descend: false });
   return (
     <div className="gl-projection__lumiere" data-testid="gl-projection-lumiere">
       <span className="gl-projection__lumiere-titre">

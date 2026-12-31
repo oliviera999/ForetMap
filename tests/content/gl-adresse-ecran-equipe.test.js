@@ -256,6 +256,7 @@ const SOURCES_GARDE_FOUS = [
   path.join('src', 'shared', 'networkFailureMessages.js'),
   // La veillée (chantier « recette », lot veillee-1) : ses deux adresses, contrôlées plus bas.
   path.join('src', 'gl', 'components', 'defis', 'veilleeTextes.js'),
+  path.join('src', 'gl', 'components', 'defis', 'veilleeTitres.js'),
   // Les pages (chantier « pages ») : la feuille, « Mes pages », la page du soir, les mots d'état.
   ...SOURCES_DE_LA_PAGE,
   path.join('src', 'gl', 'constants', 'pageTextes.js'),
