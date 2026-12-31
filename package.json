@@ -55,13 +55,13 @@
       "eslint": "$eslint"
     },
     "engine.io": {
-      "ws": "^8.21.0"
+      "ws": "^8.23.4"
     },
     "engine.io-client": {
-      "ws": "^8.21.0"
+      "ws": "^8.23.4"
     },
     "socket.io-adapter": {
-      "ws": "^8.21.0"
+      "ws": "^8.23.4"
     },
     "exceljs": {
       "unzipper": "^0.12.5"

@@ -9,6 +9,10 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Sécurité — le temps réel
+
+- `ws` passe en 8.23.4 : quatre failles publiées permettaient de bloquer ou de saturer le serveur.
+
 ### Ajouté — G&L : la carte en plein écran et des mascottes vivantes
 
 - **La carte remplit son cadre**, sans sa bordure de pierre, et suit la mascotte de l'équipe. « Toute la carte » montre
