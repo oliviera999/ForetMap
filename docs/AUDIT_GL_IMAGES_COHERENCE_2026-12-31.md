@@ -88,7 +88,8 @@ Dix-neuf, avec leur consigne : `docs/prompts/gl-images-retouches.md`. Les six no
 ## 5. Corrections sans image neuve
 
 **Traité le 31/12/2026, à la demande de l'enseignant** : l'accueil (réglage changé en ligne), la page `ep-I-08` (migration `456`)
-et les calaos du plateau 1. Restent à décider : les images de secours de l'intro et la mascotte Zeph.
+et les calaos du plateau 1. Les images et les
+textes de secours de l'intro ont suivi le même jour. Reste à décider : la mascotte Zeph.
 
 | Quoi                | Proposition                                                                                                                                                                                                                                    |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

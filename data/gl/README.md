@@ -29,7 +29,8 @@ Une image nommée `GL_recit_0N-chapN_<titre>.png` (ou `GL_recit_00-prologue_<tit
 
 ## Intro cinématique (écran de lancement)
 
-- Assets statiques extraits du bundle hors-ligne : `public/gl/intro/` (commande `npm run gl:intro:debundle` depuis le fichier `Intro Gnomes & Licornes (hors-ligne).html`).
+- Assets statiques extraits du bundle hors-ligne : `public/gl/intro/` (commande `npm run gl:intro:debundle` depuis le fichier `Intro Gnomes & Licornes (hors-ligne).html` ; ne plus la relancer, elle remettrait les anciens textes et images).
+- Secours : la page garde une copie des textes par défaut et neuf images, `public/gl/intro/assets/img/<scène>.webp`, montrées si la médiathèque ou le serveur ne répond pas. Un texte changé dans `intro.default.json` se recopie dans `index.html` (test `tests/gl-intro-secours.test.js`).
 - Config éditoriale : clé `content.intro` dans `gl_settings`, modèle par défaut `data/gl/intro.default.json`, admin **Contenus → Intro**.
 - Images/audio personnalisés : clés stables `GL_intro_*` via **Contenus → Bibliothèque** (ex. `GL_intro_01_la-boite`, `GL_intro_audio_loop`, `GL_intro_audio_final`).
 

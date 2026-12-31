@@ -25,6 +25,23 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - Un toucher passe l'animation, un écran rechargé ne rejoue rien, et tout paraît d'un coup en mouvement réduit. Les
   règles du jeu ne changent pas.
 
+### Corrigé — G&L : dix-neuf images retouchées
+
+- **Autant de gnomettes que de gnomes ou presque, tous en bonnet rouge**, et des licornes trapues, dans les images du
+  récit des quatre chapitres et dans les fonds du camp et des péripéties.
+- **Des erreurs de sciences en moins** : plus d'ours debout dans la taïga en hiver, un vrai busard sur la lande, un
+  grand-duc d'Europe, plus de champignons sous la terre ni d'arbouses sur un chêne, des cigales à la bonne taille.
+- **L'image dit ce que dit le texte** : l'oiseau de l'intro rapporte le carnet, la plante de la classe pâlit au lieu
+  d'être morte, le miroir s'ouvre sur la jungle, le fanion du camp est délavé, le dernier
+  carnet s'interrompt au milieu d'une ligne. Le miroir est le même partout, en argent.
+- Faux mots et fausses signatures retirés. Olu le renard (`app_olu_encouragements`) est prêt pour la page « Les règles ».
+
+### Corrigé — G&L : le secours de l'intro
+
+- Quand la médiathèque ou le serveur ne répond pas, l'intro montre la même histoire qu'en temps normal : neuf images
+  et textes d'aujourd'hui, au lieu de l'ancienne version (visage du copiste, « Une morte »). Un test garde les deux
+  pareilles ; ces images pèsent deux fois moins.
+
 ### Corrigé — G&L : la question à la projection
 
 - L'énoncé et les choix projetés gardent leur ponctuation : un « ? » ne passe plus seul à la ligne suivante.
