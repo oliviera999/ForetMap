@@ -197,6 +197,29 @@ test('conventionLocationsForItem — scènes de récit, feuillets, plateaux, bio
   assert.deepStrictEqual(conventionLocationsForItem({ stableKey: '' }), []);
 });
 
+test('conventionLocationsForItem — une image demandée par un écran est « Utilisée »', () => {
+  for (const stableKey of [
+    'table_p1_portrait',
+    'carte_job_gnome_eclaireur',
+    'carte_ts_licorne_question',
+    'icone_gemme',
+    'icone_sort_sl037',
+    'page_rouleau',
+    'olu_portrait_p2',
+    'joie_jungle_lianes-chimpanzes',
+  ]) {
+    const lieux = conventionLocationsForItem({ stableKey, mediaType: 'image' });
+    assert.deepStrictEqual(
+      lieux.map((lieu) => lieu.label),
+      ['Écrans du jeu'],
+      stableKey,
+    );
+  }
+  for (const stableKey of ['pierre_vierge', 'veillee_toile', 'icone_oiseau', 'photo_libre']) {
+    assert.deepStrictEqual(conventionLocationsForItem({ stableKey, mediaType: 'image' }), []);
+  }
+});
+
 test('collectConventionUsage — un média conventionnel n’est plus « Inutilisée »', () => {
   const items = [
     {

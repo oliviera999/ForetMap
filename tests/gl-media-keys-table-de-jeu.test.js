@@ -42,15 +42,16 @@ test('audit médias GL — une image de la table présente est branchée', () =>
   );
 });
 
-test('audit médias GL — 33 clés de table, sans les clés jamais appelées', () => {
+test('audit médias GL — clés de table sans doublon, sans les clés jamais appelées', () => {
   const slugs = TABLE_DE_JEU_IMAGE_KEYS.map((row) => row.slug);
   assert.equal(new Set(slugs).size, slugs.length);
   for (const unused of [
     'icone_oiseau',
     'icone_seuil',
-    'icone_gemme',
-    'icone_plume',
-    'plaque_laiton',
+    'icone_lumiere',
+    'pierre_vierge',
+    'gemme_verre',
+    'veillee_toile',
   ]) {
     assert.ok(!slugs.includes(unused), `${unused} n'est appelée nulle part`);
   }
