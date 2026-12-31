@@ -1,5 +1,5 @@
 {
-  "note": "SHA-256 des octets servis en prod les 29 et 30/12/2026 pour les images à remplacer : l'image servie (bande blanche ôtée), puis l'originale de juin 2026. Une image d'une autre empreinte n'est jamais touchée.",
+  "note": "SHA-256 des octets servis en prod les 29, 30 et 31/12/2026 pour les images à remplacer : l'image servie (bande blanche ôtée), puis l'originale de juin 2026. Une image d'une autre empreinte n'est jamais touchée.",
   "images": {
     "biome-realiste_jungle": [
       "7c025ce559e93c2ddc872a93719a98cb399200bda4523190608960fd4c33ee25",
@@ -120,6 +120,18 @@
     "plateau-3_forets-landes-atlantiques": [
       "5211473fa37e5f932184a4e2d2de217aef2a71b64acb5419beb466c67fa9acfb",
       "b84e51f18f1d5aa83435d261ea4e6694546ed3d49328bca9f7ebb4c3b470b380"
+    ],
+    "joie_foret_pluie-de-feuilles_avec-licorne": [
+      "15abcbcb8d4d0b07996d1a872a97e4fe5de46db9ad9f87733e86d263afed579c",
+      "4e51998cbdabaaf4f2fff1476b3c3e3707ef4922e67653d53b0be8510ce5b257"
+    ],
+    "joie_pouvoir-licorne_purifier-l-eau": [
+      "6f9ae82341fb312cc9327d559addb7ae8839e037a2c5472a6cb045e7ea4e2c51",
+      "aed8b39ef85b6d81795295fc4d7c6c79b5935e1d4f131dc5c749e8c4bb6b411a"
+    ],
+    "joie_pouvoir-gnome_faire-jaillir-la-vie": [
+      "6498040c87a6fff915412b536ada16a45cee40fd6db22a1ce2d62df059c9913b",
+      "68dac7b0bee0bed269ae2889d0871f6d754a76ecb87447a045446364505b4cad"
     ]
   }
 }

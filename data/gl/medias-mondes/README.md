@@ -27,6 +27,8 @@ image qui remplace garde donc sa clé, et l'application l'affiche aux mêmes end
 | `biocenose_foret-caducifoliee`, `biocenose_taiga` | Écosystèmes : la coupe, sans mot peint |
 | `joie_savane_balade-matriarche-suricates` | Fond du monde de la savane, camp et péripétie |
 | `joie_sahara_oasis-baignade-glissade` | Fond du monde du Sahara, camp et péripétie |
+| `joie_foret_pluie-de-feuilles_avec-licorne` | Fond du monde de la forêt caducifoliée, camp et péripétie (31/12/2026) |
+| `joie_pouvoir-licorne_purifier-l-eau`, `joie_pouvoir-gnome_faire-jaillir-la-vie` | Pas encore posées : prévues pour la page « Le monde » (`docs/prompts/gl-images-retouches.md`) |
 | `intro_01_la-boite` | Intro : la boîte. La phrase du couvercle est composée après, en Reenie Beanie (main du copiste) |
 | `intro_03_le-carnet-de-selene`, `intro_08_le-carnet-dans-la-savane` | Intro : le carnet, puis les pages perdues |
 | `intro_09_la-traversee-des-biomes` | Intro : la dernière image |
@@ -39,7 +41,7 @@ chaque `npm run db:migrate` :
 
 - clé absente de la médiathèque : l'image est posée ;
 - clé présente, et le fichier qu'elle désigne a une empreinte de `empreintes-remplacees.json` (SHA-256 des octets servis en
-  prod les 29 et 30/12/2026) : l'image est remplacée, légende et ordre gardés. L'ancien fichier reste dans la médiathèque ;
+  prod les 29, 30 et 31/12/2026) : l'image est remplacée, légende et ordre gardés. L'ancien fichier reste dans la médiathèque ;
 - autre empreinte (image changée à la main, ou déjà la nôtre) : rien n'est touché.
 
 `GL_MEDIAS_TABLE_SEED=0` désactive aussi ce semis.

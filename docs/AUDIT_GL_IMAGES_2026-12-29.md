@@ -356,7 +356,7 @@ Seulement si on veut les employer : `joie_taiga_castor-et-neige`, `joie_toundra_
 - **Lore** : les quinze `lore_*`.
 - **Emblèmes** : `embleme_feuilles-logo`, `embleme_plateau-emerveillement`.
 - **Joie** : `joie_le-corbeau-farceur`, `joie_pouvoir-gnome_faire-jaillir-la-vie`, `joie_pouvoir-licorne_purifier-l-eau`.
-- **Fichiers ForêtMap** : `1000093820`, `1000093877`, `boudinar`, `gemini_generated…`, `2635db1f…`, `3e447ae5…`, `59ebe256…`, `696b87dc…`, les trois `watermarked_*`. Cherchés sans résultat dans les photos de zones et de repères, les cartes, la visite, les tutoriels, les photos de plantes et les tâches.
+- **Fichiers ForêtMap** : `1000093820`, `1000093877`, `boudinar`, `gemini_generated…`, `2635db1f…`, `3e447ae5…`, `59ebe256…`, `696b87dc…`, les trois `watermarked_*`. Cherchés sans résultat dans les photos de zones et de repères, les cartes, la visite, les tutoriels, les photos de plantes et les tâches. **Corrigé le 31/12** : huit d'entre eux sont les portraits d'Olu dans l'aide de ForêtMap (réglage `content.help.narrator`) ; ne pas les supprimer. Restent sans usage connu `1000093877` et `watermarked_img_6967916302978359127`.
 
 **À décider par l'enseignant** : retirer de la médiathèque, dont les adresses sont publiques, `intro_02_le-copiste` (visage du copiste), `recit_codex` et `recit_synopsis` (visages du Souffle nommés, fin du voyage), `boudinar` (droits). Fait le 30/12, à sa demande, avec `joie_foret_pluie-de-feuilles`.
 

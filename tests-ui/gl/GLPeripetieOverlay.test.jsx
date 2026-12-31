@@ -153,7 +153,7 @@ describe('GLPeripetieOverlay', () => {
       vi.useRealTimers();
     });
 
-    test('sans scène (clé absente, biome hors table, caducifoliée) : fond parchemin', () => {
+    test('sans scène (clé absente, biome hors table) : fond parchemin', () => {
       for (const monde of [
         savane,
         { biome: 'mangrove', saison: null, nuit: false },

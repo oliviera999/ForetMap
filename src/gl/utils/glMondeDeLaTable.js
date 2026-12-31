@@ -22,15 +22,15 @@ import { useGlAssetsReady } from '../components/GLFeuilletIllustration.jsx';
 
 /**
  * Scène de chaque monde (camp et péripétie), par biome canonique. La toundra en a deux, selon
- * la saison. La forêt caducifoliée n'en a pas : l'image prévue est réservée (« pas pour les
- * élèves ») — fond de parchemin.
+ * la saison. Celle de la forêt caducifoliée était gardée de côté ; elle sert depuis sa retouche
+ * du 31/12/2026 (`data/gl/medias-mondes/`).
  */
 export const GL_SCENES_PAR_BIOME = Object.freeze({
   jungle_afc: 'joie_jungle_lianes-chimpanzes',
   savane: 'joie_savane_balade-matriarche-suricates',
   sahara: 'joie_sahara_oasis-baignade-glissade',
   foret_mediterraneenne: 'recit_02-chap2_reconnaissance-pays-mediterraneen',
-  foret_caducifoliee: null,
+  foret_caducifoliee: 'joie_foret_pluie-de-feuilles_avec-licorne',
   landes: 'recit_03-chap3_landes-nommer-ensemble',
   taiga: 'recit_04-chap4_taiga-marche-neige',
   toundra: Object.freeze({
@@ -102,7 +102,7 @@ export function mondeDuSlug(slug) {
   };
 }
 
-/** Clé de la scène d'un monde, ou `null` (biome hors table, caducifoliée, toundra sans saison). */
+/** Clé de la scène d'un monde, ou `null` (biome hors table, toundra sans saison). */
 export function sceneDuMonde(monde) {
   const entree = GL_SCENES_PAR_BIOME[monde?.biome || ''];
   if (!entree) return null;

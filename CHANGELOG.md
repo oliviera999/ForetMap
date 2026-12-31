@@ -13,26 +13,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 - `ws` passe en 8.23.4 : quatre failles publiées permettaient de bloquer ou de saturer le serveur.
 
-### Ajouté — G&L : la carte en plein écran et des mascottes vivantes
-
-- **La carte remplit son cadre**, sans sa bordure de pierre, et suit la mascotte de l'équipe. « Toute la carte » montre
-  le chemin entier. Une image de plateau déposée par le prof garde ses bords.
-- **Elle passe en plein écran** pendant un déplacement et une fouille, ou au toucher, sur l'écran d'équipe comme à la
-  projection ; « Fermer » ou Échap la referme. La projection a aussi un bouton plein écran (`DEC-207`).
-- **Des gestes au repos** pour chaque mascotte et pour l'oiseau, chacun à son rythme, sans jamais donner d'indice.
-  Ils s'arrêtent pendant une question, une lecture ou une fouille (`DEC-208`).
-
-### Corrigé — G&L : mascottes, oiseau et médaillon d'Olu
-
-- Les mascottes des équipes sont plus grandes, nettes et toutes à la même échelle ; un nom ne cache plus un visage.
-- L'oiseau vole avec ses vraies images au lieu de sa silhouette, et se pose sur le point touché.
-- Le médaillon d'Olu est plus grand, net, et le même partout ; une image manquée revient après une coupure réseau.
-
 ### Corrigé — G&L : la médiathèque reconnaît les images des écrans du jeu
 
 - Les images de la table de jeu, des cartes Job et Team Spirit, de « Mon sac », des pages, de la gemme et du portrait
   d'Olu portent maintenant le badge « Utilisée » : elles passaient pour inutiles, et donc bonnes à supprimer.
 - Le contrôle de la médiathèque suit la même liste (`lib/glImagesDesEcrans.js`) ; un test la compare aux écrans.
+
+### Ajouté — G&L : la forêt d'automne a sa scène
+
+- **La forêt caducifoliée a enfin son image**, au camp et derrière une péripétie : une pluie de feuilles, une licorne,
+  trois gnomettes et trois gnomes. L'image était gardée de côté ; elle est retouchée (arbres d'Europe au lieu d'arbres
+  africains, bonnets rouges, fausse signature et faux mots retirés).
+- Deux images de pouvoir sont retouchées et prêtes à servir : la licorne qui purifie l'eau, le gnome qui fait jaillir la
+  vie. Où les poser : `docs/prompts/gl-images-retouches.md`.
 
 ### Corrigé — G&L : la médiathèque reconnaît les images citées par une ancienne adresse
 
