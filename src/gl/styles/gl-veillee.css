@@ -372,6 +372,7 @@
   animation: gl-veillee-pose 0.32s ease-out backwards;
 }
 .gl-trame-trait {
+  transform-origin: var(--trait-depart);
   animation: gl-veillee-trace 0.4s ease-out backwards;
 }
 .gl-trame-legende > li,

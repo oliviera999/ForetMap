@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Modifié — G&L : code des défis de la veillée
+
+- Les flèches passent leur point de départ et leurs tirets à la feuille de style par des propriétés, comme le demande le
+  garde-fou des styles en ligne. Rien ne change à l'écran.
+
 ### Corrigé — G&L : au tableau, le tour se finit et les fouilles ne se perdent plus
 
 - **Le tour se clôt toujours depuis la projection.** Aux séances où le voile n'est pas encore ouvert, la dernière équipe

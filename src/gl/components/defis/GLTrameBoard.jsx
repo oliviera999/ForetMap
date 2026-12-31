@@ -7,16 +7,6 @@ import { decoderEntites } from './veilleeTextes.js';
 import { GLPicto, GL_PICTOS } from '../GLPicto.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 
-/**
- * Trait d'un lien « incertain » : la convention du réseau trophique de l'app (tirets courts et
- * espacés, trait atténué) sert ici au lien « à discuter » et au lien révélé par un indice.
- */
-const TRAIT_INCERTAIN = Object.freeze({
-  strokeDasharray: EVIDENCE_HYPOTHESIS_DASH,
-  opacity: EVIDENCE_HYPOTHESIS_OPACITY,
-});
-const estIncertain = (classement) => classement === 'a_discuter' || classement === 'suggestion';
-
 /** Pictogramme et libellé d'un classement : rien n'est porté par la couleur seule. */
 export const TRAME_CLASSEMENT_UI = Object.freeze({
   // « Vérifier ensemble » (DEC-132) : une flèche posée n'a pas de verdict avant la vérification.
@@ -315,9 +305,12 @@ export function GLTrameBoard({
                     x2={b.x - dx * t}
                     y2={b.y - dy * t}
                     className={`gl-trame-trait is-${f.classement}`}
+                    // Tirets et opacité d'un lien « incertain » (à discuter, révélé par un indice) :
+                    // la convention du réseau trophique de l'app, employée par `gl-tenir.css`.
                     style={{
-                      transformOrigin: `${x1}px ${y1}px`,
-                      ...(estIncertain(f.classement) ? TRAIT_INCERTAIN : null),
+                      '--trait-depart': `${x1}px ${y1}px`,
+                      '--trait-tirets': EVIDENCE_HYPOTHESIS_DASH,
+                      '--trait-opacite': EVIDENCE_HYPOTHESIS_OPACITY,
                     }}
                     markerEnd={`url(#gl-trame-pointe-${f.classement})`}
                     vectorEffect="non-scaling-stroke"
