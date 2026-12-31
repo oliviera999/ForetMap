@@ -103,7 +103,8 @@
     ],
     "recit_04-chap4_miroir-du-retour-se-trouble": [
       "f39edaf7d931785974f3207cf970669a824e788c4d12070c710f457bbceec502",
-      "26f1c8845603e23238a6ea4569d821f3c08de4dc9da5387ca33e948229493b5a"
+      "26f1c8845603e23238a6ea4569d821f3c08de4dc9da5387ca33e948229493b5a",
+      "454f85c96baaccc1fada7e35c5d7dfe9236d35ef453614a79865bf2a943f4220"
     ],
     "intro_08_le-carnet-dans-la-savane": [
       "02c8858abb19d03f3d8908db1df9131a2857bc5f277d86c6a15dc9682bbfa02f",
@@ -132,6 +133,60 @@
     "joie_pouvoir-gnome_faire-jaillir-la-vie": [
       "6498040c87a6fff915412b536ada16a45cee40fd6db22a1ce2d62df059c9913b",
       "68dac7b0bee0bed269ae2889d0871f6d754a76ecb87447a045446364505b4cad"
+    ],
+    "intro_06_le-corbeau-messager": [
+      "e53f8efd9c8533da4b985bf8112e4ca85cce6e08eb3785d8db1949ebfd4c7975"
+    ],
+    "intro_07_salle-de-classe": [
+      "81a816ae641a83e21e7b96dca7c4d9cf480bae58e34d666a95e6d0e5f7741742"
+    ],
+    "biocenose_landes-atlantiques": [
+      "6b6ebe512a28cc11a6b0f77d8c444277203ca9765722628810b811563450e019"
+    ],
+    "biocenose_foret-mediterraneenne": [
+      "307cdd86902d546018a950c5285163d181b4297539441c0a0e98316a183522ab"
+    ],
+    "biome-realiste_taiga": [
+      "a638f20fa5d4e1e4bebc2a3668fba616c46dcb2c3379543aec15af3e5289edfa"
+    ],
+    "biome-realiste_desert-froid": [
+      "e8a5a52c4929165e71c7d9d8fc1bb9c5d0c4e1a72db9d563a194b686ce212a34"
+    ],
+    "recit_03-chap3_foret-automne-le-silence": [
+      "be90d5aebbb0abe59a9505610ee5fb89fdfd4e958fbe3d735f8ba5ce42ee3e91"
+    ],
+    "recit_03-chap3_landes-nommer-ensemble": [
+      "7262ab77fd70d70960966b1f0a09dadf1a09a30c9415e2102500be44c85bb19f"
+    ],
+    "recit_02-chap2_la-grise-mediterranee": [
+      "0c6ffec85cf73ee2926f9562dc1ba6c52955beb0dec408b8f5ab53cc777ba126"
+    ],
+    "recit_02-chap2_reconnaissance-pays-mediterraneen": [
+      "de77f4bb94d81e8dc9fb26e42e4c3e3aafe6bd72dfd52fc00d18175cefc7c66f"
+    ],
+    "recit_02-chap2_campement-abandonne-selene": [
+      "f46c21cda1d6a707adeea2fc5651b0b90d8153194e459c3fe42aeb5169a1b236"
+    ],
+    "recit_04-chap4_taiga-marche-neige": [
+      "d4b32660cfa0ee04020f675b0660aae82c585d67f2869da6d775d0a9351debac"
+    ],
+    "recit_05-chap5_toundra-ete-ouverture": [
+      "9673b422655faf9a56ecc44938dd225f038a430357b7e97b31d916e29efb2dd5"
+    ],
+    "recit_04-chap4_dernier-campement-carnet": [
+      "b749dd2cbc787198f1b1e3c9dcbf2a16183de38108eafeca795aa3c2f1042e8f"
+    ],
+    "recit_01-chap1_savane-emerveillement": [
+      "2bbd80da606fd29966a406012190cb1367dc657056bda806c1d98e3e726b7737"
+    ],
+    "biome_savane-africaine": [
+      "f500f5ef5285ff846c281c7ec5ea26ac89e787fcbfbe3a2c22d9a5ebbed4311a"
+    ],
+    "app_olu_encouragements": [
+      "bcfb57ea61a926fdc9ffab23c154c820d571a46a04e13739b52fba176c878f20"
+    ],
+    "intro_04_le-miroir-passage": [
+      "566fd1d6d41fac16f4dd3ea4ec93fa41675de4721d66364710f10af7a9935a0e"
     ]
   }
 }

@@ -27,7 +27,7 @@ Tiens à jour la liste de ce qui est fait : on reprendra sur plusieurs jours.
 | ----- | ------------------------------------------------------------------------------- | ------ | ------------------------------------------ |
 | 1     | Réparer les défauts visibles des mascottes en service                           | 12     | `consignes/00-reparations.md`              |
 | 2     | Les icônes peintes (48, neuf par image)                                         | 6      | `consignes/icones.md`                      |
-| 3     | Les scènes à retoucher : l'autre pack                                           | 19     | son propre document                        |
+| 3     | Les scènes à retoucher : l'autre pack (**fait** le 31/12/2026)                  | 19     | son propre document                        |
 | 4     | Refaire chaque mascotte en entier, dessin net et vraies animations (17 × 18)    | 306    | `consignes/<personnage>.md`                |
 | 5     | En option : la version femme du Gnome du bestiaire ; trois expressions pour Olu | 21     | `consignes/gnomebestf.md` ; § 7 ci-dessous |
 

@@ -9,6 +9,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : dix-neuf images retouchées
+
+- **Autant de gnomettes que de gnomes ou presque, tous en bonnet rouge**, et des licornes trapues, dans les images du
+  récit des quatre chapitres et dans les fonds du camp et des péripéties.
+- **Des erreurs de sciences en moins** : plus d'ours debout dans la taïga en hiver, un vrai busard sur la lande, un
+  grand-duc d'Europe, plus de champignons sous la terre ni d'arbouses sur un chêne, des cigales à la bonne taille.
+- **L'image dit ce que dit le texte** : l'oiseau de l'intro rapporte le carnet, la plante de la classe pâlit au lieu
+  d'être morte, le miroir s'ouvre sur la jungle, le fanion du camp est délavé. Le miroir est le même partout, en argent.
+- Faux mots et fausses signatures retirés. Olu le renard (`app_olu_encouragements`) est prêt pour la page « Les règles ».
+
 ### Corrigé — G&L : la question à la projection
 
 - L'énoncé et les choix projetés gardent leur ponctuation : un « ? » ne passe plus seul à la ligne suivante.
