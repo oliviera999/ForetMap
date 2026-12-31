@@ -180,8 +180,19 @@ FIXTURE='sql/fixtures/foretmap-anonymise.sql.gz'
 if [ "${FORETMAP_SESSION_SKIP_FIXTURE:-0}" != '1' ] && [ -f "$FIXTURE" ]; then
   log 'chargement du fixture anonymisé dans foretmap_local'
   if DB_NAME="$DB_NAME_APP" node scripts/load-anonymized-fixture.js >/tmp/foretmap-fixture.log 2>&1; then
-    DB_NAME="$DB_NAME_APP" node scripts/seed-teacher-admin.js >>/tmp/foretmap-fixture.log 2>&1 || true
-    log "foretmap_local : $(mariadb -u "$DB_USER_APP" -p"$DB_PASS_APP" -N -B "$DB_NAME_APP" -e 'SELECT COUNT(*) FROM users;' 2>/dev/null) comptes, compte prof semé"
+    # Le fixture est figé au schéma du jour de son export : sans les migrations parues depuis,
+    # le serveur démarre sur une base en retard et le semis du compte prof échoue (colonne
+    # absente). On rattrape donc le schéma avant de semer, et le message dit ce qui s'est
+    # réellement passé au lieu d'annoncer un compte qui n'existe pas.
+    SEED_STATE='compte prof NON semé (voir /tmp/foretmap-fixture.log)'
+    if DB_NAME="$DB_NAME_APP" npm run -s db:migrate >>/tmp/foretmap-fixture.log 2>&1; then
+      if DB_NAME="$DB_NAME_APP" node scripts/seed-teacher-admin.js >>/tmp/foretmap-fixture.log 2>&1; then
+        SEED_STATE='migrations appliquées, compte prof semé'
+      fi
+    else
+      SEED_STATE='migrations en échec, compte prof NON semé (voir /tmp/foretmap-fixture.log)'
+    fi
+    log "foretmap_local : $(mariadb -u "$DB_USER_APP" -p"$DB_PASS_APP" -N -B "$DB_NAME_APP" -e 'SELECT COUNT(*) FROM users;' 2>/dev/null) comptes, ${SEED_STATE}"
   else
     log 'AVERTISSEMENT : chargement du fixture en échec (voir /tmp/foretmap-fixture.log)'
   fi

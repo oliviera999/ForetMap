@@ -1450,10 +1450,15 @@
   stroke-dasharray: 9 5;
   opacity: 1;
 }
-/* « À discuter » et lien d'indice : teinte neutre ; les tirets viennent de foodWebEdgeStyle. */
+/*
+ * « À discuter » et lien d'indice : teinte neutre ; tirets et atténuation viennent de
+ * foodWebEdgeStyle, posés par GLTrameBoard en propriétés personnalisées sur le trait.
+ */
 .gl-trame-trait.is-a_discuter,
 .gl-trame-trait.is-suggestion {
   stroke: var(--gl-color-text-muted);
+  stroke-dasharray: var(--gl-trame-tirets, none);
+  opacity: var(--gl-trame-opacite, 0.55);
 }
 .gl-trame-pointe {
   fill: currentColor;

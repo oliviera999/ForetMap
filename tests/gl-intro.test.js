@@ -8,11 +8,7 @@ const { app } = require('../server');
 const { initSchema, execute } = require('../database');
 const { signAuthToken } = require('../middleware/requireTeacher');
 const { createGlAdmin, createGlClass, createGlPlayer } = require('./helpers/glFixtures');
-const {
-  normalizeIntroConfig,
-  buildPublicIntroPayload,
-  loadDefaultIntroConfig,
-} = require('../lib/glIntro');
+const { normalizeIntroConfig, loadDefaultIntroConfig } = require('../lib/glIntro');
 const { setModulesCacheForTests } = require('../lib/glSettings');
 
 let adminToken = '';
@@ -62,13 +58,9 @@ test('intro par défaut : le Passeur et Sélène, aucun texte ne dit « copiste 
   for (const texte of textes) assert.doesNotMatch(String(texte), /copiste|mangé|mord/i);
 });
 
-test('buildPublicIntroPayload résout les URLs de repli', () => {
-  const payload = buildPublicIntroPayload(loadDefaultIntroConfig());
-  assert.strictEqual(payload.enabled, true);
-  assert.ok(payload.images.boite.includes('/gl/intro/assets/img/boite.webp'));
-  assert.ok(payload.audio.loopUrl.includes('/gl/intro/assets/audio/loop.mp3'));
-  assert.ok(Array.isArray(payload.scenes) && payload.scenes.length === 9);
-});
+// La résolution des URLs de repli de `buildPublicIntroPayload` est vérifiée, sans dépendre de
+// l'index des médias sur disque, dans `tests/gl-intro-lib.test.js` (le même cas était copié
+// ici et échouait dès qu'un serveur local avait semé les images de l'intro).
 
 test('GET /api/gl/content/intro est public et respecte le module', async () => {
   setModulesCacheForTests({ introEnabled: true });
