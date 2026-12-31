@@ -1,17 +1,22 @@
 # G&L : retoucher les images avec Gemini, puis les intégrer
 
 Document de travail du 31/12/2026, à donner à une conversation Claude Code qui dispose de l'ordinateur de l'enseignant
-(Gemini dans le navigateur). Source des défauts : `docs/AUDIT_GL_IMAGES_2026-12-29.md`, puis relecture des images en grand.
+(Gemini dans le navigateur). Source des défauts : `docs/AUDIT_GL_IMAGES_2026-12-29.md`, puis
+`docs/AUDIT_GL_IMAGES_COHERENCE_2026-12-31.md` (style et histoire).
 
 ## 1. Où on en est
 
-| Image                                       | État                                                                         |
-| ------------------------------------------- | ---------------------------------------------------------------------------- |
-| `joie_foret_pluie-de-feuilles_avec-licorne` | Retouchée et branchée : fond du camp et des péripéties de la forêt d'automne |
-| `joie_pouvoir-licorne_purifier-l-eau`       | Retouchée, livrée dans la médiathèque. **À poser** dans « Le monde » (§ 5)   |
-| `joie_pouvoir-gnome_faire-jaillir-la-vie`   | Retouchée, livrée dans la médiathèque. **À poser** dans « Le monde » (§ 5)   |
-| `lore_la-trame_tissage`                     | Rien à retoucher. **À poser** dans « Le monde » (§ 5)                        |
-| Les images du § 3                           | À retoucher                                                                  |
+| Image                                       | État                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| `joie_foret_pluie-de-feuilles_avec-licorne` | **En ligne** : fond du camp et des péripéties de la forêt d'automne |
+| `joie_pouvoir-licorne_purifier-l-eau`       | **En ligne**, posée dans « Le monde »                               |
+| `joie_pouvoir-gnome_faire-jaillir-la-vie`   | **En ligne**, posée dans « Le monde »                               |
+| `lore_la-trame_tissage`                     | Rien à retoucher. **En ligne**, posée dans « Le monde »             |
+| Les dix-neuf images du § 3                  | **À retoucher**                                                     |
+
+Un pack prêt à l'emploi accompagne ce document (envoyé à l'enseignant le 31/12/2026, hors du dépôt) : les dix-neuf originaux
+nommés par leur clé, une consigne complète par image, les empreintes du § 4 et un script d'installation. Sans le pack, tout
+se refait depuis ce document.
 
 ## 2. Méthode dans Gemini
 
@@ -95,7 +100,7 @@ Change only these things:
 4. The small red signature in the bottom right corner is replaced by snow.
 ```
 
-**`biome-realiste_desert-froid`** (page du désert froid) : `1798143995575-14ec36ab4f.webp`.
+**`biome-realiste_desert-froid`** (Écosystèmes ; sa page est en réserve) : `1798143995575-14ec36ab4f.webp`.
 
 ```text
 Edit the provided painting of the cold Gobi desert.
@@ -164,7 +169,78 @@ Change only these things:
 same clothes, same pose.
 ```
 
-### Priorité 3 : seulement si l'on veut s'en servir
+### Priorité 2 bis : ancienne série, à remettre au style des autres
+
+**`recit_04-chap4_taiga-marche-neige`** (chapitre 4, ouverture ; camp et péripéties de la taïga) : `1798144046273-e2a4dfebc9.webp`.
+Six hommes barbus, bonnets ocre et verts, licorne haute comme un cheval.
+
+```text
+Edit the provided painting of gnomes and a unicorn walking through a snowy boreal forest.
+Change only these things:
+1. All six gnomes wear plain red pointed hats.
+2. Three of the six become gnome women: the second from the left (backpack) has no beard and two black braids; the one right
+behind the unicorn's head has no beard and curly red hair; the last one far away has no beard. Same winter clothes, same poses.
+3. The unicorn becomes a stocky, pony-sized, ivory white unicorn: short sturdy legs, round belly, thick cream mane, golden
+horn. Its back is no higher than the top of the gnomes' hats. Same place, same direction, same walking pose.
+```
+
+**`recit_05-chap5_toundra-ete-ouverture`** (chapitre 4 ; camp et péripéties de la toundra d'été) : `1798144048328-0367c9b91b.webp`.
+
+```text
+Edit the provided painting of four gnomes and a small unicorn walking on the summer tundra.
+Change only these things:
+1. All four gnomes wear plain red pointed hats, without pompoms.
+2. The first gnome behind the unicorn becomes a gnome woman with two long black braids and no beard. The gnome reading the
+notebook becomes a gnome woman with curly red hair and no beard. Same clothes, same poses.
+3. The unicorn becomes a stocky, pony-sized, ivory white unicorn: short sturdy legs, round belly, thick cream mane, golden
+horn. Same place, same direction.
+4. The small red scribble in the bottom right corner is replaced by tundra plants.
+```
+
+**`recit_04-chap4_dernier-campement-carnet`** (chapitre 4, camp) : `1798144044446-f1f6d0275f.webp`.
+Le Carnet de Sélène est un seul carnet, et ses pages pâlissent.
+
+```text
+Edit the provided painting of four gnomes and a unicorn around an open notebook, by a frozen lake.
+Change only these things:
+1. All four gnomes wear plain red pointed hats.
+2. The gnome with the backpack on the left becomes a gnome woman with two black braids and no beard. The kneeling gnome
+becomes a gnome woman with curly red hair and no beard. Same clothes, same poses. Their faces are moved and attentive, not
+desperate.
+3. The closed notebook on the stone is removed: only the open one remains, with a worn brown leather cover.
+4. The pages of the open notebook have no writing: a faded pencil drawing of a bird feather, almost erased.
+5. The unicorn becomes a stocky, pony-sized, ivory white unicorn: short sturdy legs, thick cream mane, golden horn. Its back
+is no higher than the top of the gnomes' hats.
+```
+
+**`recit_01-chap1_savane-emerveillement`** (« Le récit », chapitre 1, première image) : `1798144039696-8e11750a12.webp`.
+On passe par une plaque polie, pas par un coffre.
+
+```text
+Edit the provided painting of four gnomes and a small unicorn discovering the golden savanna.
+Change only these things:
+1. The big wooden chest on the right is removed. In its place, a tall oval mirror stands in the grass: a plate of polished
+silver metal with a thin engraved silver rim, glowing softly.
+2. All four gnomes wear plain red pointed hats.
+3. The gnome on the far left becomes a gnome woman with two black braids and no beard. The gnome next to the mirror becomes a
+gnome woman with curly red hair and no beard. Same clothes, same poses.
+4. The unicorn becomes a stocky, pony-sized, ivory white unicorn: short sturdy legs, round belly, thick cream mane, golden
+horn. The gnome next to it rests one hand on its back; nobody holds it.
+```
+
+**`biome_savane-africaine`** (page « La savane », chapitre 1, Écosystèmes) : `1798144007604-e396e12907.webp`.
+Seule image où le texte reste : ne pas coller la première phrase « No text » de la fin commune.
+
+```text
+Edit the provided illustrated plate of the African savanna. Keep the stone frame and the title exactly as they are.
+Change only these things:
+1. The gnome with the spyglass near the dead tree becomes a gnome woman with curly red hair and no beard. The gnome near the
+small termite mound on the right becomes a gnome woman with two black braids and no beard. Same red hats, same poses.
+2. The unicorn becomes a stocky, pony-sized, ivory white unicorn: short sturdy legs, round belly, thick cream mane, golden
+horn, no glow. It is about half as tall as now and stands in the same place.
+```
+
+### Priorité 3 : quand le reste est fait
 
 **`app_olu_encouragements`** (servie nulle part, § 5) : `1798143987217-64b0afaa41.webp`.
 
@@ -188,6 +264,15 @@ Edit the provided painting of a child in front of a silver oval mirror at the fo
 Change only these things:
 1. Inside the mirror, the savanna becomes a lush Central African rainforest at dawn: tall trunks, lianas, golden mist.
 2. The child looks eleven years old: taller, longer legs, same dress, same braid, same pose, seen from behind.
+```
+
+**`recit_04-chap4_miroir-du-retour-se-trouble`** (chapitre 4, dernière image) : `1798633622133-2cde08c8f3.webp`.
+Bonne image ; seul le miroir change, pour être le même que dans l'intro.
+
+```text
+Edit the provided painting of two gnomes and two unicorns in front of a tall oval mirror in the snow.
+Change only this: the thin brown wooden frame of the mirror becomes a silver metal rim, engraved with small leaves, slightly
+worn. The troubled surface inside the mirror stays the same.
 ```
 
 **Ne pas retoucher** : `intro_05_selene-au-seuil` (seuls des détails de costume), et les images non servies qui demandent
@@ -222,14 +307,18 @@ Une image employée **à un nouvel endroit** : si un écran la demande par sa cl
 Attendre que les images retouchées soient en ligne : l'éditeur écrit l'adresse du fichier, et une image remplacée après coup
 resterait l'ancienne.
 
-| Page       | Après le paragraphe qui…                                  | Image                                      | Texte de remplacement                                                                     |
-| ---------- | --------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| Le monde   | finit par « Ce tissage porte un nom : la Trame. »         | `lore_la-trame_tissage`                    | Une tapisserie sur un métier à tisser : un arbre doré, une rivière et des animaux         |
-| Le monde   | commence par « À vous de reprendre le voyage. »           | `joie_pouvoir-gnome_faire-jaillir-la-vie`  | Un gnome, les mains dans la terre : des fleurs et des baies poussent autour de ses doigts |
-| Le monde   | commence par « À vous de reprendre le voyage. » (à suite) | `joie_pouvoir-licorne_purifier-l-eau`      | Une licorne boit dans une mare : l'eau brune redevient claire autour d'elle               |
-| Les règles | est sous « Quand on se trompe »                           | `app_olu_encouragements`, une fois refaite | Olu, le renard, lève le pouce et fait un clin d'œil                                       |
+| Page       | Après le paragraphe qui…                          | Image                                     | État                      |
+| ---------- | ------------------------------------------------- | ----------------------------------------- | ------------------------- |
+| Le monde   | finit par « Ce tissage porte un nom : la Trame. » | `lore_la-trame_tissage`                   | Posée le 31/12            |
+| Le monde   | commence par « À vous de reprendre le voyage. »   | `joie_pouvoir-gnome_faire-jaillir-la-vie` | Posée le 31/12            |
+| Le monde   | commence par « À vous de reprendre le voyage. »   | `joie_pouvoir-licorne_purifier-l-eau`     | Posée le 31/12            |
+| Les règles | est sous « Quand on se trompe »                   | `app_olu_encouragements`                  | À poser, une fois refaite |
 
-Les deux images de pouvoir vont ensemble, l'une sous l'autre et de même taille : aucun peuple ne passe avant l'autre.
+Texte de remplacement pour Olu : « Olu, le renard, lève le pouce et fait un clin d'œil ». Cadre : 16/9 et 720 px de large au
+plus, comme dans « Le monde » (en pleine largeur, une image remplit l'écran d'un ordinateur). Vérifier que le texte de la page
+n'a pas changé autour de l'image.
+
+Dans « Le monde », les deux images de pouvoir vont ensemble, l'une sous l'autre et de même taille : aucun peuple ne passe avant l'autre.
 La page « Pourquoi Gnomes & Licornes ? » (`deux-peuples`) n'est affichée par aucun écran : ne rien y poser.
 
 Écran de l'élève : regarder la page sur un téléphone et au vidéoprojecteur après l'ajout.
