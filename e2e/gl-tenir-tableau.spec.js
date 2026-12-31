@@ -4,6 +4,7 @@ const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTen
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
 const { lirePageEntiere } = require('./fixtures/gl-page.fixture');
+const { choixAffiche, memeChoix } = require('./helpers/qcmAffiche');
 
 // Chantier G&L « décisions », lot ecrans-4 — au tableau, un seul écran d'équipe.
 //
@@ -81,7 +82,7 @@ async function repondre(zone, { juste }) {
   // DEC-110 : chaque choix est une ligne pleine largeur qui se touche partout (le texte suffit).
   const choix = carte.getByTestId('gl-tenir-choix');
   const textes = (await choix.allInnerTexts()).map((t) => t.trim());
-  const cible = juste ? bon : textes.find((t) => t !== bon);
+  const cible = juste ? choixAffiche(textes, bon).texte : textes.find((t) => !memeChoix(t, bon));
   await choix.nth(textes.indexOf(cible)).click();
   await expect(carte.getByRole('radio', { name: cible, exact: true })).toBeChecked();
   await expect(choix.nth(textes.indexOf(cible))).toHaveClass(/is-choisi/);

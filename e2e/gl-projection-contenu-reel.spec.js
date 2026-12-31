@@ -17,6 +17,7 @@ const { createPartieReelle, supprimerChapitreReel } = require('../tests/helpers/
 const QUESTIONS_LECTURE = require('../data/gl/tenir/questions-lecture.json');
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { passerLeRecit } = require('./fixtures/gl-recit.fixture');
+const { memeChoix } = require('./helpers/qcmAffiche');
 
 const GL = { 'X-Foretmap-Product': 'gl' };
 const CAPTURES = process.env.CAPTURES_DIR || '';
@@ -345,13 +346,20 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     await fini.click();
     await expect(commande.locator('[data-geste="lancer"]')).toBeVisible();
     const active = (await lireTour()).round.equipeActiveId;
+    // Le plateau ne reste en grand que quelques secondes : on le guette dès avant le lancer, à chaque
+    // image. Après les vérifications d'à côté, une machine chargée arrivait trop tard.
+    const enGrand = page.waitForFunction(
+      () =>
+        document.querySelector('[data-testid="gl-projection"]')?.dataset.grand === 'deplacement',
+      null,
+      { timeout: 20_000 },
+    );
     await poster('/tenir/lancer', { mode: 'physique', teamId: active, faces: [1, 2] });
+    await enGrand;
     const repondre = commande.locator('button[data-geste="repondre"]');
     await expect(repondre).toBeVisible();
     await expect(page.getByTestId('gl-projection-action')).toContainText('répondez à la question');
-    // Le déplacement passe en grand, « Répondre » déjà là ; la suite se mesure une fois la mise en
-    // page revenue.
-    await expect(page.getByTestId('gl-projection')).toHaveAttribute('data-grand', 'deplacement');
+    // « Répondre » est là dès le déplacement ; la suite se mesure une fois la mise en page revenue.
     await expect(page.getByTestId('gl-projection')).not.toHaveAttribute('data-grand', /./, {
       timeout: 20_000,
     });
@@ -392,7 +400,7 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
     ]);
     const juste = String(q[`choix_${q.reponse_correcte.toLowerCase()}`]).trim();
     const textes = (await choix.allInnerTexts()).map((t) => t.trim());
-    const essai = textes.find((t) => !t.includes(juste));
+    const essai = textes.find((t) => !memeChoix(t, juste));
     const active = (await lireTour()).round.equipeActiveId;
     // Les rangs d'une case ne se suivent pas toujours : la case suivante est lue en base.
     const [suivante] = await queryAll(

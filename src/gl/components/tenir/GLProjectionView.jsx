@@ -58,6 +58,7 @@ import {
   GLProjectionPleinEcran,
 } from './projection/GLProjectionPleinEcran.jsx';
 import { dureeDuTrajet } from '../../utils/glProjectionGrandPlateau.js';
+import { typographieInsecable } from '../../utils/glGuillemets.js';
 import {
   fouillesDeLEquipeActive,
   equipeEnsuite,
@@ -1367,10 +1368,10 @@ function ProjectionQuestion({ question, equipe }) {
           La question de la case
           {equipe ? <span className="gl-projection__question-equipe"> · {equipe}</span> : null}
         </h2>
-        <p className="gl-projection__question-enonce">{question.texte}</p>
+        <p className="gl-projection__question-enonce">{typographieInsecable(question.texte)}</p>
         <ul className="gl-projection__question-choix">
           {question.choix.map((c, i) => (
-            <li key={`${i}-${c}`}>{c}</li>
+            <li key={`${i}-${c}`}>{typographieInsecable(c)}</li>
           ))}
         </ul>
       </section>

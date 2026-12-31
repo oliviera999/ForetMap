@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : la question à la projection
+
+- L'énoncé et les choix projetés gardent leur ponctuation : un « ? » ne passe plus seul à la ligne suivante.
+
+### Ajouté — G&L : de quoi refaire les mascottes et les icônes
+
+- Consignes prêtes à coller dans Gemini pour chaque mascotte et chaque icône (`docs/prompts/gl-pack-images/README.md`),
+  et un outil qui découpe les planches et fabrique le pack à importer (`tools/mascot-packs/planches/`).
+
 ### Ajouté — G&L : le caractère des mascottes
 
 - **Un caractère pour chaque mascotte** : rêveuse, curieuse, joueuse ou remuante, ses gestes préférés reviennent plus
