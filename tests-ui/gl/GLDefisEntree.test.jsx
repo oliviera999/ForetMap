@@ -62,8 +62,12 @@ describe('GLDefisEntree — la veillée en plein écran', () => {
     feuille.className = 'gl-page-feuille';
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.getByTestId('gl-defis-plein')).toBeInTheDocument();
-    feuille.remove();
+    // Fermée, son image s'efface encore : Échap quitte déjà la veillée.
+    const depart = document.body.appendChild(document.createElement('div'));
+    depart.className = 'fm-depart';
+    depart.appendChild(feuille);
     fireEvent.keyDown(document, { key: 'Escape' });
+    depart.remove();
     expect(screen.queryByTestId('gl-defis-plein')).toBeNull();
   });
 

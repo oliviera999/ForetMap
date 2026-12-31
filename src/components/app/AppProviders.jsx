@@ -5,6 +5,8 @@ import { BiodivPedagoProvider } from '../../contexts/BiodivPedagoContext.jsx';
 import { SessionProvider } from '../../contexts/SessionContext.jsx';
 import { DataProvider } from '../../contexts/DataContext.jsx';
 import { TourProvider } from '../../contexts/TourContext.jsx';
+import { DepartContext } from '../../shared/components/departContext.js';
+import { DepartEnDouceur } from '../../shared/components/DepartEnDouceur.jsx';
 import { AppDialogsProvider, useAppDialogs } from '../../shared/components/AppDialogsProvider.jsx';
 
 /**
@@ -25,7 +27,8 @@ function AppDialogsBridge({ dialogsRef }) {
  * Empilement des fournisseurs de contexte du shell authentifié — déplacé tel quel
  * d'`App.jsx` (lot 6), dans le même ordre :
  * séance pédagogique → réglages publics → niveau biodiversité → dialogues applicatifs
- * (+ pont vers App) → session → données → visites guidées.
+ * (+ pont vers App) → session → données → visites guidées. `DepartContext`, autour des dialogues :
+ * toute fenêtre de `DialogShell` se ferme en douceur.
  *
  * @param {object} props
  * @param {object} props.pedagoSession Valeur de `usePedagoSession` (contexte de séance).
@@ -62,24 +65,26 @@ export function AppProviders({
           staff={biodiv.staff}
           contentLevel={biodiv.contentLevel}
         >
-          <AppDialogsProvider>
-            <AppDialogsBridge dialogsRef={dialogsRef} />
-            <SessionProvider value={sessionContextValue}>
-              <DataProvider value={dataContextValue}>
-                <TourProvider
-                  tab={tour.tab}
-                  isTeacher={tour.isTeacher}
-                  isClassTeacher={tour.isClassTeacher}
-                  enabled={tour.enabled}
-                  accountSeen={tour.accountSeen}
-                  accountSeenReady={tour.accountSeenReady}
-                  onTourSeen={tour.onTourSeen}
-                >
-                  {children}
-                </TourProvider>
-              </DataProvider>
-            </SessionProvider>
-          </AppDialogsProvider>
+          <DepartContext.Provider value={DepartEnDouceur}>
+            <AppDialogsProvider>
+              <AppDialogsBridge dialogsRef={dialogsRef} />
+              <SessionProvider value={sessionContextValue}>
+                <DataProvider value={dataContextValue}>
+                  <TourProvider
+                    tab={tour.tab}
+                    isTeacher={tour.isTeacher}
+                    isClassTeacher={tour.isClassTeacher}
+                    enabled={tour.enabled}
+                    accountSeen={tour.accountSeen}
+                    accountSeenReady={tour.accountSeenReady}
+                    onTourSeen={tour.onTourSeen}
+                  >
+                    {children}
+                  </TourProvider>
+                </DataProvider>
+              </SessionProvider>
+            </AppDialogsProvider>
+          </DepartContext.Provider>
         </BiodivPedagoProvider>
       </PublicSettingsProvider>
     </PedagoSessionProvider>

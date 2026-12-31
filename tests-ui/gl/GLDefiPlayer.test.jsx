@@ -8,6 +8,7 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
   getGlSession: () => ({ auth: { userType: 'gl_player', userId: 7 } }),
 }));
 
+import { brancherLesAnimations } from './animationsDeTest.js';
 import { GLDefiPlayer, etatDeVerification } from '../../src/gl/components/defis/GLDefiPlayer.jsx';
 import {
   GLDefisView,
@@ -950,3 +951,61 @@ function ranger(extra = {}) {
     ...extra,
   };
 }
+
+describe('GLDefiPlayer — la veillée s’anime', () => {
+  let animations;
+  beforeEach(() => {
+    apiGlMock.mockReset();
+    animations = brancherLesAnimations();
+  });
+  afterEach(() => animations.debrancher());
+  const CIBLE = { type: 'retisser', unite: 'savane:5' };
+  const fleche = { de: 'P', vers: 'H' };
+
+  test('les cartes se posent à l’ouverture ; un toucher les pose toutes, sans en jouer une', async () => {
+    apiGlMock.mockResolvedValue({ defi: retisser() });
+    render(<GLDefiPlayer gameId={1} cible={CIBLE} />);
+    const defi = await screen.findByTestId('gl-trame-board');
+    expect(defi.closest('.gl-defi')).toHaveClass('is-pose');
+    // Pendant la pose, une carte ne reçoit pas le doigt (`pointer-events`) : c'est le défi qui l'a.
+    fireEvent.pointerDown(screen.getByTestId('gl-defi'));
+    expect(screen.getByTestId('gl-defi')).not.toHaveClass('is-pose');
+    expect(screen.getByTestId('gl-trame-carte-P')).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(screen.getByTestId('gl-trame-carte-P'));
+    expect(screen.getByTestId('gl-trame-carte-P')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('une flèche ne se retrace pas quand son verdict arrive ; la réussite se déroule', async () => {
+    apiGlMock.mockImplementation(async (path, method, body) => {
+      if (method === 'POST') {
+        return { defi: retisser({ fleches: [{ ...fleche, classement: 'posee', message: '' }] }) };
+      }
+      return {
+        defi: retisser({
+          revision: body.revision + 1,
+          statut: 'reussi',
+          fleches: [{ ...fleche, classement: 'trouvee', message: 'Lien trouvé.' }],
+        }),
+        reussite: { premiere: true },
+      };
+    });
+    render(<GLDefiPlayer gameId={1} cible={CIBLE} />);
+    await screen.findByTestId('gl-trame-board');
+    const trait = document.querySelector('.gl-trame-trait');
+    fireEvent.click(screen.getByTestId('gl-trame-verifier'));
+    const reussite = await screen.findByTestId('gl-defi-reussi');
+    expect(document.querySelector('.gl-trame-trait')).toBe(trait);
+    expect(trait).toHaveClass('is-trouvee');
+    expect(animations.jouees.some((a) => a.el === reussite)).toBe(true);
+    expect(screen.getByTestId('gl-defi')).not.toHaveClass('est-rouvert');
+  });
+
+  test('un défi déjà réussi qu’on rouvre ne rejoue rien', async () => {
+    apiGlMock.mockResolvedValue({ defi: retisser({ statut: 'reussi' }) });
+    render(<GLDefiPlayer gameId={1} cible={CIBLE} />);
+    await screen.findByTestId('gl-defi-reussi');
+    expect(screen.getByTestId('gl-defi')).not.toHaveClass('is-pose');
+    expect(screen.getByTestId('gl-defi')).toHaveClass('est-rouvert');
+    expect(animations.jouees).toHaveLength(0);
+  });
+});

@@ -4867,7 +4867,7 @@ img.gl-picto {
     var(--gl-grimoire-parchment-deep) 75%
   );
   background-size: 200% 100%;
-  animation: gl-shimmer 1.2s infinite;
+  animation: glGlossaryShimmer 1.2s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

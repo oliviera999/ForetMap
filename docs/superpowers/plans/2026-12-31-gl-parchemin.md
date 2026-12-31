@@ -47,6 +47,11 @@ péripétie, dés, verdict) et 4 (transitions de la tablette, compteurs).
 8. Lot 3 : `useGlTransitions.js` (`useVientDArriver`, `useSortieDouce`), rôles distribués (`donneDesRoles`), péripétie,
    dés, verdict, jauge de Lumière.
 9. Lot 4 : fondu de la carte du moment (`useFonduDeLaCarte`), tiroir, `GLCompteur`.
+10. Lot 5 : la veillée (`gl-veillee.css`), la main qui passe (`useMainQuiPasse`), les départs (`GLDepart`), et deux
+    corrections (`gl-shimmer` absent, bouton d'aide en mouvement réduit).
+11. Partage : `DepartEnDouceur` pour toutes les fenêtres de ForêtMap. Le parchemin, le rouleau et les cartes qui se posent
+    restent à G&L : ils tiennent à l'univers du jeu. ForêtMap a déjà son compteur (`useCountUp`), ses listes qui
+    arrivent en cascade (`.stagger`) et ses halos de carte.
 
 ## Cas à surveiller
 
@@ -57,3 +62,5 @@ péripétie, dés, verdict) et 4 (transitions de la tablette, compteurs).
 - La carte est ouverte puis fermée pendant qu'elle se déroule.
 - Une question arrive pendant qu'une petite carte s'en va : la carte est coupée net, rien ne reste au-dessus.
 - Le prof touche le panneau des rôles pendant la distribution : les cartes se posent, le panneau ne se ferme pas encore.
+- Une fenêtre en remplace une autre : l'ancienne ne s'efface pas par-dessus la nouvelle.
+- Un verdict arrive pendant que les cartes se posent : rien ne se rejoue.

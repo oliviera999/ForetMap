@@ -254,7 +254,7 @@ un simple affichage). Le même lien ouvert sur un **autre** ordinateur reste en 
 son motif), « Le voile dort », le bilan Team Spirit, les absences, les corrections et le dé gris lancé avec un vrai
 dé restent à votre console.
 
-**Ce que la classe voit à la projection** : le geste attendu (« Licornes A : lancez les dés »), l'ordre du tour et le
+**Ce que la classe voit à la projection** : le geste attendu (« Licornes A : lancez les dés » ; quand la main passe, il glisse et le fanion de l'équipe se soulève), l'ordre du tour et le
 sablier de l'équipe ; les dés qui roulent, sans texte dessous ; l'arrivée et l'effet de la case ; les cases
 à venir de l'équipe avec leur effet (la légende des symboles) ; la question posée (jamais la bonne réponse avant la
 réponse), puis « Licornes A : bonne réponse ! » ou « pas encore » et le retour ; la péripétie en plein écran (le décor

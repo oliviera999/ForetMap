@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { GLDepart } from '../../GLDepart.jsx';
 import { GLSymboleGrave } from '../glSymbolesGraves.jsx';
 import { useGlOverlay, glOverlayQueue } from '../../../utils/glOverlayQueue.js';
 import { plusGrandId } from '../../../utils/glProjectionMoments.js';
@@ -306,6 +307,7 @@ export function GLProjectionCarteCase({
           </span>
         ) : null}
       </Corps>
+      <GLDepart racine=".gl-projection-carte-case" queue={queue} />
     </div>
   );
 }

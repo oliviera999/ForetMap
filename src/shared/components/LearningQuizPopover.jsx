@@ -1,4 +1,6 @@
+import { useContext } from 'react';
 import { createPortal } from 'react-dom';
+import { DepartContext } from './departContext.js';
 import { useDialogA11y } from '../platform/useDialogA11y';
 import { IconClose } from '../icons.jsx';
 
@@ -46,6 +48,7 @@ export function LearningQuizPopover({
     { active: open },
   );
   const dialogRef = externalDialogRef || internalDialogRef;
+  const Depart = useContext(DepartContext);
 
   if (!open || typeof document === 'undefined' || !document.body) return null;
 
@@ -84,6 +87,7 @@ export function LearningQuizPopover({
           </button>
         ) : null}
         <div className="fm-quiz-popover__body">{children}</div>
+        {Depart ? <Depart /> : null}
       </div>
     </div>,
     document.body,

@@ -88,6 +88,42 @@ export function useFonduDeLaCarte(ref, cle, { sauf = false } = {}) {
   }, [ref, cle, enScene, sauf]);
 }
 
+/** Au tableau, l'équipe suivante prend la main : sa consigne glisse, son fanion se soulève (ms). */
+export const MAIN_PASSE_MS = 600;
+const GLISSE = [
+  { opacity: 0, transform: 'translateX(-1.5em)' },
+  { opacity: 1, transform: 'none' },
+];
+const SOULEVE = [
+  { transform: 'none' },
+  { transform: 'translateY(-0.3em) scale(1.03)', offset: 0.4 },
+  { transform: 'none' },
+];
+
+/**
+ * La main passe d'une équipe à l'autre, et cela se voit. Rien au premier affichage : un écran
+ * rechargé ne rejoue rien. Rien non plus quand la même équipe la garde.
+ *
+ * @param {{ current: HTMLElement|null }} ref ce qui bouge
+ * @param {string|number|null} cle qui a la main ; `null` : rien à dire, la dernière est retenue
+ * @param {{ mouvement?: 'glisse'|'souleve', sauf?: boolean }} [options] `sauf` : ce changement-là
+ *   ne se montre pas (le fanion qui rend la main)
+ */
+export function useMainQuiPasse(ref, cle, { mouvement = 'glisse', sauf = false } = {}) {
+  const enScene = useMiseEnScene();
+  const vue = useRef(null);
+  useLayoutEffect(() => {
+    if (cle == null || !ref.current || vue.current === cle) return;
+    const premiere = vue.current == null;
+    vue.current = cle;
+    if (premiere || sauf || !enScene) return;
+    ref.current.animate(mouvement === 'souleve' ? SOULEVE : GLISSE, {
+      duration: MAIN_PASSE_MS,
+      easing: 'cubic-bezier(0.33, 1, 0.68, 1)',
+    });
+  });
+}
+
 const adoucir = (p) => 1 - (1 - p) ** 3;
 
 /**

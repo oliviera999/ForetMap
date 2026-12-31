@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useMainQuiPasse } from '../../../hooks/useGlTransitions.js';
 import { GLSablier } from '../GLSablier.jsx';
 import { actionDeLEquipeActive, sablierDEquipe } from '../../../utils/glProjectionColonne.js';
 
@@ -40,10 +42,13 @@ export function GLProjectionEquipeActive({
     action && sablier?.actif !== false
       ? sablierDEquipe({ round, events, equipeSecondes: sablier?.equipeSecondes, surface })
       : null;
+  const consigneRef = useRef(null);
+  useMainQuiPasse(consigneRef, action && active ? Number(active.id) : null);
   if (!action) return null;
   return (
     <>
       <p
+        ref={consigneRef}
         className="gl-projection__action"
         data-testid="gl-projection-action"
         aria-live="polite"

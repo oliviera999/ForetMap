@@ -74,7 +74,7 @@ export function etapesDuDepliage({ hauteur, enonce = null, lignes = [] }) {
  * taille en route (elle sort de sa colonne pour couvrir le plateau), elles sont mesurées à nouveau
  * et le mouvement continue. Rend de quoi finir ou annuler.
  */
-function jouer(page, dire, { fill = 'none' } = {}) {
+export function jouerLeParchemin(page, dire, { fill = 'none' } = {}) {
   let etapes = dire();
   let hauteur = page.offsetHeight;
   const duree = etapes[etapes.length - 1].t;
@@ -164,7 +164,7 @@ export function useGlParchemin(ref, { cle = '', ouvre = false, ferme = false } =
     const page = section.closest('[data-parchemin="page"]') || section;
     if (!(page.offsetHeight > 0)) return undefined;
     const enonce = section.querySelector('[data-parchemin="enonce"]');
-    const s = jouer(page, () => {
+    const s = jouerLeParchemin(page, () => {
       const { top } = page.getBoundingClientRect();
       return etapesDuDepliage({
         hauteur: page.offsetHeight,
@@ -198,7 +198,7 @@ export function useGlParchemin(ref, { cle = '', ouvre = false, ferme = false } =
     finir();
     const page = section.closest('[data-parchemin="page"]') || section;
     if (!(page.offsetHeight > 0)) return undefined;
-    const s = jouer(
+    const s = jouerLeParchemin(
       page,
       () => [
         { t: 0, y: page.offsetHeight },

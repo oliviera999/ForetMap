@@ -186,7 +186,8 @@ test('tableau : la même scène, un toucher la passe ; la carte de fin de tour s
   await expect(fouiller).toBeVisible({ timeout: 30_000 });
   await fouiller.click();
   await expect(plateau).toHaveAttribute('data-armee', 'fouille');
-  await page.waitForTimeout(700);
+  // Le temps d'un double appui : le plateau armé ne fouille qu'ensuite.
+  await page.waitForTimeout(1_100);
   await toucherLaZone(page, plateau);
 
   // L'oiseau vole sur un plateau net ; un toucher ouvre la question, un second la déplie.

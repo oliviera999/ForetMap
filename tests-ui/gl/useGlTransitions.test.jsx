@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { useRef } from 'react';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { GLCompteur } from '../../src/gl/components/GLCompteur.jsx';
 import {
@@ -21,7 +22,7 @@ import {
 } from '../../src/gl/components/tenir/projection/GLProjectionRolesDuJour.jsx';
 import { GLProjectionVerdict } from '../../src/gl/components/tenir/projection/GLProjectionVerdict.jsx';
 import { PARCHEMIN_FERME_MS, PARCHEMIN_PAGE_MS } from '../../src/gl/hooks/useGlParchemin.js';
-import { SORTIE_MS, useCompteur } from '../../src/gl/hooks/useGlTransitions.js';
+import { SORTIE_MS, useCompteur, useMainQuiPasse } from '../../src/gl/hooks/useGlTransitions.js';
 import { createGlOverlayQueue, glOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
 import { brancherLesAnimations } from './animationsDeTest.js';
 
@@ -385,5 +386,48 @@ describe('Compteurs', () => {
     expect(jauge.value).toBeLessThan(32);
     passer(1500);
     expect(jauge.value).toBe(32);
+  });
+});
+
+describe('La main passe au tableau', () => {
+  const Consigne = ({ equipe, mouvement, sauf }) => {
+    const ref = useRef(null);
+    useMainQuiPasse(ref, equipe, { mouvement, sauf });
+    return equipe == null ? null : <p ref={ref}>Équipe {equipe}</p>;
+  };
+  const combien = () => animations.jouees.length;
+
+  test('elle glisse d’une équipe à l’autre, jamais au premier affichage ni pour la même équipe', () => {
+    const { rerender } = render(<Consigne equipe={null} />);
+    rerender(<Consigne equipe={3} />);
+    expect(combien()).toBe(0);
+    rerender(<Consigne equipe={5} />);
+    expect(combien()).toBe(1);
+    rerender(<Consigne equipe={5} />);
+    rerender(<Consigne equipe={null} />);
+    rerender(<Consigne equipe={5} />);
+    expect(combien()).toBe(1);
+    // La première équipe reprend la main au tour suivant : elle glisse aussi.
+    rerender(<Consigne equipe={3} />);
+    expect(combien()).toBe(2);
+  });
+
+  test('le fanion se soulève quand il prend la main, pas quand il la rend', () => {
+    const fanion = (active) => (
+      <Consigne equipe={active ? 'active' : 'repos'} mouvement="souleve" sauf={!active} />
+    );
+    const { rerender } = render(fanion(true));
+    rerender(fanion(false));
+    expect(combien()).toBe(0);
+    rerender(fanion(true));
+    expect(combien()).toBe(1);
+    expect(animations.jouees[0].images[1].transform).toContain('translateY(-');
+  });
+
+  test('mouvement réduit : rien ne bouge', () => {
+    mouvementReduit();
+    const { rerender } = render(<Consigne equipe={3} />);
+    rerender(<Consigne equipe={5} />);
+    expect(combien()).toBe(0);
   });
 });

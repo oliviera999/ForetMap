@@ -22,6 +22,25 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Les boutons reviennent seuls après une coupure du réseau** : la projection redemande au lieu d'attendre un
   rechargement.
 
+### Ajouté — Les fenêtres se ferment en douceur
+
+- **ForêtMap** : une fenêtre qui se ferme s'efface en un cinquième de seconde au lieu de disparaître. Elle rend la main
+  tout de suite, rien n'attend.
+- **G&L** : même chose pour la fiche d'une espèce, un mot du lexique, la carte de la case, le récit et la phrase gardée.
+  Une page de Sélène se renroule. Une question qui arrive ne laisse jamais rien au-dessus d'elle.
+
+### Ajouté — G&L : la veillée et le tableau s'animent
+
+- **Les défis de la veillée** : les cartes se posent une à une, les flèches se tracent depuis leur carte de départ, et la
+  réussite se déroule avec la page gagnée. Un toucher pose toutes les cartes.
+- **Au tableau**, quand la main passe à l'équipe suivante, sa consigne glisse et son fanion se soulève.
+
+### Corrigé — Animations
+
+- G&L : la barre d'attente de la fiche d'un sort s'anime (elle restait figée). Un test vérifie maintenant que chaque
+  animation nommée existe.
+- Le bouton d'aide ne clignote plus quand l'appareil demande moins de mouvement.
+
 ### Modifié — G&L : le bandeau de la page de connexion
 
 - L'image remplit tout le bandeau, sans bords vert foncé de chaque côté. Sur un écran très bas, elle reste centrée pour

@@ -182,7 +182,7 @@ une feuille de parchemin, par-dessus l'écran.
 - **La première fois**, elle arrive en rouleau : on touche « Dénoue la ficelle » (« Dénouez » sur une tablette). La
   relire l'ouvre tout de suite. Sur un appareil réglé pour réduire les animations, rien ne bouge.
 - **Une longue page se déroule** en trois à cinq fois, avec « Dérouler la suite ». Rien n'est minuté. Une page courte
-  est là d'un bloc.
+  est là d'un bloc. Quand on la ferme, elle se renroule.
 - **L'écriture dit qui parle.** Le titre d'une page de Sélène est dans la même écriture que ses feuilles de la boîte ;
   au bout de la page, certaines portent sa signature, « — S. ». Le texte, lui, reste en caractères d'imprimerie. Au
   tableau aussi, la page du jour et la page que l'équipe fait tenir ont leur titre dans son écriture ; dans la console

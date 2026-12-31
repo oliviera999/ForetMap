@@ -298,7 +298,8 @@ onglet** pour continuer à préparer ; un bandeau les prévient : « module dés
 > Les demandes de confirmation et de saisie (« Supprimer… ? », titre d'un élément…)
 > s'affichent désormais dans des fenêtres au thème de l'application, non bloquantes —
 > plus de boîtes grises du navigateur ; les messages d'erreur passent par des
-> notifications furtives en bas d'écran.
+> notifications furtives en bas d'écran. Une fenêtre qui se ferme s'efface en douceur, sauf
+> si l'appareil demande moins de mouvement ; on peut toucher la suite tout de suite.
 >
 > Les grands écrans d'administration (Paramètres, fiche plante détaillée) se replient
 > en **sections dépliables** : chacun retrouve l'écran tel qu'il l'a laissé (l'état

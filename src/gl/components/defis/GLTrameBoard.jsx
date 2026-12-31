@@ -302,15 +302,23 @@ export function GLTrameBoard({
                   demi.x / (Math.abs(dx) || 1e-6),
                   demi.y / (Math.abs(dy) || 1e-6),
                 );
+                const x1 = a.x + dx * t;
+                const y1 = a.y + dy * t;
+                // Une flèche de l'équipe garde sa clé quand le verdict arrive : elle ne se
+                // retrace pas. Elle grandit depuis la carte de départ (`gl-veillee.css`).
+                const duReseau = f.classement === 'fixe' || f.classement === 'suggestion';
                 return (
                   <line
-                    key={`${f.de}>${f.vers}:${f.classement}`}
-                    x1={a.x + dx * t}
-                    y1={a.y + dy * t}
+                    key={`${f.de}>${f.vers}${duReseau ? `:${f.classement}` : ''}`}
+                    x1={x1}
+                    y1={y1}
                     x2={b.x - dx * t}
                     y2={b.y - dy * t}
                     className={`gl-trame-trait is-${f.classement}`}
-                    style={estIncertain(f.classement) ? TRAIT_INCERTAIN : undefined}
+                    style={{
+                      transformOrigin: `${x1}px ${y1}px`,
+                      ...(estIncertain(f.classement) ? TRAIT_INCERTAIN : null),
+                    }}
                     markerEnd={`url(#gl-trame-pointe-${f.classement})`}
                     vectorEffect="non-scaling-stroke"
                   />

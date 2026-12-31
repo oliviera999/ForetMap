@@ -1,0 +1,13 @@
+/* Le mot du lexique s'ouvre comme les autres fiches. */
+.gl-lore-glossary-popover-overlay {
+  animation: overlayFadeIn 0.2s ease-out;
+}
+.gl-lore-glossary-popover {
+  animation: popIn 0.22s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-lore-glossary-popover-overlay,
+  .gl-lore-glossary-popover {
+    animation: none;
+  }
+}

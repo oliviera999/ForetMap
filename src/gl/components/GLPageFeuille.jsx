@@ -25,6 +25,7 @@ import {
   GLFeuilletIllustration,
   useGlAssetsReady,
 } from './GLFeuilletIllustration.jsx';
+import { GLDepart } from './GLDepart.jsx';
 import { GLGlossaryMarkdown } from './GLGlossaryMarkdown.jsx';
 import { GLLearningAcknowledgeButton } from './GLLearningAcknowledgeButton.jsx';
 import { GLSignatureDeSelene, classeDuTitreDeSelene } from './GLMainDeSelene.jsx';
@@ -666,6 +667,12 @@ export function GLPageFeuille({
           onOpenGlossaryTerm={onOpenGlossaryTerm}
           armeeRef={armeeRef}
           poserLeFocus={poserLeFocus}
+        />
+        {/* Elle se renroule en partant ; sa ficelle dénouée ne revient pas. */}
+        <GLDepart
+          racine=".gl-page-feuille-fond"
+          papier=".gl-page-feuille__papier"
+          sans=".gl-page-feuille__depart"
         />
       </div>
     </DialogShell>

@@ -1,0 +1,10 @@
+/*
+ * Une fenêtre qui se ferme (`DepartEnDouceur`) : une copie inerte s'efface à sa place. Les animations
+ * d'arrivée ne se rejouent pas dans la copie, et les touchers la traversent.
+ */
+.fm-depart,
+.fm-depart * {
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none !important;
+}

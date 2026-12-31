@@ -357,3 +357,115 @@
     stroke-width: 1.2;
   }
 }
+
+/*
+ * ── La veillée s'anime ──
+ * Une carte se pose, une flèche grandit depuis sa carte de départ, un retour paraît. À l'ouverture
+ * d'un défi (`.is-pose`), les cartes se posent l'une après l'autre, puis les flèches se tracent ;
+ * un toucher les pose toutes, sans en jouer une encore cachée. La réussite se déroule
+ * (`useGlParchemin`). Un défi déjà réussi qu'on rouvre (`.est-rouvert`) ne rejoue rien.
+ */
+.gl-trame-plateau__case,
+.gl-trame-liste__ligne,
+.gl-veillee-pile > li,
+.gl-veillee-colonne li {
+  animation: gl-veillee-pose 0.32s ease-out backwards;
+}
+.gl-trame-trait {
+  animation: gl-veillee-trace 0.4s ease-out backwards;
+}
+.gl-trame-legende > li,
+.gl-trame-liste__fleches > li,
+.gl-trame-prediction__retour,
+.gl-trame-plus-loin,
+.gl-trame-reparer :is(section, .gl-trame-reparer__ranges),
+.gl-defi :is(.gl-defi__indice, .gl-defi__manquent, .gl-defi__pouce) {
+  animation: gl-veillee-parait 0.3s ease-out;
+}
+.gl-defi.is-pose :is(.gl-trame-plateau__case, .gl-trame-liste__ligne, .gl-veillee-pile > li) {
+  animation-delay: 0.6s;
+  pointer-events: none;
+}
+.gl-defi.is-pose :is(.gl-trame-liste__ligne, .gl-veillee-pile > li):nth-child(1),
+.gl-defi.is-pose .gl-trame-plateau__case:nth-child(2) {
+  animation-delay: 0s;
+}
+.gl-defi.is-pose :is(.gl-trame-liste__ligne, .gl-veillee-pile > li):nth-child(2),
+.gl-defi.is-pose .gl-trame-plateau__case:nth-child(3) {
+  animation-delay: 0.07s;
+}
+.gl-defi.is-pose :is(.gl-trame-liste__ligne, .gl-veillee-pile > li):nth-child(3),
+.gl-defi.is-pose .gl-trame-plateau__case:nth-child(4) {
+  animation-delay: 0.14s;
+}
+.gl-defi.is-pose :is(.gl-trame-liste__ligne, .gl-veillee-pile > li):nth-child(4),
+.gl-defi.is-pose .gl-trame-plateau__case:nth-child(5) {
+  animation-delay: 0.21s;
+}
+.gl-defi.is-pose :is(.gl-trame-liste__ligne, .gl-veillee-pile > li):nth-child(5),
+.gl-defi.is-pose .gl-trame-plateau__case:nth-child(6) {
+  animation-delay: 0.28s;
+}
+.gl-defi.is-pose :is(.gl-trame-liste__ligne, .gl-veillee-pile > li):nth-child(6),
+.gl-defi.is-pose .gl-trame-plateau__case:nth-child(7) {
+  animation-delay: 0.35s;
+}
+.gl-defi.is-pose :is(.gl-trame-liste__ligne, .gl-veillee-pile > li):nth-child(7),
+.gl-defi.is-pose .gl-trame-plateau__case:nth-child(8) {
+  animation-delay: 0.42s;
+}
+.gl-defi.is-pose :is(.gl-trame-liste__ligne, .gl-veillee-pile > li):nth-child(8),
+.gl-defi.is-pose .gl-trame-plateau__case:nth-child(9) {
+  animation-delay: 0.49s;
+}
+.gl-defi.is-pose :is(.gl-trame-liste__ligne, .gl-veillee-pile > li):nth-child(9),
+.gl-defi.is-pose .gl-trame-plateau__case:nth-child(10) {
+  animation-delay: 0.56s;
+}
+.gl-defi.is-pose .gl-trame-trait {
+  animation-delay: 0.9s;
+}
+.gl-defi.est-rouvert
+  :is(
+    .gl-trame-plateau__case,
+    .gl-trame-liste__ligne,
+    .gl-veillee-pile > li,
+    .gl-veillee-colonne li,
+    .gl-trame-trait,
+    .gl-trame-legende > li,
+    .gl-trame-liste__fleches > li
+  ) {
+  animation: none;
+}
+@keyframes gl-veillee-pose {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+    scale: 1.06;
+  }
+}
+@keyframes gl-veillee-trace {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes gl-veillee-parait {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-trame-plateau__case,
+  .gl-trame-liste__ligne,
+  .gl-veillee-pile > li,
+  .gl-veillee-colonne li,
+  .gl-trame-trait,
+  .gl-trame-legende > li,
+  .gl-trame-liste__fleches > li,
+  .gl-trame-prediction__retour,
+  .gl-trame-plus-loin,
+  .gl-trame-reparer :is(section, .gl-trame-reparer__ranges),
+  .gl-defi :is(.gl-defi__indice, .gl-defi__manquent, .gl-defi__pouce) {
+    animation: none;
+  }
+}
