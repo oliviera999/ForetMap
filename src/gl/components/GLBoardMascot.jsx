@@ -7,7 +7,7 @@ import { usePctAnchorTransform } from '../../shared/hooks/usePctAnchorTransform.
 import { useIconePeinte } from './GLIconePeinte.jsx';
 import { GLFanion } from './GLFanion.jsx';
 import { useMascotteVivante } from '../context/GLMascottesVivantesContext.jsx';
-import { etatsDuPlateau } from '../utils/glMascottesVivantes.js';
+import { etatsDuPlateau } from '../utils/glGestesDuPlateau.js';
 import { useGLMascotCatalog } from '../context/GLMascotCatalogContext.jsx';
 import { composerLeNom, coteDuFanion, nomDuFanion, tailleDuNom } from '../utils/glFanion.js';
 import { placerLeFanion, visageDuPion } from '../utils/glPlaceDuFanion.js';

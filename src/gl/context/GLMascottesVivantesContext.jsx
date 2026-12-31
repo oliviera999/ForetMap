@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
-import { rythmeDeLaMascotte } from '../utils/glMascottesVivantes.js';
+import { rythmeDeLaMascotte } from '../utils/glGestesDuPlateau.js';
 
 /** `{ graine, abonner(id, rappel), geste(id) }`, ou `null` hors d'un plateau vivant. */
 const VieContext = createContext(null);
@@ -36,6 +36,16 @@ export function creerMagasinDeGestes() {
       return () => abonnes.get(cle)?.delete(rappel);
     },
   };
+}
+
+/**
+ * La vie d'un plateau, valeur de `GLMascottesVivantesProvider` : les pions s'y abonnent dès le
+ * premier affichage, `GLVieDesMascottes` y pose les gestes une fois chargé.
+ * @param {string|number|null} partie même partie, mêmes gestes sur tous les écrans
+ */
+export function useVieDuPlateau(partie) {
+  const graine = String(partie ?? 'vitrine');
+  return useMemo(() => ({ graine, magasin: creerMagasinDeGestes() }), [graine]);
 }
 
 const SANS_ABONNEMENT = () => () => {};

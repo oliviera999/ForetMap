@@ -1,10 +1,8 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { peutMenerAuCamp, useGLMarkerArrival } from '../../src/gl/hooks/useGLMarkerArrival.js';
-import {
-  GLMarkerEffectPopover,
-  texteArriveeCamp,
-} from '../../src/gl/components/GLMarkerEffectPopover.jsx';
+import { GLMarkerEffectPopover } from '../../src/gl/components/GLMarkerEffectPopover.jsx';
+import { texteArriveeCamp } from '../../src/gl/utils/glArriveeAuCamp.js';
 
 /**
  * Lot J (audit du 03/12/2026, choix du prof du 02/12) — une case « avance de N » qui peut poser

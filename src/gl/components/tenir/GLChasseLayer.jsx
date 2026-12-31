@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { GLKraaWitness } from './GLKraaWitness.jsx';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { GLKraaWitnessADemande as GLKraaWitness } from '../glMorceauxADemande.js';
 import { GLPlume, PLUME_HALOS, PLUME_IMAGES, PLUME_TITRES, eventailDesPlumes } from './GLPlume.jsx';
 import { useIconePeinte } from '../GLIconePeinte.jsx';
 import { useGLMascotCatalog } from '../../context/GLMascotCatalogContext.jsx';
@@ -317,14 +317,16 @@ export function GLChasseLayer({
             ))}
       </svg>
       {plumes}
-      <GLKraaWitness
-        kraa={carnet.kraa}
-        prefersReducedMotion={prefersReducedMotion}
-        table={table}
-        pack={table ? temoin : null}
-        packEntries={table ? temoinCatalogEntries : null}
-        attente={table && !catalogueLu}
-      />
+      <Suspense fallback={null}>
+        <GLKraaWitness
+          kraa={carnet.kraa}
+          prefersReducedMotion={prefersReducedMotion}
+          table={table}
+          pack={table ? temoin : null}
+          packEntries={table ? temoinCatalogEntries : null}
+          attente={table && !catalogueLu}
+        />
+      </Suspense>
     </>
   );
 }

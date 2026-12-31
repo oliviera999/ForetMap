@@ -7,6 +7,18 @@
  * tablette et le tableau montrent la même scène, à l'écart de leurs horloges près, sans se parler.
  */
 
+import {
+  ATTENTE,
+  ATTENTE_LONGUE,
+  AU_CAMP,
+  ENSEMBLE,
+  JOIES,
+  PEUPLES,
+  PRES_DU_VOILE,
+  SON_TOUR,
+  tirageStable,
+} from './glGestesDuPlateau.js';
+
 /** Identité de l'oiseau témoin parmi les mascottes du plateau. */
 export const ID_OISEAU = 'oiseau';
 
@@ -54,19 +66,6 @@ export const ETATS_RESERVES = Object.freeze([
   'love',
 ]);
 
-/** Poids de tirage : plus il est grand, plus le geste revient. */
-const ATTENTE = { map_read: 4, idle_side: 3, idle_back: 2, play: 3, inspect: 1 };
-const ATTENTE_LONGUE = { sleep: 3 };
-const SON_TOUR = { wave: 4, inspect: 4, map_read: 2 };
-const ENSEMBLE = { wave: 6, talk: 6 };
-const PRES_DU_VOILE = { scared: 2 };
-const AU_CAMP = { campfire: 5, sleep: 3, play: 1, wave: 1 };
-/** Manger : une pomme chez les gnomes, mais une étoile chez les licornes (on dirait un gain). */
-const PEUPLES = {
-  gnome: { build: 3, forage: 3, eat: 1 },
-  unicorn: { dance: 3, examine: 3 },
-};
-
 /**
  * L'oiseau témoin : aucun état d'un verdict de fouille (`KRAA_ETATS_DU_PACK`) ni de son vol, aucun
  * geste qui montre un endroit du paysage ou y découvre quelque chose (`inspect`, `examine`,
@@ -97,26 +96,6 @@ const DUREES_MS = {
 };
 const DUREE_PAR_DEFAUT_MS = 2000;
 const DUREE_MIN_MS = 600;
-
-/** Un nombre de [0, 1[, le même pour les mêmes clés (FNV-1a, puis mélange final de MurmurHash3). */
-export function tirageStable(...cles) {
-  let h = 0x811c9dc5;
-  const texte = cles.join('|');
-  for (let i = 0; i < texte.length; i += 1) {
-    h = Math.imul(h ^ texte.charCodeAt(i), 0x01000193);
-  }
-  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-
-/** Le rythme propre d'une mascotte : son départ dans la boucle (0 à 1) et sa vitesse (± 12 %). */
-export function rythmeDeLaMascotte(graine, id) {
-  return {
-    phase: tirageStable(graine, id, 'phase'),
-    vitesse: 0.88 + 0.24 * tirageStable(graine, id, 'vitesse'),
-  };
-}
 
 /** États d'un pack d'images découpées qui ont vraiment leurs images (ni alias, ni repli). */
 export function etatsDuPack(entree) {
@@ -348,12 +327,6 @@ export function peutPartir(t, id, joues) {
   );
 }
 
-/** Réactions : la première image du pack gagne, en commençant par un rang tiré de l'évènement. */
-const JOIES = {
-  page: ['happy_jump', 'celebrate', 'eureka'],
-  reponse: ['eureka', 'happy_jump'],
-  fete: ['celebrate', 'happy_jump'],
-};
 /**
  * « Pas encore » ne fait réagir personne : le plateau se voit de toute la classe, et en surface
  * « Tablettes » la réponse à revoir d'une équipe reste entre elle et sa tablette.
@@ -415,35 +388,4 @@ export function derniersEvenements(evenements) {
     }
   }
   return instants;
-}
-
-/** États du moteur de déplacement et de l'arrivée sur une case (`useGLBoardMascotMotion`). */
-const ETATS_DU_MOTEUR = [
-  'idle',
-  'walking',
-  'running',
-  'happy',
-  'happy_jump',
-  'spin',
-  'inspect',
-  'talk',
-  'surprise',
-  'celebrate',
-];
-
-/**
- * Les états qu'une mascotte d'équipe peut jouer sur le plateau : les autres (colère, tristesse,
- * coffre…) n'ont pas à être téléchargés d'avance.
- */
-export function etatsDuPlateau(peuple, actions = []) {
-  const etats = new Set(ETATS_DU_MOTEUR);
-  for (const table of [ATTENTE, ATTENTE_LONGUE, SON_TOUR, ENSEMBLE, PRES_DU_VOILE, AU_CAMP]) {
-    Object.keys(table).forEach((etat) => etats.add(etat));
-  }
-  Object.keys(PEUPLES[peuple] || {}).forEach((etat) => etats.add(etat));
-  Object.values(JOIES)
-    .flat()
-    .forEach((etat) => etats.add(etat));
-  (actions || []).forEach((a) => a?.state && etats.add(a.state));
-  return [...etats];
 }

@@ -10,15 +10,14 @@ import {
   departsEntre,
   dureeDuGeste,
   etatsDuPack,
-  etatsDuPlateau,
   gesteDuPack,
   gestesPossibles,
   partitionDuPlateau,
   peutPartir,
   reactionsNouvelles,
-  rythmeDeLaMascotte,
   tirerGeste,
 } from '../../src/gl/utils/glMascottesVivantes.js';
+import { etatsDuPlateau, rythmeDeLaMascotte } from '../../src/gl/utils/glGestesDuPlateau.js';
 import { KRAA_ETATS_DU_PACK } from '../../src/gl/components/tenir/GLKraaWitness.jsx';
 
 /** Les 33 états d'un pack publié, avec leurs cadences. */

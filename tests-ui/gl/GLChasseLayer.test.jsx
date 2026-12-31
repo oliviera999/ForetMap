@@ -1,5 +1,6 @@
-import { describe, test, expect, afterEach, vi } from 'vitest';
+import { beforeAll, describe, test, expect, afterEach, vi } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
+import { GLKraaWitnessADemande } from '../../src/gl/components/glMorceauxADemande.js';
 import {
   GLChasseLayer,
   ETIQUETTE_MS,
@@ -29,6 +30,9 @@ function SondeDuCatalogue() {
     />
   );
 }
+
+// L'oiseau se charge juste après la carte : ces tests le veulent dès le premier rendu.
+beforeAll(() => GLKraaWitnessADemande.precharger());
 
 describe('GLMascotCatalogProvider — le choix et le rendu du pack témoin (lot ecrans-10)', () => {
   const temoin = {

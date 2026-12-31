@@ -1,3 +1,4 @@
+import '../../../styles/gl-projection-moments.css';
 import { useMemo, useState } from 'react';
 import { glOverlayQueue, useGlOverlay } from '../../../utils/glOverlayQueue.js';
 import { imageDeLaTable } from '../../../utils/glTableDeJeu.js';

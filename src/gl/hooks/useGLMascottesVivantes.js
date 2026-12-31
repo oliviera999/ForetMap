@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { getAmbientActions } from '../../shared/mascot/mascotBehaviorEngine.js';
-import { creerMagasinDeGestes } from '../context/GLMascottesVivantesContext.jsx';
+import { rythmeDeLaMascotte } from '../utils/glGestesDuPlateau.js';
 import {
   ATTENTE_LONGUE_MS,
   ECART_DES_DEPARTS_MS,
@@ -17,7 +17,6 @@ import {
   partitionDuPlateau,
   peutPartir,
   reactionsNouvelles,
-  rythmeDeLaMascotte,
   tirerGeste,
 } from '../utils/glMascottesVivantes.js';
 
@@ -53,7 +52,7 @@ function suiviVierge() {
  * qu'au repos). Mouvement réduit : rien. Onglet caché : la minuterie s'arrête.
  *
  * @param {object} p
- * @param {string|number|null} p.graine la partie : même graine, mêmes gestes sur tous les écrans
+ * @param {{ graine: string, magasin: object }} p.vie `useVieDuPlateau` : où poser les gestes
  * @param {Array<object>} p.equipes `{ id, entree, peuple, groupe, presDuVoile, auCamp, occupee }`
  * @param {number|null} [p.activeId] l'équipe dont c'est le tour
  * @param {{ entree: object, cle: string }|null} [p.oiseau] l'oiseau témoin ; `cle` change à
@@ -61,10 +60,9 @@ function suiviVierge() {
  * @param {Array<object>|null} [p.evenements] évènements servis de la partie
  * @param {boolean} [p.calme] question, lecture, page, fouille armée : seule la respiration reste
  * @param {boolean} [p.arret] mouvement réduit, éditeur du plateau : rien
- * @returns {{ graine: string, magasin: object }} valeur de `GLMascottesVivantesProvider`
  */
 export function useGLMascottesVivantes({
-  graine,
+  vie,
   equipes = VIDE,
   activeId = null,
   oiseau = null,
@@ -72,8 +70,7 @@ export function useGLMascottesVivantes({
   calme = false,
   arret = false,
 }) {
-  const semence = String(graine ?? 'vitrine');
-  const vie = useMemo(() => ({ graine: semence, magasin: creerMagasinDeGestes() }), [semence]);
+  const semence = vie.graine;
 
   const vue = useRef(null);
   vue.current = { equipes, oiseau, evenements, calme, activeId };
@@ -293,6 +290,4 @@ export function useGLMascottesVivantes({
     ];
     tourner.current?.();
   }, [evenements, semence, arret]);
-
-  return vie;
 }

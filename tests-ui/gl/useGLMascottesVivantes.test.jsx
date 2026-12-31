@@ -5,6 +5,7 @@ import { useGLMascottesVivantes } from '../../src/gl/hooks/useGLMascottesVivante
 import {
   GLMascottesVivantesProvider,
   useMascotteVivante,
+  useVieDuPlateau,
 } from '../../src/gl/context/GLMascottesVivantesContext.jsx';
 import { ETATS_RESERVES, ID_OISEAU } from '../../src/gl/utils/glMascottesVivantes.js';
 
@@ -35,9 +36,16 @@ const BASE = {
 };
 const IDS = [1, 2, 3, 4, ID_OISEAU];
 
+/** Le plateau et son moteur, comme `GLGameBoard` : la vie d'abord, les gestes ensuite. */
+function useMoteur({ graine, ...props }) {
+  const vie = useVieDuPlateau(graine);
+  useGLMascottesVivantes({ vie, ...props });
+  return vie;
+}
+
 /** Monte le hook et note chaque début et chaque fin de geste. */
 function suivre(props = {}) {
-  const vue = renderHook((p) => useGLMascottesVivantes(p), { initialProps: { ...BASE, ...props } });
+  const vue = renderHook((p) => useMoteur(p), { initialProps: { ...BASE, ...props } });
   const journal = [];
   for (const id of IDS) {
     vue.result.current.magasin.abonner(id, () => {
@@ -257,7 +265,7 @@ describe('useGLMascottesVivantes', () => {
     }
     let vie;
     function Plateau() {
-      vie = useGLMascottesVivantes({ ...BASE, arret: true });
+      vie = useMoteur({ ...BASE, arret: true });
       rendus.plateau += 1;
       return (
         <GLMascottesVivantesProvider value={vie}>

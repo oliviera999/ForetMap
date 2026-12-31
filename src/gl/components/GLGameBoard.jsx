@@ -9,10 +9,9 @@ import { GLBoardMarkers } from './GLBoardMarkers.jsx';
 import { GLBoardMascot, PION_HAUTEUR } from './GLBoardMascot.jsx';
 import {
   AIDE_ARRIVEE_CAMP,
-  GLMarkerEffectPopover,
   QUESTION_ARRIVEE_CAMP,
   texteArriveeCamp,
-} from './GLMarkerEffectPopover.jsx';
+} from '../utils/glArriveeAuCamp.js';
 import { GLPctMapCanvas } from './GLPctMapCanvas.jsx';
 import { MapFullscreenShell } from '../../shared/components/MapFullscreenShell.jsx';
 import { useMapFullscreen } from '../../shared/hooks/useMapFullscreen.js';
@@ -29,10 +28,10 @@ import {
   largeurDuPion,
   zoomMaxDuPion,
 } from '../utils/glTailleDesCases.js';
-import { useGLMascottesVivantes } from '../hooks/useGLMascottesVivantes.js';
 import {
   GLMascottesVivantesProvider,
   useGLMascottesCalme,
+  useVieDuPlateau,
 } from '../context/GLMascottesVivantesContext.jsx';
 import { useGlOverlayActiveKind } from '../utils/glOverlayQueue.js';
 import { useGLMascotCatalog } from '../context/GLMascotCatalogContext.jsx';
@@ -47,6 +46,8 @@ import { GLFeuilletZoneOverlay } from './GLFeuilletZoneOverlay.jsx';
 // Panneaux par-dessus la table et éditeur du plateau : chargés à la demande (lot allege-2).
 import {
   GLFeuilletPopoverADemande as GLFeuilletPopover,
+  GLMarkerEffectPopoverADemande as GLMarkerEffectPopover,
+  GLVieDesMascottesADemande as GLVieDesMascottes,
   GLQcmPopoverADemande as GLQcmPopover,
   GLZoneContentPopoverADemande as GLZoneContentPopover,
   GLPlateauMapEditorMapLayerADemande as GLPlateauMapEditorMapLayer,
@@ -740,8 +741,9 @@ export function GLGameBoard({
       (casesDuChemin.length > 1 &&
         teamPathIndex(team, casesDuChemin) === casesDuChemin.length - 1));
   const kraa = table ? tenirLayers?.carnet?.kraa : null;
-  const vieDesMascottes = useGLMascottesVivantes({
-    graine: gameId,
+  const vie = useVieDuPlateau(gameId);
+  const vieDesMascottes = {
+    vie,
     activeId: currentTeamId,
     equipes: teamList.map((team) => {
       const motion = getMotionForTeam(team.id);
@@ -776,7 +778,7 @@ export function GLGameBoard({
         pendingMarker,
       ),
     arret: prefersReducedMotion || Boolean(feuilletZoneEditMode),
-  });
+  };
   const camera = useGlCameraDuPlateau({
     cadrage,
     viewport: mapGestures.viewport,
@@ -855,7 +857,10 @@ export function GLGameBoard({
   const hauteurDuPion = pionPx > 0 ? `${Math.round(pionPx * PION_HAUTEUR)}px` : undefined;
 
   const boardMapOverlays = (
-    <GLMascottesVivantesProvider value={vieDesMascottes}>
+    <GLMascottesVivantesProvider value={vie}>
+      <Suspense fallback={null}>
+        <GLVieDesMascottes {...vieDesMascottes} />
+      </Suspense>
       {feuilletZoneEditMode ? (
         <GLPlateauMapEditorMapLayer />
       ) : displayFeuilletZones ? (
@@ -1267,24 +1272,26 @@ export function GLGameBoard({
         />
       </GLMonteQuandOuvert>
 
-      <GLMarkerEffectPopover
-        open={Boolean(effectPopover)}
-        marker={effectPopover?.marker}
-        gameId={gameId}
-        teamId={effectPopover?.teamId ?? watchTeamId}
-        arrival={effectPopover?.arrival}
-        vitality={effectPopover?.vitality}
-        autoMove={effectPopover?.autoMove}
-        loading={effectPopover?.loading}
-        error={effectPopover?.error}
-        canApplyEffects={canMoveMascot}
-        onClose={closeEffectPopover}
-        onApplied={onQcmAnswered}
-        themeStyle={brandThemeStyle}
-        questionCamp={effectPopover?.questionCamp === true}
-        onRepondreCamp={repondreArriveeCamp}
-        campPossible={effetPeutMenerAuCamp}
-      />
+      <GLMonteQuandOuvert ouvert={Boolean(effectPopover)}>
+        <GLMarkerEffectPopover
+          open={Boolean(effectPopover)}
+          marker={effectPopover?.marker}
+          gameId={gameId}
+          teamId={effectPopover?.teamId ?? watchTeamId}
+          arrival={effectPopover?.arrival}
+          vitality={effectPopover?.vitality}
+          autoMove={effectPopover?.autoMove}
+          loading={effectPopover?.loading}
+          error={effectPopover?.error}
+          canApplyEffects={canMoveMascot}
+          onClose={closeEffectPopover}
+          onApplied={onQcmAnswered}
+          themeStyle={brandThemeStyle}
+          questionCamp={effectPopover?.questionCamp === true}
+          onRepondreCamp={repondreArriveeCamp}
+          campPossible={effetPeutMenerAuCamp}
+        />
+      </GLMonteQuandOuvert>
     </div>
   );
 

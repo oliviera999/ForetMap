@@ -100,6 +100,15 @@ describe('morceauADemande — ce qui ne sert pas au premier écran (lot allege-2
     return <p>{titre}</p>;
   }
 
+  test('un décor qui ne vient pas : son repli, aucun message par-dessus la carte', async () => {
+    const charger = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    const Decor = morceauADemande(charger, sansAttendre, () => <i data-testid="repli" />);
+    monter(Decor);
+    expect(await screen.findByTestId('repli')).toBeInTheDocument();
+    expect(charger).toHaveBeenCalledTimes(1 + REPRISES_DU_MORCEAU);
+    expect(screen.queryByTestId('gl-morceau-indisponible')).toBeNull();
+  });
+
   test('préchargé, il se rend tout de suite, sans repli d’attente', async () => {
     const charger = vi.fn().mockResolvedValue({ default: Panneau });
     const Morceau = morceauADemande(charger, sansAttendre);

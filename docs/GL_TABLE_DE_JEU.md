@@ -466,6 +466,9 @@ repos (elles feraient croire à un évènement) ; `REPERTOIRE_DE_LOISEAU` n'a au
 trouvée ou une bonne réponse se fête ; « pas encore » ne fait réagir personne (le plateau se voit de toute la classe). Rien ne bouge
 pendant une question, une lecture ou une fouille, onglet caché, ni en mouvement réduit.
 
+Le moteur (`GLVieDesMascottes`) et l'oiseau (`GLKraaWitness`) se chargent juste après la carte, à la demande : la
+tablette affiche son plateau sans les attendre (`npm run check:bundle`). S'ils ne viennent pas, la partie se joue sans eux.
+
 ### Le tour sort du dessin
 
 Le numéro du tour et la phase se lisent dans le bandeau d'équipe (`gl-tenir-phase`) et dans le

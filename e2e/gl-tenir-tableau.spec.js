@@ -101,7 +101,15 @@ async function toucher(page, zone, p) {
     await entiere.click();
     await page.waitForTimeout(500);
   }
-  const image = await plateau.locator('.gl-board-fit-layer img').first().boundingBox();
+  // Une fouille armée agrandit la carte à tout l'écran : viser une fois qu'elle est posée.
+  const calque = plateau.locator('.gl-board-fit-layer img').first();
+  let image = null;
+  for (let calmes = 0; calmes < 3;) {
+    await page.waitForTimeout(100);
+    const place = await calque.boundingBox();
+    calmes = JSON.stringify(place) === JSON.stringify(image) ? calmes + 1 : 0;
+    image = place;
+  }
   await page.mouse.click(image.x + image.width * p.x, image.y + image.height * p.y);
 }
 
