@@ -6,6 +6,7 @@ import { useDialogA11y } from '../../shared/platform/useDialogA11y.js';
 import { libelleCategorieLexique } from '../constants/lexiqueVoyage.js';
 import { apiGL } from '../services/apiGL.js';
 import { GLButton } from './ui/GLButton.jsx';
+import { GLDepart } from './GLDepart.jsx';
 import { GLLearnAndImport } from './GLLearnAndImport.jsx';
 
 const CATEGORY_ACCENT = {
@@ -155,6 +156,7 @@ export function GLLoreGlossaryPopover({
             Revenir au jeu
           </GLButton>
         </footer>
+        <GLDepart racine=".gl-lore-glossary-popover-overlay" />
       </div>
     </div>,
     document.body,

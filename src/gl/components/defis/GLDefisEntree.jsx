@@ -10,6 +10,9 @@ const GLDefisView = lazy(() =>
   import('./GLDefisView.jsx').then((m) => ({ default: m.GLDefisView })),
 );
 
+/** Une page ouverte par-dessus la veillée ; son image qui s'en va (`GLDepart`) ne compte pas. */
+const PAGE_OUVERTE = ':not(.fm-depart) > .gl-page-feuille';
+
 /** Durée du scintillement de la page révélée sur le plateau, à la fermeture de la veillée. */
 export const SCINTILLEMENT_MS = 2400;
 
@@ -80,7 +83,7 @@ export function GLDefisEntree({
     fermerRef.current?.focus?.();
     const onKey = (event) => {
       // Une page gagnée, ouverte par-dessus, se ferme d'abord : Échap ne quitte pas la veillée.
-      if (event.key === 'Escape' && !document.querySelector('.gl-page-feuille')) fermer();
+      if (event.key === 'Escape' && !document.querySelector(PAGE_OUVERTE)) fermer();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);

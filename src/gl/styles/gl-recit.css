@@ -32,6 +32,12 @@
   }
 }
 
+/* D'une planche à l'autre, la suivante paraît en fondu. */
+.gl-recit__scene,
+.gl-recit__page {
+  animation: gl-recit-parait 0.35s ease-out;
+}
+
 /* Une scène : l'image entière, puis son texte sur un bandeau de parchemin. */
 .gl-recit__scene {
   display: grid;
@@ -259,7 +265,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gl-recit {
+  .gl-recit,
+  .gl-recit__scene,
+  .gl-recit__page {
     animation: none;
   }
 }

@@ -553,6 +553,9 @@ img[data-lightbox-focusable]:focus-visible {
   }
 
   .is-attention-pulse,
+  .fm-help-btn.is-pulsing,
+  .gl-help-btn.is-pulsing,
+  .gl-help-panel.is-pulse,
   .authed-image-placeholder {
     animation: none !important;
   }

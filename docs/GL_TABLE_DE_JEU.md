@@ -700,6 +700,17 @@ l'écran qui les emploie : `gl-transitions.css` (péripétie, compteurs), `gl-pr
   pilotée, un toucher pendant la distribution pose toutes les cartes ; le suivant ferme.
 - **Péripétie** : le décor seul 0,7 s (0,3 s sans image), puis la carte se déroule. Le compte à rebours ne l'attend pas.
 - **Dés et verdict** : entrée 0,28 s, sortie 0,22 s. La sortie ne retient ni le pion, ni le geste suivant (`DEC-130`).
+- **La main passe, au tableau** : `useMainQuiPasse` (0,6 s). La consigne de `GLProjectionEquipeActive` glisse, le fanion de
+  l'équipe se soulève. Rien au premier affichage, rien quand la même équipe garde la main.
+- **La veillée** (`gl-veillee.css`) : à l'ouverture d'un défi (`.gl-defi.is-pose`, 1,4 s ou un toucher), les cartes se
+  posent l'une après l'autre, puis les flèches se tracent. Une flèche grandit depuis sa carte de départ (`scale` autour de
+  ce point : ses tirets restent justes) et garde sa clé quand le verdict arrive, donc ne se retrace pas. La réussite se
+  déroule (`useGlParchemin`) si elle vient d'arriver ; un défi déjà réussi qu'on rouvre ne rejoue rien.
+- **Les départs** (`GLDepart`) : fiche d'espèce, mot du lexique, carte de la case (0,22 s), page de Sélène qui se renroule
+  (0,38 s), récit et phrase gardée (0,45 s). La vraie fenêtre est déjà partie, avec son focus et sa place dans la file ;
+  c'est une copie inerte qui s'efface. Une question, une péripétie ou un retour la retire aussitôt. `GLDepart` habille
+  `src/shared/components/DepartEnDouceur.jsx`, partagé avec ForêtMap, où `DepartContext` (`AppProviders`) le donne à toutes
+  les fenêtres de `DialogShell`. En G&L, `DialogShell` ne le reçoit pas : chaque fenêtre du jeu le demande.
 - **Tiroir « L'équipe »** : il glisse depuis son bord, et ne se touche plus dès qu'il repart.
 
 ### La page arrachée

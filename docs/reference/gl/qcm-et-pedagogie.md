@@ -172,6 +172,7 @@ ensemble** : le bouton « Vérifier ensemble » (« Vérifier » sur le compte d
 placé, et s'allume quelques secondes après le dernier déplacement (le délai de débat de la question de case), le temps
 de se mettre d'accord. À la vérification, une carte bien rangée reste en place avec son explication, une autre revient
 à la pile avec « Pas encore. », sans la réponse ; pour les flèches, l'app dit aussi combien de liens manquent encore.
+À l'ouverture, les cartes se posent une à une et les flèches se tracent ; un toucher pose tout. La réussite se déroule.
 Les vérifications sont illimitées et ne coûtent rien ; après trois vérifications sans réussite, l'indice est proposé
 en premier. Les indices sont gratuits et illimités. **Récompense, sans aucune gemme** : à la première réussite d'un défi, une page du chapitre au nom de
 l'élève, nommée et ouverte depuis l'écran de réussite (dans la limite de la semaine, et tant que la série du chapitre dure), l'avancée d'un badge, une **piste** (une page qui dort se révèle à la classe),

@@ -34,6 +34,7 @@ import { GLProjectionCarteCase } from './projection/GLProjectionCarteCase.jsx';
 import { mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { estMondeNumerote, nomDuMonde } from '../../../shared/glMondeCore.js';
 import { useGlTourSons } from '../../hooks/useGlTourSons.js';
+import { useMainQuiPasse } from '../../hooks/useGlTransitions.js';
 import { paysageDuMoment, paysageSEntend } from '../../utils/glPaysageSonore.js';
 import { readProjectionSonActive } from '../../utils/glProjectionSon.js';
 import { sonnerLeSablier } from '../../utils/glVoyageurSounds.js';
@@ -1387,6 +1388,8 @@ function ProjectionEquipe({
   fanion = false,
   geste = null,
 }) {
+  const ligneRef = useRef(null);
+  useMainQuiPasse(ligneRef, active ? 'active' : 'repos', { mouvement: 'souleve', sauf: !active });
   // En lecture seule (lot cartes-1, `DEC-156`) : la carte Job du geste qui attend l'équipe active,
   // en petit. L'effectif des rôles du jour (lot roles-1) : à quatre, l'Assistante ou l'Assistant
   // répond ; sans rôles du jour, une équipe de cinq. Sans image, rien (le bandeau dit déjà ce que
@@ -1407,6 +1410,7 @@ function ProjectionEquipe({
   );
   return (
     <li
+      ref={ligneRef}
       className={`gl-projection__team gl-projection__team--${team.type}${active ? ' is-active' : ''}${
         ensuite ? ' is-ensuite' : ''
       }${fanion ? ' gl-projection__team--fanion' : ''}`}

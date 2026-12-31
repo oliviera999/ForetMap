@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { imageDeLaTable } from '../../utils/glTableDeJeu.js';
 import { useGlAssetsReady } from '../GLFeuilletIllustration.jsx';
 import { GLSignatureDeSelene, classeDuTitreDeSelene } from '../GLMainDeSelene.jsx';
+import { GLDepart } from '../GLDepart.jsx';
 import { GLPageTexte } from '../GLPageTexte.jsx';
 import { joinClassNames } from '../../../shared/utils/classNames.js';
 import { GLButton } from '../ui/GLButton.jsx';
@@ -22,6 +23,8 @@ const DEUX_COLONNES_SIGNES = 600;
 const PAGE_TAILLES = Object.freeze([40, 36, 32, 29, 26, 24, 22, 20, 18, 16]);
 /** Deux appuis rapprochés n'avancent que d'une planche (ms). */
 const ANTI_DOUBLE_MS = 350;
+/** Le récit et la phrase gardée s'effacent vers le plateau (ms). */
+const RECIT_DEPART_MS = 450;
 
 /** L'adresse d'une image, relue quand l'index de la médiathèque arrive ; `null` sans image. */
 function useImage(cle) {
@@ -192,6 +195,7 @@ export function GLRecitPlanches({ planches, onFin, onPages = null }) {
         <PlancheScene key={planche.code} planche={planche} />
       )}
       <Gestes onSuite={suite} onPasser={() => onFin(lues.current)} />
+      <GLDepart racine=".gl-recit" ms={RECIT_DEPART_MS} />
     </div>
   );
 }
@@ -267,6 +271,7 @@ export function GLPhraseGardee({ phrase, titre = null, onFin }) {
         <p>{titre ? `Sélène, « ${titre} »` : 'Sélène'}</p>
       </figure>
       <Gestes onSuite={onFin} />
+      <GLDepart racine=".gl-recit" ms={RECIT_DEPART_MS} />
     </div>
   );
 }

@@ -1,13 +1,16 @@
+import { useContext } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogA11y } from '../platform/useDialogA11y';
 import { IconClose } from '../icons.jsx';
 import { joinClassNames } from '../utils/classNames.js';
+import { DepartContext } from './departContext.js';
 
 /**
  * Shell unifié pour modales ForetMap et GL.
  * - portal sous body (évite les problèmes de clipping parent)
  * - fermeture overlay + Escape
  * - focus trap / restauration du focus via useDialogA11y
+ * - fermeture en douceur quand l'application la donne (`DepartContext`)
  * - bouton « retour » navigateur / smartphone = fermeture (`historyBack`, actif par défaut)
  *
  * `open` est transmis à `useDialogA11y` (`active`) : la coque reste souvent montée pendant que
@@ -39,6 +42,7 @@ export function DialogShell({
     { active: open, historyBack },
   );
   const dialogRef = externalDialogRef || internalDialogRef;
+  const Depart = useContext(DepartContext);
 
   if (!open || typeof document === 'undefined' || !document.body) return null;
 
@@ -75,6 +79,7 @@ export function DialogShell({
           </button>
         ) : null}
         {children}
+        {Depart ? <Depart /> : null}
       </div>
     </div>,
     document.body,

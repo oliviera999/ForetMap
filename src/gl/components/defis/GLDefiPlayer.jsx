@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useGlParchemin, useMiseEnScene } from '../../hooks/useGlParchemin.js';
 import { GLButton } from '../ui/GLButton.jsx';
 import { useGlTrameDefi } from '../../hooks/useGlTrameDefi.js';
 import { GLTrameBoard } from './GLTrameBoard.jsx';
@@ -538,6 +539,27 @@ export function etatDeVerification(defi, vue, t) {
   };
 }
 
+/** Les cartes d'un défi se posent une à une, puis ses flèches se tracent (ms) : `gl-veillee.css`. */
+const POSE_DES_CARTES_MS = 1400;
+
+/**
+ * La réussite, avec la page gagnée. Elle se déroule quand elle vient d'arriver ; un défi déjà
+ * réussi qu'on rouvre la montre tout de suite.
+ */
+function Reussite({ vientDArriver, children }) {
+  const ref = useRef(null);
+  const enScene = useMiseEnScene(vientDArriver);
+  useGlParchemin(ref, { cle: 'reussite', ouvre: enScene });
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: 'nearest' });
+  }, []);
+  return (
+    <div className="gl-defi__reussi" role="status" data-testid="gl-defi-reussi" ref={ref}>
+      {children}
+    </div>
+  );
+}
+
 /**
  * Un défi de la Trame à l'écran (« Tenir à deux », lot 3 ; « Vérifier ensemble », DEC-132) :
  * consigne, plateau du défi, indices gratuits, puis la vérification demandée par l'équipe ou
@@ -564,11 +586,19 @@ export function GLDefiPlayer({
   );
   const [indiceOuvert, setIndiceOuvert] = useState(false);
   const [dernierGeste, setDernierGeste] = useState(() => Date.now());
-  const reussiRef = useRef(null);
   const fini = defi?.statut === 'reussi';
+  // Le défi vient de s'ouvrir : ses cartes se posent. Un toucher les pose toutes.
+  const defiId = defi?.id ?? null;
+  const [poses, setPoses] = useState(null);
+  const posees = poses === defiId;
+  const toutPoser = () => setPoses(defiId);
+  // Déjà réussi avant de l'ouvrir : tout est en place d'un coup.
+  const pose = fini ? (reussite ? '' : ' est-rouvert') : posees ? '' : ' is-pose';
   useEffect(() => {
-    if (fini) reussiRef.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [fini]);
+    if (defiId == null) return undefined;
+    const timer = setTimeout(() => setPoses(defiId), POSE_DES_CARTES_MS);
+    return () => clearTimeout(timer);
+  }, [defiId]);
   if (!defi) {
     return (
       <section className="gl-defi gl-gameplay-block" data-testid="gl-defi">
@@ -633,7 +663,8 @@ export function GLDefiPlayer({
   const manquent = Number(defi.manquent) || 0;
   return (
     <section
-      className="gl-defi gl-gameplay-block"
+      className={`gl-defi gl-gameplay-block${pose}`}
+      onPointerDownCapture={posees ? undefined : toutPoser}
       data-testid="gl-defi"
       data-type={defi.type}
       data-adresse={adresse}
@@ -694,7 +725,7 @@ export function GLDefiPlayer({
       ) : null}
       {/* Au-dessus du plateau : la réussite se voit sans avoir à défiler. */}
       {fini ? (
-        <div className="gl-defi__reussi" role="status" data-testid="gl-defi-reussi" ref={reussiRef}>
+        <Reussite vientDArriver={!!reussite}>
           <p>{texteDeReussite(reussite, adresse)}</p>
           {reussite?.pageGagnee?.feuilletCode ? (
             <GLPageGagnee
@@ -703,7 +734,7 @@ export function GLDefiPlayer({
               libelle={t.lireLaPage}
             />
           ) : null}
-        </div>
+        </Reussite>
       ) : null}
       {!fini && manquent > 0 ? (
         <p className="gl-defi__manquent" role="status" data-testid="gl-trame-manquent">

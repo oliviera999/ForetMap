@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { FallbackImage } from '../../shared/components/FallbackImage.jsx';
 import { GLGlossaryInlineText } from './GLGlossaryMarkdown.jsx';
 import { DialogShell } from '../../shared/components/DialogShell.jsx';
+import { GLDepart } from './GLDepart.jsx';
 import {
   sectionsDeLaFicheGl,
   GL_SPECIES_TYPE_LABELS,
@@ -398,6 +399,7 @@ export function GLSpeciesDetailModal({
             />
           )}
         </div>
+        <GLDepart racine=".gl-species-detail-modal" />
       </DialogShell>
       {lectureSeule ? null : (
         <GLFeuilletDiscoveryPopover
