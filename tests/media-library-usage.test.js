@@ -436,3 +436,56 @@ test('C34 — source chimères : image d’une chimère, validée ou non, compt�
   assert.strictEqual(usage['media-library/image/2026/12/chimere.png'].count, 1);
   assert.strictEqual(usage['media-library/image/2026/12/brouillon.png'].count, 1);
 });
+
+test('une ancienne adresse `image/gl-*` compte pour l’image que le jeu affiche à sa place', () => {
+  const lookup = buildItemLookup([
+    {
+      relativePath: 'media-library/image/2026/12/cote.webp',
+      stableKey: 'biome-realiste_toundra-hiver_2',
+    },
+    {
+      relativePath: 'media-library/image/2026/12/riviere.webp',
+      stableKey: 'biome-realiste_jungle-riviere',
+    },
+    { relativePath: 'media-library/image/2026/12/autre.webp', stableKey: 'biome-realiste_taiga' },
+  ]);
+  const usageMap = new Map();
+  collectUsageFromRows(
+    {
+      source: glSource('gl_lore_feuillets'),
+      app: 'gl',
+      lookup,
+      columns: ['feuillet_code', 'titre', 'image_url', 'texte'],
+      rows: [
+        {
+          feuillet_code: 'ep-I-15',
+          titre: 'Le bout du monde',
+          image_url: '/uploads/media-library/image/gl-biome-toundra-scene-cote.png',
+          texte: '',
+        },
+        {
+          feuillet_code: 'ep-x',
+          titre: 'Au fil de l’eau',
+          image_url: null,
+          texte:
+            '![La rivière](/uploads/media-library/image/gl-biome-jungle-afc-scene-riviere.png)',
+        },
+        {
+          feuillet_code: 'ep-y',
+          titre: 'Adresse inconnue',
+          image_url: '/uploads/media-library/image/gl-biome-inconnu.png',
+          texte: '',
+        },
+      ],
+    },
+    usageMap,
+  );
+  const usage = usageMapToObject(usageMap);
+  assert.deepStrictEqual(Object.keys(usage).sort(), [
+    'media-library/image/2026/12/cote.webp',
+    'media-library/image/2026/12/riviere.webp',
+  ]);
+  const [lieu] = usage['media-library/image/2026/12/cote.webp'].locations;
+  assert.strictEqual(lieu.kind, 'Feuillet de Sélène');
+  assert.strictEqual(lieu.field, 'illustration');
+});

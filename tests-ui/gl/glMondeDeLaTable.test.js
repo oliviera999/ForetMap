@@ -25,7 +25,7 @@ const markers = [
 ];
 
 describe('glMondeDeLaTable — les scènes', () => {
-  test('une scène par biome de la table ; la caducifoliée n’en a pas (image réservée)', () => {
+  test('une scène par biome de la table ; la caducifoliée a la pluie de feuilles', () => {
     expect(sceneDuMonde(mondeDuSlug('jungle_afc'))).toBe('joie_jungle_lianes-chimpanzes');
     expect(sceneDuMonde(mondeDuSlug('savane'))).toBe('joie_savane_balade-matriarche-suricates');
     expect(sceneDuMonde(mondeDuSlug('sahara'))).toBe('joie_sahara_oasis-baignade-glissade');
@@ -36,9 +36,11 @@ describe('glMondeDeLaTable — les scènes', () => {
     expect(sceneDuMonde(mondeDuSlug('taiga'))).toBe('recit_04-chap4_taiga-marche-neige');
     expect(sceneDuMonde(mondeDuSlug('toundra_ete'))).toBe('recit_05-chap5_toundra-ete-ouverture');
     expect(sceneDuMonde(mondeDuSlug('toundra_hiver'))).toBe('recit_05-chap5_toundra-hiver-aurores');
-    expect(sceneDuMonde(mondeDuSlug('foret_caducifoliee'))).toBeNull();
-    // L'image réservée n'est jamais employée.
-    expect(JSON.stringify(GL_SCENES_PAR_BIOME)).not.toMatch(/pluie-de-feuilles/);
+    expect(sceneDuMonde(mondeDuSlug('foret_caducifoliee'))).toBe(
+      'joie_foret_pluie-de-feuilles_avec-licorne',
+    );
+    // La variante sans licorne montre un visage qui peut passer pour Sélène : jamais employée.
+    expect(JSON.stringify(GL_SCENES_PAR_BIOME)).not.toMatch(/pluie-de-feuilles"/);
   });
 
   test('hors table : aucune scène (le parchemin)', () => {

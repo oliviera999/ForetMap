@@ -711,7 +711,7 @@ Scènes du monde (camp et péripétie), clé de médiathèque par biome :
 | `savane`                   | `joie_savane_balade-matriarche-suricates`          |
 | `sahara`                   | `joie_sahara_oasis-baignade-glissade`              |
 | `foret_mediterraneenne`    | `recit_02-chap2_reconnaissance-pays-mediterraneen` |
-| `foret_caducifoliee`       | aucune (l'image prévue est réservée) : parchemin   |
+| `foret_caducifoliee`       | `joie_foret_pluie-de-feuilles_avec-licorne`        |
 | `landes`                   | `recit_03-chap3_landes-nommer-ensemble`            |
 | `taiga`                    | `recit_04-chap4_taiga-marche-neige`                |
 | `toundra`, `toundra_ete`   | `recit_05-chap5_toundra-ete-ouverture`             |
