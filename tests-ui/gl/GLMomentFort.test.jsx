@@ -229,12 +229,14 @@ describe('GLMomentFort', () => {
     expect(screen.getByTestId('gl-moment-fort-camp')).toHaveAttribute('data-scene', 'image');
   });
 
-  test('forêt caducifoliée : pas de scène, le parchemin', () => {
-    imgMock.mockImplementation(() => '/uploads/nimporte.webp');
+  test('forêt caducifoliée : la pluie de feuilles', () => {
+    imgMock.mockImplementation((cle) =>
+      cle === 'joie_foret_pluie-de-feuilles_avec-licorne' ? '/uploads/automne.webp' : null,
+    );
     const { rerender } = monter({
       monde: { biome: 'foret_caducifoliee', saison: null, nuit: false },
     });
     rerender({ auCamp: true });
-    expect(screen.getByTestId('gl-moment-fort-camp')).toHaveAttribute('data-scene', 'parchemin');
+    expect(screen.getByTestId('gl-moment-fort-camp')).toHaveAttribute('data-scene', 'image');
   });
 });

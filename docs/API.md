@@ -2900,7 +2900,7 @@ Les routes ForetMap ci-dessous refusent les tokens produit GL sur l’API ForetM
 - Clé de `usage` : `relativePath` du média (sans préfixe `/uploads/`).
 - `count` : nombre d'emplacements distincts (dédupliqués par table + id + champ).
 - `locations` : au plus **80** emplacements par média ; champs `app` (`foretmap` ou `gl`), `kind` (libellé source), `label` (titre/ligne si disponible), `field` (colonne ou rôle : `récit`, `scène boite`, `audio (boucle)`, etc.), `id` (identifiant ligne ou `null`).
-- Détection : **URL** `/uploads/media-library/…` dans markdown, JSON ou colonnes `*_url` ; **slug** (clés stables intro G&L : `scenes[].imageKey`, `audio.loopKey` / `finalKey`, normalisation préfixe `GL_`).
+- Détection : **URL** `/uploads/media-library/…` dans markdown, JSON ou colonnes `*_url` (une ancienne adresse G&L `…/image/gl-*` compte pour l'image que le jeu affiche à sa place) ; **slug** (clés stables intro G&L : `scenes[].imageKey`, `audio.loopKey` / `finalKey`, normalisation préfixe `GL_`).
 - Sources **ForetMap** : `app_settings`, `tutorials`, `visit_zones`, `visit_markers`.
 - Sources **G&L** : `gl_chapters`, `gl_lore_feuillets`, `gl_kingdom_zones`, `gl_species`, `gl_qcm_questions`, `gl_qcm_lore_questions`, `gl_content_pages`, `gl_player_journal_articles`, `gl_settings` (intro `content.intro`).
 - Couche BDD **défensive** : `SHOW COLUMNS` par table ; colonne ou table absente sur un déploiement → ignorée sans erreur. Limite **5000** lignes par table scannée.

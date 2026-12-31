@@ -44,6 +44,19 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
   d'Olu portent maintenant le badge « Utilisée » : elles passaient pour inutiles, et donc bonnes à supprimer.
 - Le contrôle de la médiathèque suit la même liste (`lib/glImagesDesEcrans.js`) ; un test la compare aux écrans.
 
+### Ajouté — G&L : la forêt d'automne a sa scène
+
+- **La forêt caducifoliée a enfin son image**, au camp et derrière une péripétie : une pluie de feuilles, une licorne,
+  trois gnomettes et trois gnomes. L'image était gardée de côté ; elle est retouchée (arbres d'Europe au lieu d'arbres
+  africains, bonnets rouges, fausse signature et faux mots retirés).
+- Deux images de pouvoir sont retouchées et prêtes à servir : la licorne qui purifie l'eau, le gnome qui fait jaillir la
+  vie. Où les poser : `docs/prompts/gl-images-retouches.md`.
+
+### Corrigé — G&L : la médiathèque reconnaît les images citées par une ancienne adresse
+
+- Une page de Sélène qui cite une image par son ancienne adresse la fait maintenant compter comme « Utilisée ». Deux
+  images encore affichées passaient pour inutiles : la côte de la toundra en hiver et la rivière de la jungle.
+
 ### Corrigé — G&L : la médiathèque reconnaît les musiques du jeu
 
 - Le contrôle de la médiathèque signalait dix musiques « obligatoires manquantes » alors que le jeu les joue sous leur nom
