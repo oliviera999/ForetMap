@@ -152,6 +152,7 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
     gameId,
     enabled: !!tenir?.enabled && live,
     onChanged: reloadGame,
+    enScene: true,
   });
   // Jeter un sort : même assistant que l'élève connecté ; le pot s'y partage tout seul.
   const [sort, setSort] = useState({ open: false, code: null });
@@ -164,9 +165,13 @@ export function GLTeamSessionView({ auth, token, modules = null, onQuit, onEnded
   const tenirLayers = useMemo(
     () =>
       tenir?.enabled
-        ? { carnet: chasse.carnet, voilePosition: tenir?.state?.voilePosition ?? -1 }
+        ? {
+            carnet: chasse.carnet,
+            trouvaille: chasse.trouvaille,
+            voilePosition: tenir?.state?.voilePosition ?? -1,
+          }
         : null,
-    [tenir?.enabled, tenir?.state?.voilePosition, chasse.carnet],
+    [tenir?.enabled, tenir?.state?.voilePosition, chasse.carnet, chasse.trouvaille],
   );
   const boardMovement = useMemo(
     () => resolveBoardMovementConfig(gameState?.game || {}),

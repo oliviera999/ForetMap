@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { GL_TABLE_COULEURS } from '../../utils/glTableDeJeu.js';
@@ -15,8 +15,8 @@ const ETATS_TROUVES = new Set(['trouvee', 'reparee']);
 /**
  * Qui trouve quoi : la page passée à « trouvée » (ou « réparée ») depuis la lecture d'avant,
  * quand l'oiseau dit « page trouvée » avec un nouvel instant. Fonction pure.
- * @returns {{ zoneKey: string, x: number, y: number, equipeId: number|null }|null}
- *   x, y en % du plateau (centre public de la zone)
+ * @returns {{ zoneKey: string, rang: number, x: number, y: number, equipeId: number|null }|null}
+ *   x, y en % du plateau (centre public de la zone) ; `rang` de la page dans le carnet (−1 sans)
  */
 export function pageQuiVientDEtreTrouvee(avant, carnet) {
   const kraa = carnet?.kraa;
@@ -24,17 +24,46 @@ export function pageQuiVientDEtreTrouvee(avant, carnet) {
     return null;
   }
   const pages = Array.isArray(carnet.pages) ? carnet.pages : [];
-  const page = pages.find(
+  const rang = pages.findIndex(
     (p) => ETATS_TROUVES.has(p?.etat) && !ETATS_TROUVES.has(avant.etats.get(p.zoneKey)),
   );
+  const page = pages[rang];
   const centre = page?.contour || { x: kraa.x, y: kraa.y };
   if (!Number.isFinite(Number(centre.x)) || !Number.isFinite(Number(centre.y))) return null;
   return {
     zoneKey: page?.zoneKey || `kraa-${kraa.at}`,
+    rang,
     x: Math.max(0, Math.min(1, Number(centre.x))) * 100,
     y: Math.max(0, Math.min(1, Number(centre.y))) * 100,
     equipeId: page?.trouveePar?.id != null ? Number(page.trouveePar.id) : null,
   };
+}
+
+/** L'éclat de l'arrivée : le jeton (ou le bouton du tiroir) grossit et s'entoure d'or (ms). */
+const ECLAT_MS = 700;
+/** Le jeton de la page qui arrive reste éteint jusqu'à elle, et au plus ce temps (ms). */
+const JETON_ETEINT_MAX_MS = 8000;
+
+/** Où va la page : son propre jeton au tableau, sinon le bouton qui contient le carnet. */
+function butDeLaPage(rang) {
+  const carnetVu = document.querySelector(`[${CIBLE_DE_LA_PAGE}]`);
+  const jeton = carnetVu?.querySelectorAll('[data-gl-jeton]')[rang] || null;
+  return { but: jeton || carnetVu, jeton };
+}
+
+function faireBriller(el) {
+  el?.animate?.(
+    [
+      { transform: 'scale(1)', boxShadow: '0 0 0 0 transparent' },
+      {
+        transform: 'scale(1.3)',
+        boxShadow: `0 0 0.7em 0.35em ${GL_TABLE_COULEURS.laiton[0]}`,
+        offset: 0.4,
+      },
+      { transform: 'scale(1)', boxShadow: '0 0 0 0 transparent' },
+    ],
+    { duration: ECLAT_MS, easing: 'ease-out' },
+  );
 }
 
 const lecture = (carnet) => ({
@@ -46,8 +75,8 @@ const lecture = (carnet) => ({
  * La page s'arrache du paysage (table de jeu, lot ecrans-10, étape 4) : quand une équipe trouve
  * une page, une feuille de parchemin au bord déchiré sort du centre de la zone et vole en arc
  * jusqu'au carnet — le bouton du tiroir « L'équipe » sur la tablette (il contient le carnet),
- * la colonne du carnet au tableau (repère `data-gl-cible-page`). 1,6 s ; mouvement réduit : la
- * feuille paraît à l'arrivée et s'estompe.
+ * le jeton de la page au tableau (repère `data-gl-cible-page`). Le jeton reste éteint jusqu'à elle,
+ * puis s'allume et brille. 1,6 s ; mouvement réduit : la feuille paraît à l'arrivée et s'estompe.
  *
  * Jouée une fois par page trouvée, sur la tablette de l'équipe qui trouve et au tableau, jamais
  * sur la tablette d'une autre équipe. Jamais au-dessus d'une question : la feuille prend son
@@ -77,7 +106,8 @@ export function GLPageArrachee({
   const cle = `${carnet?.kraa?.at || ''}|${(carnet?.pages || [])
     .map((p) => `${p?.zoneKey}:${p?.etat}`)
     .join(',')}`;
-  useEffect(() => {
+  // Avant la peinture : le jeton de la page ne s'allume pas une image trop tôt.
+  useLayoutEffect(() => {
     const avant = avantRef.current;
     avantRef.current = lecture(carnet);
     const trouvee = pageQuiVientDEtreTrouvee(avant, carnet);
@@ -88,6 +118,15 @@ export function GLPageArrachee({
     // Le carnet se relit à chaque évènement : seule la clé dit qu'il a changé.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cle]);
+
+  useLayoutEffect(() => {
+    if (!attente || prefersReducedMotion) return undefined;
+    const eteint = { opacity: 0.2, filter: 'grayscale(1)' };
+    const retenue = butDeLaPage(attente.rang).jeton?.animate?.([eteint, eteint], {
+      duration: JETON_ETEINT_MAX_MS,
+    });
+    return () => retenue?.cancel?.();
+  }, [attente, prefersReducedMotion]);
 
   const sonTour = useGlOverlay('gain', Boolean(attente) && !bloquee);
 
@@ -100,16 +139,20 @@ export function GLPageArrachee({
     const ancre = ancreRef.current;
     const depart = ancre?.getBoundingClientRect?.();
     const plateau = ancre?.parentElement?.getBoundingClientRect?.();
-    const cible = document.querySelector(`[${CIBLE_DE_LA_PAGE}]`)?.getBoundingClientRect?.();
+    const { but } = butDeLaPage(attente.rang);
+    const cible = but?.getBoundingClientRect?.();
     const largeur = Math.max(24, (plateau?.width || 0) * PAGE_ARRACHEE_LARGEUR);
     const x0 = depart?.left || 0;
     const y0 = depart?.top || 0;
     const x1 = cible ? cible.left + cible.width / 2 : x0;
     const y1 = cible ? cible.top + cible.height / 2 : y0 - 2 * largeur;
     setVol({ cle: attente.zoneKey, x0, y0, dx: x1 - x0, dy: y1 - y0, largeur, cible: !!cible });
-    const t = setTimeout(() => setAttente(null), PAGE_ARRACHEE_MS);
+    const t = setTimeout(() => {
+      setAttente(null);
+      if (!prefersReducedMotion) faireBriller(but);
+    }, PAGE_ARRACHEE_MS);
     return () => clearTimeout(t);
-  }, [sonTour, attente]);
+  }, [sonTour, attente, prefersReducedMotion]);
 
   const ancre = attente ? (
     <span

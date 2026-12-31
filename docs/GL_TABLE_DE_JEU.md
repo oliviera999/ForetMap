@@ -655,13 +655,38 @@ témoin seul) reste servie. Le contexte expose `temoin` et `temoinCatalogEntries
 plutôt que l'avatar de repli.
 Réglage vide : rien n'est exclu, l'oiseau garde sa silhouette.
 
+**Une page dort au point fouillé** (`zone`) : il creuse 0,6 s (`dig`), puis saute de joie (`happy_jump`). À la bonne
+réponse (`page_trouvee`), il montre sa trouvaille sur place (`treasure`), sans revoler. Une réponse à revoir ne lui fait
+rien montrer.
+
+### Le parchemin
+
+Une fenêtre importante se déroule comme une page de Sélène, et se renroule en partant. Conception :
+`docs/superpowers/plans/2026-12-31-gl-parchemin.md`. **Rien ne change au serveur** : l'écran met en scène une réponse
+qu'il a déjà reçue.
+
+| Brique                                                   | Rôle                                                                                                                                    |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/gl/hooks/useGlParchemin.js`                         | déroule, renroule, finit au toucher ; un morceau marqué `data-deplier` attend son tour (l'énoncé, une pause, puis chaque réponse)       |
+| `useGlChasse({ enScene })`                               | garde la question reçue pendant la scène : `trouvaille`, puis `montrerQuestion` (au plus tard `TROUVAILLE_MS`, 2,2 s) ; `ferme` ensuite |
+| `useGlQuestionDeCase({ enScene })`                       | la question de case se déroule et se renroule aussi, sans l'oiseau                                                                      |
+| `GLRouleauTrouve`                                        | le rouleau qui sort du point fouillé et vole jusqu'à la place de la question                                                            |
+| `projection/useTrouvailleLue.js`                         | la même scène sur une projection en lecture seule, déduite du carnet                                                                    |
+| `projection/useCarteEnScene.js`, `GLProjectionCarte.jsx` | clôture : le plateau s'efface, la carte se déroule, les jetons se posent (ceux du tour en dernier, avec un éclat), puis les défis       |
+| `src/gl/hooks/useToucherPourPasser.js`                   | un toucher (ou Entrée, Espace, Échap) montre la suite, sans presser un bouton encore caché (`glToucherQuiPasse.js`)                     |
+
+Toujours : un toucher passe la scène, une minuterie la finit seule, le geste du prof reste utilisable, un écran rechargé
+ne rejoue rien. Mouvement réduit ou navigateur sans `Element.animate` : tout paraît d'un coup.
+Pendant que l'oiseau vole, le plateau reste net ; il ne se floute qu'avec la question.
+
 ### La page arrachée
 
 `GLPageArrachee` : au verdict `page_trouvee` (nouvel instant de l'oiseau, page passée à
 « trouvée » ou « réparée »), une feuille de parchemin (6 % de la largeur, bord déchiré par masque
 SVG) sort du centre de la zone, vole en arc (échelle 0,2 → 1, rotation −8° → 6°, 1,6 s) jusqu'au
 carnet : sur la tablette, le bouton du tiroir « L'équipe » (le geste « Lire » y ouvre les pages
-de la caravane ; aucun bouton du carnet n'existe dans le bandeau), au tableau la colonne du carnet ; les deux portent
+de la caravane ; aucun bouton du carnet n'existe dans le bandeau), au tableau **son propre jeton** dans la colonne du carnet,
+qui reste éteint jusqu'à elle et brille à son arrivée ; les cibles portent
 `data-gl-cible-page`. Jouée une fois par page, sur la tablette de l'équipe qui trouve et au
 tableau, jamais sur celle d'une autre équipe. Elle prend son tour dans la file des surcouches
 (rang `gain`) : jamais au-dessus d'une question ou d'un retour ; une question qui arrive en plein
@@ -692,6 +717,9 @@ présentation `projection`, et la projection ne reçoit jamais `fouilleMode`.
 | `tests-ui/gl/GLPlume.test.jsx`                                             | une posture par verdict, ruban, titre, éventail, image ou repli, pâlie, envol ; halo, ancienne, anneau, taille en projection (L2)                                          |
 | `tests-ui/gl/GLChasseLayer.test.jsx`                                       | plus de disque, sonde en plume, reprise autour d'une page tenue, oiseau (pack, silhouette, réduit) ; `derniereEmpreinte`, vieillissement, étiquette en projection 5 s (L2) |
 | `tests-ui/gl/GLPageArrachee.test.jsx`                                      | une fois par page, pas chez une autre équipe, mouvement réduit, jamais au-dessus d'une question                                                                            |
+| `tests-ui/gl/useGlParchemin.test.jsx`, `GLRouleauTrouve.test.jsx`          | déroulé, renroulé, toucher, mouvement réduit ; le rouleau part du point fouillé                                                                                            |
+| `tests-ui/gl/useCarteEnScene.test.jsx`, `glTrouvaille.test.js`             | la carte de clôture, sa scène, le rechargement ; les temps de l'oiseau                                                                                                     |
+| `e2e/gl-parchemin.spec.js`                                                 | l'ordre à l'écran (tablette et tableau), le toucher qui passe, la clôture, le rechargement                                                                                 |
 | `tests-ui/gl/GLGameBoard.test.jsx`                                         | reflet, lanterne, loupe (appui long, toucher bref, glisser dehors), projection                                                                                             |
 | `tests/gl-mascot-catalog.test.js`, `tests/gl-mascots.test.js`              | pack du témoin hors du choix et de l'affectation, servi à part (élève, staff, projection)                                                                                  |
 

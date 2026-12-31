@@ -1,0 +1,143 @@
+/*
+ * Le parchemin (`useGlParchemin`) : les cartes qui se déroulent comme une page de Sélène, et le
+ * rouleau qui sort du point fouillé (`GLRouleauTrouve`). Le mouvement lui-même vient de l'API Web
+ * Animations ; sans elle, ou en mouvement réduit, les cartes paraissent d'un coup.
+ */
+/* `:where` : une carte déjà placée (absolue, collante) garde sa place. */
+:where(.gl-parchemin) {
+  position: relative;
+}
+.gl-parchemin__rouleau.gl-parchemin__rouleau {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  z-index: 2;
+  display: block;
+  width: calc(100% + 8px);
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  border-radius: 8px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--gl-parchemin, var(--gl-surface)) 82%, black),
+    var(--gl-parchemin, var(--gl-surface)) 35%,
+    color-mix(in srgb, var(--gl-parchemin, var(--gl-surface)) 62%, black)
+  );
+  box-shadow: 0 3px 6px var(--gl-ombre);
+  pointer-events: none;
+}
+/* Une réponse encore repliée ne se choisit pas : le toucher finit d'abord le dépliage. */
+.gl-tenir-question.is-en-depliage .gl-tenir-question__ligne,
+.gl-tenir-question.is-en-depliage .gl-btn {
+  pointer-events: none;
+}
+
+/* Le retour arrive dans la carte que la question vient de rouler : il se déroule à son tour. */
+@keyframes gl-parchemin-ouvre {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.gl-tenir-moment__retour {
+  animation: gl-parchemin-ouvre 0.3s ease-out;
+}
+
+/* Le rouleau noué qui sort du point fouillé et vole jusqu'à sa carte. */
+.gl-rouleau-trouve {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Au-dessus du grand plateau (`gl-grand-plateau.css`), d'où il sort. */
+  z-index: calc(var(--fm-z-fullscreen) + 1);
+  width: var(--gl-rouleau-l, 280px);
+  margin: calc(var(--gl-rouleau-l) * -0.12) 0 0 calc(var(--gl-rouleau-l) / -2);
+  opacity: 0;
+  pointer-events: none;
+}
+.gl-rouleau-trouve img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gl-rouleau-trouve__repli {
+  height: calc(var(--gl-rouleau-l) * 0.14);
+  border-radius: 999px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--gl-rouleau-papier) 85%, black),
+    var(--gl-rouleau-papier) 40%,
+    color-mix(in srgb, var(--gl-rouleau-papier) 65%, black)
+  );
+  box-shadow: 0 4px 10px var(--gl-ombre);
+}
+
+/* La fin du tour à la projection : le plateau s'efface, la carte prend sa place, et l'inverse. */
+@keyframes gl-projection-s-efface {
+  to {
+    opacity: 0;
+    filter: brightness(0.35);
+  }
+}
+@keyframes gl-projection-parait {
+  from {
+    opacity: 0;
+  }
+}
+.gl-projection--vers-carte
+  > :is(.gl-projection__board, .gl-projection__sous, .gl-projection__cote) {
+  animation: gl-projection-s-efface 0.45s ease-in forwards;
+}
+.gl-projection--vers-plateau
+  > :is(.gl-projection__board, .gl-projection__sous, .gl-projection__cote),
+.gl-projection--carte-en-scene > .gl-projection__cote {
+  animation: gl-projection-parait 0.45s ease-out;
+}
+/* Le moment Lumière se lit d'abord : le parchemin attend dessous, roulé. */
+.gl-projection__carte.is-attente > .gl-projection__parchemin {
+  visibility: hidden;
+}
+
+/* Sur la carte qui se déroule : les jetons se posent un à un, puis viennent les défis. */
+@keyframes gl-jeton-se-pose {
+  from {
+    opacity: 0;
+    transform: translateY(-0.9em) scale(1.5);
+  }
+}
+@keyframes gl-jeton-eclat {
+  40% {
+    box-shadow:
+      0 0 0 0.14em var(--gl-jeton-equipe, transparent),
+      0 0 0.9em 0.45em var(--gl-color-accent);
+    transform: scale(1.35);
+  }
+}
+.gl-projection__carte.is-en-scene .gl-projection__jeton {
+  animation: gl-jeton-se-pose 0.35s ease-out both;
+  animation-delay: calc(0.9s + var(--gl-jeton-rang, 0) * var(--gl-jeton-pas, 80ms));
+}
+.gl-projection__carte.is-en-scene .gl-projection__jeton.is-gagne {
+  animation:
+    gl-jeton-se-pose 0.35s ease-out both,
+    gl-jeton-eclat 0.8s ease-out;
+  animation-delay:
+    calc(0.9s + var(--gl-jeton-rang, 0) * var(--gl-jeton-pas, 80ms)),
+    calc(1.2s + var(--gl-jeton-rang, 0) * var(--gl-jeton-pas, 80ms));
+}
+.gl-projection__carte.is-en-scene .gl-defis-case {
+  animation: gl-projection-parait 0.5s ease-out 1.9s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-tenir-moment__retour,
+  .gl-projection--vers-carte > *,
+  .gl-projection--vers-plateau > *,
+  .gl-projection--carte-en-scene > *,
+  .gl-projection__carte.is-en-scene :is(.gl-projection__jeton, .gl-defis-case) {
+    animation: none;
+  }
+}

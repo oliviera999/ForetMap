@@ -158,6 +158,8 @@ function useMiseEnPage(cellule, voulue, anime) {
  * @param {boolean} p.pilotee la commande suit elle-même la fouille
  * @param {boolean} p.arme le plateau attend un toucher
  * @param {object|null} [p.verdict] dernier verdict reçu par la commande
+ * @param {number} [p.apresLaFouilleMs] temps gardé après un verdict du paysage : plus court quand une
+ *   question va s'ouvrir
  * @param {boolean} p.carteOuverte
  * @param {boolean} p.question
  * @param {boolean} p.recit
@@ -180,6 +182,7 @@ export function useGrandPlateau({
   pilotee = false,
   arme = false,
   verdict = null,
+  apresLaFouilleMs = GRAND_APRES_LA_FOUILLE_MS,
   carteOuverte = false,
   question = false,
   recit = false,
@@ -197,6 +200,9 @@ export function useGrandPlateau({
   const [actionsLues, setActionsLues] = useState(0);
   const [jetsLus, setJetsLus] = useState(0);
   const [verdictLu, setVerdictLu] = useState(0);
+  // Lu quand le verdict tombe : la fin de la scène ne relance pas la minuterie.
+  const apresLaFouilleRef = useRef(apresLaFouilleMs);
+  apresLaFouilleRef.current = apresLaFouilleMs;
   const action =
     base == null
       ? null
@@ -227,7 +233,7 @@ export function useGrandPlateau({
     if (!verdictALire) return undefined;
     const timer = setTimeout(
       () => setVerdictLu(verdictAt),
-      couvert ? 0 : GRAND_APRES_LA_FOUILLE_MS,
+      couvert ? 0 : apresLaFouilleRef.current,
     );
     return () => clearTimeout(timer);
   }, [verdictALire, verdictAt, couvert]);

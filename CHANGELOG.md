@@ -9,6 +9,16 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : la fouille et la fin du tour prennent leur temps
+
+- **Une fouille qui trouve se regarde** : l'oiseau vole jusqu'au point, creuse, saute de joie, puis un rouleau s'ouvre
+  sur la question. L'énoncé paraît d'abord, les réponses se déplient ensuite une à une. Après une bonne réponse, la page
+  s'envole jusqu'à son jeton, qui s'allume à son arrivée. Les questions de case s'ouvrent de la même façon.
+- **« À la prochaine séance » se déroule comme un parchemin** : la page du jour, les jetons un à un, ceux du tour en
+  dernier avec un éclat, puis les défis à préparer.
+- Un toucher passe l'animation, un écran rechargé ne rejoue rien, et tout paraît d'un coup en mouvement réduit. Les
+  règles du jeu ne changent pas.
+
 ### Ajouté — G&L : le caractère des mascottes
 
 - **Un caractère pour chaque mascotte** : rêveuse, curieuse, joueuse ou remuante, ses gestes préférés reviennent plus

@@ -24,21 +24,47 @@ const JETON_PAR_ETAT = Object.freeze({
 export const LEGENDE_JETONS =
   'Pointillé : elle dort · vert : trouvée · bleu : tenue · gris : pâlie';
 
-/** Un jeton par page, liseré à la couleur de l'équipe qui l'a trouvée. */
-function Jetons({ carnet, teams }) {
+/** Entre deux jetons qui se posent (ms) ; toutes les pages tiennent en 0,8 s. */
+const pasDesJetons = (n) => Math.min(80, Math.round(800 / Math.max(1, n)));
+
+/** L'ordre où les jetons se posent : ceux gagnés ce tour en dernier. Rend le rang de chaque page. */
+export function rangsDesJetons(pages, gagnees) {
+  const ordre = pages
+    .map((p, i) => ({ i, gagne: gagnees.has(String(p?.zoneKey)) }))
+    .sort((a, b) => Number(a.gagne) - Number(b.gagne) || a.i - b.i);
+  const rangs = [];
+  ordre.forEach(({ i }, rang) => {
+    rangs[i] = rang;
+  });
+  return rangs;
+}
+
+const AUCUNE = new Set();
+
+/**
+ * Un jeton par page, liseré à la couleur de l'équipe qui l'a trouvée. `gagnees` : les pages de ce
+ * tour, qui se posent en dernier sur la carte de fin de tour.
+ */
+function Jetons({ carnet, teams, gagnees = AUCUNE }) {
   const couleurDe = (equipe) =>
     equipe?.id != null
       ? (teams || []).find((t) => Number(t.id) === Number(equipe.id))?.color || undefined
       : undefined;
+  const rangs = rangsDesJetons(carnet.pages || [], gagnees);
   return (
-    <ol className="gl-projection__jetons" data-testid="gl-projection-jetons">
+    <ol
+      className="gl-projection__jetons"
+      style={{ '--gl-jeton-pas': `${pasDesJetons(rangs.length)}ms` }}
+      data-testid="gl-projection-jetons"
+    >
       {(carnet.pages || []).map((p, i) => (
         <li
           key={p.zoneKey ?? `p${i}`}
           className={`gl-projection__jeton gl-projection__jeton--${
             JETON_PAR_ETAT[String(p.etat || '')] || 'dort'
-          }`}
-          style={{ '--gl-jeton-equipe': couleurDe(p.trouveePar) }}
+          }${gagnees.has(String(p.zoneKey)) ? ' is-gagne' : ''}`}
+          style={{ '--gl-jeton-equipe': couleurDe(p.trouveePar), '--gl-jeton-rang': rangs[i] }}
+          data-gl-jeton=""
           data-etat={p.etat}
           data-testid="gl-projection-jeton"
         >
@@ -100,7 +126,12 @@ export function GLProjectionCarnet({ carnet, teams = [], enLettres = false }) {
  * Sur la carte plein écran (lot recit-1) — « À la prochaine séance » et « Au camp » : les jetons
  * et leur légende, puis, au camp, la ligne des pages offertes à la caravane. Rien sans page.
  */
-export function GLProjectionPagesDeLaCarte({ carnet = null, teams = [], offertes = null }) {
+export function GLProjectionPagesDeLaCarte({
+  carnet = null,
+  teams = [],
+  offertes = null,
+  gagnees = undefined,
+}) {
   const pages = carnet?.pages?.length > 0;
   const ligne = lignePagesOffertes(offertes);
   if (!pages && !ligne) return null;
@@ -109,7 +140,7 @@ export function GLProjectionPagesDeLaCarte({ carnet = null, teams = [], offertes
       {pages ? (
         <div>
           <TitreDesPages carnet={carnet} niveau="h3" />
-          <Jetons carnet={carnet} teams={teams} />
+          <Jetons carnet={carnet} teams={teams} gagnees={gagnees} />
           <p data-testid="gl-projection-legende">{LEGENDE_JETONS}</p>
         </div>
       ) : null}

@@ -1,6 +1,9 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { afterEach, describe, test, expect, vi, beforeEach } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useGlChasse } from '../../src/gl/hooks/useGlChasse.js';
+import { TROUVAILLE_MS } from '../../src/gl/utils/glTrouvaille.js';
+import { PARCHEMIN_FERME_MS } from '../../src/gl/hooks/useGlParchemin.js';
+import { brancherLesAnimations } from './animationsDeTest.js';
 
 const apiGlMock = vi.fn();
 vi.mock('../../src/gl/services/apiGL.js', () => ({
@@ -222,5 +225,123 @@ describe('useGlChasse — chaque fouille dans une zone pose sa question (DEC-128
       await result.current.fouiller({ x: 0.1, y: 0.1 });
     });
     expect(result.current.question).toBeNull();
+  });
+});
+
+describe('useGlChasse — la trouvaille mise en scène (`enScene`)', () => {
+  const kraa = { x: 0.4, y: 0.6, etat: 'zone', at: '2026-12-31T10:00:00.000Z' };
+  const question = { questionCode: 'q1', presentationToken: 'j1', choices: [] };
+  const trouve = { verdict: 'zone', zoneKey: 'z1', question, kraa };
+  let anims;
+  const ouvrir = async (props = {}) => {
+    const rendu = renderHook((p) => useGlChasse({ gameId: 7, enScene: true, ...p }), {
+      initialProps: props,
+    });
+    await act(async () => {});
+    return rendu;
+  };
+  const fouiller = (result) =>
+    act(async () => {
+      await result.current.fouiller({ x: 0.4, y: 0.6 });
+    });
+
+  beforeEach(() => {
+    apiGlMock.mockReset();
+    brancher(trouve);
+    vi.useFakeTimers();
+    anims = brancherLesAnimations();
+  });
+  afterEach(() => {
+    anims.debrancher();
+    vi.useRealTimers();
+  });
+
+  test('l’oiseau part aussitôt, la question s’ouvre seule à la fin de sa scène', async () => {
+    const { result } = await ouvrir();
+    await fouiller(result);
+    expect(result.current.trouvaille).toMatchObject({ x: 0.4, y: 0.6 });
+    // Le carnet relu n'a pas encore cet oiseau : celui de la réponse passe devant.
+    expect(result.current.carnet.kraa).toEqual(kraa);
+    expect(result.current.question).toBeNull();
+    act(() => vi.advanceTimersByTime(TROUVAILLE_MS));
+    expect(result.current.trouvaille).toBeNull();
+    expect(result.current.question).toMatchObject({ zoneKey: 'z1', question });
+    expect(result.current.question.ouverteAt).toBe(Date.now());
+  });
+
+  test('un toucher l’ouvre plus tôt, une seule fois ; un tour qui finit l’oublie', async () => {
+    const { result } = await ouvrir();
+    await fouiller(result);
+    act(() => result.current.montrerQuestion());
+    expect(result.current.question?.zoneKey).toBe('z1');
+    act(() => result.current.oublierQuestion());
+    act(() => vi.advanceTimersByTime(TROUVAILLE_MS));
+    expect(result.current.question).toBeNull();
+
+    await fouiller(result);
+    act(() => result.current.oublierQuestion());
+    act(() => vi.advanceTimersByTime(TROUVAILLE_MS));
+    act(() => result.current.montrerQuestion());
+    expect(result.current.question).toBeNull();
+    expect(result.current.trouvaille).toBeNull();
+  });
+
+  test('la réponse : le parchemin se renroule, puis le verdict se lit', async () => {
+    const { result } = await ouvrir();
+    await fouiller(result);
+    act(() => result.current.montrerQuestion());
+    apiGlMock.mockImplementation(async (path) =>
+      String(path).endsWith('/chasse/repondre')
+        ? { correct: true, zoneKey: 'z1', feedback: 'Oui.' }
+        : { pages: [] },
+    );
+    await act(async () => {
+      await result.current.repondre('a');
+    });
+    expect(result.current.question).toMatchObject({ ferme: true });
+    expect(result.current.dernierVerdict).toMatchObject({ verdict: 'zone' });
+    act(() => vi.advanceTimersByTime(PARCHEMIN_FERME_MS));
+    expect(result.current.question).toBeNull();
+    expect(result.current.dernierVerdict).toMatchObject({ verdict: 'page_trouvee' });
+  });
+
+  test('le tour change pendant que le parchemin se renroule : ni question, ni retour en retard', async () => {
+    const { result } = await ouvrir();
+    await fouiller(result);
+    act(() => result.current.montrerQuestion());
+    apiGlMock.mockImplementation(async (path) =>
+      String(path).endsWith('/chasse/repondre')
+        ? { correct: true, zoneKey: 'z1', feedback: 'Oui.' }
+        : { pages: [] },
+    );
+    await act(async () => {
+      await result.current.repondre('a');
+    });
+    act(() => result.current.oublierQuestion());
+    act(() => vi.advanceTimersByTime(PARCHEMIN_FERME_MS * 2));
+    expect(result.current.question).toBeNull();
+    expect(result.current.dernierVerdict).toMatchObject({ verdict: 'zone' });
+  });
+
+  test('sans animation possible, ou en mouvement réduit : la question tout de suite', async () => {
+    anims.debrancher();
+    const { result } = await ouvrir();
+    await fouiller(result);
+    expect(result.current.trouvaille).toBeNull();
+    expect(result.current.question?.zoneKey).toBe('z1');
+    expect(result.current.question.ouverteAt).toBeUndefined();
+    anims = brancherLesAnimations();
+    const avant = window.matchMedia;
+    window.matchMedia = (media) => ({
+      matches: media.includes('reduce'),
+      media,
+      addEventListener() {},
+      removeEventListener() {},
+    });
+    const reduit = await ouvrir();
+    await fouiller(reduit.result);
+    window.matchMedia = avant;
+    expect(reduit.result.current.question?.zoneKey).toBe('z1');
+    expect(reduit.result.current.trouvaille).toBeNull();
   });
 });

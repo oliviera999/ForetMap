@@ -72,6 +72,7 @@ export function useGlTenirEquipe({
   const caseQuestion = useGlQuestionDeCase({
     gameId,
     teamId: pourEquipe,
+    enScene: true,
     // Lot reseau-1 (DEC-128) : le tour relu suffit à la carte du moment ; la relecture de la
     // partie suit sans tenir la question « occupée ».
     onChanged: async () => {

@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
+import { brancherLesAnimations } from './animationsDeTest.js';
 
 const apiGlMock = vi.fn();
 const boardMock = vi.fn();
@@ -70,7 +71,6 @@ vi.mock('../../src/gl/components/mj/GLTourJournal.jsx', () => ({
 }));
 
 import {
-  CARTE_SANS_PAGE,
   GLProjectionView,
   PROJECTION_FERMEE,
   erreurDOluEnProjection,
@@ -79,6 +79,7 @@ import {
   QUESTION_POSEE_MAX_MS,
   titreDeProjection,
 } from '../../src/gl/components/tenir/GLProjectionView.jsx';
+import { CARTE_SANS_PAGE } from '../../src/gl/components/tenir/projection/GLProjectionCarte.jsx';
 import { LEGENDE_JETONS } from '../../src/gl/components/tenir/projection/GLProjectionCarnet.jsx';
 import { pageEtatLabel, pageEtatLigne } from '../../src/shared/glPageEtats.js';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
@@ -2468,6 +2469,45 @@ describe('GLProjectionView — projection pilotée (lot L6)', () => {
         delete document.documentElement.requestFullscreen;
       }
     });
+  });
+
+  test('la phase change pendant que l’oiseau trouve : sa question ne s’ouvre jamais ensuite', async () => {
+    const anims = brancherLesAnimations();
+    partie({ tour: leTour({ aLance: true }) });
+    const { rerender } = render(<GLProjectionView gameId={9} token="t" refreshKey={0} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Fouiller/ }));
+    await waitFor(() => expect(boardMock.mock.calls.at(-1)[0].fouilleMode).toBe(true));
+    const lecture = apiCompteMock.getMockImplementation();
+    apiCompteMock.mockImplementation((path, method = 'GET') =>
+      String(path).endsWith('/chasse/fouiller')
+        ? Promise.resolve({
+            verdict: 'zone',
+            zoneKey: 'z1',
+            kraa: { x: 0.4, y: 0.5, etat: 'zone', at: '2026-12-31T10:00:00Z' },
+            question: { questionCode: 'Q1', question: 'Qui ?', choices: [{ id: 'a', text: 'A' }] },
+          })
+        : lecture(path, method),
+    );
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        await boardMock.mock.calls.at(-1)[0].onFouille({ x: 0.4, y: 0.5 });
+      });
+      const commande = () => screen.queryByTestId('gl-projection-commande');
+      expect(commande()).toHaveAttribute('data-geste', 'trouvaille');
+      // Le sablier passe au souffle, puis un nouveau jeu s'ouvre : rien ne ressort.
+      partie({ tour: leTour({ aLance: true, phase: 'souffle' }) });
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={1} />);
+      await act(async () => vi.advanceTimersByTime(3000));
+      partie({ tour: leTour({ aLance: true }) });
+      rerender(<GLProjectionView gameId={9} token="t" refreshKey={2} />);
+      await act(async () => vi.advanceTimersByTime(3000));
+      expect(commande()).not.toBeNull();
+      expect(screen.queryByTestId('gl-tenir-question')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+      anims.debrancher();
+    }
   });
 
   test('interrupteur éteint : ni cellule de commande, ni grille pilotée', async () => {

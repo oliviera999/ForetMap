@@ -805,6 +805,7 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
     gameId: gameState?.game?.id,
     enabled: tenirChasseEnabled,
     onChanged: reloadGame,
+    enScene: true,
   });
   // Un seul écran d'équipe, deux entrées (lot 2) : quand un tour s'ouvre, l'élève connecté
   // arrive directement sur l'écran de son équipe ; ailleurs dans l'app, un bandeau l'y ramène.
@@ -839,10 +840,19 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
     return {
       ouvert,
       question:
-        ouvert && (!!chasse.question || ['repondre', 'fouiller', 'tenir'].includes(main?.geste)),
+        ouvert &&
+        (!!chasse.question ||
+          !!chasse.trouvaille ||
+          ['repondre', 'fouiller', 'tenir'].includes(main?.geste)),
       gameId: gameState?.game?.id ?? null,
     };
-  }, [phaseDuTour, gameState?.tenir?.equipe?.main, gameState?.game?.id, chasse.question]);
+  }, [
+    phaseDuTour,
+    gameState?.tenir?.equipe?.main,
+    gameState?.game?.id,
+    chasse.question,
+    chasse.trouvaille,
+  ]);
   const tourRejointRef = useRef(0);
   useEffect(() => {
     if (!tourOuvertNumero || tourRejointRef.current === tourOuvertNumero) return;
@@ -873,10 +883,11 @@ export function GLAppShell({ sessionApi, onOpenClassLink, initialTab = null, ins
       tenirChasseEnabled
         ? {
             carnet: chasse.carnet,
+            trouvaille: chasse.trouvaille,
             voilePosition: gameState?.tenir?.state?.voilePosition ?? -1,
           }
         : null,
-    [tenirChasseEnabled, chasse.carnet, gameState?.tenir?.state?.voilePosition],
+    [tenirChasseEnabled, chasse.carnet, chasse.trouvaille, gameState?.tenir?.state?.voilePosition],
   );
 
   // Centre mémorisé par compte : sur une tablette partagée, l'élève suivant ne voit pas les

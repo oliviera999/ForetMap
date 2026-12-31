@@ -11,7 +11,8 @@ import {
 import { useGlTenirEquipe } from '../../hooks/useGlTenirEquipe.js';
 import { useGlTenirRetour } from '../../hooks/useGlTenirRetour.js';
 import { useGlTenirTiroir } from '../../hooks/useGlTenirTiroir.js';
-import { useGlGrandPlateau } from '../../hooks/useGlGrandPlateau.js';
+import { GRAND_FERMETURE_MS, useGlGrandPlateau } from '../../hooks/useGlGrandPlateau.js';
+import { useToucherPourPasser } from '../../hooks/useToucherPourPasser.js';
 import { useGlTempsReelCoupe } from '../../hooks/useGlTempsReelCoupe.js';
 import { createPortal } from 'react-dom';
 import { GLMascottesCalmeProvider } from '../../context/GLMascottesVivantesContext.jsx';
@@ -35,6 +36,7 @@ import { useGlOverlay } from '../../utils/glOverlayQueue.js';
 import { useDeclarerTourOuvert } from '../../utils/glTourOuvert.js';
 import { biomeDuChapitre, mondeEnCours, racineDuMonde } from '../../utils/glMondeDeLaTable.js';
 import { useGlSonDesDes, useGlTourSons } from '../../hooks/useGlTourSons.js';
+import { TROUVAILLE_MS, TROUVAILLE_SANS_TOUCHER_MS } from '../../utils/glTrouvaille.js';
 import { ligneDOluPendant } from '../../hooks/useGlTenirOlu.js';
 import { questionsPoseesEnProjection } from '../../utils/glProjectionMoments.js';
 import {
@@ -343,6 +345,7 @@ export function GLTenirEcranEquipe({
     appareils: spectateur || demandesEchues === cleDemandes ? 0 : demandes,
     questionCase: !!caseQuestion.question,
     questionChasse: !!chasse?.question,
+    trouvaille: !!chasse?.trouvaille,
     coupDeMain: !!coupDeMain.coup,
     jetEnSuspens: jetAGarder,
     saisieDes: pending === 'lancer',
@@ -428,6 +431,11 @@ export function GLTenirEcranEquipe({
   useGlOverlay('retour', pret && moment.etat === 'retour');
   useDeclarerTourOuvert(round);
 
+  // Un toucher ouvre tout de suite la question que l'oiseau vient de trouver.
+  useToucherPourPasser(pret && moment.etat === 'trouvaille', chasse?.montrerQuestion, {
+    sansToucherMs: TROUVAILLE_SANS_TOUCHER_MS,
+  });
+
   // Une question arrive : la feuille se ferme d'elle-même (`GLPageFeuille`), et le panneau « Lire »
   // qui l'avait ouverte ne reste pas devant la question.
   const lireOuvert = tiroir.ouvert && tiroir.section !== 'equipe';
@@ -454,6 +462,8 @@ export function GLTenirEcranEquipe({
     deplacement: enMarche || jetDes.vue?.etape === 'pion',
     fouille: fouilleMode,
     verdictAt: chasse?.dernierVerdict?.at ?? null,
+    // L'oiseau trouve : la carte reprend sa place juste avant que la question s'ouvre.
+    apresVerdictMs: chasse?.trouvaille ? TROUVAILLE_MS - GRAND_FERMETURE_MS - 20 : undefined,
     coupe:
       !pret ||
       plateauFloute ||

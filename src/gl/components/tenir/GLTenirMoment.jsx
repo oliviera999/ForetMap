@@ -376,6 +376,8 @@ export function GLTenirMoment({
               submitLabel="Valider"
               delaiSecondes={Number(settings?.delai_debat_secondes) || 0}
               disabled={!!caseQuestion?.busy}
+              ouverteAt={caseQuestion?.question?.ouverteAt}
+              ferme={!!caseQuestion?.question?.ferme}
               onAnswer={(choiceId) => caseQuestion?.repondre(choiceId)}
             />
             {lienPasserQuestion}
@@ -385,10 +387,20 @@ export function GLTenirMoment({
             question={chasse?.question?.question}
             title="Une page dort ici"
             disabled={!!chasse?.busy}
+            ouverteAt={chasse?.question?.ouverteAt}
+            ferme={!!chasse?.question?.ferme}
             onAnswer={(choiceId) => chasse?.repondre(choiceId)}
             onClose={chasse?.clearQuestion}
           />
         );
+      break;
+    case 'trouvaille':
+      // L'oiseau joue sur le plateau ; la question s'ouvre ici, seule ou au toucher.
+      corps = (
+        <p className="gl-tenir-main" role="status" data-testid="gl-tenir-trouvaille">
+          {moment.texte}
+        </p>
+      );
       break;
     case 'coup_de_main':
       corps = (
@@ -670,6 +682,8 @@ export function GLTenirMoment({
       {corps ? (
         <div
           className="gl-tenir-moment__carte"
+          data-parchemin="page"
+          data-gl-cible-rouleau="carte"
           data-testid={
             etat === 'geste' && !desEnCours ? 'gl-tenir-maintenant' : 'gl-tenir-moment-carte'
           }

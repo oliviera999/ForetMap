@@ -1,8 +1,9 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
 import { resteDeDebat } from '../../../shared/glMainCore.js';
 import { typographieInsecable } from '../../utils/glGuillemets.js';
 import { reponseDonnee } from '../../utils/glReponseDonnee.js';
+import { useGlParchemin, vientDArriver } from '../../hooks/useGlParchemin.js';
 import { GLReponseDonnee } from './GLReponseDonnee.jsx';
 
 /**
@@ -26,6 +27,9 @@ import { GLReponseDonnee } from './GLReponseDonnee.jsx';
  *
  * Sortie (`DEC-163`) : sans `onClose`, aucune — la question de case reste due, l'écran d'un
  * élève n'en offre pas. Au poste du prof, `closeLabel` « Plus tard ».
+ *
+ * `ouverteAt` (heure d'ouverture sur cet écran) : la carte se déroule sur l'énoncé, puis sur chaque
+ * réponse. `ferme` : la réponse est partie, elle se renroule (`useGlParchemin`).
  */
 export function GLTenirQuestionCard({
   question,
@@ -37,12 +41,21 @@ export function GLTenirQuestionCard({
   onClose = null,
   closeLabel = 'Fermer',
   delaiSecondes = 0,
+  ouverteAt = null,
+  ferme = false,
 }) {
+  const sectionRef = useRef(null);
   const [choiceId, setChoiceId] = useState(null);
   /** La dernière réponse envoyée (`{ enonce, choix }`) : elle se relit au-dessus du retour. */
   const [donnee, setDonnee] = useState(null);
   const enonceId = useId();
   const cle = question ? `${question.questionCode}:${question.presentationToken || ''}` : '';
+  const { enDepliage } = useGlParchemin(sectionRef, {
+    cle,
+    ouvre: vientDArriver(ouverteAt),
+    ferme,
+  });
+  const inactif = disabled || ferme;
   const [reste, setReste] = useState(() => resteDeDebat({ delaiSecondes, ecouleMs: 0 }));
   // Le délai repart à chaque question présentée ; un seul minuteur, arrêté dès qu'il est écoulé.
   useEffect(() => {
@@ -61,9 +74,13 @@ export function GLTenirQuestionCard({
   }, [cle, delaiSecondes]);
   if (!question) return null;
   return (
-    <section className="gl-tenir-question" data-testid="gl-tenir-question">
+    <section
+      ref={sectionRef}
+      className={`gl-tenir-question${enDepliage ? ' is-en-depliage' : ''}`}
+      data-testid="gl-tenir-question"
+    >
       <h4>{title}</h4>
-      <p className="gl-tenir-question__enonce" id={enonceId}>
+      <p className="gl-tenir-question__enonce" id={enonceId} data-parchemin="enonce">
         {typographieInsecable(question.question)}
       </p>
       <div className="gl-tenir-question__choix" role="radiogroup" aria-labelledby={enonceId}>
@@ -73,9 +90,10 @@ export function GLTenirQuestionCard({
             <label
               key={c.id}
               className={`gl-tenir-question__ligne${choisi ? ' is-choisi' : ''}${
-                disabled ? ' is-inactif' : ''
+                inactif ? ' is-inactif' : ''
               }`}
               data-testid="gl-tenir-choix"
+              data-parchemin="ligne"
               data-choisi={choisi ? 'true' : undefined}
             >
               <input
@@ -84,7 +102,7 @@ export function GLTenirQuestionCard({
                 name={`q-${question.questionCode}`}
                 value={c.id}
                 checked={choisi}
-                disabled={disabled}
+                disabled={inactif}
                 onChange={() => setChoiceId(c.id)}
               />
               <span className="gl-tenir-question__texte">{typographieInsecable(c.text)}</span>
@@ -106,7 +124,7 @@ export function GLTenirQuestionCard({
       <div className="gl-tenir-question__actions">
         <GLButton
           type="button"
-          disabled={disabled || choiceId == null || reste > 0}
+          disabled={inactif || choiceId == null || reste > 0}
           onClick={() => {
             if (choiceId == null) return;
             const id = choiceId;
@@ -131,7 +149,7 @@ export function GLTenirQuestionCard({
             Mettez-vous d’accord : le bouton s’allume dans {reste} s.
           </p>
         ) : null}
-        {reste <= 0 && choiceId == null && !disabled ? (
+        {reste <= 0 && choiceId == null && !inactif ? (
           <p className="gl-hint gl-tenir-question__choisir" data-testid="gl-tenir-choisir">
             Choisissez une réponse.
           </p>

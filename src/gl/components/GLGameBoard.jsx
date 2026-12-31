@@ -84,6 +84,7 @@ import { GLVoileLayer } from './tenir/GLVoileLayer.jsx';
 import { GLTrameFils } from './tenir/GLTrameFils.jsx';
 import { GLLanterne, GLRefletDore } from './tenir/GLLanterne.jsx';
 import { GLPageArrachee } from './tenir/GLPageArrachee.jsx';
+import { GLRouleauTrouve } from './tenir/GLRouleauTrouve.jsx';
 
 /**
  * Défaut STABLE des props tableau : un littéral `[]` par défaut est un tableau neuf à chaque
@@ -923,6 +924,12 @@ export function GLGameBoard({
           equipeId={watchTeamId ?? null}
           projection={figee}
           bloquee={modalOpen}
+          prefersReducedMotion={prefersReducedMotion}
+        />
+      ) : null}
+      {tenirLayers?.trouvaille && !feuilletZoneEditMode ? (
+        <GLRouleauTrouve
+          trouvaille={tenirLayers.trouvaille}
           prefersReducedMotion={prefersReducedMotion}
         />
       ) : null}

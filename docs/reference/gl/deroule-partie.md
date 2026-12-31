@@ -102,7 +102,9 @@ Le tour d'une équipe, dans l'ordre :
    « Arrêter de fouiller » reste en vue),
    puis « Touchez le paysage. », et le plateau passe en grand : l'équipe touche le dessin où l'un d'eux mène ; l'oiseau vole jusqu'au point touché et y laisse une plume :
    - à côté : « froid », « tiède » ou « chaud » ;
-   - dans une zone : une question. Juste : **la page est trouvée**. « Pas encore » : rien n'est perdu, et une piste
+   - dans une zone : l'oiseau vole jusqu'au point, creuse et saute de joie, puis la question se déroule comme un
+     parchemin, l'énoncé d'abord, les réponses ensuite (un toucher passe l'animation). Juste : **la page est trouvée**.
+     Le parchemin se renroule et la page s'envole vers les pages de la caravane. « Pas encore » : rien n'est perdu, et une piste
      s'ouvre par-dessus la carte (la fiche de l'espèce ou le mot du glossaire où lire la réponse), puis « Revenir au
      jeu ». Une Licorne qui se trompe révèle quand même la zone à toute la classe ;
    - dans une zone **pâlie** : seuls les Gnomes peuvent la réparer.
@@ -129,7 +131,9 @@ d'Olu ? », toucher le nom de l'équipe qui l'a trouvée (la correction s'affich
 ### 4. Tour terminé (trente secondes) · « Clore le tour »
 
 - La projection passe sur **« À la prochaine séance »** : la page du jour et les défis à préparer (jamais un indice de
-  page), et les pages de la caravane en jetons, avec leur légende. Laissez-la pendant l'activité (« Voir le plateau » revient au plateau).
+  page), et les pages de la caravane en jetons, avec leur légende. Elle se déroule comme un parchemin : la page du jour, puis
+  les jetons un à un, ceux de ce tour en dernier, puis les défis. Un toucher montre tout ; le bouton du tour suivant
+  marche tout de suite. Laissez-la pendant l'activité (« Voir le plateau » revient au plateau).
 - Une équipe qui finit l'activité en avance peut jouer aux **défis de la Trame** sur sa tablette.
 
 ### 5. Fin de l'activité (une minute)

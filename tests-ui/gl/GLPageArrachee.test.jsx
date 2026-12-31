@@ -7,6 +7,7 @@ import {
   PAGE_ARRACHEE_MS,
   pageQuiVientDEtreTrouvee,
 } from '../../src/gl/components/tenir/GLPageArrachee.jsx';
+import { brancherLesAnimations } from './animationsDeTest.js';
 import { glOverlayQueue } from '../../src/gl/utils/glOverlayQueue.js';
 
 const css = readFileSync(join(process.cwd(), 'src/gl/styles/gl-tenir.css'), 'utf8');
@@ -70,6 +71,7 @@ describe('GLPageArrachee — la page s’arrache du paysage (lot ecrans-10)', ()
     };
     expect(pageQuiVientDEtreTrouvee(avant, carnetApres)).toEqual({
       zoneKey: 'z1',
+      rang: 0,
       x: 40,
       y: 50,
       equipeId: 7,
@@ -108,6 +110,33 @@ describe('GLPageArrachee — la page s’arrache du paysage (lot ecrans-10)', ()
     const tableau = monter({ equipeId: null, projection: true });
     tableau.rejouer();
     expect(screen.getByTestId('gl-page-arrachee')).toBeInTheDocument();
+  });
+
+  test('au tableau, elle vole jusqu’à son jeton : éteint jusqu’à elle, il brille à son arrivée', () => {
+    const anims = brancherLesAnimations();
+    try {
+      const { rejouer } = monter({ equipeId: null, projection: true });
+      const carnet = document.querySelector('[data-gl-cible-page]');
+      const jetons = [0, 1].map(() => {
+        const jeton = document.createElement('span');
+        jeton.setAttribute('data-gl-jeton', '');
+        return carnet.appendChild(jeton);
+      });
+      jetons[0].getBoundingClientRect = () => ({ left: 910, top: 30, width: 10, height: 10 });
+      rejouer();
+      const [retenue, ...suite] = anims.jouees;
+      expect(retenue.el).toBe(jetons[0]);
+      expect(retenue.cancel).not.toHaveBeenCalled();
+      expect(suite).toHaveLength(0);
+      act(() => {
+        vi.advanceTimersByTime(PAGE_ARRACHEE_MS + 10);
+      });
+      expect(retenue.cancel).toHaveBeenCalled();
+      expect(anims.jouees.at(-1).el).toBe(jetons[0]);
+      expect(anims.jouees).toHaveLength(2);
+    } finally {
+      anims.debrancher();
+    }
   });
 
   test('mouvement réduit : la feuille paraît à l’arrivée et s’estompe', () => {

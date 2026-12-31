@@ -5,6 +5,7 @@ import {
   KRAA_ETATS_DU_PACK,
   KRAA_VOL_MS,
 } from '../../src/gl/components/tenir/GLKraaWitness.jsx';
+import { TROUVAILLE_CREUSE_MS } from '../../src/gl/utils/glTrouvaille.js';
 import { isOluFrozen, resetOluFreeze } from '../../src/gl/utils/glOluFreeze.js';
 import {
   arcDuVol,
@@ -111,11 +112,19 @@ describe('GLKraaWitness — table de jeu : l’oiseau vole et se pose', () => {
       expect(premier).toHaveAttribute('data-state', etat);
     };
     verifier('perche', 'idle');
-    rerender(vue(kraa('zone', 'b')));
+    rerender(vue(kraa('zone', 'b', 0.7)));
     verifier('vol', 'vol');
     expect(premier).toHaveAttribute('data-images', EN_VOL.join(' '));
     await avancer(KRAA_VOL_MS);
+    // Une page dort ici : il creuse, puis saute de joie.
     verifier('pose', 'dig');
+    await avancer(TROUVAILLE_CREUSE_MS);
+    verifier('pose', 'happy_jump');
+    await avancer(1600 - TROUVAILLE_CREUSE_MS);
+    verifier('perche', 'idle');
+    // La page de la zone où il est posé : il brandit sa trouvaille sans revoler.
+    rerender(vue(kraa('page_trouvee', 'c', 0.7)));
+    verifier('pose', 'treasure');
     await avancer(1600);
     verifier('perche', 'idle');
     expect(oiseau()).toHaveAttribute('aria-hidden', 'true');

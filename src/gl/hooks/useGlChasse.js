@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { repondreSansPerte } from '../utils/glReponseSansPerte.js';
 import { reponseDonnee } from '../utils/glReponseDonnee.js';
+import { TROUVAILLE_MS, oiseauLePlusRecent } from '../utils/glTrouvaille.js';
+import { useFermetureDuParchemin, useMiseEnScene } from './useGlParchemin.js';
 
 /**
  * « Tenir à deux » — la chasse côté client : carnet de la classe (`GET /chasse`), fouille au
@@ -19,6 +21,11 @@ import { reponseDonnee } from '../utils/glReponseDonnee.js';
  *
  * `api` : la fonction d'appel (`apiGL` par défaut ; `apiGLCompte` pour la projection pilotée
  * depuis le poste du prof, lot L6 du tableau).
+ *
+ * `enScene` : l'écran montre l'oiseau (sans effet en mouvement réduit). Une fouille qui ouvre une question passe alors par
+ * `trouvaille` (`{ cle, x, y }`) : l'oiseau vole, creuse et saute de joie, puis la question s'ouvre
+ * (`TROUVAILLE_MS`, ou plus tôt par `montrerQuestion`). Elle porte `ouverteAt` à son arrivée et
+ * `ferme` pendant qu'elle se renroule. Une question reprise au rechargement s'ouvre d'un coup.
  */
 export function useGlChasse({
   gameId,
@@ -26,6 +33,7 @@ export function useGlChasse({
   onChanged = null,
   teamId = null,
   api = apiGL,
+  enScene = false,
 }) {
   const pourEquipe = teamId != null ? Number(teamId) : null;
   const [carnet, setCarnet] = useState(null);
@@ -45,6 +53,31 @@ export function useGlChasse({
   const [question, setQuestion] = useState(null);
   const [page, setPage] = useState(null);
   const [dernierVerdict, setDernierVerdict] = useState(null);
+  /** La scène en cours : le point où l'oiseau vient de trouver ; sa question attend derrière. */
+  const [trouvaille, setTrouvaille] = useState(null);
+  const enAttente = useRef(null);
+  /** L'oiseau de la dernière fouille d'ici : il part avant la relecture du carnet. */
+  const [oiseau, setOiseau] = useState(null);
+  const scene = useMiseEnScene(enScene);
+  const { fermer: fermerEnScene, annuler: annulerFermeture } = useFermetureDuParchemin(scene);
+
+  const oublierLaScene = useCallback(() => {
+    clearTimeout(enAttente.current?.minuteur);
+    enAttente.current = null;
+    setTrouvaille(null);
+  }, []);
+  const montrerQuestion = useCallback(() => {
+    const attendue = enAttente.current?.question;
+    if (!attendue) return;
+    oublierLaScene();
+    setQuestion({ ...attendue, ouverteAt: Date.now() });
+  }, [oublierLaScene]);
+  useEffect(() => () => clearTimeout(enAttente.current?.minuteur), []);
+  // Une autre partie : ni son oiseau, ni sa scène.
+  useEffect(() => {
+    setOiseau(null);
+    oublierLaScene();
+  }, [gameId, oublierLaScene]);
 
   const refresh = useCallback(async () => {
     if (!gameId || !enabled) return null;
@@ -137,8 +170,21 @@ export function useGlChasse({
             ...(sonde ? { sonde: true } : {}),
             at: Date.now(),
           });
+          if (reponse.kraa) setOiseau(reponse.kraa);
           if (reponse.question) {
-            setQuestion({ zoneKey: reponse.zoneKey, question: reponse.question });
+            const trouvee = { zoneKey: reponse.zoneKey, question: reponse.question };
+            if (scene) {
+              clearTimeout(enAttente.current?.minuteur);
+              enAttente.current = {
+                question: trouvee,
+                minuteur: setTimeout(montrerQuestion, TROUVAILLE_MS),
+              };
+              setTrouvaille({
+                cle: String(reponse.kraa?.at || Date.now()),
+                x: Number(reponse.kraa?.x ?? x),
+                y: Number(reponse.kraa?.y ?? y),
+              });
+            } else setQuestion(trouvee);
           }
           setFouilleMode(false);
         },
@@ -148,7 +194,18 @@ export function useGlChasse({
       if (!result && !sonde) reprendreQuestion(await refresh());
       return result;
     },
-    [gameId, run, sondeMode, setFouilleMode, pourEquipe, api, refresh, reprendreQuestion],
+    [
+      gameId,
+      run,
+      sondeMode,
+      setFouilleMode,
+      pourEquipe,
+      api,
+      refresh,
+      reprendreQuestion,
+      scene,
+      montrerQuestion,
+    ],
   );
 
   const repondre = useCallback(
@@ -167,22 +224,27 @@ export function useGlChasse({
             },
             api,
           ),
-        (result) => {
-          setQuestion(null);
-          setDernierVerdict({
-            verdict: result.correct ? 'page_trouvee' : 'pas_encore',
-            zoneKey: result.zoneKey || question.zoneKey,
-            feedback: result.feedback,
-            // M22 : après un « pas encore », où lire la réponse (fiche ou mot du glossaire).
-            piste: result.piste || null,
-            // L'énoncé et le choix envoyé : ils se relisent au-dessus du retour.
-            reponse: reponseDonnee(question.question, choiceId),
-            at: Date.now(),
-          });
-        },
+        (result) =>
+          // Le parchemin se renroule, puis le retour se lit.
+          fermerEnScene(
+            () => setQuestion((prev) => (prev ? { ...prev, ferme: true } : prev)),
+            () => {
+              setQuestion((prev) => (prev?.question === question.question ? null : prev));
+              setDernierVerdict({
+                verdict: result.correct ? 'page_trouvee' : 'pas_encore',
+                zoneKey: result.zoneKey || question.zoneKey,
+                feedback: result.feedback,
+                // M22 : après un « pas encore », où lire la réponse (fiche ou mot du glossaire).
+                piste: result.piste || null,
+                // L'énoncé et le choix envoyé : ils se relisent au-dessus du retour.
+                reponse: reponseDonnee(question.question, choiceId),
+                at: Date.now(),
+              });
+            },
+          ),
       );
     },
-    [gameId, run, question, pourEquipe, api],
+    [gameId, run, question, pourEquipe, api, fermerEnScene],
   );
 
   const ouvrir = useCallback(
@@ -234,8 +296,15 @@ export function useGlChasse({
     [gameId, run, page, pourEquipe, api],
   );
 
+  // L'oiseau d'ici part tout de suite ; une relecture partie avant la fouille ne le ramène pas.
+  const carnetVu = useMemo(() => oiseauLePlusRecent(carnet, oiseau), [carnet, oiseau]);
+
   return {
-    carnet,
+    carnet: carnetVu,
+    /** L'oiseau de la dernière fouille d'ici (la projection le pose sur son propre carnet). */
+    oiseau,
+    trouvaille,
+    montrerQuestion,
     error,
     busy,
     refresh,
@@ -244,11 +313,16 @@ export function useGlChasse({
     setFouilleMode,
     question,
     clearQuestion: () => {
+      oublierLaScene();
       setQuestion(null);
       rendreLaMain();
     },
     // Le tour ou la phase a changé : la question n'a plus cours. On l'oublie, sans rien demander.
-    oublierQuestion: () => setQuestion(null),
+    oublierQuestion: () => {
+      oublierLaScene();
+      annulerFermeture();
+      setQuestion(null);
+    },
     page,
     closePage: () => {
       setPage(null);
