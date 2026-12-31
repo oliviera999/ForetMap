@@ -766,8 +766,8 @@ body.gl-body {
   --scroll-progress-end: var(--gl-color-topbar, #013a40);
 }
 
-/* Connexion (`DEC-173`) : un bandeau bas, l'image au milieu, fondue sur ses côtés. Le cadre deux fois
-   plus large que haut garde les deux visages entiers (image carrée : la moitié du milieu). */
+/* Connexion (`DEC-173`) : un bandeau bas, que l'image remplit d'un bord à l'autre. Il n'en montre
+   qu'une bande : le cadrage de la charte visuelle (focus vertical) dit laquelle. */
 .gl-auth-bandeau {
   --bandeau: 140px;
   position: relative;
@@ -782,10 +782,7 @@ body.gl-body {
 
 .gl-auth-bandeau__image {
   height: 100%;
-  aspect-ratio: 2;
-  margin: 0 auto;
   background-size: cover;
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
 .gl-auth-bandeau__texte {
@@ -801,6 +798,14 @@ body.gl-body {
 @media (max-height: 599px) {
   .gl-auth-bandeau {
     --bandeau: 90px;
+  }
+
+  /* Écran bas : remplir couperait les têtes. Même bande que sur ordinateur, fondue sur ses côtés. */
+  .gl-auth-bandeau__image {
+    max-width: 100%;
+    aspect-ratio: 680 / 140;
+    margin: 0 auto;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
 }
 

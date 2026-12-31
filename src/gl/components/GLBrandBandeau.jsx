@@ -36,9 +36,9 @@ export function useHeroImage(hero) {
 }
 
 /**
- * Bandeau bas de l'écran de connexion (`DEC-173`), au-dessus de la carte : l'image dans un cadre
- * deux fois plus large que haut, pour que les deux visages restent entiers. Le nom du jeu n'y est
- * pas : le logo de la carte le porte (`DEC-194`). Seul un sous-titre saisi dans la charte s'y lit.
+ * Bandeau bas de l'écran de connexion (`DEC-173`), au-dessus de la carte : l'image le remplit, au
+ * cadrage choisi dans la charte. Le nom du jeu n'y est pas : le logo de la carte le porte
+ * (`DEC-194`). Seul un sous-titre saisi dans la charte s'y lit.
  */
 export function GLBrandBandeau({ hero }) {
   const { heroImage, heroStyle } = useHeroImage(hero);
