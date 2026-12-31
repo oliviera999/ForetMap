@@ -4,6 +4,7 @@ const { createTenirGame, importExempleChasse } = require('../tests/helpers/glTen
 const { mountGlSession } = require('./fixtures/gl.fixture');
 const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
 const { passerLeRecit } = require('./fixtures/gl-recit.fixture');
+const { choixAffiche } = require('./helpers/qcmAffiche');
 
 // Plan « le tour au tableau » (14/12/2026), lot L6 — projection pilotée depuis le poste du prof.
 //
@@ -224,12 +225,13 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
     expect(bon, `bon choix de « ${enonce} »`).toBeTruthy();
     const choix = carte.getByTestId('gl-tenir-choix');
     const textes = (await choix.allInnerTexts()).map((t) => t.trim());
-    const ligne = choix.nth(textes.indexOf(bon));
+    const affiche = choixAffiche(textes, bon);
+    const ligne = choix.nth(affiche.rang);
     expect((await ligne.boundingBox()).height).toBeGreaterThanOrEqual(64);
     await expect(projection).not.toContainText(INTERDITS);
     await page.screenshot({ path: `${CAPTURES}/projection-2-question-1920x1080.png` });
     await ligne.click();
-    await expect(carte.getByRole('radio', { name: bon, exact: true })).toBeChecked();
+    await expect(carte.getByRole('radio', { name: affiche.texte, exact: true })).toBeChecked();
     await carte.getByRole('button', { name: 'Valider' }).click();
     await expect
       .poll(
