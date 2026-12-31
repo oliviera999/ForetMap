@@ -518,6 +518,9 @@ Décisions appliquées par le chantier « interface joueurs » (onze lots, trois
 - Indices peints sur les plateaux (30/12/2026). Décisions d'Oliv :
   - `DEC-205` : la zone `cz-p2-03` pose `QCM0664` (oryx algazelle), l'animal peint sur le plateau, au lieu de `QCM0005` (addax).
   - `DEC-206` : la zone `cz-p2-08` a pour espèce le chêne-liège (`SP0176`), peint sur le plateau, au lieu de l'arganier et du cèdre de l'Atlas.
+- Carte en grand et mascottes vivantes (30/12/2026). Décisions d'Oliv :
+  - `DEC-207` : la carte remplit son cadre, rognée de sa bordure ; elle passe en plein écran pendant un déplacement et une fouille, ou au toucher.
+  - `DEC-208` : au repos, les mascottes et l'oiseau font de petits gestes désynchronisés, sans lien avec le jeu. L'oiseau est un voleur : un objet brillant dans ses images est son butin, pas une page.
 
 **Réglages retirés par l'ensemble unifié** : `fouilles_reparation_gnome`, `fouille_sous_voile`, l'option `ressource_peuple` de `cases_positives`, `cartes_vers_cases` (PR 1a) ; le profil `prologue`, `pages_veillee_par_semaine` et `defis_pages_par_semaine` (PR 2) ; `max_health_points` (PR 4 : il a quitté le catalogue, les réglages résolus d'une partie et l'écran des réglages « Tenir »).
 

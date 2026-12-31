@@ -57,6 +57,14 @@ function largeurEm(texte) {
   return total;
 }
 
+/** Le tissu d'un nom, en px : sa largeur (pointe ou queue comprise) et sa hauteur. */
+export function tailleDuNom({ lignes, corps }, echelle = 1) {
+  return {
+    largeur: (Math.max(...lignes.map(largeurEm)) + MARGES_EM) * corps * echelle,
+    hauteur: (lignes.length * 1.2 + 0.3) * corps * echelle,
+  };
+}
+
 /** Les lignes d'un nom : une seule, ou deux coupées à l'espace qui les équilibre le mieux. */
 function enDeuxLignes(nom) {
   let meilleure = null;
@@ -81,8 +89,7 @@ export function composerLeNom(nom, { place = Infinity, plateau = 0, echelle = 1 
   const texte = nomDuFanion(nom);
   const corpsPossibles = plateau > 0 && plateau < PETIT_PLATEAU_PX ? CORPS_PX.slice(-1) : CORPS_PX;
   const deux = enDeuxLignes(texte);
-  const large = (lignes, corps) =>
-    (Math.max(...lignes.map(largeurEm)) + MARGES_EM) * corps * echelle;
+  const large = (lignes, corps) => tailleDuNom({ lignes, corps }, echelle).largeur;
   const confort = plateau > 0 ? Math.min(place, plateau * PART_DU_PLATEAU) : place;
   if (large([texte], corpsPossibles[0]) <= confort) {
     return { lignes: [texte], corps: corpsPossibles[0] };

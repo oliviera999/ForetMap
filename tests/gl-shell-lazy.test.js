@@ -41,8 +41,10 @@ const FORBIDDEN_MODULES = [
   'src/gl/data/glFeuilletZonesBundle.js',
   // La projection (un autre appareil).
   'src/gl/components/tenir/GLProjectionView.jsx',
+  'src/gl/styles/gl-projection-moments.css',
   // Les panneaux qui s'ouvrent par-dessus la table.
   'src/gl/components/GLQcmPopover.jsx',
+  'src/gl/components/GLMarkerEffectPopover.jsx',
   'src/gl/components/GLZoneContentPopover.jsx',
   'src/gl/components/GLPageFeuille.jsx',
   // Les listes de pages (chantier « pages », lot carnets-1).
@@ -53,6 +55,10 @@ const FORBIDDEN_MODULES = [
   'src/gl/components/GLSpeciesDetailModal.jsx',
   'src/gl/components/GLGlossaryPopover.jsx',
   'src/gl/components/GLPageTexte.jsx',
+  // Le décor vivant du plateau : le moteur des petits gestes et l'oiseau témoin.
+  'src/gl/hooks/useGLMascottesVivantes.js',
+  'src/gl/utils/glMascottesVivantes.js',
+  'src/gl/components/tenir/GLKraaWitness.jsx',
   // L'invitation à installer le jeu.
   'src/gl/components/GLInstallInvite.jsx',
   'src/shared/pwa/usePwaInstall.js',

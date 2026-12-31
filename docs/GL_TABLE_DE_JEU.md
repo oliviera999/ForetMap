@@ -433,11 +433,41 @@ de devant (`eventailDesPions`). Tailles d'un plateau de 930 px, à l'échelle au
 libre : `src/shared/glFanionsCore.js`. Le fanion remplace la pilule du titre ; il reste lisible quand la
 mascotte se retourne. Sous le voile, **le fanion pâlit** (`grayscale(.85) brightness(1.1)`) :
 aucun mot à l'écran. La figurine fait
-1,8 case de large (32 à 64 px), et au moins 7 % de la largeur du plateau (`largeurDuPion`) ; elle marche case par case avec son
-socle (même élément). Le nom n'est plus écrit sur l'épingle : elle garde la sélection,
+jusqu'à deux cases de large (`largeurDuPion`, `glTailleDesCases.js`), à la même hauteur de personnage d'un pack à
+l'autre, pieds sur la case (`placeDuDessin`) ; elle marche case par case avec son socle (même élément). Quand la carte
+grossit, elle grossit moins qu'elle : elle s'arrête à un personnage de 96 px (`zoomMaxDuPion`), le nom à × 1,35. Ni
+`filter`, ni animation de taille sur le sprite : ils le rendaient flou. Le nom n'est plus écrit sur l'épingle : elle garde la sélection,
 `data-team-id` et, pour un lecteur d'écran, le nom, le titre de l'équipe et « sous le voile » ou
 « voile à N cases » (`.gl-visually-hidden`) ; le bouton de sélection de la mascotte les porte
 aussi.
+
+### La carte remplit son cadre et passe en grand
+
+- **Rognage** (`useGlCadrageDuPlateau`, cadres peints dans `glCadrageDuPlateau.js`) : la vue de repos couvre le cadre
+  avec la peinture, sans la pierre ni la plaque de titre, et suit le pion ; « Toute la carte » rend le chemin entier.
+  Elle ne déborde sur la bordure que pour garder entiers le pion et son nom. Une image déposée par le prof garde ses
+  bords : on ne sait pas ce qu'ils portent. Le moteur commun reçoit `homeView` et `followHome`
+  (`src/shared/pct-map/usePctMapViewport.js`).
+- **En grand, écran d'équipe** (`useGlGrandPlateau`, `GLGrandPlateauCommandes`) : pendant un déplacement et une fouille,
+  ou au toucher. Le plateau n'est jamais démonté (même élément, `position: fixed`, découpe animée). Une question, une
+  péripétie ou une page le referme dans le même rendu ; tour, phase ou main qui change aussi. Fermé à la main, il ne se
+  rouvre plus seul de ce tour.
+- **En grand, projection** (`useGrandPlateau`, règles pures dans `glProjectionGrandPlateau.js`) : pour l'équipe active,
+  ou d'un clic hors fouille. Le cadre prend la forme de la peinture (`useRatioDuPlateau`).
+- **Mouvement réduit** : pas d'animation. Sur l'écran d'équipe, un déplacement n'agrandit pas la carte.
+
+### Les mascottes vivantes
+
+Au repos, chaque mascotte et l'oiseau font de petits gestes (`useGLMascottesVivantes`, tirage pur dans
+`glMascottesVivantes.js`). Tout se calcule depuis la partie, la mascotte et l'horloge : la tablette et la projection
+montrent la même scène sans rien envoyer au serveur. Un geste par mascotte toutes les 8 à 20 s, deux à la fois au plus,
+départs écartés d'1,5 s ; l'équipe qui joue bouge deux fois plus souvent. `ETATS_RESERVES` liste les images interdites au
+repos (elles feraient croire à un évènement) ; `REPERTOIRE_DE_LOISEAU` n'a aucun état d'un verdict. Une page
+trouvée ou une bonne réponse se fête ; « pas encore » ne fait réagir personne (le plateau se voit de toute la classe). Rien ne bouge
+pendant une question, une lecture ou une fouille, onglet caché, ni en mouvement réduit.
+
+Le moteur (`GLVieDesMascottes`) et l'oiseau (`GLKraaWitness`) se chargent juste après la carte, à la demande : la
+tablette affiche son plateau sans les attendre (`npm run check:bundle`). S'ils ne viennent pas, la partie se joue sans eux.
 
 ### Le tour sort du dessin
 
@@ -583,7 +613,8 @@ d'équipe, la tablette et le bloc du poste) et le transmet au calque, avec `proj
 ### L'oiseau
 
 `GLKraaWitness` (`table`) : au verdict, il vole de son perchoir au point fouillé ou sondé en 0,9 s
-(transition existante), silhouette aux ailes battantes, son ombre glissant sur la peinture ; puis
+avec les images de vol de son pack (préchargées par `useImagesDeLOiseau` ; la silhouette ne sert que sans pack), son
+ombre glissant sur la peinture ; puis
 il se pose et joue 1,6 s l'état du verdict, puis reste perché. Au premier rendu il est déjà posé
 (une page rechargée ne rejoue rien). Toujours `aria-hidden`, sans texte, sans nom, sans bulle,
 sans cri ; Olu se fige pendant le vol et l'état (`freezeOlu`). Mouvement réduit : posé, sans vol
@@ -716,13 +747,14 @@ vivent que dans cette scène ; le fil du plateau reste doré pour tous (§ 12).
 ### Olu en portrait
 
 `GLOluBulle` avec `table` (la carte du moment le lui passe quand la table est allumée) : Olu parle
-depuis un médaillon peint (`GL_olu_portrait`, 72 px sur la tablette, 112 px en projection ; repli :
-son portrait actuel, `MascotSpeaker`, dans un cercle de laiton), le même dans les quatre mondes
+depuis un médaillon peint (`GL_olu_portrait` ; 88 px sur la tablette ; repli : son portrait
+`MascotSpeaker`, dans un cercle de laiton, seulement une fois l'index des images lu ; `useOluPeint`), le même partout
+où il paraît et dans les quatre mondes
 (`DEC-196`), posé dans le coin haut gauche ; sa ligne devient une note épinglée sur parchemin
 (punaise de laiton, − 1,5°, posée en 0,35 s ; rien d'animé en mouvement réduit). Le texte et les
 règles d'Olu ne changent pas ; `gl-olu-bulle` et `data-moment` restent sur la note. Olu figé : rien.
-La console du prof ne passe pas `table` : le paragraphe d'avant. La projection monte la même bulle,
-à 112 px (`GLProjectionOlu`). Captures, mondes 1 et 4 :
+La console du prof ne passe pas `table` : le paragraphe d'avant. La projection monte la même bulle
+(`GLProjectionOlu`). Captures, mondes 1 et 4 :
 `docs/captures/gl-olu/olu-monde-1-1280x800.jpg` et `olu-monde-4-1280x800.jpg` ; la fiche de
 l'otocyon : `otocyon-fiche-1280x800.jpg`.
 

@@ -15,9 +15,11 @@ import {
   elasticPctMapTransform,
   fitPctBoundsView,
   fitPctMapTransform,
+  pctMapImageRect,
   pctMapInertiaStep,
   pctMapReleaseVelocity,
   pctMapTransformEquals,
+  pctMapTransformForImageRect,
   pctMapTransformFromViewSnapshot,
   pctMapViewSnapshot,
   pinchPctMapTransform,
@@ -57,6 +59,8 @@ import { computeContainRect } from './pctMapFit.js';
  *   molette, le pinch et les pilotes externes restent actifs (modes d'édition de la carte).
  * @param {number|((fitScale: number) => number)} [options.minScale] échelle minimale (absolue ou
  *   dérivée de l'échelle d'ajustement). Défaut : 0,15 en mode image, 0,5 × ajustement en mode scène.
+ * @param {string} [options.scaleProperty] propriété CSS (`--…`) où le calque monde porte son échelle,
+ *   image par image : ce qui est dedans peut grossir moins que la carte. Sans elle, rien n'est posé.
  * @param {number} [options.maxScale=8]
  * @param {boolean} [options.bounds=true] bornes « contain » (+ élastique pendant le geste).
  * @param {{ top?: number, right?: number, bottom?: number, left?: number }|null}
@@ -76,6 +80,13 @@ import { computeContainRect } from './pctMapFit.js';
  * @param {{ xp: number, yp: number, zoom: number }|null} [options.initialView] vue à restituer
  *   au premier ajustement une fois le contenu mesuré (lue au montage seulement), au lieu de la
  *   carte entière — cf. `pctMapViewSnapshot`.
+ * @param {(frame: { stage: { w: number, h: number }, fitRect: object }) =>
+ *   ({ xp: number, yp: number, zoom: number }|null)} [options.homeView] la vue « maison », quand ce
+ *   n'est pas la carte entière : celle du premier ajustement, de `fitMap`, du retour au double
+ *   toucher. Relue à chaque appel (elle peut suivre un pion). Tant que personne n'a touché la carte
+ *   (`atHome`), un redimensionnement y revient ; ensuite il garde le même point au centre. Avec
+ *   elle, la butée se fait sur l'image et le dézoom s'arrête à la carte entière. Sans elle, rien ne
+ *   change.
  * @param {(target: Element) => boolean} [options.isGestureTarget] cibles qui ne démarrent pas de pan
  *   (boutons superposés, poignées d'édition…).
  * @param {(container: HTMLElement) => ({ w: number, h: number }|null)} [options.resolveStageBox]
@@ -156,6 +167,7 @@ export function usePctMapViewport({
   panEnabled = true,
   minScale,
   maxScale = PCT_MAP_SCALE_MAX_DEFAULT,
+  scaleProperty = '',
   bounds = true,
   viewportInsets = null,
   doubleTapZoom = true,
@@ -170,6 +182,7 @@ export function usePctMapViewport({
   observeRefs = null,
   resetKey = '',
   initialView = null,
+  homeView = null,
   onFit = null,
   onGestureStart = null,
   onGestureEnd = null,
@@ -209,6 +222,9 @@ export function usePctMapViewport({
   const animCancelRef = useRef(null);
   const followRafRef = useRef(null);
   const followRef = useRef(null);
+  /** La vue courante est la vue « maison » (option `homeView`) : aucun geste depuis. */
+  const homeRef = useRef(false);
+  const [atHome, setAtHome] = useState(false);
   const applyRafRef = useRef(null);
   const commitRafRef = useRef(null);
   const commitTimerRef = useRef(null);
@@ -260,6 +276,7 @@ export function usePctMapViewport({
     panEnabled,
     minScale,
     maxScale,
+    scaleProperty,
     bounds,
     viewportInsets,
     doubleTapZoom,
@@ -267,6 +284,7 @@ export function usePctMapViewport({
     inertia,
     coarsePointerScrollLock,
     onResize,
+    homeView,
     isGestureTarget,
     resolveStageBox,
     contentInsetPx,
@@ -293,6 +311,7 @@ export function usePctMapViewport({
     if (typeof opt.minScale === 'function') return Number(opt.minScale(fit)) || 0.15;
     if (Number.isFinite(Number(opt.minScale)) && Number(opt.minScale) > 0)
       return Number(opt.minScale);
+    if (opt.homeView) return fit;
     return opt.contentMode === 'stage' ? fit * 0.5 : PCT_MAP_SCALE_MIN_DEFAULT;
   }, []);
 
@@ -304,10 +323,30 @@ export function usePctMapViewport({
       content: contentSize(),
       stage: opt.bounds && st.w > 0 && st.h > 0 ? { w: st.w, h: st.h } : null,
       insets: opt.viewportInsets || null,
+      ...(opt.homeView && opt.contentMode === 'stage' ? { rect: fitRectRef.current } : null),
       min: resolveMinScale(),
       max: Number(opt.maxScale) > 0 ? Number(opt.maxScale) : PCT_MAP_SCALE_MAX_DEFAULT,
     };
   }, [contentSize, resolveMinScale]);
+
+  const setHome = useCallback((on) => {
+    const next = Boolean(on && optionsRef.current.homeView);
+    if (homeRef.current === next) return;
+    homeRef.current = next;
+    setAtHome(next);
+  }, []);
+
+  /** La transformation de la vue « maison » dans le cadre courant ; `null` sans elle ou sans mesure. */
+  const resolveHome = useCallback(() => {
+    const st = stageRef.current;
+    if (!optionsRef.current.homeView || !(st.w > 0) || !(st.h > 0)) return null;
+    if (!(imgSizeRef.current.w > 1) || !(imgSizeRef.current.h > 1)) return null;
+    const view = optionsRef.current.homeView({ stage: { ...st }, fitRect: fitRectRef.current });
+    return pctMapTransformFromViewSnapshot(view, currentBounds(), {
+      fitScale: fitScaleRef.current,
+      fitRect: fitRectRef.current,
+    });
+  }, [currentBounds]);
 
   const lastAppliedRef = useRef('');
   /** Écrit `style.transform` sur le monde — seulement si la valeur change (aucune mutation DOM à vide). */
@@ -319,6 +358,10 @@ export function usePctMapViewport({
     if (lastAppliedRef.current === next && el.style.transform === next) return;
     lastAppliedRef.current = next;
     el.style.transform = next;
+    const { scaleProperty } = optionsRef.current;
+    if (scaleProperty && el.style.getPropertyValue(scaleProperty) !== String(s)) {
+      el.style.setProperty(scaleProperty, String(s));
+    }
   }, [worldRef]);
 
   const setWorldWillChange = useCallback(
@@ -453,6 +496,16 @@ export function usePctMapViewport({
     [applyTransform, cancelAnimation, commit, setWorldWillChange],
   );
 
+  /** Le vol change de cible en route : il repart d'où il est, pour le temps qu'il lui restait. */
+  const redirigerLeVol = useCallback((vol, cible) => {
+    const now = performance.now();
+    vol.ms = Math.max(1, vol.ms - (now - vol.t0));
+    vol.t0 = now;
+    vol.start = { ...tx.current };
+    vol.end = cible;
+    vol.ease = EASINGS.out;
+  }, []);
+
   /** Retour en butée après un geste élastique (ou commit direct si déjà dans les bornes). */
   const settle = useCallback(() => {
     const clamped = clampPctMapTransform(tx.current, currentBounds());
@@ -477,21 +530,21 @@ export function usePctMapViewport({
   }, [insetsKey, bounds, settle]);
 
   /** Vue courante indépendante du cadre (`pctMapViewSnapshot`) ; `null` tant que rien n'est mesuré. */
-  const getViewSnapshot = useCallback(
-    () =>
-      pctMapViewSnapshot({
-        transform: tx.current,
-        stage: stageRef.current,
-        fitRect: fitRectRef.current,
-        fitScale: fitScaleRef.current,
-      }),
-    [],
-  );
+  const getViewSnapshot = useCallback(() => {
+    const view = pctMapViewSnapshot({
+      transform: tx.current,
+      stage: stageRef.current,
+      fitRect: fitRectRef.current,
+      fitScale: fitScaleRef.current,
+    });
+    // Une vue « maison » se restitue comme telle : elle a pu bouger entre-temps avec son pion.
+    return view && homeRef.current ? { ...view, home: true } : view;
+  }, []);
 
   /**
    * Mesure du cadre + ajustement. `mode: 'fit'` réajuste ; `'clamp'` conserve la vue et la
    * re-borne (redimensionnement pendant la consultation) ; `'preserve'` garde le point central
-   * et le zoom relatif. Une vue en attente (`initialView`, `restoreView`) l'emporte sur tout,
+   * et le zoom relatif ; `'home'` réajuste sans couper un vol ni un suivi en cours. Une vue en attente (`initialView`, `restoreView`) l'emporte sur tout,
    * dès que le contenu est mesuré.
    */
   const measure = useCallback(
@@ -552,12 +605,7 @@ export function usePctMapViewport({
       const vol = mode !== 'fit' && !pendingViewRef.current ? animRef.current : null;
       const cible = vol?.resolveTarget?.();
       if (cible) {
-        const now = performance.now();
-        vol.ms = Math.max(1, vol.ms - (now - vol.t0));
-        vol.t0 = now;
-        vol.start = { ...tx.current };
-        vol.end = cible;
-        vol.ease = EASINGS.out;
+        redirigerLeVol(vol, cible);
         applyTransform();
         opt.onFit?.({
           fitScale: nextFitScale,
@@ -567,11 +615,15 @@ export function usePctMapViewport({
         });
         return;
       }
+      // Le suivi de la vue « maison » relit sa cible à chaque image : il continue de lui-même.
+      if (mode === 'home' && followRef.current?.home) return;
 
+      const homeTx = resolveHome();
       const fitTx =
-        opt.contentMode === 'stage'
+        homeTx ||
+        (opt.contentMode === 'stage'
           ? { x: 0, y: 0, s: 1 }
-          : fitPctMapTransform({ w: iw, h: ih }, box);
+          : fitPctMapTransform({ w: iw, h: ih }, box));
       const contentMeasured = iw > 1 && ih > 1;
       const restoreFrom = (snapshot) =>
         snapshot
@@ -581,14 +633,21 @@ export function usePctMapViewport({
             })
           : null;
       let next = null;
+      let home = homeRef.current;
       if (pendingViewRef.current && contentMeasured) {
-        next = restoreFrom(pendingViewRef.current);
+        home = Boolean(homeTx && pendingViewRef.current.home);
+        next = home ? homeTx : restoreFrom(pendingViewRef.current);
         pendingViewRef.current = null;
       }
       if (!next && mode === 'preserve') next = restoreFrom(previousView);
       if (!next) {
-        next = mode === 'clamp' ? clampPctMapTransform(tx.current, currentBounds()) : fitTx;
+        if (mode === 'clamp') next = clampPctMapTransform(tx.current, currentBounds());
+        else {
+          next = fitTx;
+          home = Boolean(homeTx);
+        }
       }
+      setHome(home);
       cancelAnimation();
       tx.current = next;
       applyTransform();
@@ -607,6 +666,9 @@ export function usePctMapViewport({
       containerRef,
       currentBounds,
       getViewSnapshot,
+      redirigerLeVol,
+      resolveHome,
+      setHome,
       setWorldWillChange,
     ],
   );
@@ -617,6 +679,10 @@ export function usePctMapViewport({
   }, [measure]);
   const remeasure = useCallback(() => {
     const onResizeMode = optionsRef.current.onResize;
+    if (optionsRef.current.homeView) {
+      measure(homeRef.current || imgSizeRef.current.w <= 1 ? 'home' : 'preserve');
+      return;
+    }
     measure(onResizeMode === 'clamp' || onResizeMode === 'preserve' ? onResizeMode : 'fit');
   }, [measure]);
 
@@ -639,13 +705,16 @@ export function usePctMapViewport({
   const fitMapAnimated = useCallback(() => {
     const st = stageRef.current;
     if (!(st.w > 0) || !(st.h > 0)) return fitMap();
+    const home = resolveHome();
     const target =
-      optionsRef.current.contentMode === 'stage'
+      home ||
+      (optionsRef.current.contentMode === 'stage'
         ? { x: 0, y: 0, s: 1 }
-        : fitPctMapTransform(contentSize(), st);
-    animateTo(target);
+        : fitPctMapTransform(contentSize(), st));
+    animateTo(target, home ? { duration: 260, resolveTarget: resolveHome } : undefined);
+    setHome(Boolean(home));
     return undefined;
-  }, [animateTo, contentSize, fitMap]);
+  }, [animateTo, contentSize, fitMap, resolveHome, setHome]);
 
   /* Préférences système : mouvement réduit (source partagée ANIM-21), pointeur grossier. */
   useEffect(() => {
@@ -686,7 +755,10 @@ export function usePctMapViewport({
       setImgSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
     };
     if (img.complete && img.naturalWidth > 0) onLoad();
-    else img.addEventListener('load', onLoad);
+    // Toujours à l'écoute : l'appelant peut changer l'image sans le dire (`imageSrc`) — l'image de
+    // repli d'un plateau, puis la vraie, d'un autre format. Sans relecture, les couches en %
+    // gardaient le format de la première et ne tombaient plus sur le dessin.
+    img.addEventListener('load', onLoad);
     return () => img.removeEventListener('load', onLoad);
   }, [imageSrc, imgEl]);
 
@@ -787,11 +859,12 @@ export function usePctMapViewport({
   /** Zoom animé vers une échelle autour d'un pivot (px cadre) — boutons +/−, double-tap, focus. */
   const animateZoomTowardScale = useCallback(
     (targetScale, pivotX, pivotY) => {
+      setHome(false);
       const b = currentBounds();
       const target = zoomPctMapTransformToScale(tx.current, pivotX, pivotY, targetScale, b);
       animateTo(target);
     },
-    [animateTo, currentBounds],
+    [animateTo, currentBounds, setHome],
   );
 
   /** Zoom par facteur (boutons +/−) depuis le centre du cadre, animé. */
@@ -814,9 +887,10 @@ export function usePctMapViewport({
           : Math.max(tx.current.s, fit * (Number(zoomFactor) || 1.35));
       const s = clampPctMapScale(desired, b);
       const fr = optionsRef.current.contentMode === 'stage' ? fitRectRef.current : null;
+      setHome(false);
       animateTo(centerPctMapTransformOnPct(pct, s, b, fr, insets));
     },
-    [animateTo, currentBounds],
+    [animateTo, currentBounds, setHome],
   );
 
   /**
@@ -903,10 +977,11 @@ export function usePctMapViewport({
       };
       const target = resolveTarget();
       if (!target) return false;
+      setHome(false);
       announcePlan(onPlan, target, duration);
       return animateSettled(animateTo, target, { duration, easing, resolveTarget });
     },
-    [animateTo, currentBounds, announcePlan],
+    [animateTo, currentBounds, announcePlan, setHome],
   );
 
   /**
@@ -917,16 +992,18 @@ export function usePctMapViewport({
     (snapshot, { duration = 350, easing = 'inOut', onPlan = null } = {}) => {
       if (!snapshot) return false;
       const resolveTarget = () =>
+        (snapshot.home && resolveHome()) ||
         pctMapTransformFromViewSnapshot(snapshot, currentBounds(), {
           fitScale: fitScaleRef.current,
           fitRect: fitRectRef.current,
         });
       const target = resolveTarget();
       if (!target) return false;
+      setHome(snapshot.home);
       announcePlan(onPlan, target, duration);
       return animateSettled(animateTo, target, { duration, easing, resolveTarget });
     },
-    [animateTo, currentBounds, announcePlan],
+    [animateTo, currentBounds, announcePlan, resolveHome, setHome],
   );
 
   /**
@@ -944,16 +1021,11 @@ export function usePctMapViewport({
    * @param {{ targetScale?: number|null, insets?: object|null, tauMs?: number }} [options]
    *   `tauMs` est la constante de temps du rattrapage : ~63 % de l'écart est comblé en `tauMs`.
    */
-  const followPct = useCallback(
-    (pct, { targetScale = null, insets = null, tauMs = PCT_MAP_FOLLOW_TAU_MS } = {}) => {
-      if (!Number.isFinite(Number(pct?.xp)) || !Number.isFinite(Number(pct?.yp))) return;
-      followRef.current = {
-        pct: { xp: Number(pct.xp), yp: Number(pct.yp) },
-        targetScale,
-        insets,
-        tauMs: Number(tauMs) > 0 ? Number(tauMs) : PCT_MAP_FOLLOW_TAU_MS,
-      };
+  const startFollow = useCallback(
+    (spec) => {
+      followRef.current = spec;
       const resolveTarget = (f) => {
+        if (f.home) return resolveHome() || tx.current;
         const b = currentBounds();
         const desired = f.targetScale != null ? Number(f.targetScale) : tx.current.s;
         const fr = optionsRef.current.contentMode === 'stage' ? fitRectRef.current : null;
@@ -1019,7 +1091,74 @@ export function usePctMapViewport({
       };
       followRafRef.current = requestAnimationFrame(step);
     },
-    [applyTransform, commit, currentBounds, setWorldWillChange],
+    [applyTransform, commit, currentBounds, resolveHome, setWorldWillChange],
+  );
+
+  const followPct = useCallback(
+    (pct, { targetScale = null, insets = null, tauMs = PCT_MAP_FOLLOW_TAU_MS } = {}) => {
+      if (!Number.isFinite(Number(pct?.xp)) || !Number.isFinite(Number(pct?.yp))) return;
+      setHome(false);
+      startFollow({
+        pct: { xp: Number(pct.xp), yp: Number(pct.yp) },
+        targetScale,
+        insets,
+        tauMs: Number(tauMs) > 0 ? Number(tauMs) : PCT_MAP_FOLLOW_TAU_MS,
+      });
+    },
+    [setHome, startFollow],
+  );
+
+  /**
+   * La vue « maison » a bougé (le pion qu'elle suit avance) : la caméra glisse vers elle, sans
+   * à-coup d'une case à la suivante. Sans effet si l'on n'y est plus (la main a déplacé la carte).
+   */
+  const followHome = useCallback(
+    ({ tauMs = PCT_MAP_FOLLOW_TAU_MS } = {}) => {
+      if (!homeRef.current || isPanning.current || pinching.current) return;
+      const target = resolveHome();
+      if (!target) return;
+      // Un vol vers la vue « maison » est en cours : il change de cible en route.
+      const vol = animRef.current;
+      if (vol?.resolveTarget === resolveHome) redirigerLeVol(vol, target);
+      if (vol) return;
+      if (followRafRef.current == null && pctMapTransformEquals(tx.current, target)) return;
+      startFollow({ home: true, tauMs });
+    },
+    [redirigerLeVol, resolveHome, startFollow],
+  );
+
+  /** Où est l'image à l'écran, en px dans le cadre ; `null` tant que rien n'est mesuré. */
+  const getImageRect = useCallback(
+    () => (fitRectRef.current.width > 0 ? pctMapImageRect(tx.current, fitRectRef.current) : null),
+    [],
+  );
+
+  /**
+   * Le cadre vient de changer de taille d'un coup (il s'agrandit jusqu'à l'écran) : l'image reste
+   * d'abord où l'œil la voyait (`rect`, px dans le nouveau cadre), puis glisse vers la vue que le
+   * nouveau cadre demande.
+   */
+  const reframeFrom = useCallback(
+    (rect, { duration = 320 } = {}) => {
+      cancelAnimation();
+      remeasure();
+      const from = pctMapTransformForImageRect(rect, fitRectRef.current);
+      if (!from) return;
+      const target = { ...tx.current };
+      tx.current = from;
+      applyTransform();
+      animateTo(target, { duration, resolveTarget: homeRef.current ? resolveHome : null });
+    },
+    [animateTo, applyTransform, cancelAnimation, remeasure, resolveHome],
+  );
+
+  /** L'aller inverse : l'image glisse jusqu'à `rect` avant que le cadre ne reprenne sa taille. */
+  const glideToRect = useCallback(
+    (rect, { duration = 280 } = {}) => {
+      const target = pctMapTransformForImageRect(rect, fitRectRef.current);
+      if (target) animateTo(target, { duration, easing: 'inOut' });
+    },
+    [animateTo],
   );
 
   const applyLive = useCallback(
@@ -1112,6 +1251,7 @@ export function usePctMapViewport({
   const panByScreenDelta = useCallback(
     (dxPx, dyPx) => {
       cancelAnimation();
+      setHome(false);
       setWorldWillChange(true);
       const raw = {
         x: tx.current.x + (Number(dxPx) || 0),
@@ -1121,7 +1261,7 @@ export function usePctMapViewport({
       applyLive(optionsRef.current.bounds ? clampPctMapTransform(raw, currentBounds()) : raw);
       scheduleCommit(80);
     },
-    [applyLive, cancelAnimation, currentBounds, scheduleCommit, setWorldWillChange],
+    [applyLive, cancelAnimation, currentBounds, scheduleCommit, setHome, setWorldWillChange],
   );
 
   /**
@@ -1168,6 +1308,14 @@ export function usePctMapViewport({
       return opt.interactionEnabled || tx.current.s > fitScaleRef.current * 1.05;
     };
 
+    // Le double toucher se compte depuis la vue de repos : la carte entière, ou la vue « maison ».
+    const zoomerAuDoubleToucher = (p) => {
+      const repos = resolveHome()?.s || fitScaleRef.current || 1;
+      const cible = repos * optionsRef.current.doubleTapZoomFactor;
+      if (cible <= repos + 1e-6 || tx.current.s >= cible * 0.9) fitMapAnimated();
+      else animateZoomTowardScale(cible, p.x, p.y);
+    };
+
     const onPointerDown = (e) => {
       const opt = optionsRef.current;
       if (typeof opt.isGestureTarget === 'function' && opt.isGestureTarget(e.target)) return;
@@ -1192,14 +1340,7 @@ export function usePctMapViewport({
           lastTap.current = { t: 0, x: 0, y: 0 };
           isPanning.current = false;
           skipClickRef.current = true;
-          const p = localPoint(e.clientX, e.clientY);
-          const fit = fitScaleRef.current || 1;
-          const target =
-            tx.current.s < fit * opt.doubleTapZoomFactor * 0.9
-              ? fit * opt.doubleTapZoomFactor
-              : fit;
-          if (target <= fit + 1e-6) fitMapAnimated();
-          else animateZoomTowardScale(target, p.x, p.y);
+          zoomerAuDoubleToucher(localPoint(e.clientX, e.clientY));
           setInteractionEnabled(true);
           return;
         }
@@ -1225,6 +1366,7 @@ export function usePctMapViewport({
         if (Math.hypot(dx, dy) < 4) return;
         moved.current = true;
         skipClickRef.current = true;
+        setHome(false);
         setWorldWillChange(true);
         optionsRef.current.onGestureStart?.('pan');
         try {
@@ -1266,6 +1408,7 @@ export function usePctMapViewport({
       if (!gesturesAllowed()) return;
       e.preventDefault();
       cancelAnimation();
+      setHome(false);
       setWorldWillChange(true);
       const p = localPoint(e.clientX, e.clientY);
       const factor = wheelZoomScaleFactor(e, { containerClientHeight: el.clientHeight });
@@ -1291,6 +1434,7 @@ export function usePctMapViewport({
       pinching.current = true;
       skipClickRef.current = true;
       moved.current = true;
+      setHome(false);
       setWorldWillChange(true);
       pinchStart.current = { tx: { ...tx.current }, mid: midpoint(e.touches[0], e.touches[1]) };
       setInteractionEnabled(true);
@@ -1325,12 +1469,7 @@ export function usePctMapViewport({
       if (!opt.doubleTapZoom || !gesturesAllowed()) return;
       if (typeof opt.isGestureTarget === 'function' && opt.isGestureTarget(e.target)) return;
       e.preventDefault();
-      const p = localPoint(e.clientX, e.clientY);
-      const fit = fitScaleRef.current || 1;
-      const target =
-        tx.current.s < fit * opt.doubleTapZoomFactor * 0.9 ? fit * opt.doubleTapZoomFactor : fit;
-      if (target <= fit + 1e-6) fitMapAnimated();
-      else animateZoomTowardScale(target, p.x, p.y);
+      zoomerAuDoubleToucher(localPoint(e.clientX, e.clientY));
     };
 
     el.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -1367,7 +1506,9 @@ export function usePctMapViewport({
     endPan,
     fitMapAnimated,
     localPoint,
+    resolveHome,
     scheduleCommit,
+    setHome,
     setWorldWillChange,
     settle,
     toImagePct,
@@ -1433,6 +1574,11 @@ export function usePctMapViewport({
       flyToPctBounds,
       restoreViewAnimated,
       followPct,
+      atHome,
+      followHome,
+      getImageRect,
+      reframeFrom,
+      glideToRect,
       animateTo,
       cancelAnimation,
       beginPan,
@@ -1476,6 +1622,11 @@ export function usePctMapViewport({
       flyToPctBounds,
       restoreViewAnimated,
       followPct,
+      atHome,
+      followHome,
+      getImageRect,
+      reframeFrom,
+      glideToRect,
       animateTo,
       cancelAnimation,
       beginPan,

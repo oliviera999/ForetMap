@@ -1,0 +1,100 @@
+/*
+ * Les pions du plateau, nets et à la bonne taille.
+ *
+ * Netteté : un `filter` sur la boîte du dessin, ou un agrandissement animé sans fin, font passer
+ * l'image par une surface intermédiaire que le navigateur étire ensuite (mesuré : la moitié du
+ * détail perdue sous WebKit, un tiers sous Chromium, pire avec le zoom du plateau). Au repos, rien
+ * de tel ici : l'ombre est un dessin posé sous les pieds, et la respiration est celle des images
+ * du pack. La Visite de ForêtMap garde sa feuille (`visit-map-mascot.css`).
+ */
+.gl-board .gl-board-mascot .visit-map-mascot-spritesheet-shell {
+  filter: none;
+}
+.gl-board
+  .gl-board-mascot:not(.visit-map-mascot--walking):not(.visit-map-mascot--happy)
+  .visit-map-mascot-spritesheet-shell {
+  animation: none;
+}
+.gl-board .gl-board-mascot .visit-map-mascot-spritesheet-shell::before {
+  content: '';
+  position: absolute;
+  left: 18%;
+  bottom: -7%;
+  width: 64%;
+  height: 16%;
+  background: radial-gradient(closest-side, var(--gl-ombre), transparent);
+}
+
+/* Le personnage lui-même remplit le pion (`placeDuDessin`) : son image, plus grande, déborde. */
+.gl-board .gl-board-mascot--cadree .visit-map-mascot-sprite-cut {
+  inset: auto;
+  left: var(--gl-dessin-x);
+  bottom: var(--gl-dessin-y);
+  margin: 0;
+  min-width: var(--gl-dessin-l);
+  max-width: var(--gl-dessin-l);
+  min-height: var(--gl-dessin-h);
+  max-height: var(--gl-dessin-h);
+}
+
+/* Choisie : le halo entoure le socle, pas le personnage (un `filter` le rendrait flou). */
+.gl-board .gl-board-mascot--figurine.is-selected .visit-map-mascot-inner {
+  filter: none;
+}
+.gl-board .gl-board-mascot--figurine.is-selected .gl-board-mascot__socle {
+  filter: drop-shadow(0 0 5px var(--gl-reflet)) drop-shadow(0 0 2px var(--gl-reflet));
+}
+
+/* L'épingle d'une figurine, sa zone de toucher, est sur le personnage et non plus au-dessus. */
+.gl-board-team-pin.gl-board-team-pin--figurine {
+  transform: translate(-50%, calc(-50% - var(--gl-board-mascot-h) * var(--gl-pion-k, 1) * 0.5));
+}
+
+/*
+ * Le zoom (`--gl-zoom`, posé image par image sur le calque monde par `usePctMapViewport`) agrandit
+ * tout le plateau. Dans le grand plateau d'un téléphone, il dépasse 4 : le pion serait plus haut
+ * que la moitié de l'écran et le nom de l'équipe n'y tiendrait plus.
+ *  - le pion suit la carte jusqu'à `--gl-pion-zoom-max` (× 2,5 au plus, `zoomMaxDuPion`), puis
+ *    garde sa taille à l'écran, debout sur sa case ;
+ *  - le fanion, qui se lit déjà au repos, s'arrête à × 1,35.
+ */
+.gl-board .gl-board-fit-layer {
+  --gl-pion-k: min(1, var(--gl-pion-zoom-max, 2.5) / var(--gl-zoom, 1));
+  --gl-fanion-retenue: min(1, 1.35 / (var(--gl-zoom, 1) * var(--gl-pion-k)));
+}
+.gl-board .gl-board-mascot--figurine .visit-map-mascot-inner {
+  /* Plus petit, un pion d'une case du haut a moins à descendre. */
+  --gl-pion-pied: max(
+    0px,
+    var(--gl-pion-descente, 0px) - var(--gl-board-mascot-h, 0px) * (1 - var(--gl-pion-k))
+  );
+  transform-origin: 50% 100%;
+  translate: calc(var(--gl-eventail-x, 0) * var(--gl-pion-k) * 100%)
+    calc(var(--gl-eventail-y, 0) * var(--gl-pion-k) * -100%);
+}
+.gl-board-team-pin.gl-board-team-pin--figurine {
+  translate: calc(var(--gl-eventail-x, 0) * var(--gl-pion-k, 1) * var(--gl-board-mascot-h) * 0.9)
+    calc(var(--gl-eventail-y, 0) * var(--gl-pion-k, 1) * var(--gl-board-mascot-h) * -1);
+}
+/* Sans ombre par `filter` : zoomé, le nom serait flou (WebKit). Des lettres posées au dixième de
+   pixel : le corps, petit avant le zoom, garderait sinon des espaces inégaux (Chromium). */
+.gl-board .gl-board-mascot__tissu.gl-fanion {
+  filter: none;
+  text-rendering: geometricPrecision;
+}
+.gl-board .gl-board-mascot__tissu {
+  width: calc(20px * var(--gl-fanion-k, 1) * var(--gl-fanion-retenue));
+  height: calc(12px * var(--gl-fanion-k, 1) * var(--gl-fanion-retenue));
+}
+.gl-board .gl-board-mascot__tissu--nom {
+  width: auto;
+  height: auto;
+  font-size: calc(var(--gl-fanion-corps, 13px) * var(--gl-fanion-k, 1) * var(--gl-fanion-retenue));
+}
+
+/* Une équipe sans image publiée : sa silhouette remplit le pion, debout sur le socle elle aussi. */
+.gl-board .gl-board-mascot .visit-map-mascot-static > .gl-mascot-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

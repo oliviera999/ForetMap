@@ -335,6 +335,9 @@ test.describe('GL — projection-4 : le plateau d’abord', () => {
       .toMatchObject({ pathIndex: 3, hasRolledDiceThisRound: true });
     const fouiller = commande.locator('button[data-geste="fouiller"]');
     await expect(fouiller).toBeVisible({ timeout: 40_000 });
+    // Le déplacement s'est joué en grand (`gl-projection-grand-plateau.spec.js`) ; puis le plateau
+    // retrouve sa place, au pixel près.
+    await expect(projection).not.toHaveAttribute('data-grand', /./, { timeout: 40_000 });
     const apres = await auxQuatreTailles(page, 'pilotee-jet', PILOTEE);
     for (const taille of TAILLES) {
       memeBoite(avant[nomTaille(taille)], apres[nomTaille(taille)], nomTaille(taille));

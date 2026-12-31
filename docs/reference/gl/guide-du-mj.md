@@ -130,7 +130,11 @@ en bas :
 Chaque équipe voit **un seul écran**, le même sur sa tablette, sur le compte d'un élève et, au tableau, dans votre
 bloc « Équipe active » :
 
-1. **Le plateau**, grand, avec un seul bouton « Recentrer ». Son bord devient doré pendant une fouille. Pendant une
+1. **Le plateau** remplit tout son cadre et suit la mascotte de l'équipe ; « Toute la carte » montre le chemin entier.
+   Il **passe en plein écran** pendant un déplacement et pendant une fouille (avec les indices et « Arrêter de
+   fouiller »), puis reprend sa place. Un toucher sur la carte, ou le bouton « Agrandir la carte », fait de même ;
+   « Fermer » ou la touche Échap la referme, et elle ne se rouvre plus seule de ce tour. Une image de plateau que vous
+   avez déposée garde ses bords. Son bord devient doré pendant une fouille. Pendant une
    question, il se floute : la réponse ne se lit pas sur le dessin. Sur un téléphone, la question prend sa place ;
    il revient ensuite, avec le même zoom. Téléphone couché : le plateau est à gauche, la carte à droite.
 2. **La carte du moment** : une seule chose à la fois — le geste à faire, en gros bouton, le rôle écrit au-dessus
@@ -153,7 +157,8 @@ L'écran suit le tour tout seul. Si la connexion tombe, l'icône « Relire l'éc
 
 « Lien de projection » crée un lien valable la journée : « Ouvrir la projection » l'ouvre dans un nouvel onglet,
 « Copier le lien » le copie pour un autre poste (l'adresse complète s'affiche au survol). Au vidéoprojecteur, plein
-écran, **le plateau d'abord** : il garde la même taille tout le tour, et la projection est faite pour un
+écran, **le plateau d'abord** : il passe en grand pendant un déplacement ou une fouille, ou d'un clic, puis rend leur
+place aux équipes (un bouton du bandeau fait la même chose, un autre met la page en plein écran). La projection est faite pour un
 vidéoprojecteur qui n'est pas en HD (1 024 × 768 et 1 280 × 800 d'abord). Au-dessus du plateau, un bandeau d'une ligne
 (« Tour 2 · À vous de jouer », ce que l'équipe active doit faire, « voile : case 9 », le sablier) ; dessous, **la bande
 de lecture**, qui montre une seule chose à la fois : les trois indices près du pion pendant une fouille au tableau,
@@ -304,6 +309,11 @@ question, sans la réponse déjà essayée, et répond une fois. Juste, l'équip
 rien ne change. Personne n'y gagne de gemme. L'explication de l'erreur attend la fin, parce qu'elle donne souvent la réponse :
 ne la dites pas avant. « Non merci » ferme la proposition ; passer la main ou lancer le voile aussi. Pour ne plus la
 proposer : réglage « Coup de main au tableau ».
+
+**Des mascottes vivantes.** Sur la carte, chaque mascotte et l'oiseau font de temps en temps un petit geste (lire une
+carte, saluer, manger, somnoler…), chacun à son rythme : un toutes les 8 à 20 secondes, deux à la fois au plus. Ces
+gestes ne veulent rien dire du jeu et ne donnent aucun indice. Ils s'arrêtent pendant une question, une lecture ou une
+fouille, et pour un appareil réglé sur « mouvement réduit ».
 
 **Les plumes de l'oiseau.** À chaque fouille ou sonde, l'oiseau vole jusqu'au point touché, s'y pose et laisse une
 plume, qui reste tout le chapitre : couchée, froid ; penchée, tiède ; droite, chaud ; dorée, une page dort ici. Quand

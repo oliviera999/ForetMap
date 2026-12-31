@@ -62,6 +62,11 @@ export async function loadGlAssetRuntime() {
       runtimeKeys = keysRes.ok ? await keysRes.json() : {};
       runtimeImages = imagesRes.ok ? await imagesRes.json() : embeddedImages;
       runtimeAudio = audioRes.ok ? await audioRes.json() : embeddedAudio;
+      // Serveur occupé (5xx, 429) : l'index existe, il n'est pas venu. Comme une coupure réseau.
+      if (keysRes.status >= 500 || keysRes.status === 429) {
+        loadPromise = null;
+        return { keys: runtimeKeys, images: runtimeImages, audio: runtimeAudio, manque: true };
+      }
     } catch (_) {
       runtimeKeys = {};
       runtimeImages = embeddedImages;
@@ -69,6 +74,7 @@ export async function loadGlAssetRuntime() {
       // Échec réseau : on sert le repli embarqué mais on ne fige pas la
       // session dessus — le prochain montage retentera le chargement.
       loadPromise = null;
+      return { keys: runtimeKeys, images: runtimeImages, audio: runtimeAudio, manque: true };
     }
     return { keys: runtimeKeys, images: runtimeImages, audio: runtimeAudio };
   })();

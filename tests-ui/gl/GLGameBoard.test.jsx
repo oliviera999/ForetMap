@@ -1,6 +1,7 @@
-import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { beforeAll, describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { GLKraaWitnessADemande } from '../../src/gl/components/glMorceauxADemande.js';
 import { GLGameBoard } from '../../src/gl/components/GLGameBoard.jsx';
 import { LOUPE_DELAI_MS } from '../../src/gl/hooks/useGlPctMapGestures.js';
 
@@ -77,6 +78,9 @@ const baseProps = {
   selectedTeamId: null,
   currentTeamId: null,
 };
+
+// L'oiseau se charge juste après la carte : ces tests le veulent dès le premier rendu.
+beforeAll(() => GLKraaWitnessADemande.precharger());
 
 describe('GLGameBoard', () => {
   beforeEach(() => {

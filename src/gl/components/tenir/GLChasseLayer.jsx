@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { GLKraaWitness } from './GLKraaWitness.jsx';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { GLKraaWitnessADemande as GLKraaWitness } from '../glMorceauxADemande.js';
 import { GLPlume, PLUME_HALOS, PLUME_IMAGES, PLUME_TITRES, eventailDesPlumes } from './GLPlume.jsx';
 import { useIconePeinte } from '../GLIconePeinte.jsx';
 import { useGLMascotCatalog } from '../../context/GLMascotCatalogContext.jsx';
@@ -127,7 +127,11 @@ export function GLChasseLayer({
     for (const t of teams || []) if (t?.name) map.set(Number(t.id), String(t.name));
     return map;
   }, [teams]);
-  const { temoin = null, temoinCatalogEntries = null } = useGLMascotCatalog() || {};
+  const {
+    temoin = null,
+    temoinCatalogEntries = null,
+    loaded: catalogueLu = true,
+  } = useGLMascotCatalog() || {};
   const images = {
     froid: useIconePeinte(table ? PLUME_IMAGES.froid : null),
     tiede: useIconePeinte(table ? PLUME_IMAGES.tiede : null),
@@ -313,13 +317,16 @@ export function GLChasseLayer({
             ))}
       </svg>
       {plumes}
-      <GLKraaWitness
-        kraa={carnet.kraa}
-        prefersReducedMotion={prefersReducedMotion}
-        table={table}
-        pack={table ? temoin : null}
-        packEntries={table ? temoinCatalogEntries : null}
-      />
+      <Suspense fallback={null}>
+        <GLKraaWitness
+          kraa={carnet.kraa}
+          prefersReducedMotion={prefersReducedMotion}
+          table={table}
+          pack={table ? temoin : null}
+          packEntries={table ? temoinCatalogEntries : null}
+          attente={table && !catalogueLu}
+        />
+      </Suspense>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import '../../../styles/gl-projection-moments.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion.js';
 import { glOverlayQueue, useGlOverlay } from '../../../utils/glOverlayQueue.js';

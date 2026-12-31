@@ -1,47 +1,95 @@
+import '../styles/gl-pions.css';
 import { useMemo } from 'react';
+import '../styles/gl-mascottes-vivantes.css';
 import { resolveVisitMascotState } from '../../shared/mascot/visitMascotState.js';
 import { GLMascotRenderer } from './GLMascotRenderer.jsx';
 import { usePctAnchorTransform } from '../../shared/hooks/usePctAnchorTransform.js';
 import { useIconePeinte } from './GLIconePeinte.jsx';
 import { GLFanion } from './GLFanion.jsx';
-import { composerLeNom, coteDuFanion } from '../utils/glFanion.js';
+import { useMascotteVivante } from '../context/GLMascottesVivantesContext.jsx';
+import { etatsDuPlateau } from '../utils/glGestesDuPlateau.js';
+import { useGLMascotCatalog } from '../context/GLMascotCatalogContext.jsx';
+import { composerLeNom, coteDuFanion, nomDuFanion, tailleDuNom } from '../utils/glFanion.js';
+import { placerLeFanion, visageDuPion } from '../utils/glPlaceDuFanion.js';
+import {
+  AGRANDISSEMENT_NOMMEE,
+  HAUT_DE_LA_PEINTURE,
+  PION_HAUTEUR,
+  descenteDuPion,
+  placeDuDessin,
+} from '../utils/glTailleDesCases.js';
+
+export { PION_HAUTEUR };
+
+/** Une respiration (`visitMascotIdleBreath`), à la vitesse de référence. */
+const SOUFFLE_S = 2.4;
 
 /** 7 % d'un plateau de 930 px : à cette taille, un fanion sans nom fait 20 × 12 px. */
 const FIGURINE_MIN_REFERENCE_PX = 65.1;
-/** Hauteur d'un pion pour 1 de large. */
-export const PION_HAUTEUR = 1.125;
-/** La hampe se plante à 24 % de la largeur du pion de son centre, et le dépasse d'un quart. */
-const HAMPE_X = 0.24;
+/** La hampe se plante à 30 % de la largeur du pion de son centre, et le dépasse d'un quart. */
+const HAMPE_X = 0.3;
 const HAMPE_HAUTEUR = 1.25;
+
+/** L'échelle des fanions : la même pour toutes les équipes, jamais sous 1. */
+const echelleDuFanion = (largeurPx) => Math.max(1, largeurPx / FIGURINE_MIN_REFERENCE_PX);
 
 /** Place d'un petit fanion sans nom, de la hampe à sa pointe, en px à l'échelle 1. */
 const PETIT_FANION_PX = 24;
+/** Sa hauteur, et un peu d'air. */
+const PETIT_FANION_HAUT_PX = 14;
 
 /**
  * Le fanion dans l'image du plateau : son côté, sa hampe (raccourcie près du bord haut) et, s'il
  * porte un nom, ses lignes et leur corps. Sans plateau mesuré : le nom sur une ligne.
  */
-function mesurerLeFanion({ nom, nomme, position, largeurPx, plateau, eventail, auCentre }) {
+function mesurerLeFanion({
+  nom,
+  nomme,
+  position,
+  largeurPx,
+  echelle,
+  plateau,
+  eventail,
+  piedPx,
+  visages,
+}) {
   const cote = coteDuFanion(position.xp);
   if (!(largeurPx > 0) || !(plateau?.largeur > 0)) return { vers: cote, ...composerLeNom(nom) };
-  const echelle = Math.max(1, largeurPx / FIGURINE_MIN_REFERENCE_PX);
   const hauteur = largeurPx * PION_HAUTEUR;
   const centre = (position.xp / 100) * plateau.largeur + (eventail?.x || 0) * largeurPx;
   /** De la hampe au bord de l'image, du côté `vers`. */
   const place = (vers) =>
     (vers === 'gauche' ? centre : plateau.largeur - centre) - HAMPE_X * largeurPx - 4;
+  // La hampe s'arrête sous la bordure peinte. Dans un groupe sur deux rangs, celles de devant
+  // s'arrêtent un cran plus bas : deux petits fanions du même côté ne se cachent pas.
+  const sommet =
+    plateau.hauteur * (plateau.haut || HAUT_DE_LA_PEINTURE) +
+    (eventail?.fond && eventail.rang === 1 && !nomme ? PETIT_FANION_HAUT_PX * echelle : 0);
   // Sur une même case, chaque petit fanion flotte vers l'extérieur : il ne cache aucun visage.
   const dehors = eventail?.x < 0 ? 'gauche' : 'droite';
   const vers = !nomme && eventail?.x && place(dehors) >= PETIT_FANION_PX * echelle ? dehors : cote;
-  const pied =
-    (position.yp / 100) * plateau.hauteur +
-    (auCentre ? hauteur / 2 : 0) -
-    (eventail?.y || 0) * hauteur;
-  return {
-    vers,
-    hampe: Math.round(Math.max(hauteur / 2, Math.min(hauteur * HAMPE_HAUTEUR, pied - 3))),
-    ...composerLeNom(nom, { place: place(vers), plateau: plateau.largeur, echelle }),
-  };
+  const composer = (v) =>
+    composerLeNom(nom, { place: place(v), plateau: plateau.largeur, echelle });
+  const hampe = Math.max(hauteur / 2, Math.min(hauteur * HAMPE_HAUTEUR, piedPx - sommet));
+  if (!nomme) return { vers, hampe: Math.round(hampe), ...composer(vers) };
+  // Le nom ne cache le visage d'aucune autre équipe : la hampe s'allonge, ou il change de côté.
+  const cotes = [vers, vers === 'gauche' ? 'droite' : 'gauche']
+    // L'autre côté ne sert que si le nom y tient en entier.
+    .filter((v, i) => i === 0 || composer(v).lignes.join(' ') === nomDuFanion(nom))
+    .map((v) => ({
+      vers: v,
+      x: centre + (v === 'gauche' ? -1 : 1) * HAMPE_X * largeurPx,
+      ...tailleDuNom(composer(v), echelle),
+    }));
+  const choix = placerLeFanion({
+    cotes,
+    pied: piedPx,
+    pionPx: hauteur,
+    hampe,
+    hampeMax: piedPx - sommet,
+    visages,
+  });
+  return { vers: choix.vers, hampe: Math.round(choix.hampe), ...composer(choix.vers) };
 }
 
 /**
@@ -72,7 +120,7 @@ function Figurine({ team, sousVoile, nomme, faceRight, fanion }) {
         // La mascotte se retourne en marchant : le fanion, lui, reste lisible et de son côté.
         style={{
           '--gl-fanion-sens': faceRight ? 1 : -1,
-          '--gl-fanion-x': (fanion.vers === 'gauche') === faceRight ? '26%' : '74%',
+          '--gl-fanion-x': (fanion.vers === 'gauche') === faceRight ? '20%' : '80%',
           '--gl-fanion-h': fanion.hampe ? `${fanion.hampe}px` : undefined,
           '--gl-fanion-corps': `${fanion.corps}px`,
         }}
@@ -122,14 +170,16 @@ export function GLBoardMascot({
   sousVoile = false,
   /** Figurine : ce fanion porte le nom de l'équipe ; un seul à la fois (`DEC-195`). */
   nomme = false,
-  /** Largeur du pion, en px (`largeurDuPion`) ; 0 : la taille de la feuille de style. */
+  /** Largeur commune des pions, en px (`largeurDuPion`) ; 0 : la feuille de style décide. */
   largeurPx = 0,
   /** Image du plateau à l'écran, en px : `{ largeur, hauteur }` (le fanion n'en sort pas). */
   plateau = null,
   /** Plusieurs pions sur la case : l'écart de celui-ci (`eventailDesPions`), ou `null`. */
   eventail = null,
+  /** Les autres pions, que le nom ne doit pas cacher : `[{ xp, yp, eventail }]`. */
+  voisins = null,
 }) {
-  const animationState = useMemo(() => {
+  const etatDuMoteur = useMemo(() => {
     // L'état transitoire (déclenché par `triggerTransient`) peut être un état personnalisé
     // du pack (clé hors palette canonique) : on le respecte tel quel plutôt que de le
     // normaliser vers `idle`. Le reste passe par la résolution standard.
@@ -142,11 +192,57 @@ export function GLBoardMascot({
     });
   }, [mascotState, motion?.walking, motion?.happy, motion?.transientState]);
 
+  // Au repos seulement, un petit geste ; la marche, l'arrivée et les réactions du moteur priment.
+  const { geste, rythme } = useMascotteVivante(team.id);
+  const animationState = (etatDuMoteur === 'idle' && geste) || etatDuMoteur;
+  const rythmeDuPion = useMemo(
+    () => (rythme ? { ...rythme, etats: etatsDuPlateau(team.type) } : null),
+    [rythme, team.type],
+  );
+
   const walking = Boolean(motion?.walking);
   const happy = Boolean(motion?.happy);
   const faceRight = motion?.faceRight !== false;
   const snapCenter = Boolean(motion?.snapCenter);
   const anchor = usePctAnchorTransform(position.xp, position.yp);
+
+  // Le personnage a la même hauteur d'un pack à l'autre, pieds sur la ligne du bas du pion.
+  const { mascots } = useGLMascotCatalog();
+  const pack = (Array.isArray(mascots) ? mascots : []).find((m) => m?.id === team.mascot_id);
+  const largeur = largeurPx * (figurine && nomme ? AGRANDISSEMENT_NOMMEE : 1);
+  const hauteur = largeur * PION_HAUTEUR;
+  const dessin = placeDuDessin({
+    cadre: pack?.cadre,
+    largeurPx: largeur,
+    echelle: Number(pack?.spriteCut?.displayScale) || 1,
+  });
+  // Une figurine se tient debout sur sa case, en marche comme à l'arrêt : elle ne tombe plus
+  // d'une demi-hauteur en arrivant.
+  const caseEnPx = (yp) => (yp / 100) * (plateau?.hauteur || 0);
+  const descenteDe = (yp, fond, l = largeurPx) =>
+    figurine && largeur > 0 && plateau?.hauteur > 0
+      ? descenteDuPion({
+          piedPx: caseEnPx(yp),
+          hauteurPx: l * PION_HAUTEUR,
+          hautPx: plateau.hauteur * (plateau.haut || HAUT_DE_LA_PEINTURE),
+          fond,
+        })
+      : 0;
+  // Seul sur sa case, le pion de l'équipe nommée compte son agrandissement : sa tête reste dans la
+  // peinture. Un groupe, lui, descend d'un même pas.
+  const descente = descenteDe(position.yp, eventail?.fond, eventail ? largeurPx : largeur);
+  const visages = () =>
+    (Array.isArray(voisins) ? voisins : []).map((v) =>
+      visageDuPion({
+        x: (v.xp / 100) * plateau.largeur + (v.eventail?.x || 0) * largeurPx,
+        pied:
+          caseEnPx(v.yp) +
+          descenteDe(v.yp, v.eventail?.fond) -
+          (v.eventail?.y || 0) * largeurPx * PION_HAUTEUR,
+        largeur: largeurPx,
+        hauteur: largeurPx * PION_HAUTEUR,
+      }),
+    );
 
   const className = [
     'visit-map-mascot',
@@ -156,6 +252,7 @@ export function GLBoardMascot({
     prefersReducedMotion ? 'visit-map-mascot--reduced-motion' : '',
     snapCenter ? 'gl-board-mascot--on-marker' : '',
     figurine ? 'gl-board-mascot--figurine' : '',
+    dessin ? 'gl-board-mascot--cadree' : '',
     selectable ? 'gl-board-mascot--selectable' : '',
     isSelected ? 'is-selected' : '',
     anchor.measured && anchor.settling ? 'visit-map-mascot--settling' : '',
@@ -169,11 +266,26 @@ export function GLBoardMascot({
     style: {
       ...anchor.style,
       zIndex,
-      ...(largeurPx > 0
+      ...(rythme
         ? {
-            '--gl-pion-l': `${Math.round(largeurPx)}px`,
-            '--gl-board-mascot-h': `${Math.round(largeurPx * PION_HAUTEUR)}px`,
-            '--gl-fanion-k': Math.max(1, largeurPx / FIGURINE_MIN_REFERENCE_PX).toFixed(2),
+            '--gl-souffle': `${(SOUFFLE_S / rythme.vitesse).toFixed(2)}s`,
+            '--gl-souffle-depart': `${(-SOUFFLE_S * rythme.phase).toFixed(2)}s`,
+          }
+        : {}),
+      ...(largeur > 0
+        ? {
+            '--gl-pion-l': `${Math.round(largeur)}px`,
+            '--gl-board-mascot-h': `${Math.round(hauteur)}px`,
+            '--gl-pion-descente': `${descente}px`,
+            '--gl-fanion-k': echelleDuFanion(largeurPx).toFixed(2),
+          }
+        : {}),
+      ...(dessin
+        ? {
+            '--gl-dessin-l': `${dessin.largeur}px`,
+            '--gl-dessin-h': `${dessin.hauteur}px`,
+            '--gl-dessin-x': `${dessin.gauche}px`,
+            '--gl-dessin-y': `${dessin.bas}px`,
           }
         : {}),
       ...(eventail ? { '--gl-eventail-x': eventail.x, '--gl-eventail-y': eventail.y } : {}),
@@ -184,18 +296,18 @@ export function GLBoardMascot({
     ...(figurine ? { title: team.name } : {}),
   };
 
+  const sens = faceRight ? 1 : -1;
+  // Dans le grand plateau, le pion grossit moins que la carte (`--gl-pion-k`, `gl-pions.css`),
+  // autour de ses pieds.
+  const pose = figurine
+    ? `translate(-50%, calc(-100% + var(--gl-pion-pied, 0px))) scale(calc(${sens} * var(--gl-pion-k, 1)), var(--gl-pion-k, 1))`
+    : `translate(-50%, ${snapCenter ? '-50%' : '-100%'}) scaleX(${sens})`;
   const inner = (
-    <div
-      className="visit-map-mascot-inner"
-      style={{
-        transform: snapCenter
-          ? `translate(-50%, -50%) scaleX(${faceRight ? 1 : -1})`
-          : `translate(-50%, -100%) scaleX(${faceRight ? 1 : -1})`,
-      }}
-    >
+    <div className="visit-map-mascot-inner" style={{ transform: pose }}>
       <GLMascotRenderer
         mascotId={team.mascot_id}
         mascotState={animationState}
+        rythme={rythmeDuPion}
         fallbackType={team.type === 'unicorn' ? 'unicorn' : 'gnome'}
         boardMode
       />
@@ -209,10 +321,12 @@ export function GLBoardMascot({
             nom: team.name,
             nomme,
             position,
-            largeurPx,
+            largeurPx: largeur,
+            echelle: echelleDuFanion(largeurPx),
             plateau,
             eventail,
-            auCentre: snapCenter,
+            piedPx: caseEnPx(position.yp) + descente - (eventail?.y || 0) * hauteur,
+            visages: nomme && plateau?.largeur > 0 ? visages() : [],
           })}
         />
       ) : null}

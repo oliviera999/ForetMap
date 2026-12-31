@@ -106,6 +106,9 @@ test.describe('GL — l’écran d’équipe sur un petit écran', () => {
 
     // --- 1. La fouille ---
     await fouiller.click();
+    // La carte passe en grand (`gl-carte-plein-cadre.spec.js`) ; refermée, la fouille continue dans
+    // la carte du moment.
+    await page.getByRole('button', { name: 'Fermer la grande carte' }).click();
     const indices = page.getByTestId('gl-indices-caravane');
     const arreter = moment.getByRole('button', { name: 'Arrêter de fouiller' });
     for (const t of TAILLES) {
