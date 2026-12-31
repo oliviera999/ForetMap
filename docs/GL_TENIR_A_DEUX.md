@@ -541,7 +541,9 @@ même sur la tablette (`GLTeamSessionView`, tour ouvert ou non) et sur le compte
 - la carte du moment, `GLTenirMoment` : `momentDeLEquipe` (`src/gl/utils/glTenirMoment.js`,
   fonction pure) rend **un seul** état, le premier vrai de `ETATS_DU_MOMENT` ; en état `geste`,
   un gros bouton selon `ORDRE_DES_GESTES` (répondre, lancer, sonder, fouiller, lire, sorts) et
-  `PUCES_MAX` puces. Un geste fermé est **absent** (plus de bouton grisé). La sonde (`sonder`,
+  `PUCES_MAX` puces. Un geste fermé est **absent** (plus de bouton grisé). L'état `trouvaille`, juste
+  après `question`, laisse jouer l'oiseau : la question reçue s'ouvre 2,2 s plus tard au plus
+  (`docs/GL_TABLE_DE_JEU.md` § 13). La sonde (`sonder`,
   servie par `sondesRestantes` de `GET …/tenir/tour`) n'est jamais un bouton : en tête, elle
   donne l'état `sonde` (« Sondez le plateau : touchez un dessin. »), et l'écran arme le plateau
   (`useGlChasse › setFouilleMode(true, { sonde: true })`) ;

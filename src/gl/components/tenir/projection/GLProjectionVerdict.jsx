@@ -1,3 +1,4 @@
+import { useSortieDouce } from '../../../hooks/useGlTransitions.js';
 import { useGlOverlay, glOverlayQueue } from '../../../utils/glOverlayQueue.js';
 import { retourAAfficher, titreDuVerdict } from '../../../utils/glProjectionMoments.js';
 
@@ -9,7 +10,8 @@ import { retourAAfficher, titreDuVerdict } from '../../../utils/glProjectionMome
  * réponse : le verdict suit toujours une réponse donnée.
  *
  * Une surcouche de la file (`verdict`) : une question qui s'ouvre la ferme d'office (`onEvict`).
- * Sa durée (`VERDICT_MS`) est tenue par le parent, qui passe `verdict={null}` ensuite.
+ * Sa durée (`VERDICT_MS`) est tenue par le parent, qui passe `verdict={null}` ensuite : il s'en va
+ * alors en fondu, sans retenir sa place.
  *
  * @param {object} p
  * @param {null|{ id: number, correct: boolean, retour: string|null }} p.verdict
@@ -24,19 +26,29 @@ export function GLProjectionVerdict({
   queue = glOverlayQueue,
 }) {
   const visible = useGlOverlay('verdict', !!verdict, { onEvict, queue });
-  if (!verdict || !visible) return null;
-  const retour = retourAAfficher(verdict.retour);
+  const { contenu, sort } = useSortieDouce(verdict && visible ? { verdict, equipe } : null, {
+    kind: 'verdict',
+    queue,
+  });
+  if (!contenu) return null;
+  const montre = contenu.verdict;
+  const retour = retourAAfficher(montre.retour);
   return (
     <section
       className={`gl-projection-verdict gl-projection-verdict--${
-        verdict.correct ? 'juste' : 'pas-encore'
-      }`}
+        montre.correct ? 'juste' : 'pas-encore'
+      }${sort ? ' is-sortie' : ''}`}
       data-testid="gl-projection-verdict"
-      data-correct={verdict.correct ? 'true' : 'false'}
+      data-correct={montre.correct ? 'true' : 'false'}
+      aria-hidden={sort ? 'true' : undefined}
       aria-live="polite"
     >
       <h2 className="gl-projection-verdict__titre">
-        {titreDuVerdict({ correct: verdict.correct, equipe, aide: verdict.aide })}
+        {titreDuVerdict({
+          correct: montre.correct,
+          equipe: contenu.equipe,
+          aide: montre.aide,
+        })}
       </h2>
       {retour ? (
         <p className="gl-projection-verdict__retour" data-testid="gl-projection-verdict-retour">

@@ -60,6 +60,7 @@ export function GLTourEquipeActive({
     enabled: !!gameId && !!tenir?.enabled && String(gameState?.game?.status || '') === 'live',
     onChanged: onReloadGame,
     teamId,
+    enScene: true,
   });
   const pagesALire = pagesALirePar({ carnet: chasse.carnet, team }).length;
   useEffect(() => {
@@ -75,8 +76,12 @@ export function GLTourEquipeActive({
     onCastComplete: onReloadGame,
   });
   const tenirLayers = useMemo(
-    () => ({ carnet: chasse.carnet, voilePosition: tenir?.state?.voilePosition ?? -1 }),
-    [chasse.carnet, tenir?.state?.voilePosition],
+    () => ({
+      carnet: chasse.carnet,
+      trouvaille: chasse.trouvaille,
+      voilePosition: tenir?.state?.voilePosition ?? -1,
+    }),
+    [chasse.carnet, chasse.trouvaille, tenir?.state?.voilePosition],
   );
   const boardMovement = useMemo(
     () => resolveBoardMovementConfig(gameState?.game || {}),

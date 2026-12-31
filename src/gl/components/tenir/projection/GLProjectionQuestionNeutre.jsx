@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useGlParchemin } from '../../../hooks/useGlParchemin.js';
 import { phraseQuiRepond } from '../../../utils/glProjectionColonne.js';
 
 /** Les titres de la carte neutre (`sources/textes.md`, section 3). */
@@ -9,6 +11,24 @@ export const TITRE_QUESTION_NEUTRE = Object.freeze({
 /** La phrase de la carte neutre, pour les deux sortes de question. */
 export const TEXTE_QUESTION_NEUTRE =
   "L'équipe répond sur sa tablette. Parlez-en ensemble, puis choisissez.";
+
+/** Une carte neutre : elle se déroule quand la question vient de se poser. */
+function CarteNeutre({ kind, equipe, anime }) {
+  const ref = useRef(null);
+  useGlParchemin(ref, { cle: kind, ouvre: anime });
+  return (
+    <section
+      ref={ref}
+      className="gl-projection__neutre"
+      data-testid="gl-projection-question-neutre"
+      data-kind={kind}
+      aria-live="polite"
+    >
+      <h2>{TITRE_QUESTION_NEUTRE[kind](equipe)}</h2>
+      <p>{TEXTE_QUESTION_NEUTRE}</p>
+    </section>
+  );
+}
 
 /**
  * Projection en lecture seule, pendant une question de zone ou de lecture posée sur une tablette
@@ -22,8 +42,14 @@ export const TEXTE_QUESTION_NEUTRE =
  * @param {number[]} [p.repondent] équipes à qui une question de case est posée ; celle qui a déjà
  *   sa carte n'est pas redite
  * @param {Array<{ id: number, name: string }>} [p.teams] équipes (noms)
+ * @param {boolean} [p.anime] les cartes qui arrivent se déroulent (jamais à la première lecture)
  */
-export function GLProjectionQuestionNeutre({ questions = [], repondent = [], teams = [] }) {
+export function GLProjectionQuestionNeutre({
+  questions = [],
+  repondent = [],
+  teams = [],
+  anime = false,
+}) {
   const nomDe = (id) =>
     (Array.isArray(teams) ? teams : []).find((t) => Number(t.id) === Number(id))?.name || '';
   const cartes = (Array.isArray(questions) ? questions : [])
@@ -51,16 +77,7 @@ export function GLProjectionQuestionNeutre({ questions = [], repondent = [], tea
         </p>
       ) : null}
       {cartes.map((q) => (
-        <section
-          key={`${q.kind}:${q.teamId}`}
-          className="gl-projection__neutre"
-          data-testid="gl-projection-question-neutre"
-          data-kind={q.kind}
-          aria-live="polite"
-        >
-          <h2>{TITRE_QUESTION_NEUTRE[q.kind](q.equipe)}</h2>
-          <p>{TEXTE_QUESTION_NEUTRE}</p>
-        </section>
+        <CarteNeutre key={`${q.kind}:${q.teamId}`} kind={q.kind} equipe={q.equipe} anime={anime} />
       ))}
     </div>
   );

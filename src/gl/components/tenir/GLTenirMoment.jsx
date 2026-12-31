@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useFonduDeLaCarte } from '../../hooks/useGlTransitions.js';
 import { EmptyState } from '../../../shared/components/EmptyState.jsx';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLTourDesSaisie } from '../mj/GLTourDesSaisie.jsx';
@@ -181,6 +183,14 @@ export function GLTenirMoment({
   const vignette = aUnRole ? vignetteDeRole(moment.gestePlaque, effectif, peuple) : null;
   const prenomDuRole = aUnRole ? prenomsDuGeste(rolesDuJour, moment.gestePlaque, effectif) : null;
   const imageDuRole = useIconePeinte(vignette?.cle || null);
+  // La question, son retour et les dés ont leur propre entrée.
+  const carteRef = useRef(null);
+  useFonduDeLaCarte(
+    carteRef,
+    desEnCours ? 'des' : `${moment?.etat}:${moment?.fouille ? 'fouille' : moment?.geste || ''}`,
+    { sauf: !!desEnCours || ['question', 'retour'].includes(moment?.etat) },
+  );
+
   if (!moment) return null;
   const { etat } = moment;
   const numeroJet = jetEnSuspens ? numeroCase(jetEnSuspens.index) : null;
@@ -376,6 +386,8 @@ export function GLTenirMoment({
               submitLabel="Valider"
               delaiSecondes={Number(settings?.delai_debat_secondes) || 0}
               disabled={!!caseQuestion?.busy}
+              ouverteAt={caseQuestion?.question?.ouverteAt}
+              ferme={!!caseQuestion?.question?.ferme}
               onAnswer={(choiceId) => caseQuestion?.repondre(choiceId)}
             />
             {lienPasserQuestion}
@@ -385,10 +397,20 @@ export function GLTenirMoment({
             question={chasse?.question?.question}
             title="Une page dort ici"
             disabled={!!chasse?.busy}
+            ouverteAt={chasse?.question?.ouverteAt}
+            ferme={!!chasse?.question?.ferme}
             onAnswer={(choiceId) => chasse?.repondre(choiceId)}
             onClose={chasse?.clearQuestion}
           />
         );
+      break;
+    case 'trouvaille':
+      // L'oiseau joue sur le plateau ; la question s'ouvre ici, seule ou au toucher.
+      corps = (
+        <p className="gl-tenir-main" role="status" data-testid="gl-tenir-trouvaille">
+          {moment.texte}
+        </p>
+      );
       break;
     case 'coup_de_main':
       corps = (
@@ -669,7 +691,10 @@ export function GLTenirMoment({
       ) : null}
       {corps ? (
         <div
+          ref={carteRef}
           className="gl-tenir-moment__carte"
+          data-parchemin="page"
+          data-gl-cible-rouleau="carte"
           data-testid={
             etat === 'geste' && !desEnCours ? 'gl-tenir-maintenant' : 'gl-tenir-moment-carte'
           }
@@ -719,16 +744,15 @@ export function GLTenirMoment({
           <GLIndicesCaravane carnet={chasse?.carnet} taille="liste" />
         </section>
       ) : null}
-      {etat === 'peripetie' && !desEnCours ? (
-        <GLPeripetieOverlay
-          peripetie={peripetie}
-          teamName={teamName}
-          onPasser={onPasserPeripetie}
-          busy={occupe}
-          table={table}
-          monde={monde}
-        />
-      ) : null}
+      {/* Toujours montée : elle sait ce qui était déjà là, et se renroule en partant. */}
+      <GLPeripetieOverlay
+        peripetie={etat === 'peripetie' && !desEnCours ? peripetie : null}
+        teamName={teamName}
+        onPasser={onPasserPeripetie}
+        busy={occupe}
+        table={table}
+        monde={monde}
+      />
     </section>
   );
 }

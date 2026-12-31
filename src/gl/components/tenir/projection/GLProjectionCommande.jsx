@@ -4,6 +4,8 @@ import { useGlTenirTour } from '../../../hooks/useGlTenirTour.js';
 import { useGlQuestionDeCase } from '../../../hooks/useGlQuestionDeCase.js';
 import { useGlCoupDeMain } from '../../../hooks/useGlCoupDeMain.js';
 import { useGlTenirRetour } from '../../../hooks/useGlTenirRetour.js';
+import { useToucherPourPasser } from '../../../hooks/useToucherPourPasser.js';
+import { TROUVAILLE_SANS_TOUCHER_MS } from '../../../utils/glTrouvaille.js';
 import { maintenantVousPouvez } from '../../../../shared/glSortMomentsCore.js';
 import { TEXTES_DU_MOMENT } from '../../../utils/glTenirMoment.js';
 import {
@@ -290,6 +292,7 @@ export function GLProjectionCommande({
     gameId,
     teamId,
     api: appel,
+    enScene: true,
     onChanged: async () => {
       await tourApi.refresh();
       await relire();
@@ -331,6 +334,11 @@ export function GLProjectionCommande({
   const vue = vueDuProf || (tour?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null;
   const questionCase = ouverte ? caseQuestion.question : null;
   const questionPage = ouverte ? chasse?.question || null : null;
+  // L'oiseau joue sa trouvaille sur le plateau : la question s'ouvre seule ensuite, ou au toucher.
+  const enTrouvaille = ouverte && !!chasse?.trouvaille && !questionPage;
+  useToucherPourPasser(enTrouvaille, chasse?.montrerQuestion, {
+    sansToucherMs: TROUVAILLE_SANS_TOUCHER_MS,
+  });
   // La lecture d'une page par une équipe de l'autre peuple (lot projection-3) : la page ouverte
   // pour elle, et sa question de lecture tant qu'elle peut la faire tenir.
   const pageLue =
@@ -380,8 +388,9 @@ export function GLProjectionCommande({
   const plateauArme = !!chasse?.fouilleMode;
   const sondeArmee = plateauArme && !!chasse?.sondeMode;
   const fouilleArmee = plateauArme && !sondeArmee;
-  const sondeProposee = ouverte && geste === 'sonder' && !questionOuverte && !enAttenteDuJet;
-  const fouilleOuverte = ouverte && geste === 'fouiller' && !questionOuverte && !enAttenteDuJet;
+  const libre = ouverte && !questionOuverte && !enAttenteDuJet && !enTrouvaille;
+  const sondeProposee = libre && geste === 'sonder';
+  const fouilleOuverte = libre && geste === 'fouiller';
   useEffect(() => {
     if (!armer) return;
     if (sondeProposee && !plateauArme) armer(true, { sonde: true });
@@ -514,6 +523,12 @@ export function GLProjectionCommande({
   // grisé en attendant) ; après un jet, rien tant que les dés et le pion ne sont pas joués.
   if (enAttenteDuJet || (!tourApi.tour && !questionCase && !questionPage && !questionLecture)) {
     corps = null;
+  } else if (enTrouvaille) {
+    corps = (
+      <p className="gl-projection-commande__consigne" data-geste="trouvaille" role="status">
+        {TEXTES_DU_MOMENT.trouvaille}
+      </p>
+    );
   } else if (questionLecture) {
     const feuillet = questionLecture.feuillet || null;
     corps = (
@@ -558,6 +573,8 @@ export function GLProjectionCommande({
         submitLabel="Valider"
         delaiSecondes={Number(gameState?.tenir?.settings?.delai_debat_secondes) || 0}
         disabled={occupe}
+        ouverteAt={questionCase.ouverteAt}
+        ferme={!!questionCase.ferme}
         onAnswer={(choiceId) => agir(() => caseQuestion.repondre(choiceId))}
         onClose={caseQuestion.fermer}
         closeLabel="Plus tard"
@@ -569,6 +586,8 @@ export function GLProjectionCommande({
         question={questionPage.question}
         title="Une page dort ici"
         disabled={occupe}
+        ouverteAt={questionPage.ouverteAt}
+        ferme={!!questionPage.ferme}
         onAnswer={(choiceId) => agir(() => chasse.repondre(choiceId))}
         onClose={chasse.clearQuestion}
       />
@@ -680,7 +699,7 @@ export function GLProjectionCommande({
     ? finDeLOrdreDuTour({ tenir: gameState?.tenir, round }) === 'voile' && !derniereFinie
     : !!suivante;
   const fin =
-    tourApi.tour && fini && finJouable && !questionOuverte && !fouilleArmee && !enAttenteDuJet ? (
+    tourApi.tour && fini && finJouable && libre && !fouilleArmee ? (
       <div className="gl-projection-commande__fin" data-testid="gl-projection-commande-fin">
         <GLButton
           type="button"
@@ -712,9 +731,8 @@ export function GLProjectionCommande({
     geste !== 'sonder' &&
     geste !== 'reprendre' &&
     !derniereFinie &&
-    !questionOuverte &&
-    !fouilleArmee &&
-    !enAttenteDuJet ? (
+    libre &&
+    !fouilleArmee ? (
       <div className="gl-projection-commande__bloc" data-testid="gl-projection-commande-lire">
         <RoleDuGeste
           geste="lire"
@@ -752,6 +770,7 @@ export function GLProjectionCommande({
     roleDesSorts &&
     !derniereFinie &&
     !questionOuverte &&
+    !enTrouvaille &&
     !fouilleArmee &&
     geste !== 'coup_de_main' ? (
       <p className="gl-projection-commande__sorts" data-testid="gl-projection-commande-sorts">
@@ -769,7 +788,14 @@ export function GLProjectionCommande({
         corps && lire ? ' gl-projection-commande--deux-gestes' : ''
       }`}
       data-testid="gl-projection-commande"
-      data-geste={questionOuverte ? 'question' : geste || (fin ? 'fini' : undefined)}
+      data-parchemin="page"
+      data-geste={
+        questionOuverte
+          ? 'question'
+          : enTrouvaille
+            ? 'trouvaille'
+            : geste || (fin ? 'fini' : undefined)
+      }
       aria-label="Jouer au tableau"
     >
       {lectureIci && !questionOuverte ? (
@@ -790,7 +816,7 @@ export function GLProjectionCommande({
           {retourIci}
         </p>
       ) : null}
-      {corps && !questionOuverte ? (
+      {corps && !questionOuverte && !enTrouvaille ? (
         <div className="gl-projection-commande__bloc">
           <RoleDuGeste
             geste={geste === 'reprendre' ? 'repondre' : geste}

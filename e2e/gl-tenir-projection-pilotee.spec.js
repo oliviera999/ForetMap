@@ -410,10 +410,12 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
       .poll(async () => (await lireLeTour()).round?.phase, { timeout: 20_000 })
       .toBe('ouverture');
 
-    // 2. Ouverture : les rôles du jour couvrent l'écran (lot roles-1) ; un toucher les ferme.
+    // 2. Ouverture : les rôles du jour couvrent l'écran (lot roles-1) ; les cartes posées, un
+    // toucher les ferme.
     // Puis « À vous de jouer ».
     const rolesDuJour = page.getByTestId('gl-projection-roles');
     await expect(rolesDuJour).toBeVisible({ timeout: 30_000 });
+    await expect(rolesDuJour).not.toHaveClass(/is-donne/);
     await rolesDuJour.click();
     await expect(rolesDuJour).toHaveCount(0);
     const jouer = gesteProf.getByRole('button', { name: 'À vous de jouer' });

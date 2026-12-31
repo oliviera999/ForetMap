@@ -18,6 +18,8 @@ vi.mock('../../src/gl/utils/glReponseSansPerte.js', () => ({ repondreSansPerte: 
 import { apiGL } from '../../src/gl/services/apiGL.js';
 import { repondreSansPerte } from '../../src/gl/utils/glReponseSansPerte.js';
 import { useGlQuestionDeCase } from '../../src/gl/hooks/useGlQuestionDeCase.js';
+import { PARCHEMIN_FERME_MS } from '../../src/gl/hooks/useGlParchemin.js';
+import { brancherLesAnimations } from './animationsDeTest.js';
 import { useGLMarkerArrival } from '../../src/gl/hooks/useGLMarkerArrival.js';
 
 const FERMER = '/api/gl/games/9/tenir/question-case/fermer';
@@ -136,5 +138,46 @@ describe('useGLMarkerArrival — fermer la fenêtre de la case (plateau du prof)
       result.current.closeQuestionPopover();
     });
     expect(appelsFermer()).toEqual([]);
+  });
+});
+
+describe('useGlQuestionDeCase — la carte se déroule et se renroule (`enScene`)', () => {
+  test('datée quand on la demande, jamais quand on la reprend ; le retour vient une fois roulée', async () => {
+    const anims = brancherLesAnimations();
+    vi.useFakeTimers();
+    try {
+      const { result } = renderHook(() => useGlQuestionDeCase({ gameId: 9, enScene: true }));
+      await act(async () => {
+        await result.current.presenter(3, { reprendre: true });
+      });
+      expect(result.current.question.ouverteAt).toBeUndefined();
+      await act(async () => {
+        await result.current.presenter(3);
+      });
+      expect(result.current.question.ouverteAt).toBe(Date.now());
+      vi.mocked(repondreSansPerte).mockResolvedValue({ feedback: 'Pas encore.' });
+      await act(async () => {
+        await result.current.repondre(0);
+      });
+      expect(result.current.question).toMatchObject({ ferme: true });
+      expect(result.current.feedback).toBe('');
+      act(() => vi.advanceTimersByTime(PARCHEMIN_FERME_MS));
+      expect(result.current.question).toBeNull();
+      expect(result.current.feedback).toBe('Pas encore.');
+      // Le tour change pendant qu'elle se renroule : son retour n'a plus cours.
+      await act(async () => {
+        await result.current.presenter(3);
+      });
+      await act(async () => {
+        await result.current.repondre(0);
+      });
+      act(() => result.current.oublier());
+      act(() => vi.advanceTimersByTime(PARCHEMIN_FERME_MS * 2));
+      expect(result.current.question).toBeNull();
+      expect(result.current.feedback).toBe('');
+    } finally {
+      vi.useRealTimers();
+      anims.debrancher();
+    }
   });
 });

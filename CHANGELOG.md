@@ -9,6 +9,22 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : les écrans du jeu s'animent en douceur
+
+- **Une fouille qui trouve se regarde** : l'oiseau vole jusqu'au point, creuse, saute de joie, puis un rouleau s'ouvre
+  sur la question. L'énoncé paraît d'abord, les réponses se déplient ensuite une à une. Après une bonne réponse, la page
+  s'envole jusqu'à son jeton, qui s'allume à son arrivée. Les questions de case s'ouvrent de la même façon.
+- **« À la prochaine séance » se déroule comme un parchemin** : la page du jour, les jetons un à un, ceux du tour en
+  dernier avec un éclat, puis les défis à préparer.
+- **Les rôles du jour se distribuent** équipe par équipe. En projection pilotée, un toucher pendant la distribution pose
+  toutes les cartes ; le suivant ferme le panneau.
+- **La péripétie montre d'abord son décor**, puis son texte se déroule. Les dés et le verdict entrent et sortent en
+  douceur, et la jauge de Lumière se remplit sous les yeux de la classe.
+- **Sur la tablette**, la carte du moment passe en fondu d'un état à l'autre, le tiroir « L'équipe » glisse et les
+  gemmes défilent.
+- Un toucher passe l'animation, un écran rechargé ne rejoue rien, et tout paraît d'un coup en mouvement réduit. Les
+  règles du jeu ne changent pas.
+
 ### Corrigé — G&L : dix-neuf images retouchées
 
 - **Autant de gnomettes que de gnomes ou presque, tous en bonnet rouge**, et des licornes trapues, dans les images du

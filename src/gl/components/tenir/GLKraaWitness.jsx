@@ -4,6 +4,7 @@ import { useImagesDeLOiseau } from '../../hooks/useImagesDeLOiseau.js';
 import { ETAT_DU_VOL, arcDuVol, entreeDuTemoin, sensDuVol } from '../../utils/glOiseauTemoin.js';
 import { useMascotteVivante } from '../../context/GLMascottesVivantesContext.jsx';
 import { ID_OISEAU, REPERTOIRE_DE_LOISEAU } from '../../utils/glMascottesVivantes.js';
+import { TROUVAILLE_CREUSE_MS } from '../../utils/glTrouvaille.js';
 import { freezeOlu } from '../../utils/glOluFreeze.js';
 import { GLMascotRenderer } from '../GLMascotRenderer.jsx';
 
@@ -70,7 +71,8 @@ const enPart = (v) => Math.max(0, Math.min(1, Number(v)));
  * reste invisible : jamais un dessin de repli qui clignote. Sans pack, ou si ses images ne
  * viennent pas, la silhouette et ses animations. Au premier rendu, il est déjà posé (une page
  * qui se recharge ne rejoue rien). Un verdict qui arrive en plein vol le détourne sans saut.
- * Mouvement réduit : posé, sans vol ni état animé.
+ * Une page dort au point fouillé (`zone`) : il creuse, puis saute de joie. Un verdict au point où
+ * il est déjà posé se joue sans vol. Mouvement réduit : posé, sans vol ni état animé.
  *
  * Interrupteur coupé : la silhouette d'avant, qui joue l'état en se déplaçant.
  *
@@ -94,6 +96,8 @@ export function GLKraaWitness({
   const [playing, setPlaying] = useState(false);
   /** Table de jeu : `perche` (posé, au repos), `vol`, puis `pose` (l'état du verdict). */
   const [phase, setPhase] = useState('perche');
+  /** Une page dort ici : il a creusé, il saute de joie. */
+  const [joie, setJoie] = useState(false);
   /** Le vol en cours : sens du regard, hauteur de l'arc, s'il monte encore, et si c'est le premier. */
   const [vol, setVol] = useState({ sens: 1, arc: 0, monte: false, entree: false });
   const premierRendu = useRef(true);
@@ -127,6 +131,19 @@ export function GLKraaWitness({
       setPhase('perche');
       return undefined;
     }
+    // Déjà posé au point du verdict (la page de la zone qu'il vient de fouiller) : il le joue.
+    const surPlace = !!depart && !!arrivee && depart.x === arrivee.x && depart.y === arrivee.y;
+    const trajet = surPlace ? 0 : KRAA_VOL_MS;
+    const fin = [setTimeout(() => setPhase('perche'), trajet + DUREE_MS)];
+    setJoie(false);
+    if (etat === 'zone') {
+      fin.push(setTimeout(() => setJoie(true), trajet + TROUVAILLE_CREUSE_MS));
+    }
+    freezeOlu(trajet + DUREE_MS);
+    if (surPlace) {
+      setPhase('pose');
+      return () => fin.forEach(clearTimeout);
+    }
     setPhase('vol');
     setVol((avant) => ({
       sens: sensDuVol(depart, arrivee, avant.sens),
@@ -135,11 +152,10 @@ export function GLKraaWitness({
       // Première fouille de la partie : sans perchoir, il arrive du bord du plateau.
       entree: !depart,
     }));
-    freezeOlu(KRAA_VOL_MS + DUREE_MS);
     const minuteurs = [
+      ...fin,
       setTimeout(() => setVol((v) => ({ ...v, monte: false })), KRAA_VOL_MS / 2),
       setTimeout(() => setPhase('pose'), KRAA_VOL_MS),
-      setTimeout(() => setPhase('perche'), KRAA_VOL_MS + DUREE_MS),
     ];
     return () => minuteurs.forEach(clearTimeout);
     // `table`, la position et le mouvement réduit sont lus au moment du verdict.
@@ -180,7 +196,9 @@ export function GLKraaWitness({
   // Perché, un petit geste de son répertoire ; le vol et le verdict priment toujours.
   let etatDuPack = (present && phase === 'perche' && !prefersReducedMotion && geste) || 'idle';
   if (phase === 'vol') etatDuPack = ETAT_DU_VOL;
-  else if (phase === 'pose' && etat) etatDuPack = KRAA_ETATS_DU_PACK[etat] || 'idle';
+  else if (phase === 'pose' && etat) {
+    etatDuPack = KRAA_ETATS_DU_PACK[joie && etat === 'zone' ? 'chaud' : etat] || 'idle';
+  }
   const classes = [
     'gl-kraa',
     'gl-kraa--table',

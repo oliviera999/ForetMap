@@ -128,6 +128,31 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* La donne : le panneau paraît, puis les cartes arrivent d'en haut, équipe par équipe. */
+.gl-projection-roles.is-en-scene {
+  animation: gl-fondu-arrive 0.3s ease-out;
+}
+.gl-projection-roles.is-en-scene .gl-projection-roles__scene {
+  animation: gl-carte-arrive 0.4s ease-out;
+}
+.gl-projection-roles.is-donne .gl-projection-roles__role {
+  animation: gl-role-se-pose 0.38s cubic-bezier(0.33, 1, 0.68, 1) var(--gl-donne, 0s) both;
+}
+@keyframes gl-role-se-pose {
+  from {
+    opacity: 0;
+    transform: translate(0.6em, -2.2em) rotate(5deg) scale(1.12);
+  }
+}
+.gl-projection-roles.is-sortie {
+  animation: gl-fondu-part 0.22s ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-projection-roles,
+  .gl-projection-roles :is(.gl-projection-roles__scene, .gl-projection-roles__role) {
+    animation: none;
+  }
+}
 /* 4:3 (le vidéoprojecteur d'Oliv, DEC-143) : deux équipes par rangée, cartes plus petites. */
 @media (max-aspect-ratio: 4/3) {
   .gl-projection-roles__equipes,
@@ -279,5 +304,97 @@
   .gl-projection-lumiere,
   .gl-projection-lumiere * {
     animation: none !important;
+  }
+}
+
+/* Une petite carte du tableau glisse en fondu. */
+@keyframes gl-carte-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.8em) scale(0.97);
+  }
+}
+@keyframes gl-carte-part {
+  to {
+    opacity: 0;
+    transform: translateY(-0.6em) scale(0.98);
+  }
+}
+
+/* Les dés et le verdict, à la projection. */
+.gl-projection-des,
+.gl-projection-verdict {
+  animation: gl-carte-arrive 0.28s ease-out;
+}
+.gl-projection-des.is-sortie,
+.gl-projection-verdict.is-sortie {
+  animation: gl-carte-part 0.22s ease-in forwards;
+}
+
+/* La fin du tour à la projection : le plateau s'efface, la carte prend sa place, et l'inverse. */
+@keyframes gl-projection-s-efface {
+  to {
+    opacity: 0;
+    filter: brightness(0.35);
+  }
+}
+@keyframes gl-projection-parait {
+  from {
+    opacity: 0;
+  }
+}
+.gl-projection--vers-carte
+  > :is(.gl-projection__board, .gl-projection__sous, .gl-projection__cote) {
+  animation: gl-projection-s-efface 0.45s ease-in forwards;
+}
+.gl-projection--vers-plateau
+  > :is(.gl-projection__board, .gl-projection__sous, .gl-projection__cote),
+.gl-projection--carte-en-scene > .gl-projection__cote {
+  animation: gl-projection-parait 0.45s ease-out;
+}
+/* Le moment Lumière se lit d'abord : le parchemin attend dessous, roulé. */
+.gl-projection__carte.is-attente > .gl-projection__parchemin {
+  visibility: hidden;
+}
+
+/* Sur la carte qui se déroule : les jetons se posent un à un, puis viennent les défis. */
+@keyframes gl-jeton-se-pose {
+  from {
+    opacity: 0;
+    transform: translateY(-0.9em) scale(1.5);
+  }
+}
+@keyframes gl-jeton-eclat {
+  40% {
+    box-shadow:
+      0 0 0 0.14em var(--gl-jeton-equipe, transparent),
+      0 0 0.9em 0.45em var(--gl-color-accent);
+    transform: scale(1.35);
+  }
+}
+.gl-projection__carte.is-en-scene .gl-projection__jeton {
+  animation: gl-jeton-se-pose 0.35s ease-out both;
+  animation-delay: calc(0.9s + var(--gl-jeton-rang, 0) * var(--gl-jeton-pas, 80ms));
+}
+.gl-projection__carte.is-en-scene .gl-projection__jeton.is-gagne {
+  animation:
+    gl-jeton-se-pose 0.35s ease-out both,
+    gl-jeton-eclat 0.8s ease-out;
+  animation-delay:
+    calc(0.9s + var(--gl-jeton-rang, 0) * var(--gl-jeton-pas, 80ms)),
+    calc(1.2s + var(--gl-jeton-rang, 0) * var(--gl-jeton-pas, 80ms));
+}
+.gl-projection__carte.is-en-scene .gl-defis-case {
+  animation: gl-projection-parait 0.5s ease-out 1.9s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-projection-des,
+  .gl-projection-verdict,
+  .gl-projection--vers-carte > *,
+  .gl-projection--vers-plateau > *,
+  .gl-projection--carte-en-scene > *,
+  .gl-projection__carte.is-en-scene :is(.gl-projection__jeton, .gl-defis-case) {
+    animation: none;
   }
 }

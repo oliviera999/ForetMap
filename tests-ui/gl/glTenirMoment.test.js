@@ -63,6 +63,7 @@ function toutVrai() {
     appareils: [{ id: 4, resteSecondes: 90 }],
     questionCase: true,
     questionChasse: true,
+    trouvaille: true,
     coupDeMain: true,
     poste: true,
     jetEnSuspens: { total: 7, index: 11 },
@@ -76,6 +77,18 @@ function toutVrai() {
 }
 
 describe('momentDeLEquipe — un seul état, le premier vrai', () => {
+  test('l’oiseau trouve une page : la carte le dit sans rien demander, jamais hors du jeu', () => {
+    const moment = momentDeLEquipe({ phase: 'jeu', trouvaille: true, maintenant: gestesOuverts() });
+    expect(moment).toMatchObject({
+      etat: 'trouvaille',
+      texte: 'Une page dort ici.',
+      geste: null,
+      puces: [],
+    });
+    expect(findForbiddenString(moment.texte)).toBeNull();
+    expect(momentDeLEquipe({ phase: 'souffle', trouvaille: true }).etat).toBe('souffle');
+  });
+
   test('chaque état cède la place au suivant, dans l’ordre du tableau', () => {
     const entree = toutVrai();
     const vus = [];
@@ -84,6 +97,7 @@ describe('momentDeLEquipe — un seul état, le premier vrai', () => {
       ['main_ailleurs', (e) => ({ ...e, mainAilleurs: null })],
       ['appareil', (e) => ({ ...e, appareils: [] })],
       ['question', (e) => ({ ...e, questionCase: false, questionChasse: false })],
+      ['trouvaille', (e) => ({ ...e, trouvaille: false })],
       ['coup_de_main', (e) => ({ ...e, coupDeMain: false, poste: false })],
       ['jet_suspens', (e) => ({ ...e, jetEnSuspens: null })],
       ['saisie_des', (e) => ({ ...e, saisieDes: false })],

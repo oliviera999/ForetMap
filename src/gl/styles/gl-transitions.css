@@ -1,0 +1,78 @@
+/*
+ * Les petites transitions de « Tenir à deux » (`useGlTransitions`) : la péripétie paraît en
+ * fondu, un nombre défile. Sans mouvement, tout paraît d'un coup. Les petites cartes du tableau
+ * sont dans `gl-projection-moments.css`, le tiroir « L'équipe » dans `gl-tiroir.css`.
+ */
+@keyframes gl-fondu-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gl-fondu-part {
+  to {
+    opacity: 0;
+  }
+}
+
+/* La péripétie : le décor d'abord, puis le texte se déroule (`useGlParchemin`). */
+.gl-peripetie-overlay.is-en-scene {
+  animation: gl-fondu-arrive 0.35s ease-out;
+}
+.gl-peripetie-overlay.is-decor [data-parchemin='page'] {
+  visibility: hidden;
+}
+.gl-peripetie-overlay.is-sortie {
+  animation: gl-fondu-part 0.3s ease-in forwards;
+  pointer-events: none;
+}
+
+/* Un nombre défile (`GLCompteur`) : la découpe garde la ligne de base du texte. */
+/* `relative` : le nombre qui se lit, caché, reste à sa place. */
+.gl-compteur {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(0);
+  font-variant-numeric: tabular-nums;
+}
+.gl-compteur__nombre {
+  position: relative;
+  display: inline-block;
+}
+.gl-compteur__nombre::after {
+  content: attr(data-vu);
+}
+/* L'ancien nombre, juste avant ou juste après le nouveau : la bande glisse d'un cran. */
+.gl-compteur__nombre:is(.is-monte, .is-descend)::before {
+  content: attr(data-quitte);
+  position: absolute;
+  right: 0;
+}
+.gl-compteur__nombre.is-monte::before {
+  bottom: 100%;
+}
+.gl-compteur__nombre.is-descend::before {
+  top: 100%;
+}
+.gl-compteur__nombre.is-monte {
+  animation: gl-compteur-monte 0.22s ease-out;
+}
+.gl-compteur__nombre.is-descend {
+  animation: gl-compteur-descend 0.22s ease-out;
+}
+@keyframes gl-compteur-monte {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes gl-compteur-descend {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-peripetie-overlay.is-en-scene,
+  .gl-compteur__nombre {
+    animation: none;
+  }
+}

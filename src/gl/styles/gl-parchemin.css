@@ -1,0 +1,54 @@
+/*
+ * Le parchemin (`useGlParchemin`) : les cartes qui se déroulent comme une page de Sélène. Le
+ * mouvement lui-même vient de l'API Web Animations ; sans elle, ou en mouvement réduit, les cartes
+ * paraissent d'un coup. La fin du tour au tableau est dans `gl-projection-moments.css`, le rouleau
+ * qui sort du point fouillé dans `gl-trouvaille.css`.
+ */
+/* `:where` : une carte déjà placée (absolue, collante) garde sa place. */
+:where(.gl-parchemin) {
+  position: relative;
+}
+.gl-parchemin__rouleau.gl-parchemin__rouleau {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  z-index: 2;
+  display: block;
+  width: calc(100% + 8px);
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  border-radius: 8px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--gl-parchemin, var(--gl-surface)) 82%, black),
+    var(--gl-parchemin, var(--gl-surface)) 35%,
+    color-mix(in srgb, var(--gl-parchemin, var(--gl-surface)) 62%, black)
+  );
+  box-shadow: 0 3px 6px var(--gl-ombre);
+  pointer-events: none;
+}
+/* Une réponse encore repliée ne se choisit pas : le toucher finit d'abord le dépliage. */
+.gl-tenir-question.is-en-depliage .gl-tenir-question__ligne,
+.gl-tenir-question.is-en-depliage .gl-btn {
+  pointer-events: none;
+}
+
+/* Le retour arrive dans la carte que la question vient de rouler : il se déroule à son tour. */
+@keyframes gl-parchemin-ouvre {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.gl-tenir-moment__retour {
+  animation: gl-parchemin-ouvre 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-tenir-moment__retour {
+    animation: none;
+  }
+}

@@ -509,6 +509,26 @@ describe('GLProjectionCommande', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  test('l’oiseau trouve : une ligne, aucun geste à toucher, et un toucher ouvre la question', async () => {
+    const tour = leTour({ equipe: { hasRolledDiceThisRound: true } });
+    const chasse = chasseFactice({
+      trouvaille: { cle: 'a', x: 0.4, y: 0.6 },
+      montrerQuestion: vi.fn(),
+    });
+    const onQuestion = vi.fn();
+    monter({ tour, api: brancher({ tour }), chasse, onQuestion });
+    expect(await screen.findByText('Une page dort ici.')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
+    // Le plateau reste net : l'oiseau s'y voit.
+    expect(onQuestion).toHaveBeenLastCalledWith(false);
+    // Le double appui de la fouille ne coupe pas la scène ; un toucher plus tard, si.
+    fireEvent.pointerDown(document.body);
+    expect(chasse.montrerQuestion).not.toHaveBeenCalled();
+    await new Promise((r) => setTimeout(r, 650));
+    fireEvent.pointerDown(document.body);
+    expect(chasse.montrerQuestion).toHaveBeenCalledTimes(1);
+  });
+
   test('« Fouiller » arme le plateau ; armé, « Touchez le paysage. » et « Arrêter de fouiller »', async () => {
     const tour = leTour({ equipe: { hasRolledDiceThisRound: true } });
     const chasse = chasseFactice();

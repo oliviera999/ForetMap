@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { apiGL } from '../services/apiGL.js';
 import { repondreSansPerte } from '../utils/glReponseSansPerte.js';
 import { reponseDonnee } from '../utils/glReponseDonnee.js';
+import { useFermetureDuParchemin, useMiseEnScene } from './useGlParchemin.js';
 
 /** Refus d'une réponse qui ferment la question : elle n'a plus cours (J15, reste `TENIR_PHASE`). */
 const CODES_QUESTION_CLOSE = ['TENIR_PHASE', 'TENIR_EQUIPE_INACTIVE', 'TENIR_PERMISSION'];
@@ -16,8 +17,17 @@ const CODES_QUESTION_CLOSE = ['TENIR_PHASE', 'TENIR_EQUIPE_INACTIVE', 'TENIR_PER
  *
  * `api` : la fonction d'appel (`apiGL` par défaut ; `apiGLCompte` pour la projection pilotée
  * depuis le poste du prof, lot L6 du tableau).
+ *
+ * `enScene` : la question qu'on vient de demander porte `ouverteAt` (la carte se déroule) ; après
+ * la réponse, `ferme` le temps qu'elle se renroule. Une question reprise paraît d'un coup.
  */
-export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, api = apiGL }) {
+export function useGlQuestionDeCase({
+  gameId,
+  onChanged = null,
+  teamId = null,
+  api = apiGL,
+  enScene = false,
+}) {
   const [question, setQuestion] = useState(null);
   const [feedback, setFeedback] = useState('');
   /** L'énoncé et le choix envoyé (`{ enonce, choix }`), lus au-dessus du retour. */
@@ -28,6 +38,8 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
   // J16 : un second appui sur « Répondre » pendant la présentation ne tire pas une seconde
   // question (le bouton n'est grisé qu'au rendu suivant).
   const presentationEnCours = useRef(false);
+  const scene = useMiseEnScene(enScene);
+  const { fermer: fermerEnScene, annuler: annulerFermeture } = useFermetureDuParchemin(scene);
 
   const presenter = useCallback(
     // `reprendre` : la question déjà posée et restée ouverte (projection rechargée), la même.
@@ -52,6 +64,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
           presentationToken: data.presentation?.presentationToken,
           question: data.presentation?.question,
           choices: data.presentation?.choices || [],
+          ...(scene && !reprendre ? { ouverteAt: Date.now() } : {}),
         });
         return data;
       } catch (err) {
@@ -62,7 +75,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
         setBusy(false);
       }
     },
-    [gameId, pourEquipe, api],
+    [gameId, pourEquipe, api, scene],
   );
 
   const repondre = useCallback(
@@ -83,9 +96,17 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
         );
         // Le retour du serveur est affiché tel quel (« Pas encore… » : rien n'est retiré).
         // Coup de main proposé (`DEC-192`) : le retour attend, la carte propose l'aide.
-        setFeedback(data?.coupDeMain ? '' : data?.feedback || '');
-        setReponse(reponseDonnee(question, choiceId));
-        setQuestion(null);
+        // Le parchemin se renroule, puis le retour se lit.
+        fermerEnScene(
+          () => setQuestion((prev) => (prev ? { ...prev, ferme: true } : prev)),
+          () => {
+            setFeedback(data?.coupDeMain ? '' : data?.feedback || '');
+            setReponse(reponseDonnee(question, choiceId));
+            setQuestion((prev) =>
+              prev?.presentationToken === question.presentationToken ? null : prev,
+            );
+          },
+        );
         await onChanged?.();
         return data;
       } catch (err) {
@@ -105,7 +126,7 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
         setBusy(false);
       }
     },
-    [gameId, question, onChanged, pourEquipe, api],
+    [gameId, question, onChanged, pourEquipe, api, fermerEnScene],
   );
 
   /**
@@ -177,7 +198,10 @@ export function useGlQuestionDeCase({ gameId, onChanged = null, teamId = null, a
     passer,
     // Le tour ou la phase a changé : la question n'a plus cours (le serveur a fermé « répondre »
     // et repris la main). On l'oublie ici, sans rien lui demander.
-    oublier: () => setQuestion(null),
+    oublier: () => {
+      annulerFermeture();
+      setQuestion(null);
+    },
     // Le retour complet d'une question, servi à la fin du coup de main (`DEC-192`).
     direRetour,
     fermer,

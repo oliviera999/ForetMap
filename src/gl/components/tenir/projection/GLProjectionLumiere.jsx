@@ -1,5 +1,6 @@
 import '../../../styles/gl-projection-moments.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCompteur } from '../../../hooks/useGlTransitions.js';
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion.js';
 import { glOverlayQueue, useGlOverlay } from '../../../utils/glOverlayQueue.js';
 import { imageDeLaTable } from '../../../utils/glTableDeJeu.js';
@@ -11,6 +12,16 @@ import {
 } from '../../../utils/glCartesEnPapier.js';
 import { plusGrandId } from '../../../utils/glProjectionMoments.js';
 import { useGlAssetsReady } from '../../GLFeuilletIllustration.jsx';
+
+/** La jauge du moment se remplit quand les premières cartes l'atteignent (ms). */
+const JAUGE_DELAI_MS = 1600;
+const JAUGE_MS = 1800;
+
+/** Ce qui est réuni, borné à ce qu'il faut pour le palier. */
+function etatDeLaJauge(lumiere) {
+  const palier = Math.max(1, Number(lumiere?.palier) || 1);
+  return { palier, total: Math.max(0, Math.min(palier, Number(lumiere?.total) || 0)) };
+}
 
 /** Un moment Lumière qui n'a pas pu se montrer en dix secondes est oublié (ms). */
 export const LUMIERE_ATTENTE_MAX_MS = 10000;
@@ -32,7 +43,8 @@ export const LUMIERE_ATTENTE_MAX_MS = 10000;
  * les séances jouées) ; un seul à la fois, par la file des surcouches (`moment`) — une question
  * qui s'ouvre le ferme ; il passe par-dessus la carte « À la prochaine séance », qui reste dessous
  * et se lit ensuite. Mouvement réduit : les cartes apparaissent sans voler. Sans images, le texte
- * seul.
+ * seul. La jauge part de ce qu'elle montrait avant ce bilan et se remplit pendant que les cartes
+ * arrivent.
  *
  * @param {object} p
  * @param {boolean} [p.pret] la projection a lu la partie et le tour
@@ -53,6 +65,8 @@ export function GLProjectionLumiere({
   const luRef = useRef(null);
   const jouees = useRef(new Set());
   const [courant, setCourant] = useState(null);
+  const { palier, total } = etatDeLaJauge(lumiere);
+  const totalAvant = useRef(total);
 
   useEffect(() => {
     if (!pret) return;
@@ -63,8 +77,12 @@ export function GLProjectionLumiere({
     const bilan = bilanLumiereAJouer(liste, { depuisId: lu, dejaJoues: jouees.current });
     if (!bilan) return;
     if (bilan.seance != null) jouees.current.add(bilan.seance);
-    setCourant({ ...bilan, ne: Date.now() });
+    setCourant({ ...bilan, depart: totalAvant.current, ne: Date.now() });
   }, [pret, events]);
+  // Après la lecture du bilan : `totalAvant` lui a donné ce que la jauge montrait jusque-là.
+  useEffect(() => {
+    totalAvant.current = total;
+  }, [total]);
 
   const visible = useGlOverlay('moment', !!courant, {
     onEvict: () => setCourant(null),
@@ -90,8 +108,6 @@ export function GLProjectionLumiere({
 
   if (!courant || !visible) return null;
   const jauge = lumiere?.active === true;
-  const palier = Math.max(1, Number(lumiere?.palier) || 1);
-  const total = Math.max(0, Math.min(palier, Number(lumiere?.total) || 0));
   return (
     <div
       className={`gl-projection-lumiere${reduit ? ' is-reduit' : ''}${jauge ? ' has-jauge' : ''}`}
@@ -104,7 +120,8 @@ export function GLProjectionLumiere({
         {jauge ? (
           <div className="gl-projection-lumiere__jauge" data-testid="gl-projection-lumiere-jauge">
             <span className="gl-projection-lumiere__jauge-titre">Lumière de la caravane</span>
-            <progress max={palier} value={total} aria-hidden="true" />
+            {/* Le palier franchi, la jauge repart de son début : elle ne redescend pas. */}
+            <JaugeDuMoment max={palier} depart={Math.min(courant.depart, total)} total={total} />
           </div>
         ) : null}
         {vignettes.length ? (
@@ -138,4 +155,9 @@ export function GLProjectionLumiere({
       </div>
     </div>
   );
+}
+
+function JaugeDuMoment({ max, depart, total }) {
+  const valeur = useCompteur(total, { depart, delai: JAUGE_DELAI_MS, ms: JAUGE_MS });
+  return <progress max={max} value={valeur} aria-hidden="true" />;
 }

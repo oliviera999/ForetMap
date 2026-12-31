@@ -48,6 +48,8 @@ import {
   GLFeuilletPopoverADemande as GLFeuilletPopover,
   GLMarkerEffectPopoverADemande as GLMarkerEffectPopover,
   GLVieDesMascottesADemande as GLVieDesMascottes,
+  GLPageArracheeADemande as GLPageArrachee,
+  GLRouleauTrouveADemande as GLRouleauTrouve,
   GLQcmPopoverADemande as GLQcmPopover,
   GLZoneContentPopoverADemande as GLZoneContentPopover,
   GLPlateauMapEditorMapLayerADemande as GLPlateauMapEditorMapLayer,
@@ -83,7 +85,6 @@ import { GLChasseLayer } from './tenir/GLChasseLayer.jsx';
 import { GLVoileLayer } from './tenir/GLVoileLayer.jsx';
 import { GLTrameFils } from './tenir/GLTrameFils.jsx';
 import { GLLanterne, GLRefletDore } from './tenir/GLLanterne.jsx';
-import { GLPageArrachee } from './tenir/GLPageArrachee.jsx';
 
 /**
  * Défaut STABLE des props tableau : un littéral `[]` par défaut est un tableau neuf à chaque
@@ -917,15 +918,23 @@ export function GLGameBoard({
       ) : null}
       {/* Table de jeu (lot ecrans-10) : la page trouvée s'arrache du paysage et vole au carnet,
           sur la tablette de l'équipe qui trouve et au tableau. */}
-      {table && tenirLayers?.carnet && !feuilletZoneEditMode ? (
-        <GLPageArrachee
-          carnet={tenirLayers.carnet}
-          equipeId={watchTeamId ?? null}
-          projection={figee}
-          bloquee={modalOpen}
-          prefersReducedMotion={prefersReducedMotion}
-        />
-      ) : null}
+      <Suspense fallback={null}>
+        {table && tenirLayers?.carnet && !feuilletZoneEditMode ? (
+          <GLPageArrachee
+            carnet={tenirLayers.carnet}
+            equipeId={watchTeamId ?? null}
+            projection={figee}
+            bloquee={modalOpen}
+            prefersReducedMotion={prefersReducedMotion}
+          />
+        ) : null}
+        {tenirLayers?.trouvaille && !feuilletZoneEditMode ? (
+          <GLRouleauTrouve
+            trouvaille={tenirLayers.trouvaille}
+            prefersReducedMotion={prefersReducedMotion}
+          />
+        ) : null}
+      </Suspense>
       {table && !figee && !feuilletZoneEditMode ? (
         <GLRefletDore actif={Boolean(fouilleMode)} prefersReducedMotion={prefersReducedMotion} />
       ) : null}

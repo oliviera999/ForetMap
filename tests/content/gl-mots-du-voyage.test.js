@@ -388,7 +388,7 @@ const LISTE_BLANCHE = [
   // — Projection (lot projection-4) : le bouton du parchemin de fin de tour, texte d'avant ce
   //   chantier, que la détection voit depuis que son `onClick` n'a plus de `=>` ——————————
   [
-    'src/gl/components/tenir/GLProjectionView.jsx',
+    'src/gl/components/tenir/projection/GLProjectionCarte.jsx',
     'Voir le plateau',
     'bouton de la carte « À la prochaine séance » (projection-3) : à relire par Oliv',
   ],

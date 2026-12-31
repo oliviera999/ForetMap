@@ -35,6 +35,7 @@ export const ETATS_DU_MOMENT = Object.freeze([
   'main_ailleurs',
   'appareil',
   'question',
+  'trouvaille',
   'coup_de_main',
   'jet_suspens',
   'saisie_des',
@@ -79,6 +80,8 @@ export const TEXTES_DU_MOMENT = Object.freeze({
   tableauAVous: 'C’est votre tour, au tableau.',
   /** L'équipe a une sonde à jouer : le plateau attend son toucher. */
   sonde: 'Sondez le paysage : touchez un dessin.',
+  /** L'oiseau joue sa trouvaille ; la question s'ouvre seule ensuite (`TROUVAILLE_MS`). */
+  trouvaille: 'Une page dort ici.',
   /**
    * Table de jeu (lot ecrans-10) : la fouille armée, sous la plaque « Éclaireuse ou Éclaireur, à
    * toi ». Le compte des fouilles restantes se lit à côté (« · 2 fouilles »), et les indices des
@@ -189,6 +192,8 @@ export function tourEstJoue({ aLance = false, auCamp = false, fouilles = null } 
  * @param {boolean} [p.questionCase] une question de case est présentée (montrée en phase de
  *   jeu seulement : hors d'elle, le serveur ferme « répondre »)
  * @param {boolean} [p.questionChasse] une question de page (fouille) est présentée (idem)
+ * @param {boolean} [p.trouvaille] une fouille vient de trouver : l'oiseau joue sa scène, la question
+ *   s'ouvre seule ensuite
  * @param {boolean} [p.coupDeMain] poste : un coup de main est proposé à l'équipe (`DEC-192`)
  * @param {object|null} [p.jetEnSuspens] jet dont la case ne s'est pas encore appliquée
  * @param {boolean} [p.saisieDes] l'équipe a touché « Lancer » : la saisie des dés est ouverte
@@ -240,6 +245,7 @@ export function momentDeLEquipe({
   appareils = 0,
   questionCase = false,
   questionChasse = false,
+  trouvaille = false,
   coupDeMain = false,
   jetEnSuspens = null,
   saisieDes = false,
@@ -307,6 +313,7 @@ export function momentDeLEquipe({
   // Au poste du prof, une question de case posée peut aussi se passer (sans effet).
   if (questionCase && enJeu) return dire('question', { origine: 'case', passerQuestion: poste });
   if (questionChasse && enJeu) return dire('question', { origine: 'chasse' });
+  if (trouvaille && enJeu) return dire('trouvaille', { texte: TEXTES_DU_MOMENT.trouvaille });
   if (coupDeMain && poste && enJeu) return dire('coup_de_main');
   if (jetEnSuspens) return dire('jet_suspens');
   // La saisie ne reste ouverte que tant que le jet est encore permis : un autre appareil de

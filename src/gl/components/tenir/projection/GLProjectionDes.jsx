@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GLDiceCube } from '../../GLDiceCube.jsx';
 import { useGlSonDesDes } from '../../../hooks/useGlTourSons.js';
+import { useSortieDouce } from '../../../hooks/useGlTransitions.js';
 import { useGlOverlay, glOverlayQueue } from '../../../utils/glOverlayQueue.js';
 import {
   additionDuJet,
@@ -33,6 +34,9 @@ export const DES_ATTENTE_MAX_MS = 10000;
  * Une surcouche de la file (`des`) : elle attend sa place, une question ou une péripétie la ferme
  * d'office, et des dés qui attendent plus de `DES_ATTENTE_MAX_MS` sont oubliés (aucune attente
  * sans sortie). `onFini` est appelé une fois par jet : montré, fermé d'office ou oublié.
+ *
+ * Les dés entrent et sortent en fondu ; la sortie se joue après `onFini`, qu'elle ne retarde pas, et
+ * se coupe dès qu'une autre surcouche se montre (`useSortieDouce`).
  *
  * Ne choisit pas quoi montrer : le parent ne passe qu'un jet jamais vu (première lecture de la
  * projection comprise, cf. `GLProjectionMoments`).
@@ -102,8 +106,28 @@ export function GLProjectionDes({
     people,
   });
 
-  if (!courant || !visible || !etape) return null;
-  const enRoulement = etape === 'roule';
+  const { contenu, sort } = useSortieDouce(
+    courant && visible && etape ? { ...courant, etape } : null,
+    {
+      kind: 'des',
+      queue,
+    },
+  );
+
+  if (!contenu) return null;
+  return (
+    <DesPoses
+      des={contenu}
+      sort={sort}
+      reducedMotion={reducedMotion}
+      key={`${contenu.type}:${contenu.id}`}
+    />
+  );
+}
+
+/** Les cubes et leur nombre, à l'étape donnée ; `sort` : ils s'en vont. */
+function DesPoses({ des: courant, sort, reducedMotion }) {
+  const enRoulement = courant.etape === 'roule';
   // Sans face lisible (jet ancien), aucun cube : le total seul (dé gris : l'avance seule).
   const faces =
     courant.type === 'gris' ? (courant.face != null ? [courant.face] : []) : courant.faces || [];
@@ -113,12 +137,13 @@ export function GLProjectionDes({
     <section
       className={`gl-projection-des${courant.type === 'gris' ? ' gl-projection-des--gris' : ''}${
         reducedMotion ? ' is-reduit' : ''
-      }`}
+      }${sort ? ' is-sortie' : ''}`}
       data-testid="gl-projection-des"
       data-type={courant.type}
       data-mode={courant.type === 'jet' ? courant.mode : undefined}
-      data-etape={etape}
+      data-etape={courant.etape}
       aria-live="polite"
+      aria-hidden={sort ? 'true' : undefined}
     >
       <div className="gl-projection-des__cubes">
         {faces.map((f, i) => (

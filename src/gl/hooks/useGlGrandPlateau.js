@@ -44,6 +44,7 @@ function decoupe(petit, plein) {
  * @param {boolean} p.deplacement le pion de l'équipe avance
  * @param {boolean} p.fouille une fouille est armée (jamais la sonde, qui s'arme seule)
  * @param {number|null} p.verdictAt heure du dernier verdict de fouille ou de sonde
+ * @param {number} [p.apresVerdictMs] temps gardé après un verdict : plus long quand l'oiseau trouve
  * @param {boolean} p.coupe autre chose demande l'écran (question, péripétie, page…) : le grand
  *   plateau disparaît dans le même rendu, sans animation
  * @param {boolean} p.seul l'écran peut s'agrandir de lui-même (la main n'est pas ailleurs)
@@ -58,6 +59,7 @@ export function useGlGrandPlateau({
   deplacement = false,
   fouille = false,
   verdictAt = null,
+  apresVerdictMs = GRAND_APRES_VERDICT_MS,
   coupe = false,
   seul = true,
   situation = '',
@@ -219,13 +221,16 @@ export function useGlGrandPlateau({
 
   // … ou le verdict de la fouille est tombé ; « Arrêter de fouiller », lui, referme aussitôt.
   const verdictVuRef = useRef(verdictAt);
+  // Lu quand le verdict tombe : la fin de la scène ne relance pas la minuterie.
+  const apresVerdictRef = useRef(apresVerdictMs);
+  apresVerdictRef.current = apresVerdictMs;
   useEffect(() => {
     const nouveau = verdictAt != null && verdictVuRef.current !== verdictAt;
     verdictVuRef.current = verdictAt;
     if (phase !== 'ouvert') return undefined;
     if (!nouveau && (motif !== 'fouille' || fouille)) return undefined;
     const frais = verdictAt != null && Date.now() - verdictAt < VERDICT_FRAIS_MS;
-    const minuteur = setTimeout(fermer, frais ? GRAND_APRES_VERDICT_MS : 0);
+    const minuteur = setTimeout(fermer, frais ? apresVerdictRef.current : 0);
     return () => clearTimeout(minuteur);
   }, [phase, motif, fouille, verdictAt, fermer]);
 

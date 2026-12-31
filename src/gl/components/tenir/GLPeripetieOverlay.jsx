@@ -1,10 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GLButton } from '../ui/GLButton.jsx';
 import { GLPageTexteADemande as GLPageTexte } from '../GLPageTexteADemande.jsx';
 import { useGlOverlay } from '../../utils/glOverlayQueue.js';
+import { PARCHEMIN_FERME_MS, useGlParchemin, useMiseEnScene } from '../../hooks/useGlParchemin.js';
+import { useSortieDouce, useVientDArriver } from '../../hooks/useGlTransitions.js';
+import { useToucherPourPasser } from '../../hooks/useToucherPourPasser.js';
 import { useSceneDuMonde } from '../../utils/glMondeDeLaTable.js';
 
 const DUREE_S = 30;
+/** Le décor se voit seul avant que le texte se déroule (ms). */
+export const PERIPETIE_DECOR_MS = 700;
+/** Sans décor peint, le texte n'attend que le fondu (ms). */
+export const PERIPETIE_SANS_DECOR_MS = 300;
 
 /**
  * Péripétie (« Tenir à deux », spec § 13) : affichage plein écran 30 s du texte tiré sur une
@@ -20,6 +27,10 @@ const DUREE_S = 30;
  * projection en lecture seule. Ni bouton « On passe », ni appel à `onPasser` : à 0 s, la
  * surcouche se ferme d'elle-même, chez elle seulement (le poste du prof ou la tablette de
  * l'équipe la passent pour tous).
+ *
+ * Mise en scène : le décor paraît, puis la carte se déroule sur le texte ; elle se renroule en
+ * partant. Un toucher montre tout de suite le texte ; une péripétie déjà là à la première lecture
+ * (`pret`) s'affiche sans rien rejouer. Le compte à rebours ne l'attend pas.
  */
 export function GLPeripetieOverlay({
   peripetie,
@@ -29,6 +40,7 @@ export function GLPeripetieOverlay({
   table = false,
   monde = null,
   passable = true,
+  pret = true,
 }) {
   // Le compte à rebours appartient à une péripétie (son identifiant) : une nouvelle repart de
   // 30 s dès son premier rendu, jamais du 0 laissé par la précédente.
@@ -56,17 +68,41 @@ export function GLPeripetieOverlay({
   // File des surcouches (lot ecrans-8) : la péripétie est un état de la carte du moment — elle
   // tient la place sans attendre, et ferme d'office une aide ou une annonce restée ouverte.
   useGlOverlay('peripetie', montree);
-  const scene = useSceneDuMonde(monde, table && montree);
-  if (!montree) return null;
+  const { contenu: vue, sort } = useSortieDouce(montree ? { peripetie, teamName, reste } : null, {
+    kind: 'peripetie',
+    ms: PARCHEMIN_FERME_MS,
+  });
+  const scene = useSceneDuMonde(monde, table && !!vue);
+
+  const arrive = useVientDArriver(pid, pret);
+  const enScene = useMiseEnScene(arrive && montree);
+  // La péripétie dont le texte peut paraître : en se déroulant, ou d'un coup après un toucher.
+  const [texte, setTexte] = useState({ pid: null, deroule: false });
+  const attente = scene ? PERIPETIE_DECOR_MS : PERIPETIE_SANS_DECOR_MS;
+  const decorSeul = enScene && texte.pid !== pid;
+  useEffect(() => {
+    if (!decorSeul) return undefined;
+    const t = setTimeout(() => setTexte({ pid, deroule: true }), attente);
+    return () => clearTimeout(t);
+  }, [decorSeul, pid, attente]);
+  useToucherPourPasser(decorSeul, () => setTexte({ pid, deroule: false }));
+  const carteRef = useRef(null);
+  useGlParchemin(carteRef, {
+    cle: montree && !decorSeul ? `peripetie:${pid}` : '',
+    ouvre: enScene && texte.deroule,
+    ferme: sort,
+  });
+
+  if (!vue) return null;
   const contenu = (
     <>
-      <h2 id="gl-peripetie-titre">Péripétie{teamName ? ` · ${teamName}` : ''}</h2>
-      <GLPageTexte texte={peripetie.texte} className="gl-peripetie-overlay__texte" />
+      <h2 id="gl-peripetie-titre">Péripétie{vue.teamName ? ` · ${vue.teamName}` : ''}</h2>
+      <GLPageTexte texte={vue.peripetie.texte} className="gl-peripetie-overlay__texte" />
       <p className="gl-hint" aria-live="polite">
-        {reste} s
+        {vue.reste} s
       </p>
       {passable ? (
-        <GLButton type="button" disabled={busy} onClick={() => onPasser?.(peripetie)}>
+        <GLButton type="button" disabled={busy || sort} onClick={() => onPasser?.(vue.peripetie)}>
           On passe
         </GLButton>
       ) : null}
@@ -74,9 +110,12 @@ export function GLPeripetieOverlay({
   );
   return (
     <div
-      className={`gl-peripetie-overlay${table ? ' gl-peripetie-overlay--table' : ''}`}
+      className={`gl-peripetie-overlay${table ? ' gl-peripetie-overlay--table' : ''}${
+        enScene ? ' is-en-scene' : ''
+      }${decorSeul ? ' is-decor' : ''}${sort ? ' is-sortie' : ''}`}
       role="dialog"
-      aria-modal="true"
+      aria-modal={sort ? undefined : 'true'}
+      aria-hidden={sort ? 'true' : undefined}
       aria-labelledby="gl-peripetie-titre"
       data-testid="gl-peripetie-overlay"
     >
@@ -89,12 +128,19 @@ export function GLPeripetieOverlay({
           data-testid="gl-peripetie-scene"
           data-scene={scene ? 'image' : 'parchemin'}
         >
-          <div className="gl-peripetie-overlay__carte" data-testid="gl-peripetie-carte">
+          <div
+            ref={carteRef}
+            className="gl-peripetie-overlay__carte"
+            data-parchemin="page"
+            data-testid="gl-peripetie-carte"
+          >
             {contenu}
           </div>
         </div>
       ) : (
-        <div className="gl-peripetie-overlay__panel">{contenu}</div>
+        <div ref={carteRef} className="gl-peripetie-overlay__panel" data-parchemin="page">
+          {contenu}
+        </div>
       )}
     </div>
   );
