@@ -222,6 +222,8 @@ test('le déplacement et la fouille se jouent en grand, puis le plateau revient'
   await page.setViewportSize({ width: 1366, height: 768 });
   await pose(page);
 
+  // Le temps d'un double appui : le plateau armé ne fouille qu'ensuite.
+  await page.waitForTimeout(1_100);
   // Le toucher part au serveur ; il fouille, il ne réduit pas.
   const boite = await cadre(page).boundingBox();
   const [reponse] = await Promise.all([

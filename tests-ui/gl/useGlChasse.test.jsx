@@ -72,6 +72,42 @@ describe('useGlChasse — fouille et sonde par le même toucher', () => {
     expect(onChanged).toHaveBeenCalled();
   });
 
+  test('la réponse d’une fouille donne tout de suite le compte qui reste', async () => {
+    brancher({
+      verdict: 'froid',
+      zoneKey: null,
+      question: null,
+      fouilles: { quota: 2, utilisees: 1, restantes: 1 },
+    });
+    const { result } = renderHook(() => useGlChasse({ gameId: 7, teamId: 3 }));
+    await waitFor(() => expect(result.current.carnet).not.toBeNull());
+    expect(result.current.fouillesApres).toBeNull();
+    const avant = Date.now();
+    await act(async () => {
+      await result.current.fouiller({ x: 0.2, y: 0.3 });
+    });
+    expect(result.current.fouillesApres).toMatchObject({ teamId: 3, fouilles: { restantes: 1 } });
+    expect(result.current.fouillesApres.at).toBeGreaterThanOrEqual(avant);
+  });
+
+  test('deux lectures du carnet se croisent : la dernière demandée gagne', async () => {
+    const { result } = renderHook(() => useGlChasse({ gameId: 7 }));
+    await waitFor(() => expect(result.current.carnet).not.toBeNull());
+    const reponses = [];
+    apiGlMock.mockImplementation(() => new Promise((ok) => reponses.push(ok)));
+    let lectures;
+    act(() => {
+      lectures = [result.current.refresh(), result.current.refresh()];
+    });
+    await act(async () => {
+      reponses[1]({ pages: [], empreintes: [], fouilles: { quota: 2, restantes: 0 } });
+      await lectures[1];
+      reponses[0]({ pages: [], empreintes: [], fouilles: { quota: 2, restantes: 1 } });
+      await lectures[0];
+    });
+    expect(result.current.carnet.fouilles.restantes).toBe(0);
+  });
+
   test('armer une fouille désarme la sonde ; la console peut demander une sonde elle-même', async () => {
     const { result } = renderHook(() => useGlChasse({ gameId: 7 }));
     await waitFor(() => expect(result.current.carnet).not.toBeNull());

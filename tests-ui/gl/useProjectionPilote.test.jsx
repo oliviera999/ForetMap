@@ -8,7 +8,7 @@ vi.mock('../../src/gl/services/apiGL.js', () => ({
   getGlCompteSession: () => compte.session,
 }));
 
-const { useProjectionPilote, clePilote } =
+const { useProjectionPilote, clePilote, REESSAI_PILOTE_MS } =
   await import('../../src/gl/hooks/useProjectionPilote.js');
 const { GL_SESSION_CHANGED_EVENT } = await import('../../src/gl/services/glSessionEvents.js');
 
@@ -76,6 +76,39 @@ describe('useProjectionPilote', () => {
     expect(result.current.pilote).toBe(false);
     expect(result.current.api).toBeNull();
     expect(result.current.gestes).toBe(false);
+  });
+
+  // Une seule coupure réseau à l'ouverture privait la projection de tous ses boutons (31/12/2026).
+  test('vérification manquée (réseau, serveur occupé) : elle réessaie seule', async () => {
+    compte.session = { token: 'prof', auth: { userType: 'gl_admin' } };
+    apiGLCompteMock.mockRejectedValueOnce(new Error('Réseau indisponible'));
+    apiGLCompteMock.mockRejectedValueOnce(Object.assign(new Error('Occupé'), { status: 429 }));
+    vi.useFakeTimers();
+    try {
+      const { result } = renderHook(() => useProjectionPilote({ gameId: 12 }));
+      await act(async () => {});
+      expect(result.current.pilote).toBe(false);
+      await act(async () => vi.advanceTimersByTimeAsync(REESSAI_PILOTE_MS));
+      expect(result.current.pilote).toBe(false);
+      await act(async () => vi.advanceTimersByTimeAsync(REESSAI_PILOTE_MS));
+      expect(result.current.pilote).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('refus du serveur (403) : aucun nouvel essai', async () => {
+    compte.session = { token: 'prof', auth: { userType: 'gl_admin' } };
+    apiGLCompteMock.mockRejectedValue(Object.assign(new Error('Refusé'), { status: 403 }));
+    vi.useFakeTimers();
+    try {
+      renderHook(() => useProjectionPilote({ gameId: 12 }));
+      await act(async () => {});
+      await act(async () => vi.advanceTimersByTimeAsync(REESSAI_PILOTE_MS * 3));
+      expect(apiGLCompteMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test('le compte se déconnecte : la projection repasse en lecture seule', async () => {

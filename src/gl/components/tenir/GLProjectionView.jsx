@@ -56,6 +56,7 @@ import { dureeDuTrajet } from '../../utils/glProjectionGrandPlateau.js';
 import { typographieInsecable } from '../../utils/glGuillemets.js';
 import {
   fouillesDeLEquipeActive,
+  tourAvecFouilles,
   equipeEnsuite,
   indicesPresDuPion,
   pagesALirePar,
@@ -73,6 +74,7 @@ import { useProjectionPilote } from '../../hooks/useProjectionPilote.js';
 import { useGlChasse } from '../../hooks/useGlChasse.js';
 import { parcheminAnimable, useGlParchemin } from '../../hooks/useGlParchemin.js';
 import { useCompteur } from '../../hooks/useGlTransitions.js';
+import { DOUBLE_APPUI_MS } from '../../utils/glToucherQuiPasse.js';
 import { TROUVAILLE_MS, oiseauLePlusRecent, pagesGagneesCeTour } from '../../utils/glTrouvaille.js';
 import { useGlTenirTour } from '../../hooks/useGlTenirTour.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
@@ -262,6 +264,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   const [state, setState] = useState(null);
   const table = useGlTableDeJeu(tableDeJeuActive(modules), plateauDeLaTable(state?.game));
   const [tour, setTour] = useState(null);
+  // Instant où cette lecture a été demandée : la commande la compare à celle du compte du prof.
+  const [tourLuA, setTourLuA] = useState(null);
   const [carnet, setCarnet] = useState(null);
   /** La partie dont vient `carnet`. */
   const carnetDeRef = useRef(null);
@@ -323,6 +327,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   useEffect(() => {
     let cancelled = false;
     async function load() {
+      const debut = Date.now();
       try {
         const [s, t, c] = await Promise.all([
           apiGL(`/api/gl/games/${gameId}`),
@@ -332,6 +337,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
         if (cancelled) return;
         setState(s);
         setTour(t);
+        setTourLuA(debut);
         // Une relecture manquée garde les pages déjà lues de cette partie : sans elles, des sons de
         // la forêt se tairaient pour rien.
         const garder = carnetDeRef.current === gameId;
@@ -501,9 +507,16 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   // Un toucher du plateau à la fois : un double appui ne fouille pas deux fois.
   const fouilleEnCours = useRef(false);
   const fouillerChasse = chasse.fouiller;
+  const armeDepuis = useRef(0);
+  useEffect(() => {
+    if (chasse.fouilleMode) armeDepuis.current = Date.now();
+  }, [chasse.fouilleMode]);
   const fouillerDepuisLaProjection = useCallback(
     async (point) => {
       if (fouilleEnCours.current) return;
+      // Le second toucher d'un double appui sur « Fouiller » tombe sur le plateau qui s'agrandit :
+      // il ne fouille pas. Le plateau reste armé.
+      if (Date.now() - armeDepuis.current < DOUBLE_APPUI_MS) return;
       fouilleEnCours.current = true;
       try {
         await fouillerChasse(point);
@@ -611,6 +624,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
       if (g === 'jeu') return changerPhase('jeu');
       // Le dé gris : faces tirées par le serveur, comme « Le voile avance » de la console.
       if (g === 'deGris') return changerPhase('souffle', { faces: null, dort: false });
+      // Voile fermé par l'escalier, ou éteint : aucun dé gris, comme à la console.
+      if (g === 'suite') return changerPhase('souffle', { dort: true });
       if (g === 'clore') return changerPhase('clos');
       return null;
     });
@@ -807,11 +822,12 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
   };
   // La colonne (lot projection-4, étape 4) : les équipes dans l'ordre du tour, la suivante
   // marquée « ensuite ».
-  const equipesDuTour = ordreDesEquipes(round, tour?.teams || []);
+  const tourVu = tourAvecFouilles(tour, tourLuA, chasse.fouillesApres);
+  const equipesDuTour = ordreDesEquipes(round, tourVu?.teams || []);
   const ensuiteId = equipeEnsuite(round, tour?.teams || [])?.id ?? null;
   const equipeActive =
     equipeActiveId != null
-      ? (tour?.teams || []).find((t) => Number(t.id) === Number(equipeActiveId)) || null
+      ? (tourVu?.teams || []).find((t) => Number(t.id) === Number(equipeActiveId)) || null
       : null;
   // La bande de lecture, sous le plateau (chantier « corrections visuelles ») : une seule chose à
   // la fois. Au tableau, pendant la fouille ou la sonde de l'équipe active, les trois indices près
@@ -933,7 +949,7 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
           </p>
           <GLProjectionEquipeActive
             round={round}
-            teams={tour?.teams || []}
+            teams={tourVu?.teams || []}
             events={state?.events || []}
             sablier={tour?.sablier || null}
             surface={tour?.surface || null}
@@ -1162,7 +1178,8 @@ export function GLProjectionView({ gameId, token, refreshKey = 0, modules = null
               {commandeActive ? (
                 <GLProjectionCommande
                   gameId={gameId}
-                  tour={tour}
+                  tour={tourVu}
+                  tourLuA={tourLuA}
                   gameState={state}
                   api={pilotage.api}
                   teamId={equipeActiveId}

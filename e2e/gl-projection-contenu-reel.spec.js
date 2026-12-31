@@ -344,6 +344,10 @@ test('la projection, un tour au contenu réel, aux cinq tailles', async ({ brows
   await test.step('la question de case : due, posée, reprise après un rechargement', async () => {
     const fini = commande.locator('button[data-geste="fini"]');
     await fini.click();
+    // Il reste des fouilles : le premier toucher le dit, le second (posé) passe la main.
+    await expect(fini).toHaveText('Finir quand même');
+    await page.waitForTimeout(1_100);
+    await fini.click();
     await expect(commande.locator('[data-geste="lancer"]')).toBeVisible();
     const active = (await lireTour()).round.equipeActiveId;
     // Le plateau ne reste en grand que quelques secondes : on le guette dès avant le lancer, à chaque

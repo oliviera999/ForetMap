@@ -233,8 +233,12 @@ a la main : un élève vient au tableau (souris sans fil, ou tableau interactif)
 - fait lire une page trouvée par l'autre peuple : toucher la page dans « Pages à faire tenir », puis « Quelle équipe la
   lit ? » (seules les équipes de l'autre peuple sont proposées) ; la question de lecture s'affiche en grand ;
 - finit son tour : « Nous avons fini », dessous « Main à : {équipe} » (pour la dernière équipe, « Puis le voile
-  avance »). Le bouton paraît une fois les dés lancés et la question de case répondue ou tentée ; les fouilles et la
-  sonde restantes restent au-dessus.
+  avance », ou « Puis on passe à la suite » tant que le voile n'est pas ouvert). Le bouton paraît une fois les dés
+  lancés et la question de case répondue ou tentée. S'il reste des fouilles, un premier toucher le dit (« Il reste 2
+  fouilles ») et le bouton devient « Finir quand même » : un second toucher passe la main ; sans lui, tout revient seul.
+
+Un double appui ne coûte rien : pendant une seconde, le plateau qui vient de s'armer ne fouille pas, et les dés de
+l'équipe suivante n'ont pas encore de bouton.
 
 Les boutons de la projection sont en haut de la colonne de droite : le plateau se touche en entier. À un jet, la
 projection montre d'abord les dés, puis le total, puis le pion qui avance, et seulement ensuite le geste suivant. Le
@@ -242,7 +246,7 @@ plateau passe en grand le temps du déplacement ou de la fouille ; hors d'une fo
 
 **Vos gestes au tableau**, en appui long d'une seconde (un anneau se remplit, « Maintenir une seconde » dessous ;
 relâché avant, rien ne part) : « Ouvrir le tour », « À vous de jouer », « Lancer le dé gris » (après « Nous avons fini »
-de la dernière équipe), « Clore le tour ». Sous l'erreur d'Olu : « Qui l'a trouvée ? » et un bouton par équipe (un
+de la dernière équipe ; « Passer à la suite » aux séances où le voile n'est pas ouvert), « Clore le tour ». Sous l'erreur d'Olu : « Qui l'a trouvée ? » et un bouton par équipe (un
 toucher). Avec le réglage « Sablier du tour : passer au souffle à la fin », la projection passe au souffle d'elle-même.
 
 L'interrupteur **« Les élèves jouent au tableau »**, en haut de la projection, coupe ces boutons (la projection redevient

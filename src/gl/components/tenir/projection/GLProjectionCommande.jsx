@@ -12,8 +12,10 @@ import {
   equipesQuiSuivent,
   questionDejaTentee,
   questionDueDe,
+  tourAvecFouilles,
 } from '../../../utils/glProjectionColonne.js';
 import { dernierJet, plusGrandId } from '../../../utils/glProjectionMoments.js';
+import { DOUBLE_APPUI_MS } from '../../../utils/glToucherQuiPasse.js';
 import { GLButton } from '../../ui/GLButton.jsx';
 import { GLCoupDeMain } from '../GLCoupDeMain.jsx';
 import { GLTenirQuestionCard } from '../GLTenirQuestionCard.jsx';
@@ -35,6 +37,11 @@ export const RETOUR_COURT_MAX = 60;
  */
 export const ATTENTE_JET_MAX_MS = 25000;
 
+/** La première lecture du tour par le compte du prof, si elle manque, se rejoue après (ms). */
+export const RELECTURE_MANQUEE_MS = 3000;
+/** « Finir quand même » redevient « Nous avons fini » après ce temps sans toucher (ms). */
+export const FIN_A_CONFIRMER_MS = 8000;
+
 /** Le libellé de l'interrupteur du bandeau. */
 export const LIBELLE_INTERRUPTEUR = 'Les élèves jouent au tableau';
 
@@ -49,6 +56,8 @@ const ORDRE = Object.freeze(['repondre', 'lancer', 'sonder', 'fouiller']);
 
 /** Textes de la fin du tour d'une équipe au tableau (`sources/textes.md`, section 3, `DEC-129`). */
 export const TEXTE_NOUS_AVONS_FINI = 'Nous avons fini';
+/** Il reste des fouilles : le premier toucher le dit, le second passe la main. */
+export const TEXTE_FINIR_QUAND_MEME = 'Finir quand même';
 /** Question posée que cette commande ne tient plus (projection rechargée). */
 export const TEXTE_REPRENDRE = 'Reprendre la question';
 /** Une page trouvée par l'autre peuple attend l'équipe active. */
@@ -61,13 +70,15 @@ export const texteDesSorts = (role) => `${role}\u00a0: un sort à jeter\u00a0? D
  */
 export const REPRISE_APRES_MS = 1500;
 export const TEXTE_PUIS_LE_VOILE = 'Puis le voile avance';
+/** La dernière équipe, quand le voile ne se joue pas : on n'en dit rien. */
+export const TEXTE_PUIS_LA_SUITE = 'Puis on passe à la suite';
 export const texteMainA = (equipe) => `Main à : ${equipe}`;
 
 /**
  * Le geste du voile ouvert après la dernière équipe de l'ordre (pur ; mêmes règles que la console,
  * `GLTourScreen`) : `voile` (le dé gris), `suite` tant que l'escalier du chapitre 1 tient le voile
- * fermé, `dort` quand le voile est éteint pour la partie. Seul `voile` se joue au tableau : les
- * deux autres restent à la console.
+ * fermé, `dort` quand le voile est éteint pour la partie. Au tableau, les deux derniers se jouent par
+ * un même geste du prof, « Passer à la suite » (`gesteDuProf`).
  *
  * @param {{ tenir?: object|null, round?: object|null }} p `gameState.tenir`, tour servi
  * @returns {'voile'|'suite'|'dort'}
@@ -215,9 +226,12 @@ function RoleDuGeste({ geste, vue, effectif, testId, carteTestId }) {
  *   obligatoire, la dernière puce, en bouton secondaire (contour, lot projection-4), avec
  *   « Main à : {équipe} » dessous. Un toucher passe la main
  *   (`equipeSuivante`, sans motif : « Passer » et son motif restent à la console). Pour la
- *   dernière équipe de l'ordre, « Puis le voile avance » : le toucher le dit à la projection
- *   (`onDerniereFinie`), qui offre alors au prof « Lancer le dé gris ». Quand le voile ne se
- *   joue pas au dé gris (escalier, voile éteint), la console garde la fin du tour.
+ *   dernière équipe de l'ordre, « Puis le voile avance » (« Puis on passe à la suite » quand le
+ *   voile est fermé ou éteint) : le toucher le dit à la projection (`onDerniereFinie`), qui offre
+ *   alors au prof « Lancer le dé gris » ou « Passer à la suite ». S'il reste des fouilles, un premier
+ *   toucher le dit (« Finir quand même »), un second passe la main.
+ * - La main qui arrive : aucun bouton le temps d'un double appui (`DOUBLE_APPUI_MS`), pour que le
+ *   second toucher de l'équipe d'avant ne lance pas les dés de celle-ci.
  * - « Lire une page » (chantier « corrections visuelles ») : une page trouvée par l'autre peuple
  *   attend l'équipe active. Après « Fouiller », avant « Nous avons fini », avec la carte de la ou
  *   du Secrétaire. Le toucher (`onLirePage`) ouvre la page, ou montre leurs titres s'il y en a
@@ -231,6 +245,7 @@ function RoleDuGeste({ geste, vue, effectif, testId, carteTestId }) {
  * @param {object} p
  * @param {number} p.gameId
  * @param {object|null} p.tour tour lu par la projection (`GET /tenir/tour`)
+ * @param {number|null} [p.tourLuA] instant où cette lecture a été demandée (ms)
  * @param {object|null} p.gameState état de la partie lu par la projection
  * @param {Function|null} p.api `apiGLCompte` quand la projection est pilotée, sinon `null`
  * @param {number|null} p.teamId équipe active
@@ -258,6 +273,7 @@ function RoleDuGeste({ geste, vue, effectif, testId, carteTestId }) {
 export function GLProjectionCommande({
   gameId,
   tour = null,
+  tourLuA = null,
   gameState = null,
   api = null,
   teamId = null,
@@ -325,13 +341,39 @@ export function GLProjectionCommande({
     rafraichirCarnet?.();
   }, [ouverte, cleLecture, rafraichirTour, rafraichirCarnet]);
 
+  // Une première lecture manquée ne laisse pas l'équipe sans bouton : elle se rejoue seule, après
+  // l'échec. Une lecture lente encore en cours n'est pas redemandée : sa réponse serait jetée.
+  const lecturesManquees = ouverte && !tourApi.tour ? tourApi.echecs : 0;
+  useEffect(() => {
+    if (!lecturesManquees) return undefined;
+    const timer = setTimeout(rafraichirTour, RELECTURE_MANQUEE_MS);
+    return () => clearTimeout(timer);
+  }, [lecturesManquees, rafraichirTour]);
+
   // La vue de l'équipe : celle du compte du prof (sondes comprises) quand elle parle du même
-  // tour, celle de la projection sinon.
+  // tour, celle de la projection sinon. Plus vieille que celle de la projection (relecture
+  // manquée), elle lui prend les dés et les fouilles : un seul compte à l'écran.
+  const tourDuProf = tourAvecFouilles(tourApi.tour, tourApi.demandeA, chasse?.fouillesApres);
   const vueDuProf =
-    tourApi.tour && Number(tourApi.tour.roundNumber) === Number(tour?.roundNumber)
-      ? (tourApi.tour.teams || []).find((t) => Number(t.id) === Number(teamId))
+    tourDuProf && Number(tourDuProf.roundNumber) === Number(tour?.roundNumber)
+      ? (tourDuProf.teams || []).find((t) => Number(t.id) === Number(teamId))
       : null;
-  const vue = vueDuProf || (tour?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null;
+  const vueLue = (tour?.teams || []).find((t) => Number(t.id) === Number(teamId)) || null;
+  const profPerime = tourLuA != null && tourApi.demandeA != null && tourLuA > tourApi.demandeA;
+  const vue =
+    vueDuProf && vueLue && profPerime
+      ? {
+          ...vueDuProf,
+          hasRolledDiceThisRound: vueLue.hasRolledDiceThisRound,
+          fouilles: vueLue.fouilles ?? vueDuProf.fouilles,
+          desProchainJet: vueLue.desProchainJet ?? vueDuProf.desProchainJet,
+          // La projection ne lit que « une sonde est due », jamais leur nombre.
+          sondesRestantes:
+            vueLue.sondeDue === false
+              ? 0
+              : Math.max(vueLue.sondeDue ? 1 : 0, Number(vueDuProf.sondesRestantes) || 0),
+        }
+      : vueDuProf || vueLue;
   const questionCase = ouverte ? caseQuestion.question : null;
   const questionPage = ouverte ? chasse?.question || null : null;
   // L'oiseau joue sa trouvaille sur le plateau : la question s'ouvre seule ensuite, ou au toucher.
@@ -358,6 +400,28 @@ export function GLProjectionCommande({
   // projection ait montré les dés, le total et le pion — même si le tour relu par le compte du
   // prof arrive avant. Mouvement réduit (`jetFiniJusqua` infini) : tout de suite.
   const cleMain = `${round?.number ?? 0}:${teamId ?? ''}`;
+  // La main arrive : rien à toucher tant qu'un double appui de l'équipe d'avant peut tomber.
+  const [mainVue, setMainVue] = useState({ cle: cleMain, arrive: false });
+  if (mainVue.cle !== cleMain) setMainVue({ cle: cleMain, arrive: true });
+  // La main vient d'être rendue : rien non plus jusqu'à ce que la projection relise le tour (le
+  // bouton revient seul si cette relecture se perd).
+  const [mainRendue, setMainRendue] = useState(null);
+  if (mainRendue && mainRendue !== cleMain) setMainRendue(null);
+  useEffect(() => {
+    if (!mainRendue) return undefined;
+    const timer = setTimeout(() => setMainRendue(null), FIN_A_CONFIRMER_MS);
+    return () => clearTimeout(timer);
+  }, [mainRendue]);
+  const mainArrive = mainVue.arrive || mainVue.cle !== cleMain;
+  const mainEnRoute = mainArrive || mainRendue === cleMain;
+  useEffect(() => {
+    if (!mainArrive) return undefined;
+    const timer = setTimeout(
+      () => setMainVue((v) => (v.cle === cleMain ? { ...v, arrive: false } : v)),
+      DOUBLE_APPUI_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [mainArrive, cleMain]);
   const [attenteJet, setAttenteJet] = useState(null);
   const attenteCourante = attenteJet && attenteJet.cle === cleMain ? attenteJet : null;
   const jetAttendu = attenteCourante
@@ -388,7 +452,7 @@ export function GLProjectionCommande({
   const plateauArme = !!chasse?.fouilleMode;
   const sondeArmee = plateauArme && !!chasse?.sondeMode;
   const fouilleArmee = plateauArme && !sondeArmee;
-  const libre = ouverte && !questionOuverte && !enAttenteDuJet && !enTrouvaille;
+  const libre = ouverte && !questionOuverte && !enAttenteDuJet && !enTrouvaille && !mainEnRoute;
   const sondeProposee = libre && geste === 'sonder';
   const fouilleOuverte = libre && geste === 'fouiller';
   useEffect(() => {
@@ -502,6 +566,18 @@ export function GLProjectionCommande({
   // répond) ; sans rôles du jour, une équipe de cinq.
   const effectifDuJour = Number(vue?.effectif) || 5;
 
+  // « Nous avons fini » touché alors qu'il reste des fouilles : on le dit, un second toucher passe
+  // la main. Sans lui, le bouton revient seul.
+  const fouillesOubliees =
+    (geste === 'fouiller' || geste === 'sonder') && fouillesRestantes > 0 ? fouillesRestantes : 0;
+  const [finDite, setFinDite] = useState(null);
+  const finAConfirmer = !!finDite && finDite.cle === cleMain && fouillesOubliees > 0;
+  useEffect(() => {
+    if (!finDite) return undefined;
+    const timer = setTimeout(() => setFinDite(null), FIN_A_CONFIRMER_MS);
+    return () => clearTimeout(timer);
+  }, [finDite]);
+
   // « Reprendre la question » : seulement si la question reste posée sans que la commande la tienne.
   const aReprendre = ouverte && geste === 'reprendre' && !questionOuverte && !enCours;
   const [repriseMontree, setRepriseMontree] = useState(false);
@@ -521,7 +597,11 @@ export function GLProjectionCommande({
   let corps = null;
   // Tant que le compte du prof n'a pas lu le tour, aucun geste ne s'affiche (jamais un bouton
   // grisé en attendant) ; après un jet, rien tant que les dés et le pion ne sont pas joués.
-  if (enAttenteDuJet || (!tourApi.tour && !questionCase && !questionPage && !questionLecture)) {
+  if (
+    mainEnRoute ||
+    enAttenteDuJet ||
+    (!tourApi.tour && !questionCase && !questionPage && !questionLecture)
+  ) {
     corps = null;
   } else if (enTrouvaille) {
     corps = (
@@ -680,6 +760,7 @@ export function GLProjectionCommande({
         onClick={() => {
           acquitter();
           setMessage('');
+          setFinDite(null);
           armer?.(true);
         }}
       >
@@ -695,9 +776,29 @@ export function GLProjectionCommande({
   const derniere =
     ordreDuTour.length > 0 && Number(ordreDuTour[ordreDuTour.length - 1]) === Number(teamId);
   const suivante = derniere ? null : equipesQuiSuivent(round, tour?.teams || [])[0] || null;
-  const finJouable = derniere
-    ? finDeLOrdreDuTour({ tenir: gameState?.tenir, round }) === 'voile' && !derniereFinie
-    : !!suivante;
+  const finJouable = derniere ? !derniereFinie : !!suivante;
+  const toucherFini = () => {
+    if (fouillesOubliees && !finAConfirmer) {
+      setFinDite({ cle: cleMain, at: Date.now() });
+      return null;
+    }
+    // Le second toucher d'un double appui ne confirme rien.
+    if (finAConfirmer && Date.now() - finDite.at < DOUBLE_APPUI_MS) return null;
+    setFinDite(null);
+    if (derniere) return onDerniereFinie?.();
+    return agir(async () => {
+      const passee = await tourApi.equipeSuivante({ equipeAttendue: Number(teamId) });
+      if (passee) setMainRendue(cleMain);
+      return passee;
+    });
+  };
+  const suiteDeLaFin = () => {
+    if (finAConfirmer) return `Il reste ${fouillesEnMots(fouillesOubliees)}`;
+    if (!derniere) return texteMainA(suivante.name);
+    return finDeLOrdreDuTour({ tenir: gameState?.tenir, round }) === 'voile'
+      ? TEXTE_PUIS_LE_VOILE
+      : TEXTE_PUIS_LA_SUITE;
+  };
   const fin =
     tourApi.tour && fini && finJouable && libre && !fouilleArmee ? (
       <div className="gl-projection-commande__fin" data-testid="gl-projection-commande-fin">
@@ -707,17 +808,11 @@ export function GLProjectionCommande({
           className="gl-projection-commande__geste"
           data-geste="fini"
           disabled={occupe}
-          onClick={() =>
-            derniere
-              ? onDerniereFinie?.()
-              : agir(() => tourApi.equipeSuivante({ equipeAttendue: Number(teamId) }))
-          }
+          onClick={toucherFini}
         >
-          {TEXTE_NOUS_AVONS_FINI}
+          {finAConfirmer ? TEXTE_FINIR_QUAND_MEME : TEXTE_NOUS_AVONS_FINI}
         </GLButton>
-        <p className="gl-projection-commande__suite">
-          {derniere ? TEXTE_PUIS_LE_VOILE : texteMainA(suivante.name)}
-        </p>
+        <p className="gl-projection-commande__suite">{suiteDeLaFin()}</p>
       </div>
     ) : null;
 

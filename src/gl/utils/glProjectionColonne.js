@@ -277,6 +277,25 @@ export function fouillesDeLEquipeActive(team, round) {
   return { n, nom: n > 1 ? `${n} fouilles restantes` : `${n} fouille restante` };
 }
 
+/**
+ * Le tour lu, avec les fouilles que la réponse de la dernière fouille a données (`useGlChasse`,
+ * `fouillesApres`) tant qu'aucune lecture demandée après elle n'est arrivée : le bouton, la pastille
+ * et le bandeau disent alors le même nombre, tout de suite.
+ *
+ * @param {object|null} tour `GET /tenir/tour`
+ * @param {number|null} luA instant où cette lecture a été demandée (ms)
+ * @param {{ teamId: number, fouilles: object, at: number }|null} apres
+ */
+export function tourAvecFouilles(tour, luA, apres) {
+  if (!tour?.teams || !apres?.fouilles || !(apres.at > (Number(luA) || 0))) return tour;
+  return {
+    ...tour,
+    teams: tour.teams.map((t) =>
+      memeId(t?.id, apres.teamId) ? { ...t, fouilles: apres.fouilles } : t,
+    ),
+  };
+}
+
 /** L'équipe qui joue après l'équipe active (mention « ensuite »), ou `null`. */
 export function equipeEnsuite(round, teams = []) {
   return equipesQuiSuivent(round, teams)[0] || null;
