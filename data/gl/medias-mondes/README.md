@@ -28,11 +28,11 @@ image qui remplace garde donc sa clé, et l'application l'affiche aux mêmes end
 | `joie_savane_balade-matriarche-suricates` | Fond du monde de la savane, camp et péripétie |
 | `joie_sahara_oasis-baignade-glissade` | Fond du monde du Sahara, camp et péripétie |
 | `joie_foret_pluie-de-feuilles_avec-licorne` | Fond du monde de la forêt caducifoliée, camp et péripétie (31/12/2026) |
-| `joie_pouvoir-licorne_purifier-l-eau`, `joie_pouvoir-gnome_faire-jaillir-la-vie` | Pas encore posées : prévues pour la page « Le monde » (`docs/prompts/gl-images-retouches.md`) |
+| `joie_pouvoir-licorne_purifier-l-eau`, `joie_pouvoir-gnome_faire-jaillir-la-vie` | Page « Le monde », posées par leur adresse (31/12/2026) : après un remplacement, remettre l'image dans la page |
 | `intro_01_la-boite` | Intro : la boîte. La phrase du couvercle est composée après, en Reenie Beanie (main du copiste) |
 | `intro_03_le-carnet-de-selene`, `intro_08_le-carnet-dans-la-savane` | Intro : le carnet, puis les pages perdues |
 | `intro_09_la-traversee-des-biomes` | Intro : la dernière image |
-| `plateau-1_tropiques-africains`, `plateau-2_sahara-mediterranee`, `plateau-3_forets-landes-atlantiques`, `plateau-4_fond` | Fond des quatre plateaux, avec onze indices peints (30/12/2026). Mêmes proportions que l'image remplacée, bande transparente comprise : cases, zones et voile sont en fractions de l'image, **ne jamais rogner** |
+| `plateau-1_tropiques-africains`, `plateau-2_sahara-mediterranee`, `plateau-3_forets-landes-atlantiques`, `plateau-4_fond` | Fond des quatre plateaux, avec onze indices peints (30/12/2026). Sur le premier, les sept calaos ont les couleurs du calao à casque noir (31/12/2026). Mêmes proportions que l'image remplacée, bande transparente comprise : cases, zones et voile sont en fractions de l'image, **ne jamais rogner** |
 
 ## Le remplacement
 
