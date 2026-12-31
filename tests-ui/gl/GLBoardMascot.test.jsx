@@ -168,12 +168,13 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
       />,
     );
     expect(container.querySelector('.gl-fanion')).toHaveClass('gl-fanion--gauche');
-    // Pied du pion à 64,5 px du haut : la hampe (90 px d'ordinaire) s'arrête 3 px sous le bord.
+    // Pied à 64,5 px du haut, descendu de 33 px (l'équipe nommée est plus grande) : la hampe, plus
+    // longue d'ordinaire, s'arrête sous la bordure peinte (34,4 px).
     expect(
       parseFloat(
         screen.getByTestId('gl-board-mascot-fanion').style.getPropertyValue('--gl-fanion-h'),
       ),
-    ).toBeLessThanOrEqual(62);
+    ).toBeLessThanOrEqual(64);
   });
 
   test('au départ, les petits fanions flottent vers l’extérieur du groupe', () => {
@@ -239,6 +240,64 @@ describe('GLBoardMascot — figurine (`figurine`)', () => {
     expect(racine.style.getPropertyValue('--gl-pion-l')).toBe('63px');
     // Fanion : à l'échelle au-delà de 930 px de plateau, jamais plus petit.
     expect(racine.style.getPropertyValue('--gl-fanion-k')).toBe('1.00');
+  });
+
+  test('debout sur sa case en marche comme à l’arrivée ; l’équipe nommée un peu plus grande', () => {
+    const pion = (props) => {
+      const { container, unmount } = render(
+        <GLBoardMascot {...baseProps} team={equipe} largeurPx={60} {...props} />,
+      );
+      const racine = container.querySelector('[data-gl-board-mascot]');
+      const lu = {
+        ancre: container.querySelector('.visit-map-mascot-inner').style.transform,
+        largeur: racine.style.getPropertyValue('--gl-pion-l'),
+        fanion: racine.style.getPropertyValue('--gl-fanion-k'),
+      };
+      unmount();
+      return lu;
+    };
+    const marche = pion({ figurine: true });
+    const arret = pion({ figurine: true, motion: { snapCenter: true } });
+    expect(arret.ancre).toBe(marche.ancre);
+    expect(arret.ancre).toContain('-100%');
+    expect(marche.largeur).toBe('60px');
+    expect(pion({ figurine: true, nomme: true })).toMatchObject({
+      largeur: '69px',
+      fanion: '1.00',
+    });
+    // Hors « Tenir » : centrée sur le repère à l'arrivée, comme avant.
+    expect(pion({ motion: { snapCenter: true } }).ancre).toContain('-50%, -50%');
+  });
+
+  test('le nom monte au-dessus d’une équipe voisine, et ne change de côté que s’il tient entier', () => {
+    const hampe = (props) => {
+      const { unmount } = render(
+        <GLBoardMascot
+          {...baseProps}
+          team={{ ...equipe, name: 'Les Lanternes de mousse' }}
+          figurine
+          nomme
+          position={{ xp: 13, yp: 85 }}
+          largeurPx={38}
+          plateau={{ largeur: 376, hauteur: 210 }}
+          {...props}
+        />,
+      );
+      const fanion = screen.getByTestId('gl-board-mascot-fanion');
+      const lu = {
+        h: parseInt(fanion.style.getPropertyValue('--gl-fanion-h'), 10),
+        gauche: fanion.classList.contains('gl-board-mascot__fanion--gauche'),
+        nom: fanion.textContent,
+      };
+      unmount();
+      return lu;
+    };
+    const seul = hampe({ voisins: [] });
+    const entoure = hampe({ voisins: [{ xp: 26, yp: 74, eventail: null }] });
+    expect(entoure.h).toBeGreaterThan(seul.h);
+    // À gauche, il n'y a pas la place du nom.
+    expect(entoure.gauche).toBe(false);
+    expect(entoure.nom).toBe('Les Lanternes de mousse');
   });
 
   test('hors « Tenir » ou interrupteur coupé : les pilules d’aujourd’hui', () => {

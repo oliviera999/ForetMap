@@ -82,7 +82,7 @@ Le tour d'une équipe, dans l'ordre :
 
 1. **Lancer les dés** · Gestionnaire (« Lancer le dé » après une case Souffle) : un seul toucher quand l'application
    tire les dés, la saisie des faces avec de vrais dés. Les dés roulent sur la tablette ; leurs faces suffisent, rien ne s'écrit dessous.
-   La mascotte avance ensuite de case en case, la carte dit où elle arrive (« Vous avancez de 7 cases : … »), et la
+   La carte passe en grand, la mascotte avance de case en case, puis l'écran reprend sa place : la carte du moment dit où elle arrive (« Vous avancez de 7 cases : … »), et la
    case d'arrivée s'applique :
    - case **Trame** : une gemme à chaque membre ;
    - case **Souffle** : au prochain tour, l'équipe ne lance qu'un dé (rien d'autre) ;
@@ -100,7 +100,7 @@ Le tour d'une équipe, dans l'ordre :
 4. **Fouiller** · Éclaireuse ou Éclaireur (« Éclaireuse ou Éclaireur, à toi »). Deux fouilles par tour (une seule
    sous le voile). L'équipe lit les indices sur la carte de fouille (ceux des pages qui dorment encore, numérotés ;
    « Arrêter de fouiller » reste en vue),
-   puis la carte dit « Touchez le paysage. » : l'équipe touche le dessin où l'un d'eux mène ; l'oiseau vole jusqu'au point touché et y laisse une plume :
+   puis « Touchez le paysage. », et le plateau passe en grand : l'équipe touche le dessin où l'un d'eux mène ; l'oiseau vole jusqu'au point touché et y laisse une plume :
    - à côté : « froid », « tiède » ou « chaud » ;
    - dans une zone : une question. Juste : **la page est trouvée**. « Pas encore » : rien n'est perdu, et une piste
      s'ouvre par-dessus la carte (la fiche de l'espèce ou le mot du glossaire où lire la réponse), puis « Revenir au
@@ -230,7 +230,8 @@ a la main : un élève vient au tableau (souris sans fil, ou tableau interactif)
   sonde restantes restent au-dessus.
 
 Les boutons de la projection sont en haut de la colonne de droite : le plateau se touche en entier. À un jet, la
-projection montre d'abord les dés, puis le total, puis le pion qui avance, et seulement ensuite le geste suivant.
+projection montre d'abord les dés, puis le total, puis le pion qui avance, et seulement ensuite le geste suivant. Le
+plateau passe en grand le temps du déplacement ou de la fouille ; hors d'une fouille, un clic l'agrandit ou le réduit.
 
 **Vos gestes au tableau**, en appui long d'une seconde (un anneau se remplit, « Maintenir une seconde » dessous ;
 relâché avant, rien ne part) : « Ouvrir le tour », « À vous de jouer », « Lancer le dé gris » (après « Nous avons fini »

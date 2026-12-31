@@ -60,8 +60,9 @@ export function lazyAvecReprise(charger, options) {
  * `Composant.precharger()` lance le chargement (sans jamais lever) et rend une promesse.
  * @param {() => Promise<{ default: import('react').ComponentType<any> }>} charger
  * @param {Parameters<typeof importerAvecReprise>[1]} [options]
+ * @param {import('react').ComponentType<any>} [repli] ce qui s'affiche après un échec définitif
  */
-export function morceauADemande(charger, options) {
+export function morceauADemande(charger, options, repli = GLMorceauIndisponible) {
   let charge = null;
   let enCours = null;
   const charger1 = () => {
@@ -79,7 +80,7 @@ export function morceauADemande(charger, options) {
     }
     return enCours;
   };
-  const Paresseux = lazy(() => charger1().catch(() => ({ default: GLMorceauIndisponible })));
+  const Paresseux = lazy(() => charger1().catch(() => ({ default: repli })));
   function Morceau(props) {
     // Choisi une fois pour toutes au montage : passer de `Paresseux` au composant chargé sur un
     // rendu suivant changerait le type de l'élément et remonterait le panneau (état perdu).

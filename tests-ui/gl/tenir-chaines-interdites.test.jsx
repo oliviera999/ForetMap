@@ -1,5 +1,6 @@
-import { describe, test, expect, vi } from 'vitest';
+import { beforeAll, describe, test, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
+import { GLKraaWitnessADemande } from '../../src/gl/components/glMorceauxADemande.js';
 import { GLTenirEcranEquipe } from '../../src/gl/components/tenir/GLTenirEcranEquipe.jsx';
 import { GLCarnetClasseView } from '../../src/gl/components/tenir/GLCarnetClasseView.jsx';
 import { GLPeripetieOverlay } from '../../src/gl/components/tenir/GLPeripetieOverlay.jsx';
@@ -166,6 +167,9 @@ const chasse = {
   ouvrir: vi.fn(),
   tenir: vi.fn(),
 };
+
+// L'oiseau se charge juste après la carte : ces tests le veulent dès le premier rendu.
+beforeAll(() => GLKraaWitnessADemande.precharger());
 
 describe('chaînes interdites côté élève (spec § 2)', () => {
   test('carnet, question, calques, péripétie, bulle d’Olu, paramètres de sort', () => {

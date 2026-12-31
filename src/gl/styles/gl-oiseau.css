@@ -1,0 +1,143 @@
+/*
+ * L'oiseau témoin sur la table de jeu (`GLKraaWitness` avec `table`) : son vol, son ombre, sa
+ * taille. La silhouette d'avant (interrupteur coupé) reste dans `gl-tenir.css`, dont ce fichier
+ * reprend la base `.gl-kraa` : les sélecteurs portent les deux classes, l'ordre de chargement des
+ * feuilles ne compte pas.
+ */
+.gl-kraa.gl-kraa--table {
+  left: var(--gl-kraa-x);
+  top: var(--gl-kraa-y);
+  width: clamp(4.5rem, 10%, 10rem);
+  height: auto;
+  aspect-ratio: 1;
+  /* Les pattes sont à 4 % du bas de l'image : elles touchent le point fouillé. */
+  transform: translate(-50%, -96%);
+}
+/* La silhouette de repli remplit son dessin : plus petite que le personnage du pack. */
+.gl-kraa.gl-kraa--table:not(.gl-kraa--pack) {
+  width: clamp(2.75rem, 6%, 6rem);
+}
+/* En l'air et pendant son verdict, il passe devant les pions et les fanions ; puis derrière. */
+.gl-kraa.gl-kraa--table:is(.is-vol, .is-playing) {
+  z-index: 12;
+}
+.gl-kraa.gl-kraa--table.is-attente {
+  visibility: hidden;
+}
+
+/* Son premier vol : aucun perchoir d'où partir, il arrive de la gauche en regardant devant
+   lui. `translate` s'ajoute au `transform` de la boîte. */
+.gl-kraa.gl-kraa--table.is-entree {
+  animation: gl-kraa-entree 0.9s ease-out;
+  transition: none;
+}
+@keyframes gl-kraa-entree {
+  from {
+    opacity: 0;
+    translate: -260% -40%;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+/* L'arc : il monte la première moitié du vol, redescend la seconde. Une transition, pas une
+   animation : un second verdict le reprend là où il est. */
+.gl-kraa__arc,
+.gl-kraa__regard,
+.gl-kraa__sprite {
+  position: absolute;
+  inset: 0;
+}
+.gl-kraa__arc {
+  transition: transform 0.45s cubic-bezier(0.45, 0, 0.75, 0.55);
+}
+.gl-kraa.is-monte .gl-kraa__arc {
+  transform: translateY(calc(-1 * var(--gl-kraa-arc, 0%))) scale(1.18);
+  transition-timing-function: cubic-bezier(0.25, 0.45, 0.55, 1);
+}
+/* Une lueur derrière lui, le temps du vol et du verdict : un oiseau noir se perd sur la forêt. */
+.gl-kraa__arc::before {
+  content: '';
+  position: absolute;
+  inset: -4% -8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--gl-parchemin) 25%, transparent);
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+.gl-kraa:is(.is-vol, .is-playing) .gl-kraa__arc::before {
+  opacity: 0.6;
+}
+/* Le regard : le pack et la silhouette regardent à droite. */
+.gl-kraa--gauche .gl-kraa__regard {
+  transform: scaleX(-1);
+}
+/* Le corps se couche dans le sens du vol, et se redresse en se posant. */
+.gl-kraa__sprite,
+.gl-kraa--table .gl-kraa__svg {
+  transform-origin: 50% 70%;
+  transition: rotate 0.25s ease-out;
+}
+.gl-kraa.is-vol .gl-kraa__sprite {
+  rotate: 16deg;
+}
+
+/* Le personnage remplit sa boîte (la coquille commune a ses propres tailles, en px), net sous le
+   zoom du plateau : pas de filtre, donc pas de calque peint à l'échelle 1. */
+.gl-kraa__sprite :is(.visit-map-mascot-spritesheet-shell, .visit-map-mascot-sprite-cut) {
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+/* Le moteur de rendu montre un dessin de repli le temps de son chargement : jamais ici. */
+.gl-kraa__sprite > svg,
+.gl-kraa__sprite .visit-map-mascot-static {
+  display: none;
+}
+
+/* L'ombre reste au sol, sous lui : plus petite et plus pâle quand il est haut. */
+.gl-kraa__ombre {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 46%;
+  height: 9%;
+  border-radius: 50%;
+  background: var(--gl-ombre);
+  opacity: 0.5;
+  transform: translateX(-50%);
+  transition:
+    transform 0.45s ease-in,
+    opacity 0.45s ease-in;
+}
+.gl-kraa.is-monte .gl-kraa__ombre {
+  opacity: 0.3;
+  transform: translateX(-50%) scale(0.6);
+  transition-timing-function: ease-out;
+}
+
+/* La silhouette de repli bat des ailes ; elle n'a pas d'images. */
+.gl-kraa.is-vol .gl-kraa__aile {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: gl-kraa-bat 0.2s ease-in-out infinite alternate;
+}
+@keyframes gl-kraa-bat {
+  to {
+    transform: scaleY(-0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-kraa.gl-kraa--table.is-entree,
+  .gl-kraa.is-vol .gl-kraa__aile {
+    animation: none;
+  }
+  .gl-kraa.gl-kraa--table,
+  .gl-kraa__arc,
+  .gl-kraa__arc::before,
+  .gl-kraa__sprite,
+  .gl-kraa__ombre {
+    transition: none;
+  }
+}

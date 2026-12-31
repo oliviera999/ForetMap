@@ -1,3 +1,4 @@
+import '../styles/gl-grand-plateau.css';
 import { useEffect, useMemo } from 'react';
 import { useGlMapOverlaySettings } from '../context/GlMapOverlaySettingsContext.jsx';
 import { resolveMapOverlayCssVariables } from '../../shared/mapOverlayTypography.js';
@@ -9,9 +10,18 @@ const EMPTY_FIT = { offsetX: 0, offsetY: 0, width: 0, height: 0 };
 /**
  * Boutons zoom superposés au plateau (mêmes gestes que la Visite : +, −, recentrer).
  * `recentrerSeul` : un seul bouton « Recentrer », avec son nom (écran d'équipe : on zoome au
- * pincement ou à la molette, le bouton ne sert qu'à revenir à la vue d'ensemble).
+ * pincement ou à la molette, le bouton ne sert qu'à revenir à la vue de repos).
+ * `offreTout` : la vue de repos remplit le cadre ; le même bouton montre alors toute la carte.
  */
-function GLBoardZoomControls({ onZoomIn, onZoomOut, onReset, recentrerSeul = false }) {
+function GLBoardZoomControls({
+  onZoomIn,
+  onZoomOut,
+  onReset,
+  recentrerSeul = false,
+  offreTout = false,
+}) {
+  const nomDuRetour = offreTout ? 'Voir toute la carte' : 'Recentrer le plateau';
+  const signe = offreTout ? '⊖' : '⊡';
   const stop = (event, fn) => {
     event.stopPropagation();
     fn?.();
@@ -22,11 +32,13 @@ function GLBoardZoomControls({ onZoomIn, onZoomOut, onReset, recentrerSeul = fal
         <button
           type="button"
           className="gl-board-zoom-btn gl-board-zoom-btn--nomme"
-          aria-label="Recentrer le plateau"
+          aria-label={nomDuRetour}
           onClick={(e) => stop(e, onReset)}
         >
-          <span aria-hidden="true">⊡</span>
-          <span className="gl-board-zoom-btn__mot">Recentrer</span>
+          <span aria-hidden="true">{signe}</span>
+          <span className="gl-board-zoom-btn__mot">
+            {offreTout ? 'Toute la carte' : 'Recentrer'}
+          </span>
         </button>
       </div>
     );
@@ -52,10 +64,10 @@ function GLBoardZoomControls({ onZoomIn, onZoomOut, onReset, recentrerSeul = fal
       <button
         type="button"
         className="gl-board-zoom-btn"
-        aria-label="Recentrer le plateau"
+        aria-label={nomDuRetour}
         onClick={(e) => stop(e, onReset)}
       >
-        ⊡
+        {signe}
       </button>
     </div>
   );
@@ -72,6 +84,8 @@ function GLBoardZoomControls({ onZoomIn, onZoomOut, onReset, recentrerSeul = fal
  * @param {boolean} [props.showZoomControls=false] boutons +/−/recentrer superposés.
  * @param {'complet'|'recentrer'} [props.zoomControls='complet'] `recentrer` : le seul bouton
  *   « Recentrer » (présentation `tenir` du plateau).
+ * @param {{ offreTout: boolean, recentrer: () => void }|null} [props.camera] vue de repos remplie
+ *   (`useGlCameraDuPlateau`) : la même peinture, floue et sombre, prolonge la carte derrière elle.
  */
 export function GLPctMapCanvas({
   imageUrl,
@@ -88,6 +102,7 @@ export function GLPctMapCanvas({
   markerSizePercent: markerSizePercentProp,
   showZoomControls = false,
   zoomControls = 'complet',
+  camera = null,
   children,
 }) {
   const containerRef = mapGestures?.containerRef;
@@ -163,6 +178,13 @@ export function GLPctMapCanvas({
         onMapClick(pct, event);
       }}
     >
+      {camera && imageUrl ? (
+        <div
+          className="gl-board-prolongement"
+          aria-hidden="true"
+          style={{ '--gl-prolongement': `url(${JSON.stringify(imageUrl)})` }}
+        />
+      ) : null}
       <div ref={worldRef} className="gl-board-world">
         <div className="gl-board-fit-layer" style={fitLayerStyleWithScale}>
           <img
@@ -181,7 +203,8 @@ export function GLPctMapCanvas({
           recentrerSeul={zoomControls === 'recentrer'}
           onZoomIn={() => mapGestures.zoomBy(1.2)}
           onZoomOut={() => mapGestures.zoomBy(0.84)}
-          onReset={() => mapGestures.fitMapAnimated?.()}
+          offreTout={camera?.offreTout === true}
+          onReset={() => (camera ? camera.recentrer() : mapGestures.fitMapAnimated?.())}
         />
       ) : null}
     </div>

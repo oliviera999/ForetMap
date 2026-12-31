@@ -25,6 +25,23 @@ describe('collectSpriteCutFrameUrls', () => {
     expect(urls).toEqual(['/a.png', '/b.png', '/c.png']);
   });
 
+  it('se limite aux états demandés', () => {
+    const cut = { stateFrames: { idle: { srcs: ['/a.png'] }, dig: { srcs: ['/d.png'] } } };
+    expect(collectSpriteCutFrameUrls(cut, ['idle', 'absent'])).toEqual(['/a.png']);
+  });
+
+  it('charge d’abord les poses du premier pas, quel que soit l’ordre du pack', () => {
+    const urls = collectSpriteCutFrameUrls({
+      stateFrames: {
+        dance: { srcs: ['/danse.png'] },
+        walking: { srcs: ['/marche.png'] },
+        angry: { srcs: ['/colere.png'] },
+        idle: { srcs: ['/repos.png'] },
+      },
+    });
+    expect(urls).toEqual(['/repos.png', '/marche.png', '/danse.png', '/colere.png']);
+  });
+
   it('tolère un pack vide ou mal formé', () => {
     expect(collectSpriteCutFrameUrls(null)).toEqual([]);
     expect(collectSpriteCutFrameUrls({})).toEqual([]);
@@ -284,6 +301,27 @@ describe('VisitMapMascotSpriteCut', () => {
     await waitFor(() => {
       expect(container.querySelector('img')?.getAttribute('src')).toBe('/inspect-0.png');
     });
+  });
+
+  it('avant la première image : `attente` si elle est donnée, sinon la silhouette', () => {
+    vi.stubGlobal('Image', class {}); // jamais chargée
+    const props = { mascotId: 'test-cut', mascotState: VISIT_MASCOT_STATE.IDLE };
+    const fallback = <span data-testid="fallback">fb</span>;
+    const silhouette = render(
+      <VisitMapMascotSpriteCut {...props} mascotConfig={pack} fallback={fallback} />,
+    );
+    expect(silhouette.queryByTestId('fallback')).toBeTruthy();
+    silhouette.unmount();
+    const vide = render(
+      <VisitMapMascotSpriteCut {...props} mascotConfig={pack} fallback={fallback} attente={null} />,
+    );
+    expect(vide.queryByTestId('fallback')).toBeNull();
+    vide.unmount();
+    // Un pack sans image garde sa silhouette : ce n'est plus une attente.
+    const casse = render(
+      <VisitMapMascotSpriteCut {...props} mascotConfig={null} fallback={fallback} attente={null} />,
+    );
+    expect(casse.queryByTestId('fallback')).toBeTruthy();
   });
 
   it('ne remonte pas le conteneur sprite via une key d’état', async () => {

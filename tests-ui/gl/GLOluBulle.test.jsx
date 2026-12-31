@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const imgMock = vi.fn(() => null);
 vi.mock('../../src/gl/assets/index.js', async (importOriginal) => {
@@ -18,7 +18,7 @@ vi.mock('../../src/gl/hooks/useGlNarrator.js', () => ({
 import {
   GLOluBulle,
   GL_OLU_PORTRAIT,
-  OLU_MEDAILLON_PX,
+  OLU_MEDAILLON,
 } from '../../src/gl/components/tenir/GLOluBulle.jsx';
 
 /**
@@ -58,25 +58,37 @@ describe('GLOluBulle — Olu en portrait', () => {
     expect(bulle.querySelector('.gl-olu-note__punaise')).not.toBeNull();
     // Avec le médaillon, la phrase seule (lot coherence-1) : le portrait dit qui parle.
     expect(bulle.textContent).toBe('On fouille.');
-    // 72 px sur la tablette.
+    // 72 px au moins, plus grand sur une tablette.
     expect(screen.getByTestId('gl-olu-portrait').style.getPropertyValue('--gl-olu-medaillon')).toBe(
-      `${OLU_MEDAILLON_PX.tablette}px`,
+      OLU_MEDAILLON,
     );
+    expect(OLU_MEDAILLON).toMatch(/^clamp\(72px,/);
   });
 
-  test('sans image : le portrait de repli dans son cercle', () => {
+  test('sans image : le portrait de repli dans son cercle, une fois la médiathèque lue', async () => {
     render(<GLOluBulle line={line} table />);
     const medaillon = screen.getByTestId('gl-olu-medaillon');
-    expect(medaillon).toHaveAttribute('data-repli', 'true');
+    // Le temps de lire l'index : la place, vide ; jamais un autre renard avant le bon.
+    expect(medaillon).toHaveAttribute('data-attente', 'true');
+    expect(medaillon).toBeEmptyDOMElement();
+    await waitFor(() => expect(medaillon).toHaveAttribute('data-repli', 'true'));
+    expect(medaillon).not.toHaveAttribute('data-attente');
     expect(medaillon).toHaveClass('gl-olu-medaillon--repli');
     expect(medaillon.querySelector('.gl-olu-medaillon__mascotte')).not.toBeNull();
   });
 
-  test('en projection : 112 px', () => {
+  test('image qui ne s’ouvre pas : le portrait de repli, pas une image cassée', () => {
+    imgMock.mockImplementation((cle) => (cle === GL_OLU_PORTRAIT ? '/uploads/olu.webp' : null));
+    render(<GLOluBulle line={line} table />);
+    const medaillon = screen.getByTestId('gl-olu-medaillon');
+    fireEvent.error(medaillon.querySelector('img'));
+    expect(medaillon).toHaveAttribute('data-repli', 'true');
+    expect(medaillon.querySelector('img[src="/uploads/olu.webp"]')).toBeNull();
+  });
+
+  test('en projection : la forme de la bande', () => {
     render(<GLOluBulle line={line} table surface="projection" />);
-    const portrait = screen.getByTestId('gl-olu-portrait');
-    expect(portrait).toHaveClass('gl-olu-portrait--projection');
-    expect(portrait.style.getPropertyValue('--gl-olu-medaillon')).toBe('112px');
+    expect(screen.getByTestId('gl-olu-portrait')).toHaveClass('gl-olu-portrait--projection');
   });
 
   test('Olu figé : rien, ni médaillon ni note', () => {
@@ -192,9 +204,11 @@ describe('GLOluBulle — un seul médaillon (DEC-196)', () => {
     expect(new Set(imgMock.mock.calls.map(([cle]) => cle))).toEqual(new Set([GL_OLU_PORTRAIT]));
   });
 
-  test.each(lignes)('%s, aucune image : le portrait actuel en repli', (_nom, ligne) => {
+  test.each(lignes)('%s, aucune image : le portrait actuel en repli', async (_nom, ligne) => {
     imgMock.mockImplementation(() => null);
     render(<GLOluBulle line={ligne} table />);
-    expect(screen.getByTestId('gl-olu-medaillon')).toHaveAttribute('data-repli', 'true');
+    await waitFor(() =>
+      expect(screen.getByTestId('gl-olu-medaillon')).toHaveAttribute('data-repli', 'true'),
+    );
   });
 });

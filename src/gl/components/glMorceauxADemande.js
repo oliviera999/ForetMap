@@ -23,6 +23,11 @@ const nomme = (charger, nom) => morceauADemande(() => charger().then((m) => ({ d
 
 // Panneaux qui s'ouvrent par-dessus la table.
 export const GLQcmPopoverADemande = nomme(() => import('./GLQcmPopover.jsx'), 'GLQcmPopover');
+// L'effet d'une case : la console du prof et le jeu classique, jamais la tablette de « Tenir ».
+export const GLMarkerEffectPopoverADemande = nomme(
+  () => import('./GLMarkerEffectPopover.jsx'),
+  'GLMarkerEffectPopover',
+);
 export const GLZoneContentPopoverADemande = nomme(
   () => import('./GLZoneContentPopover.jsx'),
   'GLZoneContentPopover',
@@ -66,6 +71,19 @@ export const GLSpellCastResultPopoverADemande = nomme(
 );
 export const GLProfileModalADemande = nomme(() => import('./GLProfileModal.jsx'), 'GLProfileModal');
 export const GLIntroOverlayADemande = nomme(() => import('./GLIntroOverlay.jsx'), 'GLIntroOverlay');
+// Le décor du plateau : le moteur des petits gestes et l'oiseau témoin arrivent juste après la carte.
+// Rien d'utile au jeu n'en dépend : un échec de chargement ne montre rien.
+const SansRien = () => null;
+const decor = (charger, nom) =>
+  morceauADemande(() => charger().then((m) => ({ default: m[nom] })), undefined, SansRien);
+export const GLVieDesMascottesADemande = decor(
+  () => import('./GLVieDesMascottes.jsx'),
+  'GLVieDesMascottes',
+);
+export const GLKraaWitnessADemande = decor(
+  () => import('./tenir/GLKraaWitness.jsx'),
+  'GLKraaWitness',
+);
 // L'éditeur du plateau (prof, mode édition) : trois pièces du même module, un seul chargement.
 const chargerEditeurDuPlateau = () => import('./GLPlateauMapEditor.jsx');
 export const GLPlateauMapEditorProviderADemande = nomme(
@@ -134,6 +152,7 @@ export const MORCEAUX_DE_LA_TABLETTE = Object.freeze([
 /** Les panneaux d'un compte d'élève (même plateau, mêmes panneaux, plus les siens). */
 export const MORCEAUX_DU_COMPTE = Object.freeze([
   ...MORCEAUX_DE_LA_TABLETTE,
+  GLMarkerEffectPopoverADemande,
   GLLoreGlossaryPopoverADemande,
   GLSpellPopoverADemande,
   GLSpellCastResultPopoverADemande,

@@ -5,10 +5,10 @@
  * Résout un déclencheur (donnée du pack) en une **action** produit-agnostique
  * `{ state, durationMs, dialog, everyMs }`, puis l'exécute via des primitives fournies
  * par le produit (`playState`, `showDialog`). FM fournit `triggerMascotTransientState`
- * mono-mascotte ; GL fournit `triggerTransient` lié à une équipe.
+ * mono-mascotte ; GL joue ces actions dans les gestes du plateau.
  *
  * @see src/shared/mascot/visitMascotCustomBehaviors.js (extraction) ·
- *   src/hooks/useAmbientMascotBehavior.js · src/gl/hooks/useGLBoardAmbientBehavior.js
+ *   src/hooks/useAmbientMascotBehavior.js · src/gl/hooks/useGLMascottesVivantes.js
  */
 import {
   getPeriodicTriggers,
