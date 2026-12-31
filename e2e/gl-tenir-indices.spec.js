@@ -72,7 +72,15 @@ async function attendre(page, verif, timeout = 60_000) {
 /** Touche le plateau au point normalisé `p` (fouille). */
 async function toucher(page, p) {
   const plateau = page.getByTestId('gl-tenir-plateau');
-  const image = await plateau.locator('.gl-board-fit-layer img').first().boundingBox();
+  const lire = () => plateau.locator('.gl-board-fit-layer img').first().boundingBox();
+  // La carte passe en grand quand la fouille s'arme : on la touche une fois immobile.
+  let image = await lire();
+  await expect(async () => {
+    const avant = image;
+    await page.waitForTimeout(150);
+    image = await lire();
+    expect(image).toEqual(avant);
+  }).toPass({ timeout: 10_000 });
   await page.mouse.click(image.x + image.width * p.x, image.y + image.height * p.y);
 }
 
