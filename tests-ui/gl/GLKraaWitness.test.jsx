@@ -272,5 +272,8 @@ describe('glOiseauTemoin — les images et la trajectoire', () => {
     expect(arcDuVol(bas, { x: 0.2, y: 0.8 })).toBe(50);
     // En haut du plateau, l'arc se tasse au lieu de sortir du cadre.
     expect(arcDuVol({ x: 0.1, y: 0.2 }, { x: 0.9, y: 0.2 })).toBe(15);
+    // La bordure de pierre est hors du cadre : la place se compte sous elle.
+    expect(arcDuVol({ x: 0.1, y: 0.4 }, { x: 0.9, y: 0.4 }, 0.1)).toBe(67);
+    expect(arcDuVol({ x: 0.1, y: 0.02 }, { x: 0.9, y: 0.02 }, 0.1)).toBe(15);
   });
 });

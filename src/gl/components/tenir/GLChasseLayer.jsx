@@ -106,6 +106,7 @@ const centreDePage = (page) => ({
  * @param {Array<{ x_pct: number, y_pct: number }>|null} [props.cheminRecouvert] cases sous le
  *   voile, dans l'ordre (table de jeu)
  * @param {number|null} [props.tourCourant] numéro du tour servi (`null` : rien ne vieillit)
+ * @param {number} [props.haut] bord haut visible du plateau, en %
  * @param {boolean} [props.projection] plateau au tableau : l'étiquette de la dernière fouille
  */
 export function GLChasseLayer({
@@ -116,6 +117,7 @@ export function GLChasseLayer({
   cheminRecouvert = null,
   tourCourant = null,
   projection = false,
+  haut = 0,
 }) {
   const teamColor = useMemo(() => {
     const map = new Map();
@@ -325,6 +327,7 @@ export function GLChasseLayer({
           pack={table ? temoin : null}
           packEntries={table ? temoinCatalogEntries : null}
           attente={table && !catalogueLu}
+          haut={haut}
         />
       </Suspense>
     </>

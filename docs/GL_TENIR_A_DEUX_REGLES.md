@@ -521,6 +521,7 @@ Décisions appliquées par le chantier « interface joueurs » (onze lots, trois
 - Carte en grand et mascottes vivantes (30/12/2026). Décisions d'Oliv :
   - `DEC-207` : la carte remplit son cadre, rognée de sa bordure ; elle passe en plein écran pendant un déplacement et une fouille, ou au toucher.
   - `DEC-208` : au repos, les mascottes et l'oiseau font de petits gestes désynchronisés, sans lien avec le jeu. L'oiseau est un voleur : un objet brillant dans ses images est son butin, pas une page.
+  - `DEC-209` : chaque mascotte a son caractère (rêveur, curieux, joueur, remuant), qui fait revenir ses gestes préférés. Il ne s'écrit nulle part à l'écran et ne change aucune règle.
 
 **Réglages retirés par l'ensemble unifié** : `fouilles_reparation_gnome`, `fouille_sous_voile`, l'option `ressource_peuple` de `cases_positives`, `cartes_vers_cases` (PR 1a) ; le profil `prologue`, `pages_veillee_par_semaine` et `defis_pages_par_semaine` (PR 2) ; `max_health_points` (PR 4 : il a quitté le catalogue, les réglages résolus d'une partie et l'écran des réglages « Tenir »).
 

@@ -466,6 +466,11 @@ repos (elles feraient croire à un évènement) ; `REPERTOIRE_DE_LOISEAU` n'a au
 trouvée ou une bonne réponse se fête ; « pas encore » ne fait réagir personne (le plateau se voit de toute la classe). Rien ne bouge
 pendant une question, une lecture ou une fouille, onglet caché, ni en mouvement réduit.
 
+Chaque mascotte a son **caractère** (`CARACTERES`, `caracteresDesMascottes`) : rêveur, curieux, joueur ou remuant. Il
+multiplie le poids de ses gestes préférés, sans en ajouter un seul à la situation : les états réservés le restent, et
+aucune image de plus ne se charge. Il vient de la mascotte, qui le garde d'une partie à l'autre ; deux équipes d'une
+même partie n'ont le même qu'au-delà de quatre. Un caractère dont le pack n'a aucun geste est écarté. Rien ne s'affiche.
+
 Le moteur (`GLVieDesMascottes`) et l'oiseau (`GLKraaWitness`) se chargent juste après la carte, à la demande : la
 tablette affiche son plateau sans les attendre (`npm run check:bundle`). S'ils ne viennent pas, la partie se joue sans eux.
 
@@ -617,7 +622,8 @@ avec les images de vol de son pack (préchargées par `useImagesDeLOiseau` ; la 
 ombre glissant sur la peinture ; puis
 il se pose et joue 1,6 s l'état du verdict, puis reste perché. Au premier rendu il est déjà posé
 (une page rechargée ne rejoue rien). Toujours `aria-hidden`, sans texte, sans nom, sans bulle,
-sans cri ; Olu se fige pendant le vol et l'état (`freezeOlu`). Mouvement réduit : posé, sans vol
+sans cri ; Olu se fige pendant le vol et l'état (`freezeOlu`). Fouille au ras du haut : il se pose juste assez bas
+pour garder sa tête dans la carte (`--gl-kraa-haut`, bord visible du plateau) ; la plume, elle, marque le point exact. Mouvement réduit : posé, sans vol
 ni état animé.
 
 **Le pack de l'oiseau témoin** (réglage `gameplay.oiseau_temoin_pack_id`, chaîne vide par défaut,

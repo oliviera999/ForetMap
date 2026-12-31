@@ -138,6 +138,14 @@ test('projection : l’oiseau vole sans dessin de repli, le médaillon d’Olu r
     expect(Math.abs(o.x + o.width / 2 - (p.x + x * p.width))).toBeLessThan(4);
     expect(Math.abs(o.y + o.height * 0.96 - (p.y + y * p.height))).toBeLessThan(4);
   }
+
+  // --- Une fouille au ras du haut : il se pose plus bas, sa tête ne sort pas de la carte.
+  await appeler('post', `${partie}/chasse/fouiller`, { teamId: equipe.id, x: 0.5, y: 0.12 });
+  await expect(oiseau).toHaveAttribute('data-phase', 'vol', { timeout: 15_000 });
+  await expect(oiseau).toHaveAttribute('data-phase', 'perche', { timeout: 10_000 });
+  const cadre = await page.locator('.gl-board').first().boundingBox();
+  const enHaut = await oiseau.boundingBox();
+  expect(enHaut.y).toBeGreaterThanOrEqual(cadre.y - 1);
   await expect(page.locator('body')).not.toContainText(/corbeau|kraa/i);
   await context.close();
 });
