@@ -1448,7 +1448,9 @@ function ProjectionEquipe({
         {/* La case, et dessous ce que l'équipe a de particulier, en pictogrammes. */}
         <span className="gl-projection__team-fin">
           <span className="gl-projection__team-case">
-            {NOM_DU_PEUPLE[team.type] ? `${NOM_DU_PEUPLE[team.type]} · ` : ''}
+            {NOM_DU_PEUPLE[team.type] ? (
+              <span className="gl-projection__team-peuple">{NOM_DU_PEUPLE[team.type]} · </span>
+            ) : null}
             {team.auCamp ? 'au camp' : `case ${numeroCase(team.pathIndex) ?? '—'}`}
           </span>
           {mentions.length || fouilles ? (

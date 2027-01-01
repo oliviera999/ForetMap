@@ -9,6 +9,21 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Ajouté — G&L : les deux peuples se voient et se disent
+
+- **Olu annonce la cachette que les Licornes révèlent** : après un « pas encore » Licorne sur une page endormie, « vos
+  yeux de Licornes ont montré l'endroit à toute la caravane », sur la tablette puis à la projection.
+- **La projection dit le peuple de chaque équipe** : « Gnomes · case 12 », « Licornes · au camp ». En projection pilotée,
+  le mot s'efface en 4:3 et à partir de six équipes, où il couperait les noms ; un lecteur d'écran le dit toujours.
+- **Une case Trame dit ce que fait le peuple de l'équipe** après la gemme, sur la carte de la case, la tablette et au
+  journal.
+
+### Corrigé — G&L : textes des peuples
+
+- **La Loupe dit la vérité** : où elle se lance, ce qu'elle fait et quand elle revient.
+- **Migration 457** : les règles et les cases Trame d'une base neuve portent les mêmes textes que la prod. Rien ne change
+  là où ils sont déjà posés.
+
 ### Modifié — G&L : code des défis de la veillée
 
 - Les flèches passent leur point de départ et leurs tirets à la feuille de style par des propriétés, comme le demande le
