@@ -1372,6 +1372,9 @@ const PICTO_DE_MENTION = Object.freeze({
   vent: Object.freeze({ cle: null, repli: '🍃' }),
 });
 
+/** Le peuple d'une équipe, écrit devant sa case ; rien pour une équipe sans peuple. */
+const NOM_DU_PEUPLE = Object.freeze({ gnome: 'Gnomes', unicorn: 'Licornes' });
+
 /**
  * Une équipe, dans l'ordre du tour, sur une ligne : pastille, nom, mentions en pictogrammes, case ;
  * pour l'équipe active, ses fouilles restantes. L'équipe active est cerclée ; un lecteur d'écran
@@ -1445,6 +1448,7 @@ function ProjectionEquipe({
         {/* La case, et dessous ce que l'équipe a de particulier, en pictogrammes. */}
         <span className="gl-projection__team-fin">
           <span className="gl-projection__team-case">
+            {NOM_DU_PEUPLE[team.type] ? `${NOM_DU_PEUPLE[team.type]} · ` : ''}
             {team.auCamp ? 'au camp' : `case ${numeroCase(team.pathIndex) ?? '—'}`}
           </span>
           {mentions.length || fouilles ? (

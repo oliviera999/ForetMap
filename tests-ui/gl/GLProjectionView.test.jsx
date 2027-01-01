@@ -595,7 +595,9 @@ describe('GLProjectionView', () => {
       expect(pastilles[0].querySelector('.gl-mascot-avatar')).not.toBeNull();
       expect(pastilles[0].style.getPropertyValue('--gl-team-color')).toBe('#65a30d');
       // Ce qui la concerne tient en pictogrammes, avec leur nom pour un lecteur d'écran.
-      expect(pastilles[0].querySelector('.gl-projection__team-case').textContent).toBe('case 2');
+      expect(pastilles[0].querySelector('.gl-projection__team-case').textContent).toBe(
+        'Gnomes · case 2',
+      );
       expect(
         [...pastilles[0].querySelectorAll('.gl-projection__mention')].map((m) => [
           m.dataset.mention,
@@ -605,7 +607,7 @@ describe('GLProjectionView', () => {
         ['voile', 'sous le voile'],
         ['de', 'ce tour-ci : un seul dé'],
       ]);
-      expect(pastilles[1].textContent).toBe('Les Crinièresau camp');
+      expect(pastilles[1].textContent).toBe('Les CrinièresLicornes · au camp');
       // Au tableau, l'équipe dont c'est le tour se repère.
       expect(pastilles[1].classList.contains('is-active')).toBe(true);
       expect(pastilles[0].classList.contains('is-active')).toBe(false);
