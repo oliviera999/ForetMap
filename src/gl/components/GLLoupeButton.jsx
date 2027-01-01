@@ -96,8 +96,10 @@ export function GLLoupeButton({ presentationToken, onEliminate, disabled = false
         </GLButton>
       ) : !usedHere ? (
         <span className="gl-loupe__hint">
-          <GLPicto {...GL_PICTOS.loupe} /> Loupe : encore {spell.pointsToRecharge} point(s) pour la
-          recharger
+          <GLPicto {...GL_PICTOS.loupe} />{' '}
+          {Number(spell.pointsToRecharge) > 0
+            ? `Loupe : encore ${spell.pointsToRecharge} point(s) pour la recharger`
+            : 'Loupe déjà servie : elle revient dans le prochain monde.'}
         </span>
       ) : null}
       {message ? (

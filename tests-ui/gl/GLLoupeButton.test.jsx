@@ -50,4 +50,14 @@ describe('GLLoupeButton (S3)', () => {
     render(<GLLoupeButton presentationToken="tok" onEliminate={() => {}} />);
     expect(await screen.findByText(/encore 3 point\(s\)/)).toBeInTheDocument();
   });
+
+  test('déjà servie dans ce monde : aucun « 0 point(s) », elle revient au prochain', async () => {
+    apiGL.mockResolvedValueOnce(loupe({ charged: false, pointsToRecharge: 0 }));
+    render(<GLLoupeButton presentationToken="tok" onEliminate={() => {}} />);
+    expect(
+      await screen.findByText('Loupe déjà servie : elle revient dans le prochain monde.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/point\(s\)/)).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });
