@@ -503,6 +503,22 @@ test.describe('GL — projection-4 : le plateau d’abord', () => {
     expect((await arrivees()).map((t) => t.split(' ')[0])).toEqual(['none', 'none']);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
+    // Le réseau manque : le message se lit sur son papier, dans la fenêtre, et rien n'est perdu.
+    await page.setViewportSize(TAILLES[0]);
+    await page.route(/\/chasse\/.*tenir/, (route) => route.abort());
+    await lecture.getByTestId('gl-tenir-choix').first().click();
+    await lecture.getByRole('button', { name: 'Tenir' }).click();
+    const message = page.locator('.gl-projection-commande__message');
+    await expect(message).toBeVisible();
+    const papier = await message.evaluate((el) => ({
+      fond: getComputedStyle(el).backgroundColor,
+      bas: el.getBoundingClientRect().bottom,
+    }));
+    expect(papier.fond).not.toBe('rgba(0, 0, 0, 0)');
+    expect(papier.bas).toBeLessThanOrEqual(TAILLES[0].height);
+    expect((await mesurerLaPage(page)).tenir.bas).toBeLessThanOrEqual(TAILLES[0].height);
+    await page.unroute(/\/chasse\/.*tenir/);
+
     // Une réponse à revoir : le retour s'ajoute, « Tenir » reste dans la plus petite fenêtre.
     await page.setViewportSize(TAILLES[0]);
     await lecture.getByTestId('gl-tenir-choix').filter({ hasText: 'une couche de neige' }).click();

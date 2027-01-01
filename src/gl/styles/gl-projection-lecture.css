@@ -1,7 +1,7 @@
 /*
  * La page à tenir, au tableau (`GLProjectionPageLue`) : le texte entier à gauche, sa question et
- * « Tenir » à droite, sur tout l'écran sous le bandeau. Les équipes et la Lumière s'effacent le
- * temps de la lecture. Une question de case ou de zone garde sa carte au milieu du plateau.
+ * « Tenir » à droite, sur tout l'écran sous le bandeau. La colonne (équipes, Lumière, pages
+ * tenues, outils du poste) s'efface le temps de la lecture. Une question de case ou de zone garde sa carte au milieu du plateau.
  */
 @media (min-width: 1024px) {
   .gl-projection__pilotage.gl-projection__surcouche:has(> .gl-projection-commande--lecture) {
@@ -41,6 +41,14 @@
     border-radius: var(--gl-radius-lg);
     background: var(--gl-surface);
     box-shadow: var(--gl-shadow-lg);
+  }
+  /* Un geste qui n'aboutit pas le dit sur son propre papier : la section n'en a plus. */
+  .gl-projection-commande--lecture > .gl-projection-commande__message {
+    flex: none;
+    margin-top: 0.4em;
+    padding: 0.3em 0.9em;
+    border-radius: var(--gl-radius-lg);
+    background: var(--gl-surface);
   }
   /* Jamais plus petit qu'avant (18,7 px), et qui grandit avec l'écran. `useTexteQuiTient` ne le réduit
      que si la page déborde ; au plancher, c'est elle qui défile, jamais le bouton. */
