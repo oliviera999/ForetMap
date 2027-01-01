@@ -924,6 +924,14 @@ describe('GLProjectionCommande — une page lue par l’autre peuple (projection
     const carte = await screen.findByTestId('gl-projection-commande-lecture');
     expect(carte).toHaveTextContent('Tenir la page · Gnomes B');
     expect(carte).toHaveTextContent('Une source au pied du rocher.');
+    // Deux colonnes : la page entière d'abord, puis la question et « Tenir ».
+    expect(screen.getByTestId('gl-projection-commande')).toHaveClass(
+      'gl-projection-commande--lecture',
+    );
+    expect([...carte.children].map((e) => e.dataset.testid)).toEqual([
+      'gl-projection-page-lue',
+      'gl-tenir-question',
+    ]);
     // De la main de Sélène, et signée (`DEC-202`) ; la question, non.
     expect(screen.getByRole('heading', { name: 'La source' })).toHaveClass('gl-main-selene--titre');
     expect(screen.getByTestId('gl-page-signature')).toHaveTextContent('— S.');

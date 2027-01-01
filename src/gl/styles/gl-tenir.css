@@ -4972,15 +4972,13 @@
   line-height: 1.15;
   white-space: normal;
 }
-/* La page lue au tableau, au-dessus de sa question de lecture. */
+/* La page lue au tableau et sa question de lecture, côte à côte : `gl-projection-lecture.css`. */
 .gl-projection-commande__lecture {
   display: grid;
   gap: 0.4em;
   width: 100%;
 }
 .gl-projection-commande__page {
-  max-height: 30vh;
-  overflow: auto;
   font-size: 0.85em;
 }
 .gl-projection-commande__page h3 {
@@ -5048,8 +5046,8 @@
   overflow: hidden;
   box-shadow: var(--gl-shadow-lg);
 }
-/* En question, la page lue et la liste des choix cèdent la place ; le bouton de validation reste
-   toujours dans la fenêtre (étape 7) : en dernier recours, la liste des choix défile. */
+/* En question, la liste des choix cède la place ; le bouton de validation reste toujours dans la
+   fenêtre (étape 7) : en dernier recours, la liste des choix défile. */
 .gl-projection-commande--question > *,
 .gl-projection-commande--question .gl-projection-commande__lecture,
 .gl-projection-commande--question .gl-tenir-question {
@@ -5063,17 +5061,6 @@
 }
 .gl-projection-commande--question .gl-projection-commande__lecture > .gl-tenir-question {
   flex: 0 1 auto;
-}
-.gl-projection-commande--question .gl-projection-commande__page {
-  flex: 0 1 auto;
-  min-height: 3em;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    var(--gl-color-text) calc(100% - 1.2em),
-    transparent
-  );
-  mask-image: linear-gradient(to bottom, var(--gl-color-text) calc(100% - 1.2em), transparent);
 }
 .gl-projection-commande--question .gl-tenir-question > .gl-tenir-question__choix {
   display: grid;
