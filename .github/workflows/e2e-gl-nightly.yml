@@ -7,8 +7,9 @@ name: E2E Gnomes & Licornes (nuit)
 # couvrent pas G&L, et la suite complète de `e2e-full.yml` (à la demande, ~25 min).
 #
 # Coût estimé (dépôt privé, plan Free : 2 000 min/mois, facturation à la minute par job) :
-#   préparation (npm ci, MariaDB, build, Chromium) ~1,5 min · 146 scénarios G&L en chromium
-#   ~18 min  →  **≈ 20 min par nuit, ≈ 600 min/mois (30 % du quota)**.
+#   deux jobs, chacun sa base et son serveur : préparation (npm ci, MariaDB, build, Chromium)
+#   ~1,5 min chacun · 165 scénarios G&L en chromium, 21 à 25 min à eux deux selon la machine
+#   →  **≈ 25 à 29 min par nuit, ≈ 750 à 870 min/mois (40 % du quota)**.
 #   Un seul navigateur (chromium), aucun artefact téléversé (quota de stockage Free : 500 Mo),
 #   journal du serveur affiché dans le run en cas d'échec seulement.
 #
@@ -30,8 +31,15 @@ concurrency:
 
 jobs:
   e2e-gl:
+    name: e2e-gl (${{ matrix.partie }})
     runs-on: ubuntu-latest
-    # Run sain : ~20 min ; 30 fait échouer vite une étape figée (cf. ci.yml, job `test`).
+    # Deux moitiés équilibrées en durée (`--shard` répartit par nombre de tests : 5 min contre 20).
+    # « autres » est le complément de « tenir » : un nouveau `gl-*.spec.js` tombe toujours dans l'une.
+    strategy:
+      fail-fast: false
+      matrix:
+        partie: [tenir, autres]
+    # Run sain : 12 à 16 min ; 30 fait échouer vite une étape figée (cf. ci.yml, job `test`).
     timeout-minutes: 30
     env:
       NODE_ENV: test
@@ -105,10 +113,18 @@ jobs:
 
       - name: Run Playwright G&L (chromium, informatif)
         # `--trace off` : aucune trace ni capture conservée (quota de stockage Free).
-        # `--global-timeout` (25 min) : la limite commune de `playwright.config.js` (12 min en CI)
-        # coupait la suite avant la fin. C'est un plafond : une nuit verte n'en coûte pas plus.
-        run: npx playwright test --project=chromium e2e/gl-*.spec.js --trace off --global-timeout=1500000
+        # `--global-timeout` (20 min par moitié) : la limite commune de `playwright.config.js`
+        # (12 min en CI) couperait avant la fin. C'est un plafond : une nuit verte n'en coûte pas plus.
+        run: |
+          if [ "$PARTIE" = tenir ]; then
+            specs=(e2e/gl-tenir-*.spec.js)
+          else
+            mapfile -t specs < <(ls e2e/gl-*.spec.js | grep -v '^e2e/gl-tenir-')
+          fi
+          echo "${#specs[@]} fichiers (${PARTIE})"
+          npx playwright test --project=chromium "${specs[@]}" --trace off --global-timeout=1200000
         env:
+          PARTIE: ${{ matrix.partie }}
           E2E_BASE_URL: http://127.0.0.1:3000
 
       - name: Dump server log on failure
