@@ -72,10 +72,21 @@ async function debords(page) {
       const nom = li.querySelector('.gl-projection__team-nom');
       const cas = li.querySelector('.gl-projection__team-case');
       const n = nom.firstElementChild.getBoundingClientRect();
-      const c = cas.getBoundingClientRect();
+      // Le texte lui-même : la boîte de la case peut s'effacer (`display: contents`).
+      const plage = document.createRange();
+      plage.selectNodeContents(cas);
+      const mot = cas.querySelector('.gl-projection__team-peuple');
+      if (mot && mot.getBoundingClientRect().width <= 5) plage.setStartAfter(mot);
+      const c = plage.getBoundingClientRect();
+      const carte = li.querySelector('.gl-projection__team-carte')?.getBoundingClientRect();
+      if (carte && c.right > carte.left + 1) out.push(`${li.textContent} : case sous la carte Job`);
       const qui = nom.textContent;
       if (r.bottom > bas + 1) out.push(`${qui} : sous la colonne`);
-      if (c.right > r.right + 1 || c.bottom > r.bottom + 1 || c.top < r.top - 1)
+      const fouilles = li.querySelector('.gl-projection__team-pictos')?.getBoundingClientRect();
+      if (fouilles && (fouilles.right > r.right + 1 || fouilles.bottom > r.bottom + 1))
+        out.push(`${qui} : pictogrammes coupés`);
+      // 3 px de jeu en hauteur : la boîte d’une ligne dépasse un peu ses lettres.
+      if (c.right > r.right + 1 || c.bottom > r.bottom + 3 || c.top < r.top - 3)
         out.push(`${qui} : case coupée (${Math.round(c.right - r.right)} px)`);
       if (n.bottom > r.bottom + 1 || n.top < r.top - 1) out.push(`${qui} : nom coupé`);
       if (n.right > c.left + 1 && n.bottom > c.top + 1 && n.top < c.bottom - 1)
@@ -88,7 +99,7 @@ async function debords(page) {
 
 test.describe('GL — les peuples se voient', () => {
   // Pilotée, le mot ne se montre que là où il ne coupe aucun nom : cinq équipes au plus, en 16:10 ou
-  // 16:9. À huit équipes, la colonne débordait déjà en 1024 × 768 (lecture) et en 1280 (pilotée) :
+  // 16:9, dès 760 px de haut. À huit équipes, la colonne débordait déjà en 1024 × 768 (lecture) et en 1280 (pilotée) :
   // ce test contrôle alors chaque équipe, pas le reste de la colonne.
   for (const nombre of [5, 6, 8]) {
     test(`${nombre} équipes : le peuple se lit à côté de la case, aucun nom n’est coupé`, async ({
@@ -127,7 +138,8 @@ test.describe('GL — les peuples se voient', () => {
           const vus = await page
             .locator('.gl-projection__team-peuple')
             .evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().width > 5).length);
-          const montre = mode === 'lecture' || (nombre <= 5 && taille.width > 1024);
+          const montre =
+            mode === 'lecture' || (nombre <= 5 && taille.width > 1024 && taille.height >= 760);
           expect(vus, `${mode} ${nom} : mots du peuple visibles`).toBe(montre ? nombre : 0);
           for (const p of await debords(page)) {
             if (nombre === 8 && p === 'la colonne défile') continue;

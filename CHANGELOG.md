@@ -14,7 +14,7 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Olu annonce la cachette que les Licornes révèlent** : après un « pas encore » Licorne sur une page endormie, « vos
   yeux de Licornes ont montré l'endroit à toute la caravane », sur la tablette puis à la projection.
 - **La projection dit le peuple de chaque équipe** : « Gnomes · case 12 », « Licornes · au camp ». En projection pilotée,
-  le mot s'efface en 4:3 et à partir de six équipes, où il couperait les noms ; un lecteur d'écran le dit toujours.
+  le mot s'efface en 4:3, en 1280 × 720 et à partir de six équipes, faute de place ; un lecteur d'écran le dit toujours.
 - **Une case Trame dit ce que fait le peuple de l'équipe** après la gemme, sur la carte de la case, la tablette et au
   journal.
 
