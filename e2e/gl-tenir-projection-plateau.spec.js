@@ -134,21 +134,46 @@ const PAGE_LA_PLUS_LONGUE = (() => {
   return `${texte.padEnd(1178 - fin.length, ' une feuille tombe').slice(0, 1178 - fin.length)}${fin}`;
 })();
 
-/** La question de lecture la plus longue du catalogue, et la page la plus longue, sur une zone. */
-async function poserLaPageLaPlusLongue() {
-  expect(PAGE_LA_PLUS_LONGUE).toHaveLength(1178);
-  const longueur = (q) => [q.question, ...Object.values(q.choix)].join('').length;
-  const q = [...QUESTIONS_LECTURE].sort((a, b) => longueur(b) - longueur(a))[0];
+const ZONE_LUE = 'cz-p1-02';
+
+async function ecrireLaPage({ texte, titre, signature, question, choix_json, reponse }) {
   await db.execute(
     `UPDATE gl_lore_feuillets f INNER JOIN gl_chasse_zones z ON z.feuillet_code = f.feuillet_code
-        SET f.texte = ?, f.titre = 'Le moteur dans la nuit', f.signature = '— S.'
-      WHERE z.zone_key = 'cz-p1-02'`,
-    [PAGE_LA_PLUS_LONGUE],
+        SET f.texte = ?, f.titre = ?, f.signature = ?
+      WHERE z.zone_key = ?`,
+    [texte, titre, signature, ZONE_LUE],
   );
   await db.execute(
-    "UPDATE gl_tenir_questions_lecture SET question = ?, choix_json = ?, reponse = ? WHERE zone_key = 'cz-p1-02'",
-    [q.question, JSON.stringify(q.choix), q.reponse],
+    'UPDATE gl_tenir_questions_lecture SET question = ?, choix_json = ?, reponse = ? WHERE zone_key = ?',
+    [question, choix_json, reponse, ZONE_LUE],
   );
+}
+
+/**
+ * La question de lecture la plus longue du catalogue, et la page la plus longue, sur une zone.
+ * Rend la page et la question d'origine : la base sert aux autres scénarios.
+ */
+async function poserLaPageLaPlusLongue() {
+  expect(PAGE_LA_PLUS_LONGUE).toHaveLength(1178);
+  const origine = await db.queryOne(
+    `SELECT f.texte, f.titre, f.signature, q.question, q.choix_json, q.reponse
+       FROM gl_chasse_zones z
+       INNER JOIN gl_lore_feuillets f ON f.feuillet_code = z.feuillet_code
+       INNER JOIN gl_tenir_questions_lecture q ON q.zone_key = z.zone_key
+      WHERE z.zone_key = ?`,
+    [ZONE_LUE],
+  );
+  const longueur = (q) => [q.question, ...Object.values(q.choix)].join('').length;
+  const q = [...QUESTIONS_LECTURE].sort((a, b) => longueur(b) - longueur(a))[0];
+  await ecrireLaPage({
+    texte: PAGE_LA_PLUS_LONGUE,
+    titre: 'Le moteur dans la nuit',
+    signature: '— S.',
+    question: q.question,
+    choix_json: JSON.stringify(q.choix),
+    reponse: q.reponse,
+  });
+  return origine;
 }
 
 /** Le corps du texte de la page avant les deux colonnes (px), à toute taille : jamais moins. */
@@ -207,6 +232,12 @@ function memeBoite(avant, apres, nom) {
 }
 
 test.describe('GL — projection-4 : le plateau d’abord', () => {
+  let pageDOrigine = null;
+  test.afterEach(async () => {
+    if (pageDOrigine) await ecrireLaPage(pageDOrigine);
+    pageDOrigine = null;
+  });
+
   test('lecture seule : grille, plateau stable, colonne sans défilement, flou sous carte neutre, fin de tour', async ({
     browser,
     request,
@@ -448,7 +479,7 @@ test.describe('GL — projection-4 : le plateau d’abord', () => {
     await expect(indices).toHaveCount(0, { timeout: 20_000 });
 
     // --- La lecture d'une page : le texte entier à gauche, la question et « Tenir » à droite ----
-    await poserLaPageLaPlusLongue();
+    pageDOrigine = await poserLaPageLaPlusLongue();
     const aLire = page.getByTestId('gl-projection-page-a-lire');
     await expect(aLire).toBeVisible({ timeout: 40_000 });
     await aLire.click();
