@@ -114,6 +114,9 @@ const CLES_CORPUS = new Set([
   'motif',
   'raison',
   'lastReason',
+  // Le résumé d'une case porte la phrase de peuple d'une case Trame, écrite au studio ; sa part
+  // calculée est contrôlée mot à mot par `tests/content/gl-marker-promises.test.js`.
+  'effectSummary',
   'spellEffectShort',
   'spellName',
   'nomCommun',

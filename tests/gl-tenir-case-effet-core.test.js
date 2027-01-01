@@ -232,6 +232,44 @@ test('sans effet : texte vide ; péripétie annoncée ; jamais de chaîne interd
   }
 });
 
+test('case Trame : la phrase du peuple suit la gemme, sans la promesse « → … »', () => {
+  const trame = (gnome, unicorn, tonalite = 'trame') => ({
+    event_type: 'behavior',
+    event_config_json: cfg({ gnome: { label: gnome }, unicorn: { label: unicorn } }, { tonalite }),
+  });
+  const gemme = 'Case Trame : +1 gemme pour chaque membre de l’équipe.';
+  const fil = trame(
+    'Gnomes : vos mains le renouent → +1 gemme.',
+    'Licornes : vous nommez leurs couleurs perdues, elles reviennent → +1 gemme.',
+  );
+  assert.equal(tenirCaseEffetSummary(fil, 'gnome'), `${gemme} Gnomes : vos mains le renouent.`);
+  const licornes = tenirCaseEffetSummary(fil, 'unicorn', { peripetie: true });
+  assert.equal(
+    licornes,
+    `${gemme} Licornes : vous nommez leurs couleurs perdues, elles reviennent. Une péripétie à relever ensemble.`,
+  );
+  assert.equal(parsePromisedEffects(licornes).deltaGems, 1, 'la gemme n’est annoncée qu’une fois');
+  // Sans équipe, ou sous l'ancienne tournure : la gemme seule.
+  assert.equal(tenirCaseEffetSummary(fil, null), gemme);
+  const ancienne = trame('Gnome : tu transmets le carnet → +1 cœur.', 'Un fil → recul.');
+  assert.equal(tenirCaseEffetSummary(ancienne, 'gnome'), gemme);
+  assert.equal(tenirCaseEffetSummary(ancienne, 'unicorn'), gemme);
+  // Le libellé de l'autre peuple (branche de repli) ne se dit pas ; un libellé vide non plus.
+  const gnomesSeuls = {
+    event_type: 'trame',
+    event_config_json: cfg({ gnome: { label: 'Gnomes : vos mains le renouent.' } }),
+  };
+  assert.equal(tenirCaseEffetSummary(gnomesSeuls, 'unicorn'), gemme);
+  assert.equal(
+    tenirCaseEffetSummary(gnomesSeuls, 'gnome'),
+    `${gemme} Gnomes : vos mains le renouent.`,
+  );
+  assert.equal(tenirCaseEffetSummary(trame('Gnomes : → +1 gemme.', null), 'gnome'), gemme);
+  // Une autre tonalité n'affiche jamais le libellé d'auteur.
+  const voile = trame('Gnomes : vous attendez.', 'Licornes : vous attendez.', 'souffle');
+  assert.doesNotMatch(tenirCaseEffetSummary(voile, 'gnome'), /Gnomes/);
+});
+
 test('formatMarkerEffectSummary : calculé en mode tenir, texte d’auteur hors tenir', () => {
   assert.equal(
     formatMarkerEffectSummary(positive, 'gnome', { tenir: true }),

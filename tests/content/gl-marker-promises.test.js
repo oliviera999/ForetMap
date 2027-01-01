@@ -29,6 +29,13 @@ const {
 } = require('../../lib/shared/glTenirCaseEffetCore');
 const { findForbiddenString } = require('../../lib/shared/glGardeFousCore');
 
+/**
+ * Seul texte de case admis malgré la liste (préfixe « perdu ») : la phrase des Licornes de « Raviver
+ * la garrigue », validée par Oliv le 01/01/2027. Elle parle des couleurs des plantes, pas d'une
+ * équipe qui perd. Toute autre occurrence échoue.
+ */
+const PHRASE_VALIDEE = 'vous nommez leurs couleurs perdues, elles reviennent';
+
 async function loadPlateauMarkers() {
   await db.initSchema();
   return db.queryAll(
@@ -94,7 +101,8 @@ test('le texte calculé servi à l’élève est exact et sans chaîne interdite
       for (const sentierActif of [false, true]) {
         const effet = resolveTenirCaseEffet(m, teamType, { sentierActif });
         const text = formatTenirCaseEffet(effet);
-        const forbidden = findForbiddenString(text) || findForbiddenString(m.label);
+        const forbidden =
+          findForbiddenString(text.replace(PHRASE_VALIDEE, '')) || findForbiddenString(m.label);
         if (forbidden)
           failures.push(`${describe(m)} ${teamType} : chaîne interdite « ${forbidden} »`);
         // Relecture : le texte ne promet rien d'autre que ce qui s'applique.
@@ -118,6 +126,19 @@ test('le texte calculé servi à l’élève est exact et sans chaîne interdite
         }
         if (effet.tonalite === 'trame' && !/\+1 (cœur|gemme) pour chaque membre/.test(text)) {
           failures.push(`${describe(m)} ${teamType} : case Trame sans « +1 … pour chaque membre »`);
+        }
+        // La phrase du peuple : celui de l'équipe, au « vous », sans promesse recopiée.
+        if (effet.tonalite === 'trame') {
+          const adresse = teamType === 'gnome' ? 'Gnomes : ' : 'Licornes : ';
+          const autre = teamType === 'gnome' ? 'Licornes : ' : 'Gnomes : ';
+          const attendue = String(effet.label || '').startsWith(adresse);
+          const [, phrase = ''] = text.split(adresse);
+          if (attendue !== Boolean(phrase) || text.includes(autre) || text.includes('→')) {
+            failures.push(`${describe(m)} ${teamType} : phrase de peuple inattendue — « ${text} »`);
+          }
+          if (/(?<!\p{L})(?:tu|te|ton|ta|tes)(?!\p{L})/iu.test(phrase)) {
+            failures.push(`${describe(m)} ${teamType} : « tu » dans une phrase d’équipe`);
+          }
         }
       }
     }
