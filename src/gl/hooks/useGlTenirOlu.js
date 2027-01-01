@@ -474,6 +474,11 @@ export function useGlTenirOlu({
         const cible = Number(evt.payload?.teamId ?? evt.teamId);
         if (teamId == null || !Number.isFinite(cible) || cible !== Number(teamId)) return null;
       }
+      // « vos yeux de Licornes… » s'adresse à l'équipe qui a révélé la cachette : la tablette d'une
+      // autre équipe se tait. La projection et la console, sans équipe, la disent.
+      if (evt.eventType === 'page_revelee' && teamId != null) {
+        if (Number(evt.payload?.teamId ?? evt.teamId) !== Number(teamId)) return null;
+      }
       const payload = evt.payload || {};
       const vars = {
         equipe: teamNames.get(Number(payload.teamId ?? evt.teamId)) || '',

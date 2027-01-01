@@ -28,6 +28,12 @@ class SimEchec extends Error {
   }
 }
 
+/**
+ * Seule phrase de case admise malgré la liste (préfixe « perdu ») : les couleurs des plantes, pas une
+ * équipe qui perd. Même exception que `tests/content/gl-marker-promises.test.js`.
+ */
+const PHRASE_VALIDEE = 'vous nommez leurs couleurs perdues, elles reviennent';
+
 /** Champs de corpus : un mot interdit y est un avertissement (contenu), pas un échec du moteur. */
 const CLES_CORPUS = new Set([
   'texte',
@@ -114,9 +120,6 @@ const CLES_CORPUS = new Set([
   'motif',
   'raison',
   'lastReason',
-  // Le résumé d'une case porte la phrase de peuple d'une case Trame, écrite au studio ; sa part
-  // calculée est contrôlée mot à mot par `tests/content/gl-marker-promises.test.js`.
-  'effectSummary',
   'spellEffectShort',
   'spellName',
   'nomCommun',
@@ -176,7 +179,7 @@ function controlerCorpsEleve(body, { membres = [] } = {}) {
       // Un jeton (`presentationToken`, `token`…) est du base64 : « Faux », « Krâ »… peuvent y
       // apparaître par hasard. Faux positif connu : les champs `*Token` ne sont pas criblés.
       if (/token$/i.test(String(cle || ''))) return;
-      const mot = findForbiddenString(s);
+      const mot = findForbiddenString(s.replaceAll(PHRASE_VALIDEE, ''));
       if (!mot) return;
       const hit = { chemin, mot, extrait: s.slice(0, 80) };
       if (estCleCorpus(cle)) corpus.push(hit);

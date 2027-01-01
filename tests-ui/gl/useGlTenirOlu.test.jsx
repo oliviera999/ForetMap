@@ -851,6 +851,12 @@ describe('useGlTenirOlu — la révélation des Licornes (olu-25)', () => {
     expect(bulle().textContent).toContain('vos yeux de Licornes ont montré l');
   });
 
+  test('la tablette d’une autre équipe ne s’entend pas dire « vos yeux de Licornes »', async () => {
+    const { rerender } = await monter(1);
+    rerender(<BulleDe events={lot('fouille')} teamId={1} />);
+    expect(bulle()).toBeNull();
+  });
+
   test('la page révélée par la Lanterne ne la dit pas', async () => {
     const { rerender } = await monter(2);
     rerender(<BulleDe events={lot('lanterne')} teamId={2} />);

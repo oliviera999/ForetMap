@@ -414,7 +414,8 @@ test('src/** : ni le logiciel ni l’établissement ne sont écrits en dur', () 
 test('src/** : le nom du jeu en dur ne gagne aucun fichier', () => {
   const counts = {};
   for (const { file, text } of findBrandLiterals(GAME_NAME_RE)) {
-    if (file.startsWith('src/gl/') && !GAME_NAME_IN_GL_RE.test(text)) continue;
+    // Dans le jeu et ses noyaux partagés, « Gnomes » seul est le peuple, pas la marque.
+    if (/^src\/(?:gl\/|shared\/gl)/.test(file) && !GAME_NAME_IN_GL_RE.test(text)) continue;
     counts[file] = (counts[file] || 0) + 1;
   }
   assert.deepStrictEqual(
