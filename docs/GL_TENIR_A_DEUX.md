@@ -206,7 +206,8 @@ tire parmi celles du moment **dont le `quand` convient à l'évènement** (`lign
 pur `src/shared/glOluQuandCore.js`, miroir `lib/shared/`). Clés d'un `quand`, toutes à tenir :
 `evenement` (type), `verdict` (fouille, sonde), `correct` (réponse), `faces` (dés, ordre
 indifférent), `des` (nombre de dés), `pourUneAutre` (dés lancés pour une autre équipe), `sort`
-(code), `raison` (recul du voile), `sansEffet` (arrivée sur une case posée sans qu'elle se joue :
+(code), `raison` (recul du voile), `via` (ce qui a produit l'évènement : `fouille` ou `lanterne`
+pour `page_revelee`), `sansEffet` (arrivée sur une case posée sans qu'elle se joue :
 `payload.sansEffet === true`). Une ligne précise passe avant une générique, un double ou des
 dés prêtés avant le reste (`lignesLesPlusPrecises`) ; une ligne désignée par l'évènement
 (`payload.oluId`, recul de Lumière) passe d'abord. Sans ligne qui convienne, Olu se tait : les

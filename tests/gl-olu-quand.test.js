@@ -135,6 +135,23 @@ test('olu-96 (« Lisez ce que dit la case ») ne se dit pas sur une case posée 
   );
 });
 
+test('olu-25 : la révélation d’une fouille se dit, celle de la Lanterne non (`via`)', () => {
+  const { lignes } = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'data', 'gl', 'tenir', 'olu-lignes.json'), 'utf8'),
+  );
+  const { quand, texte } = lignes.find((l) => l.id === 'olu-25');
+  assert.deepEqual(quand, { evenement: 'page_revelee', via: 'fouille' });
+  assert.equal(
+    texte,
+    "La page dort encore ici. Mais vos yeux de Licornes ont montré l'endroit à toute la caravane.",
+  );
+  assert.equal(ligneConvient(quand, evt('page_revelee', { via: 'fouille' })), true);
+  assert.equal(ligneConvient(quand, evt('page_revelee', { via: 'lanterne' })), false);
+  assert.equal(ligneConvient(quand, evt('page_revelee')), false);
+  assert.deepEqual(validerQuand({ via: ['fouille', 'lanterne'] }).erreurs, []);
+  assert.equal(validerQuand({ via: 3 }).erreurs.length, 1);
+});
+
 test('ligneConvient : toutes les clés doivent tenir ; clé inconnue ou quand mal formé → ne convient pas', () => {
   const q = { evenement: 'dice_roll', des: 2 };
   assert.equal(ligneConvient(q, evt('dice_roll', { faces: [1, 2] })), true);
@@ -148,7 +165,7 @@ test('ligneConvient : toutes les clés doivent tenir ; clé inconnue ou quand ma
   assert.equal(ligneConvient({ evenement: 'fouille' }, null), false);
 });
 
-test('QUAND_CLES : liste figée des neuf clés', () => {
+test('QUAND_CLES : liste figée des dix clés', () => {
   assert.deepEqual([...QUAND_CLES].sort(), [
     'correct',
     'des',
@@ -159,6 +176,7 @@ test('QUAND_CLES : liste figée des neuf clés', () => {
     'sansEffet',
     'sort',
     'verdict',
+    'via',
   ]);
   assert.ok(Object.isFrozen(QUAND_CLES));
   for (const m of ['jet', 'question', 'fouille', 'tenir', 'voile', 'sort', 'sonde']) {

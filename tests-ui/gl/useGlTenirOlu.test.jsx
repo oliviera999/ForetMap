@@ -19,6 +19,7 @@ import {
   lignePleine,
   premieresFoisUneFois,
 } from '../../src/gl/hooks/useGlTenirOlu.js';
+import oluLignes from '../../data/gl/tenir/olu-lignes.json';
 import { GLOluBulle } from '../../src/gl/components/tenir/GLOluBulle.jsx';
 
 // Olu « première fois » (ensemble unifié, M8) : la ligne désignée par le serveur sur
@@ -809,6 +810,50 @@ describe('useGlTenirOlu — DEC-128', () => {
         events={[...depart, fouille, evt(2, 'pas_encore', { kind: 'chasse', zoneKey: 'z' }, 2)]}
       />,
     );
+    expect(bulle()).toBeNull();
+  });
+});
+
+describe('useGlTenirOlu — la révélation des Licornes (olu-25)', () => {
+  const OLU_25 = oluLignes.lignes.find((l) => l.id === 'olu-25');
+  const EQUIPES = [{ id: 2, name: 'Licornes A' }];
+  function BulleDe({ events, teamId = null }) {
+    const olu = useGlTenirOlu({ gameId: 7, events, teams: EQUIPES, teamId });
+    return <GLOluBulle line={olu.line} speakerName={olu.speakerName} frozen={olu.frozen} />;
+  }
+  beforeEach(() => {
+    resetGlTenirOluCache();
+    apiGlMock.mockReset();
+    apiGlMock.mockResolvedValue({
+      lignes: [OLU_25],
+      moments: { fouille: 'fouille', page_revelee: 'fouille' },
+    });
+  });
+  const lot = (via) => [
+    evt(0, 'tour_ouvert'),
+    evt(1, 'fouille', { verdict: 'zone', zoneKey: 'z' }, 2),
+    evt(2, 'pas_encore', { kind: 'chasse', zoneKey: 'z' }, 2),
+    evt(3, 'page_revelee', { zoneKey: 'z', via }, 2),
+  ];
+  async function monter(teamId) {
+    const vue = render(<BulleDe events={lot('fouille').slice(0, 1)} teamId={teamId} />);
+    await waitFor(() => expect(apiGlMock).toHaveBeenCalled());
+    await act(async () => {});
+    return vue;
+  }
+
+  test.each([
+    ['tablette', 2],
+    ['projection', null],
+  ])('%s : « pas encore » puis « page révélée » fait dire la ligne', async (_nom, teamId) => {
+    const { rerender } = await monter(teamId);
+    rerender(<BulleDe events={lot('fouille')} teamId={teamId} />);
+    expect(bulle().textContent).toContain('vos yeux de Licornes ont montré l');
+  });
+
+  test('la page révélée par la Lanterne ne la dit pas', async () => {
+    const { rerender } = await monter(2);
+    rerender(<BulleDe events={lot('lanterne')} teamId={2} />);
     expect(bulle()).toBeNull();
   });
 });

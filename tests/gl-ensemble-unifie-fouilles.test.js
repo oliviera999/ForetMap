@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const request = require('supertest');
 const { app } = require('../server');
 const db = require('../database');
-const { initSchema, execute, queryOne } = db;
+const { initSchema, execute, queryAll, queryOne } = db;
 const { DEFAULT_GAMEPLAY, GL_SETTINGS_REGISTRY } = require('../lib/glSettings');
 const { resolveFouillesParTour, resolveFouillesSousVoile } = require('../lib/glTenir');
 const { computeHonneurs } = require('../lib/glHonneurs');
@@ -242,6 +242,18 @@ test('révélation : une fouille licorne « pas encore » révèle la zone, une 
   assert.equal(String(p2.etat), 'revelee');
   assert.equal(Number(p2.revelee_par_team_id), Number(ctx.teams[2].id));
   assert.ok(Number(p2.revelee_round) >= 1);
+
+  // La révélation s'écrit après le « pas encore » : c'est elle qu'Olu commente.
+  const ecrits = await queryAll(
+    `SELECT event_type FROM gl_game_events
+      WHERE game_id = ? AND team_id = ? AND event_type IN ('pas_encore', 'page_revelee')
+      ORDER BY id`,
+    [ctx.game.id, ctx.teams[2].id],
+  );
+  assert.deepEqual(
+    ecrits.map((e) => e.event_type),
+    ['pas_encore', 'page_revelee'],
+  );
 
   // Carnet de la classe : « révélée par » l'équipe licorne.
   const carnet = await request(app).get(api(ctx, '/chasse')).set(auth(gnome.token)).expect(200);
