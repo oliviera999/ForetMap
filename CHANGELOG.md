@@ -27,6 +27,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 - **Les boutons reviennent seuls après une coupure du réseau** : la projection redemande au lieu d'attendre un
   rechargement.
 
+### Corrigé — essai de nuit de G&L
+
+- La suite a dépassé ses 25 minutes : elle tourne maintenant en deux moitiés (`gl-tenir-*` et le reste), chacune avec sa
+  base et 20 minutes au plus. Aucun scénario n'est retiré.
+- Le test de l'intro suivait l'ancienne adresse de l'image « la boîte ». Il vérifie maintenant que les neuf images sont
+  servies, d'où qu'elles viennent.
+
 ### Ajouté — Les fenêtres se ferment en douceur
 
 - **ForêtMap** : une fenêtre qui se ferme s'efface en un cinquième de seconde au lieu de disparaître. Elle rend la main

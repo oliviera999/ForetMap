@@ -106,7 +106,9 @@ test.describe('Gnomes & Licornes — intro cinématique', () => {
     }
   });
 
-  test('API intro publique renvoie 9 scènes quand le module est actif', async ({ request }) => {
+  test('API intro publique renvoie 9 scènes et leurs images quand le module est actif', async ({
+    request,
+  }) => {
     const res = await request.get('/api/gl/content/intro');
     expect(res.ok()).toBeTruthy();
     const body = await res.json();
@@ -115,6 +117,16 @@ test.describe('Gnomes & Licornes — intro cinématique', () => {
       return;
     }
     expect(body.scenes?.length).toBe(9);
-    expect(body.images?.boite).toContain('/gl/intro/');
+    // Une image vient de la médiathèque si sa clé y est semée (`data/gl/medias-mondes/`), sinon du
+    // secours `/gl/intro/` : ce qui compte est qu'elle soit servie, pas d'où elle vient.
+    for (const { id } of body.scenes) {
+      const url = body.images?.[id];
+      expect(url, `l'image de la scène « ${id} »`).toMatch(
+        /^\/(uploads\/media-library|gl\/intro)\//,
+      );
+      const image = await request.get(url);
+      expect(image.status(), url).toBe(200);
+      expect(image.headers()['content-type'], url).toMatch(/^image\//);
+    }
   });
 });
