@@ -19,9 +19,8 @@ import { DOUBLE_APPUI_MS } from '../../../utils/glToucherQuiPasse.js';
 import { GLButton } from '../../ui/GLButton.jsx';
 import { GLCoupDeMain } from '../GLCoupDeMain.jsx';
 import { GLTenirQuestionCard } from '../GLTenirQuestionCard.jsx';
+import { GLProjectionPageLue } from './GLProjectionPageLue.jsx';
 import { GLTourDesSaisie } from '../../mj/GLTourDesSaisie.jsx';
-import { GLPageTexte } from '../../GLPageTexte.jsx';
-import { GLSignatureDeSelene, classeDuTitreDeSelene } from '../../GLMainDeSelene.jsx';
 import { useIconePeinte } from '../../GLIconePeinte.jsx';
 import { vignetteDeRole } from '../../../utils/glCartesEnPapier.js';
 import { prenomsDuGeste } from '../../../../shared/glRolesDuJourCore.js';
@@ -613,15 +612,7 @@ export function GLProjectionCommande({
     const feuillet = questionLecture.feuillet || null;
     corps = (
       <div className="gl-projection-commande__lecture" data-testid="gl-projection-commande-lecture">
-        {feuillet?.texte ? (
-          <div className="gl-projection-commande__page">
-            {feuillet.titre ? (
-              <h3 className={classeDuTitreDeSelene(feuillet) || undefined}>{feuillet.titre}</h3>
-            ) : null}
-            <GLPageTexte texte={feuillet.texte} />
-            <GLSignatureDeSelene page={feuillet} />
-          </div>
-        ) : null}
+        {feuillet?.texte ? <GLProjectionPageLue feuillet={feuillet} /> : null}
         <GLTenirQuestionCard
           question={questionLecture.question}
           title={`Tenir la page · ${lecture.name}`}
@@ -881,7 +872,7 @@ export function GLProjectionCommande({
     <section
       className={`gl-projection-commande${questionOuverte ? ' gl-projection-commande--question' : ''}${
         corps && lire ? ' gl-projection-commande--deux-gestes' : ''
-      }`}
+      }${corps && questionLecture?.feuillet?.texte ? ' gl-projection-commande--lecture' : ''}`}
       data-testid="gl-projection-commande"
       data-parchemin="page"
       data-geste={

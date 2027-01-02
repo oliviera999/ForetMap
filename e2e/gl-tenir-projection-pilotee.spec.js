@@ -486,6 +486,16 @@ test.describe('GL — lot L6 : la projection pilotée depuis le poste du prof', 
         await expect(lecture).toBeVisible({ timeout: 30_000 });
         await expect(lecture).toContainText('Tenir la page · Licornes B');
         await expect(page.getByTestId('gl-projection-board')).toHaveClass(/is-question-ouverte/);
+        // La page entière à gauche, la question à droite : ni coupure ni fondu.
+        const pageLue = await page.getByTestId('gl-projection-page-lue').evaluate((el) => ({
+          defile: el.scrollHeight - el.clientHeight,
+          masque: getComputedStyle(el).maskImage,
+          droite: el.getBoundingClientRect().right,
+          question: el.nextElementSibling.getBoundingClientRect().left,
+        }));
+        expect(pageLue.defile).toBeLessThanOrEqual(0);
+        expect(pageLue.masque).toBe('none');
+        expect(pageLue.droite).toBeLessThanOrEqual(pageLue.question);
         await capturer(page, 'lecture-2-question');
         await lecture
           .getByTestId('gl-tenir-choix')

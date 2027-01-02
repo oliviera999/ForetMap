@@ -9,6 +9,13 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : la page à tenir se lit en entier à la projection
+
+- **La page entière à gauche, sa question et « Tenir » à droite**, sur tout l'écran sous le bandeau : le texte ne se coupe
+  plus sous un fondu. Il s'écrit au moins aussi grand qu'avant ; un texte trop long rapetisse jusqu'à 16 px, puis la page
+  défile, jamais le bouton. Les questions de case et de zone ne changent pas.
+- **La page arrive de la gauche, la question de la droite**, sans retenir aucun geste ; rien ne bouge en mouvement réduit.
+
 ### Ajouté — G&L : les deux peuples se voient et se disent
 
 - **Olu annonce la cachette que les Licornes révèlent** : après un « pas encore » Licorne sur une page endormie, « vos

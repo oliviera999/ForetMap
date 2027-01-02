@@ -21,6 +21,8 @@ const { servirPlateau } = require('./fixtures/gl-plateau.fixture');
 //
 // Captures : docs/captures/gl-projection/projection-4/<écran>-<largeur>x<hauteur>.png.
 
+const { questions: QUESTIONS_LECTURE } = require('../data/gl/tenir/questions-lecture.json');
+
 const GL = { 'X-Foretmap-Product': 'gl' };
 const INTERDITS = /faux|raté|perdu|monstre|ennemi|attaque|poursui|classement|corbeau|krâ|kraa/i;
 const CAPTURES = 'docs/captures/gl-projection/projection-4';
@@ -123,6 +125,85 @@ function verifier(m, taille, { plateau = true, mode = 'lecture' } = {}) {
   ).toBeGreaterThanOrEqual(partMin);
 }
 
+/** Une page aussi longue que la plus longue de la prod : 1 178 caractères, cinq paragraphes. */
+const PAGE_LA_PLUS_LONGUE = (() => {
+  const phrase =
+    'La source coule sous la mousse, puis entre deux pierres, et la berge garde la trace des bêtes. ';
+  const texte = [3, 2, 3, 2, 2].map((n) => phrase.repeat(n).trim()).join('\n\n');
+  const fin = ' Voilà la fin.';
+  return `${texte.padEnd(1178 - fin.length, ' une feuille tombe').slice(0, 1178 - fin.length)}${fin}`;
+})();
+
+const ZONE_LUE = 'cz-p1-02';
+
+async function ecrireLaPage({ texte, titre, signature, question, choix_json, reponse }) {
+  await db.execute(
+    `UPDATE gl_lore_feuillets f INNER JOIN gl_chasse_zones z ON z.feuillet_code = f.feuillet_code
+        SET f.texte = ?, f.titre = ?, f.signature = ?
+      WHERE z.zone_key = ?`,
+    [texte, titre, signature, ZONE_LUE],
+  );
+  await db.execute(
+    'UPDATE gl_tenir_questions_lecture SET question = ?, choix_json = ?, reponse = ? WHERE zone_key = ?',
+    [question, choix_json, reponse, ZONE_LUE],
+  );
+}
+
+/**
+ * La question de lecture la plus longue du catalogue, et la page la plus longue, sur une zone.
+ * Rend la page et la question d'origine : la base sert aux autres scénarios.
+ */
+async function poserLaPageLaPlusLongue() {
+  expect(PAGE_LA_PLUS_LONGUE).toHaveLength(1178);
+  const origine = await db.queryOne(
+    `SELECT f.texte, f.titre, f.signature, q.question, q.choix_json, q.reponse
+       FROM gl_chasse_zones z
+       INNER JOIN gl_lore_feuillets f ON f.feuillet_code = z.feuillet_code
+       INNER JOIN gl_tenir_questions_lecture q ON q.zone_key = z.zone_key
+      WHERE z.zone_key = ?`,
+    [ZONE_LUE],
+  );
+  const longueur = (q) => [q.question, ...Object.values(q.choix)].join('').length;
+  const q = [...QUESTIONS_LECTURE].sort((a, b) => longueur(b) - longueur(a))[0];
+  await ecrireLaPage({
+    texte: PAGE_LA_PLUS_LONGUE,
+    titre: 'Le moteur dans la nuit',
+    signature: '— S.',
+    question: q.question,
+    choix_json: JSON.stringify(q.choix),
+    reponse: q.reponse,
+  });
+  return origine;
+}
+
+/** Le corps du texte de la page avant les deux colonnes (px), à toute taille : jamais moins. */
+const CORPS_DE_PAGE = 18.7;
+
+/** La page lue, sa question et « Tenir », tels qu'ils se voient. */
+async function mesurerLaPage(page) {
+  return page.evaluate(() => {
+    const el = document.querySelector('.gl-projection-commande__page');
+    const question = document.querySelector('.gl-projection-commande__lecture .gl-tenir-question');
+    const choix = question.querySelector('.gl-tenir-question__choix');
+    const tenir = [...question.querySelectorAll('button')].find((b) => b.textContent === 'Tenir');
+    const boite = (e) => {
+      const r = e.getBoundingClientRect();
+      return { gauche: r.left, droite: r.right, haut: r.top, bas: r.bottom, l: r.width };
+    };
+    const dernier = [...el.querySelectorAll('p')].filter((x) => x.textContent.trim()).pop();
+    return {
+      page: boite(el),
+      question: boite(question),
+      tenir: boite(tenir),
+      defile: el.scrollHeight - el.clientHeight,
+      choix: choix.scrollHeight - choix.clientHeight,
+      masque: getComputedStyle(el).maskImage,
+      corps: parseFloat(getComputedStyle(el.querySelector('.gl-page-texte p')).fontSize),
+      fin: dernier.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom + 1,
+    };
+  });
+}
+
 /** Projection pilotée : la commande et une bande de lecture plus haute prennent leur place. */
 const PILOTEE = { mode: 'pilotee' };
 
@@ -151,6 +232,12 @@ function memeBoite(avant, apres, nom) {
 }
 
 test.describe('GL — projection-4 : le plateau d’abord', () => {
+  let pageDOrigine = null;
+  test.afterEach(async () => {
+    if (pageDOrigine) await ecrireLaPage(pageDOrigine);
+    pageDOrigine = null;
+  });
+
   test('lecture seule : grille, plateau stable, colonne sans défilement, flou sous carte neutre, fin de tour', async ({
     browser,
     request,
@@ -391,7 +478,8 @@ test.describe('GL — projection-4 : le plateau d’abord', () => {
     await page.getByRole('button', { name: 'Arrêter de fouiller' }).click();
     await expect(indices).toHaveCount(0, { timeout: 20_000 });
 
-    // --- La lecture d'une page : « Tenir » reste dans la fenêtre ------------------------------
+    // --- La lecture d'une page : le texte entier à gauche, la question et « Tenir » à droite ----
+    pageDOrigine = await poserLaPageLaPlusLongue();
     const aLire = page.getByTestId('gl-projection-page-a-lire');
     await expect(aLire).toBeVisible({ timeout: 40_000 });
     await aLire.click();
@@ -402,21 +490,88 @@ test.describe('GL — projection-4 : le plateau d’abord', () => {
     const lecture = page.getByTestId('gl-projection-commande-lecture');
     await expect(lecture).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('gl-projection-board')).toHaveClass(/is-question-ouverte/);
+    const releves = [];
     for (const taille of TAILLES) {
       await page.setViewportSize(taille);
       await page.waitForTimeout(600);
-      const tenir = lecture.getByRole('button', { name: 'Tenir' });
-      const b = await tenir.boundingBox();
-      expect(b, `${nomTaille(taille)} : « Tenir » est rendu`).toBeTruthy();
-      expect(b.y, `${nomTaille(taille)} : « Tenir » dans la fenêtre`).toBeGreaterThanOrEqual(0);
-      expect(
-        b.y + b.height,
-        `${nomTaille(taille)} : « Tenir » dans la fenêtre`,
-      ).toBeLessThanOrEqual(taille.height);
-      const m = await mesures(page);
-      expect(m.page.h).toBeLessThanOrEqual(m.vue.h);
-      await page.screenshot({ path: `${CAPTURES}/pilotee-lecture-${nomTaille(taille)}.png` });
+      await page.screenshot({
+        path: `docs/captures/gl-projection/page-entiere/${process.env.CAPTURES_ETAT || 'apres'}/lecture-${nomTaille(taille)}.png`,
+      });
+      releves.push([taille, await mesurerLaPage(page), await mesures(page)]);
     }
+    for (const [taille, p, m] of releves) {
+      const nom = nomTaille(taille);
+      expect(p.fin, `${nom} : le texte va jusqu'à sa fin`).toBe(true);
+      expect(p.defile, `${nom} : la page ne se coupe ni ne défile`).toBeLessThanOrEqual(0);
+      expect(p.masque, `${nom} : aucun fondu`).toBe('none');
+      expect(p.corps, `${nom} : aussi grand qu'avant`).toBeGreaterThanOrEqual(CORPS_DE_PAGE - 0.01);
+      expect(p.page.droite, `${nom} : page à gauche`).toBeLessThanOrEqual(p.question.gauche);
+      expect(p.page.l / (p.page.l + p.question.l), `${nom} : ~60 %`).toBeGreaterThan(0.54);
+      expect(p.page.l / (p.page.l + p.question.l), `${nom} : ~60 %`).toBeLessThan(0.68);
+      expect(p.choix, `${nom} : les choix ne défilent pas`).toBeLessThanOrEqual(0);
+      expect(p.tenir.haut, `${nom} : « Tenir » dans la fenêtre`).toBeGreaterThanOrEqual(0);
+      expect(p.tenir.bas, `${nom} : « Tenir » dans la fenêtre`).toBeLessThanOrEqual(taille.height);
+      expect(p.tenir.droite, `${nom} : « Tenir » dans la fenêtre`).toBeLessThanOrEqual(
+        taille.width,
+      );
+      expect(m.page.h, `${nom} : la fenêtre ne défile pas`).toBeLessThanOrEqual(m.vue.h);
+      expect(m.page.w, `${nom} : la fenêtre ne défile pas`).toBeLessThanOrEqual(m.vue.w);
+    }
+
+    // L'arrivée : la page, puis la question ; rien du tout en mouvement réduit.
+    const arrivees = () =>
+      lecture.evaluate((el) =>
+        [...el.children].map((e) => {
+          const c = getComputedStyle(e);
+          return `${c.animationName} ${c.animationDuration} ${c.animationDelay}`;
+        }),
+      );
+    expect(await arrivees()).toEqual([
+      'gl-lecture-page 0.35s 0s',
+      'gl-lecture-question 0.35s 0.15s',
+    ]);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect((await arrivees()).map((t) => t.split(' ')[0])).toEqual(['none', 'none']);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    // Le réseau manque : le message se lit sur son papier, dans la fenêtre, et rien n'est perdu.
+    await page.setViewportSize(TAILLES[0]);
+    await page.route(/\/chasse\/.*tenir/, (route) => route.abort());
+    await lecture.getByTestId('gl-tenir-choix').first().click();
+    await lecture.getByRole('button', { name: 'Tenir' }).click();
+    const message = page.locator('.gl-projection-commande__message');
+    await expect(message).toBeVisible();
+    const papier = await message.evaluate((el) => ({
+      fond: getComputedStyle(el).backgroundColor,
+      bas: el.getBoundingClientRect().bottom,
+    }));
+    expect(papier.fond).not.toBe('rgba(0, 0, 0, 0)');
+    expect(papier.bas).toBeLessThanOrEqual(TAILLES[0].height);
+    expect((await mesurerLaPage(page)).tenir.bas).toBeLessThanOrEqual(TAILLES[0].height);
+    await page.unroute(/\/chasse\/.*tenir/);
+
+    // Une réponse à revoir : le retour s'ajoute, « Tenir » reste dans la plus petite fenêtre.
+    await page.setViewportSize(TAILLES[0]);
+    await lecture.getByTestId('gl-tenir-choix').filter({ hasText: 'une couche de neige' }).click();
+    await lecture.getByRole('button', { name: 'Tenir' }).click();
+    await expect(lecture.locator('.gl-tenir-question__feedback')).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(600);
+    const apresErreur = await mesurerLaPage(page);
+    expect(apresErreur.tenir.bas).toBeLessThanOrEqual(TAILLES[0].height);
+    expect(apresErreur.defile).toBeLessThanOrEqual(0);
+
+    // Un texte démesuré : le corps descend au plancher, puis la page défile, jamais le bouton.
+    await page.evaluate(() => {
+      const p = document.querySelector('.gl-projection-commande__page .gl-page-texte p');
+      p.textContent = p.textContent.repeat(12);
+      window.dispatchEvent(new Event('resize'));
+    });
+    const demesure = await mesurerLaPage(page);
+    expect(demesure.corps).toBe(16);
+    expect(demesure.defile).toBeGreaterThan(0);
+    expect(demesure.page.bas).toBeLessThanOrEqual(TAILLES[0].height);
+    expect(demesure.tenir.bas).toBeLessThanOrEqual(TAILLES[0].height);
+    expect((await mesures(page)).page.h).toBeLessThanOrEqual(TAILLES[0].height);
     await lecture.getByRole('button', { name: 'Fermer' }).click();
     await expect(lecture).toHaveCount(0, { timeout: 20_000 });
     await poste.close();

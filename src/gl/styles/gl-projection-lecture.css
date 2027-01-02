@@ -1,0 +1,94 @@
+/*
+ * La page à tenir, au tableau (`GLProjectionPageLue`) : le texte entier à gauche, sa question et
+ * « Tenir » à droite, sur tout l'écran sous le bandeau. La colonne (équipes, Lumière, pages
+ * tenues, outils du poste) s'efface le temps de la lecture. Une question de case ou de zone garde sa carte au milieu du plateau.
+ */
+@media (min-width: 1024px) {
+  .gl-projection__pilotage.gl-projection__surcouche:has(> .gl-projection-commande--lecture) {
+    right: var(--gl-pj-pad);
+    bottom: var(--gl-pj-pad);
+    justify-content: flex-start;
+  }
+  .gl-projection__cote:has(.gl-projection-commande--lecture)
+    > :not(.gl-projection__pilotage--question) {
+    visibility: hidden;
+  }
+  .gl-projection__pilotage--question > .gl-projection-commande--lecture {
+    flex: 0 1 auto;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .gl-projection-commande--lecture
+    .gl-projection-commande__lecture.gl-projection-commande__lecture {
+    display: grid;
+    flex: 0 1 auto;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: start;
+    gap: 0.6em;
+  }
+  /* Deux feuilles : la page de Sélène et la question. */
+  .gl-projection-commande--lecture .gl-projection-commande__page,
+  .gl-projection-commande--lecture .gl-projection-commande__lecture > .gl-tenir-question {
+    box-sizing: border-box;
+    max-height: 100%;
+    padding: 0.6em 0.9em;
+    border: 2px solid var(--gl-border);
+    border-radius: var(--gl-radius-lg);
+    background: var(--gl-surface);
+    box-shadow: var(--gl-shadow-lg);
+  }
+  /* Un geste qui n'aboutit pas le dit sur son propre papier : la section n'en a plus. */
+  .gl-projection-commande--lecture > .gl-projection-commande__message {
+    flex: none;
+    margin-top: 0.4em;
+    padding: 0.3em 0.9em;
+    border-radius: var(--gl-radius-lg);
+    background: var(--gl-surface);
+  }
+  /* Jamais plus petit qu'avant (18,7 px), et qui grandit avec l'écran. `useTexteQuiTient` ne le réduit
+     que si la page déborde ; au plancher, c'est elle qui défile, jamais le bouton. */
+  .gl-projection-commande--lecture .gl-projection-commande__page {
+    min-height: 0;
+    overflow-y: auto;
+    font-size: max(18.7px, min(1.6vw, 2.7vh));
+    line-height: 1.25;
+  }
+  /* Une colonne étroite : une réponse par ligne. */
+  .gl-projection-commande--lecture
+    .gl-tenir-question
+    > .gl-tenir-question__choix.gl-tenir-question__choix {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* L'arrivée : la page glisse de la gauche, la question suit de la droite. Rien ne l'attend : tout se
+   touche dès la première image. */
+.gl-projection-commande--lecture .gl-projection-commande__page {
+  animation: gl-lecture-page 0.35s ease-out both;
+}
+.gl-projection-commande--lecture .gl-projection-commande__lecture > .gl-tenir-question {
+  animation: gl-lecture-question 0.35s ease-out 0.15s both;
+}
+@keyframes gl-lecture-page {
+  from {
+    opacity: 0;
+    transform: translateX(-2em);
+  }
+}
+@keyframes gl-lecture-question {
+  from {
+    opacity: 0;
+    transform: translateX(2em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-projection-commande--lecture .gl-projection-commande__page,
+  .gl-projection-commande--lecture .gl-projection-commande__lecture > .gl-tenir-question {
+    animation: none;
+  }
+}

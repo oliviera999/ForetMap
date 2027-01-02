@@ -200,7 +200,8 @@ pion. L'équipe peut fouiller partout ; les indices partent à la fin de la foui
 halo de couleur (bleu froid, orangé tiède, rouge-or chaud, or une page), celles des tours passés sont plus petites.
 **Ouverte dans un onglet de votre poste** (écran étendu), la projection est **jouable** pour l'équipe qui a la main :
 lancer, répondre, sonder, fouiller, **lire une page** trouvée par l'autre peuple (« Lire une page » ; s'il y en a
-plusieurs, on touche un titre sous le plateau), passer une péripétie, « Nous avons fini » (la main passe à l'équipe
+plusieurs, on touche un titre sous le plateau ; la page s'affiche alors en entier à gauche, sa question et « Tenir » à
+droite, et « Fermer » rend le plateau), passer une péripétie, « Nous avons fini » (la main passe à l'équipe
 suivante ; s'il reste des fouilles, le bouton le dit et demande un second toucher, « Finir quand même »). Une page que l'équipe ne peut pas lire elle-même se touche toujours dans « Pages à faire tenir », puis on
 choisit l'équipe. Avec chaque geste, la carte Job du rôle qui agit, son nom (« Gestionnaire ») et le prénom de l'élève
 qui le porte. Quand les sorts sont ouverts, une petite ligne rappelle à la ou au responsable des sorts de vous le dire :
