@@ -124,7 +124,7 @@ chaque lecteur présent gagne une gemme ; l'équipe qui l'a trouvée ne gagne ri
 par tous. **Le carnet complet** (toutes les pages tenues) donne une gemme à toute la classe et fait reculer le voile,
 une seule fois. En marge, les Lettres validées des élèves.
 
-**L'équipe qui trouve une page la lit tout de suite** : sous « Page trouvée ! », « Lire la page » l'ouvre, sans
+**L'équipe qui trouve une page la lit tout de suite** : sur la carte de sa bonne réponse, « Lire la page » l'ouvre, sans
 question de lecture ; « Revenir au jeu » la ferme (sur le compte d'un élève, « Plus tard » une fois la page déroulée,
 tant qu'aucune phrase n'est gardée), et « Continuer » reprend le tour. Une page ainsi lue ne pâlit plus sous le voile.
 Après « Continuer », la tablette d'équipe ne la rouvre pas : chaque élève la relit depuis son compte. Le bouton manque

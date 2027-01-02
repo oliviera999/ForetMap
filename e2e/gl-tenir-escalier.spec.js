@@ -241,9 +241,9 @@ test.describe('GL — escalier du chapitre 1', () => {
     await page.getByRole('button', { name: 'Répondre', exact: true }).click();
     await expect(page.getByTestId('gl-tenir-retour')).toContainText('Lire la page');
     await page.screenshot({ path: 'docs/captures/gl-lire-page/carte-page-trouvee-1024x768.png' });
-    // Écran bas (téléphone couché) : le bas de la carte reste en vue, et chaque bouton reste
-    // touchable — aucun ne passe sur l'autre.
-    await page.setViewportSize({ width: 740, height: 340 });
+    // Écran très bas, où le pli coupe la carte (ailleurs : un long retour sur un téléphone
+    // couché) : le bas de la carte reste en vue et aucun bouton ne passe sur l'autre.
+    await page.setViewportSize({ width: 1024, height: 240 });
     for (const id of ['gl-tenir-lire-page', 'gl-tenir-continuer']) {
       await expect
         .poll(() =>
@@ -275,7 +275,11 @@ test.describe('GL — escalier du chapitre 1', () => {
     await expect(feuille.getByTestId('gl-tenir-question')).toHaveCount(0);
     await expect(feuille.getByRole('button', { name: 'Tenir' })).toHaveCount(0);
     await expect(feuille).not.toContainText(INTERDITS);
-    await page.screenshot({ path: 'docs/captures/gl-lire-page/feuille-ouverte-1024x768.png' });
+    // La feuille se déroule en 0,7 s : la capture la prend arrivée, pas en chemin.
+    await page.screenshot({
+      path: 'docs/captures/gl-lire-page/feuille-ouverte-1024x768.png',
+      animations: 'disabled',
+    });
     // La main prise pour ouvrir la page est rendue : aucun autre appareil n'attend.
     const main = await db.queryOne(
       'SELECT main_holder FROM gl_team_etat WHERE game_id = ? AND team_id = ?',
