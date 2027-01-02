@@ -117,6 +117,12 @@ export function GLTenirMoment({
   onArreterFouille = null,
   onContinuer = null,
   /**
+   * `onLirePage(zoneKey)` : « Lire la page », sur le seul retour « Page trouvée ! ». Lire
+   * n'acquitte pas le retour : la page fermée, la carte est là. `null` (pas le droit de lire,
+   * poste du prof, démonstration) : « Continuer » seul.
+   */
+  onLirePage = null,
+  /**
    * Ouvre la fiche ou le mot du glossaire d'une piste (M22). Sur la tablette d'équipe et au poste
    * du prof : une feuille en lecture seule, par-dessus la carte ; sur le compte d'un élève :
    * l'onglet de la fiche. `null` : le texte de la piste seul.
@@ -195,6 +201,7 @@ export function GLTenirMoment({
   const { etat } = moment;
   const numeroJet = jetEnSuspens ? numeroCase(jetEnSuspens.index) : null;
   const pisteEnRepli = !!retour?.piste && pisteIllisible?.(retour.piste) === true;
+  const pageALire = retour?.verdict === 'page_trouvee' && !!retour.zoneKey && !!onLirePage;
   // Le retour du jet se lit au-dessus du geste suivant ; une question, un retour, une saisie ou
   // une péripétie qui prend la carte le cache (il ne dure pas au-delà du geste suivant).
   // Pendant les dés (DEC-130), ni le retour du jet ni le geste suivant : ils viennent après le pion.
@@ -533,9 +540,27 @@ export function GLTenirMoment({
               {typographieInsecable(pisteFicheEnRepli(retour.piste.nom))}
             </p>
           ) : null}
-          <GLButton type="button" onClick={() => onContinuer?.()} data-testid="gl-tenir-continuer">
-            Continuer
-          </GLButton>
+          {/* Un seul bloc collé en bas : deux boutons collés chacun pour soi se recouvraient. */}
+          <div className="gl-tenir-moment__retour-actions">
+            {pageALire ? (
+              <GLButton
+                type="button"
+                disabled={occupe || !!chasse?.busy}
+                onClick={() => onLirePage(retour.zoneKey)}
+                data-testid="gl-tenir-lire-page"
+              >
+                Lire la page
+              </GLButton>
+            ) : null}
+            <GLButton
+              type="button"
+              variant={pageALire ? 'secondary' : 'primary'}
+              onClick={() => onContinuer?.()}
+              data-testid="gl-tenir-continuer"
+            >
+              Continuer
+            </GLButton>
+          </div>
         </div>
       ) : null;
       break;

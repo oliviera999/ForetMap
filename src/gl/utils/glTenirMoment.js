@@ -439,7 +439,8 @@ export function momentDeLEquipe({
  * @param {{ texte?: string, at?: number, id?: number|string }|null} [p.caseRetour] retour d'une
  *   question de case ; `id` le distingue d'un autre retour arrivé au même instant
  * @returns {null | { cle: string, origine: 'chasse'|'case', verdict: string|null, texte: string,
- *   piste: object|null, sonde?: true }} `sonde` n'est porté que par le retour d'une sonde
+ *   piste: object|null, sonde?: true, zoneKey?: string }} `sonde` n'est porté que par le retour
+ *   d'une sonde ; `zoneKey` que par « Page trouvée ! » (la carte propose de lire cette page)
  */
 export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
   const candidats = [];
@@ -455,6 +456,9 @@ export function retourDuMoment({ verdict = null, caseRetour = null } = {}) {
         piste: verdict.piste?.texte ? verdict.piste : null,
         reponse: verdict.reponse || null,
         ...(verdict.sonde ? { sonde: true } : {}),
+        ...(verdict.verdict === 'page_trouvee' && verdict.zoneKey
+          ? { zoneKey: String(verdict.zoneKey) }
+          : {}),
         at: Number(verdict.at) || 0,
       });
     }

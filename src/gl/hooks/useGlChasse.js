@@ -105,13 +105,18 @@ export function useGlChasse({
    * DEC-128 — reprise d'une question de zone : une fouille jouée dont la réponse s'est perdue
    * (réseau qui décroche, requête renvoyée puis refusée `ETAT_PERIME`, écran rechargé) laisse sa
    * question ouverte au serveur ; le carnet la ressert à l'appareil qui tient la main
-   * (`questionOuverte`). L'écran la reprend s'il n'en montre aucune.
+   * (`questionOuverte`). L'écran la reprend s'il n'en montre aucune. La fouille est jouée : le
+   * paysage se désarme, sinon il passerait devant le retour de la réponse.
    */
-  const reprendreQuestion = useCallback((data) => {
-    const ouverte = data?.questionOuverte;
-    if (!ouverte?.question) return;
-    setQuestion((prev) => prev || { zoneKey: ouverte.zoneKey, question: ouverte.question });
-  }, []);
+  const reprendreQuestion = useCallback(
+    (data) => {
+      const ouverte = data?.questionOuverte;
+      if (!ouverte?.question) return;
+      setFouilleMode(false);
+      setQuestion((prev) => prev || { zoneKey: ouverte.zoneKey, question: ouverte.question });
+    },
+    [setFouilleMode],
+  );
 
   useEffect(() => {
     refresh().then(reprendreQuestion);

@@ -17,6 +17,7 @@ const { initSchema, execute, queryOne, queryAll } = db;
 const {
   createTenirGame,
   importExempleChasse,
+  ouvrirTablette,
   ouvrirTourEnJeu,
   readPlayerBourses,
 } = require('./helpers/glTenirFixtures');
@@ -250,4 +251,56 @@ test('le MJ fouille pour une équipe (teamId) ; un joueur hors partie est refus�
   assert.equal(view.body.fouilles, null);
   assert.equal(view.body.pages[0].points, undefined);
   await execute('DELETE FROM gl_game_events WHERE game_id = ? AND id < 0', [ctx.game.id]);
+});
+
+test('la découvreuse ouvre sa page depuis sa tablette : sans question, lue, la main rendue — séance 1 comme après', async () => {
+  const teamId = gnomeA().teamId;
+  const tablette = await ouvrirTablette({ gameId: ctx.game.id, teamId, classId: ctx.cls.id });
+  const avant = await queryOne('SELECT tenir_overrides_json AS o FROM gl_games WHERE id = ?', [
+    ctx.game.id,
+  ]);
+  const poserOverrides = (json) =>
+    execute('UPDATE gl_games SET tenir_overrides_json = ? WHERE id = ?', [json, ctx.game.id]);
+  const etatLu = () =>
+    queryOne(
+      `SELECT status, read_at FROM gl_game_feuillet_states
+        WHERE game_id = ? AND team_id = ? AND feuillet_code = 'tenir-ex-p1-1'`,
+      [ctx.game.id, teamId],
+    );
+  assert.equal((await etatLu()).read_at, null, 'trouvée, pas encore lue');
+
+  const seances = [
+    ['séance 1', JSON.stringify({ escalier: true, escalier_pas: 1 }), false],
+    ['après', JSON.stringify({ escalier: false }), true],
+  ];
+  try {
+    for (const [nom, overrides, tenirOuvert] of seances) {
+      await poserOverrides(overrides);
+      const vue = await request(app).get(api('/tenir')).set(auth(ctx.adminToken)).expect(200);
+      assert.equal(vue.body.permissions.tenir, tenirOuvert, `${nom} : « tenir »`);
+
+      const res = await request(app)
+        .post(api('/chasse/pages/cz-p1-01/ouvrir'))
+        .set(auth(tablette.token))
+        .send({});
+      assert.equal(res.status, 200, `${nom} : ${JSON.stringify(res.body)}`);
+      assert.equal(res.body.peutTenir, false, nom);
+      assert.equal(res.body.question, null, nom);
+      assert.equal(res.body.via, 'tour', nom);
+      assert.ok(res.body.feuillet.titre, nom);
+      // La garde d'équipe a joué (la version voyage), et la main est rendue aussitôt : les autres
+      // appareils de l'équipe ne restent pas en attente.
+      assert.ok(res.body.etatVersion, `${nom} : la garde d’équipe a joué`);
+      const main = await queryOne(
+        'SELECT main_holder FROM gl_team_etat WHERE game_id = ? AND team_id = ?',
+        [ctx.game.id, teamId],
+      );
+      assert.equal(main?.main_holder ?? null, null, `${nom} : main rendue`);
+      const lu = await etatLu();
+      assert.equal(lu.status, 'read', nom);
+      assert.ok(lu.read_at, nom);
+    }
+  } finally {
+    await poserOverrides(avant.o);
+  }
 });

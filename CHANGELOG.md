@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : l'équipe lit la page qu'elle vient de trouver
+
+- **« Lire la page » après une page trouvée** : la tablette d'équipe n'avait aucun moyen d'ouvrir cette page. La feuille
+  s'ouvre d'un toucher, sans question ; fermée, la carte est toujours là et « Continuer » reprend le tour. Le bouton manque
+  au poste du prof et quand le droit de lire est fermé.
+- **Réponse de fouille perdue sur le réseau** : le paysage ne reste plus armé quand la question est reprise, et le retour
+  de la réponse s'affiche.
+
 ### Technique — G&L : suites de la fouille sur tablette
 
 - **Budget du shell connecté relevé** (JS 950 → 951 Ko, CSS 342 → 343 Ko) : la correction ci-dessous pesait 1,6 Ko de JS et 1,2 Ko de CSS de plus.
