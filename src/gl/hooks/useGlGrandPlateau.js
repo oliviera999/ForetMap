@@ -20,6 +20,20 @@ const FERME = Object.freeze({ phase: 'ferme', motif: null });
 
 const rectDe = (el) => el?.getBoundingClientRect?.() || null;
 
+/**
+ * Le grand plateau sans la barre de visée posée à côté de la carte (dessous ou à droite) : les
+ * marges entre le cadre de la carte et celui du plateau se comptent sans elle, comme à la petite
+ * place, où elle n'existe pas.
+ */
+function sansLaBarre(element, plein, cadre) {
+  const barre = rectDe(element?.querySelector?.('[data-gl-barre-visee]'));
+  const zone = { left: plein.left, top: plein.top, right: plein.right, bottom: plein.bottom };
+  if (!barre || !(barre.width > 0) || !(barre.height > 0)) return zone;
+  if (barre.top >= cadre.bottom - 1) zone.bottom = barre.top;
+  else if (barre.left >= cadre.right - 1) zone.right = barre.left;
+  return zone;
+}
+
 /** La découpe de `plein` qui ne laisse voir que `petit`. */
 function decoupe(petit, plein) {
   const px = (n) => `${Math.max(0, Math.round(n * 10) / 10)}px`;
@@ -158,11 +172,12 @@ export function useGlGrandPlateau({
     const vue = vueRef.current;
     const cadre = rectDe(vue?.containerRef?.current);
     if (cadre) {
+      const zone = sansLaBarre(element, plein, cadre);
       const bords = {
-        left: cadre.left - plein.left,
-        top: cadre.top - plein.top,
-        right: plein.right - cadre.right,
-        bottom: plein.bottom - cadre.bottom,
+        left: cadre.left - zone.left,
+        top: cadre.top - zone.top,
+        right: zone.right - cadre.right,
+        bottom: zone.bottom - cadre.bottom,
       };
       const image = vue.rectDeRepos?.({
         w: place.width - bords.left - bords.right,
@@ -236,6 +251,15 @@ export function useGlGrandPlateau({
 
   return {
     visible,
+    /** Ce qui l'a ouvert : `main`, `marche` ou `fouille` ; `null` fermé. */
+    motif,
+    /** Fermé, il va s'ouvrir de lui-même à la fin de ce rendu (une fouille, un pion qui part). */
+    vaOuvrir:
+      phase === 'ferme' &&
+      !coupe &&
+      seul &&
+      refusRef.current !== tour &&
+      (fouille || (deplacement && !reduit)),
     /** Le cadre se referme : ses commandes s'effacent. */
     retour: visible && phase === 'fermeture',
     /** Modal pour un lecteur d'écran et le clavier, sauf pendant une marche (il passe seul). */

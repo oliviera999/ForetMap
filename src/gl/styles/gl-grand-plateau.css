@@ -107,41 +107,89 @@
   }
 }
 
-/* La barre de fouille, posée sur la carte : elle laisse le paysage libre, et la place du bouton
-   « Fermer » sur sa ligne. */
-.gl-grand-plateau__barre {
-  position: absolute;
-  z-index: 4;
-  top: calc(12px + env(safe-area-inset-top, 0px));
-  left: calc(12px + env(safe-area-inset-left, 0px));
+/*
+ * La visée (fouille, sonde) : rien n'est posé sur le paysage. Le grand plateau devient une grille,
+ * la carte prend la place qui reste et la barre a la sienne, sous la carte — hauteur fixe, pour que
+ * la carte ne saute pas quand la liste des indices raccourcit —, ou à droite sur un écran bas en
+ * paysage. « Fermer » et le bord doré restent dans la case de la carte : un élément en `absolute` s'y
+ * repère si ses quatre lignes sont nommées (`auto` mènerait au bord de la grille, sur la barre).
+ */
+.gl-tenir-ecran__plateau.is-grand:has(> .gl-grand-plateau__barre) {
   display: grid;
+  grid-template-rows: minmax(0, 1fr) clamp(13rem, 30dvh, 20rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+.gl-tenir-ecran__plateau.is-grand:has(> .gl-grand-plateau__barre) > *,
+.gl-tenir-ecran__plateau.is-grand:has(> .gl-grand-plateau__barre)::after {
+  grid-area: 1 / 1 / 2 / 2;
+}
+/* Seule la carte (et la barre, plus bas) peut rétrécir sous son contenu : « Fermer » garde ses 44 px. */
+.gl-tenir-ecran__plateau.is-grand:has(> .gl-grand-plateau__barre) > :not(button) {
+  min-width: 0;
+  min-height: 0;
+}
+.gl-tenir-ecran__plateau.is-grand > .gl-grand-plateau__barre {
+  grid-area: 2 / 1;
+}
+.gl-grand-plateau__barre {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
   gap: var(--gl-space-2);
   box-sizing: border-box;
-  width: min(22rem, 100% - 132px);
-  max-height: 45%;
-  padding: var(--gl-space-2) var(--gl-space-3);
-  border: 1px solid var(--gl-filet, var(--gl-border));
-  border-radius: var(--gl-radius-md);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--gl-space-2) calc(var(--gl-space-3) + env(safe-area-inset-right, 0px))
+    calc(var(--gl-space-2) + env(safe-area-inset-bottom, 0px))
+    calc(var(--gl-space-3) + env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--gl-filet, var(--gl-border));
   background: var(--gl-parchemin, var(--gl-surface));
   color: var(--gl-encre, var(--gl-color-text));
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+.gl-grand-plateau__tete {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gl-space-2);
+}
+/* Le toucher parti : rien à dire ni à arrêter, mais la place reste pour que la liste ne saute pas. */
+.gl-grand-plateau__tete.is-jouee {
+  visibility: hidden;
+}
+.gl-grand-plateau__tete .gl-btn {
+  min-height: var(--gl-tap-target, 44px);
 }
 .gl-grand-plateau__phrase,
 .gl-grand-plateau__erreur {
   margin: 0;
   font-weight: var(--fw-bold);
 }
+.gl-grand-plateau__erreur {
+  flex: none;
+}
+/* La liste seule défile ; ses indices se rangent en colonnes quand la largeur le permet. */
 .gl-grand-plateau__barre .gl-indices {
+  flex: 1 1 auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-content: start;
   min-height: 0;
-  max-height: 9rem;
+  max-height: none;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-@media (max-height: 599px) {
-  .gl-grand-plateau__barre {
-    max-height: calc(100% - 24px);
+@media (max-height: 599px) and (orientation: landscape) {
+  .gl-tenir-ecran__plateau.is-grand:has(> .gl-grand-plateau__barre) {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 34%);
   }
-  .gl-grand-plateau__barre .gl-indices {
-    max-height: 6rem;
+  .gl-tenir-ecran__plateau.is-grand > .gl-grand-plateau__barre {
+    grid-area: 1 / 2;
+    padding-top: calc(var(--gl-space-2) + env(safe-area-inset-top, 0px));
+    padding-left: var(--gl-space-3);
+    border-top: 0;
+    border-left: 1px solid var(--gl-filet, var(--gl-border));
   }
 }

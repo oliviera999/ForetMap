@@ -69,7 +69,13 @@ function brancher(tour = { round: { number: 1, phase: 'jeu' } }, routes = {}) {
   return etat;
 }
 
-const plateau = <div data-testid="plateau-recu" />;
+function PlateauRecu({ carteEntiere = false }) {
+  return <div data-testid="plateau-recu" data-carte-entiere={carteEntiere ? 'oui' : 'non'} />;
+}
+// L'écran ne complète que le plateau qui lit l'état de la partie.
+const plateau = <PlateauRecu gameState={{}} />;
+const carteEntiereRecue = () =>
+  screen.getByTestId('plateau-recu').getAttribute('data-carte-entiere');
 function ecran(props = {}) {
   return (
     <GLTenirEcranEquipe
@@ -725,7 +731,7 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
     expect(screen.getByTestId('gl-tenir-plateau')).toHaveClass('is-grand');
     expect(screen.getByTestId('gl-tenir-action')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByTestId('gl-grand-plateau-barre')).toHaveTextContent(
-      'Touchez le paysage. · 2 fouilles1Là où la rivière fait un coude.Arrêter de fouiller',
+      'Touchez le paysage. · 2 fouillesArrêter de fouiller1Là où la rivière fait un coude.',
     );
     // Un refus se dit sur la carte en grand : la colonne qui le montre d'ordinaire est recouverte.
     rerender(ecran({ chasse: { ...chasse(true), error: 'Action impossible' } }));
@@ -887,6 +893,8 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       expect(setFouilleMode).not.toHaveBeenCalled();
       // Armée par l'écran et non par l'élève, la sonde n'agrandit pas la carte.
       expect(screen.getByTestId('gl-tenir-plateau')).not.toHaveClass('is-grand');
+      // La sonde aussi se vise : le plateau reçu est prié de se montrer entier.
+      expect(carteEntiereRecue()).toBe('oui');
 
       // L'équipe touche un dessin : le verdict, préfixé « Sonde : », et « Continuer ».
       etat.tour = tourAvecSonde(0);

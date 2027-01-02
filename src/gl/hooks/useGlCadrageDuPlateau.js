@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { coteDuFanion } from '../utils/glFanion.js';
 import { centreDeCadrage, echellesDeCadrage, zoneUtile } from '../utils/glCadrageDuPlateau.js';
 import { computeContainRect } from '../../shared/pct-map/pctMapFit.js';
@@ -142,6 +142,8 @@ export function useGlCadrageDuPlateau({ cadrage = null, plateau = null, peint = 
 
   return {
     actif: cadrage != null,
+    /** La vue demandée (`rempli` | `entier` | `null`), bouton « Toute la carte » mis à part. */
+    mode: cadrage,
     homeView: cadrage ? homeView : null,
     zone,
     entiere,
@@ -183,7 +185,8 @@ export function useGlCameraDuPlateau({
   pionZoomMax = 0,
   pastille = false,
 }) {
-  const { actif, entiere, mesurerLesPions, viserLePion, voirEntiere, zone, homeView } = cadrage;
+  const { actif, mode, entiere, mesurerLesPions, viserLePion, voirEntiere, zone, homeView } =
+    cadrage;
   const { followHome, followPct, fitMap, fitMapAnimated, getImageRect, containerRef, atHome } =
     viewport || SANS_MOTEUR;
   const teamId = team?.id != null ? Number(team.id) : null;
@@ -205,6 +208,20 @@ export function useGlCameraDuPlateau({
     cleRef.current = cle;
     if (!avant || !cle || atHomeRef.current) fitMap?.();
   }, [cle, fitMap]);
+
+  // La visée commence ou finit (`rempli` ↔ `entier`) : la carte se recadre aussitôt, même si la
+  // main l'avait déplacée. Vers la carte entière, d'un coup et avant la peinture de l'écran : le
+  // grand plateau qui s'ouvre au même instant part de la vue d'avant et arrive sur celle-ci.
+  const modeRef = useRef(mode);
+  useLayoutEffect(() => {
+    const avant = modeRef.current;
+    if (avant === mode) return;
+    modeRef.current = mode;
+    // Le cadrage qui s'allume ou s'éteint est l'affaire de la clé ci-dessus.
+    if (!avant || !mode) return;
+    if (mode === 'entier') fitMap?.();
+    else fitMapAnimated?.();
+  }, [mode, fitMap, fitMapAnimated]);
 
   const x = position?.xp;
   const y = position?.yp;
@@ -245,10 +262,13 @@ export function useGlCameraDuPlateau({
     if (actif) followHome?.({ tauMs: SUIVI_MS });
   }, [actif, followHome, placesDesPions, pionPx]);
 
-  const rempli = actif && atHome && !entiere;
+  const visee = mode === 'entier';
+  const rempli = actif && atHome && !entiere && !visee;
   return {
     /** Le geste du bouton : la carte entière depuis la vue de repos ; la vue de repos sinon. */
     offreTout: rempli,
+    /** La carte est entière et n'a pas bougé : le bouton n'aurait rien à faire sur le paysage. */
+    sansObjet: visee && atHome === true,
     recentrer: () => {
       if (actif) voirEntiere(rempli);
       fitMapAnimated?.();

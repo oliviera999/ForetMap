@@ -9,6 +9,14 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : la fouille sur tablette ne cache plus la carte
+
+- **Les indices sont à côté de la carte, plus dessus** : sous elle en grand plateau, à droite sur un écran bas en paysage.
+  Seuls les indices défilent ; « Arrêter de fouiller » reste à l'écran. « Fermer » reste sur la carte.
+- **Sur tablette, toute la zone de jeu est visible pendant une fouille ou une sonde**, en grand comme à l'écran normal ; la
+  carte remplit de nouveau son cadre ensuite. Sur un téléphone, rien ne change : on la fait glisser.
+- **Le bouton « Toute la carte » s'efface** tant que la carte est déjà entière.
+
 ### Corrigé — G&L : la page à tenir se lit en entier à la projection
 
 - **La page entière à gauche, sa question et « Tenir » à droite**, sur tout l'écran sous le bandeau : le texte ne se coupe

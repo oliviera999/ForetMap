@@ -11,7 +11,12 @@ import {
 import { useGlTenirEquipe } from '../../hooks/useGlTenirEquipe.js';
 import { useGlTenirRetour } from '../../hooks/useGlTenirRetour.js';
 import { useGlTenirTiroir } from '../../hooks/useGlTenirTiroir.js';
-import { GRAND_FERMETURE_MS, useGlGrandPlateau } from '../../hooks/useGlGrandPlateau.js';
+import {
+  GRAND_APRES_VERDICT_MS,
+  GRAND_FERMETURE_MS,
+  useGlGrandPlateau,
+} from '../../hooks/useGlGrandPlateau.js';
+import { useGlViseeAuPlateau } from '../../hooks/useGlViseeAuPlateau.js';
 import { useToucherPourPasser } from '../../hooks/useToucherPourPasser.js';
 import { useGlTempsReelCoupe } from '../../hooks/useGlTempsReelCoupe.js';
 import { createPortal } from 'react-dom';
@@ -457,13 +462,17 @@ export function GLTenirEcranEquipe({
   // fouille, ou au toucher. La sonde, que l'écran arme de lui-même, ne l'ouvre pas.
   const vueRef = useRef(null);
   const [enMarche, setEnMarche] = useState(false);
+  const verdictAt = chasse?.dernierVerdict?.at ?? null;
+  // L'oiseau trouve : la carte reprend sa place juste avant que la question s'ouvre.
+  const apresVerdictMs = chasse?.trouvaille
+    ? TROUVAILLE_MS - GRAND_FERMETURE_MS - 20
+    : GRAND_APRES_VERDICT_MS;
   const grand = useGlGrandPlateau({
     vueRef,
     deplacement: enMarche || jetDes.vue?.etape === 'pion',
     fouille: fouilleMode,
-    verdictAt: chasse?.dernierVerdict?.at ?? null,
-    // L'oiseau trouve : la carte reprend sa place juste avant que la question s'ouvre.
-    apresVerdictMs: chasse?.trouvaille ? TROUVAILLE_MS - GRAND_FERMETURE_MS - 20 : undefined,
+    verdictAt,
+    apresVerdictMs,
     coupe:
       !pret ||
       plateauFloute ||
@@ -475,6 +484,18 @@ export function GLTenirEcranEquipe({
     situation: `${tourCle}:${mainAilleurs ? 'ailleurs' : 'ici'}`,
     tour: round?.number || 0,
     reduit: mouvementReduit,
+  });
+  // Ce que le toucher du paysage envoie. Tant qu'il attend, rien n'est posé sur la carte et,
+  // sur tablette, elle se montre entière.
+  let visee = null;
+  if (fouilleMode) visee = 'fouille';
+  else if (sondeArmee) visee = 'sonde';
+  const { carteEntiere, barre } = useGlViseeAuPlateau({
+    visee,
+    compte: moment.fouille ? moment.detail : null,
+    verdictAt,
+    apresVerdictMs,
+    grand,
   });
 
   // Une autre carte se lit depuis son début : la colonne ne garde pas le défilement de la
@@ -548,13 +569,11 @@ export function GLTenirEcranEquipe({
             ? { gameState: { ...board.props.gameState, teams: jetDes.teams } }
             : null),
           vueRef,
+          carteEntiere,
           onMarche: setEnMarche,
           onToucher: grand.visible ? null : grand.ouvrir,
         })
       : board;
-  let visee = null;
-  if (fouilleMode) visee = 'fouille';
-  else if (sondeArmee) visee = 'sonde';
 
   const bandeauDeLEquipe = (
     <GLTenirBandeau
@@ -613,8 +632,9 @@ export function GLTenirEcranEquipe({
           <GLGrandPlateauCommandes
             grand={grand}
             cache={plateauFloute}
-            visee={visee}
-            compte={moment.fouille ? moment.detail : null}
+            visee={barre?.visee ?? null}
+            jouee={!!barre?.jouee}
+            compte={barre?.compte ?? null}
             carnet={chasse?.carnet || null}
             occupe={occupe}
             erreur={chasse?.error || ''}
