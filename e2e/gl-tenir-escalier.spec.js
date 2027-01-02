@@ -200,7 +200,8 @@ test.describe('GL — escalier du chapitre 1', () => {
     await page.screenshot({ path: `${APRES}/tablette-fouille-1024x768.png` });
     // Un toucher sur le plateau : le serveur dit froid, tiède ou chaud — ou ouvre la question
     // de la page qui dort là. Dans les deux cas, une seule chose à l'écran.
-    const zone = await plateau.boundingBox();
+    // On vise la peinture, pas le plateau : en grand, la barre des indices a sa place sous la carte.
+    const zone = await plateau.locator('.gl-board-image').boundingBox();
     await page.mouse.click(zone.x + zone.width * 0.12, zone.y + zone.height * 0.88);
     await expect(moment).toHaveAttribute('data-etat', /^(retour|question)$/, { timeout: 20_000 });
     if ((await moment.getAttribute('data-etat')) === 'retour') {

@@ -9,6 +9,11 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Technique — G&L : suites de la fouille sur tablette
+
+- **Budget du shell connecté relevé** (JS 950 → 951 Ko, CSS 342 → 343 Ko) : la correction ci-dessous pesait 1,6 Ko de JS et 1,2 Ko de CSS de plus.
+- **e2e de l'escalier** : le toucher vise la peinture de la carte, et non plus un point du plateau désormais occupé par la barre des indices.
+
 ### Corrigé — G&L : la fouille sur tablette ne cache plus la carte
 
 - **Les indices sont à côté de la carte, plus dessus** : sous elle en grand plateau, à droite sur un écran bas en paysage.
