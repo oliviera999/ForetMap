@@ -1,0 +1,1 @@
+function e(e,{memeRecherche:t=!1}={}){let n=e?.target?.closest?.(`a[href]`);if(!n)return;let r=window.location;(n.target===`_blank`||n.origin!==r.origin||n.pathname!==r.pathname||t&&n.search!==r.search)&&e.preventDefault()}export{e as t};

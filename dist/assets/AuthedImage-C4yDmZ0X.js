@@ -1,0 +1,1 @@
+import{u as e}from"./api-BCNa8kEX.js";import{t}from"./authedImages-DhF6Ux25.js";var n=[`/api/user-journal/assets/`,`/uploads/user-journal/`,`/uploads/observations/`],{AuthedImage:r,useAuthedHtmlImages:i,resetForTests:a,sizeForTests:o}=t({getToken:()=>e(),isProtectedSrc:e=>n.some(t=>e.startsWith(t))});export{i as n,r as t};

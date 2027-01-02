@@ -1,0 +1,1 @@
+var e=/«[ \t  ]*/g,t=/[ \t  ]*»/g;function n(n){return n==null||n===``?n:String(n).replace(e,`«\xA0`).replace(t,`\xA0»`)}var r=/[ \t](?=[:;!?]+(?:[\s»)\]*_"”.,…]|$))/g;function i(e){return e==null||e===``?e:n(e).replace(r,`\xA0`)}export{i as t};

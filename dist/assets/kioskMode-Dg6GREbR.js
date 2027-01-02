@@ -1,0 +1,1 @@
+var e=new Set([`1`,`true`,`oui`,`yes`,`on`]);function t(t){return t!=null&&e.has(String(t).trim().toLowerCase())}function n(e=``){let n=new URLSearchParams(String(e||``)),r=String(n.get(`inactivite`)||``).trim(),i=r?Number(r):NaN;return{kiosk:t(n.get(`kiosque`))||t(n.get(`kiosk`)),idleSeconds:Number.isFinite(i)?Math.min(1800,Math.max(30,Math.round(i))):120}}export{n as t};

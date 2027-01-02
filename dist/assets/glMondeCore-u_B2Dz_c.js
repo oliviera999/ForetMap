@@ -1,0 +1,1 @@
+var e=Object.freeze({1:`Premier`,2:`Deuxième`,3:`Troisième`,4:`Quatrième`}),t=/^\s*chapitre\s+\d+\s*[—–-]\s*/i,n=t=>!!e[Number(t)];function r(r,i=null){let a=String(r||``).trim(),o=a.replace(t,``).trim()||a;return n(i)?`${e[Number(i)]} monde · ${o}`:o}export{r as n,n as t};

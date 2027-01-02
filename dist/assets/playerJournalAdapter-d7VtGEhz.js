@@ -1,0 +1,1 @@
+import{qt as e}from"./gl-DEsv1Gln.js";import{t}from"./journalAdapter-CNZEGA5q.js";var n=t({request:e,basePath:`/api/gl/player-journal/me`,subjectsSegment:`players`});export{n as t};

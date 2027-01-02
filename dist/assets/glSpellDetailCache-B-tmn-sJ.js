@@ -1,0 +1,1 @@
+import{qt as e}from"./gl-DEsv1Gln.js";var t=new Map;async function n(n){let r=String(n||``).trim().toUpperCase();if(!r)return null;let i=t.get(r);if(i)return i;let a=await e(`/api/gl/spells/${encodeURIComponent(r)}`);return t.set(r,a),a}export{n as t};

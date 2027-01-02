@@ -1,0 +1,1 @@
+var e=.9,t=1.2,n=Object.freeze({normal:100,large:125,xlarge:150}),r=Object.freeze([`normal`,`large`,`xlarge`]),i=`foretmap.mapOverlayTextSizeLevel`,a=2.5;export{i as a,r as i,t as n,a as o,n as r,e as t};

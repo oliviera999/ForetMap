@@ -1,0 +1,1 @@
+function e(...e){return e.map(e=>e==null||e===!1?``:String(e).trim()).filter(Boolean).join(` `)}export{e as t};

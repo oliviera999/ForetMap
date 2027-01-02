@@ -1,0 +1,1 @@
+import{r as e}from"./preload-helper-qlj7uzsb.js";var t=`visite`;function n(t=window.location.origin){return`${t}${e(`/`)}`}function r(e=window.location.origin){return`${n(e)}?${t}=1`}function i(){let e=new URL(window.location.href);e.searchParams.delete(t),window.history.replaceState(window.history.state,``,e)}export{r as n,n as r,i as t};

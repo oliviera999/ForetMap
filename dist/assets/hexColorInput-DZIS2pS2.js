@@ -1,0 +1,1 @@
+function e(e){let t=String(e||``).trim();return t?t.startsWith(`#`)?t.slice(0,7):`#${t}`.slice(0,7):``}export{e as t};

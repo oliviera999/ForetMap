@@ -1,0 +1,1 @@
+var e=Object.freeze([`base`,`approfondissement`,`avance`]);function t(t){let n=String(t??``).trim().toLowerCase().normalize(`NFD`).replace(/[̀-ͯ]/g,``);return e.indexOf(n)}function n(e,n){let r=t(n);return r<0||t(e)<=r}function r(e){return t(e)>=0}function i(e,t){let i=Array.isArray(e)?e:[];return r(t)?i.filter(e=>n(e?.niveau,t)):i}export{r as n,n as r,i as t};

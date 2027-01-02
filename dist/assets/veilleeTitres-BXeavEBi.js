@@ -1,0 +1,1 @@
+var e=`La veillée`,t=Object.freeze({vous:`Retissez la Trame`,tu:`Retisse la Trame`});export{e as n,t};

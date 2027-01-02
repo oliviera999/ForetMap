@@ -1,0 +1,1 @@
+import{r as e}from"./preload-helper-qlj7uzsb.js";var t=[`teacher`,`staff`];function n(n){let r=t.includes(n)?n:`student`;window.location.assign(e(`/api/auth/google/start?mode=${encodeURIComponent(r)}`))}export{n as t};

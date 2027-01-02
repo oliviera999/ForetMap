@@ -1,0 +1,1 @@
+function e(e,t,n=`${t}s`){return e>1?n:t}function t(t,n,r){return`${t} ${e(t,n,r)}`}export{t as n,e as t};

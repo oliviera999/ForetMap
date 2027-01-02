@@ -1,0 +1,1 @@
+var e=`learning-gating:changed`;function t(t=null){if(typeof window<`u`&&typeof window.dispatchEvent==`function`)try{window.dispatchEvent(new CustomEvent(e,{detail:t}))}catch{}}export{t as n,e as t};

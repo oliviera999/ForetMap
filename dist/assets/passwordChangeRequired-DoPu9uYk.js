@@ -1,0 +1,1 @@
+var e=`PASSWORD_CHANGE_REQUIRED`,t=`foretmap_password_change_required`;function n(e){return e?.code===`PASSWORD_CHANGE_REQUIRED`||e?.body?.code===`PASSWORD_CHANGE_REQUIRED`}export{t as n,n as r,e as t};

@@ -1,0 +1,1 @@
+var e=[700,1800];e.length;var t=2e4,n=(e,t)=>new Promise((n,r)=>{setTimeout(t?r:n,e,t)});async function r(r,{pauses:i=e,delaiMaxMs:a=t,attendre:o=n,reprendre:s=()=>!0}={}){for(let e=0;;e+=1)try{let e=r();return await(a?Promise.race([e,n(a,Error(`Chargement trop long`))]):e)}catch(t){if(e>=i.length||!s())throw t;await o(i[e])}}export{r as t};

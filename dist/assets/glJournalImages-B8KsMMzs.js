@@ -1,0 +1,1 @@
+import{$t as e}from"./gl-DEsv1Gln.js";import{t}from"./authedImages-DhF6Ux25.js";var n=[`/api/gl/player-journal/assets/`,`/uploads/gl-player-journal/`],{AuthedImage:r,useAuthedHtmlImages:i,resetForTests:a}=t({getToken:()=>e(),isProtectedSrc:e=>n.some(t=>e.startsWith(t))});export{i as n,r as t};

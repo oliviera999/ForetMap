@@ -1,0 +1,1 @@
+var e=Object.freeze([1,2,3,5,8,10]),t=3600;function n(e){let t=Math.max(0,Math.round(Number(e)||0));return`${Math.floor(t/60)}:${String(t%60).padStart(2,`0`)}`}export{t as n,n as r,e as t};
