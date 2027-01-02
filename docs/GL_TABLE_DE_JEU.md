@@ -535,15 +535,15 @@ versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-9/`).
 
 ### Tests du lot ecrans-9
 
-| Test                                                                              | Ce qu'il garde                                                                                         |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `tests-ui/gl/glSymbolesGraves.test.jsx`                                           | un glyphe par sorte, le filtre « gravure », la pierre entière ; sur le plateau, le trait seul ou rien  |
-| `tests-ui/gl/GLBoardMarkers.test.jsx`, `glTenirMoment`, `GLTenirTiroir`           | symbole en « Tenir », emoji ailleurs ; numéro toujours rendu ; `casesEnPastilles` gagne `symbole`      |
-| `tests-ui/gl/GLBoardMascot.test.jsx`                                              | socle et fanion, nom entier sur une ou deux lignes, côté du fanion, contraste AA, fanion pâli sans mot |
-| `tests-ui/gl/glTailleDesCases.test.js`, `e2e/gl-plateau-cases-lisibles.spec.js`   | le diamètre tiré de l'écart ; de 390 à 1920 px, cases séparées et nom entier dans l'image              |
-| `tests-ui/gl/GLVoileLayer.test.jsx`                                               | couche pâlie et masque, page pâlie, glissement, mouvement réduit, aucune bande ; interrupteur coupé    |
-| `tests-ui/gl/GLTrameFils.test.jsx`                                                | un fil par page tenue, case la plus proche, aucun fil coloré par équipe, décor                         |
-| `tests-ui/gl/GLGameBoardPresentation.test.jsx`, `e2e/gl-tenir-projection.spec.js` | l'interrupteur de bout en bout, figurines et épingles, compteur absent pour un élève, voile au tableau |
+| Test                                                                              | Ce qu'il garde                                                                                                      |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `tests-ui/gl/glSymbolesGraves.test.jsx`                                           | un glyphe par sorte, le filtre « gravure », la pierre entière ; sur le plateau, le trait seul ou rien               |
+| `tests-ui/gl/GLBoardMarkers.test.jsx`, `glTenirMoment`, `GLTenirTiroir`           | symbole en « Tenir », emoji ailleurs ; numéro toujours rendu ; `casesEnPastilles` gagne `symbole`                   |
+| `tests-ui/gl/GLBoardMascot.test.jsx`                                              | socle et fanion, nom entier sur une ou deux lignes, côté du fanion, contraste AA, fanion pâli sans mot              |
+| `tests-ui/gl/glTailleDesCases.test.js`, `e2e/gl-plateau-cases-lisibles.spec.js`   | le diamètre tiré de l'écart ; à 390, 768 et 1024 px, cases séparées et nom entier ; police sans effet sur la taille |
+| `tests-ui/gl/GLVoileLayer.test.jsx`                                               | couche pâlie et masque, page pâlie, glissement, mouvement réduit, aucune bande ; interrupteur coupé                 |
+| `tests-ui/gl/GLTrameFils.test.jsx`                                                | un fil par page tenue, case la plus proche, aucun fil coloré par équipe, décor                                      |
+| `tests-ui/gl/GLGameBoardPresentation.test.jsx`, `e2e/gl-tenir-projection.spec.js` | l'interrupteur de bout en bout, figurines et épingles, compteur absent pour un élève, voile au tableau              |
 
 ## 13. La fouille et l'oiseau (lot ecrans-10)
 
