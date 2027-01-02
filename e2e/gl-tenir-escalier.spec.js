@@ -218,6 +218,82 @@ test.describe('GL — escalier du chapitre 1', () => {
       'Fouiller · 1 fouille',
     );
 
+    // --- Une page trouvée se lit tout de suite : « Lire la page », sans question (séance 1) -----
+    await page.getByTestId('gl-tenir-puces').locator('[data-geste="fouiller"]').click();
+    await expect(plateau).toHaveClass(/is-fouille/);
+    const fouillee = page.waitForResponse(
+      (r) => r.url().endsWith('/chasse/fouiller') && r.request().method() === 'POST',
+    );
+    // La zone d'exemple cz-p1-01 est centrée en (0,35 ; 0,30) sur la peinture.
+    const peinture = await plateau.locator('.gl-board-image').boundingBox();
+    await page.mouse.click(peinture.x + peinture.width * 0.35, peinture.y + peinture.height * 0.3);
+    const { question, zoneKey } = await (await fouillee).json();
+    expect(zoneKey).toBe('cz-p1-01');
+    const corrige = await db.queryOne(
+      `SELECT choix_a, choix_b, choix_c, choix_d, choix_e, reponse_correcte
+         FROM gl_qcm_questions WHERE question_code = ?`,
+      [question.questionCode],
+    );
+    const juste = corrige[`choix_${String(corrige.reponse_correcte).toLowerCase()}`];
+    const rang = question.choices.findIndex((c) => c.text === juste);
+    await expect(moment).toHaveAttribute('data-etat', 'question', { timeout: 20_000 });
+    await page.getByTestId('gl-tenir-choix').nth(rang).click();
+    await page.getByRole('button', { name: 'Répondre', exact: true }).click();
+    await expect(page.getByTestId('gl-tenir-retour')).toContainText('Lire la page');
+    await page.screenshot({ path: 'docs/captures/gl-lire-page/carte-page-trouvee-1024x768.png' });
+    // Écran très bas, où le pli coupe la carte (ailleurs : un long retour sur un téléphone
+    // couché) : le bas de la carte reste en vue et aucun bouton ne passe sur l'autre.
+    await page.setViewportSize({ width: 1024, height: 240 });
+    for (const id of ['gl-tenir-lire-page', 'gl-tenir-continuer']) {
+      await expect
+        .poll(() =>
+          page.evaluate((testid) => {
+            const bouton = document.querySelector(`[data-testid="${testid}"]`);
+            const r = bouton.getBoundingClientRect();
+            const dessus = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            return dessus?.closest('button')?.getAttribute('data-testid') || null;
+          }, id),
+        )
+        .toBe(id);
+    }
+    await page.setViewportSize(TABLETTE.viewport);
+
+    await page.getByTestId('gl-tenir-lire-page').click();
+    const feuille = page.getByTestId('gl-page-feuille');
+    await expect(feuille).toBeVisible();
+    const rouleau = feuille.getByTestId('gl-page-rouleau');
+    const encre = feuille.getByTestId('gl-page-encre');
+    await expect(rouleau.or(encre)).toBeVisible();
+    if (await rouleau.isVisible()) await rouleau.click();
+    const attendue = await db.queryOne(
+      `SELECT f.titre, f.texte FROM gl_chasse_zones z
+         INNER JOIN gl_lore_feuillets f ON f.feuillet_code = z.feuillet_code
+        WHERE z.zone_key = 'cz-p1-01'`,
+    );
+    await expect(feuille.getByRole('heading', { name: attendue.titre })).toBeVisible();
+    await expect(encre).toContainText(attendue.texte.replace(/[*_#>]/g, '').slice(0, 20));
+    await expect(feuille.getByTestId('gl-tenir-question')).toHaveCount(0);
+    await expect(feuille.getByRole('button', { name: 'Tenir' })).toHaveCount(0);
+    await expect(feuille).not.toContainText(INTERDITS);
+    // La feuille se déroule en 0,7 s : la capture la prend arrivée, pas en chemin.
+    await page.screenshot({
+      path: 'docs/captures/gl-lire-page/feuille-ouverte-1024x768.png',
+      animations: 'disabled',
+    });
+    // La main prise pour ouvrir la page est rendue : aucun autre appareil n'attend.
+    const main = await db.queryOne(
+      'SELECT main_holder FROM gl_team_etat WHERE game_id = ? AND team_id = ?',
+      [gameId, gnomes.id],
+    );
+    expect(main?.main_holder ?? null).toBeNull();
+
+    // Fermée, la carte du retour est toujours là ; « Continuer » l'acquitte.
+    await feuille.getByRole('button', { name: 'Revenir au jeu' }).click();
+    await expect(page.getByTestId('gl-page-feuille')).toHaveCount(0);
+    await expect(moment).toHaveAttribute('data-etat', 'retour');
+    await page.getByTestId('gl-tenir-continuer').click();
+    await expect(moment).toHaveAttribute('data-etat', 'geste');
+
     // --- Le prof ouvre la suite, trois fois : séances 2, 3 (le voile, la page témoin), 4 (les
     // sorts, la Lumière). « Ouvrir la suite » n'est pas bridé par la marche par jour. ----------
     const s2 = await poster('/tenir/escalier/suite');

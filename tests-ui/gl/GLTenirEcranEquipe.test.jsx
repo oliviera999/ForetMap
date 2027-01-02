@@ -2,6 +2,7 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import { GLTenirEcranEquipe } from '../../src/gl/components/tenir/GLTenirEcranEquipe.jsx';
 import { resetGlTenirOluCache } from '../../src/gl/hooks/useGlTenirOlu.js';
+import { useGlChasse } from '../../src/gl/hooks/useGlChasse.js';
 import { findForbiddenString } from '../../src/shared/glGardeFousCore.js';
 
 const apiGlMock = vi.fn();
@@ -1194,6 +1195,171 @@ describe('GLTenirEcranEquipe — l’écran d’équipe en trois choses', () => 
       render(ecran({ chasse: chasseAvec([]), tenir }));
       await waitFor(() => expect(etatDuMoment()).toBeTruthy());
       expect(document.querySelector('[data-geste="lire"]')).toBeNull();
+    });
+  });
+
+  // La tablette d'équipe n'avait aucun chemin vers la page qu'elle vient de trouver : la carte
+  // du retour le donne. L'écran est monté avec le vrai `useGlChasse` ; seul le serveur est joué.
+  describe('la page trouvée se lit tout de suite (« Lire la page »)', () => {
+    const question = {
+      questionCode: 'CZ-P1-01',
+      presentationToken: 'jeton',
+      question: 'Quel animal vit dans cette zone ?',
+      choices: [
+        { id: 'c1', text: 'Le renne' },
+        { id: 'c2', text: 'Le chameau' },
+      ],
+    };
+    const page = {
+      zoneKey: 'z1',
+      etat: 'trouvee',
+      peutTenir: false,
+      question: null,
+      feuillet: { feuilletCode: 'f1', titre: 'La mare', texte: 'Un texte sur la mare.' },
+    };
+
+    /** Le serveur de la chasse : `restantes` fouilles avant le toucher, une de moins après. */
+    function serveur({ restantes = 2, correct = true, verdict = 'zone', reponsePerdue = false }) {
+      const joue = { restantes, ouverte: false };
+      const fouillesDites = () => ({ restantes: joue.restantes, quota: 2, sousVoile: false });
+      brancher(
+        { round: { number: 1, phase: 'jeu' }, teams: [{ id: 2, hasRolledDiceThisRound: true }] },
+        {
+          '/chasse': () => ({
+            pages: [],
+            total: 1,
+            fouilles: fouillesDites(),
+            ...(joue.ouverte ? { questionOuverte: { zoneKey: 'z1', question } } : {}),
+          }),
+          '/chasse/fouiller': () => {
+            joue.restantes -= 1;
+            if (reponsePerdue) {
+              joue.ouverte = true;
+              throw new Error('Réseau coupé');
+            }
+            return {
+              verdict,
+              zoneKey: verdict === 'zone' ? 'z1' : null,
+              question: verdict === 'zone' ? question : null,
+              fouilles: fouillesDites(),
+            };
+          },
+          '/chasse/repondre': () => {
+            joue.ouverte = false;
+            return { correct, zoneKey: 'z1' };
+          },
+          '/chasse/pages/z1/ouvrir': page,
+        },
+      );
+    }
+
+    function EcranAvecChasse(props) {
+      const chasse = useGlChasse({ gameId: 7 });
+      return (
+        <>
+          <button
+            type="button"
+            data-testid="toucher-le-paysage"
+            onClick={() => chasse.fouiller({ x: 0.5, y: 0.5 })}
+          >
+            paysage
+          </button>
+          {ecran({ ...props, chasse })}
+        </>
+      );
+    }
+
+    async function fouiller() {
+      await waitFor(() => expect(document.querySelector('[data-geste="fouiller"]')).not.toBeNull());
+      fireEvent.click(document.querySelector('[data-geste="fouiller"]'));
+      await waitFor(() => expect(screen.getByTestId('gl-tenir-moment')).toHaveClass('is-fouille'));
+      fireEvent.click(screen.getByTestId('toucher-le-paysage'));
+    }
+    async function repondre() {
+      fireEvent.click(await screen.findByLabelText('Le chameau'));
+      fireEvent.click(screen.getByRole('button', { name: 'Répondre' }));
+      await screen.findByTestId('gl-tenir-retour');
+    }
+    const lireLaPage = () => screen.queryByRole('button', { name: 'Lire la page' });
+    const ouvertures = () => apiGlMock.mock.calls.filter(([p]) => String(p).endsWith('/ouvrir'));
+
+    test.each([
+      ['la première fouille du tour', 2],
+      ['la dernière fouille du tour', 1],
+    ])(
+      '%s : « Lire la page » ouvre la feuille, sans « Tenir » ; fermée, la carte est là',
+      async (_nom, restantes) => {
+        serveur({ restantes });
+        render(<EcranAvecChasse />);
+        await fouiller();
+        await repondre();
+        expect(screen.getByTestId('gl-tenir-retour')).toHaveTextContent('Page trouvée !');
+        fireEvent.click(lireLaPage());
+        const feuille = await screen.findByTestId('gl-page-feuille');
+        expect(ouvertures()).toEqual([['/api/gl/games/7/chasse/pages/z1/ouvrir', 'POST', {}]]);
+        expect(within(feuille).getByRole('heading', { name: 'La mare' })).toBeInTheDocument();
+        await waitFor(() => expect(feuille).toHaveTextContent('Un texte sur la mare.'), {
+          timeout: 10_000,
+        });
+        expect(within(feuille).queryByRole('button', { name: 'Tenir' })).toBeNull();
+        expect(within(feuille).queryByTestId('gl-tenir-question')).toBeNull();
+
+        fireEvent.click(within(feuille).getByRole('button', { name: 'Revenir au jeu' }));
+        await waitFor(() => expect(screen.queryByTestId('gl-page-feuille')).toBeNull());
+        expect(etatDuMoment()).toBe('retour');
+        expect(lireLaPage()).toBeEnabled();
+
+        fireEvent.click(screen.getByTestId('gl-tenir-continuer'));
+        await waitFor(() => expect(etatDuMoment()).not.toBe('retour'));
+        expect(lireLaPage()).toBeNull();
+      },
+    );
+
+    // DEC-128 : la fouille est jouée, sa réponse n'arrive pas ; la question se reprend dans le
+    // carnet. Le paysage ne doit pas rester armé, sinon il passe devant le retour.
+    test('réponse de fouille perdue, question reprise : le retour et « Lire la page » sont là', async () => {
+      serveur({ restantes: 2, reponsePerdue: true });
+      render(<EcranAvecChasse />);
+      await fouiller();
+      await repondre();
+      expect(etatDuMoment()).toBe('retour');
+      expect(lireLaPage()).toBeInTheDocument();
+    });
+
+    test('« Pas encore » : pas de page à lire', async () => {
+      serveur({ correct: false });
+      render(<EcranAvecChasse />);
+      await fouiller();
+      await repondre();
+      expect(screen.getByTestId('gl-tenir-retour')).toHaveTextContent('Pas encore');
+      expect(lireLaPage()).toBeNull();
+    });
+
+    test('une fouille à côté : pas de page à lire', async () => {
+      serveur({ verdict: 'froid' });
+      render(<EcranAvecChasse />);
+      await fouiller();
+      await screen.findByTestId('gl-tenir-retour');
+      expect(lireLaPage()).toBeNull();
+    });
+
+    test('sans le droit de lire (profil « court » pendant le tour) : « Continuer » seul', async () => {
+      serveur({});
+      render(<EcranAvecChasse tenir={tenirWith({ ...TOUT, lire: false })} />);
+      await fouiller();
+      await repondre();
+      expect(screen.getByTestId('gl-tenir-retour')).toHaveTextContent('Page trouvée !');
+      expect(lireLaPage()).toBeNull();
+      expect(screen.getByTestId('gl-tenir-continuer')).toBeInTheDocument();
+    });
+
+    test('au poste du prof : pas de bouton', async () => {
+      serveur({});
+      render(<EcranAvecChasse agirPourEquipe />);
+      await fouiller();
+      await repondre();
+      expect(screen.getByTestId('gl-tenir-retour')).toHaveTextContent('Page trouvée !');
+      expect(lireLaPage()).toBeNull();
     });
   });
 

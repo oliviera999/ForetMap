@@ -736,6 +736,76 @@ describe('GLTenirMoment', () => {
     expect(document.querySelectorAll('[data-geste]')).toHaveLength(0);
   });
 
+  describe('« Lire la page » sur le retour « Page trouvée ! »', () => {
+    const trouvee = {
+      cle: 'chasse:11',
+      origine: 'chasse',
+      verdict: 'page_trouvee',
+      zoneKey: 'cz-p1-01',
+      texte: 'Page trouvée ! Elle rejoint les pages de la caravane.',
+      piste: null,
+    };
+    const carte = (retour, plus = {}) => (
+      <GLTenirMoment
+        moment={momentDeLEquipe({ retour, maintenant: gestes(), phase: 'jeu' })}
+        gameId={7}
+        retour={retour}
+        {...plus}
+      />
+    );
+    const boutons = () =>
+      within(screen.getByTestId('gl-tenir-retour'))
+        .getAllByRole('button')
+        .map((b) => b.textContent);
+
+    test('« Lire la page » en premier, « Continuer » en second ; lire n’acquitte rien', () => {
+      const onLirePage = vi.fn();
+      const onContinuer = vi.fn();
+      render(carte(trouvee, { onLirePage, onContinuer }));
+      expect(boutons()).toEqual(['Lire la page', 'Continuer']);
+      const lire = screen.getByRole('button', { name: 'Lire la page' });
+      expect(lire).toHaveClass('gl-btn--primary');
+      expect(screen.getByTestId('gl-tenir-continuer')).toHaveClass('gl-btn--secondary');
+      fireEvent.click(lire);
+      expect(onLirePage).toHaveBeenCalledWith('cz-p1-01');
+      expect(onContinuer).not.toHaveBeenCalled();
+      expect(findForbiddenString(screen.getByTestId('gl-tenir-retour').textContent)).toBeNull();
+    });
+
+    // La feuille de style colle le bas de la carte (`position: sticky`) : deux boutons collés
+    // chacun pour soi se recouvraient, « Continuer » par-dessus « Lire la page ».
+    test('les deux boutons sont dans un seul bloc, qui se colle en bas d’un seul tenant', () => {
+      render(carte(trouvee, { onLirePage: vi.fn() }));
+      const bloc = screen.getByTestId('gl-tenir-continuer').parentElement;
+      expect(bloc).toHaveClass('gl-tenir-moment__retour-actions');
+      expect(screen.getByRole('button', { name: 'Lire la page' }).parentElement).toBe(bloc);
+    });
+
+    test('un geste en cours grise « Lire la page »', () => {
+      const { rerender } = render(carte(trouvee, { onLirePage: vi.fn(), occupe: true }));
+      expect(screen.getByRole('button', { name: 'Lire la page' })).toBeDisabled();
+      rerender(carte(trouvee, { onLirePage: vi.fn(), chasse: { busy: true } }));
+      expect(screen.getByRole('button', { name: 'Lire la page' })).toBeDisabled();
+    });
+
+    test('sans droit de lire, ou sans zone : « Continuer » seul, en bouton principal', () => {
+      const { rerender } = render(carte(trouvee));
+      expect(boutons()).toEqual(['Continuer']);
+      expect(screen.getByTestId('gl-tenir-continuer')).toHaveClass('gl-btn--primary');
+      rerender(carte({ ...trouvee, zoneKey: undefined }, { onLirePage: vi.fn() }));
+      expect(boutons()).toEqual(['Continuer']);
+    });
+
+    test('un autre verdict ne propose jamais de lire', () => {
+      for (const verdict of ['pas_encore', 'froid', 'deja_trouvee']) {
+        const { unmount } = render(carte({ ...trouvee, verdict }, { onLirePage: vi.fn() }));
+        expect(boutons()).toEqual(['Continuer']);
+        expect(screen.getByTestId('gl-tenir-continuer')).toHaveClass('gl-btn--primary');
+        unmount();
+      }
+    });
+  });
+
   test('retour d’une question de case ; sur la tablette, la piste se lit sans bouton', () => {
     const retour = {
       cle: 'case:5',

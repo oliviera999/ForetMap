@@ -837,6 +837,17 @@ describe('retourDuMoment', () => {
     });
   });
 
+  test('page trouvée : le retour garde la zone, pour la lire ; aucun autre verdict ne la porte', () => {
+    expect(
+      retourDuMoment({ verdict: { verdict: 'page_trouvee', zoneKey: 'cz-p1-01', at: 8 } }),
+    ).toMatchObject({ verdict: 'page_trouvee', zoneKey: 'cz-p1-01' });
+    for (const verdict of ['pas_encore', 'deja_trouvee', 'froid', 'tiede', 'chaud']) {
+      expect(
+        retourDuMoment({ verdict: { verdict, zoneKey: 'cz-p1-01', at: 8 } }),
+      ).not.toHaveProperty('zoneKey');
+    }
+  });
+
   test('une fouille qui ouvre une question n’est pas un retour', () => {
     expect(retourDuMoment({ verdict: { verdict: 'zone', at: 42 } })).toBeNull();
   });

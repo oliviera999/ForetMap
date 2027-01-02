@@ -91,7 +91,8 @@ Au plateau 1, les règles s'ouvrent séance après séance : on ne les explique 
 - L'escalier vaut pour une **partie neuve** du plateau 1. Vous pouvez le couper d'un clic (tout s'ouvre) ou le
   remettre.
 - Ce qui n'est pas encore ouvert n'apparaît pas à l'écran, et le serveur le refuse.
-- À la séance 1, une page trouvée se lit sans sa question : elle attendra son lecteur à la séance 2.
+- À la séance 1, une page trouvée se lit sans sa question : elle attendra son lecteur à la séance 2. L'équipe qui
+  la trouve la lit tout de suite, d'un toucher sur « Lire la page ».
 - **La page témoin** : à l'ouverture de la séance 3, une page qui dort pâlit d'elle-même — la plus avancée derrière
   la dernière équipe encore en route, ou, à défaut, la plus proche du départ. Les Gnomes vivent la réparation sans
   danger.
@@ -122,6 +123,12 @@ Une page est **tenue à deux** quand une équipe de l'autre peuple l'ouvre et r�
 chaque lecteur présent gagne une gemme ; l'équipe qui l'a trouvée ne gagne rien de plus. Une page tenue reste lisible
 par tous. **Le carnet complet** (toutes les pages tenues) donne une gemme à toute la classe et fait reculer le voile,
 une seule fois. En marge, les Lettres validées des élèves.
+
+**L'équipe qui trouve une page la lit tout de suite** : sur la carte de sa bonne réponse, « Lire la page » l'ouvre, sans
+question de lecture ; « Revenir au jeu » la ferme (sur le compte d'un élève, « Plus tard » une fois la page déroulée,
+tant qu'aucune phrase n'est gardée), et « Continuer » reprend le tour. Une page ainsi lue ne pâlit plus sous le voile.
+Après « Continuer », la tablette d'équipe ne la rouvre pas : chaque élève la relit depuis son compte. Le bouton manque
+au poste du prof, et pendant le tour quand la lecture attend la veillée (profil « court »).
 
 Chaque élève garde aussi son **carnet personnel** (« Mes pages ») : les pages de son équipe, et celles que la classe
 partage (lues par le Passeur, tenues par la caravane, offertes par une autre équipe, arrivées avec le prologue), même
