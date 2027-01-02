@@ -680,6 +680,9 @@ export function GLTenirEcranEquipe({
             onGeste={onGeste}
             onArreterFouille={() => chasse?.setFouilleMode(false)}
             onContinuer={acquitter}
+            onLirePage={
+              perms.lire && !agirPourEquipe ? (zoneKey) => chasse?.ouvrir?.(zoneKey) : null
+            }
             onOuvrirPiste={onOuvrirPiste}
             pisteIllisible={pisteIllisible}
             onGarderJet={() => tourApi.garderJet()}

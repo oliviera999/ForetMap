@@ -108,7 +108,9 @@ Le tour d'une équipe, dans l'ordre :
    - à côté : « froid », « tiède » ou « chaud » ;
    - dans une zone : l'oiseau vole jusqu'au point, creuse et saute de joie, puis la question se déroule comme un
      parchemin, l'énoncé d'abord, les réponses ensuite (un toucher passe l'animation). Juste : **la page est trouvée**.
-     Le parchemin se renroule et la page s'envole vers les pages de la caravane. « Pas encore » : rien n'est perdu, et une piste
+     Le parchemin se renroule et la page s'envole vers les pages de la caravane. L'équipe peut la lire aussitôt
+     (« Lire la page », puis « Revenir au jeu » et « Continuer » ; pas de bouton quand la lecture attend la veillée,
+     profil « court »). « Pas encore » : rien n'est perdu, et une piste
      s'ouvre par-dessus la carte (la fiche de l'espèce ou le mot du glossaire où lire la réponse), puis « Revenir au
      jeu ». Une Licorne qui se trompe révèle quand même la zone à toute la classe ;
    - dans une zone **pâlie** : seuls les Gnomes peuvent la réparer.

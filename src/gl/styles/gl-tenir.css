@@ -3232,15 +3232,19 @@
 .gl-tenir-tiroir__corps .gl-btn {
   min-height: var(--gl-tap-target, 44px);
 }
-.gl-tenir-moment__retour {
+.gl-tenir-moment__retour,
+.gl-tenir-moment__retour-actions {
   display: grid;
   gap: var(--gl-space-2);
 }
-/* « Continuer » reste en vue quand la question, la réponse et le retour ne tiennent pas ensemble. */
-.gl-tenir-ecran .gl-tenir-moment__retour > .gl-btn.gl-btn {
+/* « Continuer » (et « Lire la page ») restent en vue quand la question, la réponse et le retour ne
+   tiennent pas ensemble : le bloc des boutons se colle en bas d'un seul tenant. */
+.gl-tenir-ecran .gl-tenir-moment__retour-actions {
   position: sticky;
   z-index: 1;
   bottom: 0;
+  border-radius: var(--gl-radius-md);
+  background: var(--gl-parchemin, var(--gl-surface));
   box-shadow: 0 calc(var(--gl-colonne-bas, 6px) - 6px) 0 6px var(--gl-parchemin, var(--gl-surface));
 }
 .gl-tenir-moment__retour .gl-tenir-equipe__verdict {
