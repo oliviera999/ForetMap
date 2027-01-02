@@ -127,8 +127,12 @@ const BUNDLE_BUDGETS = Object.freeze({
     // du code et des styles à la tablette.
     // 30/12/2026, audit de l'interface : la mise en page du téléphone tient sous le plafond, les
     // styles du réseau trophique se chargent avec son panneau (`GLFoodWebPanel`).
-    jsKb: 950,
-    cssKb: 342,
+    // JS 950 → 951, CSS 342 → 343 le 02/01/2027 (fouille sur tablette) : la barre des indices
+    // passe à côté de la carte, qui se montre entière pendant la visée (`useGlViseeAuPlateau`).
+    // Ces écrans s'ouvrent au toucher d'une élève : les charger à la demande ferait sauter la
+    // carte. Mesure : 948,8 / 341,4 Ko avant, 950,4 / 342,6 Ko après. Plafond = Ko supérieur.
+    jsKb: 951,
+    cssKb: 343,
     // Pas d'objectif chiffré : le plafond seul fait foi (cliquet).
     targetJsKb: null,
   }),
