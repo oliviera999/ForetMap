@@ -105,4 +105,59 @@ describe('glSymbolesGraves', () => {
     expect(pierre).toHaveAttribute('alt', '');
     expect(racine.querySelector('svg')).toBeNull();
   });
+
+  // Sur le plateau peint, la pierre y est déjà : le trait seul, ou rien.
+  test('sur le plateau : le trait seul pour sept sortes, jamais la pierre entière', () => {
+    const traits = {
+      GL_symbole_question: 'trait_question',
+      GL_symbole_souffle: 'trait_souffle',
+      GL_symbole_trame: 'trait_trame',
+      GL_symbole_defi: 'trait_defi',
+      GL_symbole_peripetie: 'trait_peripetie',
+      GL_symbole_raccourci: 'trait_raccourci',
+      GL_symbole_frontiere: 'trait_frontiere',
+    };
+    for (const [symbole, fichier] of Object.entries(traits)) {
+      images.cles = new Set([symbole, `GL_${fichier}`]);
+      const { container, unmount } = render(<GLSymboleGrave symbole={symbole} surLePlateau />);
+      const racine = container.querySelector('.gl-symbole-grave');
+      expect(racine.getAttribute('data-symbole')).toBe(symbole);
+      expect(racine.classList.contains('gl-symbole-grave--image')).toBe(true);
+      expect(racine.querySelector('img')).toHaveAttribute(
+        'src',
+        `/uploads/media-library/${fichier}.webp`,
+      );
+      unmount();
+    }
+  });
+
+  test('sur le plateau, sans image au trait : le glyphe, même si la pierre entière existe', () => {
+    images.cles = new Set(['GL_symbole_question']);
+    const { container } = render(<GLSymboleGrave symbole="GL_symbole_question" surLePlateau />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('svg').getAttribute('data-glyphe')).toBe('GL_symbole_question');
+  });
+
+  test('sur le plateau : rien au départ, sur une étape, à l’Histoire, au récit, au camp', () => {
+    for (const symbole of [
+      'GL_symbole_depart',
+      'GL_symbole_etape',
+      'GL_symbole_recit',
+      'GL_symbole_camp',
+    ]) {
+      images.cles = new Set([symbole]);
+      const { container, unmount } = render(<GLSymboleGrave symbole={symbole} surLePlateau />);
+      expect(container).toBeEmptyDOMElement();
+      unmount();
+    }
+  });
+
+  test('hors du plateau (cases à venir, carte, veillée) : la pierre entière, comme avant', () => {
+    images.cles = new Set(['GL_symbole_question', 'GL_trait_question']);
+    const { container } = render(<GLSymboleGrave symbole="GL_symbole_question" />);
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      '/uploads/media-library/symbole_question.webp',
+    );
+  });
 });

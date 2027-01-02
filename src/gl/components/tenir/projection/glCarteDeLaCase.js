@@ -1,4 +1,5 @@
 import { sorteDeCase } from '../../../utils/glTenirMoment.js';
+import { isDefiMarker } from '../../../../shared/glMarkerEventConfigCore.js';
 import { isQuestionMarker } from '../../../utils/glMarkerEventConfig.js';
 import { markerTonaliteCore } from '../../../../shared/glTenirCaseEffetCore.js';
 import { sortMarkersByPath } from '../../../../shared/glBoardPathCore.js';
@@ -177,6 +178,7 @@ export function carteDeLaCase({ events = [], markers = [], depuisId = 0 } = {}) 
   const { icone, symbole, mot } = sorteDeCase({
     tonalite: markerTonaliteCore(marker),
     eventType: marker.event_type,
+    defi: isDefiMarker(marker),
   });
   const x = Number(marker.x_pct);
   const y = Number(marker.y_pct);

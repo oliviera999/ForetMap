@@ -381,41 +381,56 @@ plateau standard.
 
 ### Les cases gravées
 
-En « Tenir », une case ne montre plus son emoji : elle porte le **symbole gravé** de sa sorte,
-lue comme les pastilles du tiroir (la tonalité `trame` ou `souffle` prime sur `event_type` ;
-`sorteDeCase` de `glTenirMoment.js`, qui rend `icone`, `mot` et `symbole`). Avec image, la pierre
-gravée entière (calcaire pâle, symbole en creux, fond transparent) se pose sur la pierre peinte,
-au diamètre de la case. Sans image, le glyphe SVG de `tenir/glSymbolesGraves.jsx` : 58 % du
-diamètre, `mix-blend-mode: multiply`, opacité 0,8, filtre « gravure » (`feOffset` 0,6 vers le
-bas, `feGaussianBlur` 0,4, trait `rgba(40,28,18,.78)`, reflet `rgba(255,248,230,.5)` vers le
-haut) ; la pierre peinte reste visible. **Le diamètre** suit la taille des repères réglée
-(`plateau_marker_size_percent`, écran tactile, « taille du texte »), dans la limite de l'écart
-affiché entre cases voisines (`glTailleDesCases.js`, variable `--gl-case-max`) : l'écart médian du
-chemin, moins pour une case plus serrée que les autres. Deux pierres voisines se touchent au plus,
-à toutes les tailles d'écran et au zoom, qui agrandit l'écart et la case ensemble. La zone tactile
-est la case elle-même : plus large, elle prendrait le toucher de sa voisine. Un élève sur son compte
-peut toucher une case (« Proposer une action », puis « Envoyer » ou « Annuler ») ; sur téléphone, il
-zoome d'abord. Sur la tablette d'équipe et en projection, une case n'ouvre rien. Au poste du prof, l'emoji
-suit la même borne, 11 px au moins. Le numéro de case devient un chiffre d'encre (Caudex, 11 px au plus
-à l'écran sur un petit plateau) au bord de la pierre. Le nom et l'infobulle du repère gardent le mot de la case (ajouté au
-libellé quand celui-ci ne le porte pas : « Le gué (Question) »). La pastille « cases à venir »
-du tiroir suit la même table ; l'emoji (`icone`) reste au poste du prof.
+En « Tenir », une case ne montre plus son emoji. Les quatre plateaux peints portent déjà leurs
+pierres rondes : on y pose **le trait seul**, sans disque (`GL_trait_*`), jamais une seconde
+pierre. La sorte est lue comme les pastilles du tiroir (`sorteDeCase` de `glTenirMoment.js`) : la
+tonalité `trame` ou `souffle` prime, puis le **défi d'équipe** (`event_config.tenir.defi`,
+`isDefiMarker` : les deux mains, même quand `event_type` vaut `behavior`), puis `event_type`.
 
-| Sorte                | Clé (forme `GL_`)      | Clé réelle          | Glyphe de repli                                   |
-| -------------------- | ---------------------- | ------------------- | ------------------------------------------------- |
-| `start`              | `GL_symbole_depart`    | `symbole_depart`    | une porte en arc                                  |
-| `question`, `quiz`   | `GL_symbole_question`  | `symbole_question`  | un point d'interrogation                          |
-| `event`              | `GL_symbole_peripetie` | `symbole_peripetie` | une étoile à huit branches fines                  |
-| `souffle`            | `GL_symbole_souffle`   | `symbole_souffle`   | une feuille dont la moitié s'efface en pointillés |
-| `trame`              | `GL_symbole_trame`     | `symbole_trame`     | trois fils qui se nouent                          |
-| `challenge`          | `GL_symbole_defi`      | `symbole_defi`      | deux mains qui se tiennent                        |
-| `shortcut`           | `GL_symbole_raccourci` | `symbole_raccourci` | une flèche courbe                                 |
-| `frontier`           | `GL_symbole_frontiere` | `symbole_frontiere` | un petit drapeau                                  |
-| `finish`             | `GL_symbole_camp`      | `symbole_camp`      | une tente                                         |
-| `story`, `narration` | `GL_symbole_recit`     | `symbole_recit`     | un livre ouvert                                   |
-| défaut               | `GL_symbole_etape`     | `symbole_etape`     | un point                                          |
+**Sans dessin sur le plateau** : le départ et l'arrivée (les panneaux sont peints), l'Histoire et
+le récit, les étapes (la pierre nue suffit). La case reste un repère : même diamètre, même nom,
+même infobulle, même toucher, même contour de sélection.
 
-Le symbole du Souffle dit son effet (une feuille qui s'efface), jamais une chose qui agit.
+**Ailleurs** (cases à venir, carte de la case, veillée), la pierre gravée entière `GL_symbole_*`
+(calcaire pâle, symbole en creux, fond transparent) reste, pour toutes les sortes.
+
+**Sans image**, le glyphe SVG de `tenir/glSymbolesGraves.jsx` : 58 % du diamètre,
+`mix-blend-mode: multiply`, opacité 0,8, filtre « gravure » (`feOffset` 0,6 vers le bas,
+`feGaussianBlur` 0,4, trait `rgba(40,28,18,.78)`, reflet `rgba(255,248,230,.5)` vers le haut).
+Sur le plateau, une image au trait absente donne ce glyphe, jamais la pierre entière.
+
+**Les images au trait** sortent des pierres gravées par `scripts/gl_traits_de_case.py` (à relancer
+à la racine du dépôt si un `GL_symbole_*` change ; `numpy`, `scipy`, `pillow`).
+
+**Le diamètre** d'une case gravée, plateau mesuré, est celui de la pierre peinte : l'écart médian
+du chemin, moins pour une case plus serrée que les autres (`glTailleDesCases.js`, variable
+`--gl-case-max`), à toutes les tailles d'écran et au zoom. La taille réglée pour les emojis et
+repères de la carte (`ui.map.overlay_emoji_size_percent`) ne la rétrécit pas ; elle ne joue que tant
+que le plateau n'est pas mesuré. Deux cases voisines se touchent au plus. La zone tactile est la case elle-même : plus
+large, elle prendrait le toucher de sa voisine. Un élève sur son compte peut toucher une case
+(« Proposer une action », puis « Envoyer » ou « Annuler ») ; sur téléphone, il zoome d'abord. Sur
+la tablette d'équipe et en projection, une case n'ouvre rien. Au poste du prof, l'emoji suit la
+taille des repères, dans la limite du même écart, 11 px au moins. Le numéro de case devient un
+chiffre d'encre (Caudex, 11 px au plus à l'écran sur un petit plateau) au bord de la case. Le nom
+et l'infobulle du repère gardent le mot de la case, « Étape » compris (ajouté au libellé quand
+celui-ci ne le porte pas : « Le gué (Question) »). L'emoji (`icone`) reste au poste du prof.
+
+| Sorte                | Clé (forme `GL_`)      | Sur le plateau       | Glyphe de repli                                   |
+| -------------------- | ---------------------- | -------------------- | ------------------------------------------------- |
+| `start`              | `GL_symbole_depart`    | rien                 | une porte en arc                                  |
+| `question`, `quiz`   | `GL_symbole_question`  | `GL_trait_question`  | un point d'interrogation                          |
+| `event`              | `GL_symbole_peripetie` | `GL_trait_peripetie` | une étoile à huit branches fines                  |
+| `souffle`            | `GL_symbole_souffle`   | `GL_trait_souffle`   | une feuille dont la moitié s'efface en pointillés |
+| `trame`              | `GL_symbole_trame`     | `GL_trait_trame`     | trois fils qui se nouent                          |
+| défi, `challenge`    | `GL_symbole_defi`      | `GL_trait_defi`      | deux mains qui se tiennent                        |
+| `shortcut`           | `GL_symbole_raccourci` | `GL_trait_raccourci` | une flèche courbe                                 |
+| `frontier`           | `GL_symbole_frontiere` | `GL_trait_frontiere` | un petit drapeau                                  |
+| `finish`             | `GL_symbole_camp`      | rien                 | une tente                                         |
+| `story`, `narration` | `GL_symbole_recit`     | rien                 | un livre ouvert                                   |
+| défaut (étape)       | `GL_symbole_etape`     | rien                 | un point                                          |
+
+La clé réelle en médiathèque s'écrit sans `GL_` (`symbole_depart`, `trait_question`). Le symbole
+du Souffle dit son effet (une feuille qui s'efface), jamais une chose qui agit.
 
 ### Les figurines
 
@@ -514,7 +529,7 @@ ecrans-10 y branche les plumes (`filsDeLaTrame` donne les tracés).
 
 ### Clés d'image du lot ecrans-9
 
-Les onze `GL_symbole_*` ci-dessus, `GL_socle` (socle rond de bois tourné, vu de trois quarts ;
+Les onze `GL_symbole_*` et les sept `GL_trait_*` ci-dessus, `GL_socle` (socle rond de bois tourné, vu de trois quarts ;
 repli : l'ellipse) et `GL_icone_voile` (§ 4). Non employée : `GL_pierre_vierge`. Aucune n'est
 versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-9/`).
 
@@ -522,10 +537,10 @@ versionnée : tout marche en replis (`docs/captures/gl-decisions/ecrans-9/`).
 
 | Test                                                                              | Ce qu'il garde                                                                                         |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `tests-ui/gl/glSymbolesGraves.test.jsx`                                           | un glyphe par sorte, le défaut, le filtre « gravure », la pierre gravée quand l'image existe           |
+| `tests-ui/gl/glSymbolesGraves.test.jsx`                                           | un glyphe par sorte, le filtre « gravure », la pierre entière ; sur le plateau, le trait seul ou rien  |
 | `tests-ui/gl/GLBoardMarkers.test.jsx`, `glTenirMoment`, `GLTenirTiroir`           | symbole en « Tenir », emoji ailleurs ; numéro toujours rendu ; `casesEnPastilles` gagne `symbole`      |
 | `tests-ui/gl/GLBoardMascot.test.jsx`                                              | socle et fanion, nom entier sur une ou deux lignes, côté du fanion, contraste AA, fanion pâli sans mot |
-| `tests-ui/gl/glTailleDesCases.test.js`, `e2e/gl-plateau-cases-lisibles.spec.js`   | le diamètre borné par l'écart ; à 390, 768 et 1024 px, cases séparées et nom entier dans l'image       |
+| `tests-ui/gl/glTailleDesCases.test.js`, `e2e/gl-plateau-cases-lisibles.spec.js`   | le diamètre tiré de l'écart ; de 390 à 1920 px, cases séparées et nom entier dans l'image              |
 | `tests-ui/gl/GLVoileLayer.test.jsx`                                               | couche pâlie et masque, page pâlie, glissement, mouvement réduit, aucune bande ; interrupteur coupé    |
 | `tests-ui/gl/GLTrameFils.test.jsx`                                                | un fil par page tenue, case la plus proche, aucun fil coloré par équipe, décor                         |
 | `tests-ui/gl/GLGameBoardPresentation.test.jsx`, `e2e/gl-tenir-projection.spec.js` | l'interrupteur de bout en bout, figurines et épingles, compteur absent pour un élève, voile au tableau |

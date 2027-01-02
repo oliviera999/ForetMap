@@ -25,6 +25,12 @@ Le 22/12/2026, quatorze matières du chantier « pages » (`DEC-173`) : `GL_tabl
 `GL_page_feuille_nue`, `GL_page_marque_plume`, `GL_page_rouleau`, `GL_page_rouleau_ouvert`), pas encore demandées par le
 front.
 
+Le 02/01/2027, sept **dessins au trait** des cases : `GL_trait_question`, `GL_trait_souffle`, `GL_trait_trame`,
+`GL_trait_defi`, `GL_trait_peripetie`, `GL_trait_raccourci` et `GL_trait_frontiere`. Ce sont les `GL_symbole_*` sans
+leur pierre, posés sur les pierres peintes du plateau. Ils ne viennent pas de Gemini :
+`python3 scripts/gl_traits_de_case.py`, lancé à la racine du dépôt (`numpy`, `scipy`, `pillow`), les refait à partir
+des pierres gravées.
+
 Le nom du fichier est la clé de la médiathèque (le front les cherche par `img('GL_…')`, sans tenir compte du préfixe
 `GL_`). Au 08/12/2026, la médiathèque de prod n'en contenait aucune : le chantier « interface joueurs » (lot
 `medias-1`, `DEC-119`) les sème au démarrage du serveur quand elles manquent. Une image remplacée à la main dans la

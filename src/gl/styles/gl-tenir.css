@@ -4016,12 +4016,11 @@
 /*
  * Table de jeu, le plateau (lot ecrans-9, décisions 34 et 38) : en « Tenir », interrupteur
  * `modules.table_de_jeu_enabled` allumé. Doc : `docs/GL_TABLE_DE_JEU.md`.
- * 1. Les cases gravées : la pierre gravée de la médiathèque (`GL_symbole_*`) au diamètre de la
- *    case, ou le glyphe de repli à 58 % du diamètre, fondu dans la pierre peinte du plateau.
+ * 1. Les cases gravées : le dessin au trait (`GL_trait_*`) au diamètre de la case, posé sur la
+ *    pierre peinte du plateau, ou le glyphe de repli à 58 % du diamètre.
  */
 .gl-board-marker--grave {
-  /* Le diamètre de la case suit la taille des repères réglée pour le plateau (comme l'emoji), dans
-     la limite de l'écart entre deux cases à l'écran (`--gl-case-max`, `glTailleDesCases.js`). */
+  /* Tant que le plateau n'est pas mesuré : le diamètre suit la taille réglée des emojis et repères, dans la limite de l'écart entre deux cases (`--gl-case-max`, `glTailleDesCases.js`). */
   --gl-case-d: min(
     calc(var(--map-overlay-emoji-font-size, 1.15rem) * 2.6),
     calc(var(--gl-case-max, 999px) / var(--map-overlay-scale, 1))
@@ -4033,6 +4032,11 @@
   padding: 0;
   border-radius: 50%;
   background: transparent;
+}
+/* Plateau mesuré : la case a la taille de la pierre peinte, à tous les écrans — la taille réglée
+   des emojis et repères ne la rétrécit pas. */
+.gl-board-marker--grave.gl-board-marker--bornee {
+  --gl-case-d: calc(var(--gl-case-max) / var(--map-overlay-scale, 1));
 }
 .gl-symbole-grave {
   position: relative;

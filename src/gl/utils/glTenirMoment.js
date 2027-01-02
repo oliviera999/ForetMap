@@ -731,15 +731,17 @@ export const SYMBOLES_DE_CASE = Object.freeze([
 ]);
 
 /**
- * La sorte d'une case : la tonalité (`trame`, `souffle`) prime sur le type, c'est elle qui dit
- * ce que la case fait. Une sorte inconnue rend l'étape par défaut.
+ * La sorte d'une case : la tonalité (`trame`, `souffle`) prime, c'est elle qui dit ce que la
+ * case fait ; puis le défi d'équipe (`event_config.tenir.defi`, `isDefiMarker`), puis le type.
+ * Une sorte inconnue rend l'étape par défaut.
  *
- * @param {{ tonalite?: string|null, eventType?: string|null }} [c]
+ * @param {{ tonalite?: string|null, eventType?: string|null, defi?: boolean }} [c]
  * @returns {{ icone: string, mot: string, symbole: string }}
  */
-export function sorteDeCase({ tonalite = null, eventType = null } = {}) {
+export function sorteDeCase({ tonalite = null, eventType = null, defi = false } = {}) {
   const type = String(eventType || '');
-  const sorte = CASES[String(tonalite || '')] || CASES[ALIAS_DE_TYPE[type] || type];
+  const sorte =
+    CASES[String(tonalite || '')] || (defi ? CASES.challenge : CASES[ALIAS_DE_TYPE[type] || type]);
   const { icone, mot, symbole } = sorte || CASE_PAR_DEFAUT;
   return { icone, mot, symbole };
 }
@@ -753,16 +755,21 @@ function couper(texte, max) {
 /**
  * Les cases à venir, en pastilles : numéro humain, pictogramme, symbole gravé, libellé **entier**
  * (DEC-106 : le tiroir ne coupe plus un nom de case, il le pose sur deux lignes au plus).
- * La tonalité (`trame`, `souffle`) prime sur le type (`sorteDeCase`).
+ * La tonalité (`trame`, `souffle`), puis le défi, priment sur le type (`sorteDeCase`).
  *
- * @param {Array<{ index?: number, label?: string|null, eventType?: string, tonalite?: string|null }>}
+ * @param {Array<{ index?: number, label?: string|null, eventType?: string, tonalite?: string|null,
+ *   defi?: boolean }>}
  *   cases cases servies par `GET /tenir/tour` (`teams[].casesAVenir`)
  * @returns {Array<{ cle: string, numero: number|null, icone: string, symbole: string,
  *   complet: string }>}
  */
 export function casesEnPastilles(cases = []) {
   return (Array.isArray(cases) ? cases : []).map((c, i) => {
-    const { icone, mot, symbole } = sorteDeCase({ tonalite: c?.tonalite, eventType: c?.eventType });
+    const { icone, mot, symbole } = sorteDeCase({
+      tonalite: c?.tonalite,
+      eventType: c?.eventType,
+      defi: c?.defi,
+    });
     const complet = String(c?.label || '').trim() || mot;
     return {
       cle: `${c?.index ?? `i${i}`}`,

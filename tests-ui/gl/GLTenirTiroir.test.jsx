@@ -96,6 +96,23 @@ describe('GLTenirTiroir', () => {
     );
   });
 
+  test('une case à venir « Défi d’équipe » porte les deux mains', () => {
+    render(
+      tiroir({
+        casesAVenir: [
+          { index: 4, label: 'Étape', eventType: 'behavior', tonalite: null, defi: true },
+        ],
+      }),
+    );
+    const [pastille] = within(screen.getByTestId('gl-tenir-cases-a-venir')).getAllByRole(
+      'listitem',
+    );
+    expect(pastille.querySelector('.gl-symbole-grave')).toHaveAttribute(
+      'data-symbole',
+      'GL_symbole_defi',
+    );
+  });
+
   test('interrupteur coupé ou poste du prof : l’emoji d’avant', () => {
     const { unmount } = render(tiroir({ modules: { tableDeJeuEnabled: false } }));
     const lire = () =>

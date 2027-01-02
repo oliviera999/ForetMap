@@ -206,14 +206,9 @@ describe('GLBoardMarkers — cases gravées (`graves`)', () => {
     const symboles = [...container.querySelectorAll('.gl-board-marker .gl-symbole-grave')].map(
       (s) => s.getAttribute('data-symbole'),
     );
-    // La tonalité « trame » prime sur `event_type: 'event'`.
-    expect(symboles).toEqual([
-      'GL_symbole_depart',
-      'GL_symbole_question',
-      'GL_symbole_trame',
-      'GL_symbole_souffle',
-      'GL_symbole_etape',
-    ]);
+    // La tonalité « trame » prime sur `event_type: 'event'`. Le départ et l'étape n'ont aucun
+    // dessin : le panneau peint et la pierre nue suffisent.
+    expect(symboles).toEqual(['GL_symbole_question', 'GL_symbole_trame', 'GL_symbole_souffle']);
     expect(container.querySelectorAll('.gl-board-marker--grave')).toHaveLength(5);
     expect(container.querySelectorAll('.gl-board-marker__path-number')).toHaveLength(5);
     expect(container.querySelector('.gl-board-marker__path-number').textContent).toBe('1');
@@ -226,6 +221,41 @@ describe('GLBoardMarkers — cases gravées (`graves`)', () => {
     const gue = screen.getByRole('button', { name: 'Repère 2 · Le gué (Question)' });
     expect(gue).toHaveAttribute('title', 'Repère 2 · Le gué (Question)');
     expect(screen.getByRole('button', { name: 'Repère 3 · Trame 1' })).toBeTruthy();
+  });
+
+  test('une case sans dessin reste un repère : même nom, même infobulle, même toucher', () => {
+    const clics = [];
+    const { container } = render(
+      <GLBoardMarkers
+        graves
+        markers={[REPERES[4]]}
+        selectedMarkerId={5}
+        onMarkerClick={(m) => clics.push(m.id)}
+      />,
+    );
+    const repere = screen.getByRole('button', { name: 'Étape' });
+    expect(repere).toHaveAttribute('title', 'Étape');
+    expect(repere.className).toBe('gl-board-marker gl-board-marker--grave is-selected');
+    expect(container.querySelector('.gl-symbole-grave')).toBeNull();
+    expect(repere).toBeEmptyDOMElement();
+    repere.click();
+    expect(clics).toEqual([5]);
+  });
+
+  test('une case « Défi d’équipe » porte les deux mains, et le dit dans son nom', () => {
+    const defi = {
+      id: 9,
+      label: 'Étape',
+      x_pct: 60,
+      y_pct: 20,
+      event_type: 'behavior',
+      emoji: '📍',
+      display_mode: 'emoji',
+      event_config_json: JSON.stringify({ version: 2, tenir: { defi: true } }),
+    };
+    render(<GLBoardMarkers graves markers={[defi]} />);
+    const repere = screen.getByRole('button', { name: 'Étape (Défi)' });
+    expect(repere.querySelector('[data-symbole="GL_symbole_defi"]')).not.toBeNull();
   });
 
   test('statique (projection) : gravé aussi, toujours une image nommée', () => {

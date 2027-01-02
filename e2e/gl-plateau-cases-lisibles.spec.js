@@ -34,12 +34,20 @@ function mesurer() {
       recouvrement = Math.max(recouvrement, 1 - ecart / ((a.d + b.d) / 2));
     }),
   );
+  // L'écart médian entre cases voisines, à l'écran.
+  const ecarts = cases
+    .map((a) =>
+      Math.min(...cases.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y))),
+    )
+    .sort((a, b) => a - b);
   const image = boite(document.querySelector('.gl-board-fit-layer'));
   const fanion = document.querySelector('.gl-board-mascot__tissu--nom');
   const f = boite(fanion);
   return {
     nombre: cases.length,
     diametre: cases[0].d,
+    partDeLEcart: cases[0].d / ecarts[Math.floor(ecarts.length / 2)],
+    largeurDuPlateau: image.width,
     recouvrement,
     nom: fanion.textContent,
     dansLImage:
@@ -55,11 +63,8 @@ function mesurer() {
   };
 }
 
-test('téléphone et tablette : cases séparées, nom d’équipe entier dans l’image', async ({
-  browser,
-  request,
-}) => {
-  test.setTimeout(120_000);
+/** Une partie « Tenir » table de jeu, et la page d'un joueur dont les cases sont replacées. */
+async function ouvrirLePlateau({ browser, request, viewport, placer, reglagesCarte = null }) {
   const ctx = await createTenirGame({ stamp: Date.now(), plateau: 1, playerCount: 4 });
   const [joueur] = ctx.players;
   await db.execute('UPDATE gl_teams SET name = ? WHERE id = ?', [NOM, joueur.teamId]);
@@ -71,18 +76,23 @@ test('téléphone et tablette : cases séparées, nom d’équipe entier dans l�
     });
     expect(res.ok(), await res.text()).toBeTruthy();
   }
-  const contexte = await browser.newContext({ viewport: ECRANS[0], hasTouch: true });
+  const contexte = await browser.newContext({ viewport, hasTouch: true });
   const page = await contexte.newPage();
   await page.setExtraHTTPHeaders(GL);
   await servirPlateau(page);
+  if (reglagesCarte) {
+    // Réglages de carte changés dans la réponse servie : rien n'est écrit en base.
+    await page.route('**/api/settings/public', async (route) => {
+      const reponse = await route.fetch();
+      const corps = await reponse.json();
+      corps.settings = { ...corps.settings, map: { ...corps.settings?.map, ...reglagesCarte } };
+      await route.fulfill({ response: reponse, json: corps });
+    });
+  }
   await page.route(`**/api/gl/games/${ctx.game.id}`, async (route) => {
     const reponse = await route.fetch();
     const corps = await reponse.json();
-    corps.markers = (corps.markers || []).map((m, i) => ({
-      ...m,
-      x_pct: 12 + i * 4.6,
-      y_pct: 45 + (i % 2) * 2,
-    }));
+    corps.markers = (corps.markers || []).map((m, i) => ({ ...m, ...placer(i) }));
     await route.fulfill({ response: reponse, json: corps });
   });
   await mountGlSession(page, {
@@ -98,20 +108,41 @@ test('téléphone et tablette : cases séparées, nom d’équipe entier dans l�
     tab: 'maps',
   });
   await expect(page.locator('.gl-board-marker--grave').first()).toBeVisible({ timeout: 30_000 });
+  return { contexte, page };
+}
+
+test('téléphone et tablette : cases séparées, nom d’équipe entier dans l’image', async ({
+  browser,
+  request,
+}) => {
+  test.setTimeout(120_000);
+  const { contexte, page } = await ouvrirLePlateau({
+    browser,
+    request,
+    viewport: ECRANS[0],
+    placer: (i) => ({ x_pct: 12 + i * 4.6, y_pct: 45 + (i % 2) * 2 }),
+  });
+  // `toPass` : après un redimensionnement, le pion et son fanion se replacent en un instant.
   const verifier = async (nom) => {
-    await expect
-      .poll(async () => (await page.evaluate(mesurer)).recouvrement, { message: nom })
-      .toBeLessThanOrEqual(RECOUVREMENT_MAX);
-    const m = await page.evaluate(mesurer);
-    expect(m.nombre, nom).toBeGreaterThan(5);
-    expect(m.nom, nom).toBe(NOM);
-    expect(m.dansLImage, `${nom} : le fanion reste dans l’image`).toBe(true);
-    expect(m.touchersVoles, `${nom} : aucune case ne prend le toucher d’une autre`).toBe(0);
+    let m;
+    await expect(async () => {
+      m = await page.evaluate(mesurer);
+      expect(m.recouvrement, nom).toBeLessThanOrEqual(RECOUVREMENT_MAX);
+      expect(m.nombre, nom).toBeGreaterThan(5);
+      expect(m.nom, nom).toBe(NOM);
+      expect(m.dansLImage, `${nom} : le fanion reste dans l’image`).toBe(true);
+      expect(m.touchersVoles, `${nom} : aucune case ne prend le toucher d’une autre`).toBe(0);
+    }).toPass({ timeout: 15_000 });
     return m;
   };
+  let largeur = 0;
   for (const ecran of ECRANS) {
     await page.setViewportSize(ecran);
-    await verifier(`${ecran.width} × ${ecran.height}`);
+    // Le plateau se redimensionne après la fenêtre : mesurer avant, ce serait relire l'écran d'avant.
+    await expect
+      .poll(async () => (await page.evaluate(mesurer)).largeurDuPlateau, { timeout: 15_000 })
+      .not.toBe(largeur);
+    largeur = (await verifier(`${ecran.width} × ${ecran.height}`)).largeurDuPlateau;
   }
 
   // Le zoom agrandit l'écart et les cases ensemble.
@@ -122,5 +153,26 @@ test('téléphone et tablette : cases séparées, nom d’équipe entier dans l�
     .poll(async () => (await page.evaluate(mesurer)).diametre)
     .toBeGreaterThan(avant.diametre * 1.2);
   expect((await page.evaluate(mesurer)).recouvrement).toBeLessThanOrEqual(RECOUVREMENT_MAX);
+  await contexte.close();
+});
+
+test('cases espacées et repères réglés petits : la case garde l’écart, pas la police', async ({
+  browser,
+  request,
+}) => {
+  test.setTimeout(120_000);
+  const { contexte, page } = await ouvrirLePlateau({
+    browser,
+    request,
+    viewport: { width: 1920, height: 1080 },
+    // Une grille large : l'écart entre deux cases dépasse de loin 2,6 fois la police des repères.
+    placer: (i) => ({ x_pct: 8 + (i % 10) * 9, y_pct: 15 + Math.floor(i / 10) * 20 }),
+    reglagesCarte: { overlay_emoji_size_percent: 50 },
+  });
+  // La pierre remplit l'écart (image 6 % plus large que lui).
+  await expect.poll(async () => (await page.evaluate(mesurer)).partDeLEcart).toBeGreaterThan(0.98);
+  const m = await page.evaluate(mesurer);
+  expect(m.partDeLEcart).toBeLessThanOrEqual(1.09);
+  expect(m.recouvrement).toBeLessThanOrEqual(RECOUVREMENT_MAX);
   await contexte.close();
 });
