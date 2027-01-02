@@ -53,9 +53,12 @@ les mascottes des équipes, et où dorment, dans les dessins, les pages du carne
 - **Le fil doré de la Trame** : chaque page tenue tire un fil doré de sa zone vers le chemin. Le même or pour toutes
   les équipes : un progrès de la caravane, jamais un classement.
 
-Avec l'interrupteur « Table de jeu » allumé, les cases sont **gravées** dans la pierre (un symbole par sorte, le
-numéro écrit à l'encre au bord) ; coupé, elles retrouvent leurs pictogrammes, le voile redevient une bande grise et les
-plumes des pastilles. Le poste du prof n'est jamais habillé.
+Avec l'interrupteur « Table de jeu » allumé, les cases sont **gravées** dans les pierres peintes du plateau : un
+dessin par sorte (question, péripétie, Souffle, Trame, deux mains pour un défi d'équipe, raccourci, frontière), le
+numéro écrit à l'encre au bord. Les étapes, l'Histoire, le départ et le camp n'ont aucun dessin : la pierre nue ou le
+panneau peint suffisent. Dans le tiroir « L'équipe » et sur la carte d'une case, chaque sorte garde sa pierre gravée.
+La taille réglée pour les emojis et les repères ne rétrécit pas ces cases. Interrupteur coupé, elles retrouvent leurs
+pictogrammes, le voile redevient une bande grise et les plumes des pastilles. Le poste du prof n'est jamais habillé.
 
 ### La vérité des cases
 

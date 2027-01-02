@@ -9,6 +9,15 @@ Le numéro de version suit [Semantic Versioning](https://semver.org/lang/fr/) (M
 
 ## [Non publié]
 
+### Corrigé — G&L : un seul disque par case sur le plateau
+
+- **Le dessin seul sur la pierre peinte** : en table de jeu, la case ne pose plus une seconde pierre, plus petite et
+  parfois décalée, par-dessus celle du plateau. La case a la taille de la pierre peinte à tous les écrans ; la taille
+  réglée pour les emojis et repères de la carte ne la rétrécit plus.
+- **Rien sur les étapes, le départ, l'Histoire et le camp** : la pierre nue ou le panneau peint suffisent.
+- **Les cases Défi montrent les deux mains**, sur le plateau, dans les cases à venir et sur la carte de la case.
+- Les pierres gravées entières restent dans les cases à venir, la carte de la case et la veillée.
+
 ### Corrigé — G&L : l'équipe lit la page qu'elle vient de trouver
 
 - **« Lire la page » après une page trouvée** : la tablette d'équipe n'avait aucun moyen d'ouvrir cette page. La feuille

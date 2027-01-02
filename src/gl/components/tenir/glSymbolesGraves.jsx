@@ -6,8 +6,11 @@ import { useIconePeinte } from '../GLIconePeinte.jsx';
  * 38). En « Tenir », une case du plateau ne montre plus son emoji : elle porte un symbole gravé
  * dans la pierre peinte du plateau.
  *
- * - **Avec image** : `GL_symbole_*` (médiathèque) est la pierre gravée entière (calcaire pâle,
- *   symbole en creux, fond transparent). Elle se pose sur la pierre peinte, au même diamètre.
+ * - **Sur le plateau** (`surLePlateau`) : la pierre est déjà peinte, on n'y pose que le trait
+ *   (`GL_trait_*`, le dessin sans son disque), et rien au départ, sur une étape, à l'Histoire ni
+ *   au camp (`TRAITS_DU_PLATEAU`).
+ * - **Ailleurs, avec image** : `GL_symbole_*` (médiathèque) est la pierre gravée entière
+ *   (calcaire pâle, symbole en creux, fond transparent).
  * - **Sans image** (repli, décision 38 : le code ne dépend d'aucune image) : un glyphe SVG
  *   monochrome dessiné ici, à 58 % du diamètre, `mix-blend-mode: multiply`, opacité 0,8, avec
  *   un filtre « gravure » (trait sombre décalé et flouté vers le bas, reflet clair vers le
@@ -117,6 +120,21 @@ export const GLYPHES_GRAVES = Object.freeze({
   GL_symbole_etape: () => <circle cx="12" cy="12" r="3" {...PLEIN} />,
 });
 
+/**
+ * Sur le plateau : l'image au trait de chaque sorte qui s'y montre (`scripts/gl_traits_de_case.py`).
+ * Une sorte absente (départ, étape, Histoire et récit, camp) n'y a aucun dessin : la pierre nue
+ * ou le panneau peint suffisent.
+ */
+export const TRAITS_DU_PLATEAU = Object.freeze({
+  GL_symbole_question: 'GL_trait_question',
+  GL_symbole_souffle: 'GL_trait_souffle',
+  GL_symbole_trame: 'GL_trait_trame',
+  GL_symbole_defi: 'GL_trait_defi',
+  GL_symbole_peripetie: 'GL_trait_peripetie',
+  GL_symbole_raccourci: 'GL_trait_raccourci',
+  GL_symbole_frontiere: 'GL_trait_frontiere',
+});
+
 /** Clé du glyphe de repli quand le symbole est inconnu : l'étape. */
 export const SYMBOLE_PAR_DEFAUT = 'GL_symbole_etape';
 
@@ -175,11 +193,15 @@ export function GlypheGrave({ symbole, className = '' }) {
 }
 
 /**
- * Le symbole gravé d'une case : la pierre gravée de la médiathèque quand elle existe, sinon le
- * glyphe de repli. Relu quand l'index de la médiathèque a fini de charger.
+ * Le symbole gravé d'une case : l'image de la médiathèque quand elle existe (la pierre gravée,
+ * ou le trait seul sur le plateau), sinon le glyphe de repli. Sur le plateau, jamais la pierre
+ * entière, et rien pour une sorte sans trait. Relu quand l'index de la médiathèque a fini de
+ * charger.
  */
-export function GLSymboleGrave({ symbole, className = '' }) {
-  const url = useIconePeinte(symbole);
+export function GLSymboleGrave({ symbole, className = '', surLePlateau = false }) {
+  const cle = surLePlateau ? (TRAITS_DU_PLATEAU[symbole] ?? null) : symbole;
+  const url = useIconePeinte(cle);
+  if (!cle) return null;
   const classes = `gl-symbole-grave${url ? ' gl-symbole-grave--image' : ' gl-symbole-grave--repli'}${
     className ? ` ${className}` : ''
   }`;

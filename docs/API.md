@@ -1045,7 +1045,8 @@ Au tableau, rien ne change. En `hybride` et sur `tablette`, les équipes jouent 
   chaque Bourrasque du chapitre, **ouverte ou non, payable ou non** — elle n'est pas pour autant
   remise dans `moments` (audit du 03/12/2026, S32).
 - `GET …/tenir/tour` → chaque équipe porte `casesAVenir` : les six cases suivantes (`index`,
-  `label`, `eventType`, `tonalite`), arrêtées au camp. L'information que donnait la Boussole est
+  `label`, `eventType`, `tonalite`, `defi` — booléen, case « Défi d'équipe »,
+  `event_config.tenir.defi`), arrêtées au camp. L'information que donnait la Boussole est
   donc affichée gratuitement avant le jet.
 - `GET …/chasse` → chaque page porte `attendUnLecteur` (trouvée ou réparée, pas encore tenue :
   visible des deux peuples) et `protegee` (trouvée ET lue par l'équipe du lecteur : elle ne

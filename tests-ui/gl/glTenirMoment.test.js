@@ -1040,6 +1040,20 @@ describe('casesEnPastilles', () => {
     expect(SYMBOLES_DE_CASE.every((s) => /^GL_symbole_[a-z]+$/.test(s))).toBe(true);
   });
 
+  test('un défi d’équipe (`defi`) : les deux mains, sauf sur la Trame et le Souffle', () => {
+    expect(sorteDeCase({ eventType: 'behavior', defi: true })).toEqual({
+      icone: '🎯',
+      mot: 'Défi',
+      symbole: 'GL_symbole_defi',
+    });
+    // Le défi prime sur le type ; la tonalité prime sur le défi.
+    expect(sorteDeCase({ eventType: 'question', defi: true }).symbole).toBe('GL_symbole_defi');
+    expect(sorteDeCase({ tonalite: 'trame', defi: true }).symbole).toBe('GL_symbole_trame');
+    expect(sorteDeCase({ tonalite: 'souffle', defi: true }).symbole).toBe('GL_symbole_souffle');
+    const [pastille] = casesEnPastilles([{ index: 4, eventType: 'behavior', defi: true }]);
+    expect(pastille).toMatchObject({ symbole: 'GL_symbole_defi', complet: 'Défi' });
+  });
+
   test('rien à venir', () => {
     expect(casesEnPastilles()).toEqual([]);
     expect(casesEnPastilles(null)).toEqual([]);

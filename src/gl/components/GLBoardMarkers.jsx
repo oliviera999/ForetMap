@@ -2,14 +2,16 @@ import { useEffect, useState } from 'react';
 import { resolveMarkerAppearance } from '../utils/glMarkerAppearance.js';
 import { useResolveGlMarkerIconDisplayUrl } from '../hooks/useResolveGlMarkerIconDisplayUrl.js';
 import { markerTonaliteCore } from '../../shared/glTenirCaseEffetCore.js';
+import { isDefiMarker } from '../../shared/glMarkerEventConfigCore.js';
 import { sorteDeCase } from '../utils/glTenirMoment.js';
 import { GLSymboleGrave } from './tenir/glSymbolesGraves.jsx';
 
-/** Sorte d'un repère du plateau : la tonalité (`trame`, `souffle`) prime sur `event_type`. */
+/** Sorte d'un repère du plateau : la tonalité (`trame`, `souffle`), puis le défi, puis le type. */
 export function sorteDuRepere(marker) {
   return sorteDeCase({
     tonalite: markerTonaliteCore(marker),
     eventType: marker?.event_type ?? marker?.eventType ?? null,
+    defi: isDefiMarker(marker),
   });
 }
 
@@ -62,8 +64,9 @@ export function GLBoardMarkers({
   className = 'gl-board-marker',
   statique = false,
   /**
-   * Table de jeu en « Tenir » (lot ecrans-9) : chaque case porte le symbole gravé de sa sorte,
-   * plus d'emoji. Faux ailleurs (jeu classique, éditeur, interrupteur coupé) : rien ne change.
+   * Table de jeu en « Tenir » (lot ecrans-9) : chaque case porte le trait de sa sorte, posé sur
+   * la pierre peinte (rien sur le départ, une étape, l'Histoire ni le camp), plus d'emoji. Faux
+   * ailleurs (jeu classique, éditeur, interrupteur coupé) : rien ne change.
    */
   graves = false,
   /** Le plus grand diamètre de chaque case, en px (`diametresMaxDesCases`), ou `null`. */
@@ -129,7 +132,7 @@ export function GLBoardMarkers({
           </span>
         ) : null}
         {sorte ? (
-          <GLSymboleGrave symbole={sorte.symbole} />
+          <GLSymboleGrave symbole={sorte.symbole} surLePlateau />
         ) : (
           <MarkerVisual
             appearance={appearance}

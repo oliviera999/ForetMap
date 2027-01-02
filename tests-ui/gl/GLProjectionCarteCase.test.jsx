@@ -128,6 +128,14 @@ describe('carteDeLaCase — quand et quoi', () => {
     expect(c).toMatchObject({ libelle: 'Clairière', effet: '', puis: '' });
   });
 
+  test('case « Défi d’équipe » : la carte porte les deux mains', () => {
+    const markers = MARKERS.map((m) =>
+      m.id === 4 ? { ...m, event_config: { tenir: { defi: true } } } : m,
+    );
+    const c = carteDeLaCase({ events: [...AVANT, jet(11), move(12, 4)], markers, depuisId: 10 });
+    expect(c).toMatchObject({ symbole: 'GL_symbole_defi', libelle: 'Clairière' });
+  });
+
   test('jamais `effet_mecanique` (champ d’auteur de l’ancien jeu)', () => {
     const markers = MARKERS.map((m) => (m.id === 4 ? { ...m, effet_mecanique: '+1 cœur' } : m));
     const c = carteDeLaCase({ events: [...AVANT, jet(11), move(12, 4)], markers, depuisId: 10 });

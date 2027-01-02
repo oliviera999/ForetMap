@@ -2,7 +2,7 @@
 
 /**
  * Matières de la table de jeu G&L (`data/gl/medias-table/`, DEC-119), semées au démarrage
- * par `lib/glMediasTableSeed.js`. Contrôle statique du dossier : les 80 images du kit (41 du 24/11, 5 médaillons d'Olu et 20 cartes du
+ * par `lib/glMediasTableSeed.js`. Contrôle statique du dossier : les 87 images du kit (41 du 24/11, 7 dessins au trait des cases du 02/01/2027, 5 médaillons d'Olu et 20 cartes du
  * 16/12, 14 matières du 22/12 : une table par monde, la toile claire, la page) sont là, chacune sous une clé distincte, et chaque clé que le front demande par
  * `img('GL_…')` dans `src/gl/` a son fichier — sinon elle resterait sur son repli. Depuis le
  * lot `medias-2` (`DEC-154`), toutes sont en WebP ; `empreintes-png.json` garde l'empreinte de
@@ -49,8 +49,8 @@ function walk(dir, out = []) {
   return out;
 }
 
-test('les 80 images du kit, sous des clés distinctes préfixées GL_', () => {
-  assert.strictEqual(FILES.length, 80, FILES.join(', '));
+test('les 87 images du kit, sous des clés distinctes préfixées GL_', () => {
+  assert.strictEqual(FILES.length, 87, FILES.join(', '));
   for (const name of FILES) assert.match(name, /^GL_[a-z0-9_]+\.webp$/, `${name} : en WebP`);
   assert.strictEqual(new Set(KEYS).size, KEYS.length, 'deux fichiers donneraient la même clé');
 });
@@ -62,7 +62,7 @@ test('chaque clé complète demandée par img("GL_…") dans src/gl a son fichie
     const text = fs.readFileSync(file, 'utf8');
     // Clés littérales complètes seulement (les gabarits `GL_symbole_${…}` sont exclus).
     for (const m of text.matchAll(
-      /['"`](GL_(?:table|cadre|gemme|icone|olu|plume|sac|symbole|veillee|socle|plaque|pierre|page)_?[a-z0-9_]*)['"`]/g,
+      /['"`](GL_(?:table|cadre|gemme|icone|olu|plume|sac|symbole|trait|veillee|socle|plaque|pierre|page)_?[a-z0-9_]*)['"`]/g,
     )) {
       demanded.add(deriveMediaStableKey(m[1]));
     }

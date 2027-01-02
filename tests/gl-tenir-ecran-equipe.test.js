@@ -158,6 +158,7 @@ test('les six cases à venir sont servies avant le jet, pour chaque équipe', as
     ],
   );
   assert.deepEqual(Object.keys(b.casesAVenir[0]).sort(), [
+    'defi',
     'eventType',
     'index',
     'label',
@@ -172,6 +173,40 @@ test('les six cases à venir sont servies avant le jet, pour chaque équipe', as
   const d = fin.body.teams.find((t) => Number(t.id) === Number(team(3).id));
   assert.equal(d.casesAVenir.length, 2);
   assert.equal(d.casesAVenir[1].index, ctx.markers.length - 1);
+});
+
+test('cases à venir : un défi d’équipe est annoncé (`defi`)', async () => {
+  const lire = async () => {
+    const vue = await request(app)
+      .get(api('/tenir/tour'))
+      .set(auth(membres(1)[0].token))
+      .expect(200);
+    return vue.body.teams.find((t) => Number(t.id) === Number(team(1).id)).casesAVenir;
+  };
+  const [premiere, seconde] = await lire();
+  const idDe = (c) => ctx.markers[c.index].id;
+  const avant = await db.queryAll(
+    'SELECT id, event_config_json FROM gl_chapter_markers WHERE id IN (?, ?)',
+    [idDe(premiere), idDe(seconde)],
+  );
+  const poser = (id, config) =>
+    db.execute('UPDATE gl_chapter_markers SET event_config_json = ? WHERE id = ?', [config, id]);
+  try {
+    await poser(idDe(premiere), JSON.stringify({ version: 2, tenir: { defi: true } }));
+    await poser(idDe(seconde), null);
+    const apres = await lire();
+    assert.equal(apres[0].defi, true);
+    assert.equal(apres[1].defi, false);
+  } finally {
+    // Le chapitre est partagé entre les tests : on remet ce qu'on a changé.
+    for (const m of avant) {
+      const config = m.event_config_json;
+      await poser(
+        m.id,
+        config && typeof config === 'object' ? JSON.stringify(config) : (config ?? null),
+      );
+    }
+  }
 });
 
 test('carnet : « attend un lecteur » pour une page trouvée non tenue ; « protégée » pour une page trouvée et lue par l’équipe', async () => {

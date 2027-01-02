@@ -297,6 +297,7 @@ router.get(
       resolveBoardPathStartIndex,
     } = require('../../../lib/shared/glBoardPathCore');
     const { markerTonalite } = require('../../../lib/glMarkerVitalityEffects');
+    const { isDefiMarker } = require('../../../lib/shared/glMarkerEventConfigCore');
     const startIndex = resolveBoardPathStartIndex(game);
     // Les six cases à venir (lot 2) : affichées gratuitement avant le jet — l'information que
     // donnait la Boussole. Donnée publique : le plateau est sous les yeux de tous.
@@ -310,6 +311,7 @@ router.get(
           label: cible.marker.label || null,
           eventType: cible.marker.event_type,
           tonalite: markerTonalite(cible.marker) || null,
+          defi: isDefiMarker(cible.marker),
         });
         if (cible.index >= markers.length - 1) break;
       }
