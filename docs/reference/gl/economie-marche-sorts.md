@@ -169,7 +169,7 @@ Les sorts se rangent à l'écran en **cinq moments** : « Avant de lancer », «
   surpris, Ce que je me demande). Le prof relit : « Valider », ou « Pas encore » avec une piste ; l'élève réécrit sans
   repayer. Validée, elle entre en marge du carnet de la classe (elle ne compte pas pour le carnet complet).
 - **Le grimoire du voyageur**, personnel et gratuit, un usage par chapitre, débloqué par le niveau de l'élève, lu dans
-  « Mon sac » : la Loupe (écarte un choix qui n'est pas le bon pendant une question), la Mémoire (relire une page pâlie), le
+  « Mon sac » : la Loupe (écarte un choix qui n'est pas le bon sur la question d'une fiche, d'un mot ou d'une page), la Mémoire (relire une page pâlie), le
   Flair (une fouille personnelle en veillée : le verdict seulement). La Seconde chance ne se montre que si une
   fiche attend vraiment après un « pas encore » (dix minutes sur la plateforme du lycée) : elle la rouvre tout de suite. « Mon
   sac » ne montre que les sorts prêts ; le prochain à s'ouvrir tient en une ligne (« Au niveau 3 : … »).

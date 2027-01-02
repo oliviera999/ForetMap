@@ -16,6 +16,8 @@
  * - `pourUneAutre` : les dés lancés pour une autre équipe (`payload.beneficiaryTeamId`) ;
  * - `sort` : code du sort (`payload.spellCode`) ;
  * - `raison` : raison d'un recul du voile (`payload.reason`) ;
+ * - `via` : ce qui a produit l'évènement (`payload.via`, ex. `fouille` ou `lanterne` pour une page
+ *   révélée) ;
  * - `sansEffet` : l'équipe est posée sur la case sans qu'elle se joue (`payload.sansEffet === true`,
  *   évènement `marker_arrival` : Progression, Bourrasque, Relais, vent de la caravane).
  */
@@ -30,6 +32,7 @@ export const QUAND_CLES = Object.freeze([
   'pourUneAutre',
   'sort',
   'raison',
+  'via',
   'sansEffet',
 ]);
 
@@ -122,6 +125,9 @@ export function ligneConvient(quand, evt) {
       case 'raison':
         if (!parmi(attendu, p.reason)) return false;
         break;
+      case 'via':
+        if (!parmi(attendu, p.via)) return false;
+        break;
       case 'sansEffet':
         if ((p.sansEffet === true) !== attendu) return false;
         break;
@@ -152,6 +158,7 @@ export function validerQuand(raw) {
       case 'evenement':
       case 'sort':
       case 'raison':
+      case 'via':
         if (!chaineOuListe(v)) erreurs.push(`quand.${cle} attend un texte ou une liste de textes`);
         break;
       case 'verdict':

@@ -92,10 +92,11 @@
       "id": "olu-25",
       "moment": "fouille",
       "expression": "neutre",
-      "texte": "La page dort encore ici, mais maintenant tout le monde sait où. Quelqu'un reviendra.",
+      "texte": "La page dort encore ici. Mais vos yeux de Licornes ont montré l'endroit à toute la caravane.",
       "variables": [],
       "quand": {
-        "evenement": "page_revelee"
+        "evenement": "page_revelee",
+        "via": "fouille"
       }
     },
     {
