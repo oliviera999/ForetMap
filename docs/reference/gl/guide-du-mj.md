@@ -132,9 +132,12 @@ bloc « Équipe active » :
 
 1. **Le plateau** remplit tout son cadre et suit la mascotte de l'équipe ; « Toute la carte » montre le chemin entier.
    Il **passe en plein écran** pendant un déplacement et pendant une fouille (avec les indices et « Arrêter de
-   fouiller »), puis reprend sa place. Un toucher sur la carte, ou le bouton « Agrandir la carte », fait de même ;
+   fouiller » sous la carte, ou à droite sur un téléphone couché : rien n'est posé sur le paysage), puis reprend sa
+   place. Un toucher sur la carte, ou le bouton « Agrandir la carte », fait de même ;
    « Fermer » ou la touche Échap la referme, et elle ne se rouvre plus seule de ce tour. Une image de plateau que vous
-   avez déposée garde ses bords. Son bord devient doré pendant une fouille. Pendant une
+   avez déposée garde ses bords. Son bord devient doré pendant une fouille.
+   Pendant une fouille ou une sonde, **une tablette montre toute la zone de jeu** sans glisser ; sur un téléphone, on
+   fait glisser la carte. Pendant une
    question, il se floute : la réponse ne se lit pas sur le dessin. Sur un téléphone, la question prend sa place ;
    il revient ensuite, avec le même zoom. Téléphone couché : le plateau est à gauche, la carte à droite.
 2. **La carte du moment** : une seule chose à la fois — le geste à faire, en gros bouton, le rôle écrit au-dessus

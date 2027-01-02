@@ -84,8 +84,9 @@ function GLBoardZoomControls({
  * @param {boolean} [props.showZoomControls=false] boutons +/−/recentrer superposés.
  * @param {'complet'|'recentrer'} [props.zoomControls='complet'] `recentrer` : le seul bouton
  *   « Recentrer » (présentation `tenir` du plateau).
- * @param {{ offreTout: boolean, recentrer: () => void }|null} [props.camera] vue de repos remplie
- *   (`useGlCameraDuPlateau`) : la même peinture, floue et sombre, prolonge la carte derrière elle.
+ * @param {{ offreTout: boolean, sansObjet?: boolean, recentrer: () => void }|null} [props.camera]
+ *   vue de repos remplie (`useGlCameraDuPlateau`) : la même peinture, floue et sombre, prolonge la
+ *   carte derrière elle. `sansObjet` : le bouton de cadrage s'efface.
  */
 export function GLPctMapCanvas({
   imageUrl,
@@ -198,7 +199,7 @@ export function GLPctMapCanvas({
           {children}
         </div>
       </div>
-      {showZoomControls && mapGestures?.zoomBy ? (
+      {showZoomControls && mapGestures?.zoomBy && !camera?.sansObjet ? (
         <GLBoardZoomControls
           recentrerSeul={zoomControls === 'recentrer'}
           onZoomIn={() => mapGestures.zoomBy(1.2)}

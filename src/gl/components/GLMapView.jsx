@@ -1,5 +1,9 @@
 import { useMemo } from 'react';
+import { useMediaQuery } from '../../shared/hooks/useMediaQuery.js';
 import { GLGameBoard } from './GLGameBoard.jsx';
+
+/** Sous ces tailles (téléphone), la carte entière serait trop petite pour être visée. */
+export const CARTE_ENTIERE_MEDIA = '(min-width: 768px) and (min-height: 600px)';
 
 export function GLMapView({
   gameState,
@@ -63,7 +67,14 @@ export function GLMapView({
   vueRef = null,
   onMarche = null,
   onToucher = null,
+  /** La carte attend un toucher (`useGlViseeAuPlateau`) : sur tablette, on la montre entière. */
+  carteEntiere = false,
 }) {
+  const grandEcran = useMediaQuery(CARTE_ENTIERE_MEDIA);
+  // La carte remplit son cadre partout où l'on joue, sauf pendant une visée sur un grand écran ;
+  // l'éditeur, lui, montre l'image entière.
+  let cadrage = null;
+  if (!feuilletZoneEditMode) cadrage = carteEntiere && grandEcran ? 'entier' : 'rempli';
   const mjTeamSelection = canMoveMascot || boardMovement?.isNumberedPath;
   const watchTeamId = useMemo(() => {
     if (mjTeamSelection) {
@@ -144,8 +155,7 @@ export function GLMapView({
       tourCourant={tourCourant}
       equipeMiseEnAvant={equipeMiseEnAvant}
       evenements={gameState?.events}
-      // La carte remplit son cadre partout où l'on joue ; l'éditeur, lui, montre l'image entière.
-      cadrage={feuilletZoneEditMode ? null : 'rempli'}
+      cadrage={cadrage}
       vueRef={vueRef}
       onMarche={onMarche}
       onToucher={onToucher}
